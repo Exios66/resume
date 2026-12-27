@@ -29,6 +29,9 @@ nature and simple rules. The owner chose the theme and its first exhibit. Rooms 
   `tests/python/test_atlas.py` compares them. TinyStories-8M's card names no licence, so only its recorded output is used, with credit.
 - The point of the room is a caution: a random push gives a theme as often as a neuron does (78% against 75%), and luck alone
   would leave about 32 of the 41. Never word it as proof that a neuron holds an idea.
+- A story hangs upright before the visitor (`pane` in `dome.js`), never on the dome: the lens keeps upright things square, and the
+  dome bent the letters. `laid()` sets it as large as the space the controls leave (`space()` in `walk.js`), under labels that say
+  which part was given and which the AI wrote.
 - The height of the eyes is `ground + eyes`. The shaders know it as `stature`, and the browser tests read it.
 - `museum_chaos.py` holds the floor, the benches and the lift's doorway a second time, written without the modules. Change both.
 - With reduced motion there is no ride: `land()` puts the visitor upstairs, or down again, at once.
