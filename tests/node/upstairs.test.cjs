@@ -93,7 +93,9 @@ test("the planetarium can be walked round its projector, console and couches, wh
     assert.ok(Math.hypot(x,y) > projector.r && Math.hypot(x,y) < room.r-.4);
     assert.ok(Math.abs(x-desk.x) > desk.half || Math.abs(y-desk.y) > desk.deep, "the console can be walked through at "+x+","+y);
   }
-  for (const from of [[0,-4],[4,3],[-4.5,1]]) for (const to of [[0,-4],[0,4.5],[-5,-1],[5,1]]) {
+  const ends = [[0,-4],[0,4.5],[-5,-1],[5,1],[0,-1.2],[.5,-1.4],[-.6,-1.2],[4.46,3.05],[-.9,-3.1]];
+  assert.ok(ends.every(at => skyPath(...at)));
+  for (const from of [...ends,[4,3],[-4.5,1]]) for (const to of ends) {
     let [x, y] = from;
     for (const [u, v] of skyWay(x,y,...to)) {
       for (let k = 0; k <= 20; k++) assert.ok(skyPath(x+(u-x)*k/20,y+(v-y)*k/20), "the way from "+from+" to "+to+" is blocked at "+[x+(u-x)*k/20,y+(v-y)*k/20]);
@@ -131,7 +133,6 @@ test("every star has a place on the dome, and the sky empties to the study's own
 
 test("what the console says is what was recorded: the counts, the story and how it did against random pushes", async () => {
   const { guide, neurons } = await museum("planetarium"), data = stories(), says = guide(data), { counts } = data;
-  assert.match(says.welcome[0], /^8,192 stars$/);
   assert.match(says.sifted[1].name, /^41 /); assert.match(says.sifted[1].note, /all 256 random pushes.*about 32/);
   assert.match(says.sifted[2].name, /^21 /); assert.match(says.sifted[2].note, /of the 41/);
   assert.equal(new Set(says.dial).size, data.curated.length);

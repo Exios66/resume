@@ -1,11 +1,11 @@
 // What a visitor does in the planetarium: the dial and levers of its console, a tap on a star, and what is said and
 // written of it. The plan and the words are in planetarium.js, the drawing in dome.js. The walk (walk.js) loads this
 // the first time somebody goes in, with the sky and the recorded stories.
-import { charted, guide, starAt, onDome, nearest, controlAt, neurons, room } from "./planetarium.js?v=5d73631fec";
+import { charted, guide, starAt, onDome, nearest, controlAt, neurons, room } from "./planetarium.js?v=86a6894576";
 
 const written = ["atlas/ring-0.json?v=6b4c8c32ac","atlas/ring-1.json?v=a9f82088a2","atlas/ring-2.json?v=adac6e4ce4","atlas/ring-3.json?v=94af04a714","atlas/ring-4.json?v=4ec967cd3e","atlas/ring-5.json?v=9d671e35ec","atlas/ring-6.json?v=096606c1a9","atlas/ring-7.json?v=09b007bc1c"];
 const fetched = async (name, kind) => {
-  const answer = await fetch(new URL(name,import.meta.url));
+  const answer = await fetch(new URL(name,import.meta.url),{ signal:AbortSignal.timeout(30000) });
   if (!answer.ok) throw Error("The atlas did not load");
   return answer[kind]();
 };
@@ -14,12 +14,13 @@ const fetched = async (name, kind) => {
 const upward = .56;
 // draw: the walk's renderer. visitor: where they stand, the clock, and how to say, sound and show something.
 export async function starroom(draw, visitor) {
-  const [{ domePass }, bytes, stories] = await Promise.all([import("./dome.js?v=a85b79970f"),fetched("atlas/sky.bin?v=d56d2dee2a","arrayBuffer"),fetched("atlas/stories.json?v=1b004e2565","json")]);
+  const [{ domePass }, bytes, stories] = await Promise.all([import("./dome.js?v=f266205cb4"),fetched("atlas/sky.bin?v=d56d2dee2a","arrayBuffer"),fetched("atlas/stories.json?v=1b004e2565","json")]);
   draw.openSky({ domePass });
   const sky = draw.sky, words = guide(stories), rings = [];
   const stars = charted(new Uint8Array(bytes));
   sky.fill(stars);
-  // What was written in each layer comes down the line when one of its stars is first chosen.
+  // What was written in each layer comes down the line when one of its stars is first chosen, and that of the first star,
+  // which the lever pushes until another is chosen, on the way in.
   const ring = layer => rings[layer] ??= fetched(written[layer],"json").catch(error => { rings[layer] = undefined; throw error; });
   let turned = -1, last = words.dial[0], asked = 0;
   // Where the visitor is looking: a page is written there, in the middle of what the buttons leave free, and always as large.
@@ -45,12 +46,15 @@ export async function starroom(draw, visitor) {
   }
   // Both kinds of push need their layer's stories, and are dropped if the visitor has gone on to something else meanwhile.
   async function pushed(act) {
-    const own = ++asked;
+    const own = ++asked, mine = () => own === asked && visitor.here();
+    const slow = setTimeout(() => { if (mine()) show({ name:"One moment", note:"The stories of this layer are on their way." }); },400);
     try {
       const told = await ring(Math.floor(last/neurons));
-      if (own === asked && visitor.here()) act(told);
+      if (mine()) act(told);
     } catch {
-      if (own === asked && visitor.here()) show({ name:"The stories did not load", note:"Check the connection, then pull the lever again." });
+      if (mine()) show({ name:"The stories did not load", note:"Check the connection, then pull the lever again." });
+    } finally {
+      clearTimeout(slow);
     }
   }
   const bearing = ([x,y,z]) => [x,y,z-room.spring].map(c => c/(room.r-.03));
@@ -80,7 +84,14 @@ export async function starroom(draw, visitor) {
   };
   return {
     ...actions,
-    enter(calm) { asked++; turned = -1; last = words.dial[0]; sky.clear(); sky.enter(calm); },
+    enter(calm) {
+      asked++;
+      turned = -1;
+      last = words.dial[0];
+      ring(Math.floor(last/neurons)).catch(() => {});
+      sky.clear();
+      sky.enter(calm);
+    },
     // A tap: on a control of the console, or on a star. project gives where a place is on the picture. Says whether it was.
     tap(px, py, eye, way, project) {
       const control = controlAt(eye,way);

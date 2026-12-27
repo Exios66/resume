@@ -249,6 +249,7 @@ STATE = """after => {
             seq: c.seq, page: c.page, contexts: c.contexts, lost: c.lost,
             eyes: after == null ? [] : c.eyes.filter(e => e[0] > after), last: c.eyes.at(-1) || null,
             audio: c.audio.map(a => a.state),
+            riding: /^Going (up|down)$/.test(d?.querySelector('strong')?.textContent ?? ''),
             focusInClosed: !d?.open && !!d?.contains(document.activeElement),
             visible: Object.fromEntries(['.login','.museum-entry','.walk','.enter-room','.aquarium','.garden','.waves','.upstairs','.plan',
               '.guest-book','.approach','.gaze','.rest','.hud','.observe','.gallery-nav a','.sound','.sail','.species','.feed','.begin','.pause-reef','.quality','.leave','[data-walk="up"]']
@@ -460,10 +461,13 @@ class MuseumChaos:
 
     def _come_to_rest(self):
         """With motion on, a tap or a doorway sets off a walk that ends by itself. It must end."""
-        for _ in range(16):
+        for _ in range(24):
             at = self.state()["last"]
             self.page.wait_for_timeout(1200)      # longer than a frame takes on a busy CPU-drawn run
             now = self.state()["last"]
+            # In the lift one stands still and is on the way all the same: the doors open and one steps out.
+            if self.state()["riding"]:
+                continue
             if not at or not now or at[0] == now[0] or math.hypot(now[2] - at[2], now[3] - at[3]) < 1e-6:
                 break
         else:

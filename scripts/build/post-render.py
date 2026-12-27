@@ -122,8 +122,10 @@ CSS_COMMENT = re.compile(r"/\*.*?\*/", re.S)
 JS_COMMENT = re.compile(r"^[ \t]*(?://[^\n]*|/\*.*?\*/[ \t]*)\n", re.S | re.M)
 
 
-# A quoted string or an address is kept as it is; otherwise the spaces beside a brace or a semicolon mean nothing in CSS.
-CSS_PADDING = re.compile(r"""("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|url\([^)]*\))|[ \t]*([{};])[ \t]*""", re.S)
+# A quoted string, an address or an escaped character is kept as it is; otherwise the spaces beside a brace or a semicolon,
+# and those a line begins with, mean nothing in CSS.
+CSS_STRING = r"""(?:"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')"""
+CSS_PADDING = re.compile(rf"({CSS_STRING}|url\(\s*{CSS_STRING}?[^)]*\)|\\.)|[ \t]*([{{}};])[ \t]*|^[ \t]+", re.S | re.M)
 
 
 def strip_comments(text, kind):
@@ -133,8 +135,7 @@ def strip_comments(text, kind):
     """
     text = CSS_COMMENT.sub("", text) if kind == "css" else JS_COMMENT.sub("", text)
     if kind == "css":
-        text = CSS_PADDING.sub(lambda match: match[1] or match[2], text)
-        text = re.sub(r"^[ \t]+", "", text, flags=re.M)
+        text = CSS_PADDING.sub(lambda match: match[1] or match[2] or "", text)
     lines = (line.rstrip() for line in text.splitlines())
     return "\n".join(line for line in lines if line) + "\n"
 

@@ -565,7 +565,8 @@ export function createGallery(dialog, models, portrait, observe) {
     walkButton.setAttribute("aria-pressed","true");
     walkButton.textContent = wayOut(destination);
     if (destination<0) return;
-    been.add(destination);
+    // The gallery counts once the lift has got there.
+    if (destination!==10) been.add(destination);
     const gallery = isGallery(destination);
     enter.hidden = true;
     open.hidden = gallery || !!exhibits[index].slug;
@@ -1056,6 +1057,7 @@ export function createGallery(dialog, models, portrait, observe) {
     arrive(detail);
     if (detail < 0) updateWalk(-1);
   });
+  dialog.addEventListener("landed",({ detail }) => been.add(detail));
   dialog.addEventListener("through",({ detail }) => visit(detail));
   dialog.addEventListener("cue",event => ambience?.cue(event.detail));
   return () => {

@@ -40,7 +40,14 @@ export const onSkySeat = (x, y) => benches.some(turn => {
 export function skyWay(x, y, u, v) {
   const clear = (a,b,c,d) => { for (let k=1;k<24;k++) if (!skyPath(a+(c-a)*k/24,b+(d-b)*k/24)) return false; return true; };
   if (clear(x,y,u,v)) return [[u,v]];
-  const from = atan2(x,y), turn = swing(from,atan2(u,v)), n = floor(abs(turn)/.5)+1;
+  // The round way starts and ends at the bearing nearest to one's own from which nothing is in between: beside the console
+  // and close to the projector, that is not straight outward.
+  const ring = (a,b) => {
+    const own = atan2(a,b);
+    for (let k=0;k<24;k++) { const at = own+(k%2 ? 1 : -1)*floor((k+1)/2)*.13; if (clear(a,b,...spot(at,0,4.4))) return at; }
+    return own;
+  };
+  const from = ring(x,y), turn = swing(from,ring(u,v)), n = floor(abs(turn)/.5)+1;
   return [...Array.from({ length:n+1 },(_,k) => spot(from+turn*k/n,0,4.4)),[u,v]];
 }
 
@@ -95,7 +102,6 @@ export function guide({ counts, openings, opening, curated }) {
     // The stars that have a name, in the order the dial goes through them.
     dial:curated.map(card => card.layer*neurons+card.neuron),
     named,
-    welcome:[n(counts.neurons)+" stars","One for each neuron of a small AI that writes children’s stories. Choose a star, then push it to see where the story goes."],
     chosen(k) {
       const { layer, neuron, card } = about(k), { text, plain } = openings[card?.opening ?? opening];
       return { name:named(k), note:"Layer "+layer+", neuron "+neuron+". The story overhead is what the AI writes when nobody touches it. Now push this star.",

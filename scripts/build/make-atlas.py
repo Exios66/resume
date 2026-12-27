@@ -23,7 +23,7 @@ LONGEST = 170
 
 def pack(folder: Path, name: str):
     """Read one of the atlas's packs: its description, and its arrays by name."""
-    about = json.loads((folder / f"{name}.json").read_text())
+    about = json.loads((folder / f"{name}.json").read_text(encoding="utf-8"))
     data = (folder / f"{name}.bin").read_bytes()
     arrays = {key: np.frombuffer(data, KINDS[a["dtype"]], int(np.prod(a["shape"])), a["offset"]).reshape(a["shape"])
               for key, a in about["arrays"].items()}
@@ -32,7 +32,7 @@ def pack(folder: Path, name: str):
 
 def reader(folder: Path):
     """Give the function that turns tokens back into text, as far as the end of the story."""
-    book = json.loads((folder / "tokenizer.json").read_text())
+    book = json.loads((folder / "tokenizer.json").read_text(encoding="utf-8"))
     tokens, eos = book["tokens"], book["eos"]
     # A token spells its bytes in letters that can be printed (GPT-2's table).
     plain = [*range(33, 127), *range(161, 173), *range(174, 256)]
@@ -67,7 +67,7 @@ def main(source: Path, out: Path) -> None:
     meta, sweep = pack(folder, "sweep")
     _, atlas = pack(folder, "atlas")
     text = reader(folder)
-    findings, studies = (json.loads((folder / f"{name}.json").read_text()) for name in ("findings", "studies"))
+    findings, studies = (json.loads((folder / f"{name}.json").read_text(encoding="utf-8")) for name in ("findings", "studies"))
     robust = studies["robustness"]
     commit = subprocess.run(["git", "-C", str(source), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
 
@@ -85,8 +85,8 @@ def main(source: Path, out: Path) -> None:
     sky[..., 2] = np.floor(sweep["n_pct"] * 100)
     for layer, n in above:
         sky[layer, n, 3] = 1 + 2 * (name(layer, n) in held)
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "sky.bin").write_bytes(sky.tobytes())
+    # Everything is made before the first file is written, so an input that is not as expected leaves the old atlas whole.
+    files = {"sky.bin": sky.tobytes()}
 
     cell = meta["cells"].index([float(OPENING), PUSH])
     theme = lambda ids: " ".join(meta["words"][i] for i in ids if i < len(meta["words"]))
@@ -99,7 +99,7 @@ def main(source: Path, out: Path) -> None:
             "neurons": [[theme(sweep["n_theme"][layer, n]), said[n]] for n in range(neurons)],
             "random": [[beaten[k], theme(sweep["c_theme"][layer, k]), said[neurons + k]] for k in range(controls)],
         }
-        (out / f"ring-{layer}.json").write_text(json.dumps(ring, ensure_ascii=False, separators=(",", ":")) + "\n")
+        files[f"ring-{layer}.json"] = (json.dumps(ring, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
 
     opening = {prompt: k for k, prompt in enumerate(meta["prompts"])}
     again = {unit["unit"]: round(100 * unit["pct"]) for unit in robust["units"]}
@@ -121,7 +121,10 @@ def main(source: Path, out: Path) -> None:
         "opening": OPENING,
         "curated": curated,
     }
-    (out / "stories.json").write_text(json.dumps(stories, ensure_ascii=False, indent=1) + "\n")
+    files["stories.json"] = (json.dumps(stories, ensure_ascii=False, indent=1) + "\n").encode("utf-8")
+    out.mkdir(parents=True, exist_ok=True)
+    for file, data in files.items():
+        (out / file).write_bytes(data)
     print(stories["counts"], len(curated), "curated,", sum(f.stat().st_size for f in out.iterdir()) // 1024, "KB")
 
 

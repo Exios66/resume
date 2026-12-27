@@ -8678,6 +8678,7 @@ def test_a_visitor_can_take_the_lift_and_find_the_planetarium(site):
         page.keyboard.press("Enter")
         expect(name).to_have_text("Going up", timeout=ROOM_OPENS)
         expect(enter).to_be_hidden()
+        expect(dialog.locator(".walk")).to_be_focused()
         page.mouse.click(500, 300)      # faster
         page.wait_for_function("height() === 10.4", timeout=30000)
         expect(name).to_have_text("The gallery")
@@ -8697,14 +8698,20 @@ def test_a_visitor_can_take_the_lift_and_find_the_planetarium(site):
         expect(dialog).to_have_attribute("data-space", "10", timeout=15000)
         page.wait_for_function("height() === 10.4")
         assert math.dist(page.evaluate("pose().slice(0, 2)"), (8.9, 0)) < .2
+        for spot in ((8.4, 1.6), (7.1, 4.6), (5.3, 6.6)):
+            _walk_to(page, *spot)
         _turn_to(page, *_LIFT)
-        _tap(page, *_LIFT, 10)
+        expect(enter).to_have_text("Go down")
+        enter.focus()
+        page.keyboard.press("Enter")
         expect(name).to_have_text("Going down", timeout=20000)
-        page.mouse.click(500, 300)
-        page.wait_for_function("height() === 1.8", timeout=30000)
+        # Not a touch of the mouse on the way down, and the keys still work below.
+        page.wait_for_function("height() === 1.8", timeout=45000)
         expect(dialog).to_have_attribute("data-space", "-1")
         expect(dialog.locator(".walk")).to_have_text("End walk")
         page.wait_for_function("Math.hypot(pose()[0], pose()[1]) < 3.1", timeout=15000)
+        expect(dialog.locator(".walk")).to_be_focused()
+        _turn_to(page, 0, 0)
         # Nowhere on a ride does the floor jump: 1.7 m/s is its fastest, four times that after a tap, and the page's clock is brisk.
         heights = [h for h in page.evaluate("heights") if h[0] != 1.8 and h[0] != 10.4]
         assert len(heights) > 20, heights
@@ -8781,14 +8788,104 @@ def test_with_less_motion_the_lift_simply_arrives(site):
         page.close()
 
 
+def test_a_visitor_called_away_on_the_way_into_the_lift_can_walk_on(site):
+    """Another window, or a tap beside it, while one steps into the cab: the ride comes, or one is back on the floor."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1000, "height": 700}, reduced_motion="no-preference")
+    page.add_init_script(_SIGHT)
+    aboard = f"Math.hypot(pose()[0] - {_LIFT[0]}, pose()[1] - {_LIFT[1]}) < %s"
+    try:
+        dialog = _open_museum(page, base)
+        name = dialog.locator("strong")
+        dialog.evaluate("d => { window.landings = 0; d.addEventListener('landed', () => landings++); }")
+        _enter(page, dialog, -1)
+        _turn_to(page, *_LIFT)
+        _tap(page, *_LIFT, 2)
+        page.wait_for_function(aboard % .75, polling="raf", timeout=ROOM_OPENS)
+        page.evaluate("window.dispatchEvent(new Event('blur'))")
+        waiting = page.evaluate("pose()")
+        assert math.dist(waiting[:2], _LIFT[:2]) > .8, "left standing in the lift's doorway"
+        page.keyboard.down("s")
+        page.wait_for_function("([x, y]) => Math.hypot(pose()[0] - x, pose()[1] - y) > .5", arg=waiting[:2], timeout=15000)
+        page.keyboard.up("s")
+        expect(name).not_to_have_text("Going up")
+        _turn_to(page, *_LIFT)
+        _tap(page, *_LIFT, 2)
+        page.wait_for_function(aboard % .75, polling="raf", timeout=20000)
+        page.mouse.click(300, 560)
+        expect(name).to_have_text("Going up", timeout=15000)
+        # The gallery's mark in the guest book is for those who got there.
+        assert page.evaluate("landings") == 0
+        page.mouse.click(500, 300)
+        page.wait_for_function("height() === 10.4", timeout=30000)
+        page.wait_for_function("landings === 1", timeout=15000)
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("away", ["walks off", "leaves and comes back"])
+def test_a_lift_that_is_slow_to_come_does_not_fetch_a_visitor_back(site, away):
+    """The gallery is slow to load, and the visitor has walked off, or ended the walk and begun another, before it is there."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1000, "height": 700}, reduced_motion="reduce")
+    page.add_init_script(_SIGHT)
+    held = []
+    try:
+        page.route("**/upper.js*", lambda route: held.append(route))
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, -1)
+        _turn_to(page, *_LIFT)
+        _tap(page, *_LIFT, 2)
+        for _ in range(100):
+            if held:
+                break
+            page.wait_for_timeout(50)
+        assert held, "the lift was not called"
+        name = dialog.locator("strong")
+        expect(name).to_have_text("On its way")
+        if away == "walks off":
+            page.keyboard.press("s", delay=300)
+            expect(name).not_to_have_text("On its way")
+        else:
+            page.mouse.move(400, 300)
+            dialog.locator(".walk").click()
+            expect(dialog.locator(".walk")).to_have_text("Free walk")
+            dialog.locator(".walk").click()
+            expect(dialog.locator(".walk")).to_have_text("End walk")
+        with page.expect_response("**/upper.js*"):
+            held[0].continue_()
+        page.wait_for_timeout(1000)
+        expect(dialog).to_have_attribute("data-space", "-1")
+        assert page.evaluate("height()") == 1.8
+        # Called again, it comes, and takes down again someone who sat on a bench upstairs, on their feet.
+        _turn_to(page, *_LIFT)
+        _tap(page, *_LIFT, 2)
+        expect(dialog).to_have_attribute("data-space", "10", timeout=ROOM_OPENS)
+        for spot in ((7.1, 4.6), (8.4, 1.6)):
+            _walk_to(page, *spot)
+            if dialog.locator(".rest").is_visible():
+                break
+        page.mouse.move(400, 300)
+        dialog.locator(".rest").click()
+        expect(dialog.locator(".rest")).to_have_text("Stand up")
+        _turn_to(page, *_LIFT)
+        _tap(page, *_LIFT, 10)
+        expect(dialog).to_have_attribute("data-space", "-1")
+        expect(dialog.locator(".rest")).to_be_hidden()
+        assert page.evaluate("height()") == 1.8
+    finally:
+        page.close()
+
+
 @pytest.mark.parametrize("dropped", ["upper.js", "sky.bin", "ring-4.json"])
 def test_the_second_floor_survives_a_dropped_download(site, dropped):
     """A download that fails leaves the visitor where they are, says so, and works the next time."""
     browser, base = site
     page = browser.new_page(viewport={"width": 1000, "height": 700}, reduced_motion="reduce")
     page.add_init_script(_SIGHT)
+    lost = [True]
     try:
-        page.route(f"**/{dropped}*", lambda route: route.abort(), times=1)
+        page.route(f"**/{dropped}*", lambda route: route.abort() if lost else route.continue_())
         dialog = _open_museum(page, base)
         caption, up = dialog.locator(".caption"), dialog.locator(".upstairs")
         through = lambda: dialog.evaluate("d => d.dispatchEvent(new CustomEvent('through', { detail: 11 }))")
@@ -8797,6 +8894,7 @@ def test_the_second_floor_survives_a_dropped_download(site, dropped):
             expect(caption).to_contain_text("did not load", timeout=ROOM_OPENS)
             expect(dialog.locator(".walk")).to_have_text("Free walk")
             expect(up).to_be_enabled()
+            lost.clear()
             up.click()
         expect(dialog).to_have_attribute("data-space", "10", timeout=ROOM_OPENS)
         page.wait_for_function("height() === 10.4")
@@ -8805,12 +8903,14 @@ def test_the_second_floor_survives_a_dropped_download(site, dropped):
             expect(caption).to_contain_text("did not load", timeout=ROOM_OPENS)
             expect(dialog).to_have_attribute("data-space", "10")
             expect(dialog.locator(".walk")).to_have_text("← Hall")
+            lost.clear()
             through()
         expect(dialog).to_have_attribute("data-space", "11", timeout=ROOM_OPENS)
         push = dialog.locator(".begin")
         push.click()
         if dropped == "ring-4.json":
             expect(caption).to_contain_text("Check the connection")
+            lost.clear()
             push.click()
         expect(dialog.locator("strong")).to_have_text("Run and hide")
     finally:

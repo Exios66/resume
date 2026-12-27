@@ -4,7 +4,6 @@ and stay small enough to fetch. Run: python3 -m pytest -q tests/python/test_atla
 
 import json
 import re
-import statistics
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -54,8 +53,8 @@ def test_every_push_has_its_words_and_its_story():
         assert (len(told["neurons"]), len(told["random"])) == (COUNTS["neurons"] // 8, COUNTS["controls"] // 8)
         for *_, theme, story in told["neurons"] + told["random"]:
             assert theme.strip() and story.strip() and "\ufffd" not in theme + story and len(story) <= 180, (layer, theme, story)
-        # The stories were recorded, not written: no two layers tell the same ones.
-        assert statistics.mode(story for *_, story in told["neurons"]) and len({story for *_, story in told["neurons"]}) > 200
+        # Nearly every neuron takes the story somewhere of its own.
+        assert len({story for *_, story in told["neurons"]}) > 1000
 
 
 def test_a_visitor_fetches_little():

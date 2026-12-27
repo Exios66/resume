@@ -1,6 +1,6 @@
 import { portraitCard } from "./field-guide.js?v=afa37efbba";
 import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=516c919b0e";
-import { compass } from "./compass.js?v=a0b6a6e4ad";
+import { compass } from "./compass.js?v=dd7329643d";
 import { interior, hallAdditions, meshed, gardenPath, roomPath } from "./rooms.js?v=4262c30756";
 import { shoal, reefSources, species, counts, reach, casters, firsts } from "./reef.js?v=d7d2e374b9";
 import { pond, pondField, overWater, residents } from "./garden.js?v=6d4d5ddd22";
@@ -1855,6 +1855,14 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   let eyes = standing, seat = null, stood;
   // How high the floor under the visitor is, the trip in the lift they are on, and what the rooms upstairs are made with.
   let ground = 0, trip = null, upper = null, sky = null;
+  // The lift that has been called and is not there yet. Whoever goes somewhere else meanwhile no longer waits for it.
+  let expected = null;
+  function callOff() {
+    if (!expected) return;
+    expected = null;
+    placard.forEach((part,i) => { part.textContent = sign[i]; });
+    asked = undefined;
+  }
   const calm = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
   const pause = dialog.querySelector(".pause-reef"), feed = dialog.querySelector(".feed"), play = dialog.querySelector(".begin"), sail = dialog.querySelector(".sail");
   const gaze = dialog.querySelector(".gaze");
@@ -1881,6 +1889,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   const inputs = new Map();
   function press(id,action) {
     if (!active || inputs.get(id)?.down) return;
+    callOff();
     inputs.set(id,{action,down:true,remaining:.1});
     start();
   }
@@ -2161,6 +2170,9 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   mark.className = "footing";
   mark.hidden = true;
   function walkTo(to) {
+    // Half way into the lift there is no floor to turn round on. The ride comes first.
+    if (goal?.aboard) return;
+    callOff();
     // Up from the seat first, then on to where they were going.
     if (seat || goal?.between) return rise(() => walkTo(to));
     ahead = aside = turning = spin = 0;
@@ -2213,6 +2225,10 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   // Where there are seats: the nearest one from here, whether a point is on one, and how high their tops are.
   const seating = { 10:{ by:(u,v,within) => upper.benchBy(u,v,within), on:(u,v) => upper.onBench(u,v), way:(...ends) => upper.upperWay(...ends), tops:[.46] },
     11:{ by:(u,v,within) => sky.plan.skySeat(u,v,within), on:(u,v) => sky.plan.onSkySeat(u,v), way:(...ends) => sky.plan.skyWay(...ends), tops:[.45,.8] }, 6:{ by:seatBy, on:onSeat, tops:[.84,.42] }, 9:{ by:waveSeat, ahead:seatAhead, on:(u,v) => onWaveSeat(u,v) && sees(x,y,u,v), way:waveWay, tops:[.45,0] } };
+  // A button about to go may still have the focus; without one inside the museum the keys would stop working.
+  function keepKeys(button) {
+    if (document.activeElement===button) dialog.querySelector(".walk").focus({ preventScroll:true });
+  }
   const offered = () => seating[room]?.by(x,y) ?? seating[room]?.ahead?.(x,y);
   // The button by the seats: it offers the nearest one, and the way up again.
   function offerSeat() {
@@ -2220,8 +2236,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     dialog.classList.toggle("seated",!!(seat || goal?.between));
     const offer = !seat && (goal?.between || !offered()) ? "" : seat ? "Stand up" : "Sit down";
     if (rest.hidden ? !offer : rest.textContent===offer) return;
-    // Walked away from by the keys, it still has the focus; without one the keys would stop working.
-    if (!offer && document.activeElement===rest) dialog.querySelector(".walk").focus({ preventScroll:true });
+    if (!offer) keepKeys(rest);
     rest.hidden = !offer;
     if (offer) rest.textContent = offer;
   }
@@ -2300,7 +2315,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (calm.matches) arrived?.();
   }
   // --- The lift, and the rooms upstairs ---
-  const landing = 1.5;
+  const landing = 1.5, opener = dialog.querySelector(".enter-room");
   // Everything a trip needs comes down the line the first time: the gallery, and for the planetarium its sky and stories.
   async function prepare(destination) {
     if (destination>=10 && !upper) {
@@ -2308,7 +2323,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       if (!life.signal.aborted) { draw.raise(made); upper = made; }
     }
     if (destination===11 && !sky) {
-      const [{ starroom },plan] = await Promise.all([import("./starroom.js?v=1ecc2f814a"),import("./planetarium.js?v=5d73631fec")]);
+      const [{ starroom },plan] = await Promise.all([import("./starroom.js?v=4712b7eb33"),import("./planetarium.js?v=86a6894576")]);
       const made = await starroom(draw,{ time:() => time, still:() => paused, here:() => active && room===11, sing, paint:() => { if (paused) paint(); else start(); },
         lookUp(to) { if (paused) tilt(to); else aim = to; },
         say(name,note,story) {
@@ -2322,6 +2337,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   const nearer = face => angle+Math.atan2(Math.sin(face-angle),Math.cos(face-angle));
   // The page's own part of a change of floor: the placard, the buttons and the sound.
   function nowIn(place) {
+    keepKeys(opener);
     room = place;
     dialog.dispatchEvent(new CustomEvent("floor",{ detail:place }));
     furnish();
@@ -2330,22 +2346,30 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   const chime = name => queueMicrotask(() => sing(name));
   // To the lift from wherever the visitor is on this floor, and into it.
   function takeLift() {
-    if (trip) return;
-    const up = room<0, wait = up ? lift.stand : 8.45, [u,v] = byLift(0,wait), face = up ? lift.turn : lift.turn+Math.PI;
+    if (trip || goal?.aboard) return;
+    const up = room<0, call = expected = {}, wait = up ? lift.stand : 8.45, [u,v] = byLift(0,wait), face = up ? lift.turn : lift.turn+Math.PI;
+    if (!upper) label("The lift","On its way","It will be here in a moment.");
     prepare(10).then(() => {
-      if (!active || trip || (room<0) !== up) return;
-      if (calm.matches) return land(up);
-      const boarded = () => { stood = { x:u, y:v }; between({ x:lift.x, y:lift.y, eye:standing, face:nearer(face) },() => setOff(up)); };
+      if (!active || trip || expected!==call) return;
+      callOff();
+      // Up from the seat first, or they would still be on it when they arrive.
+      if (calm.matches) return seat ? rise(() => land(up)) : land(up);
+      const boarded = () => { stood = { x:u, y:v }; between({ x:lift.x, y:lift.y, eye:standing, face:nearer(face), aboard:true },() => setOff(up)); };
       if (up) walkTo({ x:u, y:v, face:nearer(face), arrived:boarded });
       else walkBy(upper.upperWay(x,y,u,v),boarded,{ face:nearer(face) });
-    }).catch(() => { if (active) label("The lift","It is not running","The gallery did not load. Check the connection, then try again."); });
+    }).catch(() => {
+      if (!active || expected!==call) return;
+      expected = null;
+      label("The lift","It is not running","The gallery did not load. Check the connection, then try again.");
+    });
   }
   // The doors shut and the cab sets off.
   function setOff(up) {
     trip = { up, t:0, rate:1, rung:false };
     if (up) nowIn(10);
     // There is nothing to open on the way.
-    dialog.querySelector(".enter-room").hidden = true;
+    keepKeys(opener);
+    opener.hidden = true;
     chime("lift");
     label("The lift",up ? "Going up" : "Going down",up ? "To minds and machines. Tap to go faster." : "To the hall. Tap to go faster.");
     start();
@@ -2370,6 +2394,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   // Where a trip ends. riding: the visitor is still in the cab and will step out by themselves.
   function land(up, riding) {
     trip = null;
+    if (up) dialog.dispatchEvent(new CustomEvent("landed",{ detail:10 }));
     draw.hoist.splice(0,3,...journey(up,99).hoist);
     ground = up ? lift.up : 0;
     if (up !== (room===10)) nowIn(up ? 10 : -1);
@@ -2739,6 +2764,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   function clear() {
     // A trip that is broken off, by another window for one, ends where it was going.
     if (trip) land(trip.up);
+    // On the way into the lift they go back to where they waited for it: in the cab there is no floor to walk on.
+    if (goal?.aboard) Object.assign(goal,stood);
     if (goal?.between) { goal.arrived = undefined; settle(); }
     inputs.clear();
     drag = goal = aim = null;
@@ -2906,12 +2933,12 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     hold(on) {
       if (reading === on) return;
       reading = on;
-      if (on) clear();
+      if (on) { callOff(); clear(); }
       else regain();
     },
     enter(index,near,destination) {
       // A ride that is left half way does not end where it was going.
-      trip = null;
+      trip = expected = null;
       clear();
       seat = null;
       eyes = standing;
@@ -2953,7 +2980,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       clearTimeout(idle);
       dialog.classList.remove("observing","by-foot");
       active = false;
-      trip = null;
+      trip = expected = null;
       cancelAnimationFrame(failing);
       clear();
       seat = null;

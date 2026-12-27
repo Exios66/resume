@@ -5,7 +5,7 @@ import { charted, guide, starAt, onDome, nearest, controlAt, neurons, room } fro
 
 const written = ["atlas/ring-0.json","atlas/ring-1.json","atlas/ring-2.json","atlas/ring-3.json","atlas/ring-4.json","atlas/ring-5.json","atlas/ring-6.json","atlas/ring-7.json"];
 const fetched = async (name, kind) => {
-  const answer = await fetch(new URL(name,import.meta.url));
+  const answer = await fetch(new URL(name,import.meta.url),{ signal:AbortSignal.timeout(30000) });
   if (!answer.ok) throw Error("The atlas did not load");
   return answer[kind]();
 };
@@ -19,7 +19,8 @@ export async function starroom(draw, visitor) {
   const sky = draw.sky, words = guide(stories), rings = [];
   const stars = charted(new Uint8Array(bytes));
   sky.fill(stars);
-  // What was written in each layer comes down the line when one of its stars is first chosen.
+  // What was written in each layer comes down the line when one of its stars is first chosen, and that of the first star,
+  // which the lever pushes until another is chosen, on the way in.
   const ring = layer => rings[layer] ??= fetched(written[layer],"json").catch(error => { rings[layer] = undefined; throw error; });
   let turned = -1, last = words.dial[0], asked = 0;
   // Where the visitor is looking: a page is written there, in the middle of what the buttons leave free, and always as large.
@@ -45,12 +46,15 @@ export async function starroom(draw, visitor) {
   }
   // Both kinds of push need their layer's stories, and are dropped if the visitor has gone on to something else meanwhile.
   async function pushed(act) {
-    const own = ++asked;
+    const own = ++asked, mine = () => own === asked && visitor.here();
+    const slow = setTimeout(() => { if (mine()) show({ name:"One moment", note:"The stories of this layer are on their way." }); },400);
     try {
       const told = await ring(Math.floor(last/neurons));
-      if (own === asked && visitor.here()) act(told);
+      if (mine()) act(told);
     } catch {
-      if (own === asked && visitor.here()) show({ name:"The stories did not load", note:"Check the connection, then pull the lever again." });
+      if (mine()) show({ name:"The stories did not load", note:"Check the connection, then pull the lever again." });
+    } finally {
+      clearTimeout(slow);
     }
   }
   const bearing = ([x,y,z]) => [x,y,z-room.spring].map(c => c/(room.r-.03));
@@ -80,7 +84,14 @@ export async function starroom(draw, visitor) {
   };
   return {
     ...actions,
-    enter(calm) { asked++; turned = -1; last = words.dial[0]; sky.clear(); sky.enter(calm); },
+    enter(calm) {
+      asked++;
+      turned = -1;
+      last = words.dial[0];
+      ring(Math.floor(last/neurons)).catch(() => {});
+      sky.clear();
+      sky.enter(calm);
+    },
     // A tap: on a control of the console, or on a star. project gives where a place is on the picture. Says whether it was.
     tap(px, py, eye, way, project) {
       const control = controlAt(eye,way);

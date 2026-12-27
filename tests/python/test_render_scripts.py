@@ -532,6 +532,11 @@ class StripCommentsTests(unittest.TestCase):
         self.assertEqual(self.strip(css, "css"),
                          "@media (min-width: 1px){\n.a > b , i{content: \" { x ; } \";background: url( a;b.png )}\n.c::after{content: '; \\' }'}\n}\n")
 
+    def test_css_padding_leaves_escapes_quoted_addresses_and_long_strings_alone(self):
+        for css in (".a\\ {color:red}\n", ".a{background:url('a) { b')}\n", ".a{background:url(\"data:image/svg+xml,<g transform='rotate(4)'> { ; } </g>\")}\n",
+                    ".a::after{content:'one\\\n    two'}\n"):
+            self.assertEqual(self.strip(css, "css"), css)
+
     def test_js_keeps_strings_regexes_and_urls(self):
         js = ('/* Header. */\n(() => {\n  // a note\n  /** Doc. */\n  const u = "https://x.org/a"; // trailing\n'
               '  const r = /\\/docs\\//;\n})();\n')
