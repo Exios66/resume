@@ -8794,9 +8794,15 @@ def test_with_less_motion_the_lift_simply_arrives(site):
         expect(dialog.locator("strong")).to_have_text("Run and hide")
         expect(dialog.locator(".caption")).to_contain_text("88% on new stories")
         expect(dialog.locator(".caption .spoken")).to_contain_text("He hid under his bed")
-        frames = page.evaluate("frames3d")
-        page.wait_for_timeout(500)
-        assert page.evaluate("frames3d") == frames, "the sky is still moving"
+        # Letting go of the button draws one last picture. After that the sky stands still.
+        frames, stood = page.evaluate("frames3d"), False
+        for _ in range(6):
+            page.wait_for_timeout(500)
+            before, frames = frames, page.evaluate("frames3d")
+            stood = before == frames
+            if stood:
+                break
+        assert stood, "the sky is still moving"
         page.mouse.move(180, 300)
         dialog.locator(".walk").click()
         expect(dialog.locator("strong")).to_have_text("The gallery")
