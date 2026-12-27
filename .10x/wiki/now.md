@@ -43,7 +43,7 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| #248 | The museum's second floor: the lift, the gallery and the planetarium ([page](areas/second-floor.md)) | a draft until the owner has seen the finished floor and says to merge |
+| #248 | The museum's second floor: the lift, the gallery and the planetarium ([page](areas/second-floor.md)) | the owner approved it on 27 December, to land once every check passed |
 | #234 | The Mandalay Bay pages rewritten for the rebuilt game | another session's, base `main`; leave `projects/degen-llms*` to it |
 | #238 | GPAs corrected on the résumé, About and Research | another session's, base `main`; leave the GPA lines to it |
 
