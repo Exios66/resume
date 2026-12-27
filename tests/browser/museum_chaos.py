@@ -107,6 +107,10 @@ GALLERY_BENCHES = [k * math.pi / 3 for k in range(6)]
 COUCHES = [side * turn for side in (-1, 1) for turn in (.95, 2.08)]
 
 
+# The pictures the 3D view is painted with. The hall's own stills are the only ones a fault may lose.
+WALK_PICTURES = {"murals.webp", "moonless.webp", "signs.webp"}
+
+
 def by_the_lift(x, y):
     """How far to the side of the lift's own way a place is, and how far out from the middle of the hall."""
     return abs(x * math.cos(math.pi / 6) - y * .5), x * .5 + y * math.cos(math.pi / 6)
@@ -300,7 +304,7 @@ class MuseumChaos:
                 # would. The 3D view's own files are only delayed: losing one turns Free walk off for the
                 # visit by design (test_rotunda_walk_fallback), which would end the walking part of the run.
                 name = url.split("?")[0].rsplit("/", 1)[-1]
-                if rng.random() < .15 and name.endswith(".webp") and name != "murals.webp":
+                if rng.random() < .15 and name.endswith(".webp") and name not in WALK_PICTURES:
                     return route.abort()
                 self.page.wait_for_timeout(int(rng.random() * 300))
                 route.continue_()
