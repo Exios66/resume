@@ -795,7 +795,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 @media (max-height: 510px) and (min-width: 541px) and (max-width: 600px) {
   .rotunda[data-space="11"] .tools { flex-wrap: nowrap; }
   .rotunda[data-space="11"] .tools > * { flex: 1 1 auto; padding-inline: 4px; font-size: 13px; }
-  .rotunda[data-space="11"] :is(.compass,.hud) { top: 60px; }
+  .rotunda[data-space="11"] :is(.compass:not([aria-expanded="true"]),.hud) { top: 60px; }
 }
 @media (forced-colors: active) {
   .tools { border-color: ButtonText; }

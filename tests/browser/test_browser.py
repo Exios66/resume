@@ -8859,6 +8859,11 @@ def test_the_story_in_the_planetarium_is_level_large_and_clear_of_the_controls(s
         dialog.locator(".begin").click()
         expect(dialog.locator(".caption .spoken")).to_contain_text("The AI goes on, this star pushed: saw a big dog")
         held(least)
+        if width == 568:
+            page.mouse.move(width / 2, height / 2)
+            dialog.locator(".compass").click()
+            chart = dialog.locator(".compass").bounding_box()
+            assert chart["y"] >= 0 and chart["y"] + chart["height"] <= height and chart["width"] > 150, chart
         if width == 375:
             page.evaluate("leaf.letters = []")
             page.set_viewport_size({"width": height, "height": width})
@@ -9059,9 +9064,20 @@ def test_a_gallery_that_never_comes_is_given_up(site):
         expect(name).to_have_text("On its way")
         expect(name).to_have_text("It is not running", timeout=10000)
         assert len(held) == 1
-        # It comes after all: the next call is answered.
-        held[0].continue_()
+        # Whoever walks away from it reads what they stand before, which is nothing here.
+        page.keyboard.down("s")
+        expect(name).to_have_text("Free walk", timeout=15000)
+        page.keyboard.up("s")
+        # It comes after all: the next call is answered, and what was said of the last one is gone at once.
+        _turn_to(page, *_LIFT)
         _tap(page, *_LIFT, 2)
+        expect(name).to_have_text("It is not running", timeout=10000)
+        with page.expect_response("**/upper.js*"):
+            held[0].continue_()
+        page.wait_for_timeout(500)
+        page.emulate_media(reduced_motion="no-preference")
+        _tap(page, *_LIFT, 2)
+        expect(name).to_have_text(re.compile("Free walk|Upstairs"))
         expect(dialog).to_have_attribute("data-space", "10", timeout=ROOM_OPENS)
     finally:
         page.close()

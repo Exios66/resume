@@ -1862,9 +1862,11 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   function callOff() {
     const told = expected?.told;
     expected = null;
-    if (!told) return;
+    if (told) reread();
+  }
+  // In the hall the placard goes back to what the visitor stands before now, which may not be what it was before it spoke.
+  function reread() {
     asked = undefined;
-    // The placard goes back to what the visitor stands before now, which may not be what it was when they called.
     if (active && room<0 && dialog.dataset.space === "-1") update(within(),true);
   }
   const calm = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
@@ -2381,6 +2383,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (trip || goal?.aboard) return;
     const up = room<0, call = expected = { told:!upper }, wait = up ? lift.stand : 8.45, [u,v] = byLift(0,wait), face = up ? lift.turn : lift.turn+Math.PI;
     if (call.told) label("The lift","On its way","It will be here in a moment.");
+    else if (up && asked) reread();
     prepare(10).then(() => {
       if (!active || trip || expected!==call) return;
       callOff();
@@ -2539,6 +2542,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     const poses = draw.poses(), rect = canvas.getBoundingClientRect();
     const koi = () => { for (let o=0;o<visitors[0][2]*8;o+=8) if (sight([poses[o],poses[o+1],poses[o+2]],.3,rect)) return true; };
     if (room===6 ? chosen ? hanging(chosen.bones,rect) : selected>=0 && project(selected,poses,rect) : chosen && (chosen.key==="v0" ? koi() : sight(chosen.at(),.3,rect))) return;
+    if (room<0) return reread();
     placard.forEach((part,i) => { part.textContent = sign[i]; });
     asked = chosen = undefined;
     selected = -1;
