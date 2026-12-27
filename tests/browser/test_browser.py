@@ -8698,8 +8698,9 @@ def test_a_visitor_can_take_the_lift_and_find_the_planetarium(site):
         expect(dialog).to_have_attribute("data-space", "10", timeout=15000)
         page.wait_for_function("height() === 10.4")
         assert math.dist(page.evaluate("pose().slice(0, 2)"), (8.9, 0)) < .2
-        for spot in ((8.4, 1.6), (7.1, 4.6), (5.3, 6.6)):
-            _walk_to(page, *spot)
+        # From well to the side, the way to its door leads the eyes off the lift, and the button goes.
+        for spot in ((8.4, 1.6), (6.5, 4.1)):
+            _walk_to(page, *spot, near=.3)
         _turn_to(page, *_LIFT)
         expect(enter).to_have_text("Go down")
         enter.focus()
@@ -8843,9 +8844,11 @@ def test_a_lift_that_is_slow_to_come_does_not_fetch_a_visitor_back(site, away):
         assert held, "the lift was not called"
         name = dialog.locator("strong")
         expect(name).to_have_text("On its way")
+        page.keyboard.press("ArrowRight", delay=100)
+        expect(name).to_have_text("On its way")
         if away == "walks off":
             page.keyboard.press("s", delay=300)
-            expect(name).not_to_have_text("On its way")
+            expect(name).to_have_text("Free walk")
         else:
             page.mouse.move(400, 300)
             dialog.locator(".walk").click()

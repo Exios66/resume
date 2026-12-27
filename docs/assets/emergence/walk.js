@@ -1858,9 +1858,10 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   // The lift that has been called and is not there yet. Whoever goes somewhere else meanwhile no longer waits for it.
   let expected = null;
   function callOff() {
-    if (!expected) return;
+    const before = expected?.before;
     expected = null;
-    placard.forEach((part,i) => { part.textContent = sign[i]; });
+    if (!before) return;
+    placard.forEach((part,i) => { part.textContent = before[i]; });
     asked = undefined;
   }
   const calm = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
@@ -1889,7 +1890,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   const inputs = new Map();
   function press(id,action) {
     if (!active || inputs.get(id)?.down) return;
-    callOff();
+    // Turning on the spot is still waiting for the lift.
+    if (["up","down","a","d"].includes(action)) callOff();
     inputs.set(id,{action,down:true,remaining:.1});
     start();
   }
@@ -2348,6 +2350,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   function takeLift() {
     if (trip || goal?.aboard) return;
     const up = room<0, call = expected = {}, wait = up ? lift.stand : 8.45, [u,v] = byLift(0,wait), face = up ? lift.turn : lift.turn+Math.PI;
+    // What the placard said before, for those who do not wait.
+    if (!upper) call.before = placard.map(part => part.textContent);
     if (!upper) label("The lift","On its way","It will be here in a moment.");
     prepare(10).then(() => {
       if (!active || trip || expected!==call) return;

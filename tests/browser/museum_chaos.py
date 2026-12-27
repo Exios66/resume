@@ -462,11 +462,13 @@ class MuseumChaos:
     def _come_to_rest(self):
         """With motion on, a tap or a doorway sets off a walk that ends by itself. It must end."""
         for _ in range(24):
-            at = self.state()["last"]
+            before = self.state()
             self.page.wait_for_timeout(1200)      # longer than a frame takes on a busy CPU-drawn run
-            now = self.state()["last"]
-            # In the lift one stands still and is on the way all the same: the doors open and one steps out.
-            if self.state()["riding"]:
+            later = self.state()
+            at, now = before["last"], later["last"]
+            # In the lift one stands still and is on the way all the same: the doors open and one steps out. A ride that
+            # ended between the two looks has not shown that step yet.
+            if before["riding"] or later["riding"]:
                 continue
             if not at or not now or at[0] == now[0] or math.hypot(now[2] - at[2], now[3] - at[3]) < 1e-6:
                 break

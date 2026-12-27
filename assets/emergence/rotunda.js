@@ -471,6 +471,13 @@ export function createGallery(dialog, models, portrait, observe) {
   function updateWalk(i) {
     if (target === i) return;
     target = i;
+    const held = document.activeElement;
+    beside(i);
+    // The button for what one has turned away from is gone. The keys go on working from the one that is always there.
+    if (held?.hidden && dialog.contains(held)) walkButton.focus({ preventScroll:true });
+  }
+  // The placard and its buttons, for what the visitor stands before.
+  function beside(i) {
     const upstairs = dialog.dataset.space === "10";
     if (upstairs) enter.hidden = link.hidden = true;
     if (i === "lift") {
@@ -578,6 +585,7 @@ export function createGallery(dialog, models, portrait, observe) {
   function back() {
     if (dialog.dataset.space !== "11") return leaveWalk();
     arrive(10);
+    been.add(10);
     walk.backUpstairs();
   }
   async function visit(destination) {
