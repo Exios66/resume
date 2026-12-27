@@ -15,6 +15,7 @@ evidence. Long-form notes up to 19 December 2026 are in
 
 | Date | PR or run | What shipped |
 | --- | --- | --- |
+| 2026-12-27 | #249 | The museum's picture gets its sharpness back after a stall, and keeps it on a phone held to 30 frames a second; a reviewed plan for the Hall of Mirrors |
 | 2026-12-27 | #248 | The museum's second floor, Minds and machines: a lift, a gallery round the vault and the Neuron Atlas planetarium, where the AI's recorded stories are written across the sky |
 | 2026-12-26 | #247 | A Wave Laboratory that never answers is given up after twelve seconds, and the lines along the aquarium tunnel's floor are dark steel |
 | 2026-12-26 | #246 | A crystal chandelier under the aquarium's dome, dark steel and pewter where its fittings were gold, and a Tide hall computer that always runs the Wave Laboratory published at that moment |

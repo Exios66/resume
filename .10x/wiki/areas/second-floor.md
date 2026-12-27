@@ -37,7 +37,7 @@ nature and simple rules. The owner chose the theme and its first exhibit. Rooms 
 - With reduced motion there is no ride: `land()` puts the visitor upstairs, or down again, at once.
 - A room chosen during a ride drops the ride (`trip = null` in `enter()`). Otherwise the ride would end after the new room opened.
 - The hall's still pictures show the lift: bake them again with `make-hall.cjs` after changing it.
-- The next room is the Hall of Mirrors (Psychometric Digital Twin). It shows published averages only, never a person's answers.
+- The next room is the Hall of Mirrors (Psychometric Digital Twin, [plan](../../specs/2026-12-27-hall-of-mirrors-design.md)). It shows published averages only, never a person's answers.
 
 ## Proof
 

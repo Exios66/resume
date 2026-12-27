@@ -41,6 +41,10 @@ updated: 2026-12-22
   the local build, whose `docs/` equals what Pages serves.
 - Freeze view-transition evidence with `document.getAnimations()` at one shared time.
 
+- A slow frame is not always the picture's fault. A phone may hold a page to 30 frames a second, or stall while a room is set
+  up. `frameBudget()` in `walk.js` once answered both with ever fewer pixels, for good (352 on the owner's iPhone, #249).
+  Lower the detail only while that makes frames quicker, and give it back afterwards.
+
 ## Content and claims
 
 - Do not invent display titles, employment, results or a project's stage ([Owner](owner.md)).

@@ -3126,12 +3126,16 @@ def test_a_failed_download_is_still_explained_once_the_hall_is_painted(site):
 
 def _press_awake(page, dialog, name, x, y):
     """Move the pointer and press a button of the walk. On a busy machine six seconds can pass between the two, and
-    then the controls have faded and the picture takes the click: move again, as a visitor would."""
+    then the controls have faded and the picture takes the click: move again, as a visitor would. A press can also count
+    and still be reported late. The button has another name by then, so there is nothing left to press."""
+    button = page.get_by_role("button", name=name)
     for last in (False, False, False, True):
         dialog.locator(".walk-view").hover(position={"x": x, "y": y})
         try:
-            return page.get_by_role("button", name=name).click(timeout=30000 if last else 5000)
+            return button.click(timeout=30000 if last else 5000)
         except PlaywrightTimeout:
+            if button.count() == 0:
+                return
             if last:
                 raise
 
@@ -3252,7 +3256,7 @@ def test_aquarium_species_guide_and_observing(site, width):
         expect(dialog.locator(".species")).to_be_visible()
         # Press Pause from the keyboard. Focus wakes controls that faded while slow software
         # frames drew, and needs no hit test, which a fade can race under parallel load.
-        dialog.locator(".pause-reef").press("Enter")
+        dialog.locator(".pause-reef").press("Enter", timeout=90000)
         expect(dialog.locator(".pause-reef")).to_have_text("Play")
         page.evaluate("""() => {
           const gl=document.querySelector('.walk-view').getContext('webgl2');
@@ -3837,7 +3841,10 @@ def test_museum_ambient_sound_is_opt_in_and_follows_the_space(site, width):
       window.hear = async () => {
         const sum = new Float64Array(tap.frequencyBinCount), bins = new Float32Array(sum.length);
         let rms = 0;
-        for (const end = performance.now()+3000; performance.now() < end; await new Promise(r => setTimeout(r, 90))) {
+        // Three seconds by the sound's own clock, which a busy computer slows. There the notes come late as well, so this
+        // listens on for up to half a minute until some are heard. Undisturbed, no three seconds of a space stay under .005.
+        const end = tap.context.currentTime+3, late = performance.now()+30000;
+        for (; (tap.context.currentTime < end || rms <= .003) && performance.now() < late; await new Promise(r => setTimeout(r, 90))) {
           tap.getFloatFrequencyData(bins);
           rms = Math.max(rms, listen().rms);
           bins.forEach((db, i) => { sum[i] += 10 ** (db/10); });
@@ -5034,6 +5041,12 @@ _UNDRAWN = """(() => {
   }
   window.frames3d = 0; window.pose = () => pose.slice();
 })()"""
+# A clock that every frame moves on by as much as the test says, so a busy machine changes nothing.
+_PACED = """(() => {
+  let now = 1000; const next = window.requestAnimationFrame.bind(window);
+  window.pace = () => 1000/60; performance.now = () => now;
+  window.requestAnimationFrame = call => next(() => { now += window.pace(); call(now); });
+})()"""
 _SPACES = {-1: "Free walk", 0: "Twin orbits", 1: "Flight deck", 2: "Axon grove", 3: "Tide hall", 4: "Spiral pavilion",
            5: "The lattice", 6: "Grand aquarium", 7: "Glass garden", 8: "Sorting hall", 9: "Wave room", 10: "The gallery", 11: "Planetarium"}
 # The spaces reached with a button of their own.
@@ -5992,6 +6005,34 @@ def test_the_guest_book_lies_open_on_its_lectern(site):
         page.mouse.click(400, 468)
         expect(dialog.locator(".approach")).to_have_text("Step back")
         assert page.locator(".book").count() == 0
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("pace", ["let n = 0; window.pace = () => n++ < 9 ? 160 : 1000/60", "window.pace = () => 1000/30",
+                                  "let n = 0; window.pace = () => n++ < 9 ? 160 : 1000/30"],
+                         ids=["a stall at the door", "held to 30 frames a second", "both"])
+def test_the_wave_room_stays_sharp_on_a_phone(site, pace):
+    """The owner's iPhone showed the wave room in blocks some seven pixels wide. A second of stalls at the door, or a phone
+    that holds the page to 30 frames a second, used to bring the picture down to 352 pixels for good."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 430, "height": 775}, device_scale_factor=3, reduced_motion="no-preference")
+    page.add_init_script(_UNDRAWN)
+    page.add_init_script(_PACED)
+    try:
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, 9)
+        expect(dialog).to_have_attribute("data-space", "9", timeout=ROOM_OPENS)
+        page.evaluate(f"() => {{ {pace}; window.sizes = []; window.until = performance.now()+12000; }}")
+        page.wait_for_function("""() => {
+          const tall = document.querySelector('.walk-view').height;
+          if (tall !== sizes.at(-1)) sizes.push(tall);
+          return performance.now() > until;
+        }""", polling=20, timeout=60000)
+        tall = page.locator(".walk-view").bounding_box()["height"]
+        sizes = page.evaluate("sizes")
+        assert len(sizes) > 1, f"nothing tried the picture's size: {sizes}"
+        assert sizes[-1] >= 2*tall-2, f"{sizes} pixels on a view {tall} points tall"
     finally:
         page.close()
 
@@ -6960,10 +7001,14 @@ def test_museum_controls_fit_every_screen(site, width, height):
           return [...c.querySelectorAll('.terminal-bar *')].every(e => !e.checkVisibility() || e.getBoundingClientRect().right <= glass.right) && screen.clientHeight > innerHeight * .4; }""")
         page.keyboard.press("Escape")
         expect(computer).to_be_hidden()
-        # A study room, with its exhibit's button.
+        # A study room, with its exhibit's button. The controls fade while nobody moves, and a busy computer can take that
+        # long to put the old one away: move first, as a visitor would.
+        page.mouse.move(width / 2, height / 2 + 9)
+        page.mouse.move(width / 2, height / 2)
         dialog.locator(".walk").click()
         dialog.locator(".enter-room").click()
         expect(dialog).to_have_attribute("data-space", "1", timeout=ROOM_OPENS)
+        page.mouse.move(width / 2, height / 2)
         dialog.locator(".pause-reef").click()
         expect(dialog.locator(".begin")).to_be_visible()
         assert dialog.evaluate(CONTROL_FAULTS) == [], "study room"
