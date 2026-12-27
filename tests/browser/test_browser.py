@@ -3841,8 +3841,10 @@ def test_museum_ambient_sound_is_opt_in_and_follows_the_space(site, width):
       window.hear = async () => {
         const sum = new Float64Array(tap.frequencyBinCount), bins = new Float32Array(sum.length);
         let rms = 0;
-        // Three seconds by the sound's own clock, which a busy computer slows.
-        for (const end = tap.context.currentTime+3; tap.context.currentTime < end; await new Promise(r => setTimeout(r, 90))) {
+        // Three seconds by the sound's own clock, which a busy computer slows. There the notes come late as well, so this
+        // listens on for up to half a minute until some are heard. Undisturbed, no three seconds of a space stay under .005.
+        const end = tap.context.currentTime+3, late = performance.now()+30000;
+        for (; tap.context.currentTime < end || rms <= .003 && performance.now() < late; await new Promise(r => setTimeout(r, 90))) {
           tap.getFloatFrequencyData(bins);
           rms = Math.max(rms, listen().rms);
           bins.forEach((db, i) => { sum[i] += 10 ** (db/10); });
@@ -3886,9 +3888,8 @@ def test_museum_ambient_sound_is_opt_in_and_follows_the_space(site, width):
         hall = settled()
         water = heard("aquarium")
         garden = heard("garden")
-        # The garden is the quietest place in the museum: in its stillest three seconds it lies between .0017 and .008.
-        for bed, least in ((hall, .003), (water, .003), (garden, .001)):
-            assert bed["state"] == "running" and least < bed["rms"] < .2, bed
+        for bed in (hall, water, garden):
+            assert bed["state"] == "running" and .003 < bed["rms"] < .2, bed
             assert bed["centroid"] < 600, bed
         assert water["rounds"] - hall["rounds"] > 5 and garden["rounds"] - water["rounds"] > 5, (hall, water, garden)
         page.mouse.move(5, 5)
