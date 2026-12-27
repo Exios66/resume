@@ -1,0 +1,45 @@
+"""The review bots' instructions must keep pointing at files that exist, and both bots must skip the same generated files."""
+import glob
+import json
+import re
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+RABBIT = (ROOT / ".coderabbit.yaml").read_text(encoding="utf-8")
+CODEANT = {name: json.loads((ROOT / ".codeant" / f"{name}.json").read_text(encoding="utf-8")) for name in ("configuration", "instructions", "review")}
+RULES = CODEANT["instructions"]["instructions"] + CODEANT["review"]["rules"]
+FILES = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\0")
+
+
+def _files(pattern):
+    """The tracked files a pattern names, with {a,b} read as either."""
+    group = re.search(r"\{([^}]*)\}", pattern)
+    if group:
+        return [file for part in group[1].split(",") for file in _files(pattern.replace(group[0], part, 1))]
+    match = re.compile(glob.translate(pattern, recursive=True, include_hidden=True)).match
+    return [file for file in FILES if match(file)]
+
+
+@pytest.mark.parametrize("pattern", re.findall(r'^    - path: "(.*)"$', RABBIT, re.M) + sorted({pattern for rule in RULES for pattern in rule["files"]}))
+def test_every_instruction_is_about_files_that_exist(pattern):
+    assert _files(pattern), f"no file is named {pattern}"
+
+
+def test_both_bots_skip_the_same_files():
+    skipped = {pattern for pattern in re.findall(r'^    - "!(.*)"$', RABBIT, re.M) if "node_modules" not in pattern}
+    rabbit = {file for pattern in skipped for file in _files(pattern)}
+    excluded = CODEANT["configuration"]["file_filters"]["config"]["exclude_files"]
+    codeant = {file for pattern in excluded if "node_modules" not in pattern for file in _files(pattern)}
+    assert rabbit == codeant
+    assert "docs/index.html" in codeant and "docs/assets/emergence/walk.js" in codeant
+    assert "assets/emergence/walk.js" not in codeant
+
+
+def test_the_rules_are_whole():
+    names = [rule["id"] for rule in RULES]
+    assert len(names) == len(set(names)) and all(rule["description"] and rule["scope"] == ["pr"] for rule in RULES)
+    # CodeRabbit refuses a longer tone, and with it the whole file.
+    assert len(re.search(r'^tone_instructions: "(.*)"$', RABBIT, re.M)[1]) <= 250

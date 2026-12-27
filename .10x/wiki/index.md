@@ -29,6 +29,7 @@ the source wins; fix the page in the same pull request.
 - [Issues](issues.md): open tracks and what each still needs.
 - [Projects](projects.md): the 20 case studies, their repositories and number checkers.
 - [History](history.md): one line per shipped change, November to December 2026.
+- [Reviewers](reviewers.md): what the review bots get right and wrong here, and how to teach them.
 - [Reviews](reviews.md): what each evidence folder proves and where it lives now.
 
 ## Areas of the code
@@ -71,8 +72,9 @@ graph LR
   n14["Pitfalls"]
   n15["Projects"]
   n16["Quality bars"]
-  n17["Reviews"]
-  n18["Workflow"]
+  n17["Reviewers"]
+  n18["Reviews"]
+  n19["Workflow"]
   n1 --> n16
   n2 --> n1
   n2 --> n3
@@ -89,12 +91,13 @@ graph LR
   n6 --> n4
   n6 --> n9
   n6 --> n15
-  n6 --> n18
-  n7 --> n17
+  n6 --> n17
+  n6 --> n19
+  n7 --> n18
   n8 --> n3
   n9 --> n4
   n9 --> n15
-  n9 --> n17
+  n9 --> n18
   n11 --> n13
   n12 --> n3
   n12 --> n4
@@ -103,7 +106,7 @@ graph LR
   n12 --> n10
   n12 --> n13
   n12 --> n16
-  n12 --> n18
+  n12 --> n19
   n13 --> n3
   n14 --> n2
   n14 --> n13
@@ -112,12 +115,12 @@ graph LR
   n15 --> n7
   n15 --> n13
   n16 --> n4
-  n17 --> n9
-  n18 --> n2
-  n18 --> n4
   n18 --> n9
-  n18 --> n10
-  n18 --> n11
-  n18 --> n12
+  n19 --> n2
+  n19 --> n4
+  n19 --> n9
+  n19 --> n10
+  n19 --> n11
+  n19 --> n12
 ```
 <!-- graph:end -->

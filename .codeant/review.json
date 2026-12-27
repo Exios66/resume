@@ -2,14 +2,20 @@
   "rules": [
     {
       "id": "never-weaken-a-check",
-      "description": "Do not delete, skip or loosen a test, and do not lower a threshold or drop a page or viewport from the audit (autoresearch.audit.cjs, autoresearch.checks.sh, scripts/hillclimb/), unless the pull request lists it under 'Tests changed on purpose' or starts a new measured segment.",
+      "description": "Do not delete, skip or loosen a test, and do not lower a threshold or drop a page or viewport from the audit (autoresearch.audit.cjs, autoresearch.checks.sh, scripts/hillclimb/), unless the pull request lists it under 'Tests changed on purpose' or starts a new measured segment. Read those two places first and stay silent if the change is listed with a reason. Long waits in tests/browser/ bound a hang and are not speed targets: the 3D rooms are drawn without a graphics card there. Skips for root are deliberate.",
       "files": ["tests/**", "autoresearch.*", "scripts/hillclimb/**"],
       "scope": ["pr"]
     },
     {
       "id": "new-behaviour-has-a-failing-test",
-      "description": "A new or changed behaviour in a build script, a Lua filter or site.js needs a test that fails without the change.",
+      "description": "A new or changed behaviour in a build script, a Lua filter or site.js needs a test that fails without the change. Look first for a test that already covers it, also in another language's suite (tests/lua, tests/node, tests/python, tests/browser). For the number checkers in scripts/content/, ask for one wrong-figure case per kind of check, not one per figure, and put all missing cases of one file in a single comment.",
       "files": ["scripts/**", "assets/js/**"],
+      "scope": ["pr"]
+    },
+    {
+      "id": "a-test-that-cannot-fail",
+      "description": "Flag an assertion that holds for the wrong reason: generic text or a common number matched anywhere on a page, a loop that may run zero times, a missing value that is skipped instead of failing, a sample taken while something still moves.",
+      "files": ["tests/**", "scripts/content/**"],
       "scope": ["pr"]
     },
     {
@@ -20,7 +26,7 @@
     },
     {
       "id": "status-notes-match-reality",
-      "description": "Notes under .10x/ (the agent wiki, metrics, specs) must not call work merged, deployed or live before it is, a number quoted there must match the change, and no screenshots, recordings or logs may be committed there (they go to the evidence branch).",
+      "description": "The notes under .10x/ describe main, and a line reaches main only when its own pull request lands. So a line in now.md or history.md that calls this same pull request shipped, merged or part of main is right: never ask to remove, move or reword it. Flag only a line that calls a different, still open pull request merged, or that calls something live, deployed, released or checked before it was. A number or date quoted there must match the change and the other pages. No screenshots, recordings or logs may be committed there (they go to the evidence branch).",
       "files": [".10x/**"],
       "scope": ["pr"]
     }

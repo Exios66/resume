@@ -2,6 +2,8 @@
 # CodeRabbit review settings for this Quarto portfolio. Reference: https://docs.coderabbit.ai/reference/configuration
 # Goal: spend the review on hand-written sources. docs/ is Quarto output and once pushed a PR past the
 # reviewer's file limit, so it is filtered out; findings should point at the source that generates it.
+# The guidance below comes from what became of about 500 findings on earlier pull requests (.10x/wiki/reviewers.md).
+# tests/python/test_review_bots.py checks that every path here still exists and that both bots skip the same files.
 language: en-US
 tone_instructions: "Plain, specific and brief. Name the file, the reader-visible effect and the check that would catch it. No praise, no restating the diff."
 early_access: false
@@ -12,6 +14,12 @@ reviews:
   poem: false
   review_status: true
   collapse_walkthrough: true
+  # Parts of the walkthrough nobody here acts on.
+  sequence_diagrams: false
+  estimate_code_review_effort: false
+  suggested_labels: false
+  suggested_reviewers: false
+  in_progress_fortune: false
   path_filters:
     - "!docs/**"
     - "!.autoresearch/**"
@@ -28,6 +36,22 @@ reviews:
     - "!**/*.woff2"
     - "!node_modules/**"
   path_instructions:
+    - path: "**/*"
+      instructions: |
+        What makes a finding worth posting here:
+        - It names an input or a state, what then goes wrong for a visitor or a maintainer, and the line that causes it.
+          The best past findings did this: "start a lift request, end the walk, reopen the hall: the old request lands".
+          Trace the failure to its end first. If a guard elsewhere already stops it, do not post.
+        - One cause, one comment, listing every place it shows. Do not repeat it per file or in the summary.
+        - A test or check that cannot fail for the reason it claims is a real defect. So is a comment, a docstring or a
+          "stale" note that says something the code no longer does.
+        Settled; do not raise again:
+        - Before commenting on a changed or loosened test, read "Tests changed on purpose" in the description. If it is
+          listed with a reason, comment only when the reason is wrong.
+        - If a thread was answered "kept on purpose" or "not changed" with a reason, raise it again only when the code
+          under it changed in a way that defeats the reason.
+        - Screenshots and recordings live on the `evidence` branch by design. Links to it are not broken evidence.
+        - Severity follows the reader. Wording in notes under .10x/ is minor at most.
     - path: "**/*.qmd"
       instructions: |
         These are the site's pages. Review them as published writing and as claims about real projects.
@@ -41,7 +65,11 @@ reviews:
           titles of 60 characters or fewer. Mention a new breach; do not rewrite the author's voice.
         - The degree is "Master of Science in Psychology: Data Science in Human Behavior" (UW-Madison, December 2026),
           a psychology degree with a heavy data science concentration. Flag any other wording of it.
-        - resume.qmd must still print on two pages, and its PDF is regenerated with scripts/build/make-resume-pdf.py.
+        - A card or a summary must keep the limit its case study puts on a number: which subset, which model or method,
+          in-sample or held out, one insurer or many, "at standard stakes". A dropped qualifier is a defect. This has been
+          the most useful kind of finding on these pages, so compare every changed number with its case study.
+        - resume.qmd is full: it must still print on two pages, and it has about one line to spare. Do not ask for terms to be
+          explained or text to be added there; the linked case studies explain them. Its PDF is regenerated with scripts/build/make-resume-pdf.py.
     - path: "styles.css"
       instructions: |
         One stylesheet serves every page, and the heaviest phone page has almost no weight to spare.
@@ -55,6 +83,35 @@ reviews:
       instructions: |
         The site must work without JavaScript and ship no framework. Flag code that breaks keyboard use, focus,
         or the no-script reading of a page, and any listener or fetch that runs before it is needed.
+    - path: "{emergence.qmd,assets/emergence/**}"
+      instructions: |
+        The Museum of Emergence: a 3D walk drawn with WebGL 2 in plain ES modules, with no library, and a flat guide for
+        browsers that cannot draw it. Most defects found here were about time and state, so look there first:
+        - Work that finishes late. After every await, timeout, animation frame, image or fetch, ask what happens if the
+          visitor has meanwhile left the room, closed the museum, reopened it, taken the lift or chosen something else.
+          It must notice and do nothing, and must not leave a listener, a sound or a GPU resource behind.
+        - Interruption. Blur, Escape, a second pointer, a held key, a right click or a lost WebGL context halfway through a
+          walk, a seat, a ride or a transition must leave the visitor standing on open floor and able to go on.
+        - Focus. When a button is hidden while it has the keyboard's focus, focus must move somewhere that still works.
+        - Reduced motion and a paused clock must reach the same end state at once, by every route.
+        - Downloads fail and stall. Each needs a time limit, a message a visitor understands and a way to try again.
+        - Shaders: pow() with a negative base, division by zero, a value read back in other units than it was stored in.
+        - Controls and text at 320, 375 and 1280 px, on a phone on its side (812 by 375) and at the height Safari's bars
+          leave (375 by 553): nothing may overlap, be cut off or fall under 14 px, and tap targets stay 44 px.
+        - Sound is silent until pressed, starts and stops without a click, and stays soft.
+        Settled; do not raise:
+        - The museum has one night look and reads no colour theme. Do not ask for light and dark captures or styles.
+        - Controls fade when nobody moves, also with the mouse's focus on them; the keyboard's focus keeps them. The button
+          that hides the controls may fade almost away. On phones action buttons fill their row.
+        - What an AI wrote is recorded, never generated in the page. Its odd grammar is the exhibit; do not correct it.
+        - `data-guest-book` in emergence.qmd is empty until the owner connects a store. While it is empty no older script is
+          deployed and there are no signatures to migrate.
+    - path: "scripts/guestbook/**"
+      instructions: |
+        A Google Apps Script the owner deploys by hand, apart from the site. What visitors sign is shown only after the
+        owner approves it. Look for ways to store more than a name, a message and room marks, to show an unapproved entry,
+        or to run a formula in the sheet. A room added in assets/emergence/ needs its mark in the script's list, once.
+        While `data-guest-book` in emergence.qmd is empty nothing is deployed: raise no upgrade, rollback or migration risk.
     - path: "scripts/filters/*.lua"
       instructions: |
         Pandoc Lua filters. Lua patterns work on bytes: multi-byte characters (·, •, –, ≥) must be compared as whole
@@ -63,9 +120,15 @@ reviews:
         filter (scripts/filters/charts.lua); both run in autoresearch.checks.sh and quick-checks.sh.
     - path: "scripts/build/**"
       instructions: |
-        Generators and the post-render step that writes docs/. Output must be deterministic. A script must check its
-        inputs before it opens an output file. Text hidden from one medium (print-only or screen-only) must not be
+        Generators and the post-render step that writes docs/. Output must be deterministic. A script must read and check
+        all its inputs, and make every output, before it replaces the first file. Files are read and written as UTF-8 by
+        name. Regular expressions over CSS and HTML must survive escapes, quoted strings and comments. Text hidden from one medium (print-only or screen-only) must not be
         indexed twice in docs/search-index.json.
+    - path: "scripts/content/**"
+      instructions: |
+        Checkers that compare the numbers on a page with the project's recorded results. Look for a check that passes when
+        the page is wrong: a figure found anywhere in the text, a missing figure that is skipped, a condition read from
+        only the first row. Ask for one wrong-figure test per kind of check, not one per figure.
     - path: "scripts/hillclimb/**"
       instructions: |
         The audit, the checks and the evidence tools. They are fixed within a measured segment: flag any change that
@@ -78,11 +141,19 @@ reviews:
       instructions: |
         Flag a test that was deleted, skipped, loosened or rewritten to match new output without the pull request
         listing it under "Tests changed on purpose". A new behaviour should come with a test that fails without it.
+        Look for assertions that hold for the wrong reason: generic text matched anywhere on a page, a loop that may run
+        zero times, a stale element, a sample taken while something still moves.
+        Long waits in tests/browser/ bound a hang and are not speed targets: the 3D rooms are drawn without a graphics card
+        there. Skips for root are deliberate, because agent containers run as root.
     - path: ".10x/**"
       instructions: |
         The agent wiki (.10x/wiki/), metrics, specs and decisions. Check that they agree with each other and with the
-        diff: a task is not "merged" or "live" before it is, and a number quoted here matches the pull request. Wiki
-        pages stay short and linked (scripts/wiki/kg.py check); now.md is rewritten, not appended. Screenshots,
+        diff: a number quoted here matches the pull request, and dates and counts match between pages.
+        These pages describe `main`, and a line reaches `main` only when its own pull request lands. So a line in now.md or
+        history.md that calls this same pull request shipped is right; do not ask to remove or reword it. Do flag a line that
+        calls another open pull request merged, or anything live, deployed, released or checked before it was.
+        Wiki pages stay short and linked. scripts/wiki/kg.py check decides the length and leaves the generated graph in
+        index.md out of the count, so trust it over a line count of the file. now.md is rewritten, not appended. Screenshots,
         recordings and logs must not be committed under .10x/; they belong on the evidence branch.
     - path: "{AGENTS.md,README.md,.github/**}"
       instructions: |
@@ -90,7 +161,10 @@ reviews:
   auto_review:
     enabled: true
     drafts: false
+    # The free plan allows few reviews an hour, and about a quarter of past reviews were lost to that limit. Three pushes
+    # are reviewed by themselves; after that, ask with "@coderabbitai review" on the commit meant to merge.
     auto_incremental_review: true
+    auto_pause_after_reviewed_commits: 3
     ignore_title_keywords:
       - "WIP"
       - "DO NOT REVIEW"
@@ -125,7 +199,8 @@ reviews:
         mode: warning
         instructions: |
           docs/ is generated by Quarto and never edited by hand. If the pull request changes a .qmd file, styles.css,
-          assets/js/site.js, a Lua filter, a partial or scripts/build/, it should also change files under docs/.
+          assets/js/, assets/emergence/, a Lua filter, a partial or scripts/build/post-render.py, it should also change
+          files under docs/. A change to comments, or to a generator whose output stays the same, needs none.
           If it changes docs/ with no matching source change, fail.
       - name: "No session links or trailers"
         mode: error
@@ -139,7 +214,9 @@ reviews:
         instructions: |
           The description should keep every section of .github/pull_request_template.md. Each row under
           "What ships, and the proof" needs a test, a verify record or a measured metric. A visual change needs
-          screenshots at 375 and 1280 px in light and dark. "Not checked, and known limits" must not be empty.
+          screenshots at 375 and 1280 px in light and dark. The Museum of Emergence (emergence.qmd, assets/emergence/) has
+          one look in both themes and needs one set. Links to the `evidence` branch count as evidence.
+          "Not checked, and known limits" must not be empty.
 
 chat:
   auto_reply: true
@@ -153,6 +230,8 @@ knowledge_base:
       - ".10x/metrics.md"
       - "scripts/hillclimb/README.md"
       - ".10x/specs/2026-11-29-bold-redesign.md"
+      - ".10x/wiki/owner.md"
+      - ".10x/wiki/areas/emergence.md"
   learnings:
     scope: local
   issues:
