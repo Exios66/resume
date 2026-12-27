@@ -7001,10 +7001,14 @@ def test_museum_controls_fit_every_screen(site, width, height):
           return [...c.querySelectorAll('.terminal-bar *')].every(e => !e.checkVisibility() || e.getBoundingClientRect().right <= glass.right) && screen.clientHeight > innerHeight * .4; }""")
         page.keyboard.press("Escape")
         expect(computer).to_be_hidden()
-        # A study room, with its exhibit's button.
+        # A study room, with its exhibit's button. The controls fade while nobody moves, and a busy computer can take that
+        # long to put the old one away: move first, as a visitor would.
+        page.mouse.move(width / 2, height / 2 + 9)
+        page.mouse.move(width / 2, height / 2)
         dialog.locator(".walk").click()
         dialog.locator(".enter-room").click()
         expect(dialog).to_have_attribute("data-space", "1", timeout=ROOM_OPENS)
+        page.mouse.move(width / 2, height / 2)
         dialog.locator(".pause-reef").click()
         expect(dialog.locator(".begin")).to_be_visible()
         assert dialog.evaluate(CONTROL_FAULTS) == [], "study room"
