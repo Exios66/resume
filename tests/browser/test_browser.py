@@ -5034,6 +5034,12 @@ _UNDRAWN = """(() => {
   }
   window.frames3d = 0; window.pose = () => pose.slice();
 })()"""
+# A clock that every frame moves on by as much as the test says, so a busy machine changes nothing.
+_PACED = """(() => {
+  let now = 1000; const next = window.requestAnimationFrame.bind(window);
+  window.pace = () => 1000/60; performance.now = () => now;
+  window.requestAnimationFrame = call => next(() => { now += window.pace(); call(now); });
+})()"""
 _SPACES = {-1: "Free walk", 0: "Twin orbits", 1: "Flight deck", 2: "Axon grove", 3: "Tide hall", 4: "Spiral pavilion",
            5: "The lattice", 6: "Grand aquarium", 7: "Glass garden", 8: "Sorting hall", 9: "Wave room", 10: "The gallery", 11: "Planetarium"}
 # The spaces reached with a button of their own.
@@ -5992,6 +5998,34 @@ def test_the_guest_book_lies_open_on_its_lectern(site):
         page.mouse.click(400, 468)
         expect(dialog.locator(".approach")).to_have_text("Step back")
         assert page.locator(".book").count() == 0
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("pace", ["let n = 0; window.pace = () => n++ < 9 ? 160 : 1000/60", "window.pace = () => 1000/30",
+                                  "let n = 0; window.pace = () => n++ < 9 ? 160 : 1000/30"],
+                         ids=["a stall at the door", "held to 30 frames a second", "both"])
+def test_the_wave_room_stays_sharp_on_a_phone(site, pace):
+    """The owner's iPhone showed the wave room in blocks some seven pixels wide. A second of stalls at the door, or a phone
+    that holds the page to 30 frames a second, used to bring the picture down to 352 pixels for good."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 430, "height": 775}, device_scale_factor=3, reduced_motion="no-preference")
+    page.add_init_script(_UNDRAWN)
+    page.add_init_script(_PACED)
+    try:
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, 9)
+        expect(dialog).to_have_attribute("data-space", "9", timeout=ROOM_OPENS)
+        page.evaluate(f"() => {{ {pace}; window.sizes = []; window.until = performance.now()+12000; }}")
+        page.wait_for_function("""() => {
+          const tall = document.querySelector('.walk-view').height;
+          if (tall !== sizes.at(-1)) sizes.push(tall);
+          return performance.now() > until;
+        }""", polling=20, timeout=60000)
+        tall = page.locator(".walk-view").bounding_box()["height"]
+        sizes = page.evaluate("sizes")
+        assert len(sizes) > 1, f"nothing tried the picture's size: {sizes}"
+        assert sizes[-1] >= 2*tall-2, f"{sizes} pixels on a view {tall} points tall"
     finally:
         page.close()
 

@@ -1743,8 +1743,11 @@ export function visibleRanges(chunks,x,y,angle,scale,submit) {
 // Keep one Auto budget across starts, stops and turns. Reallocating the
 // drawing buffer also invalidates the aquarium's cached depth and colour.
 export function frameBudget() {
-  let last = [], limit, native, stalls = 0;
+  let last = [], limit, native, plain, stalls = 0, open = 0;
   let proven = 0, ceiling = 3840, steady = 0, trial = 0;
+  // What the picture was before anything was given up here, where it stood when giving up last helped, where to go back
+  // to if asking for it all again was too much, whether it was, and a pace that no smaller picture changes.
+  let lost = null, mark = null, retreat = null, refused = false, paced = 0;
   const times = [];
   // Another room or another size of picture: start again from 1920 pixels, or what this device has proven,
   // and sharpen from there. More than five million would cost the smooth edges.
@@ -1752,39 +1755,94 @@ export function frameBudget() {
     last = [room,w,h,dpr,auto];
     native=Math.min(Math.max(w,h)*dpr,3840,Math.max(w,h)*Math.sqrt(5e6/(w*h)));
     limit=Math.min(Math.max(1920,proven),native);
-    steady=0;
-    trial=0;
+    plain=Math.min(limit,Math.max(w,h),1000);
+    steady=trial=open=0;
     budget.light=false;
+    if (lost) lost={ ...lost, limit, light:false };
+    mark=retreat=null;
+    refused=false;
     budget.resetSamples();
   }
-  // Too slow: give up one thing at a time, and everything at once where that would not be enough.
-  function relent(room,median) {
+  const state = () => ({ limit, deep:budget.deep, effects:budget.effects, light:budget.light });
+  const restore = was => { limit=was.limit; budget.deep=was.deep; budget.effects=was.effects; budget.light=was.light; };
+  // One thing less, and everything at once where that would not be enough. A picture that still moves is never drawn with
+  // fewer pixels than the page has points: it would be a blur, and no pace is worth that.
+  function giveUp(room,median) {
     const mild = median<=.05;
+    if (mild && budget.deep) budget.deep=false;
+    else if (mild && budget.effects) budget.effects=false;
+    else {
+      budget.effects=budget.deep=false;
+      if (room===6 && (limit<=480 || !mild)) budget.light=true;
+      const ratio=Math.max(.5,Math.min(.74,Math.sqrt(.018/median)));
+      limit=Math.max(Math.min(limit,mild ? plain : 352),Math.round(limit*ratio));
+      proven=0;
+    }
+  }
+  // After asking for everything back: whether the picture is no slower for it, and so keeps it.
+  function kept(median) {
+    if (!retreat || median>=retreat.median*1.15) return false;
+    paced=median;
+    lost=mark=retreat=null;
+    return true;
+  }
+  // As small as it gets, and even so not quick: the pixels may not be to blame, so after a while ask for them back.
+  function smallest(median) {
+    if (!lost || trial || retreat || budget.effects || median>.05 || limit>plain) return false;
+    if (++steady>=8 && !refused) comeBack(median);
+    return true;
+  }
+  // Whether half the pixels turned out no quicker to draw. Then they are given back, and this pace is let be.
+  function fruitless(median) {
+    if (!mark || median<mark.median*.88) mark={ ...state(), median };
+    if (median>=.1 || limit>mark.limit*.742) return false;
+    restore(mark);
+    paced=median;
+    lost=mark=null;
+    return true;
+  }
+  // Too slow. Not every slow frame is the picture's fault: a phone may hold the page to 30 frames a second, or be busy
+  // with something else.
+  function relent(room,median) {
+    if (kept(median) || smallest(median)) return;
+    steady=0;
     if (trial) {
       // The last step up was one too many. Go back, and do not ask again.
       limit=ceiling=trial;
       trial=0;
     }
-    else if (mild && limit>1920) {
+    else if (retreat) {
+      ceiling=Math.max(retreat.limit,lost.limit*.8);
+      restore(retreat);
+      lost=mark=retreat=null;
+      refused=true;
+    }
+    else if (median<paced*1.3) return;
+    else if (median<=.05 && limit>1920) {
       limit=ceiling=1920;
       proven=0;
     }
-    else if (mild && budget.deep) budget.deep=false;
-    else if (mild && budget.effects) budget.effects=false;
-    else {
-      budget.effects=budget.deep=false;
-      if (room===6 && (limit<=480 || !mild)) budget.light=true;
-      const ratio=Math.max(.5,Math.min(.84,Math.sqrt(.018/median)));
-      limit=Math.max(Math.min(limit,352),Math.round(limit*ratio));
-      ceiling=Math.min(ceiling,limit);
-      proven=0;
+    else if (!fruitless(median)) {
+      lost ??= state();
+      giveUp(room,median);
     }
   }
-  // About a second and a half without a slow window earns a sharper picture, up to the screen's own.
-  function sharpen() {
+  function comeBack(median) {
+    steady=0;
+    retreat={ ...state(), median };
+    restore(lost);
+  }
+  // About a second and a half without a slow window earns a sharper picture, up to the screen's own. What a passing stall
+  // took away comes back in one step.
+  function sharpen(median) {
+    mark=null;
+    paced=0;
     if (++steady<8) return;
     steady=0;
     if (trial) { proven=limit; trial=0; return; }
+    if (retreat) { lost=retreat=null; return; }
+    if (lost && !refused) return comeBack(median);
+    if (!budget.deep && limit>=1920) return;
     const next=Math.min(limit*1.25,native,ceiling);
     if (next>limit*1.02) { trial=limit; limit=Math.round(next); }
   }
@@ -1807,15 +1865,20 @@ export function frameBudget() {
       }
       if (dt>0) {
         times.push(dt);
+        open += dt;
         // Short taps never gather a run of samples, so three stalled frames in a row count across them.
         stalls = dt>=.15 ? stalls+1 : 0;
       }
-      if (stalls>=3) this.effects=this.deep=false;
+      if (stalls>=3 && (this.effects || this.deep)) {
+        lost ??= state();
+        this.effects=this.deep=false;
+      }
       if (enough()) {
         times.sort((a,b)=>a-b);
         const median=times[times.length>>1];
-        if (median>.021) relent(room,median);
-        else if (this.deep) sharpen();
+        // Things are still being set up in the first half second in a room, and that says nothing about the picture.
+        if (median<=.021) sharpen(median);
+        else if (median<=.05 || open>=.6) relent(room,median);
         this.resetSamples();
       }
       return limit;

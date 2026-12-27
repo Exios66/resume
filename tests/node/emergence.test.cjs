@@ -1173,6 +1173,37 @@ test("Auto sharpens on a quick device, steps back once and gives up sharpness be
   assert.equal(modest.deep, true);
 });
 
+test("a stall at the door or a phone held to 30 frames a second does not leave a room blurred", async () => {
+  const { frameBudget } = await import("../../assets/emergence/walk.js");
+  // An iPhone's page is 430 by 775 points in Safari, and 1550 pixels is the most Auto draws there.
+  const visit = (frame, seconds = 20) => {
+    const budget = frameBudget(), seen = [];
+    let limit = 1550;
+    for (let t = 0; t < seconds;) {
+      const dt = frame(t, limit);
+      limit = budget.sample(9, 430, 775, 2, true, true, dt);
+      t += dt;
+      seen.push([t, limit]);
+    }
+    return { limit, effects: budget.effects, deep: budget.deep, blurred: seen.filter(([t, l]) => l < 775).length, dull: seen.filter(([t, l]) => t > 5 && l < 1550).length };
+  };
+  const whole = { limit: 1550, effects: true, deep: true, blurred: 0, dull: 0 };
+  assert.deepEqual(visit(() => 1/60), whole);
+  assert.deepEqual(visit(() => 1/30), whole, "half the pixels are no quicker, so none are given up");
+  assert.deepEqual(visit(() => 1/40), whole, "something else on the phone takes the time");
+  assert.deepEqual(visit(t => t < .5 ? .07 : 1/60), whole, "a room that is still being set up");
+  const stalled = visit(t => t < 1 ? .16 : 1/60);
+  assert.deepEqual([stalled.limit, stalled.effects, stalled.deep, stalled.dull], [1550, true, true, 0], "a stall gives back what it took");
+  const both = visit(t => t < 1 ? .16 : 1/30);
+  assert.deepEqual([both.limit, both.effects, both.deep], [1550, true, true], "a stall on a phone held to 30 frames a second");
+  // Where the pixels are what is slow, the picture shrinks and stays so, but never under one pixel a point while it moves.
+  const heavy = visit((t, limit) => Math.ceil(60*(.004+.040*(limit/1550)**2)-.02)/60, 60);
+  assert.ok(heavy.limit >= 775 && heavy.limit < 1100, `${heavy.limit} on a phone that is too slow for 1550`);
+  assert.equal(heavy.blurred, 0);
+  assert.equal(heavy.effects, false);
+  assert.equal(visit((t, limit) => .02+.5*(limit/1550)**2, 60).limit, 352, "one without a graphics chip still moves");
+});
+
 test("the exhibits perform real runs, and the ant's highway climbs clear of the floor", async () => {
   const { parting, runsOf, tracePoint, heads, acts } = await import("../../assets/emergence/exhibits.js");
   const { interior } = await import("../../assets/emergence/rooms.js");
