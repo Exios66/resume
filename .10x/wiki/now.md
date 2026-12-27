@@ -26,7 +26,9 @@ computer) merged on 25 December; its files on the live site match `main`, and th
 the live site match `main`. #245 (a quieter garden, much less hiss, lapping waves in the wave room) merged the same day after the owner
 heard it; its files match too, and the sound test passes on the live site. #246 (the aquarium's chandelier and dark frame, and the Tide hall's
 computer always on the published laboratory) merged that day as well; its 26 files on the live site match, and its tests pass there.
-#247 (three small faults a review found in #246) merged the same day.
+#247 (three small faults a review found in #246) merged the same day. #248 (the second floor) merged on 27 December;
+its 91 files on the live site match. The next room, the Hall of Mirrors, has a reviewed
+[plan](../specs/2026-12-27-hall-of-mirrors-design.md) and waits for the owner's go-ahead.
 
 ## Numbers on main
 
@@ -43,7 +45,6 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| #248 | The museum's second floor: the lift, the gallery and the planetarium ([page](areas/second-floor.md)) | the owner approved it on 27 December, to land once every check passed |
 | #234 | The Mandalay Bay pages rewritten for the rebuilt game | another session's, base `main`; leave `projects/degen-llms*` to it |
 | #238 | GPAs corrected on the résumé, About and Research | another session's, base `main`; leave the GPA lines to it |
 
