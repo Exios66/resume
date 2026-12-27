@@ -1,8 +1,9 @@
 // The museum's plan: six rooms as wings round the rotunda, the aquarium under its pool, the glasshouse
-// garden to the east, the round sorting hall to the west and the wave room to the southeast. Shares the first-person view's bays.
-import { spaces } from "./rooms.js?v=4ae0733cc1";
-import { bays } from "./bays.js?v=5cec06b35b";
+// garden to the east, the round sorting hall to the west, the wave room to the southeast and the lift upstairs. Shares the first-person view's bays.
+import { spaces } from "./rooms.js?v=4262c30756";
+import { bays } from "./bays.js?v=0d1e582777";
 import { kinds } from "./mailroom.js?v=9912c6b08e";
+import { lift } from "./lift.js?v=57c751d7c9";
 
 // The visitor on the plan: the night watch's owl, one square per pixel.
 const owl = [
@@ -255,6 +256,16 @@ function oceanPool({ ctx, size, cx, cy, spot, disc }) {
   for (const [u,v] of [[.046,.050],[.058,.040],[.036,.060],[.052,.056],[-.050,-.054],[-.040,-.064],[-.060,-.044]]) spot(cx+u*size,cy+v*size,size*.0036,"#ffd98f");
 }
 
+// The lift: a brass cage in the northeast of the hall, with an arrow up. Returns where it can be tapped.
+function cage({ ctx, size, spot, at }) {
+  const [x,y] = at(size*.182,lift.turn), s = size*.036;
+  spot(x,y,s*1.16,ink); spot(x,y,s,"#2b6f86");
+  ctx.beginPath(); ctx.arc(x,y,s,0,2*Math.PI); ctx.lineWidth=size*.007; ctx.strokeStyle=gilt; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x-s*.42,y+s*.02); ctx.lineTo(x,y-s*.46); ctx.lineTo(x+s*.42,y+s*.02); ctx.moveTo(x,y-s*.40); ctx.lineTo(x,y+s*.50);
+  ctx.lineWidth=size*.0075; ctx.strokeStyle="#fff1cf"; ctx.stroke();
+  return { x, y, w:s*2.6, h:s*2.6 };
+}
+
 // The visitor stands on the plan, under the text labels.
 function visitor(ctx, vx, vy, scale) {
   owl.forEach((row,j) => [...row].forEach((pixel,i) => {
@@ -322,16 +333,18 @@ export function floorPlan(ctx, tiles, index, near, free = [0,ctx.canvas.height])
   for (let i=size*.13; i<r*.68; i+=size*.022) spot(cx+dx*i,cy+dy*i,size*.0042,"#ffe3a0");
   tiles.forEach((tile,i) => miniature(plan,tile,i,index));
   oceanPool(plan);
+  const shaft = cage(plan);
   const scale = Math.max(1,Math.round(size/105));
   const distance = near ? r*.55 : -r*.48;
   const vx = Math.round(cx+distance*dx), vy = Math.round(cy+distance*dy);
   const font = lettering(plan);
   visitor(ctx,vx,vy,scale);
   const pool = names(plan,font,index);
+  tag(ctx,font,"Upstairs",shaft.x,shaft.y+shaft.h/2+font*.75,gilt);
   // Hit testing stays in the drawing buffer's coordinates. The porch counts as the garden too, from the rotunda's wall.
   const gate={x:cx+size*(.24+end)/2,y:cy,w:size*(end-.24),h:size*2*half};
   const mail={x:cx-size*(.24+drum.u+drum.r)/2,y:cy,w:size*(drum.u+drum.r-.24),h:size*2*drum.r};
   const [bx,by]=plan.at(size*(baths.from+baths.to)/2,baths.turn);
   const figure={x:vx+.5*scale,y:vy,w:11*scale,h:14*scale};
-  return { cx,cy,r,gate,pool,figure,post:mail,baths:{x:bx,y:by,w:size*(2*baths.half+.018),h:size*(baths.to-baths.from+.018),turn:baths.turn} };
+  return { cx,cy,r,gate,pool,figure,lift:shaft,post:mail,baths:{x:bx,y:by,w:size*(2*baths.half+.018),h:size*(baths.to-baths.from+.018),turn:baths.turn} };
 }

@@ -31,7 +31,7 @@ SVGs), `partials/diagrams/` (per-project diagrams), `partials/emergence/` (on #2
 ([Hill-climb](hillclimb.md)), `scripts/content/` (number checkers), `scripts/evidence/`
 ([Evidence](../evidence.md)), `scripts/wiki/` (this wiki's graph), `tests/{lua,node,python,browser}/`.
 Agent configuration: `.claude/` (hook, skill, hill-climb agent), reviewer bots in `.coderabbit.yaml`
-and `.codeant/`, which skip `docs/` and generated files.
+and `.codeant/`, which skip `docs/` and generated files ([Reviewers](../reviewers.md)).
 
 ## Deploy
 

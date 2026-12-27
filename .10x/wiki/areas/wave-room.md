@@ -25,7 +25,7 @@ place to rest. It shipped with #243.
   over on the steps and drains away to nothing, with slaps under the pool's lip and drips between. The chords of the owner's
   soundtrack lie far under them. What runs on without a pause, the deep water and the lip of the pool, is kept very faint ([why](emergence.md)).
 - The old computer plays the WAVE GEN screen saver (`saver()` in `waveroom.js`) until someone uses it. `terminal.js` is
-  what opens then: the Morningstar terminal as the museum's guide, loaded on first use. It lists all eleven places, tells
+  what opens then: the Morningstar terminal as the museum's guide, loaded on first use. It lists all thirteen places, tells
   about each, goes there, opens what is written about an exhibit, and turns the hour. The Tide hall's computer opens the same terminal. The list itself is `around()` in
   `rotunda.js`, with `routes` in `rooms.js`.
 

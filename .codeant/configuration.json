@@ -4,18 +4,31 @@
       "include_files": [],
       "exclude_files": [
         "docs/*",
+        "docs/**",
         ".autoresearch/*",
+        ".autoresearch/**",
         ".10x/evidence/*",
+        ".10x/evidence/**",
         ".10x/archive/*",
+        ".10x/archive/**",
         "assets/og/*",
+        "assets/og/**",
         "assets/fonts/*",
+        "assets/fonts/**",
+        "assets/emergence/atlas/*",
+        "assets/emergence/atlas/**",
         "partials/covers/*.svg",
         "*node_modules*",
         "*.pdf",
+        "**/*.pdf",
         "*.png",
+        "**/*.png",
         "*.webp",
+        "**/*.webp",
         "*.jpg",
-        "*.woff2"
+        "**/*.jpg",
+        "*.woff2",
+        "**/*.woff2"
       ]
     }
   }

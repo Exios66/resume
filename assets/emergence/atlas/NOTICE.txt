@@ -1,0 +1,9 @@
+The planetarium's data
+
+sky.bin, stories.json and ring-0.json to ring-7.json are made by scripts/build/make-atlas.py from the recordings of
+Neuron Atlas (Exios66/LLM_Viz, release 1.0.0, commit baf40e1020b80f8f0db0ed7e165ad866af45d129).
+Neuron Atlas is copyright (c) 2026 Jack J Burleson, under the MIT License.
+
+The stories were written by TinyStories-8M (roneneldan/TinyStories-8M on Hugging Face), a small language model by
+Ronen Eldan and Yuanzhi Li: "TinyStories: How Small Can Language Models Be and Still Speak Coherent English?" (2023),
+arXiv:2305.07759. Its model card names no licence. The model itself is not distributed here, only text it wrote.

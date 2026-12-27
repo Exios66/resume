@@ -122,12 +122,20 @@ CSS_COMMENT = re.compile(r"/\*.*?\*/", re.S)
 JS_COMMENT = re.compile(r"^[ \t]*(?://[^\n]*|/\*.*?\*/[ \t]*)\n", re.S | re.M)
 
 
+# A quoted string, an address or an escaped character is kept as it is; otherwise the spaces beside a brace or a semicolon,
+# and those a line begins with, mean nothing in CSS.
+CSS_STRING = r"""(?:"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')"""
+CSS_PADDING = re.compile(rf"({CSS_STRING}|url\(\s*{CSS_STRING}?[^)]*\)|\\.)|[ \t]*([{{}};])[ \t]*|^[ \t]+", re.S | re.M)
+
+
 def strip_comments(text, kind):
-    """Return a published asset without comments, trailing spaces or blank lines.
+    """Return a published asset without comments, trailing spaces or blank lines, and a stylesheet without its padding.
 
     The sources keep their comments for maintainers; visitors download about a quarter less.
     """
     text = CSS_COMMENT.sub("", text) if kind == "css" else JS_COMMENT.sub("", text)
+    if kind == "css":
+        text = CSS_PADDING.sub(lambda match: match[1] or match[2] or "", text)
     lines = (line.rstrip() for line in text.splitlines())
     return "\n".join(line for line in lines if line) + "\n"
 
@@ -144,8 +152,8 @@ def strip_published_comments():
 
 
 MUSEUM = "assets/emergence"
-# A module or data file named by bare file name ("./walk.js", "rotunda.bin"), with any earlier stamp.
-MUSEUM_REFERENCE = re.compile(r"""(["'])((?:\./)?)([\w-]+\.(?:js|bin|webp))(?:\?v=[0-9a-f]+)?\1""")
+# A module or data file named by bare file name ("./walk.js", "rotunda.bin"), or in a folder of the museum's ("atlas/sky.bin"), with any earlier stamp.
+MUSEUM_REFERENCE = re.compile(r"""(["'])((?:\./)?)((?:[\w-]+/)?[\w-]+\.(?:js|bin|webp|json))(?:\?v=[0-9a-f]+)?\1""")
 
 
 def stamp_museum_modules():

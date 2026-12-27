@@ -8,6 +8,8 @@ import { firsts, swimmers } from "./reef.js";
 import { tank, dome, decks, alcoves, columns, columnRadius, bathysphere } from "./aquarium.js";
 import { wall, desk } from "./mailroom.js";
 import { helm } from "./helm.js";
+import { lift, ring } from "./lift.js";
+import { room as sky, projector, desk as controls, seats } from "./planetarium.js";
 import { hall as baths, pool, alcoves as nooks, piers, pierRadius, desk as station, outOf } from "./poolroom.js";
 
 const gold="#ffdb94", jade="#207067", path="#bbd0ce";
@@ -26,13 +28,17 @@ const views={
   8:{ zoom:18, middle:.8, shift:0, draw:mailroomPlan,
     route:routes[8] },
   9:{ zoom:11, middle:5.3, shift:0, draw:wavePlan,
-    route:routes[9] }
+    route:routes[9] },
+  10:{ zoom:13, middle:0, shift:0, draw:upperPlan,
+    route:routes[10] },
+  11:{ zoom:18, middle:0, shift:0, draw:skyPlan,
+    route:routes[11] }
 };
 const viewOf=room=>room<0 ? views.hall : views[room] ?? views.room;
 
 // Where a visitor stands and what lies round them, in words.
 function situation(room,x,y,angle) {
-  const hall=room<0, bearing=bearings[(Math.round(angle*4/Math.PI)%8+8)%8], offset=Math.round(Math.abs(x));
+  const hall=room<0 || room===10, bearing=bearings[(Math.round(angle*4/Math.PI)%8+8)%8], offset=Math.round(Math.abs(x));
   const position=offset ? offset+" m "+(x<0?"west":"east")+" of centre" : "centred";
   const along=Math.round(hall?Math.abs(y):y+5.86)+" m "+(hall && y<0?"south":"north")+" of "+(hall?"the centre":"the entrance");
   return position+", "+along+", facing "+bearing+". "+viewOf(room).route;
@@ -141,6 +147,24 @@ function wavePlan({ zoom, disc, rect, label, large }) {
   if(large) { label("Pool",1.8,6,14); label("Computer",-4.1,-3.6,14); }
 }
 
+// The gallery round the well of the hall, with the lift standing in it and the way into the planetarium.
+function upperPlan({ zoom, disc, rect, label, large }) {
+  rect(ring.outer+.9,0,2.6,2.2,path);
+  disc(0,0,ring.outer*zoom,path); disc(0,0,ring.inner*zoom,"#103049"); disc(0,0,2.1*zoom,"#158ba1");
+  for(let r=lift.r;r<ring.inner+.2;r+=.4) disc(r*Math.sin(lift.turn),r*Math.cos(lift.turn),.7*zoom,path);
+  disc(lift.x,lift.y,lift.shaft*zoom,gold); disc(lift.x,lift.y,.5*zoom,"#17607a");
+  if(large) { label("Lift",lift.x-1.9,lift.y,14); label("Planetarium",ring.outer-2.6,-1.7,14); label("The hall below",0,-3.6,14); }
+}
+
+// The planetarium: benches round the wall, the projector in the middle and the console before it.
+function skyPlan({ zoom, disc, rect, label, large }) {
+  disc(0,0,sky.r*zoom,"#6b3b1e"); rect(0,-6.6,2.2,1.6,path); disc(0,0,sky.walk*zoom,path);
+  for(const turn of seats.turns) for(let k=-3;k<=3;k++) disc(seats.r*Math.sin(turn+k*.07),seats.r*Math.cos(turn+k*.07),6,"#8a2f4a");
+  disc(0,0,projector.r*zoom,"#0b2334"); disc(0,0,.4*zoom,gold);
+  rect(controls.x,controls.y,2*controls.half,2*controls.deep,"#6b3b1e"); disc(controls.x,controls.y,3,"#7fe3f5");
+  if(large) { label("Projector",0,1.7,14); label("Console",2.1,controls.y,14); }
+}
+
 function roomPlan({ rect, disc, label, large, room }) {
   const w=limits[room][0]*2, end=limits[room][1];
   rect(0,(end-5.86)/2,w,end+5.86,path);
@@ -191,5 +215,5 @@ export function compass(dialog,poses) {
     visitorMark(plan,x,y,angle);
     plan.label("N",shift,middle+(large?142:128)/zoom,large?18:44);
   }
-  return { draw, remove() { button.remove(); }, reset() { large=false;last=null;button.setAttribute("aria-expanded","false"); } };
+  return { draw, shown:()=>button.getClientRects().length>0, remove() { button.remove(); }, reset() { large=false;last=null;button.setAttribute("aria-expanded","false"); } };
 }

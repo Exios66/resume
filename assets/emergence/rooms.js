@@ -6,6 +6,7 @@ import { aquarium } from "./aquarium.js";
 import { mailroom, letterChute, chute } from "./mailroom.js";
 import { lectern, lecternModel } from "./lectern.js";
 import { helm, helmModel } from "./helm.js";
+import { lift, liftModel } from "./lift.js";
 import { doorway, landmark } from "./landmarks.js";
 import { parting, runsOf, tracePoint } from "./exhibits.js";
 const { cos, sin, PI } = Math;
@@ -21,7 +22,9 @@ export const spaces = [
   ["Grand aquarium", "Walk through the reef in a glass tunnel, then on to the jellies."],
   ["Glass garden", "Follow the lily pools to the koi pond and the tea pavilion."],
   ["Sorting hall", "A pigeonhole for each of the 3,302 documents in the Mailroom Dataset."],
-  ["Wave room", "A warm pool at rest. Sit down, touch the water, or see what the old computer knows."]
+  ["Wave room", "A warm pool at rest. Sit down, touch the water, or see what the old computer knows."],
+  ["The gallery", "Minds and machines. Look down on the hall from the rail, or go on into the planetarium."],
+  ["Planetarium", "8,192 stars, one for each neuron of a small AI that writes children’s stories. Choose a star, then push it to see where the story goes."]
 ];
 // The way through each space that is more than one room deep, for its chart and for the computer in the wave room.
 export const routes = {
@@ -29,7 +32,9 @@ export const routes = {
   6:"A glass tunnel leads north through the tank, under a dome half way, to the gallery of jellies. A second gallery returns along the east side. Identify names what is in view.",
   7:"Three paths lead north past the lily pools. A bridge crosses the koi pond to the terrace and the tea pavilion, and wisteria tunnels run along both sides.",
   8:"The sorting tree stands in the middle, before a round wall of pigeonholes. The desk is on its right.",
-  9:"A long pool lies ahead, with a walk all round it. Sit on its near edge over the steps, or on a bench in an alcove. The old computer stands to the left. It keeps the hour, and a guide to the museum."
+  9:"A long pool lies ahead, with a walk all round it. Sit on its near edge over the steps, or on a bench in an alcove. The old computer stands to the left. It keeps the hour, and a guide to the museum.",
+  10:"The gallery runs all the way round above the hall. The lift is at the northeast, and the door to the planetarium at the east.",
+  11:"The console stands before the star projector in the middle. Benches along the wall look up at the dome. The door behind leads back to the gallery."
 };
 
 // How far a visitor may walk in each of the first six: either side of the middle, and north of it.
@@ -186,17 +191,27 @@ function workshop() {
   return { data, random, box, rod, limb, curve, quad, tri, bud, bead, rock, voxels };
 }
 // What has been added to the hall since its mesh was made, as triangles in the same millimetres, each turned to
-// its place: the mailroom's letter chute on the west pier, and the lectern with the guest book.
+// its place: the mailroom's letter chute on the west pier, the lectern with the guest book, and the lift. The lift comes
+// last and casts no shadow: solid says how many corners there are before it.
 export function hallAdditions() {
-  return new Float32Array([[letterChute,chute.turn],[lecternModel,lectern.turn]].flatMap(([build,turn]) => {
+  let solid = 0;
+  const parts = [[letterChute,chute.turn],[lecternModel,lectern.turn],[liftModel,lift.turn]].map(([build,turn]) => {
     const { data, ...kit }=workshop(), s=sin(turn), c=cos(turn);
     build(kit);
     for (let i=0;i<data.length;i+=4) {
       const [x,y]=[data[i],data[i+1]];
       data[i]=x*c+y*s; data[i+1]=y*c-x*s;
     }
+    if (build!==liftModel) solid+=data.length/4;
     return data;
-  }));
+  });
+  return Object.assign(new Float32Array(parts.flat()),{ solid });
+}
+// Triangles for a part of the hall that is only meshed when it is needed, in the same millimetres.
+export function meshed(build) {
+  const { data, ...kit }=workshop();
+  build(kit);
+  return new Float32Array(data);
 }
 
 // --- The nine rooms ---

@@ -785,12 +785,18 @@ test("no floor has a gap where the garden shows the sky, and no two floors lie a
 });
 
 test("every room is built from finite points, and only the garden's pond is set apart", async () => {
-  const { interior, spaces } = await import("../../assets/emergence/rooms.js");
+  const { interior, meshed, spaces } = await import("../../assets/emergence/rooms.js"), { upperModel } = await import("../../assets/emergence/upper.js");
   const runs = emergence.studies.map((s) => s.seeds.map((seed) => emergence.integrate(s, seed)));
   const line = i => runs[i].map(run => run.map((_,k) => [.4*Math.sin(k*.01),.4*Math.cos(k*.013),.3*Math.sin(k*.007)]));
   for (let room=0; room<spaces.length; room++) {
-    // The wave room is worked out along each line of sight and has no mesh.
-    if (spaces[room][0]==="Wave room") continue;
+    // The wave room is worked out along each line of sight and has no mesh. The planetarium has a pass of its own, and
+    // the gallery stands in the hall's own model.
+    if (["Wave room","Planetarium"].includes(spaces[room][0])) continue;
+    if (spaces[room][0]==="The gallery") {
+      const upstairs = meshed(upperModel);
+      assert.ok(upstairs.length > 12000 && upstairs.length%12 === 0 && upstairs.every(Number.isFinite), "the gallery has a point that is nowhere");
+      continue;
+    }
     const mesh = interior(room,line);
     assert.equal(mesh.length%12,0);
     assert.ok(mesh.every(Number.isFinite), "room "+room+" has a point that is nowhere");

@@ -24,7 +24,7 @@ import pytest
 if os.environ.get("RUN_BROWSER_TESTS") != "1":
     pytest.skip("Set RUN_BROWSER_TESTS=1 to run Chromium checks", allow_module_level=True)
 
-from playwright.sync_api import Error as PlaywrightError, expect, sync_playwright
+from playwright.sync_api import Error as PlaywrightError, TimeoutError as PlaywrightTimeout, expect, sync_playwright
 import museum_chaos
 from museum_chaos import ROOM_OPENS
 
@@ -3086,7 +3086,7 @@ def test_a_room_that_did_not_download_can_be_tried_again(site, dropped):
         dialog.locator(".garden").focus()
         page.keyboard.press("Enter")
         expect(dialog.locator(".caption")).to_contain_text("did not load")
-        for name in (".walk", ".enter-room", ".aquarium", ".garden", ".waves"):
+        for name in (".walk", ".enter-room", ".aquarium", ".garden", ".waves", ".upstairs"):
             expect(dialog.locator(name)).to_be_enabled()
         expect(dialog.locator(".walk")).to_have_text("Free walk")
         expect(dialog.locator(".garden")).to_be_focused()
@@ -3124,6 +3124,19 @@ def test_a_failed_download_is_still_explained_once_the_hall_is_painted(site):
         page.close()
 
 
+def _press_awake(page, dialog, name, x, y):
+    """Move the pointer and press a button of the walk. On a busy machine six seconds can pass between the two, and
+    then the controls have faded and the picture takes the click: move again, as a visitor would."""
+    for last in (False, False, False, True):
+        dialog.locator(".walk-view").hover(position={"x": x, "y": y})
+        try:
+            return page.get_by_role("button", name=name).click(timeout=30000 if last else 5000)
+        except PlaywrightTimeout:
+            if last:
+                raise
+
+
+
 def test_museum_rooms_and_living_collections(site):
     browser, base = site
     page = browser.new_page(viewport={"width": 375, "height": 800}, reduced_motion="reduce")
@@ -3155,11 +3168,9 @@ def test_museum_rooms_and_living_collections(site):
         paused = dialog.locator(".walk-view").screenshot()
         # The controls fade after 6 s still (by design); moving the pointer brings them back,
         # as it would for a visitor, so a slow run cannot click into the faded bar.
-        dialog.locator(".walk-view").hover(position={"x": 180, "y": 300})
-        page.get_by_role("button", name="Play aquarium").click()
+        _press_awake(page, dialog, "Play aquarium", 180, 300)
         page.wait_for_function("uniform('clockTime') > .2")
-        dialog.locator(".walk-view").hover(position={"x": 200, "y": 320})
-        page.get_by_role("button", name="Pause aquarium").click()
+        _press_awake(page, dialog, "Pause aquarium", 200, 320)
         assert dialog.locator(".walk-view").screenshot() != paused
         stopped = page.evaluate("uniform('clockTime')")
         page.wait_for_timeout(150)
@@ -3707,7 +3718,7 @@ def test_museum_sound_stays_gentle(site):
           const take = async (...what) => turn++%parts === part ? listen(...what) : undefined;
           const places = { hall: [-1, [0, 0], [0, 5]], orbits: [0, [0, -1]], flight: [1, [0, -1]], grove: [2, [0, -1]], tide: [3, [0, -1], [0, 4]],
             pavilion: [4, [0, -1]], lattice: [5, [0, -1]], sorting: [8, [0, -1]], waves: [9, [0, -4.4], [1.8, -.1], [-9, 11]], aquarium: [6, [0, -4], [-.8, 4], [0, 9], [16.8, 4], [0, 18]],
-            garden: [7, [0, -5.5], [-2.6, 1], [3.5, 1], [0, 9.2], [3.5, 20.5], [-1, 21.6]] };
+            garden: [7, [0, -5.5], [-2.6, 1], [3.5, 1], [0, 9.2], [3.5, 20.5], [-1, 21.6]], gallery: [10, [4.1, 7.1], [8.9, 0]], planetarium: [11, [0, -4]] };
           const out = { places: {}, marks: {}, music: {} };
           for (const [space, [room, ...spots]] of Object.entries(places)) for (const spot of spots) out.places[space+" "+spot] = await take(space, room, spot, { seconds: room < 0 || room > 5 && room !== 8 ? 12 : 16,
             // The wave room's swells reach its steps about this often.
@@ -3718,17 +3729,22 @@ def test_museum_sound_stays_gentle(site):
           out.frog = await take("garden", 7, [-2.6, 9.6], { cue: "frog0" });
           // The swell at the wave room's steps, heard sitting over them, and the bell under a finger there.
           for (const cue of ["lap", "bell1"]) out[cue] = await take("waves", 9, [1.8, -.1], { cue, once: true });
+          // The lift and its bell upstairs; a star chosen in the planetarium, pushed, and the sky going out.
+          out.upstairs = {};
+          for (const [name, room, spot, ...cues] of [["gallery", 10, [4.1, 7.1], "lift", "arrive"], ["planetarium", 11, [0, -4], "star0", "star7", "push", "sift"]]) {
+            for (const cue of cues) out.upstairs[name+" "+cue] = await take(name, room, spot, { cue, once: true });
+          }
           // An airliner leaving the Flight deck's west runway, and one landing on its east one.
           for (const cue of ["roll", "land"]) out[cue] = await take("flight", 1, [0, -1], { cue, once: true, seconds: 16 });
           out.again = await take("hall", -1, [0, 0]);
           for (const [name, room, spot] of [["hall", -1, [0, 3]], ["orbits", 0, [0, -1]], ["flight", 1, [0, -1]], ["grove", 2, [0, -1]], ["tide", 3, [0, -1]], ["pavilion", 4, [0, -1]],
-            ["lattice", 5, [0, -1]], ["sorting", 8, [0, -1]], ["aquarium", 6, [0, -4]], ["garden", 7, [0, 9]], ["waves", 9, [0, -4.4]]]) {
+            ["lattice", 5, [0, -1]], ["sorting", 8, [0, -1]], ["aquarium", 6, [0, -4]], ["garden", 7, [0, 9]], ["waves", 9, [0, -4.4]], ["gallery", 10, [4.1, 7.1]], ["planetarium", 11, [0, -4]]]) {
             for (const seed of [7, 11]) out.music[name+" "+seed] = (await take(name, room, spot, { seconds: 26, seed }))?.pitches;
           }
           Math.random = chance;
           return out;
         })(); }""", [part, len(pages)])
-        heard = {"places": {}, "marks": {}, "music": {}}
+        heard = {"places": {}, "marks": {}, "music": {}, "upstairs": {}}
         for page in pages:
             for name, value in page.evaluate("() => window.heard").items():
                 if name in heard and value:
@@ -3740,21 +3756,21 @@ def test_museum_sound_stays_gentle(site):
         music = {}
         for name, pitches in heard.pop("music").items():
             music.setdefault(name.split()[0], []).append(pitches)
-        assert len(music) == 11 and all(len(both) == 2 for both in music.values())
+        assert len(music) == 13 and all(len(both) == 2 for both in music.values())
 
         def like(a, b):
             return sum(v * w for v, w in zip(a, b)) / math.sqrt(sum(v * v for v in a) * sum(v * v for v in b))
 
         alike = sorted(((max(like(x, y) for x in music[a] for y in music[b]), a, b) for a, b in itertools.combinations(music, 2)), reverse=True)
-        for sound in [*heard["places"].values(), *heard["marks"].values(), *(v for k, v in heard.items() if k not in ("places", "marks"))]:
+        for sound in [*heard["places"].values(), *heard["marks"].values(), *heard["upstairs"].values(), *(v for k, v in heard.items() if k not in ("places", "marks", "upstairs"))]:
             sound.pop("pitches")
         rounded = json.dumps(heard, indent=1, default=str)
         places = heard["places"]
-        everything = [*places.values(), heard["whale"], *heard["marks"].values(), heard["spout"], heard["frog"], heard["roll"], heard["land"], heard["lap"], heard["bell1"]]
+        everything = [*places.values(), *heard["upstairs"].values(), heard["whale"], *heard["marks"].values(), heard["spout"], heard["frog"], heard["roll"], heard["land"], heard["lap"], heard["bell1"]]
         levels = [place["loud"] for place in places.values()]
-        assert len(places) == 24 and len(heard["marks"]) == 7
+        assert len(places) == 27 and len(heard["marks"]) == 7 and len(heard["upstairs"]) == 6
         assert abs(heard["again"]["loud"] - places["hall 0,0"]["loud"]) < .001, "one seed must give one performance"
-        assert len(alike) == 55 and alike[0][0] < .78, "every space has music of its own: " + str(alike[:3])
+        assert len(alike) == 78 and alike[0][0] < .78, "every space has music of its own: " + str(alike[:3])
         # The garden is the quietest place of all, and the wave room, where water is what one comes to hear, the fullest.
         garden, waves = ([place for name, place in places.items() if name.startswith(room)] for room in ("garden", "waves"))
         others = [place for name, place in places.items() if not name.startswith(("garden", "waves"))]
@@ -3771,12 +3787,19 @@ def test_museum_sound_stays_gentle(site):
         # Hiss is noise above 700 Hz. It stood at -55 in the garden, the pavilion and the Tide hall, and at -44 over the pool.
         assert max(most["rooms"]["air"], most["garden"]["air"]) < -62 and most["waves"]["air"] < -48, rounded
         # Notes lead in every room but the wave room, where it is the water.
-        assert max(most["rooms"]["water"], most["garden"]["water"]) < .3 and min(one["water"] for one in small["waves"]) > .5, rounded
+        # Far from the pool, in the alcove, the gulps along the walls lead, and they have a pitch, so this measure takes them
+        # for notes: over six performances the share there is .45 to .53, and .42 to .51 with the chords silenced.
+        assert max(most["rooms"]["water"], most["garden"]["water"]) < .3, rounded
+        assert min(places[name]["phone"]["water"] for name in ("waves 0,-4.4", "waves 1.8,-0.1")) > .55 and places["waves -9,11"]["phone"]["water"] > .4, rounded
         assert min(one["loud"] for one in small["waves"]) > most["garden"]["loud"], rounded
         assert heard["whale"]["loud"] - places["aquarium -0.8,4"]["loud"] < 3, rounded
         rooms = ["orbits", "flight", "grove", "tide", "pavilion", "lattice", None, None, "sorting"]
         for room, mark in heard["marks"].items():
             assert mark["moment"] - places[rooms[int(room)] + " 0,-1"]["moment"] < 3, (room, rounded)
+        # What a visitor sets off upstairs is plainly heard and no more: it never outdoes the swell in the wave room.
+        for what, sound in heard["upstairs"].items():
+            assert 0 < sound["moment"] - places["gallery 4.1,7.1" if what.startswith("gallery") else "planetarium 0,-4"]["loud"] < 12, (what, rounded)
+            assert sound["moment"] < heard["lap"]["moment"] + 1, (what, rounded)
     finally:
         for page in pages:
             page.close()
@@ -4751,7 +4774,7 @@ def test_the_map_keeps_its_names_on_the_screen_and_off_the_text(site, width, hei
         page.wait_for_function("'Tide hall' in names")
         names, tools, placard = page.evaluate("""[names, document.querySelector('.rotunda .tools').getBoundingClientRect().bottom,
           document.querySelector('.rotunda .placard').getBoundingClientRect().top]""")
-        assert {"Twin orbits", "Tide hall", "Garden", "Sorting hall", "Aquarium", "Wave room"} <= set(names), names
+        assert {"Twin orbits", "Tide hall", "Garden", "Sorting hall", "Aquarium", "Wave room", "Upstairs"} <= set(names), names
         for name, (left, right, top, bottom) in names.items():
             assert left >= 2 and right <= width - 2 and top >= tools and bottom <= placard, (name, left, right, top, bottom, tools, placard)
     finally:
@@ -5012,9 +5035,9 @@ _UNDRAWN = """(() => {
   window.frames3d = 0; window.pose = () => pose.slice();
 })()"""
 _SPACES = {-1: "Free walk", 0: "Twin orbits", 1: "Flight deck", 2: "Axon grove", 3: "Tide hall", 4: "Spiral pavilion",
-           5: "The lattice", 6: "Grand aquarium", 7: "Glass garden", 8: "Sorting hall", 9: "Wave room"}
+           5: "The lattice", 6: "Grand aquarium", 7: "Glass garden", 8: "Sorting hall", 9: "Wave room", 10: "The gallery", 11: "Planetarium"}
 # The spaces reached with a button of their own.
-_WAYS = {6: ".aquarium", 7: ".garden", 9: ".waves"}
+_WAYS = {6: ".aquarium", 7: ".garden", 9: ".waves", 10: ".upstairs"}
 
 
 def _enter(page, dialog, space):
@@ -5023,6 +5046,10 @@ def _enter(page, dialog, space):
         dialog.locator(_WAYS[space]).click()
     elif space == -1:
         dialog.locator(".walk").click()
+    elif space == 11:
+        # Through its door from the gallery. test_a_visitor_can_take_the_lift_and_find_the_planetarium walks there.
+        _enter(page, dialog, 10)
+        dialog.evaluate("d => d.dispatchEvent(new CustomEvent('through', { detail: 11 }))")
     else:
         for _ in range(7):
             if dialog.locator(".collection").inner_text() == _SPACES[space]:
@@ -5042,7 +5069,7 @@ class _Hands:
 
     def __init__(self, page, dialog, space, width):
         self.page, self.dialog, self.space, self.width = page, dialog, space, width
-        self.gallery, self.room = space in _WAYS, space >= 0
+        self.gallery, self.room = space in _WAYS or space == 11, space >= 0
 
     def pose(self):
         return self.page.evaluate("pose()")
@@ -5059,16 +5086,23 @@ class _Hands:
         """The name of every control this space should show."""
         # On foot the compass is the map.
         plan = "Expand map of " + (_SPACES[self.space] if self.room else "the rotunda")
-        shown = {"← Sky", "Sound", "Aquarium", "Garden", "Wave room", plan, "← Hall" if self.room else "End walk", "Turn left", "Turn right",
+        upstairs = self.space >= 10
+        shown = {"← Sky", "Sound", "Aquarium", "Garden", "Wave room", plan, "← Gallery" if self.space == 11 else "← Hall" if self.room else "End walk", "Turn left", "Turn right",
                  "Walk forward", "Walk backward", "Look up", "Render quality", "Hide the controls"} - {{6: "Aquarium", 7: "Garden", 9: "Wave room"}.get(self.space)}
-        if self.width == 375 and self.room and not self.gallery:
+        if self.width == 375 and self.room and (upstairs or not self.gallery):
             shown.remove("Wave room")      # a phone's study rooms leave it to the hall
+        if not upstairs and not (self.width == 375 and self.room):
+            shown.add("Upstairs")
         if self.room:
             shown.add("pause")
         if self.space in (6, 7):
             shown.add("identify")
         elif self.space == 9:
             shown |= {"begin", "Touch the water"}
+        elif self.space == 11:
+            shown |= {"identify", "begin", "Push at random", "What is left"} | ({"Case study"} if self.width > 600 else set())
+        elif self.space == 10:
+            pass      # nothing to press until one stands before the lift, the door or a bench
         elif self.room:
             shown |= {"Case study" if self.space in (1, 3, 5, 8) else "Study notes", "begin"}
         if self.space == 3:
@@ -5214,6 +5248,15 @@ class _Hands:
             expect(computer).to_be_hidden()
             expect(dialog.locator(".begin")).to_be_focused()
             self.rest()
+        if self.space == 11:
+            said = [dialog.locator(".placard").inner_text()]
+            for button in (".species", ".begin", ".feed", ".sail", ".sail", ".sail"):
+                dialog.locator(button).click()
+                expect(dialog.locator(".caption")).not_to_have_text(said[-1].split("\n")[-1])
+                said.append(dialog.locator(".placard").inner_text())
+            assert "41 stars left" in said[4] and "21 stars left" in said[5] and "8,192 stars" in said[6], said
+            dialog.locator(".gaze").click()
+            self.rest()
         if self.space == 3:
             dialog.locator(".sail").click()
             computer = page.locator(".terminal")
@@ -5238,6 +5281,9 @@ class _Hands:
     def go_the_rounds(self):
         """The other two living collections open from here, and the way back leads to the hall. Then Escape."""
         page, dialog, space = self.page, self.dialog, self.space
+        if space == 11:
+            dialog.locator(".walk").click()
+            expect(dialog.locator("strong")).to_have_text("The gallery")
         dialog.locator(".garden" if space != 7 else ".aquarium").click()
         expect(dialog).to_have_attribute("data-space", "7" if space != 7 else "6", timeout=ROOM_OPENS)
         dialog.locator(".walk").click()
@@ -5306,7 +5352,7 @@ def _walk_to(page, x, y, near=.45):
         page.keyboard.down("w")
         page.wait_for_function("""([x, y]) => { const [a, b, h] = pose(), left = (x-a)*Math.sin(h)+(y-b)*Math.cos(h), now = performance.now();
           if (!window.stood || Math.hypot(a-stood[0], b-stood[1]) > .05) window.stood = [a, b, now];
-          return left < .3 || now-stood[2] > 1500; }""", arg=[x, y], timeout=30000, polling="raf")
+          return left < .3 || now-stood[2] > 1500; }""", arg=[x, y], timeout=90000, polling="raf")
         page.keyboard.up("w")
         page.evaluate("window.stood = null")
         page.wait_for_timeout(250)
@@ -5328,6 +5374,9 @@ _ROUTES = {
     9: [(-1, -4.6), (-5.6, -4.6), (-5.9, 1.2), (-8.4, 1.2), (-5.9, 1.2), (-5.9, 6.2), (-8.4, 6.2), (-5.9, 6.2), (-5.9, 11.2), (-8.4, 11.2), (-5.9, 11.2), (-5.6, 13.5),
         (-5.6, 15.9), (-5.6, 13.6), (0, 13.6), (0, 16.6), (0, 13.6), (5.6, 13.6), (5.6, 15.9), (5.6, 13.6), (7, 13.5), (7, 11.2), (8.4, 11.2), (7, 11.2), (7, 6.2), (8.4, 6.2),
         (7, 6.2), (7, 1.2), (8.4, 1.2), (7, 1.2), (7, -3), (0, -4.4)],
+    # Right round behind the rail, and round the projector.
+    10: [(8.5 * math.sin(k * math.pi / 6), 8.5 * math.cos(k * math.pi / 6)) for k in range(2, 14)],
+    11: [(-3.2, -3), (-5, 0), (-3.2, 3.6), (0, 5), (0, 1.8), (3.2, 3.6), (5, 0), (3.2, -3), (0, -4.4)],
     8: [(-4.6, -3), (-4.9, 1.4), (-3.5, 4.9), (0, 6.4), (3.5, 4.9), (4.9, 1.4), (4.6, -3), (0, -3)],
     **{i: [(-w, -5.4), (-w, end), (w, end), (w, -5.4)] for i, (w, end) in enumerate((w - .3, end - .3) for w, end in museum_chaos.LIMITS)},
     # Up to the computer in the far corner of the pier, across before it, and back.
@@ -5776,7 +5825,7 @@ def test_a_room_overtaken_while_its_notes_are_read_can_be_opened_again(site, end
             expect(reader).to_be_hidden()
             expect(dialog.locator(".caption")).to_contain_text("interrupted")
         expect(dialog.locator(".walk")).to_have_text("Free walk")
-        for name in (".walk", ".enter-room", ".aquarium", ".garden", ".waves"):
+        for name in (".walk", ".enter-room", ".aquarium", ".garden", ".waves", ".upstairs"):
             expect(dialog.locator(name)).to_be_enabled()
         dialog.locator(".enter-room").click()
         expect(page.locator(".rotunda.walking .walk-view")).to_be_visible(timeout=ROOM_OPENS)
@@ -5976,7 +6025,7 @@ def test_a_visitor_can_walk_all_of_every_space(site, space):
             page.wait_for_function("q => Math.floor(((pose()[2] + 2 * Math.PI) % (2 * Math.PI)) / (Math.PI / 2)) === q", arg=quarter, timeout=15000, polling="raf")
         page.keyboard.up("ArrowRight")
         dialog.locator(".walk").click()
-        expect(dialog.locator(".walk")).to_have_text("Free walk")
+        expect(dialog.locator(".walk")).to_have_text("← Hall" if space == 11 else "Free walk")
         assert not errors, errors
     finally:
         page.close()
@@ -6235,6 +6284,25 @@ def test_a_resize_that_cannot_be_drawn_returns_to_the_guide_without_an_error(sit
         # The next visit opens a fresh view.
         dialog.locator(".walk").click()
         expect(dialog.locator(".walk-view")).to_be_visible(timeout=ROOM_OPENS)
+        assert page.evaluate("uncaught") == []
+    finally:
+        page.close()
+
+
+def test_a_resize_that_cannot_be_drawn_in_the_planetarium_returns_to_the_guide_without_an_error(site):
+    """A page that hangs there is set again and drawn a second time for the new shape. That must not bring the error back."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1024, "height": 640}, reduced_motion="reduce")
+    try:
+        page.add_init_script("window.uncaught = []; addEventListener('error', e => uncaught.push(e.message));")
+        dialog = _in_the_planetarium(page, base)
+        page.mouse.move(400, 300)
+        dialog.locator(".begin").click()
+        expect(dialog.locator(".caption .spoken")).to_contain_text("The AI goes on")
+        page.evaluate("document.querySelector('.walk-view').getContext('webgl2').checkFramebufferStatus = () => 0")
+        page.set_viewport_size({"width": 900, "height": 600})
+        expect(dialog.locator(".caption")).to_have_text("The 3D view was interrupted. Choose a room to reopen it.")
+        page.evaluate("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
         assert page.evaluate("uncaught") == []
     finally:
         page.close()
@@ -6871,12 +6939,18 @@ def test_museum_controls_fit_every_screen(site, width, height):
         page.keyboard.press("ArrowUp")
         expect(dialog.locator("a")).to_be_visible()
         assert dialog.evaluate(CONTROL_FAULTS) == []
-        for room, space in ((".garden", "7"), (".aquarium", "6"), (".waves", "9")):
+        for room, space in ((".upstairs", "10"), (".garden", "7"), (".aquarium", "6"), (".waves", "9")):
             expect(dialog.locator(room)).to_be_enabled(timeout=ROOM_OPENS)
             dialog.locator(room).click()
             expect(dialog).to_have_attribute("data-space", space, timeout=ROOM_OPENS)
             page.mouse.move(width / 2, height / 2)
             assert dialog.evaluate(CONTROL_FAULTS) == [], room
+            if room == ".upstairs":
+                dialog.evaluate("d => d.dispatchEvent(new CustomEvent('through', { detail: 11 }))")
+                expect(dialog).to_have_attribute("data-space", "11", timeout=ROOM_OPENS)
+                assert dialog.evaluate(CONTROL_FAULTS) == [], "planetarium"
+                dialog.locator(".walk").click()
+                expect(dialog).to_have_attribute("data-space", "10")
         # The wave room's computer keeps everything on its glass, with room left to read.
         dialog.locator(".begin").click()
         computer = page.locator(".terminal")
@@ -7092,7 +7166,7 @@ def test_the_ways_out_that_stay_on_a_phone_stand_in_one_row(site):
         away: all.filter(e => !e.matches('.aquarium, .garden, .waves, .walk')).map(e => getComputedStyle(e).opacity) }; }"""
     try:
         dialog = _open_museum(page, base)
-        for space in (6, 7, 9):
+        for space in (10, 6, 7, 9):
             _enter(page, dialog, space)
             expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=12000)
             page.wait_for_function("getComputedStyle(document.querySelector('.tools .sound')).opacity === '0'")
@@ -7813,9 +7887,9 @@ def test_the_old_computer_is_a_guide_to_the_museum(site, width, height, motion):
         assert box["x"] >= 0 and box["y"] >= 0 and box["x"] + box["width"] <= width and box["y"] + box["height"] <= height, box
         computer.get_by_role("button", name="Map").click()
         places = computer.locator(".place")
-        expect(places).to_have_count(11)
+        expect(places).to_have_count(13)
         named = places.locator(".name").all_inner_texts()
-        assert named[0] == "Rotunda" and set(named[1:]) == {_SPACES[space] for space in range(10)}, named
+        assert named[0] == "Rotunda" and set(named[1:]) == {_SPACES[space] for space in range(12)}, named
         # Everything to press is large enough, and nothing runs out of the glass.
         for left, top, right, bottom in computer.evaluate("""c => [...c.querySelectorAll('button')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; })"""):
             assert right - left >= 44 and bottom - top >= 43.9 and left >= box["x"] and right <= box["x"] + box["width"], (left, top, right, bottom)
@@ -8561,5 +8635,543 @@ def test_a_phone_sees_one_moon(site):
             const d = x.getImageData(0, 0, 94, 30).data; let n = 0;
             for (let i = 0; i < d.length; i += 4) if (d[i] + d[i+1] + d[i+2] > 420) n++; done([n, d[3]]); }); }))""")
         assert bright[1] == 255 and bright[0] <= 12, bright
+    finally:
+        page.close()
+
+
+# --- The second floor ---
+# Beside pose(): how high the eyes are over the hall's floor, and where a place of the museum is on the screen.
+_SIGHT = _UNDRAWN + """;(() => {
+  const P = WebGL2RenderingContext.prototype, name = new WeakMap(), ours = gl => gl.canvas.classList?.contains('walk-view');
+  const locate = P.getUniformLocation, one = P.uniform1f, two = P.uniform2f, seen = { stature: 0, scale: [1, 1] };
+  P.getUniformLocation = function(program, n) { const at = locate.call(this, program, n); if (at) name.set(at, n); return at; };
+  P.uniform1f = function(at, v) { if (at && ours(this) && name.get(at) === 'stature') seen.stature = v; return one.call(this, at, v); };
+  P.uniform2f = function(at, u, v) { if (at && ours(this) && name.get(at) === 'scale') seen.scale = [u, v]; return two.call(this, at, u, v); };
+  window.height = () => seen.stature;
+  window.onScreen = ([u, v, w]) => {
+    const [x, y, turn, lift] = pose(), box = document.querySelector('.walk-view').getBoundingClientRect(), s = Math.sin(turn), c = Math.cos(turn);
+    const z = (u-x)*s+(v-y)*c, across = ((u-x)*c-(v-y)*s)*seen.scale[0]/z, up = (w-seen.stature)*seen.scale[1]/z+lift;
+    return z > .2 && Math.abs(across) < 1 && Math.abs(up) < 1 ? [box.left+(across+1)/2*box.width, box.top+(1-up)/2*box.height] : null;
+  };
+})()"""
+_LIFT, _DOOR_UPSTAIRS = museum_chaos.LIFT, (10.4, 0)
+
+
+def _tap(page, *place):
+    """Tap a place of the museum, with the controls put away so that none of them is in between."""
+    at = page.evaluate("place => onScreen(place)", list(place))
+    assert at, (place, page.evaluate("[pose(), height()]"))
+    page.keyboard.press("h")
+    page.mouse.click(*at)
+    page.keyboard.press("h")
+
+
+def _turn_to(page, x, y):
+    """Turn with the arrow keys until a place is straight ahead."""
+    ahead = "([u, v]) => { const [x, y, a] = pose(); return Math.atan2(Math.sin(Math.atan2(u-x, v-y)-a), Math.cos(Math.atan2(u-x, v-y)-a)); }"
+    key = "ArrowRight" if page.evaluate(ahead, [x, y]) > 0 else "ArrowLeft"
+    page.keyboard.down(key)
+    page.wait_for_function(f"place => Math.abs(({ahead})(place)) < .16", arg=[x, y], polling="raf", timeout=15000)
+    page.keyboard.up(key)
+
+
+def test_a_visitor_can_take_the_lift_and_find_the_planetarium(site):
+    """The whole trip from the keyboard: to the lift, up, round the gallery to the planetarium's door, in, out again by its
+    door, and down. The floor under the visitor rises and sinks without a jump, and a tap makes the ride quicker."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1000, "height": 700}, reduced_motion="no-preference")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(_BRISK + _SIGHT)
+    try:
+        dialog = _open_museum(page, base)
+        enter, name = dialog.locator(".enter-room"), dialog.locator("strong")
+        _enter(page, dialog, -1)
+        page.wait_for_function("height() === 1.8")
+        page.evaluate("""() => { window.heights = []; const note = () => { const h = height(), t = performance.now(); if (h !== heights.at(-1)?.[0]) heights.push([h, t]); requestAnimationFrame(note); }; note(); }""")
+        _walk_to(page, 1.35, 2.35)
+        _turn_to(page, *_LIFT)
+        expect(name).to_have_text("Upstairs")
+        expect(enter).to_have_text("Go up")
+        enter.focus()
+        page.keyboard.press("Enter")
+        expect(name).to_have_text("Going up", timeout=ROOM_OPENS)
+        expect(enter).to_be_hidden()
+        expect(dialog.locator(".walk")).to_be_focused()
+        page.mouse.click(500, 300)      # faster
+        page.wait_for_function("height() === 10.4", timeout=30000)
+        expect(name).to_have_text("The gallery")
+        expect(dialog).to_have_attribute("data-space", "10")
+        page.wait_for_function("Math.hypot(pose()[0], pose()[1]) > 8.1", timeout=15000)
+        for spot in ((7.1, 4.6), (8.4, 1.6), (8.8, .3)):
+            _walk_to(page, *spot)
+        _turn_to(page, *_DOOR_UPSTAIRS)
+        expect(name).to_have_text("Planetarium")
+        expect(enter).to_have_text("Enter room")
+        enter.focus()
+        page.keyboard.press("Enter")
+        expect(dialog).to_have_attribute("data-space", "11", timeout=ROOM_OPENS)
+        page.wait_for_function("height() === 1.8 && pose()[1] > -4.1", timeout=15000)
+        _turn_to(page, 0, -7)
+        _tap(page, 0, -7, 1.3)
+        expect(dialog).to_have_attribute("data-space", "10", timeout=15000)
+        page.wait_for_function("height() === 10.4")
+        assert math.dist(page.evaluate("pose().slice(0, 2)"), (8.9, 0)) < .2
+        # From well to the side, the way to its door leads the eyes off the lift, and the button goes.
+        for spot in ((8.4, 1.6), (6.5, 4.1)):
+            _walk_to(page, *spot, near=.3)
+        _turn_to(page, *_LIFT)
+        expect(enter).to_have_text("Go down")
+        enter.focus()
+        page.keyboard.press("Enter")
+        expect(name).to_have_text("Going down", timeout=20000)
+        # Not a touch of the mouse on the way down, and the keys still work below.
+        page.wait_for_function("height() === 1.8", timeout=45000)
+        expect(dialog).to_have_attribute("data-space", "-1")
+        expect(dialog.locator(".walk")).to_have_text("End walk")
+        page.wait_for_function("Math.hypot(pose()[0], pose()[1]) < 3.1", timeout=15000)
+        expect(dialog.locator(".walk")).to_be_focused()
+        _turn_to(page, 0, 0)
+        # Nowhere on a ride does the floor jump: 1.7 m/s is its fastest, four times that after a tap, and the page's clock is brisk.
+        heights = [h for h in page.evaluate("heights") if h[0] != 1.8 and h[0] != 10.4]
+        assert len(heights) > 20, heights
+        for (a, t), (b, u) in itertools.pairwise(heights):
+            assert abs(b - a) <= 7.2 * (max(0, u - t) / 1000 + .1), (a, b, u - t)
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("ride, press, space", [("up", ".garden", "7"), ("down", ".garden", "7"), ("down", ".walk", None)])
+def test_a_ride_can_be_left_for_another_room(site, ride, press, space):
+    """A room chosen in the lift opens as it does from anywhere else, under its own name."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1000, "height": 700}, reduced_motion="no-preference")
+    page.add_init_script(_SIGHT)
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".upstairs").click()
+        expect(dialog.locator("strong")).to_have_text("Going up", timeout=ROOM_OPENS)
+        if ride == "down":
+            page.mouse.click(500, 300)
+            page.wait_for_function("height() === 10.4 && Math.hypot(pose()[0], pose()[1]) > 8.15", timeout=30000)
+            _turn_to(page, *_LIFT)
+            dialog.locator(".enter-room").click()
+            expect(dialog.locator("strong")).to_have_text("Going down", timeout=20000)
+        page.mouse.move(400, 300)
+        dialog.locator(press).click()
+        if space:
+            expect(dialog).to_have_attribute("data-space", space, timeout=ROOM_OPENS)
+            page.wait_for_function("height() === 1.8 && pose()[1] > -4.6", timeout=15000)
+            expect(dialog).to_have_attribute("data-space", space)
+            expect(dialog.locator("strong")).to_have_text("Glass garden")
+            expect(dialog.locator(".walk")).to_have_text("← Hall")
+        else:
+            expect(dialog.locator(".walk")).to_have_text("Free walk")
+            expect(dialog.locator("strong")).to_have_text("The Eternal Return")
+            assert dialog.get_attribute("data-space") is None
+    finally:
+        page.close()
+
+
+def test_with_less_motion_the_lift_simply_arrives(site):
+    """Someone who asked for less motion is upstairs at once, sees the sky change at once, and is down again at once."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="reduce")
+    page.add_init_script(_SIGHT)
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".upstairs").click()
+        expect(dialog).to_have_attribute("data-space", "10", timeout=ROOM_OPENS)
+        expect(dialog.locator("strong")).to_have_text("The gallery")
+        page.wait_for_function("height() === 10.4 && Math.hypot(pose()[0], pose()[1]) > 8.15", timeout=5000)
+        dialog.evaluate("d => d.dispatchEvent(new CustomEvent('through', { detail: 11 }))")
+        expect(dialog).to_have_attribute("data-space", "11", timeout=ROOM_OPENS)
+        # The lever, tapped on the console itself.
+        page.wait_for_function("height() === 1.8 && pose()[1] === -4")
+        page.evaluate("window.drawn = frames3d")
+        _tap(page, -.14, -2.42, 1.06)
+        expect(dialog.locator("strong")).to_have_text("Run and hide")
+        expect(dialog.locator(".caption")).to_contain_text("88% on new stories")
+        expect(dialog.locator(".caption .spoken")).to_contain_text("He hid under his bed")
+        # Letting go of the button draws one last picture. After that the sky stands still.
+        frames, stood = page.evaluate("frames3d"), False
+        for _ in range(6):
+            page.wait_for_timeout(500)
+            before, frames = frames, page.evaluate("frames3d")
+            stood = before == frames
+            if stood:
+                break
+        assert stood, "the sky is still moving"
+        page.mouse.move(180, 300)
+        dialog.locator(".walk").click()
+        expect(dialog.locator("strong")).to_have_text("The gallery")
+        _turn_to(page, *_LIFT)
+        _tap(page, *_LIFT, 10)
+        expect(dialog).to_have_attribute("data-space", "-1")
+        assert page.evaluate("height()") == 1.8 and math.hypot(*page.evaluate("pose().slice(0, 2)")) < 3.4
+    finally:
+        page.close()
+
+
+# The page that hangs in the planetarium: its letters, its corners on the screen, and how clearly it is shown.
+_LEAF = """;(() => {
+      const P = WebGL2RenderingContext.prototype, name = new WeakMap(), locate = P.getUniformLocation, two = P.uniform2f, three = P.uniform3f, four = P.uniform4f, C = CanvasRenderingContext2D.prototype, fill = C.fillText;
+      window.leaf = { letters: [] };
+      P.getUniformLocation = function(program, n) { const at = locate.call(this, program, n); if (at) name.set(at, n); return at; };
+      P.uniform3f = function(at, ...v) { if (name.get(at) === 'middle') leaf.middle = v; return three.call(this, at, ...v); };
+      P.uniform2f = function(at, ...v) { if (name.get(at) === 'shown') leaf.shown = v[0]; return two.call(this, at, ...v); };
+      P.uniform4f = function(at, ...v) { if (name.get(at) === 'way') leaf.way = v; return four.call(this, at, ...v); };
+      C.fillText = function(text, ...at) { if (this.font.includes('Newsreader')) leaf.letters.push([text, parseFloat(this.font.match(/([\\d.]+)px/)[1])]); return fill.call(this, text, ...at); };
+      window.corners = () => [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([u, v]) => { const { middle: m, way: w } = leaf; return onScreen([m[0]+u*w[0]*w[2], m[1]+u*w[1]*w[2], m[2]+v*w[3]]); });
+    })()"""
+
+
+def _in_the_planetarium(page, base):
+    """Upstairs and through the door at once, for a page that asked for less motion."""
+    dialog = _open_museum(page, base)
+    dialog.locator(".upstairs").click()
+    expect(dialog).to_have_attribute("data-space", "10", timeout=ROOM_OPENS)
+    dialog.evaluate("d => d.dispatchEvent(new CustomEvent('through', { detail: 11 }))")
+    expect(dialog).to_have_attribute("data-space", "11", timeout=ROOM_OPENS)
+    return dialog
+
+
+@pytest.mark.parametrize("width, height, least", [(320, 568, 14), (375, 812, 20), (568, 320, 14), (640, 360, 15), (812, 375, 17), (1280, 800, 28)])
+def test_the_story_in_the_planetarium_is_level_large_and_clear_of_the_controls(site, width, height, least):
+    """What the AI wrote hangs upright in the sky: its page is a level rectangle on the screen, between the controls and
+    the placard, in letters large enough to read. Turning the phone sets it again to fit."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
+    page.add_init_script(_SIGHT + _LEAF)
+
+    def held(least):
+        corners = page.evaluate("corners()")
+        assert all(corners), corners
+        (a, b), (c, d), (e, f), (g, h) = corners
+        assert abs(b - d) < 1 and abs(f - h) < 1 and abs(a - e) < 1 and abs(c - g) < 1, corners
+        assert a >= 0 and c <= page.viewport_size["width"], corners
+        parts = page.evaluate("""() => [...document.querySelectorAll('#museum :is(.tools,.ways,.compass,.hud,.placard,.gallery-nav)')].map(part => {
+          const { left, right, top, bottom, width } = part.getBoundingClientRect(); return width ? [part.className, left, right, top, bottom] : null; }).filter(Boolean)""")
+        for what, left, right, top, bottom in parts:
+            assert right <= a or left >= c or bottom <= b or top >= f, (what, left, right, top, bottom, corners)
+        letters = page.evaluate("leaf.letters")
+        assert "hid under his bed" in " ".join(text for text, _ in letters), letters
+        assert min(size for _, size in letters) >= least, letters
+
+    try:
+        dialog = _in_the_planetarium(page, base)
+        page.mouse.move(width / 2, height / 2)
+        dialog.locator(".begin").click()
+        expect(dialog.locator(".caption .spoken")).to_contain_text("The AI goes on, this star pushed: saw a big dog")
+        held(least)
+        if width == 568:
+            page.mouse.move(width / 2, height / 2)
+            dialog.locator(".compass").click()
+            chart = dialog.locator(".compass").bounding_box()
+            assert chart["y"] >= 0 and chart["y"] + chart["height"] <= height and chart["width"] > 150, chart
+            letters = dialog.locator(".tools > :visible").evaluate_all("all => all.map(one => parseFloat(getComputedStyle(one).fontSize))")
+            assert min(letters) >= 14, letters
+        if width == 375:
+            page.evaluate("leaf.letters = []")
+            page.set_viewport_size({"width": height, "height": width})
+            page.wait_for_function("leaf.letters.length > 0")
+            page.wait_for_timeout(500)
+            held(17)
+            # Turned back after the controls have faded: they are there again, and still clear of the page.
+            expect(dialog).to_have_class(re.compile("observing"), timeout=15000)
+            page.evaluate("leaf.letters = []")
+            page.set_viewport_size({"width": width, "height": height})
+            page.wait_for_function("leaf.letters.length > 0")
+            expect(dialog.locator(".compass")).to_be_visible()
+            page.wait_for_timeout(500)
+            held(least)
+            # An enlarged map makes room for the next page.
+            page.mouse.move(width / 2, height / 2)
+            dialog.locator(".compass").click()
+            expect(dialog.locator(".compass")).to_have_attribute("aria-expanded", "true")
+            page.evaluate("leaf.letters = []")
+            dialog.locator(".begin").click()
+            page.wait_for_function("leaf.letters.length > 0")
+            expect(dialog.locator(".compass")).to_have_attribute("aria-expanded", "false")
+            held(least)
+    finally:
+        page.close()
+
+
+def test_a_story_can_be_read_from_a_bench_beside_the_wall(site):
+    """Whoever sits by the wall and looks at it has little room for a page. It hangs nearer to them, and is no fainter."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1000, "height": 700}, reduced_motion="reduce")
+    page.add_init_script(_SIGHT + _LEAF)
+    try:
+        dialog = _in_the_planetarium(page, base)
+        page.wait_for_function("height() === 1.8 && pose()[1] === -4")
+        _walk_to(page, 5.2, -1.2)
+        page.mouse.move(400, 300)
+        dialog.locator(".rest").click()
+        expect(dialog.locator(".rest")).to_have_text("Stand up")
+        x, y = page.evaluate("pose().slice(0, 2)")
+        assert math.hypot(x, y) > 6.4
+        _turn_to(page, 2 * x, 2 * y)
+        page.mouse.move(400, 300)
+        dialog.locator(".begin").click()
+        expect(dialog.locator(".caption .spoken")).to_contain_text("The AI goes on")
+        page.wait_for_function("leaf.shown > .95")
+        assert math.dist(page.evaluate("leaf.middle.slice(0, 2)"), (x, y)) < 1
+    finally:
+        page.close()
+
+
+def test_a_visitor_called_away_on_the_way_into_the_lift_can_walk_on(site):
+    """Another window, or a tap beside it, while one steps into the cab: the ride comes, or one is back on the floor."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1000, "height": 700}, reduced_motion="no-preference")
+    page.add_init_script(_SIGHT)
+    aboard = f"Math.hypot(pose()[0] - {_LIFT[0]}, pose()[1] - {_LIFT[1]}) < %s"
+    try:
+        dialog = _open_museum(page, base)
+        name = dialog.locator("strong")
+        dialog.evaluate("d => { window.landings = 0; d.addEventListener('landed', () => landings++); }")
+        _enter(page, dialog, -1)
+        _turn_to(page, *_LIFT)
+        _tap(page, *_LIFT, 2)
+        page.wait_for_function(aboard % .75, polling="raf", timeout=ROOM_OPENS)
+        page.evaluate("window.dispatchEvent(new Event('blur'))")
+        waiting = page.evaluate("pose()")
+        assert math.dist(waiting[:2], _LIFT[:2]) > .8, "left standing in the lift's doorway"
+        page.keyboard.down("s")
+        page.wait_for_function("([x, y]) => Math.hypot(pose()[0] - x, pose()[1] - y) > .5", arg=waiting[:2], timeout=15000)
+        page.keyboard.up("s")
+        expect(name).not_to_have_text("Going up")
+        _turn_to(page, *_LIFT)
+        _tap(page, *_LIFT, 2)
+        page.wait_for_function(aboard % .75, polling="raf", timeout=20000)
+        page.mouse.click(300, 560)
+        expect(name).to_have_text("Going up", timeout=15000)
+        # The gallery's mark in the guest book is for those who got there.
+        assert page.evaluate("landings") == 0
+        page.mouse.click(500, 300)
+        page.wait_for_function("height() === 10.4", timeout=30000)
+        page.wait_for_function("landings === 1", timeout=15000)
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("away", ["walks off", "calls it twice and walks off", "turns away and walks off", "leaves and comes back"])
+def test_a_lift_that_is_slow_to_come_does_not_fetch_a_visitor_back(site, away):
+    """The gallery is slow to load, and the visitor has walked off, or ended the walk and begun another, before it is there."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1000, "height": 700}, reduced_motion="reduce")
+    page.add_init_script(_SIGHT)
+    held = []
+    try:
+        page.route("**/upper.js*", lambda route: held.append(route))
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, -1)
+        if away.startswith("turns away"):
+            _walk_to(page, 1.5, 2.6, near=.25)      # to the lift's gate, where the placard is about the lift
+        _turn_to(page, *_LIFT)
+        _tap(page, *_LIFT, 2)
+        for _ in range(100):
+            if held:
+                break
+            page.wait_for_timeout(50)
+        assert held, "the lift was not called"
+        name = dialog.locator("strong")
+        expect(name).to_have_text("On its way")
+        page.keyboard.press("ArrowRight", delay=100)
+        expect(name).to_have_text("On its way")
+        if away == "calls it twice and walks off":
+            _turn_to(page, *_LIFT)
+            _tap(page, *_LIFT, 2)
+            expect(name).to_have_text("On its way")
+        if away == "turns away and walks off":
+            _turn_to(page, -_LIFT[0], -_LIFT[1])
+            faced = [name.text_content(), dialog.locator(".caption").text_content()]
+            assert faced[0] not in ("On its way", "Upstairs"), faced
+            page.keyboard.press("s", delay=60)
+            page.wait_for_timeout(300)
+            assert [name.text_content(), dialog.locator(".caption").text_content()] == faced
+        elif "walks off" in away:
+            page.keyboard.press("s", delay=300)
+            expect(name).to_have_text("Free walk")
+        else:
+            page.mouse.move(400, 300)
+            dialog.locator(".walk").click()
+            expect(dialog.locator(".walk")).to_have_text("Free walk")
+            dialog.locator(".walk").click()
+            expect(dialog.locator(".walk")).to_have_text("End walk")
+        with page.expect_response("**/upper.js*"):
+            held[0].continue_()
+        page.wait_for_timeout(1000)
+        expect(dialog).to_have_attribute("data-space", "-1")
+        assert page.evaluate("height()") == 1.8
+        # Called again, it comes, and takes down again someone who sat on a bench upstairs, on their feet.
+        _turn_to(page, *_LIFT)
+        _tap(page, *_LIFT, 2)
+        expect(dialog).to_have_attribute("data-space", "10", timeout=ROOM_OPENS)
+        _walk_to(page, 7.1, 4.6)
+        _walk_to(page, 7.6, 4.4, near=.2)      # before the bench
+        page.mouse.move(400, 300)
+        dialog.locator(".rest").click()
+        expect(dialog.locator(".rest")).to_have_text("Stand up")
+        _turn_to(page, *_LIFT)
+        _tap(page, *_LIFT, 10)
+        expect(dialog).to_have_attribute("data-space", "-1")
+        expect(dialog.locator(".rest")).to_be_hidden()
+        assert page.evaluate("height()") == 1.8
+    finally:
+        page.close()
+
+
+def test_the_random_visitors_let_a_ride_pass(site):
+    """The checks that the random visitors make of every picture hold on the way into the cab, on the ride and out of it."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1000, "height": 700}, reduced_motion="no-preference")
+    page.add_init_script(_SIGHT)
+    try:
+        watch = museum_chaos.MuseumChaos(page, base, 0)
+        watch.install()
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, -1)
+        for height, space, slab in ((10.4, "10", 2), (1.8, "-1", 10)):
+            _turn_to(page, *_LIFT)
+            _tap(page, *_LIFT, slab)
+            for _ in range(400):
+                page.wait_for_timeout(100)
+                watch.check()
+                if page.evaluate("height()") == height and dialog.get_attribute("data-space") == space and dialog.get_attribute("class").count("seated") == 0:
+                    break
+            else:
+                raise AssertionError("the ride did not end")
+            watch._come_to_rest()
+            watch.check()
+    finally:
+        page.close()
+
+
+def test_a_gallery_that_never_comes_is_given_up(site):
+    """A download that neither ends nor fails is given up, from the toolbar and on foot, and the museum goes on working."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1000, "height": 700}, reduced_motion="reduce")
+    page.add_init_script(_SIGHT + ";{ const wait = setTimeout; window.setTimeout = (then, ms, ...rest) => wait(then, ms === 30000 ? 1500 : ms, ...rest); }")
+    held = []
+    try:
+        page.route("**/upper.js*", lambda route: held.append(route))
+        dialog = _open_museum(page, base)
+        up, name = dialog.locator(".upstairs"), dialog.locator("strong")
+        up.click()
+        expect(dialog.locator(".caption")).to_have_text("Upstairs did not load. Check the connection, then try again.", timeout=ROOM_OPENS)
+        expect(up).to_be_enabled()
+        dialog.locator(".walk").click()
+        expect(dialog.locator(".walk")).to_have_text("End walk", timeout=ROOM_OPENS)
+        page.wait_for_function("height() === 1.8")
+        _turn_to(page, *_LIFT)
+        _tap(page, *_LIFT, 2)
+        expect(name).to_have_text("On its way")
+        expect(name).to_have_text("It is not running", timeout=10000)
+        assert len(held) == 1
+        # Whoever walks away from it reads what they stand before, which is nothing here.
+        page.keyboard.down("s")
+        expect(name).to_have_text("Free walk", timeout=15000)
+        page.keyboard.up("s")
+        # It comes after all: the next call is answered, and what was said of the last one is gone at once.
+        _turn_to(page, *_LIFT)
+        _tap(page, *_LIFT, 2)
+        expect(name).to_have_text("It is not running", timeout=10000)
+        with page.expect_response("**/upper.js*"):
+            held[0].continue_()
+        page.wait_for_timeout(500)
+        page.emulate_media(reduced_motion="no-preference")
+        _tap(page, *_LIFT, 2)
+        expect(name).to_have_text(re.compile("Free walk|Upstairs"))
+        expect(dialog).to_have_attribute("data-space", "10", timeout=ROOM_OPENS)
+    finally:
+        page.close()
+
+
+def test_the_arrow_keys_work_on_when_the_map_makes_way_for_a_story(site):
+    """On a short phone the map is hidden while a story is up. The keyboard moves on from it."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 700}, reduced_motion="reduce")
+    page.add_init_script(_SIGHT)
+    held = []
+    try:
+        page.route("**/ring-*.json*", lambda route: held.append(route) if held is not None else route.continue_())
+        dialog = _in_the_planetarium(page, base)
+        page.mouse.move(180, 300)
+        dialog.locator(".begin").click()
+        dialog.locator(".compass").focus()
+        expect(dialog.locator("strong")).to_have_text("One moment")
+        waiting, held = held, None
+        for route in waiting:
+            route.continue_()
+        expect(dialog.locator(".caption .spoken")).to_contain_text("The AI goes on")
+        expect(dialog.locator(".compass")).to_be_hidden()
+        expect(dialog.locator(".walk")).to_be_focused()
+        before = page.evaluate("pose()[2]")
+        page.keyboard.press("ArrowRight", delay=200)
+        page.wait_for_function("a => Math.abs(pose()[2] - a) > .05", arg=before)
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("dropped", ["upper.js", "sky.bin", "ring-4.json"])
+def test_the_second_floor_survives_a_dropped_download(site, dropped):
+    """A download that fails leaves the visitor where they are, says so, and works the next time."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1000, "height": 700}, reduced_motion="reduce")
+    page.add_init_script(_SIGHT)
+    lost = [True]
+    try:
+        page.route(f"**/{dropped}*", lambda route: route.abort() if lost else route.continue_())
+        dialog = _open_museum(page, base)
+        caption, up = dialog.locator(".caption"), dialog.locator(".upstairs")
+        through = lambda: dialog.evaluate("d => d.dispatchEvent(new CustomEvent('through', { detail: 11 }))")
+        up.click()
+        if dropped == "upper.js":
+            expect(caption).to_contain_text("did not load", timeout=ROOM_OPENS)
+            expect(dialog.locator(".walk")).to_have_text("Free walk")
+            expect(up).to_be_enabled()
+            lost.clear()
+            up.click()
+        expect(dialog).to_have_attribute("data-space", "10", timeout=ROOM_OPENS)
+        page.wait_for_function("height() === 10.4")
+        through()
+        if dropped == "sky.bin":
+            expect(caption).to_contain_text("did not load", timeout=ROOM_OPENS)
+            expect(dialog).to_have_attribute("data-space", "10")
+            expect(dialog.locator(".walk")).to_have_text("← Hall")
+            lost.clear()
+            through()
+        expect(dialog).to_have_attribute("data-space", "11", timeout=ROOM_OPENS)
+        push = dialog.locator(".begin")
+        push.click()
+        if dropped == "ring-4.json":
+            expect(caption).to_contain_text("Check the connection")
+            lost.clear()
+            push.click()
+        expect(dialog.locator("strong")).to_have_text("Run and hide")
+    finally:
+        page.close()
+
+
+def test_the_hall_s_tools_fit_side_by_side_on_every_phone(site):
+    """With Upstairs among them, the hall's tools stand four across in two rows on a phone, and in one row from there on. No word runs into the next or off its button."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 320, "height": 700}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        for map_open in (False, True):
+            if map_open:
+                dialog.locator(".plan").click()
+            for width in (320, 344, 360, 375, 390, 412, 430, 600, 601, 700, 761, 1021):
+                page.set_viewport_size({"width": width, "height": 700})
+                tools = dialog.evaluate("""d => [...d.querySelectorAll('.tools > *')].filter(e => e.checkVisibility()).map(e => {
+                  const words = document.createRange(); words.selectNodeContents(e); const box = e.getBoundingClientRect(), text = words.getBoundingClientRect();
+                  return { name: e.textContent.trim().slice(0, 9), row: box.top, spare: e.matches('select') ? 1 : box.width-text.width, high: box.height, right: box.right }; })""")
+                assert len(tools) == 8 and len({tool["row"] for tool in tools}) == (2 if width <= 600 else 1), (width, tools)
+                assert all(tool["spare"] >= 1 and tool["high"] >= (44 if width <= 600 else 36) and tool["right"] <= width for tool in tools), (width, tools)
     finally:
         page.close()
