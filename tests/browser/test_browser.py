@@ -8870,6 +8870,8 @@ def test_the_story_in_the_planetarium_is_level_large_and_clear_of_the_controls(s
             dialog.locator(".compass").click()
             chart = dialog.locator(".compass").bounding_box()
             assert chart["y"] >= 0 and chart["y"] + chart["height"] <= height and chart["width"] > 150, chart
+            letters = dialog.locator(".tools > :visible").evaluate_all("all => all.map(one => parseFloat(getComputedStyle(one).fontSize))")
+            assert min(letters) >= 14, letters
         if width == 375:
             page.evaluate("leaf.letters = []")
             page.set_viewport_size({"width": height, "height": width})

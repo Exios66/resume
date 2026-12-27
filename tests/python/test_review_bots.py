@@ -16,20 +16,27 @@ FILES = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True,
 def _listed(section, item):
     """What a list of the reviews section of CodeRabbit's file holds. Read by its indentation: the tests install no YAML reader."""
     reviews = re.search(r"^reviews:\n((?:  .*\n|\s*\n)*)", RABBIT, re.M)[1]
-    return re.findall(item, re.search(rf"^  {section}:\n((?:    .*\n|\s*\n)*)", reviews, re.M)[1], re.M)
+    listed = re.search(rf"^  {section}:\n((?:    .*\n|\s*\n)*)", reviews, re.M)[1]
+    found = re.findall(item, listed, re.M)
+    assert len(found) == len(re.findall(r"^    - ", listed, re.M)), f"an entry of {section} is not written as the others are"
+    return found
+
+
+def _each(pattern):
+    """A pattern with {a,b} in it, once for each."""
+    group = re.search(r"\{([^}]*)\}", pattern)
+    return [one for part in group[1].split(",") for one in _each(pattern.replace(group[0], part, 1))] if group else [pattern]
 
 
 def _files(pattern):
-    """The tracked files a pattern names, with {a,b} read as either."""
-    group = re.search(r"\{([^}]*)\}", pattern)
-    if group:
-        return [file for part in group[1].split(",") for file in _files(pattern.replace(group[0], part, 1))]
+    """The tracked files a pattern names."""
     parts = {"**/": "(?:.*/)?", "**": ".*", "*": "[^/]*"}
     match = re.compile("".join(parts.get(part, re.escape(part)) for part in re.split(r"(\*\*/|\*\*|\*)", pattern))).fullmatch
     return [file for file in FILES if match(file)]
 
 
-@pytest.mark.parametrize("pattern", _listed("path_instructions", r'^    - path: "(.*)"$') + sorted({pattern for rule in RULES for pattern in rule["files"]}))
+@pytest.mark.parametrize("pattern", sorted({one for listed in (_listed("path_instructions", r'^    - path: "(.*)"$'), *(rule["files"] for rule in RULES))
+                                            for pattern in listed for one in _each(pattern)}))
 def test_every_instruction_is_about_files_that_exist(pattern):
     assert _files(pattern), f"no file is named {pattern}"
 
