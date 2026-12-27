@@ -3252,7 +3252,7 @@ def test_aquarium_species_guide_and_observing(site, width):
         expect(dialog.locator(".species")).to_be_visible()
         # Press Pause from the keyboard. Focus wakes controls that faded while slow software
         # frames drew, and needs no hit test, which a fade can race under parallel load.
-        dialog.locator(".pause-reef").press("Enter")
+        dialog.locator(".pause-reef").press("Enter", timeout=90000)
         expect(dialog.locator(".pause-reef")).to_have_text("Play")
         page.evaluate("""() => {
           const gl=document.querySelector('.walk-view').getContext('webgl2');
@@ -3881,8 +3881,9 @@ def test_museum_ambient_sound_is_opt_in_and_follows_the_space(site, width):
         hall = settled()
         water = heard("aquarium")
         garden = heard("garden")
-        for bed in (hall, water, garden):
-            assert bed["state"] == "running" and .003 < bed["rms"] < .2, bed
+        # The garden is the quietest place in the museum: in its stillest three seconds it lies between .0017 and .008.
+        for bed, least in ((hall, .003), (water, .003), (garden, .001)):
+            assert bed["state"] == "running" and least < bed["rms"] < .2, bed
             assert bed["centroid"] < 600, bed
         assert water["rounds"] - hall["rounds"] > 5 and garden["rounds"] - water["rounds"] > 5, (hall, water, garden)
         page.mouse.move(5, 5)

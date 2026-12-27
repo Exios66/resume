@@ -1877,8 +1877,9 @@ export function frameBudget() {
         times.sort((a,b)=>a-b);
         const median=times[times.length>>1];
         // Things are still being set up in the first half second in a room, and that says nothing about the picture.
+        // Frames of .15 s and more are not waited for: a device that needs so long has to be helped at once.
         if (median<=.021) sharpen(median);
-        else if (median<=.05 || open>=.6) relent(room,median);
+        else if (median<=.05 || median>=.15 || open>=.6) relent(room,median);
         this.resetSamples();
       }
       return limit;
