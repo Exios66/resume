@@ -3126,12 +3126,16 @@ def test_a_failed_download_is_still_explained_once_the_hall_is_painted(site):
 
 def _press_awake(page, dialog, name, x, y):
     """Move the pointer and press a button of the walk. On a busy machine six seconds can pass between the two, and
-    then the controls have faded and the picture takes the click: move again, as a visitor would."""
+    then the controls have faded and the picture takes the click: move again, as a visitor would. A press can also count
+    and still be reported late. The button has another name by then, so there is nothing left to press."""
+    button = page.get_by_role("button", name=name)
     for last in (False, False, False, True):
         dialog.locator(".walk-view").hover(position={"x": x, "y": y})
         try:
-            return page.get_by_role("button", name=name).click(timeout=30000 if last else 5000)
+            return button.click(timeout=30000 if last else 5000)
         except PlaywrightTimeout:
+            if button.count() == 0:
+                return
             if last:
                 raise
 
@@ -3837,7 +3841,8 @@ def test_museum_ambient_sound_is_opt_in_and_follows_the_space(site, width):
       window.hear = async () => {
         const sum = new Float64Array(tap.frequencyBinCount), bins = new Float32Array(sum.length);
         let rms = 0;
-        for (const end = performance.now()+3000; performance.now() < end; await new Promise(r => setTimeout(r, 90))) {
+        // Three seconds by the sound's own clock, which a busy computer slows.
+        for (const end = tap.context.currentTime+3; tap.context.currentTime < end; await new Promise(r => setTimeout(r, 90))) {
           tap.getFloatFrequencyData(bins);
           rms = Math.max(rms, listen().rms);
           bins.forEach((db, i) => { sum[i] += 10 ** (db/10); });
