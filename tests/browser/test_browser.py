@@ -3844,7 +3844,7 @@ def test_museum_ambient_sound_is_opt_in_and_follows_the_space(site, width):
         // Three seconds by the sound's own clock, which a busy computer slows. There the notes come late as well, so this
         // listens on for up to half a minute until some are heard. Undisturbed, no three seconds of a space stay under .005.
         const end = tap.context.currentTime+3, late = performance.now()+30000;
-        for (; tap.context.currentTime < end || rms <= .003 && performance.now() < late; await new Promise(r => setTimeout(r, 90))) {
+        for (; (tap.context.currentTime < end || rms <= .003) && performance.now() < late; await new Promise(r => setTimeout(r, 90))) {
           tap.getFloatFrequencyData(bins);
           rms = Math.max(rms, listen().rms);
           bins.forEach((db, i) => { sum[i] += 10 ** (db/10); });

@@ -1756,7 +1756,7 @@ export function frameBudget() {
     native=Math.min(Math.max(w,h)*dpr,3840,Math.max(w,h)*Math.sqrt(5e6/(w*h)));
     limit=Math.min(Math.max(1920,proven),native);
     plain=Math.min(limit,Math.max(w,h),1000);
-    steady=trial=open=0;
+    steady=trial=open=stalls=paced=0;
     budget.light=false;
     if (lost) lost={ ...lost, limit, light:false };
     mark=retreat=null;
@@ -1765,8 +1765,9 @@ export function frameBudget() {
   }
   const state = () => ({ limit, deep:budget.deep, effects:budget.effects, light:budget.light });
   const restore = was => { limit=was.limit; budget.deep=was.deep; budget.effects=was.effects; budget.light=was.light; };
-  // One thing less, and everything at once where that would not be enough. A picture that still moves is never drawn with
-  // fewer pixels than the page has points: it would be a blur, and no pace is worth that.
+  // One thing less, and everything at once where that would not be enough. While frames take .05 s or less, the picture
+  // keeps a pixel for each point of a phone's page, or 1000 on a wider one, where a smooth walk is worth a softer
+  // picture. Slower than that it goes down to 352, so that a device without a graphics chip still moves.
   function giveUp(room,median) {
     const mild = median<=.05;
     if (mild && budget.deep) budget.deep=false;

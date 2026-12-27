@@ -1,7 +1,8 @@
 # The Hall of Mirrors: plan for the second room upstairs
 
 Status: reviewed, waiting for the owner's go-ahead. Nothing is built. Source: the owner's `psych755-jjb` at `a1126a0`, and
-the [case study](../../projects/psychometric-digital-twin.qmd).
+the [case study](../../projects/psychometric-digital-twin.qmd). The report cites the older `100110f` for its AUCs, which this
+room does not show. The average misses for steps one to four are the case study's own; the AI's fifth step (5.07) is only in the source.
 
 ## What it is for
 
@@ -89,6 +90,6 @@ A link leads to the case study. Two buttons and the link are all the room adds t
 | 10 | The museum page downloads 150 KB at first, which is its limit | The room's styles come with the room. Nothing is added to `scope.css` unless as much is taken out |
 | 11 | Glass suggests bells and glass harmonica, the metallic sound the owner dislikes | Soft and low instead |
 | 12 | The fifth step, for the AI only, was left out without a word | It is named |
-| 13 | The case study's appendix gives "exact match" the meaning of band accuracy | Corrected in the same pull request: the predicted score equals the reported one |
+| 13 | The case study's appendix gives "exact match" the meaning of band accuracy | Still to do, in the pull request that builds the room: it means that the predicted score equals the reported one |
 
 Cannot be proven here: smoothness on a real phone, real speakers, a screen reader. The owner's phone is the test at stage 1.

@@ -1204,6 +1204,22 @@ test("a stall at the door or a phone held to 30 frames a second does not leave a
   assert.equal(visit((t, limit) => .02+.5*(limit/1550)**2, 60).limit, 352, "one without a graphics chip still moves");
 });
 
+test("what one room taught about a device's pace does not hold in the next", async () => {
+  const { frameBudget } = await import("../../assets/emergence/walk.js");
+  const budget = frameBudget(), walk = (room, dt) => budget.sample(room, 430, 775, 2, true, true, dt);
+  for (let i = 0; i < 12; i++) walk(7, .075);
+  let limit = 1550, dt;
+  for (let t = 0; t < 20; t += dt) limit = walk(6, dt = .004+.076*(limit/1550)**2);
+  assert.ok(limit < 1100, `${limit} in a room where the pixels are what is slow`);
+  // Two stalled frames before a door and one behind it are not three in a row.
+  const calm = frameBudget();
+  for (const room of [7, 7, 6]) {
+    calm.sample(room, 430, 775, 2, true, true, .16);
+    calm.sample(room, 430, 775, 2, true, false, 0);
+  }
+  assert.equal(calm.effects, true);
+});
+
 test("the exhibits perform real runs, and the ant's highway climbs clear of the floor", async () => {
   const { parting, runsOf, tracePoint, heads, acts } = await import("../../assets/emergence/exhibits.js");
   const { interior } = await import("../../assets/emergence/rooms.js");
