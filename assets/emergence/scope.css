@@ -450,7 +450,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   & .species { order: -6; } & .begin { order: -5; } & .feed { order: -4; } & .sail { order: -3; } & a { order: -2; } & .rest { order: 1; }
 }
 .rotunda[data-space="6"] .aquarium, .rotunda[data-space="7"] .garden, .rotunda[data-space="9"] .waves, .rotunda:is([data-space="10"],[data-space="11"]) .upstairs, .rotunda.in-room .guest-book { display: none; }
-/* What the planetarium writes on its dome, for someone who listens. */
+/* What the planetarium writes in the air, for someone who listens. */
 .rotunda .spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Steering arrows are drawn, not typed: a phone's own arrow glyphs come in different weights. */
@@ -790,6 +790,12 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 @media (max-height: 510px) and (max-width: 600px) {
   .rotunda :is(.compass,.hud) { top: 112px; }
   .rotunda.walking .gallery-nav { flex: none; width: 320px; }
+}
+/* The smallest phones on their side: the planetarium's tools share one row, which leaves its story the other. */
+@media (max-height: 510px) and (min-width: 541px) and (max-width: 600px) {
+  .rotunda[data-space="11"] .tools { flex-wrap: nowrap; }
+  .rotunda[data-space="11"] .tools > * { flex: 1 1 auto; padding-inline: 4px; font-size: 13px; }
+  .rotunda[data-space="11"] :is(.compass,.hud) { top: 60px; }
 }
 @media (forced-colors: active) {
   .tools { border-color: ButtonText; }

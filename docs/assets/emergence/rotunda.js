@@ -468,8 +468,9 @@ export function createGallery(dialog, models, portrait, observe) {
     find(".caption").textContent = caption;
   }
   const atlas = { href:"projects/neuron-atlas.html", title:"Neuron Atlas" };
-  function updateWalk(i) {
-    if (target === i) return;
+  // again: the placard has said something else meanwhile.
+  function updateWalk(i, again) {
+    if (target === i && !again) return;
     target = i;
     const held = document.activeElement;
     beside(i);
@@ -608,7 +609,7 @@ export function createGallery(dialog, models, portrait, observe) {
       refocus();
     };
     try {
-      const { createWalk } = await import("./walk.js?v=8a7a889e57").catch(error => { throw Object.assign(error,{ again:true }); });
+      const { createWalk } = await import("./walk.js?v=85e4f21024").catch(error => { throw Object.assign(error,{ again:true }); });
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       // Kept from here on, so closing the museum lets go of it like any other.

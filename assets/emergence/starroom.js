@@ -32,7 +32,7 @@ export async function starroom(draw, visitor) {
     const along = v.x*ahead[0]+v.y*ahead[1], far = Math.min(3,.85*(-along+Math.sqrt(Math.max(0,along*along+room.r**2-v.x**2-v.y**2))));
     const above = (1-2*(y+h/2)/height-visitor.horizon+upward)*far/v.sy;
     open = { page, face };
-    sky.write(page,visitor.time(),{ w, h, middle:[v.x+ahead[0]*far,v.y+ahead[1]*far,v.eye+above], facing:ahead, across:2*far/(width*v.sx), up:2*far/(height*v.sy) });
+    sky.write(page,visitor.time(),{ w, h, middle:[v.x+ahead[0]*far,v.y+ahead[1]*far,v.eye+above], facing:ahead, reach:far, across:2*far/(width*v.sx), up:2*far/(height*v.sy) });
   }
   function show({ name, note, page }) {
     // First the placard: how much room there is for the page depends on how much it says.
@@ -99,11 +99,12 @@ export async function starroom(draw, visitor) {
       sky.clear();
       sky.enter(calm);
     },
-    // The picture has another shape: what is written is set again to fit it.
+    // The picture has another shape: what is written is set again to fit it. Says whether there was anything.
     reshaped() {
-      if (!open) return;
+      if (!open) return false;
       hang(open.page,open.face);
       sky.finish(visitor.time());
+      return true;
     },
     // A tap: on a control of the console, or on a star. project gives where a place is on the picture. Says whether it was.
     tap(px, py, eye, way, project) {

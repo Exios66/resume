@@ -5,7 +5,7 @@ import { compile } from "./render-passes.js?v=516c919b0e";
 import { doorway } from "./landmarks.js?v=1f7e2870e5";
 import { meshed } from "./rooms.js?v=4262c30756";
 import { creased } from "./surfaces.js?v=32916c87bc";
-import { room, desk, controls, seats, projector, onDesk, layers, neurons, turning, starAt, laid } from "./planetarium.js?v=25f07b6b43";
+import { room, desk, controls, seats, projector, onDesk, layers, neurons, turning, starAt, laid } from "./planetarium.js?v=1c6785ae5a";
 const { sin, cos, PI, max, min, exp, abs } = Math;
 const tau = PI*2, number = v => v.toFixed(4);
 
@@ -537,14 +537,14 @@ export function domePass(gl) {
     gl.uniform1f(set.house,state.house);
     gl.uniform1f(set.clockTime,time);
   }
-  // One page as it hangs. It clears away for a visitor who walks up to it or through it.
-  function leaf({ middle, facing, half, margin, tone }, made, there, far, shot) {
-    const [x,y] = shot.camera, clear = max(0,min(1,((middle[0]-x)*facing[0]+(middle[1]-y)*facing[1]-.5)/.7));
+  // One page as it hangs. It clears away for a visitor who walks up to it or through it, never for one still where it was hung.
+  function leaf({ middle, facing, reach, half, margin, tone, sheet }, there, far, shot) {
+    const [x,y] = shot.camera, whole = min(1.2,.95*reach), clear = max(0,min(1,(((middle[0]-x)*facing[0]+(middle[1]-y)*facing[1])/whole-.42)/.58));
     if (there*clear <= 0) return;
     common(hung,shot);
     gl.uniform3f(hung.middle,...middle); gl.uniform4f(hung.way,facing[1],-facing[0],...half); gl.uniform2f(hung.margin,...margin);
     gl.uniform2f(hung.shown,there*clear,far); gl.uniform3f(hung.tone,...tone); gl.uniform1i(hung.writing,writingUnit);
-    bind(writingUnit,made);
+    bind(writingUnit,pages[sheet]);
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   }
   return {
@@ -565,8 +565,8 @@ export function domePass(gl) {
     finish(time) { state.house = dim; state.sift = state.wanted; if (state.page) state.page.from = time-60; state.old = null; state.pose[0] = state.spin; state.pushed = time-60; state.pose[3] = .42-.42*state.wanted; pull.fill(-9); },
     choose(k) { state.chosen = k; state.spin += tau/8; },
     // Hangs a page where the reader looks. space: how many pixels of the picture it may take up, its middle in the room, the
-    // way its reader faces, and what one pixel comes to there, across and up.
-    write(page, time, { w:most, h:tall, middle, facing, across, up }) {
+    // way its reader faces, how far off it is, and what one pixel comes to there, across and up.
+    write(page, time, { w:most, h:tall, middle, facing, reach, across, up }) {
       if (state.page) state.old = { ...state.page, since:time };
       front = 1-front;
       const { w, h, size } = letter(sheets[front],page,most,tall);
@@ -575,12 +575,12 @@ export function domePass(gl) {
       gl.generateMipmap(gl.TEXTURE_2D);
       gl.activeTexture(gl.TEXTURE0);
       state.tone = page.tone;
-      state.page = { middle, facing, size, pixels:[w,h], half:[w/2*across,h/2*up], margin:[48*across,48*up], tone:tones[page.tone], from:time+.35 };
+      state.page = { sheet:front, middle, facing, reach, size, pixels:[w,h], half:[w/2*across,h/2*up], margin:[48*across,48*up], tone:tones[page.tone], from:time+.35 };
     },
     push(time, from, strength, lever) { state.pushed = time; state.origin = from; state.strength = strength; pull[lever] = time; },
     sift(to) { state.wanted = to; },
     // Lets what is written fade, and the beam with it.
-    quiet(time) { if (state.page) state.old = { ...state.page, since:time }; state.page = null; state.chosen = -1; front = 1-front; },
+    quiet(time) { if (state.page) state.old = { ...state.page, since:time }; state.page = null; state.chosen = -1; },
     clear() { state.page = state.old = null; state.chosen = -1; state.wanted = state.sift = 0; state.pushed = -9; state.tone = 0; },
     draw(shot, target) {
       const { time, w, h } = shot, dt = last === null ? 0 : max(0,min(.15,time-last));
@@ -628,8 +628,8 @@ export function domePass(gl) {
       gl.disable(gl.DEPTH_TEST);
       gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
       gl.bindVertexArray(bare);
-      if (old) leaf(old,pages[1-front],max(0,1-(time-old.since)/.5),9,shot);
-      if (page) leaf(page,pages[front],share(page.from,time),max(0,(time-page.from)*.36),shot);
+      if (old) leaf(old,max(0,1-(time-old.since)/.5),9,shot);
+      if (page) leaf(page,share(page.from,time),max(0,(time-page.from)*.36),shot);
       gl.enable(gl.DEPTH_TEST);
       gl.depthMask(true);
       gl.disable(gl.BLEND);

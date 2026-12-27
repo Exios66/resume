@@ -1,5 +1,4 @@
 """The review bots' instructions must keep pointing at files that exist, and both bots must skip the same generated files."""
-import glob
 import json
 import re
 import subprocess
@@ -14,22 +13,29 @@ RULES = CODEANT["instructions"]["instructions"] + CODEANT["review"]["rules"]
 FILES = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\0")
 
 
+def _listed(section, item):
+    """What a list of the reviews section of CodeRabbit's file holds. Read by its indentation: the tests install no YAML reader."""
+    reviews = re.search(r"^reviews:\n((?:  .*\n|\s*\n)*)", RABBIT, re.M)[1]
+    return re.findall(item, re.search(rf"^  {section}:\n((?:    .*\n|\s*\n)*)", reviews, re.M)[1], re.M)
+
+
 def _files(pattern):
     """The tracked files a pattern names, with {a,b} read as either."""
     group = re.search(r"\{([^}]*)\}", pattern)
     if group:
         return [file for part in group[1].split(",") for file in _files(pattern.replace(group[0], part, 1))]
-    match = re.compile(glob.translate(pattern, recursive=True, include_hidden=True)).match
+    parts = {"**/": "(?:.*/)?", "**": ".*", "*": "[^/]*"}
+    match = re.compile("".join(parts.get(part, re.escape(part)) for part in re.split(r"(\*\*/|\*\*|\*)", pattern))).fullmatch
     return [file for file in FILES if match(file)]
 
 
-@pytest.mark.parametrize("pattern", re.findall(r'^    - path: "(.*)"$', RABBIT, re.M) + sorted({pattern for rule in RULES for pattern in rule["files"]}))
+@pytest.mark.parametrize("pattern", _listed("path_instructions", r'^    - path: "(.*)"$') + sorted({pattern for rule in RULES for pattern in rule["files"]}))
 def test_every_instruction_is_about_files_that_exist(pattern):
     assert _files(pattern), f"no file is named {pattern}"
 
 
 def test_both_bots_skip_the_same_files():
-    skipped = {pattern for pattern in re.findall(r'^    - "!(.*)"$', RABBIT, re.M) if "node_modules" not in pattern}
+    skipped = {pattern for pattern in _listed("path_filters", r'^    - "!(.*)"$') if "node_modules" not in pattern}
     rabbit = {file for pattern in skipped for file in _files(pattern)}
     excluded = CODEANT["configuration"]["file_filters"]["config"]["exclude_files"]
     codeant = {file for pattern in excluded if "node_modules" not in pattern for file in _files(pattern)}

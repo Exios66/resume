@@ -1,6 +1,6 @@
 import { portraitCard } from "./field-guide.js?v=afa37efbba";
 import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=516c919b0e";
-import { compass } from "./compass.js?v=8cf1f7f40c";
+import { compass } from "./compass.js?v=4ec08d6650";
 import { interior, hallAdditions, meshed, gardenPath, roomPath } from "./rooms.js?v=4262c30756";
 import { shoal, reefSources, species, counts, reach, casters, firsts } from "./reef.js?v=d7d2e374b9";
 import { pond, pondField, overWater, residents } from "./garden.js?v=6d4d5ddd22";
@@ -1860,11 +1860,12 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   // The lift that has been called and is not there yet. Whoever goes somewhere else meanwhile no longer waits for it.
   let expected = null;
   function callOff() {
-    const before = expected?.before;
+    const told = expected?.told;
     expected = null;
-    if (!before) return;
-    placard.forEach((part,i) => { part.textContent = before[i]; });
+    if (!told) return;
     asked = undefined;
+    // The placard goes back to what the visitor stands before now, which may not be what it was when they called.
+    if (active && room<0 && dialog.dataset.space === "-1") update(within(),true);
   }
   const calm = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
   const pause = dialog.querySelector(".pause-reef"), feed = dialog.querySelector(".feed"), play = dialog.querySelector(".begin"), sail = dialog.querySelector(".sail");
@@ -2321,26 +2322,40 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   // --- The lift, and the rooms upstairs ---
   const landing = 1.5, opener = dialog.querySelector(".enter-room");
   // Everything a trip needs comes down the line the first time: the gallery, and for the planetarium its sky and stories.
-  async function prepare(destination) {
-    if (destination>=10 && !upper) {
+  // Two calls share one download. One that never ends is given up after half a minute, so the visitor can go on and try again.
+  const coming = {};
+  const shared = (what, made) => coming[what] ??= made().finally(() => { delete coming[what]; });
+  function prepare(destination) {
+    let late;
+    const tooLate = new Promise((_,fail) => { late = setTimeout(() => fail(Error("The rooms upstairs did not come in time")),30000); });
+    return Promise.race([furnished(destination),tooLate]).finally(() => clearTimeout(late));
+  }
+  async function furnished(destination) {
+    if (destination>=10 && !upper) await shared("gallery",async () => {
       const made = await import("./upper.js?v=2e689d2354");
       if (!life.signal.aborted) { draw.raise(made); upper = made; }
-    }
-    if (destination===11 && !sky) {
-      const [{ starroom },plan] = await Promise.all([import("./starroom.js?v=7583d72add"),import("./planetarium.js?v=25f07b6b43")]);
+    });
+    if (destination===11 && !sky) await shared("sky",async () => {
+      const [{ starroom },plan] = await Promise.all([import("./starroom.js?v=7d0390903b"),import("./planetarium.js?v=1c6785ae5a")]);
       const made = await starroom(draw,{ time:() => time, still:() => paused, here:() => active && room===11, sing, paint:() => { if (paused) paint(); else start(); },
         lookUp(to) { if (paused) tilt(to); else aim = to; }, horizon, space,
         say(name,note,story) {
           label("The Neuron Atlas",name,note);
-          // The story is on the dome for the eye. It is said here for whoever listens instead.
-          if (story) placard[2].append(Object.assign(document.createElement("span"),{ className:"spoken", textContent:" "+story }));
+          // The story hangs in the room for the eye. It is said here for whoever listens instead.
+          if (!story) return;
+          placard[2].append(Object.assign(document.createElement("span"),{ className:"spoken", textContent:" "+story }));
+          // On a short screen the map steps aside for it.
+          if (!locator.shown()) keepKeys(dialog.querySelector(".compass"));
         } });
       if (!life.signal.aborted) sky = { ...made, plan };
-    }
+    });
   }
   // The part of the picture that the buttons and the placard leave free about its middle, in the page's pixels.
+  // Controls that have faded are woken first and an enlarged map is folded, so what is hung there is clear of them later too.
   function space() {
-    const { left, top, width, height } = canvas.getBoundingClientRect(), w = Math.min(720,width-(width>height ? 200 : 32)), x = (width-w)/2;
+    wake();
+    locator.reset();
+    const { left, top, width, height } = canvas.getBoundingClientRect(), w = Math.min(720,width-(width>height ? 184 : 32)), x = (width-w)/2;
     let from = 12, to = height-12;
     for (const part of dialog.querySelectorAll(".ways,.tools,.compass,.hud,.placard,.gallery-nav")) {
       const box = part.getBoundingClientRect();
@@ -2348,7 +2363,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       if (box.top+box.bottom < 2*top+height) from = Math.max(from,box.bottom-top);
       else to = Math.min(to,box.top-top);
     }
-    const gap = Math.max(8,Math.min(30,(to-from)*.08)), y = from+gap, h = Math.max(120,to-gap-y);
+    const gap = Math.max(8,Math.min(30,(to-from)*.1-8)), y = from+gap, h = Math.max(120,to-gap-y);
     return { y, w, h, width, height };
   }
   const nearer = face => angle+Math.atan2(Math.sin(face-angle),Math.cos(face-angle));
@@ -2364,10 +2379,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   // To the lift from wherever the visitor is on this floor, and into it.
   function takeLift() {
     if (trip || goal?.aboard) return;
-    const up = room<0, call = expected = {}, wait = up ? lift.stand : 8.45, [u,v] = byLift(0,wait), face = up ? lift.turn : lift.turn+Math.PI;
-    // What the placard said before, for those who do not wait.
-    if (!upper) call.before = placard.map(part => part.textContent);
-    if (!upper) label("The lift","On its way","It will be here in a moment.");
+    const up = room<0, call = expected = { told:!upper }, wait = up ? lift.stand : 8.45, [u,v] = byLift(0,wait), face = up ? lift.turn : lift.turn+Math.PI;
+    if (call.told) label("The lift","On its way","It will be here in a moment.");
     prepare(10).then(() => {
       if (!active || trip || expected!==call) return;
       callOff();
@@ -2886,8 +2899,11 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   // drawing again, calls it off: this same view may be open and well by then.
   let failing;
   const resized = new ResizeObserver(() => {
-    paint(0,reason => { failing = requestAnimationFrame(()=>retire(reason)); });
-    if (active && room===11 && !trip) { sky.reshaped(); paint(); }
+    let drawn = true;
+    const later = reason => { drawn = false; failing = requestAnimationFrame(()=>retire(reason)); };
+    paint(0,later);
+    // A page that hangs in the planetarium is set again, for the shape that has just been drawn.
+    if (active && drawn && room===11 && sky.reshaped()) paint(0,later);
   });
   resized.observe(canvas);
   function dispose() {

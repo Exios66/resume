@@ -390,6 +390,8 @@ class MuseumChaos:
                 self.fail(f"camera is not finite: {(x, y, sine, cosine)}")
             if abs(math.hypot(sine, cosine) - 1) > 1e-3:
                 self.fail(f"camera heading is not a unit vector: {(sine, cosine)}")
+            if seated and space == -1 and boarding(x, y):
+                seated = False                   # the step between the hall's floor and the cab goes by itself, at a walk
             if seated:                           # on a seat, or on the way down or up
                 if space not in (6, 9, 10, 11) or not (walkable(space, x, y) or on_seats(space, x, y)):
                     self.fail(f"a seated camera at ({x:.3f}, {y:.3f}) in space {space} is nowhere near a seat")

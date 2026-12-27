@@ -56,7 +56,7 @@
     },
     {
       "id": "museum-settled-design",
-      "description": "Decided by the owner; do not raise: the museum has one night look and reads no colour theme, so ask for no light and dark versions. Controls fade when nobody moves, also with the mouse's focus on them, while the keyboard's focus keeps them; the button that hides the controls may fade almost away. On phones action buttons fill their row. Text an AI wrote is a recorded exhibit: do not correct its grammar. While data-guest-book in emergence.qmd is empty, no guest-book script is deployed and nothing needs migrating.",
+      "description": "Decided by the owner; do not raise: the 3D rooms, their controls and the guide have one night look in both themes, so ask for no light and dark versions of them. The reading panel (.reader) and the pages shown in it do follow the site's theme and must hold in both. Controls fade when nobody moves, also with the mouse's focus on them, while the keyboard's focus keeps them; the button that hides the controls may fade almost away. On phones action buttons fill their row. Text an AI wrote is a recorded exhibit: do not correct its grammar. While data-guest-book in emergence.qmd is empty, no guest-book script is deployed and nothing needs migrating.",
       "files": ["assets/emergence/**", "emergence.qmd", "scripts/guestbook/**"],
       "scope": ["pr"]
     }

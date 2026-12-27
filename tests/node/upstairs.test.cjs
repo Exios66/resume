@@ -167,6 +167,7 @@ test("every recorded story is set whole, in letters large enough to read, wherev
   for (const [w,h,least] of [[288,215,14.5],[343,330,20],[612,150,17],[720,480,28]]) for (const page of pages) {
     const { rows, size, high } = laid(page,w,h,wide), of = part => rows.filter(row => row.part===part).map(row => row.text).join(" ");
     assert.ok(size>=least, page.story+" is set at "+size+" in "+w+" by "+h);
+    assert.ok(rows.every(row => row.size>=14), "a label is under 14 px in "+w+" by "+h);
     assert.ok(high<=h && rows.every(row => wide(row.text,row.size,!row.part)<=w));
     // Only a word longer than a line is ever broken.
     const letters = text => text.replaceAll(" ","");

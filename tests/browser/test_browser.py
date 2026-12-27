@@ -6289,6 +6289,25 @@ def test_a_resize_that_cannot_be_drawn_returns_to_the_guide_without_an_error(sit
         page.close()
 
 
+def test_a_resize_that_cannot_be_drawn_in_the_planetarium_returns_to_the_guide_without_an_error(site):
+    """A page that hangs there is set again and drawn a second time for the new shape. That must not bring the error back."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1024, "height": 640}, reduced_motion="reduce")
+    try:
+        page.add_init_script("window.uncaught = []; addEventListener('error', e => uncaught.push(e.message));")
+        dialog = _in_the_planetarium(page, base)
+        page.mouse.move(400, 300)
+        dialog.locator(".begin").click()
+        expect(dialog.locator(".caption .spoken")).to_contain_text("The AI goes on")
+        page.evaluate("document.querySelector('.walk-view').getContext('webgl2').checkFramebufferStatus = () => 0")
+        page.set_viewport_size({"width": 900, "height": 600})
+        expect(dialog.locator(".caption")).to_have_text("The 3D view was interrupted. Choose a room to reopen it.")
+        page.evaluate("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+        assert page.evaluate("uncaught") == []
+    finally:
+        page.close()
+
+
 @pytest.mark.parametrize("route", ["out and back in", "straight to a room"])
 def test_a_failed_resize_does_not_close_the_view_opened_after_it(site, route):
     """Leaving the walk or entering a room calls off the return to the guide that a failed resize left waiting
@@ -8789,21 +8808,36 @@ def test_with_less_motion_the_lift_simply_arrives(site):
         page.close()
 
 
-@pytest.mark.parametrize("width, height, least", [(320, 568, 14), (375, 812, 20), (812, 375, 17), (1280, 800, 28)])
+# The page that hangs in the planetarium: its letters, its corners on the screen, and how clearly it is shown.
+_LEAF = """;(() => {
+      const P = WebGL2RenderingContext.prototype, name = new WeakMap(), locate = P.getUniformLocation, two = P.uniform2f, three = P.uniform3f, four = P.uniform4f, C = CanvasRenderingContext2D.prototype, fill = C.fillText;
+      window.leaf = { letters: [] };
+      P.getUniformLocation = function(program, n) { const at = locate.call(this, program, n); if (at) name.set(at, n); return at; };
+      P.uniform3f = function(at, ...v) { if (name.get(at) === 'middle') leaf.middle = v; return three.call(this, at, ...v); };
+      P.uniform2f = function(at, ...v) { if (name.get(at) === 'shown') leaf.shown = v[0]; return two.call(this, at, ...v); };
+      P.uniform4f = function(at, ...v) { if (name.get(at) === 'way') leaf.way = v; return four.call(this, at, ...v); };
+      C.fillText = function(text, ...at) { if (this.font.includes('Newsreader')) leaf.letters.push([text, parseFloat(this.font.match(/([\\d.]+)px/)[1])]); return fill.call(this, text, ...at); };
+      window.corners = () => [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([u, v]) => { const { middle: m, way: w } = leaf; return onScreen([m[0]+u*w[0]*w[2], m[1]+u*w[1]*w[2], m[2]+v*w[3]]); });
+    })()"""
+
+
+def _in_the_planetarium(page, base):
+    """Upstairs and through the door at once, for a page that asked for less motion."""
+    dialog = _open_museum(page, base)
+    dialog.locator(".upstairs").click()
+    expect(dialog).to_have_attribute("data-space", "10", timeout=ROOM_OPENS)
+    dialog.evaluate("d => d.dispatchEvent(new CustomEvent('through', { detail: 11 }))")
+    expect(dialog).to_have_attribute("data-space", "11", timeout=ROOM_OPENS)
+    return dialog
+
+
+@pytest.mark.parametrize("width, height, least", [(320, 568, 14), (375, 812, 20), (568, 320, 14), (640, 360, 15), (812, 375, 17), (1280, 800, 28)])
 def test_the_story_in_the_planetarium_is_level_large_and_clear_of_the_controls(site, width, height, least):
     """What the AI wrote hangs upright in the sky: its page is a level rectangle on the screen, between the controls and
     the placard, in letters large enough to read. Turning the phone sets it again to fit."""
     browser, base = site
     page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
-    page.add_init_script(_SIGHT + """;(() => {
-      const P = WebGL2RenderingContext.prototype, name = new WeakMap(), locate = P.getUniformLocation, three = P.uniform3f, four = P.uniform4f, C = CanvasRenderingContext2D.prototype, fill = C.fillText;
-      window.leaf = { letters: [] };
-      P.getUniformLocation = function(program, n) { const at = locate.call(this, program, n); if (at) name.set(at, n); return at; };
-      P.uniform3f = function(at, ...v) { if (name.get(at) === 'middle') leaf.middle = v; return three.call(this, at, ...v); };
-      P.uniform4f = function(at, ...v) { if (name.get(at) === 'way') leaf.way = v; return four.call(this, at, ...v); };
-      C.fillText = function(text, ...at) { if (this.font.includes('Newsreader')) leaf.letters.push([text, parseFloat(this.font.match(/([\\d.]+)px/)[1])]); return fill.call(this, text, ...at); };
-      window.corners = () => [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([u, v]) => { const { middle: m, way: w } = leaf; return onScreen([m[0]+u*w[0]*w[2], m[1]+u*w[1]*w[2], m[2]+v*w[3]]); });
-    })()""")
+    page.add_init_script(_SIGHT + _LEAF)
 
     def held(least):
         corners = page.evaluate("corners()")
@@ -8820,14 +8854,10 @@ def test_the_story_in_the_planetarium_is_level_large_and_clear_of_the_controls(s
         assert min(size for _, size in letters) >= least, letters
 
     try:
-        dialog = _open_museum(page, base)
-        dialog.locator(".upstairs").click()
-        expect(dialog).to_have_attribute("data-space", "10", timeout=ROOM_OPENS)
-        dialog.evaluate("d => d.dispatchEvent(new CustomEvent('through', { detail: 11 }))")
-        expect(dialog).to_have_attribute("data-space", "11", timeout=ROOM_OPENS)
+        dialog = _in_the_planetarium(page, base)
         page.mouse.move(width / 2, height / 2)
         dialog.locator(".begin").click()
-        expect(dialog.locator(".caption .spoken")).to_contain_text("The AI goes on, with this star pushed: saw a big dog")
+        expect(dialog.locator(".caption .spoken")).to_contain_text("The AI goes on, this star pushed: saw a big dog")
         held(least)
         if width == 375:
             page.evaluate("leaf.letters = []")
@@ -8835,6 +8865,47 @@ def test_the_story_in_the_planetarium_is_level_large_and_clear_of_the_controls(s
             page.wait_for_function("leaf.letters.length > 0")
             page.wait_for_timeout(500)
             held(17)
+            # Turned back after the controls have faded: they are there again, and still clear of the page.
+            expect(dialog).to_have_class(re.compile("observing"), timeout=15000)
+            page.evaluate("leaf.letters = []")
+            page.set_viewport_size({"width": width, "height": height})
+            page.wait_for_function("leaf.letters.length > 0")
+            expect(dialog.locator(".compass")).to_be_visible()
+            page.wait_for_timeout(500)
+            held(least)
+            # An enlarged map makes room for the next page.
+            page.mouse.move(width / 2, height / 2)
+            dialog.locator(".compass").click()
+            expect(dialog.locator(".compass")).to_have_attribute("aria-expanded", "true")
+            page.evaluate("leaf.letters = []")
+            dialog.locator(".begin").click()
+            page.wait_for_function("leaf.letters.length > 0")
+            expect(dialog.locator(".compass")).to_have_attribute("aria-expanded", "false")
+            held(least)
+    finally:
+        page.close()
+
+
+def test_a_story_can_be_read_from_a_bench_beside_the_wall(site):
+    """Whoever sits by the wall and looks at it has little room for a page. It hangs nearer to them, and is no fainter."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1000, "height": 700}, reduced_motion="reduce")
+    page.add_init_script(_SIGHT + _LEAF)
+    try:
+        dialog = _in_the_planetarium(page, base)
+        page.wait_for_function("height() === 1.8 && pose()[1] === -4")
+        _walk_to(page, 5.2, -1.2)
+        page.mouse.move(400, 300)
+        dialog.locator(".rest").click()
+        expect(dialog.locator(".rest")).to_have_text("Stand up")
+        x, y = page.evaluate("pose().slice(0, 2)")
+        assert math.hypot(x, y) > 6.4
+        _turn_to(page, 2 * x, 2 * y)
+        page.mouse.move(400, 300)
+        dialog.locator(".begin").click()
+        expect(dialog.locator(".caption .spoken")).to_contain_text("The AI goes on")
+        page.wait_for_function("leaf.shown > .95")
+        assert math.dist(page.evaluate("leaf.middle.slice(0, 2)"), (x, y)) < 1
     finally:
         page.close()
 
@@ -8874,7 +8945,7 @@ def test_a_visitor_called_away_on_the_way_into_the_lift_can_walk_on(site):
         page.close()
 
 
-@pytest.mark.parametrize("away", ["walks off", "leaves and comes back"])
+@pytest.mark.parametrize("away", ["walks off", "calls it twice and walks off", "turns away and walks off", "leaves and comes back"])
 def test_a_lift_that_is_slow_to_come_does_not_fetch_a_visitor_back(site, away):
     """The gallery is slow to load, and the visitor has walked off, or ended the walk and begun another, before it is there."""
     browser, base = site
@@ -8885,6 +8956,8 @@ def test_a_lift_that_is_slow_to_come_does_not_fetch_a_visitor_back(site, away):
         page.route("**/upper.js*", lambda route: held.append(route))
         dialog = _open_museum(page, base)
         _enter(page, dialog, -1)
+        if away.startswith("turns away"):
+            _walk_to(page, 1.5, 2.6, near=.25)      # to the lift's gate, where the placard is about the lift
         _turn_to(page, *_LIFT)
         _tap(page, *_LIFT, 2)
         for _ in range(100):
@@ -8896,7 +8969,18 @@ def test_a_lift_that_is_slow_to_come_does_not_fetch_a_visitor_back(site, away):
         expect(name).to_have_text("On its way")
         page.keyboard.press("ArrowRight", delay=100)
         expect(name).to_have_text("On its way")
-        if away == "walks off":
+        if away == "calls it twice and walks off":
+            _turn_to(page, *_LIFT)
+            _tap(page, *_LIFT, 2)
+            expect(name).to_have_text("On its way")
+        if away == "turns away and walks off":
+            _turn_to(page, -_LIFT[0], -_LIFT[1])
+            faced = [name.text_content(), dialog.locator(".caption").text_content()]
+            assert faced[0] not in ("On its way", "Upstairs"), faced
+            page.keyboard.press("s", delay=60)
+            page.wait_for_timeout(300)
+            assert [name.text_content(), dialog.locator(".caption").text_content()] == faced
+        elif "walks off" in away:
             page.keyboard.press("s", delay=300)
             expect(name).to_have_text("Free walk")
         else:
@@ -8914,10 +8998,8 @@ def test_a_lift_that_is_slow_to_come_does_not_fetch_a_visitor_back(site, away):
         _turn_to(page, *_LIFT)
         _tap(page, *_LIFT, 2)
         expect(dialog).to_have_attribute("data-space", "10", timeout=ROOM_OPENS)
-        for spot in ((7.1, 4.6), (8.4, 1.6)):
-            _walk_to(page, *spot)
-            if dialog.locator(".rest").is_visible():
-                break
+        _walk_to(page, 7.1, 4.6)
+        _walk_to(page, 7.6, 4.4, near=.2)      # before the bench
         page.mouse.move(400, 300)
         dialog.locator(".rest").click()
         expect(dialog.locator(".rest")).to_have_text("Stand up")
@@ -8926,6 +9008,87 @@ def test_a_lift_that_is_slow_to_come_does_not_fetch_a_visitor_back(site, away):
         expect(dialog).to_have_attribute("data-space", "-1")
         expect(dialog.locator(".rest")).to_be_hidden()
         assert page.evaluate("height()") == 1.8
+    finally:
+        page.close()
+
+
+def test_the_random_visitors_let_a_ride_pass(site):
+    """The checks that the random visitors make of every picture hold on the way into the cab, on the ride and out of it."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1000, "height": 700}, reduced_motion="no-preference")
+    page.add_init_script(_SIGHT)
+    try:
+        watch = museum_chaos.MuseumChaos(page, base, 0)
+        watch.install()
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, -1)
+        for height, space, slab in ((10.4, "10", 2), (1.8, "-1", 10)):
+            _turn_to(page, *_LIFT)
+            _tap(page, *_LIFT, slab)
+            for _ in range(400):
+                page.wait_for_timeout(100)
+                watch.check()
+                if page.evaluate("height()") == height and dialog.get_attribute("data-space") == space and dialog.get_attribute("class").count("seated") == 0:
+                    break
+            else:
+                raise AssertionError("the ride did not end")
+            watch._come_to_rest()
+            watch.check()
+    finally:
+        page.close()
+
+
+def test_a_gallery_that_never_comes_is_given_up(site):
+    """A download that neither ends nor fails is given up, from the toolbar and on foot, and the museum goes on working."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1000, "height": 700}, reduced_motion="reduce")
+    page.add_init_script(_SIGHT + ";{ const wait = setTimeout; window.setTimeout = (then, ms, ...rest) => wait(then, ms === 30000 ? 1500 : ms, ...rest); }")
+    held = []
+    try:
+        page.route("**/upper.js*", lambda route: held.append(route))
+        dialog = _open_museum(page, base)
+        up, name = dialog.locator(".upstairs"), dialog.locator("strong")
+        up.click()
+        expect(dialog.locator(".caption")).to_have_text("Upstairs did not load. Check the connection, then try again.", timeout=ROOM_OPENS)
+        expect(up).to_be_enabled()
+        dialog.locator(".walk").click()
+        expect(dialog.locator(".walk")).to_have_text("End walk", timeout=ROOM_OPENS)
+        page.wait_for_function("height() === 1.8")
+        _turn_to(page, *_LIFT)
+        _tap(page, *_LIFT, 2)
+        expect(name).to_have_text("On its way")
+        expect(name).to_have_text("It is not running", timeout=10000)
+        assert len(held) == 1
+        # It comes after all: the next call is answered.
+        held[0].continue_()
+        _tap(page, *_LIFT, 2)
+        expect(dialog).to_have_attribute("data-space", "10", timeout=ROOM_OPENS)
+    finally:
+        page.close()
+
+
+def test_the_arrow_keys_work_on_when_the_map_makes_way_for_a_story(site):
+    """On a short phone the map is hidden while a story is up. The keyboard moves on from it."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 700}, reduced_motion="reduce")
+    page.add_init_script(_SIGHT)
+    held = []
+    try:
+        page.route("**/ring-*.json*", lambda route: held.append(route) if held is not None else route.continue_())
+        dialog = _in_the_planetarium(page, base)
+        page.mouse.move(180, 300)
+        dialog.locator(".begin").click()
+        dialog.locator(".compass").focus()
+        expect(dialog.locator("strong")).to_have_text("One moment")
+        waiting, held = held, None
+        for route in waiting:
+            route.continue_()
+        expect(dialog.locator(".caption .spoken")).to_contain_text("The AI goes on")
+        expect(dialog.locator(".compass")).to_be_hidden()
+        expect(dialog.locator(".walk")).to_be_focused()
+        before = page.evaluate("pose()[2]")
+        page.keyboard.press("ArrowRight", delay=200)
+        page.wait_for_function("a => Math.abs(pose()[2] - a) > .05", arg=before)
     finally:
         page.close()
 

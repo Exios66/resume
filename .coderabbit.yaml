@@ -100,7 +100,8 @@ reviews:
           leave (375 by 553): nothing may overlap, be cut off or fall under 14 px, and tap targets stay 44 px.
         - Sound is silent until pressed, starts and stops without a click, and stays soft.
         Settled; do not raise:
-        - The museum has one night look and reads no colour theme. Do not ask for light and dark captures or styles.
+        - The 3D rooms, their controls and the guide have one night look in both themes. Do not ask for light and dark
+          captures or styles of them. The reading panel (`.reader`) and the pages shown in it do follow the site's theme.
         - Controls fade when nobody moves, also with the mouse's focus on them; the keyboard's focus keeps them. The button
           that hides the controls may fade almost away. On phones action buttons fill their row.
         - What an AI wrote is recorded, never generated in the page. Its odd grammar is the exhibit; do not correct it.
@@ -149,8 +150,9 @@ reviews:
       instructions: |
         The agent wiki (.10x/wiki/), metrics, specs and decisions. Check that they agree with each other and with the
         diff: a number quoted here matches the pull request, and dates and counts match between pages.
-        These pages describe `main`, and a line reaches `main` only when its own pull request lands. So a line in now.md or
-        history.md that calls this same pull request shipped is right; do not ask to remove or reword it. Do flag a line that
+        These pages describe `main`. In a pull request whose base is `main`, a line reaches `main` only when that pull
+        request lands. So there a line in now.md or history.md that calls this same pull request shipped is right; do not
+        ask to remove or reword it. With any other base (a stacked or staging branch) it is wrong. Do flag a line that
         calls another open pull request merged, or anything live, deployed, released or checked before it was.
         Wiki pages stay short and linked. scripts/wiki/kg.py check decides the length and leaves the generated graph in
         index.md out of the count, so trust it over a line count of the file. now.md is rewritten, not appended. Screenshots,
@@ -161,7 +163,7 @@ reviews:
   auto_review:
     enabled: true
     drafts: false
-    # The free plan allows few reviews an hour, and about a quarter of past reviews were lost to that limit. Three pushes
+    # The free plan allows few reviews an hour, and about a quarter of past pull requests ran into that limit. Three pushes
     # are reviewed by themselves; after that, ask with "@coderabbitai review" on the commit meant to merge.
     auto_incremental_review: true
     auto_pause_after_reviewed_commits: 3
@@ -214,8 +216,8 @@ reviews:
         instructions: |
           The description should keep every section of .github/pull_request_template.md. Each row under
           "What ships, and the proof" needs a test, a verify record or a measured metric. A visual change needs
-          screenshots at 375 and 1280 px in light and dark. The Museum of Emergence (emergence.qmd, assets/emergence/) has
-          one look in both themes and needs one set. Links to the `evidence` branch count as evidence.
+          screenshots at 375 and 1280 px in light and dark. The 3D rooms and controls of the Museum of
+          Emergence have one look in both themes and need one set; its reading panel needs both. Links to the `evidence` branch count as evidence.
           "Not checked, and known limits" must not be empty.
 
 chat:

@@ -105,7 +105,7 @@ export function guide({ counts, openings, opening, curated }) {
       const { layer, neuron, card } = about(k), [theme,story] = ring.neurons[neuron];
       const beats = share>=100 ? "It outdoes every random push tried in its layer" : "It outdoes "+share+"% of random pushes in its layer";
       return { name:named(k), note:"Its words: "+lined(theme)+". "+beats+(card?.again ? ", and "+card.again+"% on new stories." : "."),
-        page:{ lead:openings[card?.opening ?? opening].text, after:"The AI goes on, with this star pushed", story:card?.story ?? story, tone:1 } };
+        page:{ lead:openings[card?.opening ?? opening].text, after:"The AI goes on, this star pushed", story:card?.story ?? story, tone:1 } };
     },
     random(k, pick, ring) {
       const [,theme,story] = ring.random[pick];
@@ -145,13 +145,13 @@ export function wrapped(text, wide) {
 // line that says which it is. The letters are as large as the space allows, up to most. wide(text, size, small) measures.
 export function laid({ lead, after, story }, w, h, wide, most = 30) {
   for (let size = most;; size -= .5) {
-    const rows = [], small = max(13,size*.62), across = max(12,floor(w/(size*.43)));
+    const rows = [], small = max(14,size*.62), across = max(12,floor(w/(size*.43)));
     let y = 0;
     const row = (text, part, tall) => { rows.push({ text, part, y:y+tall/2, tall, size:part ? size : small }); y += tall; };
-    row("The story begins",0,small*1.7);
+    row("The story begins",0,small*1.55);
     for (const text of wrapped(lead,across)) row(text,1,size*1.34);
     y += size*.55;
-    row(after,0,small*1.7);
+    row(after,0,small*1.55);
     for (const text of wrapped(story,across)) row(text,2,size*1.34);
     if (size <= 12 || y <= h && rows.every(({ text, part, size:of }) => wide(text,of,!part) <= w)) return { rows, size, high:y, wide:max(...rows.map(({ text, part, size:of }) => wide(text,of,!part))) };
   }

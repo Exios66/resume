@@ -468,8 +468,9 @@ export function createGallery(dialog, models, portrait, observe) {
     find(".caption").textContent = caption;
   }
   const atlas = { href:"projects/neuron-atlas.html", title:"Neuron Atlas" };
-  function updateWalk(i) {
-    if (target === i) return;
+  // again: the placard has said something else meanwhile.
+  function updateWalk(i, again) {
+    if (target === i && !again) return;
     target = i;
     const held = document.activeElement;
     beside(i);

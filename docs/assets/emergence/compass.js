@@ -9,7 +9,7 @@ import { tank, dome, decks, alcoves, columns, columnRadius, bathysphere } from "
 import { wall, desk } from "./mailroom.js?v=9912c6b08e";
 import { helm } from "./helm.js?v=991aa2cbf0";
 import { lift, ring } from "./lift.js?v=57c751d7c9";
-import { room as sky, projector, desk as controls, seats } from "./planetarium.js?v=25f07b6b43";
+import { room as sky, projector, desk as controls, seats } from "./planetarium.js?v=1c6785ae5a";
 import { hall as baths, pool, alcoves as nooks, piers, pierRadius, desk as station, outOf } from "./poolroom.js?v=2bc5cae8ca";
 
 const gold="#ffdb94", jade="#207067", path="#bbd0ce";
@@ -215,5 +215,5 @@ export function compass(dialog,poses) {
     visitorMark(plan,x,y,angle);
     plan.label("N",shift,middle+(large?142:128)/zoom,large?18:44);
   }
-  return { draw, remove() { button.remove(); }, reset() { large=false;last=null;button.setAttribute("aria-expanded","false"); } };
+  return { draw, shown:()=>button.getClientRects().length>0, remove() { button.remove(); }, reset() { large=false;last=null;button.setAttribute("aria-expanded","false"); } };
 }
