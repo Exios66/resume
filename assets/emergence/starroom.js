@@ -36,7 +36,7 @@ export async function starroom(draw, visitor) {
   }
   function show({ name, note, page }) {
     // First the placard: how much room there is for the page depends on how much it says.
-    visitor.say(name,note,page && page.lead+" "+page.then+": "+page.story);
+    visitor.say(name,note,page && page.lead+" "+page.after+": "+page.story);
     if (page) { hang(page); visitor.lookUp(-upward); }
     if (visitor.still()) sky.finish(visitor.time());
     visitor.paint();

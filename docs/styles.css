@@ -149,13 +149,12 @@ a.chip:hover{text-decoration: none;filter: brightness(.95);}
 .btn{
 display: inline-flex;align-items: center;justify-content: center;gap: .5em;
 min-height: 44px;
-padding: 8px 18px;
+padding: 8px 22px;
 font-size: .9rem;
 font-weight: 600;
 color: var(--accent);
 border: 1.5px solid var(--brand);
-border-radius: 8px;
-transition: background .15s, color .15s;
+position: relative;border-radius: 999px;transition: background .15s, color .15s, box-shadow .2s, transform .2s;
 }
 .btn:hover{background: var(--accent-soft);text-decoration: none;}
 .btn.primary{background: var(--accent);color: var(--accent-ink);}
@@ -325,8 +324,7 @@ transition: border-color .2s, transform .2s, box-shadow .2s;
 }
 .card:hover{border-color: color-mix(in srgb, var(--brand) 55%, var(--rule));transform: translateY(-3px);box-shadow: var(--shadow);}
 .card:focus-within{border-color: color-mix(in srgb, var(--brand) 55%, var(--rule));box-shadow: var(--shadow);}
-.card :is(h2, h3){overflow-wrap: anywhere;}
-.card :is(h2, h3){margin: 0 0 6px;padding: 0;border: 0;font: 550 1.3rem/1.2 var(--serif);font-optical-sizing: auto;letter-spacing: -.01em;text-transform: none;}
+.card :is(h2, h3){overflow-wrap: anywhere;margin: 0 0 6px;padding: 0;border: 0;font: 550 1.3rem/1.2 var(--serif);font-optical-sizing: auto;letter-spacing: -.01em;text-transform: none;}
 .card :is(h2, h3) a{color: var(--ink);}
 .card :is(h2, h3) a::after{content: "";position: absolute;inset: 0;border-radius: 16px;}
 .card :is(h2, h3) a:hover{text-decoration: none;color: var(--accent);}
@@ -849,7 +847,6 @@ a.chip:focus-visible{
 outline: 2px solid var(--accent);
 outline-offset: 2px;
 }
-.btn{position: relative;border-radius: 999px;padding-inline: 22px;transition: background .15s, color .15s, box-shadow .2s, transform .2s;}
 .btn:hover{box-shadow: 0 8px 20px -12px var(--glow);}
 .btn.primary{border-color: var(--accent);box-shadow: 0 8px 22px -14px var(--glow);}
 .btn.primary:hover{filter: brightness(1.08);box-shadow: 0 12px 28px -14px var(--glow);}

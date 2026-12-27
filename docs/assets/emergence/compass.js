@@ -9,7 +9,7 @@ import { tank, dome, decks, alcoves, columns, columnRadius, bathysphere } from "
 import { wall, desk } from "./mailroom.js?v=9912c6b08e";
 import { helm } from "./helm.js?v=991aa2cbf0";
 import { lift, ring } from "./lift.js?v=57c751d7c9";
-import { room as sky, projector, desk as controls, seats } from "./planetarium.js?v=ef1edd0f79";
+import { room as sky, projector, desk as controls, seats } from "./planetarium.js?v=25f07b6b43";
 import { hall as baths, pool, alcoves as nooks, piers, pierRadius, desk as station, outOf } from "./poolroom.js?v=2bc5cae8ca";
 
 const gold="#ffdb94", jade="#207067", path="#bbd0ce";

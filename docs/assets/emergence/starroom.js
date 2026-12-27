@@ -1,7 +1,7 @@
 // What a visitor does in the planetarium: the dial and levers of its console, a tap on a star, and what is said and
 // written of it. The plan and the words are in planetarium.js, the drawing in dome.js. The walk (walk.js) loads this
 // the first time somebody goes in, with the sky and the recorded stories.
-import { charted, guide, starAt, nearest, controlAt, neurons, room } from "./planetarium.js?v=ef1edd0f79";
+import { charted, guide, starAt, nearest, controlAt, neurons, room } from "./planetarium.js?v=25f07b6b43";
 
 const written = ["atlas/ring-0.json?v=6b4c8c32ac","atlas/ring-1.json?v=a9f82088a2","atlas/ring-2.json?v=adac6e4ce4","atlas/ring-3.json?v=94af04a714","atlas/ring-4.json?v=4ec967cd3e","atlas/ring-5.json?v=9d671e35ec","atlas/ring-6.json?v=096606c1a9","atlas/ring-7.json?v=09b007bc1c"];
 const fetched = async (name, kind) => {
@@ -14,7 +14,7 @@ const fetched = async (name, kind) => {
 const upward = .56;
 // draw: the walk's renderer. visitor: where they stand, the clock, and how to say, sound and show something.
 export async function starroom(draw, visitor) {
-  const [{ domePass }, bytes, stories] = await Promise.all([import("./dome.js?v=1300ceb0f1"),fetched("atlas/sky.bin?v=d56d2dee2a","arrayBuffer"),fetched("atlas/stories.json?v=1b004e2565","json")]);
+  const [{ domePass }, bytes, stories] = await Promise.all([import("./dome.js?v=903ab60852"),fetched("atlas/sky.bin?v=d56d2dee2a","arrayBuffer"),fetched("atlas/stories.json?v=1b004e2565","json")]);
   draw.openSky({ domePass });
   const sky = draw.sky, words = guide(stories), rings = [];
   const stars = charted(new Uint8Array(bytes));
@@ -36,7 +36,7 @@ export async function starroom(draw, visitor) {
   }
   function show({ name, note, page }) {
     // First the placard: how much room there is for the page depends on how much it says.
-    visitor.say(name,note,page && page.lead+" "+page.then+": "+page.story);
+    visitor.say(name,note,page && page.lead+" "+page.after+": "+page.story);
     if (page) { hang(page); visitor.lookUp(-upward); }
     if (visitor.still()) sky.finish(visitor.time());
     visitor.paint();

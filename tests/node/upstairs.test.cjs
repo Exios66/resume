@@ -172,7 +172,7 @@ test("every recorded story is set whole, in letters large enough to read, wherev
     const letters = text => text.replaceAll(" ","");
     assert.equal(of(1), page.lead); assert.equal(letters(of(2)), letters(page.story));
     if (Math.max(...page.story.split(" ").map(word => word.length)) < 20) assert.equal(of(2), page.story);
-    assert.equal(of(0), "The story begins "+page.then);
+    assert.equal(of(0), "The story begins "+page.after);
   }
 });
 

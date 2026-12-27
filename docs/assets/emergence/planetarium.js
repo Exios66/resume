@@ -99,18 +99,18 @@ export function guide({ counts, openings, opening, curated }) {
     chosen(k) {
       const { layer, neuron, card } = about(k), { text, plain } = openings[card?.opening ?? opening];
       return { name:named(k), note:"Layer "+layer+", neuron "+neuron+". The story overhead is what the AI writes when nobody touches it. Now push this star.",
-        page:{ lead:text, then:"The AI goes on by itself", story:plain, tone:0 } };
+        page:{ lead:text, after:"The AI goes on by itself", story:plain, tone:0 } };
     },
     pushed(k, share, ring) {
       const { layer, neuron, card } = about(k), [theme,story] = ring.neurons[neuron];
       const beats = share>=100 ? "It outdoes every random push tried in its layer" : "It outdoes "+share+"% of random pushes in its layer";
       return { name:named(k), note:"Its words: "+lined(theme)+". "+beats+(card?.again ? ", and "+card.again+"% on new stories." : "."),
-        page:{ lead:openings[card?.opening ?? opening].text, then:"The AI goes on, with this star pushed", story:card?.story ?? story, tone:1 } };
+        page:{ lead:openings[card?.opening ?? opening].text, after:"The AI goes on, with this star pushed", story:card?.story ?? story, tone:1 } };
     },
     random(k, pick, ring) {
       const [,theme,story] = ring.random[pick];
       return { name:"A push at random", note:"No neuron, just a random direction. It has words too: "+lined(theme)+". A quick test finds a theme in "+counts.themeControls+"% of random pushes, and in "+counts.themeNeurons+"% of neurons.",
-        page:{ lead:openings[opening].text, then:"The AI goes on, pushed at random", story, tone:2 } };
+        page:{ lead:openings[opening].text, after:"The AI goes on, pushed at random", story, tone:2 } };
     },
     sifted:[
       { name:n(counts.neurons)+" stars", note:"Every neuron is back in the sky." },
@@ -143,7 +143,7 @@ export function wrapped(text, wide) {
 }
 // How a page is set in a space so many pixels wide and high: the opening the AI was given, then what it wrote, each under a
 // line that says which it is. The letters are as large as the space allows, up to most. wide(text, size, small) measures.
-export function laid({ lead, then, story }, w, h, wide, most = 30) {
+export function laid({ lead, after, story }, w, h, wide, most = 30) {
   for (let size = most;; size -= .5) {
     const rows = [], small = max(13,size*.62), across = max(12,floor(w/(size*.43)));
     let y = 0;
@@ -151,7 +151,7 @@ export function laid({ lead, then, story }, w, h, wide, most = 30) {
     row("The story begins",0,small*1.7);
     for (const text of wrapped(lead,across)) row(text,1,size*1.34);
     y += size*.55;
-    row(then,0,small*1.7);
+    row(after,0,small*1.7);
     for (const text of wrapped(story,across)) row(text,2,size*1.34);
     if (size <= 12 || y <= h && rows.every(({ text, part, size:of }) => wide(text,of,!part) <= w)) return { rows, size, high:y, wide:max(...rows.map(({ text, part, size:of }) => wide(text,of,!part))) };
   }

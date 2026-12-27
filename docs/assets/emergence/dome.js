@@ -5,7 +5,7 @@ import { compile } from "./render-passes.js?v=516c919b0e";
 import { doorway } from "./landmarks.js?v=1f7e2870e5";
 import { meshed } from "./rooms.js?v=4262c30756";
 import { creased } from "./surfaces.js?v=32916c87bc";
-import { room, desk, controls, seats, projector, onDesk, layers, neurons, turning, starAt, laid } from "./planetarium.js?v=ef1edd0f79";
+import { room, desk, controls, seats, projector, onDesk, layers, neurons, turning, starAt, laid } from "./planetarium.js?v=25f07b6b43";
 const { sin, cos, PI, max, min, exp, abs } = Math;
 const tau = PI*2, number = v => v.toFixed(4);
 
