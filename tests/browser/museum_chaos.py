@@ -714,6 +714,7 @@ class MuseumChaos:
         rng, page = self.rng, self.page
         value = rng.choice(["reduce", "no-preference"])
         page.emulate_media(reduced_motion=value)
+        self.arriving = value == "reduce"       # a walk or a ride under way ends at once where it was going
         return value
 
     def _do_settle(self, _state, _w, _h):

@@ -657,7 +657,7 @@ opacity: 1;background: none;
 .rotunda.walking .gallery-nav:has(.begin:not([hidden])) :is(a,.observe,.begin){grid-column: span 5;padding-inline: 6px;}
 .rotunda.walking:is([data-space="3"],[data-space="9"],[data-space="11"]) .gallery-nav{display: flex;flex-wrap: wrap;}
 .rotunda.walking[data-space="11"] .gallery-nav{row-gap: 3px;}
-.rotunda.walking:is([data-space="3"],[data-space="9"],[data-space="11"]) .gallery-nav > *{flex: 1 1 0;min-width: 0;padding: 4px 2px;font-size: 13px;line-height: 1.15;white-space: normal;}
+.rotunda.walking:is([data-space="3"],[data-space="9"],[data-space="11"]) .gallery-nav > *{flex: 1 1 0;min-width: 0;padding: 4px 2px;font-size: 14px;line-height: 1.15;white-space: normal;}
 .rotunda.walking:is([data-space="3"],[data-space="9"],[data-space="11"]) .steering{flex: 1 0 100%;padding: 0;}
 .rotunda.walking[data-space="11"] .rest{order: -2;}
 .rotunda.walking[data-space="11"] .gallery-nav a{display: none;}

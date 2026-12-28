@@ -1976,7 +1976,10 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (active && on) opened[room]?.halt?.();
   }
   pause.onclick = () => halt(!paused);
-  calm.addEventListener("change", () => halt(calm.matches), own);
+  calm.addEventListener("change", () => {
+    halt(calm.matches);
+    if (active && calm.matches) hurry();
+  }, own);
   // Track each physical source independently (W and Up can overlap).
   // Count simulated time so a tap between animation frames still takes a step.
   const inputs = new Map();
@@ -2279,9 +2282,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     // A key let go just before still has a moment to run. It came first, so it does not call this walk off.
     for (const [id,input] of inputs) if (!input.down) inputs.delete(id);
     // Someone who asked for less motion arrives at once; the way there is the motion.
-    // A walk begun before they asked does not go on from there.
     if (calm.matches) {
-      goal = null;
       if (inside(to.x,to.y)) {
         x = to.x; y = to.y; angle = to.face ?? angle;
         if (to.face !== undefined) { aim = null; tilt(0); }
@@ -2382,6 +2383,11 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   function walkBy(stops, arrived, last = {}) {
     if (calm.matches) return walkTo({ ...last, x:stops.at(-1)[0], y:stops.at(-1)[1] });
     const on = speed => {
+      // Somebody who asked for less motion on the way goes to its end at once.
+      if (calm.matches) {
+        walkBy(stops,undefined,last);
+        return arrived?.();
+      }
       const [u,v] = stops.shift();
       walkTo({ ...(stops.length ? {} : last), led:last.led, x:u, y:v, speed, passing:stops.length > 0, arrived:stops.length ? on : arrived });
     };
@@ -2896,6 +2902,16 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     const { arrived, speed } = goal;
     goal = null;
     arrived?.(speed);
+  }
+  // Somebody has just asked for less motion. A walk, sitting down or a ride that is under way ends at once where it was going.
+  function hurry() {
+    if (goal && !goal.between) {
+      if (inside(goal.x,goal.y)) [x,y] = [goal.x,goal.y];
+      angle = goal.face ?? angle;
+    }
+    if (goal) arrive();
+    if (trip) land(trip.up);
+    paint();
   }
   function start() {
     if (!frame) {

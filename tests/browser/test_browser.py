@@ -7067,6 +7067,8 @@ def test_the_steering_is_one_instrument_in_every_room(site, width, height):
             assert outline[3] - outline[1] < 48.5, (space, "a label breaks into two lines and makes it taller", outline)
             # On a phone and a tablet it has a row to itself, below everything the room offers.
             assert width > 600 and width != 820 or all(other[3] <= outline[1] for other in others), (space, outline, others)
+            small = dialog.evaluate("d => [...d.querySelectorAll('.gallery-nav button, .gallery-nav a')].filter(b => b.checkVisibility() && b.textContent.trim() && parseFloat(getComputedStyle(b).fontSize) < 14).map(b => b.textContent)")
+            assert not small, (space, "words under 14 px", small)
             # Its own buttons share one row there, so the view stays open.
             assert width > 600 or len({round(other[1]) for other in others}) < 2, (space, others)
             assert dialog.evaluate(CONTROL_FAULTS) == [], space
@@ -9414,27 +9416,53 @@ def test_the_crowd_is_there_at_once_when_the_clock_stops(site):
         page.close()
 
 
-def test_less_motion_during_a_walk_still_ends_before_the_mirrors(site):
-    """Who asks for less motion while walking in, and then to look closer, is there at once, looks straight ahead and stays:
-    the walk that was under way does not lead them back."""
+def test_asking_for_less_motion_ends_a_walk_where_it_was_going(site):
+    """On the way in from the door, and on the way to the mirrors, the visitor is there at once and stays, looking straight ahead."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 700, "height": 500})
+    page.add_init_script(_SIGHT)
+    near = lambda x, y: page.wait_for_function(f"Math.hypot(pose()[0]-({x}), pose()[1]-({y})) < .02", timeout=700)
+    try:
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, 12)
+        # The walk in from the door ends at -2.7.
+        page.wait_for_function("document.querySelector('#museum').dataset.space === '12' && pose()[1] < -3.2 && !document.querySelector('#museum .begin').hidden", timeout=ROOM_OPENS)
+        level = page.evaluate("pose()[3]")
+        page.emulate_media(reduced_motion="reduce")
+        near(0, -2.7)
+        dialog.locator(".gaze").click()
+        page.wait_for_function("Math.abs(pose()[3]) > .4")
+        dialog.locator(".begin").click()
+        near(0, .9)
+        assert page.evaluate("pose()[3]") == pytest.approx(level, abs=.01), "the view is still tilted"
+        page.emulate_media(reduced_motion="no-preference")
+        # From behind the figure the way has a turning point, and the visitor has only set out.
+        for spot in ((1.45, 2.9), (1.45, 5.6), (.2, 6)):
+            _walk_to(page, *spot)
+        start = page.evaluate("pose().slice(0, 2)")
+        dialog.locator(".begin").click()
+        page.wait_for_function("([x, y]) => Math.hypot(pose()[0]-x, pose()[1]-y) > .3", arg=start, timeout=ROOM_OPENS)
+        page.emulate_media(reduced_motion="reduce")
+        near(0, .9)
+        page.wait_for_timeout(600)
+        near(0, .9)
+    finally:
+        page.close()
+
+
+def test_asking_for_less_motion_ends_a_ride_in_the_lift(site):
+    """The visitor is upstairs at once, beside the lift, with the gallery's name on the placard."""
     browser, base = site
     page = browser.new_page(viewport={"width": 700, "height": 500})
     page.add_init_script(_SIGHT)
     try:
         dialog = _open_museum(page, base)
-        _enter(page, dialog, 12)
-        # On the way in from the door, which ends at -2.7.
-        page.wait_for_function("document.querySelector('#museum').dataset.space === '12' && pose()[1] < -3.2 && !document.querySelector('#museum .begin').hidden", timeout=ROOM_OPENS)
-        level = page.evaluate("pose()[3]")
+        dialog.locator(".upstairs").click()
+        page.wait_for_function("height() > 2.5 && height() < 8", timeout=ROOM_OPENS)
         page.emulate_media(reduced_motion="reduce")
-        assert page.evaluate("pose()[1]") < -2.8, "the walk in is over already"
-        dialog.locator(".gaze").click()
-        page.wait_for_function("Math.abs(pose()[3]) > .4")
-        dialog.locator(".begin").click()
-        there = "Math.hypot(pose()[0], pose()[1]-.9) < .02 && Math.abs(pose()[3]-(" + str(level) + ")) < .01"
-        page.wait_for_function(there, timeout=5000)
-        page.wait_for_timeout(600)
-        assert page.evaluate(there), page.evaluate("pose()")
+        page.wait_for_function("height() === 10.4", timeout=700)
+        expect(dialog).to_have_attribute("data-space", "10")
+        expect(dialog.locator("strong")).to_have_text("The gallery")
     finally:
         page.close()
 

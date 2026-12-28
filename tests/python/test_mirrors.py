@@ -26,7 +26,7 @@ def test_the_numbers_are_those_of_the_case_study():
         assert f"| {tier}, forest | Random forest | {step['model']:.2f} |" in STUDY
         assert f"| {tier}, DeepSeek v2 | DeepSeek v2 | {step['ai']:.2f} |" in STUDY
     assert f"always predicting the cohort mean gives {DATA['always']}" in STUDY
-    assert f"its error was {DATA['written']} points" in APPENDIX
+    assert f"When it was given the two open-text answers as well, all 241 could be read, and its error was {DATA['written']} points." in APPENDIX
     for source, who in (("The respondents' own answers", "people"), ("Random forest", "model"), ("DeepSeek, second prompt version", "ai")):
         assert f"| {source} | " + " | ".join(map(str, DATA["crowd"][who])) + " |" in APPENDIX
     # One of the AI's answers could not be read.

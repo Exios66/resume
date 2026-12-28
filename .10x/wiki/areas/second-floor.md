@@ -28,6 +28,7 @@ and 12 (the hall of mirrors).
   path, seats, tap. `portals` in `upper.js` lists the doors. A new room upstairs is one line in each, and no test for its number.
 - The steering is one group in the page (`.steering`, named Movement), drawn like the tools at the top, in every room. A room's own
   buttons go beside or above it, never inside, and never move it. `test_the_steering_is_one_instrument_in_every_room` holds all fourteen spaces to that.
+- Whoever asks for less motion half way through a walk or a ride is at its end at once (`hurry` in `walk.js`).
 - `studies` in `rotunda.js`: the case study behind each door. The class `living` marks the rooms with the lighter controls.
 - `prepare()` fetches, `takeLift()`, `setOff()`, `travel()` and `land()` are the ride, `toPortal()` the door.
 

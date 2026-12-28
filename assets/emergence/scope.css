@@ -729,7 +729,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   /* The Tide hall and the wave room have three actions of their own. They share one row above the steering, so the water stays in view. */
   .rotunda.walking:is([data-space="3"],[data-space="9"],[data-space="11"]) .gallery-nav { display: flex; flex-wrap: wrap; }
   .rotunda.walking[data-space="11"] .gallery-nav { row-gap: 3px; }
-  .rotunda.walking:is([data-space="3"],[data-space="9"],[data-space="11"]) .gallery-nav > * { flex: 1 1 0; min-width: 0; padding: 4px 2px; font-size: 13px; line-height: 1.15; white-space: normal; }
+  .rotunda.walking:is([data-space="3"],[data-space="9"],[data-space="11"]) .gallery-nav > * { flex: 1 1 0; min-width: 0; padding: 4px 2px; font-size: 14px; line-height: 1.15; white-space: normal; }
   .rotunda.walking:is([data-space="3"],[data-space="9"],[data-space="11"]) .steering { flex: 1 0 100%; padding: 0; }
   .rotunda.walking[data-space="11"] .rest { order: -2; }
   /* What is written about the atlas is at the room's door. */
