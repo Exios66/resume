@@ -94,7 +94,7 @@ export async function starroom(draw, visitor) {
     diagram() {
       const star = last, slot = document.createElement("div");
       slot.textContent = "Opening the steering diagram…";
-      import("./steering.js?v=833b21bab6").then(({ steering }) => {
+      import("./steering.js?v=87201447d7").then(({ steering }) => {
         if (slot.isConnected) slot.replaceWith(steering(stories,star,ring));
       }).catch(() => { slot.textContent = "The diagram could not load. Read the recorded results below."; });
       return slot;

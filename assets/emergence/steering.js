@@ -24,7 +24,7 @@ export function steering(stories, star, load) {
       .steering .explain { font-size: .94rem; }
       @media (forced-colors:active) {
         .steering button[aria-pressed=true] { outline:3px double Highlight; }
-        .steering svg { forced-color-adjust:none; }
+        .steering svg { forced-color-adjust:none; background:#09182c; }
       }
       @media (prefers-reduced-motion:no-preference) {
         .steering .signal { stroke-dasharray:1; animation: steer-path .55s ease-out; }

@@ -2408,7 +2408,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       if (!life.signal.aborted) { draw.raise(made); upper = made; }
     });
     if (destination===11 && !sky) await shared("sky",async () => {
-      const [{ starroom },plan] = await Promise.all([import("./starroom.js?v=d1eb6e673f"),import("./planetarium.js?v=1c6785ae5a")]);
+      const [{ starroom },plan] = await Promise.all([import("./starroom.js?v=892d034b90"),import("./planetarium.js?v=1c6785ae5a")]);
       const made = await starroom(draw,{ time:() => time, still:() => paused, here:() => active && room===11, sing, paint:() => { if (paused) paint(); else start(); },
         lookUp(to) { if (paused) tilt(to); else aim = to; }, horizon, space,
         say(name,note,story) {

@@ -8969,6 +8969,11 @@ def test_planetarium_steering_replays_selected_neuron(site, width, height):
             panel = page.locator(".reader .steering")
             expect(panel.locator("header")).to_contain_text(f"Layer {layer} · Neuron {neuron}")
             expect(panel.locator("svg text")).to_have_count(8)
+            # Only the diagram needs its own backdrop. Keep the controls in system colors.
+            page.emulate_media(forced_colors="active", color_scheme="light")
+            expect(panel.locator("svg")).to_have_css("background-color", "rgb(9, 24, 44)", timeout=1500)
+            expect(panel.locator(".modes button").first).to_have_css("forced-color-adjust", "auto")
+            page.emulate_media(forced_colors="none")
             for mode, ending in [("Steer", ring["neurons"][neuron][1]), ("Random", ring["random"][0][2]),
                                  ("No push", prompt["plain"])]:
                 button = panel.get_by_role("button", name=mode, exact=True)
