@@ -3879,6 +3879,49 @@ def test_museum_sound_stays_gentle(site):
             page.close()
 
 
+def _watch_sound_start(button):
+    """Start the one wall-clock budget at the click, before the museum handles it."""
+    button.evaluate("""button => button.addEventListener("click", () => {
+        const start = performance.now();
+        const timer = setInterval(() => {
+            const elapsed = performance.now() - start;
+            if (elapsed > 10000) window.soundStart = "late";
+            else if (window.tap && tap.context.state === "running" && listen().rms > .003)
+                window.soundStart = "audible";
+            else return;
+            clearInterval(timer);
+        }, 50);
+    }, {capture:true, once:true})""")
+
+
+@pytest.mark.parametrize("delay, expected", [(500, "audible"), (2000, "late")])
+def test_sound_start_includes_initialization(site, delay, expected):
+    """Nine seconds of startup leave one second for the first audible sample."""
+    browser, _ = site
+    page = browser.new_page()
+    try:
+        page.clock.install()
+        page.set_content("<button>Sound</button>")
+        button = page.get_by_role("button")
+        _watch_sound_start(button)
+        button.evaluate("""(button, delay) => {
+            button.onclick = () => setTimeout(() => {
+                window.tap = {context: {state: 'running', currentTime: 0}};
+                window.listen = () => ({rms: 0});
+                setTimeout(() => {
+                    tap.context.currentTime = delay / 1000;
+                    window.listen = () => ({rms: .01});
+                }, delay);
+            }, 9000);
+            button.click();
+        }""", delay)
+        page.clock.run_for(11500)
+        assert page.evaluate("listen().rms") > .003
+        assert page.evaluate("window.soundStart") == expected
+    finally:
+        page.close()
+
+
 @pytest.mark.parametrize("width", [375, 1280])
 def test_museum_ambient_sound_is_opt_in_and_follows_the_space(site, width):
     """Sound stays silent until pressed. Then each space starts a generated bed of its own, and none is bright: the garden
@@ -3946,23 +3989,19 @@ def test_museum_ambient_sound_is_opt_in_and_follows_the_space(site, width):
             expect(dialog).to_have_attribute("data-space", "6" if space == "aquarium" else "7", timeout=ROOM_OPENS)
             return settled()
 
-        def settled(check_start=False):
-            """Observe startup during the five-second settling window, even if graphics frames stall."""
+        def settled():
+            """Allow the audio clock five seconds to settle independently of startup."""
             page.evaluate("window.since = tap.context.currentTime")
-            page.wait_for_function("""check => {
-                const elapsed = tap.context.currentTime - since;
-                if (check && window.audible === undefined && listen().rms > .003) window.audible = elapsed;
-                return elapsed > 5 && (!check || window.audible !== undefined || elapsed >= 10);
-            }""", arg=check_start, polling=50, timeout=40000)
-            if check_start:
-                heard_at = page.evaluate("window.audible")
-                assert heard_at is not None and heard_at <= 10, heard_at
+            page.wait_for_function("tap.context.currentTime > since + 5", polling=50, timeout=40000)
             return page.evaluate("hear()")
 
+        _watch_sound_start(sound)
         sound.click()
         expect(sound).to_have_attribute("aria-pressed", "true")
-        page.wait_for_function("() => window.tap && listen().state === 'running'", polling=50, timeout=10000)
-        hall = settled(check_start=True)
+        # The extra second is only for delivery of the result. Late audio cannot pass.
+        page.wait_for_function("() => window.soundStart", polling=50, timeout=11000)
+        assert page.evaluate("window.soundStart") == "audible", "no sound within 10 seconds of the click"
+        hall = settled()
         water = heard("aquarium")
         garden = heard("garden")
         for bed in (hall, water, garden):
