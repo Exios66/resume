@@ -44,7 +44,7 @@ test("nobody walks through the lift's cage in the hall, and there is room to wai
 });
 
 test("the gallery can be walked all the way round, clear of its bronzes, benches, wall and rail", async () => {
-  const { upperPath, upperWay, benchBy, onBench, bronzes, portal } = await museum("upper"), { lift, ring, byLift } = await museum("lift");
+  const { upperPath, upperWay, benchBy, onBench, bronzes, portals } = await museum("upper"), { lift, ring, byLift } = await museum("lift");
   const landing = byLift(0,8.2), { walked, lost } = floor(upperPath,landing,11);
   assert.deepEqual(lost, []);
   assert.ok(walked.length > 4000, "only "+walked.length+" spots");
@@ -54,7 +54,7 @@ test("the gallery can be walked all the way round, clear of its bronzes, benches
     assert.ok(Math.hypot(x,y) < ring.outer-.5);
     for (const { turn, r } of bronzes) assert.ok(Math.hypot(x-r*Math.sin(turn),y-r*Math.cos(turn)) > .7, "a bronze stands at "+x+","+y);
   }
-  assert.ok(upperPath(portal.stand*Math.sin(portal.turn),portal.stand*Math.cos(portal.turn)), "the planetarium's door is blocked");
+  for (const { room, stand, turn } of portals) assert.ok(upperPath(stand*Math.sin(turn),stand*Math.cos(turn)), "the door to room "+room+" is blocked");
   // From anywhere, the way to anywhere keeps to the floor.
   for (const from of [[8.5,0],[0,8.6],[-8.5,.4],[3,-8]]) for (const to of [[8.9,0],[-6,-6],[0,8.5],landing]) {
     let [x, y] = from;

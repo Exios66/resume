@@ -8,7 +8,8 @@ const tau = PI*2, step = PI/6, floor = lift.up;
 
 // The wall has twelve panels, one to an hour, clockwise from north. The lift comes up at one o'clock.
 export const wallHigh = 3.5;
-export const portal = { turn:PI/2, r:ring.outer, half:.92, spring:1.58, stand:8.9 };
+// The doors in it, each to a room of its own.
+export const portals = [{ room:11, turn:PI/2 }].map(door => ({ ...door, r:ring.outer, half:.92, spring:1.58, stand:8.9 }));
 export const bronzes = [["gears",5],["neuron",7],["abacus",9],["armillary",11]].map(([name,k]) => ({ name, turn:k*step, r:9.72, clear:.78 }));
 const benches = [0,2,4,6,8,10].map(k => k*step), bench = { half:.95, deep:.52, high:.46, r:ring.outer-.30 };
 const place = (turn, r) => [r*sin(turn),r*cos(turn)];
@@ -41,7 +42,7 @@ export function upperWay(x, y, u, v) {
 
 // The names on the walls: where each hangs, its breadth, and what is lettered on it. Drawn as the exhibits' dials are.
 export const plaques = [
-  { turn:portal.turn, r:ring.outer-.36, z:floor+2.96, size:2.3, draw:plate },
+  { turn:portals[0].turn, r:ring.outer-.36, z:floor+2.96, size:2.3, draw:plate },
   { turn:lift.turn, r:ring.outer-.12, z:floor+2.02, size:1.5, draw:seal }
 ].map(sign => ({ ...sign, x:sign.r*sin(sign.turn), y:sign.r*cos(sign.turn) }));
 
@@ -238,7 +239,7 @@ const pieces = {
   }
 };
 function doorway(kit) {
-  const { tri, quad, curve, rod, block, bead } = kit, { half, spring } = portal, r = ring.outer-.10;
+  const { tri, quad, curve, rod, block, bead } = kit, { half, spring } = portals[0], r = ring.outer-.10;
   const at = (x,z,y = r) => [x,y,floor+z], inner = arch(half,spring), outer = arch(half+.24,spring), mid = at(0,spring);
   // The surround stands forward of the wall: a broad band of stone between two mouldings.
   for (let i=0;i<inner.length-1;i++) {
@@ -273,12 +274,12 @@ export function upperModel(kit) {
   paving(kit); wall(kit);
   for (let k=0;k<12;k++) {
     pilaster(set(kit,(k+.5)*step));
-    if (k!==3) panel(set(kit,k*step));
+    if (portals.every(({ turn }) => turn!==k*step)) panel(set(kit,k*step));
     if (drawings[k]) drawn(set(kit,k*step),drawings[k]);
   }
   for (const turn of benches) seat(set(kit,turn));
   for (const { name, turn, r } of bronzes) { const own = set(kit,turn); plinth(own,r); pieces[name](own,r); }
-  doorway(set(kit,portal.turn));
+  for (const { turn } of portals) doorway(set(kit,turn));
   const R = ring.outer+.02, z = floor+wallHigh;
   for (let i=0;i<24;i++) { const a = i*tau/24, b = (i+1)*tau/24; kit.tri([0,0,z],[R/cos(PI/24)*sin(a),R/cos(PI/24)*cos(a),z],[R/cos(PI/24)*sin(b),R/cos(PI/24)*cos(b),z],2); }
 }

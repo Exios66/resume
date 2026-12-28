@@ -1,7 +1,7 @@
 // What a visitor does in the planetarium: the dial and levers of its console, a tap on a star, and what is said and
 // written of it. The plan and the words are in planetarium.js, the drawing in dome.js. The walk (walk.js) loads this
 // the first time somebody goes in, with the sky and the recorded stories.
-import { charted, guide, starAt, nearest, controlAt, neurons, room } from "./planetarium.js?v=1c6785ae5a";
+import { charted, guide, starAt, nearest, controlAt, neurons, room, skyPath, skyWay, skySeat, onSkySeat } from "./planetarium.js?v=1c6785ae5a";
 
 const written = ["atlas/ring-0.json?v=6b4c8c32ac","atlas/ring-1.json?v=a9f82088a2","atlas/ring-2.json?v=adac6e4ce4","atlas/ring-3.json?v=94af04a714","atlas/ring-4.json?v=4ec967cd3e","atlas/ring-5.json?v=9d671e35ec","atlas/ring-6.json?v=096606c1a9","atlas/ring-7.json?v=09b007bc1c"];
 const fetched = async (name, kind) => {
@@ -15,8 +15,7 @@ const upward = .56;
 // draw: the walk's renderer. visitor: where they stand, the clock, and how to say, sound and show something.
 export async function starroom(draw, visitor) {
   const [{ domePass }, bytes, stories] = await Promise.all([import("./dome.js?v=3a6928a856"),fetched("atlas/sky.bin?v=d56d2dee2a","arrayBuffer"),fetched("atlas/stories.json?v=1b004e2565","json")]);
-  draw.openSky({ domePass });
-  const sky = draw.sky, words = guide(stories), rings = [];
+  const sky = draw.furnish(11,domePass), words = guide(stories), rings = [];
   const stars = charted(new Uint8Array(bytes));
   sky.fill(stars);
   // What was written in each layer comes down the line when one of its stars is first chosen, and that of the first star,
@@ -89,7 +88,12 @@ export async function starroom(draw, visitor) {
     }
   };
   return {
-    ...actions,
+    title:"The Neuron Atlas",
+    // Where a visitor comes to a stand after the door.
+    stop:-4,
+    buttons:{ play:["Push it",actions.push], feed:["Push at random",actions.random], sail:["What is left",actions.sift], identify:["Next star",actions.star] },
+    path:skyPath,
+    seats:{ by:skySeat, on:onSkySeat, way:skyWay, tops:[.45,.8] },
     enter(calm) {
       asked++;
       turned = -1;
