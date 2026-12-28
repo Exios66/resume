@@ -163,7 +163,8 @@ class ResumeContentTests(unittest.TestCase):
         self.assertIn('id="cognitive-neuroscience-lab-uwparkside"', page)
         jump = page.split('class="project-jump"', 1)[1].split("</nav>", 1)[0]
         targets = re.findall(r'href="#([^"]+)"', jump)
-        self.assertEqual(len(targets), 3)
+        self.assertEqual(targets, ["graduate-research-at-uwmadison", "cognitive-neuroscience-lab-uwparkside",
+                                   "independent-ai-safety-research"])
         for target in targets:
             self.assertEqual(page.count(f'id="{target}"'), 1, target)
         self.assertLess(page.index('class="project-jump"'), page.index("<h2"))
