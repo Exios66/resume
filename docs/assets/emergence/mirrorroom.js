@@ -2,26 +2,28 @@
 // people. The plan, the numbers and the words are in mirrors.js, the drawing in glasshouse.js. The walk (walk.js) loads this
 // the first time somebody goes in.
 import { hallPath, hallWay, hallSeat, onHallSeat, onTwin, view, seesMirrors, told, gathered } from "./mirrors.js?v=2eefd1524c";
-import { glassPass } from "./glasshouse.js?v=76c660c855";
+import { glassPass } from "./glasshouse.js?v=3c73de7377";
 
 // The room's own buttons and its case study stand in a row above the steering, as the planetarium's do. The rules come with the
 // room, so nobody downloads them who does not go in.
 const styles = `
 .rotunda.walking[data-space="12"] .gallery-nav {
-  justify-content: flex-end;
-  &::before { content: ""; order: -1; flex: 0 0 100%; margin-bottom: -8px; }
+  justify-content: flex-end; row-gap: 4px;
+  &::before { content: ""; order: -1; flex: 0 0 100%; }
   & :is(.begin,.sail) { order: -4; } & a { order: -3; } & .rest { order: -2; }
 }
 @media (max-width: 600px) {
-  .rotunda.walking[data-space="12"] .gallery-nav { display: flex; flex-wrap: wrap; }
-  .rotunda.walking[data-space="12"] .gallery-nav :is(button,a) { flex: 1 1 0; min-width: 0; padding: 4px 6px; font-size: 14px; line-height: 1.15; white-space: normal; }
+  .rotunda.walking[data-space="12"] .gallery-nav { display: flex; flex-wrap: wrap; row-gap: 3px; }
+  .rotunda.walking[data-space="12"] .steering { flex: 1 0 100%; }
+  .rotunda.walking[data-space="12"] .gallery-nav > :is(button,a) { flex: 1 1 0; min-width: 0; padding: 4px 6px; font-size: 14px; line-height: 1.15; white-space: normal; }
 }
 @media (max-height: 510px) {
   .rotunda.walking[data-space="12"] .caption { -webkit-line-clamp: 4; }
 }
 @media (max-height: 510px) and (min-width: 601px) {
-  .rotunda.walking[data-space="12"] .gallery-nav { flex: none; flex-wrap: wrap; gap: 6px; width: min(50%,400px); }
-  .rotunda.walking[data-space="12"] .gallery-nav :is(button,a) { flex: 1 1 0; min-width: 0; padding: 4px 6px; line-height: 1.15; white-space: normal; }
+  .rotunda.walking[data-space="12"] .gallery-nav { flex: none; flex-wrap: wrap; gap: 3px 6px; width: min(50%,400px); }
+  .rotunda.walking[data-space="12"] .steering { flex: 1 0 100%; & > * { flex: 1 1 0; } }
+  .rotunda.walking[data-space="12"] .gallery-nav > :is(button,a) { flex: 1 1 0; min-width: 0; padding: 4px 6px; line-height: 1.15; white-space: normal; }
 }`;
 
 // draw: the walk's renderer. visitor: where they stand, the clock, and how to say, sound and show something.

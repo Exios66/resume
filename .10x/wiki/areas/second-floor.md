@@ -26,6 +26,8 @@ and 12 (the hall of mirrors).
   `mirror-data.js` has the numbers, made by `scripts/build/make-mirrors.py` from four summary tables of the owner's `psych755-jjb`.
 - In `walk.js`: `chambers` lists the rooms off the gallery, and `opened` holds what each one gives once it is loaded: title, buttons,
   path, seats, tap. `portals` in `upper.js` lists the doors. A new room upstairs is one line in each, and no test for its number.
+- The steering is one group in the page (`.steering`, named Movement), drawn like the tools at the top, in every room. A room's own
+  buttons go beside or above it, never inside.
 - `studies` in `rotunda.js`: the case study behind each door. The class `living` marks the rooms with the lighter controls.
 - `prepare()` fetches, `takeLift()`, `setOff()`, `travel()` and `land()` are the ride, `toPortal()` the door.
 

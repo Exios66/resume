@@ -7024,10 +7024,34 @@ CONTROL_FAULTS = """d => {
       if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1)
         faults.push('overlap: ' + name + ' and ' + other);
   });
-  for (const e of d.querySelectorAll('.tools > *,.gallery-nav > *'))
+  for (const e of d.querySelectorAll('.tools > *,.gallery-nav > *,.steering > *'))
     if (e.checkVisibility() && e.scrollWidth > e.clientWidth + 1) faults.push('clipped: ' + e.className);
   return faults;
 }"""
+
+
+@pytest.mark.parametrize("width,height", [(320, 640), (375, 812), (667, 375), (1280, 800)])
+def test_the_steering_is_one_instrument_in_every_kind_of_room(site, width, height):
+    """The arrows and Look up stand in one outline without gaps, on one line, where nothing of the room's own comes between."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        for space in (-1, 3, 7, 10, 11, 12):
+            dialog.evaluate("(d, room) => d.dispatchEvent(new CustomEvent('through', { detail: room }))", space)
+            expect(dialog).to_have_attribute("data-space", str(space), timeout=ROOM_OPENS)
+            expect(dialog.locator(".walk")).to_be_enabled(timeout=ROOM_OPENS)
+            steering = dialog.get_by_role("group", name="Movement")
+            expect(steering.get_by_role("button")).to_have_count(5)
+            keys, outline, others = dialog.evaluate("""d => { const box = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }, bar = d.querySelector('.steering');
+              return [[...bar.children].map(box), box(bar), [...d.querySelectorAll('.gallery-nav > *')].filter(e => e !== bar && e.checkVisibility()).map(box)]; }""")
+            assert all(abs(a[2] - b[0]) < .1 and abs(a[1] - b[1]) < .1 and abs(a[3] - b[3]) < .1 for a, b in itertools.pairwise(keys)), (space, keys)
+            assert outline[3] - outline[1] < 48.5, (space, "a label breaks into two lines and makes it taller", outline)
+            # On a phone it has a row to itself, below everything the room offers.
+            assert width > 600 or all(other[3] <= outline[1] for other in others), (space, outline, others)
+            assert dialog.evaluate(CONTROL_FAULTS) == [], space
+    finally:
+        page.close()
 
 
 @pytest.mark.parametrize("width,height", [(320, 640), (375, 812), (568, 320), (640, 360), (812, 375), (1280, 800)])

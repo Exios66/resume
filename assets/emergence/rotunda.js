@@ -922,7 +922,7 @@ export function createGallery(dialog, models, portrait, observe) {
   });
   link.onpointerenter = link.onfocus = () => { if (link.href) reader.expect(link.href); };
   find(".gallery-nav button:first-child").onclick = () => move(-1, near);
-  find(".gallery-nav button:last-child").onclick = () => move(1, near);
+  find(".gallery-nav > :last-child").onclick = () => move(1, near);
   // Everything that lies over the view can be put away, so a small screen shows only the museum. The one button
   // that brings it back never moves. Leaving brings it back too, so nobody comes in to an unmarked screen.
   const hud = find(".hud");

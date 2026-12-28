@@ -112,6 +112,8 @@ A link leads to the case study. Two buttons and the link are all the room adds t
   on that walk. The buttons say what they do next: "Tell it more", "Start again", "See the crowd", "See the pairs".
 - The crowd stands 14 cm outside the middle of each mirror, so that the figure hides no column. A column is 1.05 cm a person, from zero.
   The amber marks are the people's own numbers. The images fade before the columns rise. Reduced motion shows the end state at once.
+- The moon stands in the middle of its round window from everywhere in the room, as the owner asked.
+- When somebody pauses or asks for less motion, whatever is on its way in the glass is finished at once (`halt()`).
 - The room's styles are in `mirrorroom.js`, because the museum page is at its limit for the first download.
 - The sound is a low pair of notes, the second its softer reflection from the other side. For the crowd the left side plays three notes
   and the right side two: the AI called no one nervous. `test_museum_sound_stays_gentle` holds it to every limit.

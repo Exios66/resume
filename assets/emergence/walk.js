@@ -1968,10 +1968,15 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     play.hidden = own ? !own.play : room!==9 && (!acts[room] || paused);
     sail.hidden = own ? !own.sail : room!==3;
     if (active && living()) start();
-    if (paused) opened[room]?.halt?.();
   }
-  pause.onclick = () => { paused = !paused; syncMotion(); };
-  calm.addEventListener("change", () => { paused = calm.matches; syncMotion(); }, own);
+  // Stops the clock or lets it run on. A room finishes at once what the clock's stop would leave half done.
+  function halt(on) {
+    paused = on;
+    syncMotion();
+    if (active && on) opened[room]?.halt?.();
+  }
+  pause.onclick = () => halt(!paused);
+  calm.addEventListener("change", () => halt(calm.matches), own);
   // Track each physical source independently (W and Up can overlap).
   // Count simulated time so a tap between animation frames still takes a step.
   const inputs = new Map();

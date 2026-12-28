@@ -265,13 +265,12 @@ vec3 gable(vec3 p, bool far, out float glow) {
     rgb=mix(rgb,vec3(.30,.35,.45),line(r-W+.16,.03,.01)*.7);
   }
   if (far) {
-    // A round window over the mirrors, and the moon in it.
+    // A round window over the mirrors, and the moon in the middle of it, wherever one stands.
     vec2 q=vec2(p.x,p.z-4.62);
     float r=length(q), az=atan(q.x,q.y);
     if (r<.86) {
-      vec2 m=q-vec2(.10,.08);
-      float disc=1.-smoothstep(.325,.340,length(m)), sea=cloud(m*7.+2.);
-      vec3 night=mix(vec3(.035,.062,.150),vec3(.17,.25,.44),smoothstep(.28,.85,cloud(q*2.3+vec2(clockTime*.012,4.))))+moon*.42*exp(-length(m)*3.2);
+      float disc=1.-smoothstep(.325,.340,r), sea=cloud(q*7.+2.);
+      vec3 night=mix(vec3(.035,.062,.150),vec3(.17,.25,.44),smoothstep(.28,.85,cloud(q*2.3+vec2(clockTime*.012,4.))))+moon*.42*exp(-r*3.2);
       night=mix(night,vec3(.93,.96,1.)*(.80+.22*smoothstep(.35,.62,sea)),disc);
       float bar=max(line(r-.50,.012,.010),line(abs(fract(az*1.2732+.5)-.5)*.7854*r,.010,.010)*step(.50,r));
       float edge=line(r-.83,.045,.012);
