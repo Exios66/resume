@@ -451,25 +451,26 @@ h1.page-title + p .kicker, h1.page-title + .kicker { margin-top: 0; }
   body { font-size: 15px; }
   .page { margin: 0; padding: 36px 20px 28px; border-radius: 0; box-shadow: none; }
   /* Two rows: the title, with Search and the theme toggle at its right, then the
-     five section links. The title is the home link, so Home is dropped here.
+     four section links. The title is the home link, so Home is dropped here.
      The list's items join the nav's own flex rows, so a longer label (a translated
      page) wraps the title or adds a row instead of overlapping or overflowing.
      One .site-nav rule keeps the selector from duplicating. */
   .site-header { padding: 0 16px; }
   .site-nav { position: relative; justify-content: flex-start; gap: 0 2px; }
   .site-nav::after { content: ""; order: 3; flex-basis: 100%; }
-  .site-title { order: 0; flex: 1 1 0%; min-width: 0; display: flex; align-items: center; min-height: 44px; margin-inline-end: 2px; }
+  /* At large text sizes, let Search wrap before it crowds the home link. */
+  .site-title { order: 0; flex: 1 1 min(10rem, 100%); min-width: 0; display: flex; align-items: center; min-height: 44px; margin-inline-end: 2px; }
   .nav-list { display: contents; }
   .nav-list li { order: 4; }
   .nav-list li:first-child { position: absolute; top: 0; left: 0; visibility: hidden; }
-  /* Search and the toggle overhang the first row by 8px, as the title's own -4px margins do. */
-  .nav-list li:nth-last-child(2) { order: 1; margin-bottom: -8px; }
-  .nav-list li:last-child { order: 2; margin: 0 0 -8px 2px; }
+  /* Keep both rows of touch targets separate, including the edges of Search and Résumé. */
+  .nav-list li:nth-last-child(2) { order: 1; }
+  .nav-list li:last-child { order: 2; margin-left: 2px; }
   .nav-link { padding: 6px 8px; font-size: .875rem; }
   .nav-link .key-hint { display: none; }
   .theme-toggle { margin-left: 0; flex: 0 0 auto; }
   @media (max-width: 390px) {
-    /* 14px links: tighter padding keeps the five section links on one row. */
+    /* 14px links: tighter padding keeps the four section links on one row. */
     .site-nav { justify-content: space-between; gap: 0; }
     .nav-list li:last-child { margin-left: 4px; }
     .nav-link { padding: 6px 4px; }
@@ -1594,11 +1595,10 @@ a:hover,
 .home h2 { margin-top: 88px; }
 .home .hero { display: grid; grid-template-columns: minmax(0, 1fr); padding: 32px 0 0; text-align: start; container-type: inline-size; }
 .home .hero > * { min-width: 0; }
-/* The name is set to the width of the column at every size: about 6.15 em of Newsreader at this
-   tracking, so 16cqi leaves a hair of slack. A wider fallback font wraps (balanced), never overflows. */
+/* Allow space between letters and room for a wider fallback face to wrap. */
 .home .hero .name {
-  font: 400 clamp(3rem, 1.6rem + 6vw, 6.25rem)/.92 var(--serif); font-size: 16cqi; font-optical-sizing: auto;
-  letter-spacing: -.045em; text-transform: none; text-wrap: balance;
+  font: 400 clamp(3rem, 1.6rem + 6vw, 6.25rem)/.92 var(--serif); font-size: 15cqi; font-optical-sizing: auto;
+  letter-spacing: -.03em; text-transform: none; text-wrap: balance;
 }
 .home .role { margin-top: 22px; font-size: 1.05rem; letter-spacing: 0; text-transform: none; }
 .home .hero .actions { justify-content: flex-start; margin-top: 30px; }
@@ -1748,13 +1748,16 @@ span[translate="no"] { display: contents; }
 @media screen and (max-width: 720px) {
   .site-header { margin-top: 6px; border-bottom: 1px solid var(--rule); }
   .site-header + main .page { margin-top: 0; padding-top: 26px; }
-  .site-nav { justify-content: space-between; }
+  .site-nav { justify-content: space-between; row-gap: 2px; }
+  .site-title { margin-block: 0; }
   .page.gallery > .page-title { font-size: 2.3rem; }
   .home .hero { padding-top: 10px; }
+  .home .hero .name { font-size: min(14cqi, 4.75rem); line-height: 1.05; }
+  .home .hero .availability { text-wrap: pretty; }
   .home .role { margin-top: 14px; font-size: .94rem; line-height: 1.5; }
   .home .lede { margin-top: 18px; }
   .home .lede p { font-size: 1.1rem; line-height: 1.5; }
-  .home .hero .actions { margin-top: 20px; }
+  .home .hero .actions { margin-top: 24px; row-gap: 12px; }
   .home .contact { margin-top: 12px; column-gap: 18px; }
   .home .contact .chip { padding-inline: 0; }
   .home .contact span.chip { flex-basis: 100%; min-height: 28px; }
@@ -1784,10 +1787,12 @@ span[translate="no"] { display: contents; }
   .home .role.segs .seg { display: inline-block; }
   .home .role.segs .seg:nth-child(2) .sep { display: inline; margin-inline: .25em; }
   .home .role.segs .seg:last-child { display: block; }
-  .home .cards, .gallery .cards { grid-template-columns: minmax(0,1fr); gap: 18px; }
+}
+@media screen and (max-width: 639px) {
+  .home .cards, .gallery .cards { grid-template-columns: minmax(0,1fr); gap: 24px; }
   .card.has-cover { padding: 16px; }
   .card.has-cover .card-cover { margin: -16px -16px 14px; }
-  .card.has-cover p { font-size: .95rem; line-height: 1.55; }
+  .card.has-cover p { font-size: 1rem; line-height: 1.6; }
   .card.has-cover .kicker { margin-bottom: 2px; }
   .card.has-cover p:has(.tag) { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
   .card.has-cover .tag { margin: 0; padding-inline: 8px; }

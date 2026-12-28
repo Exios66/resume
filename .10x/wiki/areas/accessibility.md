@@ -2,7 +2,7 @@
 title: Accessibility and motion
 summary: Reduced motion, forced colours, print, browser translation, contrast and targets, and the tests that hold them.
 tags: [area, accessibility]
-updated: 2026-12-24
+updated: 2026-12-27
 ---
 
 # Accessibility and motion
@@ -32,6 +32,14 @@ and diagrams `translate="no"`, wraps project and owner names (`PROTECTED_NAMES`)
 and button text out of CSS `content:`. The stylesheet handles longer German, spaceless Chinese and
 right-to-left Arabic. Checks: `-k translated_pages` (four pages, three engines) and
 `node scripts/hillclimb/translation-sweep.cjs` (every page; simulated, not the real translators).
+
+## Phone navigation
+
+Through 720 px the header scrolls with the page. Keep the two rows of links separate. Negative margins
+can make 44 px targets overlap even when their labels look clear. At larger text sizes, allow another row
+so the home link still contains the name. Run `-k "phone_header or home_navigation_and_reading_space"`
+to check the layout. At 200% text, Chromium, Firefox and WebKit check for overlapping links, title
+overflow and horizontal page overflow at 320 and 390 px.
 
 ## The sticky header
 
