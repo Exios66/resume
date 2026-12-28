@@ -6594,6 +6594,79 @@ def test_current_writing_link_survives_forced_colors(site):
 # stretch every distance. The waits check direction and continuation, not speed.
 WALK_WAIT = 20000
 
+
+@pytest.mark.parametrize("return_to_start", [False, True])
+def test_rotunda_mouse_drag_release(site, return_to_start):
+    """Diagonal mouse drags turn. Returning before the next paint picks the original dial."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 800, "height": 800}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        page.mouse.move(400, 360)
+        page.mouse.down()
+        if return_to_start:
+            page.mouse.move(1, 360)
+            # Paint the next bay, then move back and release in the same task.
+            dialog.locator("canvas").evaluate("""async canvas => {
+                await new Promise(requestAnimationFrame);
+                for (const type of ["pointermove", "pointerup"])
+                    canvas.dispatchEvent(new PointerEvent(type, {pointerId:1, pointerType:"mouse",
+                        isPrimary:true, clientX:400, clientY:360, bubbles:true}));
+            }""")
+            page.mouse.up()
+            expect(dialog.locator(".approach")).to_have_text("Step back")
+            expect(dialog.locator("strong")).to_have_text("The Eternal Return", timeout=1500)
+        else:
+            page.mouse.move(300, 510)
+            page.mouse.up()
+            expect(dialog.locator(".approach")).to_have_text("Step closer", timeout=1500)
+            expect(dialog.locator("strong")).to_have_text("AeroGlobe")
+    finally:
+        page.close()
+
+
+def test_museum_touch_swipes_and_sliding_direction(site):
+    """A vertical swipe is not a visit. A thumb can slide between arrows without lifting."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812}, has_touch=True, is_mobile=True,
+                            reduced_motion="reduce")
+    page.add_init_script(_SIGHT)
+    session = page.context.new_cdp_session(page)
+
+    def touch(kind, x=0, y=0):
+        points = [] if kind in ("End", "Cancel") else [{"x": x, "y": y}]
+        session.send("Input.dispatchTouchEvent", {"type": "touch" + kind, "touchPoints": points})
+
+    def center(direction):
+        box = dialog.locator(f'[data-walk="{direction}"]').bounding_box()
+        return box["x"] + box["width"]/2, box["y"] + box["height"]/2
+
+    try:
+        dialog = _open_museum(page, base)
+        touch("Start", 170, 280)
+        touch("Move", 178, 450)
+        touch("End")
+        expect(dialog.locator(".approach")).to_have_text("Step closer")
+        touch("Start", 280, 390)
+        touch("Move", 100, 390)
+        touch("End")
+        expect(dialog.locator("strong")).to_have_text("AeroGlobe")
+        dialog.locator(".walk").tap()
+        expect(dialog.locator(".walk-view")).to_be_visible(timeout=ROOM_OPENS)
+        touch("Start", *center("up"))
+        page.wait_for_function("pose()[1] > .1")
+        touch("Move", *center("right"))
+        page.wait_for_function("pose()[2] > .15", timeout=5000)
+        touch("Cancel")
+        page.wait_for_timeout(200)
+        stopped = page.evaluate("pose()")
+        page.wait_for_timeout(300)
+        assert page.evaluate("pose()") == stopped
+        assert not dialog.locator(".touch-held").count()
+    finally:
+        page.close()
+
+
 @pytest.mark.parametrize("touch", [True, False])
 def test_walk_short_steps_and_independent_controls(site, touch):
     browser, base = site

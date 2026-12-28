@@ -950,15 +950,22 @@ export function createGallery(dialog, models, portrait, observe) {
     cancelAnimationFrame(animation);
     turning = false;
     canvas.setPointerCapture(event.pointerId);
-    drag = event.clientX;
+    drag = { id:event.pointerId, x:event.clientX, y:event.clientY, moved:false };
   };
   canvas.onpointermove = event => {
     if (drag == null) point(event);
-    if (drag == null || !event.isPrimary || map || near) return;
-    yaw = Math.max(-turn, Math.min(turn, (drag-event.clientX)/canvas.clientWidth*2));
-    paint();
+    if (drag?.id !== event.pointerId) return;
+    const dx = drag.x-event.clientX, dy = drag.y-event.clientY;
+    if (Math.hypot(dx,dy)>16) drag.moved = true;
+    if (map || near || event.pointerType==="touch" && Math.abs(dy)>Math.abs(dx)) return;
+    yaw = Math.max(-turn, Math.min(turn, dx/canvas.clientWidth*2));
+    // A high-rate pointer can send several moves before the next display refresh.
+    if (!drag.frame) drag.frame = requestAnimationFrame(() => {
+      if (!drag) return;
+      drag.frame = 0;
+      paint();
+    });
   };
-  // A mouse shows what it can open: an exhibit in the hall, or a stop on the plan.
   function point(event) {
     if (event.pointerType !== "mouse") return;
     const px = event.offsetX*canvas.width/canvas.clientWidth, py = event.offsetY*canvas.height/canvas.clientHeight;
@@ -1003,17 +1010,32 @@ export function createGallery(dialog, models, portrait, observe) {
     else if (!near) visitBay(hit ? hit.i : index, true);
     else if (hit && hit.i === index) (link.hidden ? open : link).click();
   }
-  canvas.onpointerup = event => {
-    if (drag == null || !event.isPrimary) return;
-    const dx = drag-event.clientX;
+  function resetDrag() {
+    cancelAnimationFrame(drag.frame);
     drag = null;
+    yaw = 0;
+    paint();
+  }
+  canvas.onpointerup = event => {
+    if (drag?.id !== event.pointerId) return;
+    const dx = drag.x-event.clientX, dy = drag.y-event.clientY;
+    const swipe = !map && Math.abs(dx)>25 && (event.pointerType!=="touch" || Math.abs(dx)>Math.abs(dy));
+    // A vertical touch swipe or a touch drag back to the start should never open a room.
+    if (event.pointerType==="touch" && !swipe && (drag.moved || Math.hypot(dx,dy)>16)) return resetDrag();
+    // A return move and release can arrive before the queued frame updates hit targets.
+    const refresh = drag.frame && !swipe && !map;
+    cancelAnimationFrame(drag.frame);
+    drag = null;
+    if (refresh) paint();
     const px = event.offsetX*canvas.width/canvas.clientWidth;
     const py = event.offsetY*canvas.height/canvas.clientHeight;
     if (map) tapPlan(px,py);
-    else if (Math.abs(dx)>25) move(Math.sign(dx), near);
+    else if (swipe) move(Math.sign(dx), near);
     else tapHall(px,py);
   };
-  canvas.onpointercancel = () => { drag = null; yaw = 0; paint(); };
+  canvas.onpointercancel = canvas.onlostpointercapture = event => {
+    if (drag?.id === event.pointerId) resetDrag();
+  };
   new ResizeObserver(paint).observe(canvas);
   // Ambient sound is off until pressed. The audio context starts inside the
   // press itself, which every browser accepts as permission to play; the

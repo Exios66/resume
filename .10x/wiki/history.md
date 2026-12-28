@@ -2,10 +2,14 @@
 title: History
 summary: One line per shipped change or milestone, newest first. Full narrative is in .10x/archive/.
 tags: [history]
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 
 # History
+
+- #253 adds the Neuron Atlas steering comparison to the planetarium.
+- #251 separates mobile navigation targets and improves homepage spacing.
+- #250 loads museum images in parallel and fits landscape controls.
 
 - #209 updates Mailroom-ML to 0.3.1 and Neuron Atlas to 1.0.0 with the replication results.
 
