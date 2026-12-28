@@ -5179,7 +5179,7 @@ class _Hands:
         elif self.space == 9:
             shown |= {"begin", "Touch the water"}
         elif self.space == 11:
-            shown |= {"identify", "begin", "Push at random", "What is left"} | ({"Case study"} if self.width > 600 else set())
+            shown |= {"identify", "begin", "Push at random", "What is left", "Case study"}
         elif self.space == 10:
             pass      # nothing to press until one stands before the lift, the door or a bench
         elif self.room:
@@ -8946,6 +8946,72 @@ def _in_the_planetarium(page, base):
     dialog.evaluate("d => d.dispatchEvent(new CustomEvent('through', { detail: 11 }))")
     expect(dialog).to_have_attribute("data-space", "11", timeout=ROOM_OPENS)
     return dialog
+
+
+@pytest.mark.parametrize("width,height", [(375, 812), (1280, 800)])
+def test_planetarium_steering_replays_selected_neuron(site, width, height):
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
+    atlas = ROOT / "assets/emergence/atlas"
+    stories = json.loads((atlas / "stories.json").read_text())
+    prompt = stories["openings"][stories["opening"]]
+    try:
+        dialog = _in_the_planetarium(page, base)
+        expect(dialog.locator(".caption")).to_contain_text("steering")
+        for card in stories["curated"][:2]:
+            dialog.locator(".species").click()
+            layer, neuron = card["layer"], card["neuron"]
+            ring = json.loads((atlas / f"ring-{layer}.json").read_text())
+            link = dialog.locator(".gallery-nav a")
+            expect(link).to_be_visible()
+            link.focus()
+            page.keyboard.press("Enter")
+            panel = page.locator(".reader .steering")
+            expect(panel.locator("header")).to_contain_text(f"Layer {layer} · Neuron {neuron}")
+            expect(panel.locator("svg text")).to_have_count(8)
+            # Only the diagram needs its own backdrop. Keep the controls in system colors.
+            page.emulate_media(forced_colors="active", color_scheme="light")
+            expect(panel.locator("svg")).to_have_css("background-color", "rgb(9, 24, 44)", timeout=1500)
+            expect(panel.locator(".modes button").first).to_have_css("forced-color-adjust", "auto")
+            page.emulate_media(forced_colors="none")
+            for mode, ending in [("Steer", ring["neurons"][neuron][1]), ("Random", ring["random"][0][2]),
+                                 ("No push", prompt["plain"])]:
+                button = panel.get_by_role("button", name=mode, exact=True)
+                button.click()
+                expect(button).to_have_attribute("aria-pressed", "true")
+                expect(panel.locator(".output bdi")).to_have_text(prompt["text"])
+                expect(panel.locator(".output span")).to_have_text(ending)
+                assert panel.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+            page.keyboard.press("Escape")
+            expect(dialog).to_have_attribute("data-space", "11")
+            expect(link).to_be_focused()
+    finally:
+        page.close()
+
+
+def test_planetarium_diagram_is_optional(site):
+    browser, base = site
+    page = browser.new_page(reduced_motion="reduce")
+    requests = []
+
+    def drop(route):
+        requests.append(route.request.url)
+        route.abort()
+
+    try:
+        page.route("**/steering.js*", drop)
+        dialog = _in_the_planetarium(page, base)
+        assert not requests
+        dialog.locator(".gallery-nav a").click()
+        expect(page.locator(".reader h1")).to_have_text("Neuron Atlas")
+        expect(page.locator(".reader-body")).to_contain_text("The diagram could not load")
+        expect(page.locator(".reader-body")).to_contain_text("What the controls changed")
+        assert requests
+        page.keyboard.press("Escape")
+        dialog.locator(".begin").click()
+        expect(dialog.locator(".caption .spoken")).to_contain_text("He hid under his bed")
+    finally:
+        page.close()
 
 
 @pytest.mark.parametrize("width, height, least", [(320, 568, 14), (375, 812, 20), (568, 320, 14), (640, 360, 15), (812, 375, 17), (1280, 800, 28)])

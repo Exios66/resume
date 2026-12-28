@@ -23,8 +23,8 @@ export const spaces = [
   ["Glass garden", "Follow the lily pools to the koi pond and the tea pavilion."],
   ["Sorting hall", "A pigeonhole for each of the 3,302 documents in the Mailroom Dataset."],
   ["Wave room", "A warm pool at rest. Sit down, touch the water, or see what the old computer knows."],
-  ["The gallery", "Minds and machines. Look down on the hall from the rail, or go on into the planetarium."],
-  ["Planetarium", "8,192 stars, one for each neuron of a small AI that writes children’s stories. Choose a star, then push it to see where the story goes."]
+  ["The gallery", "Minds and machines. Can one neuron change a story? Visit Neuron Atlas in the planetarium to find out."],
+  ["Planetarium", "Each star is a neuron. Choose one, then open Case study to see how steering changes a story."]
 ];
 // The way through each space that is more than one room deep, for its chart and for the computer in the wave room.
 export const routes = {

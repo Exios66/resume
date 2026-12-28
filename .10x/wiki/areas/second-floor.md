@@ -2,7 +2,7 @@
 title: The second floor
 summary: The museum's upstairs, minds and machines. The lift, the gallery round the hall, the planetarium and the Neuron Atlas data it tells.
 tags: [area, feature, emergence, museum]
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # The second floor
@@ -18,7 +18,10 @@ nature and simple rules. The owner chose the theme and its first exhibit. Rooms 
   round (`upperWay`). It is loaded on the first trip up. It is lit and drawn as part of the hall, so one looks down on the living hall.
 - `drawings.js`: a line drawing over each bench: a network, a tape machine, a punched card, a game tree, an adder and attention.
 - `planetarium.js`: the plan, the sky, the console and everything it says (`guide()`), with no drawing in it. `dome.js` draws.
-  `starroom.js` loads the sky and answers the console.
+  `starroom.js` loads the sky and answers the console. In the room, Case study opens the Neuron Atlas reader on phones and desktops.
+- `steering.js` loads only in that reader. It diagrams the selected star and replays the sweep’s shared opening with no push,
+  the selected neuron and the first random control in its layer. Keep the control fixed for repeat visits. The dome’s curated
+  stories can use other settings. The network lines are schematic and do not represent measured weights.
 - `atlas/`: the data, made by `scripts/build/make-atlas.py` from a checkout of the owner's `LLM_Viz` (commit in `stories.json`).
   `sky.bin` has four bytes a star. A layer's stories are fetched when a star of that layer is first chosen.
 - In `walk.js`: `prepare()` fetches, `takeLift()`, `setOff()`, `travel()` and `land()` are the ride, `toPortal()` the door.

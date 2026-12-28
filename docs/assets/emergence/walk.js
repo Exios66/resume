@@ -1,7 +1,7 @@
 import { portraitCard } from "./field-guide.js?v=afa37efbba";
 import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=516c919b0e";
-import { compass } from "./compass.js?v=4ec08d6650";
-import { interior, hallAdditions, meshed, gardenPath, roomPath } from "./rooms.js?v=4262c30756";
+import { compass } from "./compass.js?v=8e0e356a6c";
+import { interior, hallAdditions, meshed, gardenPath, roomPath } from "./rooms.js?v=c564891a51";
 import { shoal, reefSources, species, counts, reach, casters, firsts } from "./reef.js?v=d7d2e374b9";
 import { pond, pondField, overWater, residents } from "./garden.js?v=6d4d5ddd22";
 import { bathysphere, dome, lamps, signs, signSize, screenHigh, curtainHigh, arrival, aquariumPath, clearSight, seatBy, onSeat, standing } from "./aquarium.js?v=87ae608a10";
@@ -2408,7 +2408,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       if (!life.signal.aborted) { draw.raise(made); upper = made; }
     });
     if (destination===11 && !sky) await shared("sky",async () => {
-      const [{ starroom },plan] = await Promise.all([import("./starroom.js?v=7d0390903b"),import("./planetarium.js?v=1c6785ae5a")]);
+      const [{ starroom },plan] = await Promise.all([import("./starroom.js?v=892d034b90"),import("./planetarium.js?v=1c6785ae5a")]);
       const made = await starroom(draw,{ time:() => time, still:() => paused, here:() => active && room===11, sing, paint:() => { if (paused) paint(); else start(); },
         lookUp(to) { if (paused) tilt(to); else aim = to; }, horizon, space,
         say(name,note,story) {
@@ -3024,6 +3024,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   return {
     dispose, prepare, takeLift,
+    diagram:() => room===11 && sky ? sky.diagram() : null,
     // Back out of the planetarium, on to the gallery in front of its door.
     backUpstairs() {
       clear();
