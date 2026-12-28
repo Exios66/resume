@@ -904,7 +904,12 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 .lab-word { position: absolute; inset: 0; margin: auto; width: fit-content; max-width: 34ch; height: fit-content; padding: 20px; text-align: center; }
 @media (hover: hover) { .lab-bar a:hover { background: #12405a; } .lab-bar .lab-close:hover { background: #d8f8fd; } }
 @media (max-width: 700px), (max-height: 480px) { .lab { width: calc(100vw - 8px); height: calc(100dvh - 8px); max-height: none; border-width: 5px; border-radius: 16px; font-size: 14px; } .lab-bar { padding: 4px 6px 4px 12px; gap: 8px; } .lab-bar :is(a,button) { padding-inline: 10px; } }
-@media (max-width: 359px) { .lab-bar i { display: none; } }
+@media (max-width: 400px) {
+  .lab-bar { font-family: var(--sans, system-ui); gap: 6px; padding-inline: 6px; }
+  .lab-bar i { display: none; }
+  .lab-bar h2 { white-space: normal; }
+  .lab-bar :is(a,button) { padding-inline: 8px; }
+}
 @media (prefers-reduced-motion: reduce) { .lab-glass iframe { transition: none; } }
 @media (forced-colors: active) { .lab { border-color: CanvasText; } }
 @media (forced-colors: active) {

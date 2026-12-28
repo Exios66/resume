@@ -32,9 +32,12 @@ Promise.all([pw.chromium.launch(), pw.firefox.launch(), pw.webkit.launch()])
 }
 python_browsers() {
   .venv/bin/python -c 'from playwright.sync_api import sync_playwright
+import sys
 with sync_playwright() as p:
     for engine in (p.chromium, p.firefox, p.webkit):
-        engine.launch().close()'
+        engine.launch().close()
+    if sys.platform == "darwin":
+        p.chromium.launch(channel="chromium").close()'
 }
 
 # Linux hosts can lack the shared libraries Firefox and WebKit load (libgtk-4,

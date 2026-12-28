@@ -26,7 +26,7 @@ import { lectern, lecternLamp } from "./lectern.js?v=c7a4c69dfb";
 import { vault } from "./ceiling.js?v=7bd400fe61";
 import { door, pivots, throughDoor } from "./landmarks.js?v=1f7e2870e5";
 import { fleet, heard as timetable, tags, masts, mastHigh, runways, taxiway, gates, terminal, level, movers } from "./airport.js?v=1b8f11c4ed";
-import { lightsPass, lightsSources } from "./lights.js?v=dd2eff03ee";
+import { lightsPass, lightsSources } from "./lights.js?v=4eb7407f2e";
 import { croaks, caller } from "./fauna.js?v=bca1ca8f94";
 import { gardenLife, gardenSources, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js?v=d2647f6249";
 // How far above the middle of the picture the horizon lies while the visitor looks straight ahead.

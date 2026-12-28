@@ -33,12 +33,18 @@ Run these after sourcing the environment. Add narrowly required regressions when
 | Verification runner and evidence checker | `RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q tests/python/test_verify_tooling.py` |
 | Fast inner loop: Lua, Node and every Python suite except the browser suite and the opt-in browser checks, on one worker per CPU (about 15 s; not the gate, never stamps `checks.ok`) | `scripts/hillclimb/hc.sh quick` |
 | Chosen tests in parallel, browser tests included | `RUN_BROWSER_TESTS=1 scripts/hillclimb/hc.sh quick tests/browser -k chart` (any pytest arguments) |
-| Complete correctness gate after a source render (pytest on one worker per CPU, about 2 minutes on 4 CPUs; `CHECKS_WORKERS=0` runs it in one process) | `bash autoresearch.checks.sh` |
+| Complete correctness gate after a source render (three workers on macOS, auto elsewhere, then four separate chaos seeds) | `bash autoresearch.checks.sh` |
 | Documentation only | Inspect links/commands against current source, then `git diff --check` |
 
 Render source changes with `"$QUARTO" render --quiet` before checks that read `docs/`. Never hand-edit generated HTML, cache keys or the search index. Inspect sitemap changes: restore timestamp-only churn only when the URL set is unchanged. Keep genuine URL additions/removals.
 
 The complete gate runs Lua and Node tests plus Python/browser tests. Most browser assertions use Chromium. Firefox/WebKit have targeted mobile-chart cases and the recording matrix at 375 and 1280 px. Inspect current parametrization before claiming coverage; do not equate successful installation with a full browser matrix. Native Safari/iOS, Android, screen-reader sessions and physical international keyboards need their own evidence. The translation checks simulate a translator (`tests/browser/pseudo_translate.js`); they do not run Chrome's or Safari's own translation.
+
+### Browser test runtime
+
+The full gate reports the ten slowest phases in each pytest invocation. Idle workers take pending tests from busy ones. This keeps a long sequence of 3D rooms from holding up the entire suite on one worker. Set `CHECKS_WORKERS=2` on memory-constrained machines or `CHECKS_WORKERS=0` to run serially. A numeric override applies to both phases. The default on macOS limits the main phase to three workers and uses Playwright's bundled full Chromium to allow Metal rendering. Run setup again if only the headless shell was installed. Set `PORTFOLIO_HEADLESS_SHELL=1` to reproduce software rendering.
+
+To check the museum first, run `RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q -n 3 --dist=worksteal --durations=10 tests/browser -k 'museum_displays_every_space or every_control_answers or controls_fade'`. The control matrix speeds up the simulation clock and suppresses triangle drawing. Separate real-render tests inspect the central pixels of all 14 spaces at phone and desktop widths. They catch blank and repeated frames. Inspect screenshots for artistic or layout errors.
 
 ## Preview builds by hand
 

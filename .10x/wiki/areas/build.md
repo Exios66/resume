@@ -2,7 +2,7 @@
 title: Build
 summary: How Quarto, three Lua filters and post-render.py turn the sources into docs/, and the rules that keep it light.
 tags: [area, build]
-updated: 2026-12-18
+updated: 2026-12-28
 ---
 
 # Build
@@ -53,3 +53,7 @@ pointer or focus ([Studies in Emergence](emergence.md)).
 
 Restore `docs/sitemap.xml` when only timestamps changed ([Pitfalls](../pitfalls.md)). Generated
 `docs/` conflicts between branches are resolved by re-rendering, never by hand.
+
+The [browser test runtime guide](../../../scripts/hillclimb/README.md#browser-test-runtime) covers worker counts,
+software rendering and test timings. The control matrix checks input with drawing suppressed. A separate test
+checks real frames of every museum space at 375 and 1280 px.
