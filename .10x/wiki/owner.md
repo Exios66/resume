@@ -15,7 +15,8 @@ titles and anything published as his result.
 - Degree: Master of Science in Psychology: Data Science in Human Behavior, UW–Madison, December 2026.
   A psychology degree with a heavy data science concentration, about 95% data science and
   engineering coursework. "Candidate" and "expected" are gone everywhere.
-- GPA 3.85, pending final grades. Capstone results may be published as they are developed.
+- GPA: 3.56 for the M.S. and 3.79 (magna cum laude) for the B.S., from the transcripts printed
+  23 December 2026. The earlier 3.85 and 3.93 were wrong. Capstone results may be published as they are developed.
 - Current jobs include Recreation & Wellbeing and the Avis Budget Group driver and logistics role
   (on the résumé since 15 December). The résumé mirrors the owner's PDF; keep its wording.
   The owner asked for Claims Desk MCP and Loss Ledger on it on 22 December. Page 2 has about one spare line,

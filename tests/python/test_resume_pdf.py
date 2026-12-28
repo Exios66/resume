@@ -69,7 +69,7 @@ class ResumePdfLayout(unittest.TestCase):
 
     def test_page_one_contains_complete_education_and_experience(self):
         first = self.pages[0]
-        for text in ("GPA: 3.85", "GPA: 3.93", "300 lab hours", "neuroethics, and pre-law",
+        for text in ("GPA: 3.56", "GPA: 3.79", "300 lab hours", "neuroethics, and pre-law",
                      "Building Services", "Avis Budget Group", "Driver & Logistics", "Jun 2026", "Undergrad Researcher", "Meijer Distribution",
                      "64 daily deliveries", "resolve logistics exceptions before shipment"):
             with self.subTest(text=text):
