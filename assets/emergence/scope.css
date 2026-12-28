@@ -789,6 +789,8 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 }
 @media (max-height: 510px) and (max-width: 600px) {
   .rotunda :is(.compass,.hud) { top: 112px; }
+  /* The loading caption can squeeze both labels between the arrows on a phone turned sideways. */
+  .rotunda:not(.walking) .gallery-nav:has(a:not([hidden]),.observe:not([hidden])) { min-width: min(56vw, 320px); }
   .rotunda.walking .gallery-nav { flex: none; width: 320px; }
 }
 /* The smallest phones on their side: the planetarium's tools share one row, which leaves its story the other. */

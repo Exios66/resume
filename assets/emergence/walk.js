@@ -1120,18 +1120,29 @@ void main() { if (undrawn(world,phase,material)) discard; }`;
 export async function renderer(canvas, tiles, portrait, signal) {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
   if (!gl) throw Error("WebGL 2 unavailable");
+  // The wall paintings and aquarium signs need no geometry. Start them alongside the mesh,
+  // but wait to decode until the renderer needs the pixels.
+  const names = ["murals.webp","moonless.webp","signs.webp"];
+  const murals = names.map(() => new Image());
+  const release = () => { for (const mural of murals) mural.removeAttribute("src"); };
   // A start that fails or is abandoned at any step (a missing mesh, a museum closed mid-download)
   // gives its GPU context back at once, so repeated attempts cannot pile up live contexts.
   try {
-    const draw = await build(gl, canvas, tiles, portrait, signal);
+    signal.throwIfAborted();
+    signal.addEventListener("abort", release, { once:true });
+    names.forEach((name,i) => { murals[i].src = new URL(name,import.meta.url); });
+    const draw = await build(gl, canvas, tiles, portrait, signal, murals);
     signal.throwIfAborted();
     return draw;
   } catch (error) {
+    release();
     gl.getExtension("WEBGL_lose_context")?.loseContext();
     throw error;
+  } finally {
+    signal.removeEventListener("abort", release);
   }
 }
-async function build(gl, canvas, tiles, portrait, signal) {
+async function build(gl, canvas, tiles, portrait, signal, murals) {
   // Programs are compiled at a room's door with its number and part as constants, so a room never
   // carries the skies, water and materials of the other eight.
   const written = (room, part) => [vertex,fragment].map(source => source.replace("\n","\n#define hall ("+room+")\n#define part ("+part+")\n"));
@@ -1240,16 +1251,10 @@ async function build(gl, canvas, tiles, portrait, signal) {
     return texture;
   }
   const medals = tiles.map(medallion);
-  // The painted nights, and the patches that take the moon out of them (make-murals.cjs).
-  // With them come the aquarium's signs (make-signs.cjs).
-  const murals = ["murals.webp","moonless.webp","signs.webp"].map(name => Object.assign(new Image(),{ src:new URL(name,import.meta.url) }));
   // Closing the museum while the murals load drops the request at once (renderer then releases
   // this half-built context), so a reopened museum never waits behind an abandoned start.
   await new Promise((resolve, reject) => {
-    const stop = () => {
-      for (const mural of murals) mural.removeAttribute("src");
-      reject(signal.reason);
-    };
+    const stop = () => reject(signal.reason);
     if (signal.aborted) return stop();
     signal.addEventListener("abort", stop, { once: true });
     Promise.all(murals.map(mural => mural.decode())).then(resolve, reject).finally(() => signal.removeEventListener("abort", stop));

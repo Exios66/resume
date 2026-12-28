@@ -27,8 +27,8 @@ the live site match `main`. #245 (a quieter garden, much less hiss, lapping wave
 heard it; its files match too, and the sound test passes on the live site. #246 (the aquarium's chandelier and dark frame, and the Tide hall's
 computer always on the published laboratory) merged that day as well; its 26 files on the live site match, and its tests pass there.
 #247 (three small faults a review found in #246) merged the same day. #248 (the second floor) merged on 27 December;
-its 91 files on the live site match. #249 (the wave room stays sharp on a phone) merged the same
-day; its four changed files on the live site match. The Hall of Mirrors ([plan](../specs/2026-12-27-hall-of-mirrors-design.md)) has its groundwork and
+its 91 files on the live site match. #249 (the wave room stays sharp on a phone) and #250 (the museum's
+images load side by side, landscape controls fit) merged the same night, UTC-6; on 28 December the live museum's page and three main scripts match `main` at #250. The Hall of Mirrors ([plan](../specs/2026-12-27-hall-of-mirrors-design.md)) has its groundwork and
 its look on `claude/ecstatic-ride-w665ju`, in a draft pull request, and stops there until the owner says yes to the look.
 
 ## Numbers on main

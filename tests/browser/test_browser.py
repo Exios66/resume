@@ -2954,6 +2954,33 @@ def test_rotunda(site, width):
 
 
 @pytest.mark.parametrize("width", [375, 1280])
+def test_walk_downloads_overlap(site, width):
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 800}, reduced_motion="reduce")
+    held, images = [], set()
+    needed = {"murals.webp", "moonless.webp", "signs.webp"}
+    page.route("**/rotunda.bin*", lambda route: held.append(route))
+    page.on("request", lambda request: images.add(request.url.split("?")[0].split("/")[-1]))
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        expect(page.locator(".caption").filter(has_text="Drag to turn")).to_be_visible()
+        assert not held and needed.isdisjoint(images)
+        page.locator(".walk").click()
+        # No image should need a single byte of geometry to start downloading.
+        for _ in range(100):
+            if held and needed <= images:
+                break
+            page.wait_for_timeout(50)
+        assert held and needed <= images, needed - images
+        held[0].continue_()
+        expect(page.locator(".walk-view")).to_be_visible(timeout=ROOM_OPENS)
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("width", [375, 1280])
 def test_rotunda_walk(site, width):
     browser, base = site
     page = browser.new_page(viewport={"width": width, "height": 800}, reduced_motion="reduce")

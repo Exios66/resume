@@ -709,6 +709,7 @@ display: grid;grid-template-columns: 48px 1fr 1fr 48px;width: min(100%,370px);
 }
 @media (max-height: 510px) and (max-width: 600px){
 .rotunda :is(.compass,.hud){top: 112px;}
+.rotunda:not(.walking) .gallery-nav:has(a:not([hidden]),.observe:not([hidden])){min-width: min(56vw, 320px);}
 .rotunda.walking .gallery-nav{flex: none;width: 320px;}
 }
 @media (max-height: 510px) and (min-width: 541px) and (max-width: 600px){
