@@ -137,7 +137,7 @@ ul.task-list li input[type="checkbox"] {
 <h1 class="page-title" id="psychometric-digital-twin-appendix"><span translate="no">Psychometric Digital Twin</span>: appendix</h1>
 <p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">Cohort</span><span class="seg"> <span class="sep">·</span> models</span><span class="seg"> <span class="sep">·</span> tiers</span><span class="seg"> <span class="sep">·</span> metrics</span></span></span></span></p>
 <p>Supporting definitions for the <a href="../../projects/psychometric-digital-twin.html"><span translate="no">Psychometric Digital Twin</span> case study</a>. No respondent-level records appear here.</p>
-<nav class="page-toc" aria-label="On this page"><p class="toc-label">On this page</p><ul><li><a href="#cohort">Cohort</a></li><li><a href="#model-roster">Model roster</a></li><li><a href="#prompt-tiers">Prompt tiers</a></li><li><a href="#metrics">Metrics</a></li><li><a href="#scope">Scope</a></li></ul></nav>
+<nav class="page-toc" aria-label="On this page"><p class="toc-label">On this page</p><ul><li><a href="#cohort">Cohort</a></li><li><a href="#model-roster">Model roster</a></li><li><a href="#prompt-tiers">Prompt tiers</a></li><li><a href="#metrics">Metrics</a></li><li><a href="#bands-at-the-transit-tier">Bands at the transit tier</a></li><li><a href="#scope">Scope</a></li></ul></nav>
 <h2 id="cohort">Cohort</h2>
 <table class="caption-top">
 <thead>
@@ -240,7 +240,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="even" role="row">
 <td role="cell" data-label="Metric">Exact match</td>
-<td role="cell" data-label="Meaning">Predicted band equals the reported band</td>
+<td role="cell" data-label="Meaning">Predicted score equals the reported score</td>
 </tr>
 <tr class="odd" role="row">
 <td role="cell" data-label="Metric">Band accuracy</td>
@@ -261,6 +261,39 @@ ul.task-list li input[type="checkbox"] {
 </tbody>
 </table>
 <p>The constant-guess baseline is 4.93 points by my calculation from the cohort table. The best classical model (Ridge at the transit tier) reaches 4.49; the best pooled LLM run reaches 5.02, so it does not clear the constant.</p>
+<h2 id="bands-at-the-transit-tier">Bands at the transit tier</h2>
+<p>How many respondents each source placed in each band of group-discussion apprehension, told everything up to transit habits.</p>
+<table class="caption-top stack" role="table">
+<thead>
+<tr class="header" role="row">
+<th role="columnheader">Source</th>
+<th style="text-align: right;" role="columnheader">Low</th>
+<th style="text-align: right;" role="columnheader">Moderate</th>
+<th style="text-align: right;" role="columnheader">High</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd" role="row">
+<td role="cell" data-label="Source">The respondents’ own answers</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Low">130</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Moderate">61</td>
+<td class="num" style="text-align: right;" role="cell" data-label="High">50</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Source">Random forest</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Low">96</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Moderate">133</td>
+<td class="num" style="text-align: right;" role="cell" data-label="High">12</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Source">DeepSeek, second prompt version</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Low">78</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Moderate">162</td>
+<td class="num" style="text-align: right;" role="cell" data-label="High">0</td>
+</tr>
+</tbody>
+</table>
+<p>One of DeepSeek’s 241 answers could not be read, so its row adds up to 240. Given the two open-text answers as well, its group error was 5.07 points.</p>
 <h2 id="scope">Scope</h2>
 <p>The LLM runs are single passes and the test split is small. Group comparisons are descriptive, not causal. The report carries the full tables and the commands.</p>
 <nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../../projects/mapreduce-reloaded.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name"><span translate="no">MapReduce Reloaded</span></span></span></a><a class="pager-next" href="../../projects/natd.html" rel="next"><span class="pager-text"><span class="pager-label">Next project</span><span class="pager-name">The Neural Architecture of Truth and Deception</span></span><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></a></nav>

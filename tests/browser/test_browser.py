@@ -3788,7 +3788,7 @@ def test_museum_sound_stays_gentle(site):
           const take = async (...what) => turn++%parts === part ? listen(...what) : undefined;
           const places = { hall: [-1, [0, 0], [0, 5]], orbits: [0, [0, -1]], flight: [1, [0, -1]], grove: [2, [0, -1]], tide: [3, [0, -1], [0, 4]],
             pavilion: [4, [0, -1]], lattice: [5, [0, -1]], sorting: [8, [0, -1]], waves: [9, [0, -4.4], [1.8, -.1], [-9, 11]], aquarium: [6, [0, -4], [-.8, 4], [0, 9], [16.8, 4], [0, 18]],
-            garden: [7, [0, -5.5], [-2.6, 1], [3.5, 1], [0, 9.2], [3.5, 20.5], [-1, 21.6]], gallery: [10, [4.1, 7.1], [8.9, 0]], planetarium: [11, [0, -4]] };
+            garden: [7, [0, -5.5], [-2.6, 1], [3.5, 1], [0, 9.2], [3.5, 20.5], [-1, 21.6]], gallery: [10, [4.1, 7.1], [8.9, 0]], planetarium: [11, [0, -4]], mirrors: [12, [0, -2.7]] };
           const out = { places: {}, marks: {}, music: {} };
           for (const [space, [room, ...spots]] of Object.entries(places)) for (const spot of spots) out.places[space+" "+spot] = await take(space, room, spot, { seconds: room < 0 || room > 5 && room !== 8 ? 12 : 16,
             // The wave room's swells reach its steps about this often.
@@ -3799,16 +3799,16 @@ def test_museum_sound_stays_gentle(site):
           out.frog = await take("garden", 7, [-2.6, 9.6], { cue: "frog0" });
           // The swell at the wave room's steps, heard sitting over them, and the bell under a finger there.
           for (const cue of ["lap", "bell1"]) out[cue] = await take("waves", 9, [1.8, -.1], { cue, once: true });
-          // The lift and its bell upstairs; a star chosen in the planetarium, pushed, and the sky going out.
+          // The lift and its bell upstairs; a star chosen in the planetarium, pushed, and the sky going out; the mirrors told more, and the crowd.
           out.upstairs = {};
-          for (const [name, room, spot, ...cues] of [["gallery", 10, [4.1, 7.1], "lift", "arrive"], ["planetarium", 11, [0, -4], "star0", "star7", "push", "sift"]]) {
+          for (const [name, room, spot, ...cues] of [["gallery", 10, [4.1, 7.1], "lift", "arrive"], ["planetarium", 11, [0, -4], "star0", "star7", "push", "sift"], ["mirrors", 12, [0, -2.7], "told0", "told3", "crowd"]]) {
             for (const cue of cues) out.upstairs[name+" "+cue] = await take(name, room, spot, { cue, once: true });
           }
           // An airliner leaving the Flight deck's west runway, and one landing on its east one.
           for (const cue of ["roll", "land"]) out[cue] = await take("flight", 1, [0, -1], { cue, once: true, seconds: 16 });
           out.again = await take("hall", -1, [0, 0]);
           for (const [name, room, spot] of [["hall", -1, [0, 3]], ["orbits", 0, [0, -1]], ["flight", 1, [0, -1]], ["grove", 2, [0, -1]], ["tide", 3, [0, -1]], ["pavilion", 4, [0, -1]],
-            ["lattice", 5, [0, -1]], ["sorting", 8, [0, -1]], ["aquarium", 6, [0, -4]], ["garden", 7, [0, 9]], ["waves", 9, [0, -4.4]], ["gallery", 10, [4.1, 7.1]], ["planetarium", 11, [0, -4]]]) {
+            ["lattice", 5, [0, -1]], ["sorting", 8, [0, -1]], ["aquarium", 6, [0, -4]], ["garden", 7, [0, 9]], ["waves", 9, [0, -4.4]], ["gallery", 10, [4.1, 7.1]], ["planetarium", 11, [0, -4]], ["mirrors", 12, [0, -2.7]]]) {
             for (const seed of [7, 11]) out.music[name+" "+seed] = (await take(name, room, spot, { seconds: 26, seed }))?.pitches;
           }
           Math.random = chance;
@@ -3826,7 +3826,7 @@ def test_museum_sound_stays_gentle(site):
         music = {}
         for name, pitches in heard.pop("music").items():
             music.setdefault(name.split()[0], []).append(pitches)
-        assert len(music) == 13 and all(len(both) == 2 for both in music.values())
+        assert len(music) == 14 and all(len(both) == 2 for both in music.values())
 
         def like(a, b):
             return sum(v * w for v, w in zip(a, b)) / math.sqrt(sum(v * v for v in a) * sum(v * v for v in b))
@@ -3838,9 +3838,9 @@ def test_museum_sound_stays_gentle(site):
         places = heard["places"]
         everything = [*places.values(), *heard["upstairs"].values(), heard["whale"], *heard["marks"].values(), heard["spout"], heard["frog"], heard["roll"], heard["land"], heard["lap"], heard["bell1"]]
         levels = [place["loud"] for place in places.values()]
-        assert len(places) == 27 and len(heard["marks"]) == 7 and len(heard["upstairs"]) == 6
+        assert len(places) == 28 and len(heard["marks"]) == 7 and len(heard["upstairs"]) == 9
         assert abs(heard["again"]["loud"] - places["hall 0,0"]["loud"]) < .001, "one seed must give one performance"
-        assert len(alike) == 78 and alike[0][0] < .78, "every space has music of its own: " + str(alike[:3])
+        assert len(alike) == 91 and alike[0][0] < .78, "every space has music of its own: " + str(alike[:3])
         # The garden is the quietest place of all, and the wave room, where water is what one comes to hear, the fullest.
         garden, waves = ([place for name, place in places.items() if name.startswith(room)] for room in ("garden", "waves"))
         others = [place for name, place in places.items() if not name.startswith(("garden", "waves"))]
@@ -3868,7 +3868,7 @@ def test_museum_sound_stays_gentle(site):
             assert mark["moment"] - places[rooms[int(room)] + " 0,-1"]["moment"] < 3, (room, rounded)
         # What a visitor sets off upstairs is plainly heard and no more: it never outdoes the swell in the wave room.
         for what, sound in heard["upstairs"].items():
-            assert 0 < sound["moment"] - places["gallery 4.1,7.1" if what.startswith("gallery") else "planetarium 0,-4"]["loud"] < 12, (what, rounded)
+            assert 0 < sound["moment"] - places[{"gallery": "gallery 4.1,7.1", "planetarium": "planetarium 0,-4", "mirrors": "mirrors 0,-2.7"}[what.split()[0]]]["loud"] < 12, (what, rounded)
             assert sound["moment"] < heard["lap"]["moment"] + 1, (what, rounded)
     finally:
         for page in pages:
@@ -5182,7 +5182,7 @@ class _Hands:
         elif self.space == 11:
             shown |= {"identify", "begin", "Push at random", "What is left"} | ({"Case study"} if self.width > 600 else set())
         elif self.space == 12:
-            shown.add("Case study")
+            shown |= {"Case study", "begin", "See the crowd"}
         elif self.space == 10:
             pass      # nothing to press until one stands before the lift, the door or a bench
         elif self.room:
@@ -7058,11 +7058,19 @@ def test_museum_controls_fit_every_screen(site, width, height):
             page.mouse.move(width / 2, height / 2)
             assert dialog.evaluate(CONTROL_FAULTS) == [], room
             if room == ".upstairs":
-                dialog.evaluate("d => d.dispatchEvent(new CustomEvent('through', { detail: 11 }))")
-                expect(dialog).to_have_attribute("data-space", "11", timeout=ROOM_OPENS)
-                assert dialog.evaluate(CONTROL_FAULTS) == [], "planetarium"
-                dialog.locator(".walk").click()
-                expect(dialog).to_have_attribute("data-space", "10")
+                for beyond, called in ((11, "planetarium"), (12, "hall of mirrors")):
+                    dialog.evaluate("(d, room) => d.dispatchEvent(new CustomEvent('through', { detail: room }))", beyond)
+                    expect(dialog).to_have_attribute("data-space", str(beyond), timeout=ROOM_OPENS)
+                    assert dialog.evaluate(CONTROL_FAULTS) == [], called
+                    if beyond == 12:
+                        # With the longest words, and beside a bench, which asks for one button more.
+                        for button in (".sail", ".begin"):
+                            dialog.locator(button).click()
+                            dialog.locator(".rest").evaluate("(b, on) => { b.hidden = !on; b.textContent = 'Sit down'; }", button == ".begin")
+                            page.mouse.move(width / 2, height / 2)
+                            assert dialog.evaluate(CONTROL_FAULTS) == [], called + button
+                    dialog.locator(".walk").click()
+                    expect(dialog).to_have_attribute("data-space", "10")
         # The wave room's computer keeps everything on its glass, with room left to read.
         dialog.locator(".begin").click()
         computer = page.locator(".terminal")
@@ -9273,6 +9281,90 @@ def test_the_hall_of_mirrors_is_entered_by_its_own_door_and_has_benches(site):
         expect(rest).not_to_have_text("Stand up")
         assert museum_chaos.walkable(12, *page.evaluate("pose().slice(0, 2)"))
         assert not errors, errors
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("size", [(375, 740), (667, 375), (1280, 800)])
+def test_the_mirrors_are_told_more_and_show_the_crowd(site, size):
+    """The room's own button takes the visitor to where both mirrors are seen, then tells the machines more, step by step; the
+    other shows the crowd. Every step is said in full on the placard, changes what the glass shows, and is forgotten on the way out."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": size[0], "height": size[1]}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(_SIGHT)
+    try:
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, 12)
+        name, caption, more, crowd = (dialog.locator(part) for part in ("strong", ".caption", ".begin", ".sail"))
+        pictures = []
+
+        def shown(button, title, *numbers):
+            button.click()
+            expect(name).to_have_text(re.compile(title))
+            for number in numbers:
+                expect(caption).to_contain_text(number)
+            assert caption.evaluate("c => c.scrollHeight <= c.clientHeight"), "the words are cut: " + caption.inner_text()
+            pictures.append(page.evaluate("""() => { const c = document.querySelector(".walk-view"), s = new OffscreenCanvas(160, 120), g = s.getContext("2d");
+              return new Promise(done => requestAnimationFrame(() => { g.drawImage(c, c.width*.3, c.height*.25, c.width*.4, c.height*.4, 0, 0, 160, 120); done([...g.getImageData(0, 0, 160, 120).data].filter((_, k) => k%4 === 2)); })); }"""))
+
+        expect(more).to_have_text("Look closer")
+        shown(more, "1 of 4", "5.72", "5.05", "4.93")
+        assert math.dist(page.evaluate("pose().slice(0, 2)"), (0, .9)) < .1
+        expect(more).to_have_text("Tell it more")
+        shown(more, "2 of 4", "5.59", "5.15")
+        shown(more, "3 of 4", "5.05", "4.89")
+        shown(more, "4 of 4", "4.68", "4.97", "5.07")
+        expect(more).to_have_text("Start again")
+        shown(crowd, "no one nervous", "96, 133 and 12", "78, 162 and 0", "130, 61 and 50")
+        expect(crowd).to_have_text("See the pairs")
+        shown(crowd, "4 of 4", "4.68")
+        expect(crowd).to_have_text("See the crowd")
+        if any(any(picture) for picture in pictures):
+            apart = lambda a, b: sum(abs(p - q) for p, q in zip(a, b)) / len(a)
+            assert apart(pictures[3], pictures[4]) > 3 * max(.2, apart(pictures[3], pictures[5])), "the crowd is not seen in the glass"
+        shown(more, "1 of 4", "5.72")
+        # A tap on the figure does what the button does, and one on the floor walks.
+        page.mouse.click(size[0] / 2, size[1] * .47)
+        expect(name).to_have_text(re.compile("2 of 4"))
+        dialog.locator(".walk").click()
+        expect(dialog).to_have_attribute("data-space", "10")
+        dialog.evaluate("d => d.dispatchEvent(new CustomEvent('through', { detail: 12 }))")
+        expect(dialog).to_have_attribute("data-space", "12", timeout=ROOM_OPENS)
+        expect(more).to_have_text("Look closer")
+        expect(name).to_have_text("Hall of mirrors")
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+def test_a_visitor_is_walked_to_the_mirrors_with_the_words(site):
+    """With motion on, the visitor goes there on foot, round the figure if they stand behind it, and what was said goes with them.
+    Somebody on a bench keeps their seat."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 700, "height": 500})
+    page.add_init_script(_SIGHT)
+    try:
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, 12)
+        name, more, rest = (dialog.locator(part) for part in ("strong", ".begin", ".rest"))
+        # Round the figure, to stand behind it.
+        for spot in ((1.45, 2.9), (1.45, 5.6), (.2, 6)):
+            _walk_to(page, *spot)
+        more.click()
+        expect(name).to_have_text(re.compile("1 of 4"))
+        page.wait_for_function("Math.hypot(pose()[0], pose()[1]-.9) < .15", timeout=ROOM_OPENS)
+        expect(name).to_have_text(re.compile("1 of 4"))
+        _walk_to(page, -1.5, -2.7)
+        rest.click()
+        expect(rest).to_have_text("Stand up")
+        page.wait_for_function("height() < 1.202 && pose()[0] < -2.39", timeout=ROOM_OPENS)
+        seat = page.evaluate("pose().slice(0, 2)")
+        more.click()
+        expect(name).to_have_text(re.compile("2 of 4"))
+        page.wait_for_timeout(600)
+        assert math.dist(page.evaluate("pose().slice(0, 2)"), seat) < .05
     finally:
         page.close()
 

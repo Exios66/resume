@@ -53,13 +53,25 @@ Classical models see the tabular tiers; the LLM prompts add the open text.
 | Metric | Meaning |
 | --- | --- |
 | Error in points | Mean absolute error on the 6–30 subscale |
-| Exact match | Predicted band equals the reported band |
+| Exact match | Predicted score equals the reported score |
 | Band accuracy | Low, moderate or high agreement |
 | F1, per band | Classification quality within each band separately, not one aggregate score |
 | AUC | Ranking quality for low versus high apprehension |
 | Group error | Error computed within demographic groups |
 
 The constant-guess baseline is 4.93 points by my calculation from the cohort table. The best classical model (Ridge at the transit tier) reaches 4.49; the best pooled LLM run reaches 5.02, so it does not clear the constant.
+
+## Bands at the transit tier
+
+How many respondents each source placed in each band of group-discussion apprehension, told everything up to transit habits.
+
+| Source | Low | Moderate | High |
+| --- | ---: | ---: | ---: |
+| The respondents' own answers | 130 | 61 | 50 |
+| Random forest | 96 | 133 | 12 |
+| DeepSeek, second prompt version | 78 | 162 | 0 |
+
+One of DeepSeek's 241 answers could not be read, so its row adds up to 240. Given the two open-text answers as well, its group error was 5.07 points.
 
 ## Scope
 

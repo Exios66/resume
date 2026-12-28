@@ -5,7 +5,7 @@ import { compile } from "./render-passes.js?v=516c919b0e";
 import { door } from "./landmarks.js?v=1f7e2870e5";
 import { meshed } from "./rooms.js?v=0034f4c23c";
 import { creased } from "./surfaces.js?v=32916c87bc";
-import { hall, bays, side, ends, figure, plinths, seats, images, names, misses, parted, beyond } from "./mirrors.js?v=d0524c6528";
+import { hall, bays, side, ends, figure, plinths, seats, images, names, steps, always, crowd, columns, bands, parted, beyond } from "./mirrors.js?v=4959568347";
 const { sin, cos, PI, max, min, abs, exp } = Math;
 const tau = PI*2, number = v => v.toFixed(4);
 const { half:W, spring:H, south:S, north:E } = hall;
@@ -382,24 +382,49 @@ void main() {
   color=vec4(color.rgb*ghost,ghost);
   if (ghost>.99) color.a=glow*fade;
 }`];
-// The names over the two mirrors.
+// The names over the two mirrors, and what is written there in light. sheet: which row of how many, and how far along the hall.
 const plate = [`#version 300 es
 ${lens}
 uniform vec4 where;
-uniform float row;
+uniform vec3 sheet;
 out vec2 uv;
 void main() {
   uv=vec2(gl_VertexID&1,gl_VertexID>>1);
   vec2 q=(uv*2.-1.)*where.zw;
-  uv.y=(uv.y+1.-row)*.5;
-  gl_Position=seen(vec3(where.x+q.x,${number(E-.10)},where.y+q.y));
+  uv.y=(uv.y+sheet.y-1.-sheet.x)/sheet.y;
+  gl_Position=seen(vec3(where.x+q.x,sheet.z,where.y+q.y));
 }`,`#version 300 es
 precision highp float;
 in vec2 uv;
 uniform sampler2D engraving;
-uniform float lit;
+uniform float lit, shown;
 out vec4 color;
-void main() { vec4 ink=texture(engraving,vec2(uv.x,1.-uv.y)); color=vec4(ink.rgb*(.55+.45*lit),ink.a); }`];
+void main() { vec4 ink=texture(engraving,vec2(uv.x,1.-uv.y))*shown; color=vec4(ink.rgb*(.55+.45*lit),ink.a); }`];
+// A column of light in the glass: brightest along its middle and at its top, and gone at its edges.
+const column = [`#version 300 es
+${lens}
+uniform vec4 where;
+out vec2 at;
+void main() {
+  // where: its middle, half its breadth, its foot and its height. at: across it from -1 to 1 with its halo about twice that, and metres below its top.
+  vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);
+  at=vec2(q.x*4.-2.,(1.-q.y)*(where.w+.12)-.12);
+  gl_Position=seen(vec3(where.x+at.x*where.y,${number(columns.y)},where.z+where.w-at.y));
+}`,`#version 300 es
+precision highp float;
+in vec2 at;
+uniform vec4 where;
+uniform float strength, clockTime;
+out vec4 color;
+void main() {
+  float u=abs(at.x), body=(1.-smoothstep(.82,1.,u))*step(0.,at.y), round=sqrt(max(0.,1.-u*u)), up=1.-clamp(at.y/max(.001,where.w),0.,1.);
+  float light=body*(.20+.62*round)*(.50+.50*up)*(.96+.04*sin(at.y*5.-clockTime*.7+where.x*9.));
+  light+=body*.75*exp(-at.y*22.);
+  float fall=max(0.,1.-u*.5);
+  light+=.16*fall*fall*(at.y<0. ? 1.+at.y/.12 : 1.)*(1.-body);
+  light*=strength;
+  color=vec4(vec3(.56,.76,1.)*light,light*.35);
+}`];
 // Fine lines of light in the glass: always as thin as they can be drawn, and no thinner.
 const thread = [`#version 300 es
 ${lens}
@@ -428,11 +453,11 @@ void main() {
   if (dashes>0.) ink*=smoothstep(.10,.18,abs(fract((uv.y*.5+.5)*dashes)-.5));
   color=vec4(tone*ink,ink*.25*max(tone.r,tone.b));
 }`];
-export const glassSources = [[cover,shell],solid,plate,thread];
+export const glassSources = [[cover,shell],solid,plate,thread,column];
 
 function engraved() {
   const sheet = Object.assign(document.createElement("canvas"),{ width:1024, height:352 }), pen = sheet.getContext("2d");
-  names.forEach(([name],k) => {
+  names.forEach((name,k) => {
     const y = k*176;
     pen.fillStyle = "#0d1526"; pen.strokeStyle = "#aeb8c9"; pen.lineWidth = 5;
     pen.beginPath(); pen.roundRect(8,y+8,1008,160,22); pen.fill(); pen.stroke();
@@ -443,8 +468,26 @@ function engraved() {
   return sheet;
 }
 
+// What is written in light: a row for each mirror's miss, or for how many answers it gave, and a row for the numbers of its
+// three columns. A row is as broad as a mirror's three columns ask.
+const rows = 4, broad = { across:1.86, high:1.86/1024*256 };
+function letter(sheet, { misses, crowded }) {
+  const pen = sheet.getContext("2d"), say = (text, x, y, size, small) => { pen.font = (small ? "600 " : "500 ")+size+"px "+(small ? "Inter, system-ui, sans-serif" : "Newsreader, Georgia, 'Times New Roman', serif"); pen.fillText(text,x,y); };
+  sheet.width = 1024; sheet.height = rows*256;
+  pen.fillStyle = "#dfe9fb"; pen.textAlign = "center"; pen.textBaseline = "middle";
+  [crowd.model,crowd.ai].forEach((counts,k) => {
+    say(crowded ? counts.reduce((a,b) => a+b)+" answers" : misses[k].toFixed(2)+" points out",512,k*256+128,136);
+    counts.forEach((count,i) => {
+      const x = 512+(i-1)*columns.apart/broad.across*1024;
+      say(count,x,(k+2)*256+88,164); say(bands[i],x,(k+2)*256+212,54,true);
+    });
+  });
+}
+
 // --- The pass ---
 const engravingUnit = 19;
+const pale = [.66,.82,1.], amber = [.66,.45,.22];
+const smooth = t => { const k = max(0,min(1,t)); return k*k*(3-2*k); };
 const ease = (now, to, dt, rate) => now+(to-now)*(1-exp(-dt*rate));
 const straight = [1,0,1,0], turnedBy = k => k%2 ? [-1,2*W*k,1,0] : [1,2*W*k,1,0], ended = ([a,b]) => [a,b,-1,2*E];
 export function glassPass(gl) {
@@ -453,16 +496,25 @@ export function glassPass(gl) {
     for (const name of ["eye","stature","lift","scale","lit","clockTime",...own]) at[name] = gl.getUniformLocation(program,name);
     return at;
   };
-  const room = located(glassSources[0],["extent","turns"]), things = located(solid,["place","origin","fade","ghost","nearer"]), label = located(plate,["where","row","engraving"]), ray = located(thread,["from","to","wide","extent","tone","dashes"]);
+  const room = located(glassSources[0],["extent","turns"]), things = located(solid,["place","origin","fade","ghost","nearer"]), label = located(plate,["where","sheet","shown","engraving"]), beam = located(column,["where","strength"]), ray = located(thread,["from","to","wide","extent","tone","dashes"]);
   const bind = made => { gl.activeTexture(gl.TEXTURE0+engravingUnit); gl.bindTexture(gl.TEXTURE_2D,made); };
-  const engraving = gl.createTexture();
-  bind(engraving);
-  for (const edge of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D,edge,gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
-  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,engraved());
-  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
-  gl.generateMipmap(gl.TEXTURE_2D);
+  function fill(made, sheet) {
+    bind(made);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sheet);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.activeTexture(gl.TEXTURE0);
+  }
+  const [engraving,writing] = [0,1].map(() => {
+    const made = gl.createTexture();
+    bind(made);
+    for (const edge of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D,edge,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+    return made;
+  });
+  const sheet = document.createElement("canvas");
+  fill(engraving,engraved());
   const keep = gl.getParameter(gl.ARRAY_BUFFER_BINDING), bare = gl.createVertexArray();
   const body = build => {
     const raw = meshed(build), made = gl.createVertexArray();
@@ -476,8 +528,10 @@ export function glassPass(gl) {
   const inside = body(furniture), wooden = body(layFigure);
   gl.bindVertexArray(null);
   gl.bindBuffer(gl.ARRAY_BUFFER,keep);
-  // lit: how far the candles have come up.
-  const state = { lit:0 };
+  // lit: how far the candles have come up. miss: how far out each guesser is as the glass shows it now, on its way to wanted.
+  // crowd: 0 while the figure's images stand in the glass, 1 when the columns do. told: how far the writing has come up.
+  const first = [steps[0].model,steps[0].ai];
+  const state = { lit:0, miss:[...first], wanted:first, crowd:0, crowded:false, told:0, telling:false };
   let last = null;
   function common(set, { camera, zoom, lift, time }) {
     gl.useProgram(set.program);
@@ -497,10 +551,10 @@ export function glassPass(gl) {
   // The figure where it stands, seen straight or through so many side mirrors.
   const figureAt = (k, fade) => { const [a,b,c] = turnedBy(k); put(wooden,[a,a*figure.x+b,c,figure.y],fade,{ origin:standing }); };
   // A mirror's two images. Each is laid over what is behind it as one sheet: first how near it is, then its light.
-  function doubled(k, fade) {
+  function doubled(k, fade, there) {
     const [a,b] = turnedBy(k);
-    images.forEach(({ x, y },i) => {
-      const place = [a,a*x+b,-1,y], how = { origin:standing, ghost:.80, nearer:i%2*.7 };
+    images(state.miss).forEach(({ x, y },i) => {
+      const place = [a,a*x+b,-1,y], how = { origin:standing, ghost:.80*there, nearer:i%2*.7 };
       gl.colorMask(false,false,false,false); gl.disable(gl.BLEND);
       put(wooden,place,fade,how);
       gl.colorMask(true,true,true,true); gl.enable(gl.BLEND); gl.depthFunc(gl.LEQUAL);
@@ -517,15 +571,55 @@ export function glassPass(gl) {
     const half = Math.atan(1/zoom[0])+.02, toward = way => cos(angle-way) > -sin(half);
     return { side:s => toward(s*PI/2), end:toward(0) };
   }
+  // How far apart the images stand, and how far apart always guessing the average would put them.
+  function spans(there) {
+    const y = E+beyond, z = 2.13, even = parted(always), [near,far] = [pale,amber].map(tone => tone.map(c => c*there));
+    state.miss.forEach((miss,k) => {
+      const x = (k*2-1)*ends.at, wide = parted(miss);
+      drawn([x-wide,y,z],[x+wide,y,z],.007,near);
+      for (const s of [-1,1]) { drawn([x+s*wide,y,z-.16],[x+s*wide,y,z],.007,near); drawn([x+s*even,y,.13],[x+s*even,y,z+.10],.004,far); }
+    });
+  }
+  // Each place of the three columns in both mirrors: where it stands, how many it is for, and how many the people themselves were.
+  const stands = [crowd.model,crowd.ai].flatMap((counts,k) => counts.map((count,i) => ({ x:(k*2-1)*columns.at+(i-1)*columns.apart, count, people:crowd.people[i] })));
+  function marks(there) {
+    const { half, foot, tall, y } = columns, tone = amber.map(c => c*1.5*there);
+    for (const { x, people } of stands) {
+      const z = foot+people*tall;
+      drawn([x-half*1.35,y,z],[x+half*1.35,y,z],.012,tone);
+      for (const s of [-1,1]) drawn([x+s*half*1.35,y,foot],[x+s*half*1.35,y,z],.004,tone.map(c => c*.55),people*tall/.09);
+    }
+  }
+  // One row of a sheet, hung upright across the hall. at: its middle, and half its breadth and height.
+  function row(made, k, of, y, at, shown) {
+    bind(made);
+    gl.uniform4f(label.where,...at); gl.uniform3f(label.sheet,k,of,y); gl.uniform1f(label.shown,shown);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  }
+  function rewrite() { letter(sheet,{ misses:state.wanted, crowded:state.crowded }); fill(writing,sheet); state.told = 0; state.telling = true; }
+  function step(dt) {
+    state.lit = ease(state.lit,1,dt,.7);
+    state.miss = state.miss.map((miss,k) => ease(miss,state.wanted[k],dt,2));
+    state.crowd += max(-dt*.7,min(dt*.7,state.crowded-state.crowd));
+    state.told = ease(state.told,state.telling ? 1 : 0,dt,1.8);
+  }
   return {
     state,
+    // Told so much, from 0 to 3: the images move to the misses of that step.
+    tell(k) { state.wanted = [steps[k].model,steps[k].ai]; state.crowded = false; rewrite(); },
+    // The three columns take the images' place in the glass.
+    gather() { state.crowded = true; rewrite(); },
+    // Everything under way is done with at once, for somebody who asked for less motion or has stopped the clock.
+    finish() { state.lit = state.told = 1; state.miss = [...state.wanted]; state.crowd = +state.crowded; },
     // How strongly the finishing pass mirrors the room in its waxed floor.
     sheen:.46,
-    enter(calm) { state.lit = calm ? 1 : .25; last = null; },
+    enter(calm) { Object.assign(state,{ lit:calm ? 1 : .25, miss:[...first], wanted:first, crowd:0, crowded:false, told:0, telling:false }); last = null; },
     draw(shot, target, deep) {
       const { time, w, h } = shot, dt = last === null ? 0 : max(0,min(.15,time-last));
       last = time;
-      state.lit = ease(state.lit,1,dt,.7);
+      step(dt);
+      // The images fade before the columns rise, and the other way round.
+      const there = 1-smooth(state.crowd*2), risen = smooth(state.crowd*2-1);
       gl.bindFramebuffer(gl.FRAMEBUFFER,target);
       gl.viewport(0,0,w,h);
       gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -544,23 +638,27 @@ export function glassPass(gl) {
       if (deep) for (const k of sides) { put(inside,turnedBy(2*k),.50); figureAt(2*k,.50); if (look.end) put(inside,ended(turnedBy(k)),.50); }
       gl.enable(gl.BLEND);
       gl.blendFuncSeparate(gl.ONE,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
-      if (look.end) { doubled(0,.88); if (deep) for (const k of sides) doubled(k,.62); }
+      if (look.end && there>.02) { doubled(0,.88,there); if (deep) for (const k of sides) doubled(k,.62,there); }
       gl.depthMask(false);
       common(label,shot);
       gl.uniform1i(label.engraving,engravingUnit);
-      bind(engraving);
       gl.bindVertexArray(bare);
-      for (const k of [0,1]) { gl.uniform4f(label.where,(k*2-1)*ends.at,3.38,1.12,.193); gl.uniform1f(label.row,k); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }
-      // In the glass, where the images stand: how far apart they are, and how far apart always guessing the average would put them.
+      for (const k of [0,1]) {
+        const x = (k*2-1)*ends.at, half = broad.across/2, tall = broad.high/2;
+        row(engraving,k,2,E-.10,[x,3.38,1.12,.193],1);
+        if (state.told>.01) row(writing,k,rows,E-.10,[x,3.74,half*.8,tall*.8],state.told);
+        if (risen>.01) row(writing,k+2,rows,columns.y,[(k*2-1)*columns.at,columns.foot-.05-tall,half,tall],risen);
+      }
       gl.blendFunc(gl.ONE,gl.ONE);
+      if (risen>.01) {
+        common(beam,shot);
+        gl.uniform1f(beam.strength,risen);
+        for (const { x, count } of stands) if (count) { gl.uniform4f(beam.where,x,columns.half,columns.foot,count*columns.tall*risen); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }
+      }
       common(ray,shot);
       gl.uniform2f(ray.extent,w,h);
-      const y = E+beyond, z = 2.13;
-      names.forEach(([,miss],k) => {
-        const x = (k*2-1)*ends.at, wide = parted(miss), even = parted(misses.always);
-        drawn([x-wide,y,z],[x+wide,y,z],.007,[.66,.82,1.]);
-        for (const s of [-1,1]) { drawn([x+s*wide,y,z-.16],[x+s*wide,y,z],.007,[.66,.82,1.]); drawn([x+s*even,y,.13],[x+s*even,y,z+.10],.004,[.66,.45,.22]); }
-      });
+      if (there>.02) spans(there);
+      if (risen>.01) marks(risen);
       gl.depthMask(true);
       gl.disable(gl.BLEND);
       gl.bindVertexArray(null);

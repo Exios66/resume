@@ -2372,7 +2372,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (calm.matches) return walkTo({ ...last, x:stops.at(-1)[0], y:stops.at(-1)[1] });
     const on = speed => {
       const [u,v] = stops.shift();
-      walkTo({ ...(stops.length ? {} : last), x:u, y:v, speed, passing:stops.length > 0, arrived:stops.length ? on : arrived });
+      walkTo({ ...(stops.length ? {} : last), led:last.led, x:u, y:v, speed, passing:stops.length > 0, arrived:stops.length ? on : arrived });
     };
     on(0);
   }
@@ -2426,7 +2426,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     });
     if (chambers[destination] && !opened[destination]) await shared(destination,async () => {
       const made = await chambers[destination](draw,{ time:() => time, still:() => paused, here:() => active && room===destination, sing, paint:() => { if (paused) paint(); else start(); },
-        lookUp(to) { if (paused) tilt(to); else aim = to; }, horizon, space,
+        lookUp(to) { if (paused) tilt(to); else aim = to; }, horizon, space, go,
+        rename(button,words) { ({ play, feed, sail, identify })[button].textContent = words; },
         say(name,note,story) {
           label(opened[destination].title,name,note);
           // The story hangs in the room for the eye. It is said here for whoever listens instead.
@@ -2437,6 +2438,13 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
         } });
       if (!life.signal.aborted) { opened[destination] = made; seating[destination] = made.seats; }
     });
+  }
+  // Takes a visitor on foot to where they see something well, and turns them to it. What was just said stays with them on the
+  // way. Someone on a seat stays there.
+  function go({ x:u, y:v, face }, way) {
+    if (seat || goal?.between || trip) return;
+    if (asked) asked = { x:u, y:v };
+    walkBy(way(x,y,u,v),undefined,{ face:nearer(face), led:true });
   }
   // The part of the picture that the buttons and the placard leave free about its middle, in the page's pixels.
   // Controls that have faded are woken first and an enlarged map is folded, so what is hung there is clear of them later too.
@@ -2624,7 +2632,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   // A name stays up while the visitor is near, or can still see what it names. Once they have walked on, the
   // room's own title comes back. Identify carries on from where it was.
   function moveOn() {
-    if (!asked || Math.hypot(x-asked.x,y-asked.y) < 3) return;
+    if (!asked || goal?.led || Math.hypot(x-asked.x,y-asked.y) < 3) return;
     const poses = draw.poses(), rect = canvas.getBoundingClientRect();
     const koi = () => { for (let o=0;o<visitors[0][2]*8;o+=8) if (sight([poses[o],poses[o+1],poses[o+2]],.3,rect)) return true; };
     if (room===6 ? chosen ? hanging(chosen.bones,rect) : selected>=0 && project(selected,poses,rect) : chosen && (chosen.key==="v0" ? koi() : sight(chosen.at(),.3,rect))) return;

@@ -10,7 +10,7 @@ import { wall, desk } from "./mailroom.js?v=9912c6b08e";
 import { helm } from "./helm.js?v=991aa2cbf0";
 import { lift, ring } from "./lift.js?v=57c751d7c9";
 import { room as sky, projector, desk as controls, seats } from "./planetarium.js?v=1c6785ae5a";
-import { hall as mirrored, bays as glasses, side, ends, figure, plinths, seats as settles } from "./mirrors.js?v=d0524c6528";
+import { hall as mirrored, bays as glasses, side, ends, figure, plinths, seats as settles } from "./mirrors.js?v=4959568347";
 import { hall as baths, pool, alcoves as nooks, piers, pierRadius, desk as station, outOf } from "./poolroom.js?v=2bc5cae8ca";
 
 const gold="#ffdb94", jade="#207067", path="#bbd0ce";
