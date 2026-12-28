@@ -1538,6 +1538,45 @@ def test_phone_header_takes_two_rows(site, width):
         page.close()
 
 
+@pytest.mark.parametrize("engine", ["chromium", "firefox", "webkit"])
+def test_home_navigation_and_reading_space(site, engines, engine):
+    _, base = site
+    page = engines(engine).new_page(reduced_motion="reduce")
+    try:
+        page.goto(base + "index.html")
+
+        def check_layout(width):
+            page.set_viewport_size({"width": width, "height": 844})
+            layout = page.evaluate("""async () => {
+                await document.fonts.ready;
+                const boxes = [...document.querySelectorAll('.site-nav a, .site-nav button')]
+                    .filter(el => getComputedStyle(el).visibility !== 'hidden' && el.offsetWidth)
+                    .map(el => el.getBoundingClientRect());
+                const overlap = boxes.some((a,i) => boxes.slice(i+1).some(b =>
+                    Math.min(a.right,b.right) > Math.max(a.left,b.left) &&
+                    Math.min(a.bottom,b.bottom) > Math.max(a.top,b.top)));
+                const grid = document.querySelector('.home .cards');
+                const actions = [...document.querySelectorAll('.hero .actions .btn')];
+                return {overlap, overflow: document.documentElement.scrollWidth - innerWidth,
+                    actionRows: new Set(actions.map(el => el.offsetTop)).size,
+                    narrowest: Math.min(...[...grid.children].map(c => c.offsetWidth)),
+                    grid: grid.clientWidth};
+            }""")
+            assert not layout["overlap"] and layout["overflow"] <= 0, (width, layout)
+            return layout
+
+        for width in (320, 375, 390, 412, 480, 481, 560, 600, 640, 720, 768, 1280):
+            layout = check_layout(width)
+            assert layout["narrowest"] >= min(280, layout["grid"]), (width, layout)
+            assert layout["actionRows"] == (2 if width <= 480 else 1), (width, layout)
+        page.add_style_tag(content="html { font-size: 200% !important; }")
+        for width in (320, 390):
+            check_layout(width)
+            assert page.locator(".site-title").evaluate("el => el.scrollWidth <= el.clientWidth + 1"), width
+    finally:
+        page.close()
+
+
 def test_screenshots_open_full_size_and_say_so_on_phones(site):
     browser, base = site
     for width, hint in ((375, True), (1280, False)):
