@@ -1,6 +1,6 @@
 // The gallery upstairs, on top of the hall's cornice and under the painted night: minds and machines. A walk goes all
-// the way round behind the balustrade (lift.js), with benches that look over the hall, four bronzes, and the doorway to
-// the planetarium. It is meshed the first time someone goes up, in the hall's own materials.
+// the way round behind the balustrade (lift.js), with benches that look over the hall, three bronzes, and the doorways to
+// the planetarium and the hall of mirrors. It is meshed the first time someone goes up, in the hall's own materials.
 import { drawings } from "./drawings.js";
 import { lift, ring, galleryPath } from "./lift.js";
 const { sin, cos, PI, hypot, abs, max, min, atan2 } = Math;
@@ -8,8 +8,9 @@ const tau = PI*2, step = PI/6, floor = lift.up;
 
 // The wall has twelve panels, one to an hour, clockwise from north. The lift comes up at one o'clock.
 export const wallHigh = 3.5;
-export const portal = { turn:PI/2, r:ring.outer, half:.92, spring:1.58, stand:8.9 };
-export const bronzes = [["gears",5],["neuron",7],["abacus",9],["armillary",11]].map(([name,k]) => ({ name, turn:k*step, r:9.72, clear:.78 }));
+// The doors in it, each to a room of its own.
+export const portals = [{ room:11, turn:PI/2 }, { room:12, turn:3*PI/2 }].map(door => ({ ...door, r:ring.outer, half:.92, spring:1.58, stand:8.9 }));
+export const bronzes = [["gears",5],["neuron",7],["armillary",11]].map(([name,k]) => ({ name, turn:k*step, r:9.72, clear:.78 }));
 const benches = [0,2,4,6,8,10].map(k => k*step), bench = { half:.95, deep:.52, high:.46, r:ring.outer-.30 };
 const place = (turn, r) => [r*sin(turn),r*cos(turn)];
 
@@ -41,7 +42,8 @@ export function upperWay(x, y, u, v) {
 
 // The names on the walls: where each hangs, its breadth, and what is lettered on it. Drawn as the exhibits' dials are.
 export const plaques = [
-  { turn:portal.turn, r:ring.outer-.36, z:floor+2.96, size:2.3, draw:plate },
+  { turn:portals[0].turn, r:ring.outer-.36, z:floor+2.96, size:2.3, draw:plate("PLANETARIUM","THE NEURON ATLAS",.078) },
+  { turn:portals[1].turn, r:ring.outer-.36, z:floor+2.96, size:2.3, draw:plate("HALL OF MIRRORS","THE PSYCHOMETRIC DIGITAL TWIN",.066) },
   { turn:lift.turn, r:ring.outer-.12, z:floor+2.02, size:1.5, draw:seal }
 ].map(sign => ({ ...sign, x:sign.r*sin(sign.turn), y:sign.r*cos(sign.turn) }));
 
@@ -52,15 +54,18 @@ function spaced(ctx, text, x, y, size, apart) {
   let at = x-whole/2;
   [...text].forEach((c,i) => { ctx.fillText(c,at,y); at += wide[i]; });
 }
-function plate(ctx, w) {
-  ctx.fillStyle = "#0b1230"; ctx.strokeStyle = "#c98d45"; ctx.lineWidth = w*.010;
-  const h = w*.19, y = w/2-h/2, cut = h*.28;
-  ctx.beginPath();
-  for (const [u,v] of [[cut,0],[w-cut,0],[w,cut],[w,h-cut],[w-cut,h],[cut,h],[0,h-cut],[0,cut]]) ctx.lineTo(w*.01+u*.98,y+v);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = gilt; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-  spaced(ctx,"PLANETARIUM",w/2,w/2-h*.10,w*.078,w*.020);
-  spaced(ctx,"THE NEURON ATLAS",w/2,w/2+h*.27,w*.030,w*.012);
+// A name plate: the room's name, how tall its letters are, and the study it belongs to.
+function plate(name, study, tall) {
+  return (ctx, w) => {
+    ctx.fillStyle = "#0b1230"; ctx.strokeStyle = "#c98d45"; ctx.lineWidth = w*.010;
+    const h = w*.19, y = w/2-h/2, cut = h*.28;
+    ctx.beginPath();
+    for (const [u,v] of [[cut,0],[w-cut,0],[w,cut],[w,h-cut],[w-cut,h],[cut,h],[0,h-cut],[0,cut]]) ctx.lineTo(w*.01+u*.98,y+v);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = gilt; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    spaced(ctx,name,w/2,w/2-h*.10,w*tall,w*tall*.24);
+    spaced(ctx,study,w/2,w/2+h*.27,w*.030,w*.010);
+  };
 }
 // The floor's own seal: a head in profile would be somebody's. This is a lamp of thought, half gear and half branch.
 function seal(ctx, w) {
@@ -210,20 +215,6 @@ const pieces = {
     };
     for (let k=0;k<6;k++) { const a = -1.25+k*.5; grow([.09*sin(a),r,top+.60+.10*cos(a)],[sin(a),(k%2 ? .25 : -.25),cos(a)],.22,.026,3); }
   },
-  // The first of the machines: beads on wires.
-  abacus({ block, rod, bead }, r) {
-    const w = .92, h = .74, z = top+.12+h/2;
-    for (const s of [-1,1]) { block(s*w/2,r,z,.055,.09,h+.05,12); block(0,r,z+s*h/2,w+.10,.10,.06,12); block(s*w/2,r,z+s*h/2,.075,.115,.075,0); block(s*w/2,r,z-s*h/2,.075,.115,.075,0); block(s*.28,r,top+.05,.10,.26,.10,0); }
-    block(0,r,z+.13,w,.05,.022,0);
-    const digits = [2,0,4,8,8,1,9,2];
-    digits.forEach((digit,k) => {
-      const x = -w/2+.09+k*(w-.18)/7, five = digit>4, ones = digit%5;
-      rod([x,r,z-h/2],[x,r,z+h/2],.006,0);
-      // One bead above the bar counts five when it is down; four below count one each when they are up.
-      bead([x,r,z+(five ? .185 : .30)],.044,13);
-      for (let i=0;i<4;i++) bead([x,r,z+(i<ones ? .085-i*.062 : -.125-(i-1)*.062)],.040,i<ones ? 13 : 1);
-    });
-  },
   // An armillary sphere: the sky, worked out in rings.
   armillary({ curve, limb, bead, rod }, r) {
     const z = top+.66, R = .44;
@@ -237,8 +228,8 @@ const pieces = {
     bead([0,r,z],.085,5); bead([.21,r-.10,z+.07],.030,3); bead([-.16,r-.20,z-.10],.022,13);
   }
 };
-function doorway(kit) {
-  const { tri, quad, curve, rod, block, bead } = kit, { half, spring } = portal, r = ring.outer-.10;
+function doorway(kit, room) {
+  const { tri, quad, curve, rod, block, bead } = kit, { half, spring } = portals[0], r = ring.outer-.10;
   const at = (x,z,y = r) => [x,y,floor+z], inner = arch(half,spring), outer = arch(half+.24,spring), mid = at(0,spring);
   // The surround stands forward of the wall: a broad band of stone between two mouldings.
   for (let i=0;i<inner.length-1;i++) {
@@ -253,7 +244,8 @@ function doorway(kit) {
     block(s*half/2,r-.02,floor+.92,half-.03,.05,1.80,12); block(s*half/2,r-.05,floor+.50,half-.30,.02,.66,3); block(s*half/2,r-.05,floor+1.34,half-.30,.02,.72,3);
     for (const [z,h] of [[.50,.70],[1.34,.76]]) for (const q of [-1,1]) { block(s*half/2+q*(half-.28)/2,r-.055,floor+z,.02,.03,h,0); block(s*half/2,r-.055,floor+z+q*h/2,half-.26,.03,.02,0); }
     rod(at(s*.09,.86,r-.09),at(s*.09,1.18,r-.09),.016,0); bead(at(s*.09,1.02,r-.10),.026,5);
-    star(kit,s*half/2,1.34,r-.07,.13);
+    if (room===11) star(kit,s*half/2,1.34,r-.07,.13);
+    else looking(kit,s*half/2,r-.075);
   }
   block(0,r-.05,floor+spring+.10,2*half,.08,.07,0);
   for (let k=1;k<8;k++) { const a = k*PI/8; rod(at(.20*cos(a),spring+.14+.20*sin(a),r-.03),at((half-.05)*cos(a),spring+.06+(half-.05)*sin(a),r-.03),.009,0); }
@@ -267,18 +259,26 @@ function star({ tri }, x, z, y, size) {
     tri([x+side*cos(a),y,floor+z-side*sin(a)],[x-side*cos(a),y,floor+z+side*sin(a)],[x+long*sin(a),y,floor+z+long*cos(a)],0);
   }
 }
+// A looking glass on a leaf of the door: an oval of pale stone in a double rim, and one like it below.
+function looking({ tri, curve }, x, y) {
+  for (const [z,a,b] of [[1.34,.17,.27],[.50,.17,.24]]) {
+    const at = (t,k = 1) => [x+a*k*cos(t*tau),y,floor+z+b*k*sin(t*tau)];
+    for (let i=0;i<24;i++) tri([x,y,floor+z],at(i/24),at((i+1)/24),1);
+    for (const [k,thick] of [[1,.014],[1.16,.007]]) curve(24,t => { const p = at(t,k); return [p[0],p[1]-.01,p[2]]; },thick,0);
+  }
+}
 // The whole gallery, given the workshop's kit (rooms.js). Its last triangles are the lid the painted vault is seen through.
 export const lidCorners = 3*24;
 export function upperModel(kit) {
   paving(kit); wall(kit);
   for (let k=0;k<12;k++) {
     pilaster(set(kit,(k+.5)*step));
-    if (k!==3) panel(set(kit,k*step));
+    if (portals.every(({ turn }) => turn!==k*step)) panel(set(kit,k*step));
     if (drawings[k]) drawn(set(kit,k*step),drawings[k]);
   }
   for (const turn of benches) seat(set(kit,turn));
   for (const { name, turn, r } of bronzes) { const own = set(kit,turn); plinth(own,r); pieces[name](own,r); }
-  doorway(set(kit,portal.turn));
+  for (const { turn, room } of portals) doorway(set(kit,turn),room);
   const R = ring.outer+.02, z = floor+wallHigh;
   for (let i=0;i<24;i++) { const a = i*tau/24, b = (i+1)*tau/24; kit.tri([0,0,z],[R/cos(PI/24)*sin(a),R/cos(PI/24)*cos(a),z],[R/cos(PI/24)*sin(b),R/cos(PI/24)*cos(b),z],2); }
 }

@@ -99,11 +99,14 @@ NOOKS = [(-2.68, 2.68, 15.1, 17.25), (-6.73, -4.47, 15.1, 16.25), (4.47, 6.73, 1
 PIERS = [(-3.66, 3.4, .8), (-3.66, 8.9, .8)]
 
 
-# Upstairs. The lift by the northeast pier; the gallery between its rail and its wall, with four bronzes in it; the
-# planetarium behind the gallery's east side, with its projector in the middle and the console before that.
+# Upstairs. The lift by the northeast pier; the gallery between its rail and its wall, with three bronzes in it; the
+# planetarium behind the gallery's east side, with its projector in the middle and the console before that; the hall of
+# mirrors behind its west side, with two plinths halfway along and the figure near its end.
 LIFT = (4.95 * .5, 4.95 * math.cos(math.pi / 6))
-BRONZES = [(9.72 * math.sin(k * math.pi / 6), 9.72 * math.cos(k * math.pi / 6)) for k in (5, 7, 9, 11)]
+BRONZES = [(9.72 * math.sin(k * math.pi / 6), 9.72 * math.cos(k * math.pi / 6)) for k in (5, 7, 11)]
 GALLERY_BENCHES = [k * math.pi / 3 for k in range(6)]
+PLINTHS, FIGURE = [(-2.36, 0), (2.36, 0)], (0, 4.35)
+SETTLES = [(2.4 * side, middle) for side in (-1, 1) for middle in (-2.75, 2.75)]
 COUCHES = [side * turn for side in (-1, 1) for turn in (.95, 2.08)]
 
 
@@ -142,6 +145,9 @@ def walkable(space, x, y):
                 or aside < .31 and 4.69 < out < 7.56)
     if space == 11:
         return .97 < math.hypot(x, y) < 6.06 and not (abs(x) < 1.01 and abs(y + 2.42) < .54)
+    if space == 12:
+        return (abs(x) < 2.29 and -6.21 < y < 6.36 and math.dist((x, y), FIGURE) > 1.01
+                and all(math.dist((x, y), plinth) > .77 for plinth in PLINTHS))
     if space == 9:
         return (any(left < x < right and south < y < north for left, right, south, north in WAVES + NOOKS)
                 and all(math.hypot(x - u, y - v) > r for u, v, r in PIERS) and not by_the_computer(x, y))
@@ -205,6 +211,8 @@ def seated_at(space, x, y):
         return beside_the_pool(x, y)
     if space in UPSTAIRS_SEATS:
         return on_a_bench(*UPSTAIRS_SEATS[space], x, y)
+    if space == 12:
+        return any(abs(x - u) < .03 and abs(y - v) < .43 for u, v in SETTLES)
     rows = any(left + .85 < x < right - .85 and min(abs(y - (south + .3 + (north - south - .6) * row)) for row in (.25, .75)) < .03
                for left, right, south, north in SEATS)
     return rows or abs(math.hypot(x, y - 8) - 2.6) < .03 and .75 < abs(math.atan2(x, y - 8)) < 2.4
@@ -217,14 +225,18 @@ def on_seats(space, x, y):
         return into_the_nooks(x, y)
     if space in UPSTAIRS_SEATS:
         return on_a_bench(*UPSTAIRS_SEATS[space], x, y, on_the_way=True)
+    if space == 12:
+        return any(min(0, u) - .03 < x < max(0, u) + .03 and abs(y - v) < 1.9 for u, v in SETTLES)
     return any(left < x < right and south < y < north for left, right, south, north in SEATS) or math.hypot(x, y - 8) < 2.75
 
 
 def entry_points(space):
-    if space == 10:       # in the cab, out of it on the landing, and back from the planetarium
-        return [LIFT, (8.2 * .5, 8.2 * math.cos(math.pi / 6)), (8.9, 0)]
+    if space == 10:       # in the cab, out of it on the landing, and back from the planetarium or the hall of mirrors
+        return [LIFT, (8.2 * .5, 8.2 * math.cos(math.pi / 6)), (8.9, 0), (-8.9, 0)]
     if space == 11:
         return [(0, -4), (0, -5.8)]
+    if space == 12:
+        return [(0, -2.7), (0, -5.8)]
     if space >= 0:
         return [(0, -5.3 if space == 6 else -4.4), (0, -5.8)]      # with motion on, a visitor walks in from the door
     return [(0, 0), *STOPS, LIFT, (3 * .5, 3 * math.cos(math.pi / 6))]      # the last two: down again in the lift
@@ -393,7 +405,7 @@ class MuseumChaos:
             if seated and space == -1 and boarding(x, y):
                 seated = False                   # the step between the hall's floor and the cab goes by itself, at a walk
             if seated:                           # on a seat, or on the way down or up
-                if space not in (6, 9, 10, 11) or not (walkable(space, x, y) or on_seats(space, x, y)):
+                if space not in (6, 9, 10, 11, 12) or not (walkable(space, x, y) or on_seats(space, x, y)):
                     self.fail(f"a seated camera at ({x:.3f}, {y:.3f}) in space {space} is nowhere near a seat")
                 self._check_step(t, x, y, sitting=space)
                 self.sat = True
@@ -516,7 +528,7 @@ class MuseumChaos:
                               (2, "blur"), (2, "hide"), (1, "motion"), (3, "walkbutton"), (2, "settle")] + seen(
                 (4, "touchpad", '[data-walk="up"]'), (2, "species", ".species"), (2, ".feed", ".feed"), (2, ".gaze", ".gaze"), (4, ".rest", ".rest"), (1, ".hud", ".hud"),
                 (2, "nod", ".gaze"), (3, ".begin", ".begin"), (1, "pause", ".pause-reef"),
-                (1, ".upstairs", ".upstairs"), (2, ".enter-room", ".enter-room")) + ([(3, ".sail")] if state["space"] == 11 else [])
+                (1, ".upstairs", ".upstairs"), (2, ".enter-room", ".enter-room")) + ([(3, ".sail")] if state["space"] in (11, 12) else [])
         return options + [(4, "hallkey"), (4, "halldrag"), (3, "hallclick"), (3, "plan")] + seen(
             *((weight, name, name) for name, weight in ((".walk", 5), (".enter-room", 4), (".aquarium", 3), (".garden", 3), (".waves", 3), (".upstairs", 4), (".approach", 2))))
 
@@ -537,7 +549,8 @@ class MuseumChaos:
         if action:
             return action(state, w, h) or ""
         # In the wave room both lead to where they are used: the edge of the pool ahead, and the desk.
-        if choice in (".rest", ".begin") and state["space"] == 9:
+        # In the hall of mirrors both of its own lead to where the mirrors are seen.
+        if (choice, state["space"]) in ((".rest", 9), (".begin", 9), (".begin", 12), (".sail", 12)):
             self.arriving = self.calm()
         self.click(self.BUTTONS.get(choice, choice))
         return ""
@@ -701,6 +714,7 @@ class MuseumChaos:
         rng, page = self.rng, self.page
         value = rng.choice(["reduce", "no-preference"])
         page.emulate_media(reduced_motion=value)
+        self.arriving = value == "reduce"       # a walk or a ride under way ends at once where it was going
         return value
 
     def _do_settle(self, _state, _w, _h):

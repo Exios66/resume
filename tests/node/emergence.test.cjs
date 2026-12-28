@@ -789,9 +789,9 @@ test("every room is built from finite points, and only the garden's pond is set 
   const runs = emergence.studies.map((s) => s.seeds.map((seed) => emergence.integrate(s, seed)));
   const line = i => runs[i].map(run => run.map((_,k) => [.4*Math.sin(k*.01),.4*Math.cos(k*.013),.3*Math.sin(k*.007)]));
   for (let room=0; room<spaces.length; room++) {
-    // The wave room is worked out along each line of sight and has no mesh. The planetarium has a pass of its own, and
+    // The wave room is worked out along each line of sight and has no mesh. The planetarium and the hall of mirrors have passes of their own, and
     // the gallery stands in the hall's own model.
-    if (["Wave room","Planetarium"].includes(spaces[room][0])) continue;
+    if (["Wave room","Planetarium","Hall of mirrors"].includes(spaces[room][0])) continue;
     if (spaces[room][0]==="The gallery") {
       const upstairs = meshed(upperModel);
       assert.ok(upstairs.length > 12000 && upstairs.length%12 === 0 && upstairs.every(Number.isFinite), "the gallery has a point that is nowhere");

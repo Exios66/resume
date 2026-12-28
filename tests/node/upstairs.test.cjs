@@ -44,7 +44,7 @@ test("nobody walks through the lift's cage in the hall, and there is room to wai
 });
 
 test("the gallery can be walked all the way round, clear of its bronzes, benches, wall and rail", async () => {
-  const { upperPath, upperWay, benchBy, onBench, bronzes, portal } = await museum("upper"), { lift, ring, byLift } = await museum("lift");
+  const { upperPath, upperWay, benchBy, onBench, bronzes, portals } = await museum("upper"), { lift, ring, byLift } = await museum("lift");
   const landing = byLift(0,8.2), { walked, lost } = floor(upperPath,landing,11);
   assert.deepEqual(lost, []);
   assert.ok(walked.length > 4000, "only "+walked.length+" spots");
@@ -54,7 +54,7 @@ test("the gallery can be walked all the way round, clear of its bronzes, benches
     assert.ok(Math.hypot(x,y) < ring.outer-.5);
     for (const { turn, r } of bronzes) assert.ok(Math.hypot(x-r*Math.sin(turn),y-r*Math.cos(turn)) > .7, "a bronze stands at "+x+","+y);
   }
-  assert.ok(upperPath(portal.stand*Math.sin(portal.turn),portal.stand*Math.cos(portal.turn)), "the planetarium's door is blocked");
+  for (const { room, stand, turn } of portals) assert.ok(upperPath(stand*Math.sin(turn),stand*Math.cos(turn)), "the door to room "+room+" is blocked");
   // From anywhere, the way to anywhere keeps to the floor.
   for (const from of [[8.5,0],[0,8.6],[-8.5,.4],[3,-8]]) for (const to of [[8.9,0],[-6,-6],[0,8.5],landing]) {
     let [x, y] = from;
@@ -186,4 +186,103 @@ test("a story is set in even lines that keep every word", async () => {
     assert.ok(lines.length < 3 || lines.at(-1).includes(" "), "a word is left alone: "+lines.at(-1));
   }
   assert.deepEqual(wrapped("",20), [""]);
+});
+
+test("the hall of mirrors can be walked round its figure, plinths and benches, and nothing in it stands in the way", async () => {
+  const { hallPath, hallWay, hallSeat, onHallSeat, figure, plinths, hall } = await museum("mirrors"), { furniture, layFigure } = await museum("glasshouse"), { meshed } = await museum("rooms");
+  const { walked, lost } = floor(hallPath,[0,-2.7],8);
+  assert.deepEqual(lost, []);
+  assert.ok(hallPath(0,-5.8) && walked.length > 4000, walked.length+" spots");
+  // Whatever stands between the knees and the eyes keeps clear of everywhere a visitor can be.
+  const spots = new Set(walked.map(([x, y]) => Math.round(x*10)+","+Math.round(y*10)));
+  for (const [build, dx, dy] of [[furniture,0,0],[layFigure,figure.x,figure.y]]) {
+    const mesh = meshed(build);
+    assert.ok(mesh.length > 12000 && mesh.length%12 === 0 && mesh.every(Number.isFinite), "a point is nowhere");
+    for (let k = 0; k < mesh.length; k += 4) {
+      const [x, y, z] = [mesh[k]/1000+dx,mesh[k+1]/1000+dy,mesh[k+2]/1000];
+      if (z > .4 && z < 1.95) assert.ok(!spots.has(Math.round(x*10)+","+Math.round(y*10)), "something stands at "+[x,y,z]);
+    }
+  }
+  for (const [x, y] of walked) assert.ok(Math.abs(x) < hall.half-.5 && plinths.every(p => Math.hypot(x-p.x,y-p.y) > .7));
+  // The last two give a line that only just cuts the figure's corner.
+  const ends = [[0,-5.8],[-1.9,5.8],[1.9,5.8],[0,6.1],[-1.4,.2],[2.1,3.2],[0,3.2],[-2.1,-3],[-1.64,6.2],[0,.9]];
+  for (const from of ends) for (const to of ends) {
+    let [x, y] = from;
+    for (const [u, v] of hallWay(x,y,...to)) {
+      for (let k = 0; k <= 400; k++) assert.ok(hallPath(x+(u-x)*k/400,y+(v-y)*k/400), "the way from "+from+" to "+to+" is blocked");
+      [x, y] = [u, v];
+    }
+    assert.deepEqual([x,y], to);
+  }
+  const seats = walked.map(([x, y]) => hallSeat(x,y)).filter(Boolean);
+  assert.equal(new Set(seats.map(seat => Math.sign(seat.x)+","+Math.sign(seat.y))).size, 4, "four benches can be sat on");
+  for (const { x, y, eye, face } of seats) { assert.ok(onHallSeat(x,y)); between(eye,1.05,1.35,"eyes of someone sitting"); assert.ok(Math.sin(face)*x < 0, "a bench looks at the wall"); }
+});
+
+test("each end mirror parts its two images evenly, by the average miss drawn from zero on one scale, and shows them clear of the figure", async () => {
+  const { steps, always, images, ends, parted, beyond, hall, figure, view, seesMirrors, hallPath } = await museum("mirrors"), { layFigure } = await museum("glasshouse"), { meshed } = await museum("rooms");
+  assert.equal(parted(0), 0);
+  // How broad the figure is, and how much of what lies at some depth it hides from where a visitor is taken.
+  const broad = Math.max(...meshed(layFigure).filter((_, k) => k%4 === 0).map(x => Math.abs(x/1000)).filter(x => x < .45));
+  const hidden = y => broad*(y-view.y)/(figure.y-view.y);
+  assert.ok(hallPath(view.x,view.y) && seesMirrors(view.x,view.y,view.face) && !seesMirrors(0,-2.7,0) && !seesMirrors(view.x,view.y,Math.PI));
+  let seen = 0;
+  for (const { model, ai } of [...steps,{ model:always, ai:always }]) {
+    const all = images([model,ai]);
+    [[-1,model],[1,ai]].forEach(([side, miss], k) => {
+      const [a, b] = all.slice(2*k,2*k+2).map(({ x }) => x-side*ends.at);
+      assert.ok(Math.abs(a+b) < 1e-12, "the images lean to one side");
+      assert.ok(Math.abs((b-a)/miss-2*parted(1)) < 1e-12, "a mirror has a scale of its own");
+      assert.ok(b+.45 < ends.half, "an image leaves its glass");
+    });
+    assert.ok(all.every(({ x, y }) => y === hall.north+beyond && Math.abs(x) > hidden(y)), "the figure hides the middle of an image");
+    // Whoever is not led there sees them as well: no image hidden, no mirror outside even a tall phone's picture (.75 to either side).
+    for (let x = -2.2; x <= 2.2; x += .05) for (let y = -6; y < 3; y += .1) for (let angle = -.8; angle <= .8; angle += .05) if (seesMirrors(x,y,angle)) {
+      seen++;
+      const beside = at => x+(at-x)*(all[0].y-y)/(figure.y-y);
+      assert.ok(all.every(image => image.x < beside(figure.x-broad) || image.x > beside(figure.x+broad)), "an image is hidden from "+[x,y]);
+      for (const at of [-1,1].map(s => s*(ends.at+ends.half))) assert.ok(Math.abs(Math.tan(Math.atan2(at-x,hall.north-y)-angle)) < .75, "a mirror is off the picture from "+[x,y,angle]);
+    }
+  }
+  assert.ok(seen > 0, "nobody sees the mirrors from anywhere");
+  assert.ok(!seesMirrors(1.2,2.1,.4), "a mirror that is off a phone's picture counts as seen");
+});
+
+test("the crowd stands in the mirrors as three columns each, from zero on one scale, clear of the frame and the figure", async () => {
+  const { crowd, columns, ends, view, figure, hall } = await museum("mirrors");
+  for (const counts of Object.values(crowd)) for (const [i, count] of counts.entries()) {
+    const across = Math.abs(columns.at-ends.at+(i-1)*columns.apart)+columns.half*1.35, top = columns.foot+count*columns.tall;
+    // Seen from where a visitor is taken, the glass lets through a little more than its own breadth at that depth.
+    assert.ok(across < ends.half && (top < ends.spring || Math.hypot(across,top-ends.spring) < ends.half), "a column leaves its glass");
+  }
+  const inner = columns.at-columns.apart-columns.half, hidden = .33*(columns.y-view.y)/(figure.y-view.y);
+  assert.ok(inner > hidden, "the figure hides a column");
+  assert.ok(columns.y > hall.north);
+});
+
+test("what the hall of mirrors says holds every number it shows, and claims no more than the study does", async () => {
+  const { steps, always, written, crowd, told, gathered } = await museum("mirrors");
+  // Each number stands behind the one it belongs to, with nobody else named in between.
+  steps.forEach(({ model, ai }, k) => {
+    for (const [who, n] of [["model",model],["AI",ai],["average",always]]) assert.match(told[k].note, new RegExp("\\b"+who+"\\b(?:(?!\\bmodel\\b|\\bAI\\b|\\baverage[,:]).)*?[,: ]+"+n.toFixed(2).replace(".","\\."),"i"), told[k].note+" lacks "+who+" "+n);
+    assert.ok(told[k].name.startsWith(k+1+" of 4"));
+  });
+  assert.ok(told[3].note.includes(written.toFixed(2)));
+  for (const [who, counts] of [["the model said",crowd.model],["the AI",crowd.ai],["people said of themselves:",crowd.people]]) assert.ok(gathered.note.includes(who+" "+counts[0]+", "+counts[1]+" and "+counts[2]), gathered.note+" lacks "+who);
+  // The AI's counts are one short of the others, and the words say why.
+  assert.equal(crowd.model.reduce((a,b) => a+b)-crowd.ai.reduce((a,b) => a+b), 1);
+  assert.match(gathered.note, /one answer unreadable/);
+  assert.equal(crowd.ai[2], 0);
+  const words = [...told,gathered].map(({ name, note }) => name+". "+note);
+  for (const text of words) { assert.ok(text.length < 210, text); assert.doesNotMatch(text, /beat|won\b|wins|prove|knows/i); }
+  // No reading of the third step makes the AI better than the average: the two are level.
+  assert.match(told[2].note, /level with always guessing the average/);
+});
+
+test("a line of sight finds the figure and the two end mirrors, and not the floor, the vault or the side walls", async () => {
+  const { onTwin, figure, ends, hall } = await museum("mirrors"), eye = [0,.9,1.62];
+  const toward = (x, y, z) => onTwin(eye,[x-eye[0],y-eye[1],z-eye[2]]);
+  for (const s of [-1,1]) assert.ok(toward(s*ends.at,hall.north,1.4) && toward(s*ends.at,hall.north,2.9));
+  assert.ok(toward(figure.x,figure.y,1.2));
+  for (const at of [[0,hall.north,4.6],[hall.half,2,1.4],[-1.5,2.5,0],[ends.at,hall.north,3.4],[0,-7,1.6],[2.7,hall.north,1.5]]) assert.ok(!toward(...at), at.join());
 });

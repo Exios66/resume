@@ -108,11 +108,13 @@ css: assets/emergence/scope.css
     </div>
     <div class="gallery-nav">
       <button aria-label="Previous exhibit">←</button>
-      <button data-walk="left" aria-label="Turn left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 4 9l5 5M4 9h9.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
-      <button data-walk="up" aria-label="Walk forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button>
-      <button data-walk="down" aria-label="Walk backward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5 13l7 7 7-7"/></svg></button>
-      <button data-walk="right" aria-label="Turn right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5-5 5M20 9h-9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
-      <button class="gaze" hidden>Look up</button>
+      <div class="steering" role="group" aria-label="Movement">
+        <button data-walk="left" aria-label="Turn left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 4 9l5 5M4 9h9.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+        <button data-walk="up" aria-label="Walk forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button>
+        <button data-walk="down" aria-label="Walk backward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5 13l7 7 7-7"/></svg></button>
+        <button data-walk="right" aria-label="Turn right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5-5 5M20 9h-9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+        <button class="gaze" hidden>Look up</button>
+      </div>
       <button class="approach">Step closer</button>
       <button class="enter-room">Enter room</button>
       <a hidden>Case study</a>

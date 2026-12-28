@@ -6,28 +6,28 @@ export function steering(stories, star, load) {
   const layer = Math.floor(star/neurons), neuron = star%neurons;
   const { text, plain } = stories.openings[stories.opening], { counts } = stories;
   const panel = document.createElement("section");
-  panel.className = "steering";
+  panel.className = "sweep";
   panel.setAttribute("aria-label","Steering a story");
   panel.innerHTML = `
     <style>
-      .steering { margin: 18px 0 32px; border-block: 1px solid var(--rule); padding-block: 18px; }
-      .steering p { margin: 0 0 14px; line-height: 1.5; }
-      .steering .circuit { background: #09182c; color: #c5e4ff; border-radius: 16px; padding: 14px; }
-      .steering .circuit header { display:flex; flex-wrap: wrap; justify-content: space-between; gap:4px; font: 600 14px/1.5 var(--sans); }
-      .steering svg { display:block; width:100%; max-width: 480px; margin: 6px auto; }
-      .steering .modes { display:flex; gap:6px; }
-      .steering button { cursor:pointer; min-width:0; flex:1; min-height:44px; background: transparent; color:inherit; font:600 14px/1.25 var(--sans); border:1px solid #7185a0; border-radius:9px; padding:4px; }
-      .steering button[aria-pressed=true] { background:#ffe1a0; border-color:#ffe1a0; color:#142036; }
-      .steering button:focus-visible { outline-color:#fff; }
-      .steering .output { font: 450 1.25rem/1.35 var(--serif); overflow-wrap:anywhere; margin-block:18px; }
-      .steering .output span { color:var(--accent); }
-      .steering .explain { font-size: .94rem; }
+      .sweep { margin: 18px 0 32px; border-block: 1px solid var(--rule); padding-block: 18px; }
+      .sweep p { margin: 0 0 14px; line-height: 1.5; }
+      .sweep .circuit { background: #09182c; color: #c5e4ff; border-radius: 16px; padding: 14px; }
+      .sweep .circuit header { display:flex; flex-wrap: wrap; justify-content: space-between; gap:4px; font: 600 14px/1.5 var(--sans); }
+      .sweep svg { display:block; width:100%; max-width: 480px; margin: 6px auto; }
+      .sweep .modes { display:flex; gap:6px; }
+      .sweep button { cursor:pointer; min-width:0; flex:1; min-height:44px; background: transparent; color:inherit; font:600 14px/1.25 var(--sans); border:1px solid #7185a0; border-radius:9px; padding:4px; }
+      .sweep button[aria-pressed=true] { background:#ffe1a0; border-color:#ffe1a0; color:#142036; }
+      .sweep button:focus-visible { outline-color:#fff; }
+      .sweep .output { font: 450 1.25rem/1.35 var(--serif); overflow-wrap:anywhere; margin-block:18px; }
+      .sweep .output span { color:var(--accent); }
+      .sweep .explain { font-size: .94rem; }
       @media (forced-colors:active) {
-        .steering button[aria-pressed=true] { outline:3px double Highlight; }
-        .steering svg { forced-color-adjust:none; background:#09182c; }
+        .sweep button[aria-pressed=true] { outline:3px double Highlight; }
+        .sweep svg { forced-color-adjust:none; background:#09182c; }
       }
       @media (prefers-reduced-motion:no-preference) {
-        .steering .signal { stroke-dasharray:1; animation: steer-path .55s ease-out; }
+        .sweep .signal { stroke-dasharray:1; animation: steer-path .55s ease-out; }
         @keyframes steer-path { from { stroke-dashoffset:1; } }
       }
     </style>

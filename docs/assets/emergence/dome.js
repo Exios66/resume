@@ -3,7 +3,7 @@
 // upright in the air before whoever reads it, so that no line of it bends.
 import { compile } from "./render-passes.js?v=516c919b0e";
 import { doorway } from "./landmarks.js?v=1f7e2870e5";
-import { meshed } from "./rooms.js?v=c564891a51";
+import { meshed } from "./rooms.js?v=f7f7b0ae95";
 import { creased } from "./surfaces.js?v=32916c87bc";
 import { room, desk, controls, seats, projector, onDesk, layers, neurons, turning, starAt, laid } from "./planetarium.js?v=1c6785ae5a";
 const { sin, cos, PI, max, min, exp, abs } = Math;

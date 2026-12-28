@@ -357,10 +357,10 @@ function tile(item, portrait) {
 // Other names a visitor may know a place by, for the museum's computers.
 const wordsFor = { "-1":["hall","atrium"], 0:["lorenz","eternal return"], 1:["aeroglobe","airport","planes"], 2:["neuron","hindmarsh rose"],
   3:["wave laboratory","ship","pier"], 4:["rossler"], 5:["ant"], 6:["reef","fish","jellies","whale"], 7:["koi pond","tea pavilion","lily pools"], 8:["post office","mail"], 9:["pool","baths"],
-  10:["upstairs","balcony","lift","elevator","second floor","minds and machines"], 11:["neuron atlas","stars","dome","sky"] };
-const sorts = { 9:"Somewhere to rest", 10:"Upstairs", 11:"The Neuron Atlas" };
+  10:["upstairs","balcony","lift","elevator","second floor","minds and machines"], 11:["neuron atlas","stars","dome","sky"], 12:["psychometric digital twin","mirror","glass","figure","survey"] };
+const sorts = { 9:"Somewhere to rest", 10:"Upstairs", 11:"The Neuron Atlas", 12:"The Psychometric Digital Twin" };
 // What the button that leaves says, by where the visitor is.
-const wayOut = space => space===11 ? "← Gallery" : space>=0 ? "← Hall" : "End walk";
+const wayOut = space => space>10 ? "← Gallery" : space>=0 ? "← Hall" : "End walk";
 
 export function createGallery(dialog, models, portrait, observe) {
   const find = selector => dialog.querySelector(selector);
@@ -449,17 +449,23 @@ export function createGallery(dialog, models, portrait, observe) {
   function setLoading(value) {
     for (const button of [enter,walkButton,find(".aquarium"),find(".garden"),find(".waves"),find(".upstairs")]) button.disabled = value;
   }
-  // The placard at the lift, on either floor, and at the planetarium's door.
+  // The placard at the lift, on either floor, and at the doors upstairs.
   function atLift(up) {
     enter.hidden = false;
     enter.textContent = up ? "Go up" : "Go down";
-    say("The lift",up ? "Upstairs" : "Down to the hall",up ? "Minds and machines: the gallery over the hall, and the planetarium." : "Back to the rotunda and its rooms.");
+    say("The lift",up ? "Upstairs" : "Down to the hall",up ? "Minds and machines: the gallery over the hall, the planetarium and the hall of mirrors." : "Back to the rotunda and its rooms.");
   }
-  function atPlanetarium() {
+  // The rooms that open off the gallery upstairs: the case study each belongs to, and what is said of it at its door.
+  const studies = {
+    11:{ href:"projects/neuron-atlas.html", title:"Neuron Atlas", note:"Neuron Atlas maps 8,192 neurons as stars. Step inside to steer a story and compare a random push." },
+    12:{ href:"projects/psychometric-digital-twin.html", title:"The Psychometric Digital Twin", note:"Two machines guessed how nervous 241 people feel when they speak. See how good a likeness each one made." }
+  };
+  const beyond = target => typeof target==="string" && target.startsWith("door ") ? Number(target.slice(5)) : null;
+  function atDoor(room) {
     enter.hidden = link.hidden = false;
     enter.textContent = "Enter room";
-    link.href = atlas.href;
-    say(sorts[11],spaces[11][0],"Neuron Atlas maps 8,192 neurons as stars. Step inside to steer a story and compare a random push.");
+    link.href = studies[room].href;
+    say(sorts[room],spaces[room][0],studies[room].note);
   }
   function say(collection, name, caption) {
     find(".ordinal").textContent = "";
@@ -467,7 +473,6 @@ export function createGallery(dialog, models, portrait, observe) {
     find("strong").textContent = name;
     find(".caption").textContent = caption;
   }
-  const atlas = { href:"projects/neuron-atlas.html", title:"Neuron Atlas" };
   // again: the placard has said something else meanwhile.
   function updateWalk(i, again) {
     if (target === i && !again) return;
@@ -484,7 +489,7 @@ export function createGallery(dialog, models, portrait, observe) {
     if (i === "lift") {
       open.hidden = link.hidden = true;
       atLift(!upstairs);
-    } else if (i === "sky") atPlanetarium();
+    } else if (beyond(i)) atDoor(beyond(i));
     else if (upstairs) say(sorts[10],...spaces[10]);
     else if (i >= 0) {
       index = i;
@@ -515,7 +520,7 @@ export function createGallery(dialog, models, portrait, observe) {
     // The computer's screen belongs to the room it stands in.
     document.querySelector(":is(.terminal,.lab)[open]")?.close();
     canvas.hidden = false;
-    dialog.classList.remove("walking","in-room");
+    dialog.classList.remove("walking","in-room","living");
     delete dialog.dataset.space;
     walkButton.setAttribute("aria-pressed","false");
     walkButton.textContent = "Free walk";
@@ -569,6 +574,7 @@ export function createGallery(dialog, models, portrait, observe) {
     drop();
     dialog.classList.add("walking");
     dialog.classList.toggle("in-room",destination>=0);
+    dialog.classList.toggle("living",isGallery(destination));
     dialog.dataset.space = String(destination);
     walkButton.setAttribute("aria-pressed","true");
     walkButton.textContent = wayOut(destination);
@@ -578,13 +584,13 @@ export function createGallery(dialog, models, portrait, observe) {
     const gallery = isGallery(destination);
     enter.hidden = true;
     open.hidden = gallery || !!exhibits[index].slug;
-    link.hidden = destination!==11 && (gallery || !exhibits[index].slug);
-    if (destination===11) link.href = atlas.href;
+    link.hidden = !studies[destination] && (gallery || !exhibits[index].slug);
+    if (studies[destination]) link.href = studies[destination].href;
     say(sorts[destination] ?? (gallery ? "Living collections" : exhibits[index].title),...spaces[destination]);
   }
-  // Out of the room the visitor is in: from the planetarium to the gallery it opens off, and from anywhere else to the hall.
+  // Out of the room the visitor is in: from a room upstairs to the gallery it opens off, and from anywhere else to the hall.
   function back() {
-    if (dialog.dataset.space !== "11") return leaveWalk();
+    if (!studies[dialog.dataset.space]) return leaveWalk();
     arrive(10);
     been.add(10);
     walk.backUpstairs();
@@ -656,7 +662,7 @@ export function createGallery(dialog, models, portrait, observe) {
     if (!walking) return visit(bays[index].room);
     if (target === "book") book.click();
     else if (target === "lift") walk.takeLift();
-    else visit(target === "sky" ? 11 : bays[index].room);
+    else visit(beyond(target) ?? bays[index].room);
   };
   find(".aquarium").onclick = () => visit(6);
   find(".garden").onclick = () => visit(7);
@@ -842,12 +848,12 @@ export function createGallery(dialog, models, portrait, observe) {
   // The case study, or a study's notes, opens beside the exhibit. The link stays a link, so a visitor can
   // still open the page itself in a tab of its own.
   const reader = createReader(dialog,models,{ enterSky:observe, hold:on => walk?.hold(on),
-    diagram:url => url.endsWith(atlas.href) ? walk?.diagram() : null });
+    diagram:url => url.endsWith(studies[11].href) ? walk?.diagram() : null });
   open.onclick = () => reader.notes(exhibits[index].study);
   link.onclick = event => {
     if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    reader.read(link.href,link.href.endsWith(atlas.href) ? atlas.title : exhibits[index].title);
+    reader.read(link.href,(Object.values(studies).find(({ href }) => link.href.endsWith(href)) ?? exhibits[index]).title);
   };
   // The guest book lies on the lectern, and opens there only once it has somewhere to keep what is written in it.
   const book = find(".guest-book"), store = dialog.dataset.guestBook;
@@ -876,7 +882,7 @@ export function createGallery(dialog, models, portrait, observe) {
     };
     const rest = room => ({ name:spaces[room][0], about:[spaces[room][1],routes[room]], words:wordsFor[room], seen:been.has(room), here:here === room, go:travel(room) });
     return [{ name:"Rotunda", about:["The hall in the middle, with seven exhibits round it. Every other place on this floor opens off it, and the lift goes up to the gallery."], words:wordsFor[-1], seen:true, here:here === -1, go:() => { leaveWalk(); walkButton.focus({ preventScroll:true }); } },
-      ...tour.map(bay), ...[6,7,9,10,11].map(rest)];
+      ...tour.map(bay), ...[6,7,9,10,11,12].map(rest)];
   };
   // The Wave Laboratory, from the terminal of the computer on the Tide hall's pier: gives what opens it, once its code is
   // here. The room holds still meanwhile, so the device draws one sea. Leaving it leaves the visitor on the pier.
@@ -917,7 +923,7 @@ export function createGallery(dialog, models, portrait, observe) {
   });
   link.onpointerenter = link.onfocus = () => { if (link.href) reader.expect(link.href); };
   find(".gallery-nav button:first-child").onclick = () => move(-1, near);
-  find(".gallery-nav button:last-child").onclick = () => move(1, near);
+  find(".gallery-nav > :last-child").onclick = () => move(1, near);
   // Everything that lies over the view can be put away, so a small screen shows only the museum. The one button
   // that brings it back never moves. Leaving brings it back too, so nobody comes in to an unmarked screen.
   const hud = find(".hud");

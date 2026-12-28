@@ -9,6 +9,7 @@
 //             cross it, run up its steps and drain back, drops from the ceiling. Far behind them, the slow chords of the owner's Wave Gen films.
 //   gallery   the hall from above: its open fifth, wider and higher, and the lift's own sounds.
 //   planetarium  a clear, still night under a dome. Glass notes far apart, one pitch to each layer of the sky.
+//   mirrors   a long hall by moonlight. Low, soft pairs: a note, and a little later its reflection from the other side.
 //   sorting   a post office lobby in the 1930s. A vibraphone, a clock, paper and brass.
 // Every room keeps to notes that sit with the hall's open fifth on A, so a door can be crossed in the middle of a phrase,
 // and no two are tuned alike: the thumb piano once had the garden's own five notes.
@@ -18,7 +19,7 @@ import { pool, drips, bells as ringing, desk } from "./poolroom.js";
 const { random, sin, exp, floor, min, max, abs, hypot } = Math;
 
 // The rooms by the number the walk gives them. Anywhere else is the hall.
-export const spaces = ["orbits","flight","grove","tide","pavilion","lattice","aquarium","garden","sorting","waves","gallery","planetarium"];
+export const spaces = ["orbits","flight","grove","tide","pavilion","lattice","aquarium","garden","sorting","waves","gallery","planetarium","mirrors"];
 export const spaceOf = room => spaces[room] ?? "hall";
 const pick = list => list[random()*list.length|0];
 
@@ -276,6 +277,28 @@ export function scores({ gain, filter, loop, tone, sway, note, puff, wash, breat
         // The sky going out, star by star, to the few that are left: a slow fall.
         { cue:"sift", echo:1, build() {}, event(to, at) {
           [554.4,415.3,329.6,277.2,207.7,164.8].forEach((f, i) => note(to, at+i*.24, f, f*.997, 1.8, .009, .12));
+        } }
+      ]
+    },
+    mirrors: {
+      level:.85,
+      send:.7,
+      build(out) { depth(out, 130, .010, .037); },
+      sources: [
+        slow({ notes:[[92.5,138.6,233.1,311.1],[103.8,155.6,233.1,277.2],[77.8,155.6,207.7,311.1],[92.5,138.6,207.7,277.2]], level:.015, every:[15,15], open:480, rise:6, stay:3.5, fall:9 }),
+        // Now and then a low note, and its reflection: later, softer and from the other side.
+        { every:[8,17], echo:.9, build(to) { this.sides = [aside(to,-.5), aside(to,.5)]; }, event(to, at) {
+          const f = pick([155.6,185,207.7,233.1,277.2]), k = random()*2|0;
+          note(this.sides[k], at, f, f*.999, 2.2, .010, .09); note(this.sides[1-k], at+.55, f, f*.998, 2.4, .006, .16);
+        } },
+        // The machines are told more: the same pair, a step higher each time.
+        ...[155.6,185,207.7,233.1].map((f, k) => ({ cue:"told"+k, echo:.9, build(to) { this.sides = [aside(to,-.5), aside(to,.5)]; }, event(to, at) {
+          note(this.sides[0], at, f, f*.999, 1.9, .017, .06); note(this.sides[1], at+.42, f*1.5, f*1.497, 2.1, .010, .11);
+        } })),
+        // The crowd: calm, in between, nervous on the left; on the right the third never comes.
+        { cue:"crowd", echo:.9, build(to) { this.sides = [aside(to,-.5), aside(to,.5)]; }, event(to, at) {
+          [138.6,185,277.2].forEach((f, i) => note(this.sides[0], at+i*.34, f, f*.999, 1.8, .015-.003*i, .08));
+          [138.6,185].forEach((f, i) => note(this.sides[1], at+1.5+i*.34, f, f*.999, 2.2, .012-.002*i, .10));
         } }
       ]
     },

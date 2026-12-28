@@ -1,7 +1,7 @@
 import { portraitCard } from "./field-guide.js?v=afa37efbba";
 import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=516c919b0e";
-import { compass } from "./compass.js?v=8e0e356a6c";
-import { interior, hallAdditions, meshed, gardenPath, roomPath } from "./rooms.js?v=c564891a51";
+import { compass } from "./compass.js?v=9a0c11a7d6";
+import { interior, hallAdditions, meshed, gardenPath, roomPath } from "./rooms.js?v=f7f7b0ae95";
 import { shoal, reefSources, species, counts, reach, casters, firsts } from "./reef.js?v=d7d2e374b9";
 import { pond, pondField, overWater, residents } from "./garden.js?v=6d4d5ddd22";
 import { bathysphere, dome, lamps, signs, signSize, screenHigh, curtainHigh, arrival, aquariumPath, clearSight, seatBy, onSeat, standing } from "./aquarium.js?v=87ae608a10";
@@ -1525,10 +1525,12 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
     waves.draw(shot,target);
     if (target) finish.end({scale:shot.zoom,lift:shot.lift,eye:shot.camera,time:shot.time,pools:false,polish:0,floor:0,deep:false,sea:false});
   }
-  // The planetarium keeps its own mesh and light, and mirrors itself in its floor (dome.js).
-  function drawDome(shot, target) {
-    draw.sky.draw(shot,target);
-    if (target) finish.end({scale:shot.zoom,lift:shot.lift,eye:shot.camera,time:shot.time,pools:false,polish:0,floor:0,deep:false,sea:false});
+  // A room off the gallery upstairs keeps its own mesh and light. sheen: how much of it the finishing pass mirrors in its floor.
+  const passes={};
+  function drawChamber(shot, target, deep) {
+    const pass=passes[shot.room], sheen=pass.sheen ?? 0;
+    pass.draw(shot,target,deep);
+    if (target) finish.end({scale:shot.zoom,lift:shot.lift,eye:shot.camera,time:shot.time,pools:false,polish:sheen,floor:0,deep:deep && sheen>0,sea:false});
   }
   function drawScene(room, shot, target, auto) {
     if (room===6) drawTank(shot,target,auto);
@@ -1554,7 +1556,7 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
     const shot=Object.assign(compose(x,y,angle,room,time,look,w,h,height),{ above }), { frame,lift,zoom }=shot, main=room<0 ? -1 : 0, deep=!auto || budget.deep;
     draw.view={x,y,angle,sx:zoom[0],sy:zoom[1],time,lift,eye:height};
     if (room===9) return drawWaves(shot,finish.begin(w,h,!auto || budget.effects));
-    if (room===11) return drawDome(shot,finish.begin(w,h,!auto || budget.effects));
+    if (passes[room]) return drawChamber(shot,finish.begin(w,h,!auto || budget.effects),deep);
     bindSpace(room);
     ready(main,shot);
     shadows(room,() => drawSpace(room),frame,room===7 && !deep ? 0 : time,shot.since);
@@ -1599,8 +1601,8 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
       } };
     bindSpace(loaded>=0 ? loaded : -1);
   };
-  // Builds the planetarium, once, given its module.
-  draw.openSky = ({ domePass }) => { draw.sky ??= domePass(gl); };
+  // Builds a room off the gallery, once, given what draws it.
+  draw.furnish = (place,pass) => passes[place] ??= pass(gl);
   draw.hoist = hoist;
   // Out of sight, hold only the meshes, shaders and small textures that make coming back
   // instant; every buffer the size of the screen goes back to the device.
@@ -1906,6 +1908,13 @@ export function bufferSize(cw,ch,factor) {
 }
 // How much a floor mirrors when seen at a glancing angle: the rotunda first, then each space in order.
 const polish=[.62,.55,.5,.6,.16,.5,.62,.6,.10,.58,0,.62];
+// The rooms that open off the gallery upstairs. Each comes from files of its own, fetched the first time its door is used,
+// and gives a visitor all that the walk needs to know of it: title, stop (where one arrives), buttons, path, seats, enter(),
+// tap() and reshaped(). Its picture is a pass that it gives to draw.furnish().
+const chambers={
+  11:async (...given) => (await import("./starroom.js?v=cd28486105")).starroom(...given),
+  12:async (...given) => (await import("./mirrorroom.js?v=3c2889a51d")).mirrorroom(...given)
+};
 
 export async function createWalk(dialog, tiles, update, unavailable, portrait, signal) {
   const canvas = document.createElement("canvas");
@@ -1926,7 +1935,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   // How high the visitor's eyes are, the seat they are on, and where they stood before they took it.
   let eyes = standing, seat = null, stood;
   // How high the floor under the visitor is, the trip in the lift they are on, and what the rooms upstairs are made with.
-  let ground = 0, trip = null, upper = null, sky = null;
+  let ground = 0, trip = null, upper = null;
+  const opened = {};
   // The lift that has been called and is not there yet. Whoever goes somewhere else meanwhile no longer waits for it.
   let expected = null;
   function callOff() {
@@ -1953,13 +1963,23 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     pause.textContent = paused ? "Play" : "Pause";
     pause.setAttribute("aria-label",pause.textContent+" "+(room===6 ? "aquarium" : room===7 ? "garden" : "room"));
     // Food falls and fish come only while time runs.
-    feed.hidden = room!==11 && (room!==7 && room!==9 || paused);
-    play.hidden = room!==9 && room!==11 && (!acts[room] || paused);
-    sail.hidden = room!==3 && room!==11;
+    const own = opened[room]?.buttons;
+    feed.hidden = own ? !own.feed : room!==7 && room!==9 || paused;
+    play.hidden = own ? !own.play : room!==9 && (!acts[room] || paused);
+    sail.hidden = own ? !own.sail : room!==3;
     if (active && living()) start();
   }
-  pause.onclick = () => { paused = !paused; syncMotion(); };
-  calm.addEventListener("change", () => { paused = calm.matches; syncMotion(); }, own);
+  // Stops the clock or lets it run on. A room finishes at once what the clock's stop would leave half done.
+  function halt(on) {
+    paused = on;
+    syncMotion();
+    if (active && on) opened[room]?.halt?.();
+  }
+  pause.onclick = () => halt(!paused);
+  calm.addEventListener("change", () => {
+    halt(calm.matches);
+    if (active && calm.matches) hurry();
+  }, own);
   // Track each physical source independently (W and Up can overlap).
   // Count simulated time so a tap between animation frames still takes a step.
   const inputs = new Map();
@@ -1995,8 +2015,14 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (next && time-performed.at >= next[0]) { dialog.querySelector(".caption").textContent = next[1]; told++; }
     if (time-performed.at >= acts[room].lasts) performed = null;
   }
-  play.onclick = () => room===11 ? sky.push() : room===9 ? useComputer() : perform();
-  sail.onclick = () => room===11 ? sky.sift() : useLab();
+  // A button that a room upstairs has given a use of its own. Says whether it has.
+  function ownUse(name) {
+    const use = opened[room]?.buttons[name];
+    use?.[1]();
+    return !!use;
+  }
+  play.onclick = () => ownUse("play") || (room===9 ? useComputer() : perform());
+  sail.onclick = () => ownUse("sail") || useLab();
   // The species guide. Tap an animal, or step through the species with Identify;
   // the chosen animal keeps a warm rim light as it swims.
   const locator=compass(dialog,draw.poses), card=portraitCard(dialog);
@@ -2124,8 +2150,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     introduce({ key:"v0", text:[visitors[0][0],visitors[0][1],visitors[0][3]], at:() => null });
   }
   feed.onclick = () => {
+    if (ownUse("feed")) return;
     if (room===9) return reachOut();
-    if (room===11) return sky.random();
     // A handful lands ahead of the visitor, or by the near bank from farther off.
     const ahead = { x:x+3.3*Math.sin(angle), y:y+3.3*Math.cos(angle) };
     const side = Math.abs(ahead.x)>.3 ? Math.sign(ahead.x) : 1;
@@ -2257,7 +2283,10 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     for (const [id,input] of inputs) if (!input.down) inputs.delete(id);
     // Someone who asked for less motion arrives at once; the way there is the motion.
     if (calm.matches) {
-      if (inside(to.x,to.y)) { x = to.x; y = to.y; angle = to.face ?? angle; }
+      if (inside(to.x,to.y)) {
+        x = to.x; y = to.y; angle = to.face ?? angle;
+        if (to.face !== undefined) { aim = null; tilt(0); }
+      }
       return paint();
     }
     // Walking up to an exhibit, the view comes level to meet it.
@@ -2290,7 +2319,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     aim = place.aim;
     const turned = Math.atan2(Math.sin(place.face-angle),Math.cos(place.face-angle));
     between({ ...place, face:angle+turned });
-    label({ 9:"Wave room", 10:"Upstairs", 11:"The Neuron Atlas" }[room] ?? "Living collections","Take your time","Drag to look round. Walk on, or press Stand up, when you are ready.");
+    label(opened[room]?.title ?? { 9:"Wave room", 10:"Upstairs" }[room] ?? "Living collections","Take your time","Drag to look round. Walk on, or press Stand up, when you are ready.");
   }
   function rise(arrived) {
     if (!seat) { if (goal) goal.arrived = arrived; return; }
@@ -2301,7 +2330,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   // Where there are seats: the nearest one from here, whether a point is on one, and how high their tops are.
   const seating = { 10:{ by:(u,v,within) => upper.benchBy(u,v,within), on:(u,v) => upper.onBench(u,v), way:(...ends) => upper.upperWay(...ends), tops:[.46] },
-    11:{ by:(u,v,within) => sky.plan.skySeat(u,v,within), on:(u,v) => sky.plan.onSkySeat(u,v), way:(...ends) => sky.plan.skyWay(...ends), tops:[.45,.8] }, 6:{ by:seatBy, on:onSeat, tops:[.84,.42] }, 9:{ by:waveSeat, ahead:seatAhead, on:(u,v) => onWaveSeat(u,v) && sees(x,y,u,v), way:waveWay, tops:[.45,0] } };
+    6:{ by:seatBy, on:onSeat, tops:[.84,.42] }, 9:{ by:waveSeat, ahead:seatAhead, on:(u,v) => onWaveSeat(u,v) && sees(x,y,u,v), way:waveWay, tops:[.45,0] } };
   // A button about to go may still have the focus; without one inside the museum the keys would stop working.
   function keepKeys(button) {
     if (document.activeElement===button) dialog.querySelector(".walk").focus({ preventScroll:true });
@@ -2354,8 +2383,13 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   function walkBy(stops, arrived, last = {}) {
     if (calm.matches) return walkTo({ ...last, x:stops.at(-1)[0], y:stops.at(-1)[1] });
     const on = speed => {
+      // Somebody who asked for less motion on the way goes to its end at once.
+      if (calm.matches) {
+        walkBy(stops,undefined,last);
+        return arrived?.();
+      }
       const [u,v] = stops.shift();
-      walkTo({ ...(stops.length ? {} : last), x:u, y:v, speed, passing:stops.length > 0, arrived:stops.length ? on : arrived });
+      walkTo({ ...(stops.length ? {} : last), led:last.led, x:u, y:v, speed, passing:stops.length > 0, arrived:stops.length ? on : arrived });
     };
     on(0);
   }
@@ -2404,23 +2438,30 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   async function furnished(destination) {
     if (destination>=10 && !upper) await shared("gallery",async () => {
-      const made = await import("./upper.js?v=2e689d2354");
+      const made = await import("./upper.js?v=3c76168fd9");
       if (!life.signal.aborted) { draw.raise(made); upper = made; }
     });
-    if (destination===11 && !sky) await shared("sky",async () => {
-      const [{ starroom },plan] = await Promise.all([import("./starroom.js?v=892d034b90"),import("./planetarium.js?v=1c6785ae5a")]);
-      const made = await starroom(draw,{ time:() => time, still:() => paused, here:() => active && room===11, sing, paint:() => { if (paused) paint(); else start(); },
-        lookUp(to) { if (paused) tilt(to); else aim = to; }, horizon, space,
+    if (chambers[destination] && !opened[destination]) await shared(destination,async () => {
+      const made = await chambers[destination](draw,{ time:() => time, still:() => paused, here:() => active && room===destination, sing, paint:() => { if (paused) paint(); else start(); },
+        lookUp(to) { if (paused) tilt(to); else aim = to; }, horizon, space, go,
+        rename(button,words) { ({ play, feed, sail, identify })[button].textContent = words; },
         say(name,note,story) {
-          label("The Neuron Atlas",name,note);
+          label(opened[destination].title,name,note);
           // The story hangs in the room for the eye. It is said here for whoever listens instead.
           if (!story) return;
           placard[2].append(Object.assign(document.createElement("span"),{ className:"spoken", textContent:" "+story }));
           // On a short screen the map steps aside for it.
           if (!locator.shown()) keepKeys(dialog.querySelector(".compass"));
         } });
-      if (!life.signal.aborted) sky = { ...made, plan };
+      if (!life.signal.aborted) { opened[destination] = made; seating[destination] = made.seats; }
     });
+  }
+  // Takes a visitor on foot to where they see something well, and turns them to it. What was just said stays with them on the
+  // way. Someone on a seat stays there.
+  function go({ x:u, y:v, face }, way) {
+    if (seat || goal?.between || trip) return;
+    if (asked) asked = { x:u, y:v };
+    walkBy(way(x,y,u,v),undefined,{ face:nearer(face), led:true });
   }
   // The part of the picture that the buttons and the placard leave free about its middle, in the page's pixels.
   // Controls that have faded are woken first and an enlarged map is folded, so what is hung there is clear of them later too.
@@ -2510,20 +2551,21 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     angle = up ? lift.turn+landing : lift.turn+Math.PI;
     paint();
   }
-  // On the planetarium's door, and in through it. The page opens the room.
-  function onPortal(px,py,rect) {
-    const { turn, r } = upper.portal, seen = [.7,1.5,2.2].map(z => sight([r*Math.sin(turn),r*Math.cos(turn),ground+z],.85,rect));
+  // The door upstairs that a tap is on, and in through it. The page opens the room.
+  const portalAt = (px,py,rect) => upper.portals.find(({ turn, r }) => {
+    const seen = [.7,1.5,2.2].map(z => sight([r*Math.sin(turn),r*Math.cos(turn),ground+z],.85,rect));
     return seen.some(at => at && Math.hypot(at.x-px,at.y-py) < at.r);
-  }
-  function toPortal() {
-    const { turn, stand } = upper.portal, enter = () => dialog.dispatchEvent(new CustomEvent("through",{ detail:11 }));
+  });
+  function toPortal({ turn, stand, room:beyond }) {
+    const enter = () => dialog.dispatchEvent(new CustomEvent("through",{ detail:beyond }));
     if (calm.matches) return enter();
     walkBy(upper.upperWay(x,y,stand*Math.sin(turn),stand*Math.cos(turn)),enter,{ face:nearer(turn) });
   }
   // Whether a tap is on the lift's cage, from upstairs.
   const onLift = (px,py,rect) => [.6,1.5,2.3].some(z => { const at = sight([lift.x,lift.y,ground+z],.72,rect); return at && Math.hypot(at.x-px,at.y-py) < at.r; });
   function tapUpstairs(px,py,rect) {
-    if (onPortal(px,py,rect)) toPortal();
+    const portal = portalAt(px,py,rect);
+    if (portal) toPortal(portal);
     else if (onLift(px,py,rect)) takeLift();
     else if (!takeSeat(px,py,rect)) return walkRound(px,py,rect);
     return true;
@@ -2537,7 +2579,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     walkBy(upper.upperWay(x,y,spot.x*out/far,spot.y*out/far),undefined,{ marked:true });
     return true;
   }
-  const tapSky = (px,py,rect) => sky.tap(px,py,[draw.view.x,draw.view.y,draw.view.eye],toward(px,py,rect),at => onPicture(at,rect));
+  const tapChamber = (px,py,rect) => opened[room].tap(px,py,[draw.view.x,draw.view.y,draw.view.eye],toward(px,py,rect),at => onPicture(at,rect));
   // Where a place is on the picture, however far off it is.
   function onPicture(at, rect) {
     const v = draw.view, dx = at[0]-v.x, dy = at[1]-v.y, z = dx*Math.sin(v.angle)+dy*Math.cos(v.angle);
@@ -2560,14 +2602,13 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     6:(e,px,py,rect) => pick(e) || takeSeat(px,py,rect),
     7:e => touch(e),
     9:(_,px,py,rect) => touchRoom(px,py,rect) || takeSeat(px,py,rect),
-    10:(_,px,py,rect) => tapUpstairs(px,py,rect),
-    11:(_,px,py,rect) => tapSky(px,py,rect) || takeSeat(px,py,rect)
+    10:(_,px,py,rect) => tapUpstairs(px,py,rect)
   };
   function tapped(e) {
     const rect = canvas.getBoundingClientRect(), px = e.clientX-rect.left, py = e.clientY-rect.top;
     if (trip) { trip.rate = 4; return; }
     if (onDoor(px,py,rect)) return depart();
-    if (tappedIn[room]?.(e,px,py,rect)) return;
+    if (opened[room] ? tapChamber(px,py,rect) || takeSeat(px,py,rect) : tappedIn[room]?.(e,px,py,rect)) return;
     if (acts[room] && !paused) {
       const { at, reach:wide } = acts[room], seen = sight(at,wide,rect);
       if (seen && Math.hypot(seen.x-px,seen.y-py) < seen.r) return perform();
@@ -2583,7 +2624,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     introduce(list.find(item => !named.has(item.key)) ?? list[0]);
   }
   identify.onclick = () => {
-    if (room === 11) return sky.star();
+    if (ownUse("identify")) return;
     if (room === 7) return nextPlant();
     const poses = draw.poses(), rect = canvas.getBoundingClientRect();
     for (let step=1;step<=species.length+hung.length;step++) {
@@ -2608,7 +2649,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   // A name stays up while the visitor is near, or can still see what it names. Once they have walked on, the
   // room's own title comes back. Identify carries on from where it was.
   function moveOn() {
-    if (!asked || Math.hypot(x-asked.x,y-asked.y) < 3) return;
+    if (!asked || goal?.led || Math.hypot(x-asked.x,y-asked.y) < 3) return;
     const poses = draw.poses(), rect = canvas.getBoundingClientRect();
     const koi = () => { for (let o=0;o<visitors[0][2]*8;o+=8) if (sight([poses[o],poses[o+1],poses[o+2]],.3,rect)) return true; };
     if (room===6 ? chosen ? hanging(chosen.bones,rect) : selected>=0 && project(selected,poses,rect) : chosen && (chosen.key==="v0" ? koi() : sight(chosen.at(),.3,rect))) return;
@@ -2714,8 +2755,9 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   // What the visitor stands before upstairs.
   function upstairsBy() {
-    const { turn, r } = upper.portal;
-    return isAhead(lift.x,lift.y,4.6,.9) ? "lift" : isAhead(r*Math.sin(turn),r*Math.cos(turn),2.6,.8) ? "sky" : -1;
+    if (isAhead(lift.x,lift.y,4.6,.9)) return "lift";
+    const portal = upper.portals.find(({ turn, r }) => isAhead(r*Math.sin(turn),r*Math.cos(turn),2.6,.8));
+    return portal ? "door "+portal.room : -1;
   }
   function inside(a,b) {
     if (room === 7) return gardenPath(a,b);
@@ -2723,7 +2765,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (room === 8) return mailroomPath(a,b);
     if (room === 9) return wavePath(a,b);
     if (room === 10) return upper.upperPath(a,b);
-    if (room === 11) return sky.plan.skyPath(a,b);
+    if (opened[room]) return opened[room].path(a,b);
     return room < 0 ? hallPath(a,b) : roomPath(room,a,b);
   }
   let crawl = 0;
@@ -2860,6 +2902,16 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     const { arrived, speed } = goal;
     goal = null;
     arrived?.(speed);
+  }
+  // Somebody has just asked for less motion. A walk, sitting down or a ride that is under way ends at once where it was going.
+  function hurry() {
+    if (goal && !goal.between) {
+      if (inside(goal.x,goal.y)) [x,y] = [goal.x,goal.y];
+      angle = goal.face ?? angle;
+    }
+    if (goal) arrive();
+    if (trip) land(trip.up);
+    paint();
   }
   function start() {
     if (!frame) {
@@ -2998,8 +3050,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     let drawn = true;
     const later = reason => { drawn = false; failing = requestAnimationFrame(()=>retire(reason)); };
     paint(0,later);
-    // A page that hangs in the planetarium is set again, for the shape that has just been drawn.
-    if (active && drawn && room===11 && sky.reshaped()) paint(0,later);
+    // A page that hangs in a room is set again, for the shape that has just been drawn.
+    if (active && drawn && opened[room]?.reshaped()) paint(0,later);
   });
   resized.observe(canvas);
   function dispose() {
@@ -3025,9 +3077,10 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   // What the buttons say in this room, and what of the room is at rest.
   function furnish() {
     pause.hidden = room < 0;
-    identify.hidden = room!==6 && room!==7 && room!==11;
-    identify.textContent = room===11 ? "Next star" : "Identify";
-    if (room===11) identify.removeAttribute("aria-label");
+    const own = opened[room]?.buttons;
+    identify.hidden = own ? !own.identify : room!==6 && room!==7;
+    identify.textContent = own?.identify?.[0] ?? "Identify";
+    if (own) identify.removeAttribute("aria-label");
     else identify.setAttribute("aria-label",room===7 ? "Identify the next thing in view" : "Identify the next species");
     chosen = asked = undefined;
     sign = placard.map(part => part.textContent);
@@ -3038,21 +3091,21 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     performed = null;
     if (acts[room]) play.textContent = acts[room].label;
     if (room===9) play.textContent = "Use the computer";
-    if (room===11) play.textContent = "Push it";
-    feed.textContent = room===11 ? "Push at random" : room===9 ? "Touch the water" : "Feed the koi";
-    sail.textContent = room===11 ? "What is left" : "Use the computer";
+    if (own?.play) play.textContent = own.play[0];
+    feed.textContent = own?.feed?.[0] ?? (room===9 ? "Touch the water" : "Feed the koi");
+    sail.textContent = own?.sail?.[0] ?? "Use the computer";
     canvas.setAttribute("aria-label",room<0 ? "Rotunda" : dialog.querySelector("strong").textContent);
     syncMotion();
   }
   return {
     dispose, prepare, takeLift,
-    diagram:() => room===11 && sky ? sky.diagram() : null,
-    // Back out of the planetarium, on to the gallery in front of its door.
+    diagram:() => opened[room]?.diagram?.(),
+    // Back out of a room upstairs, on to the gallery in front of its door.
     backUpstairs() {
+      const { turn, stand } = upper.portals.find(portal => portal.room===room);
       clear();
       seat = null;
       eyes = standing;
-      const { turn, stand } = upper.portal;
       [x,y,angle] = [stand*Math.sin(turn),stand*Math.cos(turn),turn+Math.PI];
       draw.hoist.splice(0,3,...journey(true,99).hoist);
       ground = lift.up;
@@ -3086,7 +3139,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       angle = turn;
       x = near ? stand*Math.sin(angle) : 0;
       y = near ? stand*Math.cos(angle) : 0;
-      const stop = room===6 ? arrival : room===11 ? -4 : -4.4;
+      const stop = opened[room]?.stop ?? (room===6 ? arrival : -4.4);
       if (room >= 0) {
         x = angle = 0;
         // With motion on, the visitor walks in from the door.
@@ -3097,7 +3150,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       active = true;
       syncMotion();
       canvas.hidden = false;
-      if (room===11) sky.enter(paused);
+      opened[room]?.enter(paused);
       if (room===10) [x,y,angle] = [lift.x,lift.y,lift.turn];
       if (room===10 && calm.matches) land(true);
       else if (room===10) setOff(true);
