@@ -5175,25 +5175,17 @@ class _Hands:
             shown.add("Upstairs")
         if self.room:
             shown.add("pause")
-        if self.space in (6, 7):
-            shown.add("identify")
-        elif self.space == 9:
-            shown |= {"begin", "Touch the water"}
-        elif self.space == 11:
-            shown |= {"identify", "begin", "Push at random", "What is left"} | ({"Case study"} if self.width > 600 else set())
-        elif self.space == 12:
-            shown |= {"Case study", "begin", "See the crowd"}
-        elif self.space == 10:
-            pass      # nothing to press until one stands before the lift, the door or a bench
-        elif self.room:
-            shown |= {"Case study" if self.space in (1, 3, 5, 8) else "Study notes", "begin"}
-        if self.space == 3:
-            shown.add("Use the computer")
-        if self.space in (6, 9):
-            shown.add("Sit down")
-        if self.space == 7:
-            shown.add("Feed the koi")
-        return shown
+        own = {
+            3: {"Case study", "begin", "Use the computer"},
+            6: {"identify", "Sit down"},
+            7: {"identify", "Feed the koi"},
+            9: {"begin", "Touch the water", "Sit down"},
+            10: set(),      # nothing to press until one stands before the lift, a door or a bench
+            11: {"identify", "begin", "Push at random", "What is left"} | ({"Case study"} if self.width > 600 else set()),
+            12: {"Case study", "begin", "See the crowd"},
+        }
+        study = {"Case study" if self.space in (1, 5, 8) else "Study notes", "begin"} if self.room else set()
+        return shown | own.get(self.space, study)
 
     def find_every_button(self):
         """Every button a space shows is one listed here, large enough to press and wholly on the screen."""

@@ -1,7 +1,7 @@
 # The Hall of Mirrors: plan for the second room upstairs
 
-Status (28 December 2026): the owner gave the go-ahead for stages 0 and 1. Both are built and wait, unmerged, for the owner's yes
-on the look. Source: the owner's `psych755-jjb` at `a1126a0`, and
+Status (28 December 2026): the owner likes the look and asked for the rest. Stages 0 to 3 are built in #252, which waits, unmerged,
+for the owner's yes. Source: the owner's `psych755-jjb` at `a1126a0`, and
 the [case study](../../projects/psychometric-digital-twin.qmd). The report cites the older `100110f` for its AUCs, which this
 room does not show. The average misses for steps one to four are the case study's own; the AI's fifth step (5.07) is only in the source.
 
@@ -24,7 +24,8 @@ Not goals: a live AI, a game that guesses at real people, a camera, a new study.
    The left mirror is a simple statistical model (a random forest), the right one the AI (DeepSeek, second prompt version).
    A true mirror would show one figure. These show it double: the further apart the two images, the larger the average miss.
    A fine line in the glass marks how far one is out by always guessing the average.
-4. **Tell it more** goes through the four steps. The numbers are written before the visitor, as the planetarium's stories are.
+4. **Tell it more** goes through the four steps. The numbers are told on the placard, and written in light over each mirror. A page before
+   the visitor, as in the planetarium, would have hidden the mirrors.
 
    | Step | What was told | Statistical model | AI | Always guessing the average |
    | --- | --- | ---: | ---: | ---: |
@@ -49,7 +50,7 @@ A link leads to the case study. Two buttons and the link are all the room adds t
 ## Rules for what it says
 
 - Averages and whole-group counts only. No person, no invented person, no quotation, no result by sex, age, country or work.
-- The build script reads three named summary tables and nothing else. A test holds it to that, and compares every number
+- The build script reads four named summary tables and nothing else. A test holds it to that, and compares every number
   with the case study.
 - Never "the AI beat the average" at step 3: 4.89 against 4.93 is within the noise of one run on 241 people.
 - Never "statistics won". The forest is behind the AI until step 4, and ends only just better than a constant guess.
@@ -58,8 +59,8 @@ A link leads to the case study. Two buttons and the link are all the room adds t
 
 ## How it is built
 
-- Room 12, in files of its own, fetched when the door is first used: `mirrors.js` (plan, words, numbers; no drawing),
-  `glasshouse.js` (drawing), `mirrors.json` (made by `scripts/build/make-mirrors.py`).
+- Room 12, in files of its own, fetched when the door is first used: `mirrors.js` (plan and words; no drawing),
+  `glasshouse.js` (drawing), `mirror-data.js` (the numbers, made by `scripts/build/make-mirrors.py`).
 - The mirrors are openings with a second, turned copy of the room behind them, not a second camera. At most two copies deep
   on the sides, one on weaker devices.
 - The page's text size, the 14 px floor, sideways phones, the map, the terminal's search, the visitor's stamps, the keyboard,
@@ -92,7 +93,7 @@ A link leads to the case study. Two buttons and the link are all the room adds t
 | 10 | The museum page downloads 150 KB at first, which is its limit | The room's styles come with the room. Nothing is added to `scope.css` unless as much is taken out |
 | 11 | Glass suggests bells and glass harmonica, the metallic sound the owner dislikes | Soft and low instead |
 | 12 | The fifth step, for the AI only, was left out without a word | It is named |
-| 13 | The case study's appendix gives "exact match" the meaning of band accuracy | Still to do, in the pull request that builds the room: it means that the predicted score equals the reported one |
+| 13 | The case study's appendix gives "exact match" the meaning of band accuracy | Put right: it means that the predicted score equals the reported one. The appendix also has the crowd's table now, and the 5.07 |
 
 ## What stage 1 settled
 
@@ -103,4 +104,15 @@ A link leads to the case study. Two buttons and the link are all the room adds t
 - The figure looks into the mirrors, one hand raised as if it were about to speak, so a visitor sees its back and the mirrors show its face.
 - A frame on a phone draws about 117,000 triangles.
 
-Cannot be proven here: smoothness on a real phone, real speakers, a screen reader. The owner's phone is the test at stage 1.
+## What stages 2 and 3 settled
+
+- The first press of "Look closer" (or a tap on the figure or an end mirror) says step 1 and walks the visitor to where both mirrors are
+  seen whole (`view`, `go()` in `walk.js`), round the figure if need be. Someone on a bench keeps their seat. The placard keeps its words
+  on that walk. The buttons say what they do next: "Tell it more", "Start again", "See the crowd", "See the pairs".
+- The crowd stands 14 cm outside the middle of each mirror, so that the figure hides no column. A column is 1.05 cm a person, from zero.
+  The amber marks are the people's own numbers. The images fade before the columns rise. Reduced motion shows the end state at once.
+- The room's styles are in `mirrorroom.js`, because the museum page is at its limit for the first download.
+- The sound is a low pair of notes, the second its softer reflection from the other side. For the crowd the left side plays three notes
+  and the right side two: the AI called no one nervous. `test_museum_sound_stays_gentle` holds it to every limit.
+
+Cannot be proven here: smoothness on a real phone, real speakers, a screen reader.
