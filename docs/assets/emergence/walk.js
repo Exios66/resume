@@ -1908,7 +1908,7 @@ const polish=[.62,.55,.5,.6,.16,.5,.62,.6,.10,.58,0,.62];
 // tap() and reshaped(). Its picture is a pass that it gives to draw.furnish().
 const chambers={
   11:async (...given) => (await import("./starroom.js?v=08e0d2168f")).starroom(...given),
-  12:async (...given) => (await import("./mirrorroom.js?v=8ac661d719")).mirrorroom(...given)
+  12:async (...given) => (await import("./mirrorroom.js?v=80bc638b71")).mirrorroom(...given)
 };
 
 export async function createWalk(dialog, tiles, update, unavailable, portrait, signal) {

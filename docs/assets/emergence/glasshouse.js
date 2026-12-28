@@ -2,7 +2,7 @@
 // every mirror it meets, twice at most, and then ends in dusk. What stands in the room is a mesh. Behind each mirror the
 // room goes on, turned round, so the mesh is drawn there again: the wall hides all of it but what an opening lets through.
 import { compile } from "./render-passes.js?v=516c919b0e";
-import { doorway } from "./landmarks.js?v=1f7e2870e5";
+import { door } from "./landmarks.js?v=1f7e2870e5";
 import { meshed } from "./rooms.js?v=0034f4c23c";
 import { creased } from "./surfaces.js?v=32916c87bc";
 import { hall, bays, side, ends, figure, plinths, seats, images, names, misses, parted, beyond } from "./mirrors.js?v=d0524c6528";
@@ -11,7 +11,7 @@ const tau = PI*2, number = v => v.toFixed(4);
 const { half:W, spring:H, south:S, north:E } = hall;
 
 // --- What stands in the room ---
-// Materials: 0 brass, 1 marble, 2 dark stone, 5 the light beyond the door, 12 oak, 13 rose bead, 14 the figure's wood,
+// Materials: 0 brass, 1 marble, 2 dark stone, 5 the light behind the door, 12 oak, 13 rose bead, 14 the figure's wood,
 // 15 its joints, 16 old silver, 17 wax, 18 flame, 20 velvet.
 const piers = [-4.125,-1.375,1.375,4.125], wick = 2.02, stand = W-.27;
 const arched = (half, foot, spring, n = 24) => [[-half,foot],...Array.from({ length:n+1 },(_,i) => { const a = PI-i*PI/n; return [half*cos(a),spring+half*sin(a)]; }),[half,foot]];
@@ -35,6 +35,27 @@ function frames({ limb }) {
       limb([line[0],line.at(-1)],[thick,thick],16,8);
     }
   }
+}
+// The door back to the gallery: two glazed leaves of oak, set deep in the wall under a fan of glass.
+function wayOut({ limb, box, quad, rod, tri }) {
+  const { half, spring } = door, leaf = S-.42, edge = arched(half,0,spring), at = ([u,z], y) => [u,y,z];
+  for (const [grow,y,thick,sides] of [[.05,S+.03,.050,8],[.135,S+.01,.026,6]]) {
+    const line = arched(half+grow,0,spring).map(p => at(p,y));
+    limb(line,line.map(() => thick),16,sides);
+  }
+  // The depth of the wall, and the light beyond the glass.
+  for (let i=1;i<edge.length;i++) { quad(at(edge[i-1],S+.02),at(edge[i],S+.02),at(edge[i],leaf-.05),at(edge[i-1],leaf-.05),12); tri([0,leaf-.03,1],at(edge[i-1],leaf-.03),at(edge[i],leaf-.03),5); }
+  tri([0,leaf-.03,1],[-half,leaf-.03,0],[half,leaf-.03,0],5);
+  for (const s of [-1,1]) {
+    for (const [u,wide] of [[.045,.09],[half-.05,.10]]) box(s*u,leaf,spring/2,wide,.07,spring,12);
+    for (const [z,high] of [[.20,.40],[1.02,.10],[spring-.06,.13]]) box(s*half/2,leaf,z,half,.07,high,12);
+    for (const u of [.37,.68]) rod([s*u,leaf,.40],[s*u,leaf,spring-.1],.014,12);
+    for (const z of [.71,1.56]) rod([s*.09,leaf,z],[s*(half-.1),leaf,z],.014,12);
+    limb([[s*.075,leaf+.075,.92],[s*.075,leaf+.085,1.0],[s*.075,leaf+.085,1.12],[s*.075,leaf+.075,1.2]],[.008,.014,.014,.008],16,6);
+  }
+  for (let k=1;k<6;k++) { const a = k*PI/6; rod([.22*cos(a),leaf,spring+.22*sin(a)],[half*cos(a),leaf,spring+half*sin(a)],.014,12); }
+  limb(Array.from({ length:13 },(_,i) => [.22*cos(i*PI/12),leaf,spring+.22*sin(i*PI/12)]),Array(13).fill(.018),12,5);
+  box(0,(S+leaf)/2,.012,2*half,S-leaf+.1,.024,12);
 }
 function pier({ box, limb }, s, y) {
   box(s*(W-.045),y,.16,.10,.56,.32,12); box(s*(W-.05),y,.335,.12,.60,.03,16);
@@ -84,7 +105,7 @@ function candelabrum(kit, { x, y }) {
   }
 }
 export function furniture(kit) {
-  doorway(12,kit); frames(kit);
+  wayOut(kit); frames(kit);
   for (const s of [-1,1]) { for (const y of piers) pier(kit,s,y); }
   for (const { s, y } of seats.places) seat(kit,s,y);
   for (const at of plinths) plinth(kit,at);
@@ -148,6 +169,7 @@ const light = `
 const float W=${number(W)}, H=${number(H)}, S=${number(S)}, E=${number(E)}, bay=2.75;
 const vec3 moon=vec3(.52,.67,1.), warm=vec3(1.,.62,.30), dusk=vec3(.020,.030,.062);
 const vec3 kept=vec3(.74,.80,.86);
+float squared(float v) { return v*v; }
 float moonlit(vec3 p) {
   float x=p.x-.17*(H+W-p.z), y=p.y+.11*(H+W-p.z);
   float pane=(1.-smoothstep(.50,.74,abs(x)))*smoothstep(.03,.11,abs(fract(y/.6875)-.5))*smoothstep(.02,.07,abs(x));
@@ -236,10 +258,7 @@ vec3 gable(vec3 p, bool far, out float glow) {
   vec3 rgb=panelled(p,n,p.x,p.z);
   glow=0.;
   // Through the door: only the warmth of the gallery, behind whatever stands in the opening.
-  if (!far && (p.z<2.15 ? abs(p.x)<1.08 : length(vec2(p.x,p.z-2.15))<1.08)) {
-    float bars=max(max(line(p.x,.03,.01),line(abs(p.x)-.44,.02,.01)),line(abs(fract(p.z/.72)-.5)-.5,.02,.01));
-    glow=.10; return vec3(1.,.70,.38)*(.30+.32*smoothstep(3.2,.4,p.z))*(1.-.8*bars);
-  }
+  if (!far && (p.z<${number(door.spring)} ? abs(p.x)<${number(door.half)} : length(vec2(p.x,p.z-${number(door.spring)}))<${number(door.half)})) { glow=.08; return vec3(.40,.27,.14); }
   if (p.z>H) {
     rgb=vec3(.085,.115,.205)*(.9+.2*cloud(p.xz*2.))*(moon*.85+candles(p,n)*1.8);
     float r=length(vec2(p.x,p.z-H));
@@ -285,7 +304,7 @@ void main() {
     else if (far==along && d.y>0.) { on=vec2(abs(q.x)-${number(ends.at)},q.z); inside=arch(on,${number(ends.half)},${number(ends.foot)},${number(ends.spring)}); }
     if (inside<0.) {
       rgb=far==down ? flooring(q,fine*t/max(.12,abs(normalize(d).z)),glow) : far==along ? gable(q,d.y>0.,glow) : high ? vault(q,glow) : panelled(q,vec3(-sign(d.x),0.,0.),(fract(q.y/bay+.5)-.5)*bay,q.z);
-      if (far==along && d.y<0. && abs(q.x)<1.08 && q.z<3.23) t+=4.*step(q.z<2.15 ? abs(q.x) : length(vec2(q.x,q.z-2.15)),1.08);
+      if (far==along && d.y<0.) t+=4.*step(q.z<${number(door.spring)} ? abs(q.x) : length(vec2(q.x,q.z-${number(door.spring)})),${number(door.half)});
       break;
     }
     // Old glass: blackened at the rim, with a breath of blue all over.
@@ -338,7 +357,7 @@ void main() {
   float along=(home.x*1.3-home.y)*95.+sin(home.z*7.+home.x*9.)*1.7, grain=.5+.5*sin(along)*(1.-smoothstep(.5,2.2,fwidth(along)));
   vec3 base=material==0 ? vec3(.62,.44,.22) : material==1 ? vec3(.44,.46,.52) : material==2 ? vec3(.085,.110,.180) : material==12 ? vec3(.155,.088,.054)*(.86+.24*grain) : material==13 ? vec3(.46,.13,.16) :
     material==14 ? vec3(.74,.54,.36)*(.97+.035*sin(home.x*41.+home.y*23.+sin(home.z*5.+home.x*8.)*2.4)) : material==15 ? vec3(.44,.28,.17) : material==16 ? vec3(.62,.66,.74) : material==17 ? vec3(.86,.80,.70) : material==20 ? vec3(.085,.120,.235) : vec3(.3);
-  float up=n.z*.5+.5, graze=pow(1.-max(0.,dot(n,view)),4.);
+  float up=n.z*.5+.5, graze=squared(squared(max(0.,1.-max(0.,dot(n,view)))));
   vec3 lights=moon*(.34+.42*up)+candles(at,n)*1.7+moon*moonlit(at+vec3(0.,0.,.02))*max(0.,n.z*.8+n.x*-.2)*2.4;
   // The moon in the round window falls on whatever faces the end of the hall, and edges the rest.
   vec3 window=normalize(vec3(0.,E,4.62)-at);
@@ -347,12 +366,16 @@ void main() {
   float near=exp(-dot(at.xy-vec2(${number(figure.x)},${number(figure.y)}),at.xy-vec2(${number(figure.x)},${number(figure.y)}))*.9);
   lights+=vec3(.72,.82,1.)*near*(.30+.55*max(0.,dot(n,normalize(vec3(-.45,-.55,.70))))+.45*max(0.,dot(n,normalize(vec3(.35,.75,.55)))));
   vec3 rgb=base*lights, r=reflect(-view,n);
-  vec3 given=mix(vec3(.030,.040,.080),vec3(.20,.27,.46),smoothstep(.35,.95,r.z))+warm*lit*.42*exp(-pow((r.z-.05)*4.,2.))*(.4+.6*abs(r.x))+moon*pow(max(0.,dot(r,window)),40.)*.9;
+  vec3 given=mix(vec3(.030,.040,.080),vec3(.20,.27,.46),smoothstep(.35,.95,r.z))+warm*lit*.42*exp(-squared((r.z-.05)*4.))*(.4+.6*abs(r.x))+moon*pow(max(0.,dot(r,window)),40.)*.9;
   if (material==16 || material==0) rgb=rgb*.45+given*base*1.25;
   if (material==12 || material==14 || material==2 || material==13) rgb+=given*(.045+.30*graze);
   if (material==20) rgb+=moon*.035*graze+base*.10;
   float glow=0.;
-  if (material==5) { rgb=vec3(1.,.70,.38)*(.30+.32*smoothstep(3.2,.4,home.z)); glow=.18; }
+  if (material==5) {
+    // Lamplight behind old glass, warmest at the height of the gallery's lamps.
+    float lamp=exp(-1.1*squared(home.z-1.9)-.9*home.x*home.x);
+    rgb=vec3(1.,.70,.38)*(.16+.52*lamp)*(.94+.06*sin(home.x*31.+sin(home.z*17.)*1.5)); glow=.16*lamp;
+  }
   if (material==17) rgb+=warm*lit*.34*smoothstep(.0,.25,fract(home.z*2.));
   if (material==18) { rgb=mix(vec3(1.,.70,.34),vec3(1.,.95,.80),.6)*(.25+.95*lit); glow=.95*lit; }
   color=vec4(mix(dusk,rgb,fade)*mix(vec3(1.),vec3(.90,.97,1.05),1.-fade),glow*fade);

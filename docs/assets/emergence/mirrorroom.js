@@ -1,7 +1,7 @@
 // What a visitor does in the hall of mirrors. The plan and the numbers are in mirrors.js, the drawing in glasshouse.js.
 // The walk (walk.js) loads this the first time somebody goes in.
 import { hallPath, hallWay, hallSeat, onHallSeat } from "./mirrors.js?v=d0524c6528";
-import { glassPass } from "./glasshouse.js?v=76df48f08f";
+import { glassPass } from "./glasshouse.js?v=0765ce9907";
 
 export async function mirrorroom(draw) {
   const glass = draw.furnish(12,glassPass);
