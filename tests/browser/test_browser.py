@@ -3676,6 +3676,45 @@ def test_no_footstep_or_note_starts_with_a_click(site):
         page.close()
 
 
+def test_museum_music_resumes_on_return(site):
+    """After a long visit elsewhere, the garden's chords should restart as promptly as on first entry."""
+    browser, base = site
+    page = browser.new_page()
+    try:
+        page.goto(base + "emergence.html")
+        starts = page.evaluate("""async () => {
+          let seed = 7;
+          Math.random = () => (seed = (seed*1664525+1013904223)>>>0)/2**32;
+          const { createAmbience } = await import("./assets/emergence/ambience.js");
+          const ctx = new OfflineAudioContext(2, 44100*24, 44100);
+          const halt = ctx.suspend.bind(ctx), go = ctx.resume.bind(ctx);
+          ctx.resume = ctx.suspend = () => Promise.resolve();
+          let beat;
+          window.setInterval = f => { beat = f; return 0; };
+          const starts = [], start = AudioBufferSourceNode.prototype.start;
+          AudioBufferSourceNode.prototype.start = function(at, ...args) {
+            // Held notes loop from a scheduled start. Background noise loops start immediately.
+            if (this.loop && at > 0) starts.push(at);
+            return start.call(this, at, ...args);
+          };
+          const ambience = createAmbience(ctx);
+          ambience.stand(0, -5.5, 0, 7);
+          ambience.play("garden");
+          for (let t = .25; t < 24; t += .25) halt(t).then(() => {
+            if (t === 4) ambience.scene("hall");
+            if (t === 22) { starts.length = 0; ambience.scene("garden"); }
+            beat();
+            go();
+          });
+          await ctx.startRendering();
+          ambience.stop();
+          return starts;
+        }""")
+        assert starts and 22.99 < starts[0] < 23.01, starts
+    finally:
+        page.close()
+
+
 def test_museum_sound_stays_gentle(site):
     """The sound lies under the pictures. Rendered offline, in loudness as the ear weighs it (BS.1770): every space
     sits near the same quiet level, a whale passing or an exhibit setting off rises only a little out of it, peaks
