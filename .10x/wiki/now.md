@@ -29,7 +29,7 @@ computer always on the published laboratory) merged that day as well; its 26 fil
 #247 (three small faults a review found in #246) merged the same day. #248 (the second floor) merged on 27 December;
 its 91 files on the live site match. #249 (the wave room stays sharp on a phone) and #250 (the museum's
 images load side by side, landscape controls fit) merged that day too; on 28 December the live museum's page and three main scripts match `main` at #250. #251 (homepage spacing and phone links) followed. The Hall of Mirrors ([plan](../specs/2026-12-27-hall-of-mirrors-design.md)) is built on
-`claude/ecstatic-ride-w665ju`, in pull request #252: its look, which the owner likes, its steps, crowd and sound. It waits for the owner's yes to merge.
+`claude/ecstatic-ride-w665ju`, in pull request #252: its look, which the owner likes, its steps, crowd and sound. The owner has said yes to merging it once every check passes.
 
 ## Numbers on main
 
@@ -47,8 +47,7 @@ See [Quality bars](quality-bars.md) for what each counts.
 | PR | What | State |
 | --- | --- | --- |
 | #234 | The Mandalay Bay pages rewritten for the rebuilt game | another session's, base `main`; leave `projects/degen-llms*` to it |
-| #252 | The Hall of Mirrors, the second floor's next room | finished on `claude/ecstatic-ride-w665ju`; waits for the owner's yes |
-| #253 | What steering a neuron changes, told in the planetarium | another session's, base `main`; it adds a `diagram` hook that must join `opened[room]` in `walk.js` when both have landed |
+| #252 | The Hall of Mirrors, the second floor's next room | finished on `claude/ecstatic-ride-w665ju`; the owner has said yes, once every check passes |
 | #238 | GPAs corrected on the résumé, About and Research | another session's, base `main`; leave the GPA lines to it |
 
 The guest book stays closed until the owner sends the address of its store ([steps](../../scripts/guestbook/README.md)); it goes in

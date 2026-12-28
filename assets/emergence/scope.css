@@ -732,8 +732,9 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .rotunda.walking:is([data-space="3"],[data-space="9"],[data-space="11"]) .gallery-nav > * { flex: 1 1 0; min-width: 0; padding: 4px 2px; font-size: 14px; line-height: 1.15; white-space: normal; }
   .rotunda.walking:is([data-space="3"],[data-space="9"],[data-space="11"]) .steering { flex: 1 0 100%; padding: 0; }
   .rotunda.walking[data-space="11"] .rest { order: -2; }
-  /* What is written about the atlas is at the room's door. */
-  .rotunda.walking[data-space="11"] .gallery-nav a { display: none; }
+  /* Five buttons, and a seat's now and then: each is as wide as its longest word asks. Where six do not fit, the seat's stands in for Case study. */
+  .rotunda.walking[data-space="11"] .gallery-nav > :not(.steering) { flex: 1 1 min-content; }
+  @media (max-width: 359px) { .rotunda.walking[data-space="11"] .gallery-nav:has(.rest:not([hidden])) a { display: none; } }
   .rotunda:not(.walking) .gallery-nav:has(.approach[hidden]):has(a:not([hidden]),.observe:not([hidden])) { grid-template-columns: 48px 1fr 48px; }
   .rotunda:not(.walking) .gallery-nav:has(a:not([hidden]),.observe:not([hidden])) {
     display: grid; grid-template-columns: 48px 1fr 1fr 48px; width: min(100%,370px);
@@ -792,10 +793,10 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 /* On any phone on its side the planetarium's console keeps its two rows, beside the words. */
 @media (max-height: 510px) and (min-width: 601px) {
   .rotunda.walking[data-space="11"] .gallery-nav { flex: none; flex-wrap: wrap; gap: 3px 6px; width: min(56%,440px); }
-  .rotunda.walking[data-space="11"] .gallery-nav > * { flex: 1 1 0; min-width: 0; padding: 4px 6px; line-height: 1.15; white-space: normal; }
+  .rotunda.walking[data-space="11"] .gallery-nav > * { flex: 1 1 0; min-width: 0; padding: 4px 2px; line-height: 1.15; white-space: normal; }
+  .rotunda.walking[data-space="11"] .gallery-nav > :not(.steering) { flex: 1 1 min-content; }
   .rotunda.walking[data-space="11"] .rest { order: -2; }
   .rotunda.walking[data-space="11"] .steering { flex: 1 0 100%; padding: 0; & > * { flex: 1 1 0; min-width: 44px; padding: 0 4px; } }
-  .rotunda.walking[data-space="11"] .gallery-nav a { display: none; }
 }
 @media (max-height: 510px) and (max-width: 600px) {
   .rotunda :is(.compass,.hud) { top: 112px; }

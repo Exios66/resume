@@ -5181,7 +5181,7 @@ class _Hands:
             7: {"identify", "Feed the koi"},
             9: {"begin", "Touch the water", "Sit down"},
             10: set(),      # nothing to press until one stands before the lift, a door or a bench
-            11: {"identify", "begin", "Push at random", "What is left"} | ({"Case study"} if self.width > 600 else set()),
+            11: {"identify", "begin", "Push at random", "What is left", "Case study"},
             12: {"Case study", "begin", "See the crowd"},
         }
         study = {"Case study" if self.space in (1, 5, 8) else "Study notes", "begin"} if self.room else set()
@@ -7054,10 +7054,14 @@ def test_the_steering_is_one_instrument_in_every_room(site, width, height):
             beside = dialog.evaluate("""d => { const b = d.querySelector('.rest'), s = d.querySelector('.steering'), was = [b.hidden, b.textContent];
               b.hidden = false; b.textContent = 'Stand up';
               const r = s.getBoundingClientRect(), e = b.getBoundingClientRect(), wide = b.scrollWidth <= b.clientWidth + 1;
-              [b.hidden, b.textContent] = was; return { x: r.x, y: r.y, width: r.width, height: r.height, whole: wide && e.left >= 0 && e.right <= innerWidth }; }""") if space in (6, 9, 10, 11, 12) else None
+              const rows = [...d.querySelectorAll('.gallery-nav > :not(.steering)')].filter(o => o.checkVisibility()).map(o => o.getBoundingClientRect());
+              [b.hidden, b.textContent] = was; return { x: r.x, y: r.y, width: r.width, height: r.height, whole: wide && e.left >= 0 && e.right <= innerWidth,
+                tallest: Math.max(...rows.map(o => o.height)), rows: new Set(rows.map(o => Math.round(o.top))).size }; }""") if space in (6, 9, 10, 11, 12) else None
             assert dialog.locator(".steering").bounding_box() == pytest.approx(place, abs=.6), (space, "the steering moves")
             if beside:
                 assert beside.pop("whole"), (space, "the seat's button is cut")
+                assert beside.pop("tallest") < 47, (space, "a word is broken to fit")
+                assert beside.pop("rows") == 1 or width > 700, (space, "a row more for the seat")
                 assert beside == pytest.approx(place, abs=.6), (space, "the steering moves for a seat")
             steering = dialog.get_by_role("group", name="Movement")
             expect(steering.get_by_role("button")).to_have_count(5)
@@ -8997,6 +9001,75 @@ def _in_the_planetarium(page, base):
     dialog.evaluate("d => d.dispatchEvent(new CustomEvent('through', { detail: 11 }))")
     expect(dialog).to_have_attribute("data-space", "11", timeout=ROOM_OPENS)
     return dialog
+
+
+@pytest.mark.parametrize("width,height", [(375, 812), (1280, 800)])
+def test_planetarium_steering_replays_selected_neuron(site, width, height):
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
+    atlas = ROOT / "assets/emergence/atlas"
+    stories = json.loads((atlas / "stories.json").read_text())
+    prompt = stories["openings"][stories["opening"]]
+    try:
+        dialog = _in_the_planetarium(page, base)
+        expect(dialog.locator(".caption")).to_contain_text("steering")
+        for card in stories["curated"][:2]:
+            dialog.locator(".species").click()
+            layer, neuron = card["layer"], card["neuron"]
+            ring = json.loads((atlas / f"ring-{layer}.json").read_text())
+            link = dialog.locator(".gallery-nav a")
+            expect(link).to_be_visible()
+            place = dialog.locator(".gallery-nav .steering").bounding_box()
+            link.focus()
+            page.keyboard.press("Enter")
+            panel = page.locator(".reader .sweep")
+            expect(panel.locator("header")).to_contain_text(f"Layer {layer} · Neuron {neuron}")
+            expect(panel.locator("svg text")).to_have_count(8)
+            # Only the diagram needs its own backdrop. Keep the controls in system colors.
+            page.emulate_media(forced_colors="active", color_scheme="light")
+            expect(panel.locator("svg")).to_have_css("background-color", "rgb(9, 24, 44)", timeout=1500)
+            expect(panel.locator(".modes button").first).to_have_css("forced-color-adjust", "auto")
+            page.emulate_media(forced_colors="none")
+            # The diagram has styles of its own, which leave the museum's controls alone.
+            assert dialog.locator(".gallery-nav .steering").bounding_box() == place
+            for mode, ending in [("Steer", ring["neurons"][neuron][1]), ("Random", ring["random"][0][2]),
+                                 ("No push", prompt["plain"])]:
+                button = panel.get_by_role("button", name=mode, exact=True)
+                button.click()
+                expect(button).to_have_attribute("aria-pressed", "true")
+                expect(panel.locator(".output bdi")).to_have_text(prompt["text"])
+                expect(panel.locator(".output span")).to_have_text(ending)
+                assert panel.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+            page.keyboard.press("Escape")
+            expect(dialog).to_have_attribute("data-space", "11")
+            expect(link).to_be_focused()
+    finally:
+        page.close()
+
+
+def test_planetarium_diagram_is_optional(site):
+    browser, base = site
+    page = browser.new_page(reduced_motion="reduce")
+    requests = []
+
+    def drop(route):
+        requests.append(route.request.url)
+        route.abort()
+
+    try:
+        page.route("**/steering.js*", drop)
+        dialog = _in_the_planetarium(page, base)
+        assert not requests
+        dialog.locator(".gallery-nav a").click()
+        expect(page.locator(".reader h1")).to_have_text("Neuron Atlas")
+        expect(page.locator(".reader-body")).to_contain_text("The diagram could not load")
+        expect(page.locator(".reader-body")).to_contain_text("What the controls changed")
+        assert requests
+        page.keyboard.press("Escape")
+        dialog.locator(".begin").click()
+        expect(dialog.locator(".caption .spoken")).to_contain_text("He hid under his bed")
+    finally:
+        page.close()
 
 
 @pytest.mark.parametrize("width, height, least", [(320, 568, 14), (375, 812, 20), (568, 320, 14), (640, 360, 15), (812, 375, 17), (1280, 800, 28)])

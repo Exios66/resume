@@ -1,5 +1,5 @@
 // The compass: a small plan of the space a visitor is in, which opens in place without leaving the walk.
-import { spaces, limits, routes } from "./rooms.js?v=0034f4c23c";
+import { spaces, limits, routes } from "./rooms.js?v=f7f7b0ae95";
 import { bays, tour } from "./bays.js?v=0d1e582777";
 import { lectern } from "./lectern.js?v=c7a4c69dfb";
 import { gardenChart, pond } from "./garden.js?v=6d4d5ddd22";

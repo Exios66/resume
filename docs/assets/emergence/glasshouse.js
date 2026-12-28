@@ -3,7 +3,7 @@
 // room goes on, turned round, so the mesh is drawn there again: the wall hides all of it but what an opening lets through.
 import { compile } from "./render-passes.js?v=516c919b0e";
 import { door } from "./landmarks.js?v=1f7e2870e5";
-import { meshed } from "./rooms.js?v=0034f4c23c";
+import { meshed } from "./rooms.js?v=f7f7b0ae95";
 import { creased } from "./surfaces.js?v=32916c87bc";
 import { hall, bays, side, ends, figure, plinths, seats, images, names, steps, always, crowd, columns, bands, parted, beyond } from "./mirrors.js?v=2eefd1524c";
 const { sin, cos, PI, max, min, abs, exp } = Math;

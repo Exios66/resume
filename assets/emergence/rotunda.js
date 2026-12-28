@@ -457,7 +457,7 @@ export function createGallery(dialog, models, portrait, observe) {
   }
   // The rooms that open off the gallery upstairs: the case study each belongs to, and what is said of it at its door.
   const studies = {
-    11:{ href:"projects/neuron-atlas.html", title:"Neuron Atlas", note:"A sky of 8,192 stars, one for each neuron of a small AI that writes children’s stories." },
+    11:{ href:"projects/neuron-atlas.html", title:"Neuron Atlas", note:"Neuron Atlas maps 8,192 neurons as stars. Step inside to steer a story and compare a random push." },
     12:{ href:"projects/psychometric-digital-twin.html", title:"The Psychometric Digital Twin", note:"Two machines guessed how nervous 241 people feel when they speak. See how good a likeness each one made." }
   };
   const beyond = target => typeof target==="string" && target.startsWith("door ") ? Number(target.slice(5)) : null;
@@ -847,7 +847,8 @@ export function createGallery(dialog, models, portrait, observe) {
   step.onclick = () => move(0, !near);
   // The case study, or a study's notes, opens beside the exhibit. The link stays a link, so a visitor can
   // still open the page itself in a tab of its own.
-  const reader = createReader(dialog,models,{ enterSky:observe, hold:on => walk?.hold(on) });
+  const reader = createReader(dialog,models,{ enterSky:observe, hold:on => walk?.hold(on),
+    diagram:url => url.endsWith(studies[11].href) ? walk?.diagram() : null });
   open.onclick = () => reader.notes(exhibits[index].study);
   link.onclick = event => {
     if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;

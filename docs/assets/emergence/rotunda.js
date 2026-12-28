@@ -1,10 +1,10 @@
 // The guided hall: a panorama from its centre and one close-up per exhibit, all rendered from the
 // walk's own scene (scripts/build/make-hall.cjs), so stepping into Free walk changes nothing but freedom.
-import { spaces, routes } from "./rooms.js?v=0034f4c23c";
-import { floorPlan } from "./floor-plan.js?v=4d96cd9913";
+import { spaces, routes } from "./rooms.js?v=f7f7b0ae95";
+import { floorPlan } from "./floor-plan.js?v=c150a0235b";
 import { bays, tour, isGallery, swing } from "./bays.js?v=0d1e582777";
 import { kinds } from "./mailroom.js?v=9912c6b08e";
-import { createReader } from "./reader.js?v=b40b8819a9";
+import { createReader } from "./reader.js?v=58cfe7c88d";
 import { lectern } from "./lectern.js?v=c7a4c69dfb";
 import { lift as cage } from "./lift.js?v=57c751d7c9";
 const turn = Math.PI / 3;
@@ -457,7 +457,7 @@ export function createGallery(dialog, models, portrait, observe) {
   }
   // The rooms that open off the gallery upstairs: the case study each belongs to, and what is said of it at its door.
   const studies = {
-    11:{ href:"projects/neuron-atlas.html", title:"Neuron Atlas", note:"A sky of 8,192 stars, one for each neuron of a small AI that writes children’s stories." },
+    11:{ href:"projects/neuron-atlas.html", title:"Neuron Atlas", note:"Neuron Atlas maps 8,192 neurons as stars. Step inside to steer a story and compare a random push." },
     12:{ href:"projects/psychometric-digital-twin.html", title:"The Psychometric Digital Twin", note:"Two machines guessed how nervous 241 people feel when they speak. See how good a likeness each one made." }
   };
   const beyond = target => typeof target==="string" && target.startsWith("door ") ? Number(target.slice(5)) : null;
@@ -615,7 +615,7 @@ export function createGallery(dialog, models, portrait, observe) {
       refocus();
     };
     try {
-      const { createWalk } = await import("./walk.js?v=a68fdb1c3a").catch(error => { throw Object.assign(error,{ again:true }); });
+      const { createWalk } = await import("./walk.js?v=94fec4c325").catch(error => { throw Object.assign(error,{ again:true }); });
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       // Kept from here on, so closing the museum lets go of it like any other.
@@ -847,7 +847,8 @@ export function createGallery(dialog, models, portrait, observe) {
   step.onclick = () => move(0, !near);
   // The case study, or a study's notes, opens beside the exhibit. The link stays a link, so a visitor can
   // still open the page itself in a tab of its own.
-  const reader = createReader(dialog,models,{ enterSky:observe, hold:on => walk?.hold(on) });
+  const reader = createReader(dialog,models,{ enterSky:observe, hold:on => walk?.hold(on),
+    diagram:url => url.endsWith(studies[11].href) ? walk?.diagram() : null });
   open.onclick = () => reader.notes(exhibits[index].study);
   link.onclick = event => {
     if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;

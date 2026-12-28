@@ -3077,6 +3077,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   return {
     dispose, prepare, takeLift,
+    diagram:() => opened[room]?.diagram?.(),
     // Back out of a room upstairs, on to the gallery in front of its door.
     backUpstairs() {
       const { turn, stand } = upper.portals.find(portal => portal.room===room);

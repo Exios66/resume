@@ -1,7 +1,7 @@
 import { portraitCard } from "./field-guide.js?v=afa37efbba";
 import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=516c919b0e";
-import { compass } from "./compass.js?v=7452f1b1f5";
-import { interior, hallAdditions, meshed, gardenPath, roomPath } from "./rooms.js?v=0034f4c23c";
+import { compass } from "./compass.js?v=9a0c11a7d6";
+import { interior, hallAdditions, meshed, gardenPath, roomPath } from "./rooms.js?v=f7f7b0ae95";
 import { shoal, reefSources, species, counts, reach, casters, firsts } from "./reef.js?v=d7d2e374b9";
 import { pond, pondField, overWater, residents } from "./garden.js?v=6d4d5ddd22";
 import { bathysphere, dome, lamps, signs, signSize, screenHigh, curtainHigh, arrival, aquariumPath, clearSight, seatBy, onSeat, standing } from "./aquarium.js?v=87ae608a10";
@@ -1912,8 +1912,8 @@ const polish=[.62,.55,.5,.6,.16,.5,.62,.6,.10,.58,0,.62];
 // and gives a visitor all that the walk needs to know of it: title, stop (where one arrives), buttons, path, seats, enter(),
 // tap() and reshaped(). Its picture is a pass that it gives to draw.furnish().
 const chambers={
-  11:async (...given) => (await import("./starroom.js?v=08e0d2168f")).starroom(...given),
-  12:async (...given) => (await import("./mirrorroom.js?v=fcb2cf4945")).mirrorroom(...given)
+  11:async (...given) => (await import("./starroom.js?v=cd28486105")).starroom(...given),
+  12:async (...given) => (await import("./mirrorroom.js?v=3c2889a51d")).mirrorroom(...given)
 };
 
 export async function createWalk(dialog, tiles, update, unavailable, portrait, signal) {
@@ -3077,6 +3077,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   return {
     dispose, prepare, takeLift,
+    diagram:() => opened[room]?.diagram?.(),
     // Back out of a room upstairs, on to the gallery in front of its door.
     backUpstairs() {
       const { turn, stand } = upper.portals.find(portal => portal.room===room);
