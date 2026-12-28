@@ -8,8 +8,8 @@ updated: 2026-12-28
 # History
 
 - #255 sped up the browser suite and fixed Wave Lab and Flight Deck visibility.
-- #254 shortened featured projects and improved museum touch navigation.
 - #252 added the Hall of Mirrors upstairs.
+- #254 shortened featured projects and improved museum touch navigation.
 - #253 adds the Neuron Atlas steering comparison to the planetarium.
 - #251 separates mobile navigation targets and improves homepage spacing.
 - #250 loads museum images in parallel and fits landscape controls.
