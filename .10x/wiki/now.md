@@ -29,9 +29,10 @@ computer always on the published laboratory) merged that day as well; its 26 fil
 #247 (three small faults a review found in #246) merged the same day. #248 (the second floor) merged on 27 December;
 its 91 files on the live site match. #249 keeps the wave room sharp on a phone. #250 improved museum image loading and landscape
 controls. #251 increased mobile navigation spacing. In #253 the planetarium gained a [Neuron Atlas comparison](areas/second-floor.md)
-with recorded continuations for the selected neuron, a random control and a baseline. #252, the Hall of Mirrors
-([plan](../specs/2026-12-27-hall-of-mirrors-design.md)), merged on 28 December, and its files on the live site match. #257 corrected
-the GPAs the same day: 3.56 for the M.S. and 3.79 for the B.S.
+with recorded continuations for the selected neuron, a random control and a baseline. #254 shortened the homepage and improved museum
+touch navigation. #252, the Hall of Mirrors ([plan](../specs/2026-12-27-hall-of-mirrors-design.md)), merged on 28 December, and its files
+on the live site match. #255 sped up browser checks and fixed Wave Lab and Flight Deck visibility. #257 corrected the GPAs: 3.56 for the
+M.S. and 3.79 for the B.S. #256 brings the museum's music back promptly on a return visit.
 
 ## Numbers on main
 
@@ -49,7 +50,7 @@ See [Quality bars](quality-bars.md) for what each counts.
 | PR | What | State |
 | --- | --- | --- |
 | #234 | The Mandalay Bay pages rewritten for the rebuilt game | another session's, base `main`; leave `projects/degen-llms*` to it |
-| from `claude/ecstatic-ride-w665ju` | Research names both universities at the top, with links, and Parkside comes before the independent work | waits for the owner's yes |
+| #258 | Research names both universities at the top, with links, and Parkside comes before the independent work | the owner has said yes, once every check passes |
 | #238 | An older draft of the GPA correction | replaced by #257, which has merged; the owner can close it |
 
 The guest book stays closed until the owner sends the address of its store ([steps](../../scripts/guestbook/README.md)); it goes in
@@ -70,14 +71,11 @@ or unpublished.
 - `scripts/evidence/publish.py` and `scripts/wiki/kg.py`: split their long `main` functions, in a pull request of their own to
   `main` (owner's review of #206).
 - Owner decisions: [Owner](owner.md) lists what is waiting (Clarity ID, #71 employment, cover signoff).
-- A pull request of its own makes the test suite faster and the same on every platform (owner's
-  request, 22 December 2026). Baseline that day with four workers and software-drawn 3D: 839 passed, 2 skipped in
-  17:07, then the four chaos runs. Every test stays; time per test is measured first, then waits, worker balance
-  and a way to run one area alone. Measured 23 December on four processors: 886 tests hold 2,409 s of work, 98% of it in
-  `test_browser.py`, and take 1,061 s; perfectly shared they would take about 600 s, so slow tests are bunching at the end.
-  `test_every_control_answers_in_every_space` alone is 587 s, and the first five museum tests are 43% of the total.
-  `--dist worksteal` by itself is not safe: it put software-drawn 3D tests side by side and one missed its 20 s limit. Make
-  the 3D tests cheaper first (few of them need the picture), then share them out.
+- Measure the slowest browser tests again on hardware and software rendering. Since #255 the parallel gate uses
+  `--dist=worksteal` for its main phase and reports the ten slowest phases in each run. Selected control tests use
+  `_UNDRAWN` to skip triangle drawing. Separate tests render all 14 spaces at phone and desktop widths.
+  Use the [focused museum command](../../scripts/hillclimb/README.md) for a single-area run and compare timings
+  with the full gate before changing worker counts.
 - Next hill-climb segment: fix the measure bar for nested lists (MapReduce artefact) at a segment
   boundary ([Hill-climb](areas/hillclimb.md)).
 - In-flight branches that still add files under `.10x/reviews/` must publish them with
