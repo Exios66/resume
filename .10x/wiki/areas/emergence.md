@@ -2,13 +2,14 @@
 title: Studies in Emergence
 summary: The attractor artwork (spec #199, released with the museum in #206) and the Owlcot terminal gateway (#207), with its boot and boot-down scenes.
 tags: [area, feature, emergence]
-updated: 2026-12-26
+updated: 2026-12-28
 ---
 
 # Studies in Emergence
 
-A mathematical artwork: three dynamical systems integrated live and drawn on a canvas. Spec:
-[.10x/specs/emergence/](../../specs/emergence/README.md) (merged in #199, nothing published).
+In the rotunda, swipe sideways to turn. Vertical touch drags cancel a tap. In the 3D walk, slide a finger between arrows to change direction without lifting. The original button keeps pointer capture until release or cancellation. Run `test_museum_touch_swipes_and_sliding_direction` for the Chromium touch regression and see [Sustained aquarium rendering](../../../scripts/hillclimb/README.md#sustained-aquarium-rendering) for the desktop and emulated phone benchmark.
+
+A mathematical artwork: three dynamical systems integrated live and drawn on a canvas. Spec [.10x/specs/emergence/](../../specs/emergence/README.md) (merged in #199, nothing published).
 
 ## The studies (#206)
 
@@ -113,7 +114,5 @@ harness when the museum grows.
 
 ## Release review
 
-Open Home → Explore → Open the Owlcot terminal → Log in → Museum. No password is required.
-The terminal is at `emergence.html`. The garden and aquarium require WebGL 2; the guided museum does not.
-The [development plan](../../specs/emergence/museum.md) tracks physical-device checks,
-[owner approval](../owner.md), [evidence](../evidence.md), Pages deployment and recovery. The consolidated release is #206.
+Open Home → Explore → Open the Owlcot terminal → Log in → Museum. No password is required. The terminal is at `emergence.html`. The garden and aquarium require WebGL 2; the guided museum does not.
+The [development plan](../../specs/emergence/museum.md) tracks physical-device checks, [owner approval](../owner.md), [evidence](../evidence.md), Pages deployment and recovery. The consolidated release is #206.

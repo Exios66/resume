@@ -27,9 +27,11 @@ the live site match `main`. #245 (a quieter garden, much less hiss, lapping wave
 heard it; its files match too, and the sound test passes on the live site. #246 (the aquarium's chandelier and dark frame, and the Tide hall's
 computer always on the published laboratory) merged that day as well; its 26 files on the live site match, and its tests pass there.
 #247 (three small faults a review found in #246) merged the same day. #248 (the second floor) merged on 27 December;
-its 91 files on the live site match. #249 (the wave room stays sharp on a phone) and #250 (the museum's
-images load side by side, landscape controls fit) merged that day too; on 28 December the live museum's page and three main scripts match `main` at #250. #251 (homepage spacing and phone links) followed. The Hall of Mirrors ([plan](../specs/2026-12-27-hall-of-mirrors-design.md)) is built on
-`claude/ecstatic-ride-w665ju`, in pull request #252: its look, which the owner likes, its steps, crowd and sound. The owner has said yes to merging it once every check passes.
+its 91 files on the live site match. #249 keeps the wave room sharp on a phone. #250 improved museum image loading and landscape
+controls. #251 increased mobile navigation spacing. In #253 the planetarium gained a [Neuron Atlas comparison](areas/second-floor.md)
+with recorded continuations for the selected neuron, a random control and a baseline. The Hall of Mirrors
+([plan](../specs/2026-12-27-hall-of-mirrors-design.md)) is built on `claude/ecstatic-ride-w665ju`, in pull request #252: its look,
+which the owner likes, its steps, crowd and sound. The owner has said yes to merging it once every check passes.
 
 ## Numbers on main
 
@@ -46,6 +48,7 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
+| #252 | [Hall of Mirrors](../specs/2026-12-27-hall-of-mirrors-design.md) | Separate second-floor draft |
 | #234 | The Mandalay Bay pages rewritten for the rebuilt game | another session's, base `main`; leave `projects/degen-llms*` to it |
 | #252 | The Hall of Mirrors, the second floor's next room | finished on `claude/ecstatic-ride-w665ju`; the owner has said yes, once every check passes |
 | #238 | GPAs corrected on the résumé, About and Research | another session's, base `main`; leave the GPA lines to it |

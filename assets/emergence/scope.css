@@ -368,7 +368,7 @@ html:not(.measuring) body:has(.departure[open]) { overflow: hidden; }
 }
 
 .rotunda {
-  --brass: #f2d29d; --ink: #fff3dc; --glass: #0a1425de; --line: #f2d29d52;
+  --brass: #f2d29d; --on-brass: #151925; --ink: #fff3dc; --glass: #0a1425de; --line: #f2d29d52;
   width: 100%; height: 100%; max-width: none; max-height: none;
   margin: 0; padding: 0; border: 0; overflow: hidden;
   background: #090e21; color: #fff7e6; font: 14px/1.5 var(--sans, system-ui);
@@ -430,14 +430,15 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 .rotunda .gallery-nav > :is(:first-child,:last-child) { font-size: 20px; padding: 6px 10px; width: 50px; }
 .rotunda .steering > * { min-height: 44px; min-width: 52px; padding-block: 0; }
 /* One solid brass button at a time: the way on from here. A tool that is on is marked in brass, not filled. */
-.rotunda :is(.enter-room,.begin) { color: #151925; background: var(--brass); border-color: var(--brass); }
+.rotunda :is(.enter-room,.begin) { color: var(--on-brass); background: var(--brass); border-color: var(--brass); }
 .rotunda .tools > [aria-pressed="true"] { color: var(--brass); box-shadow: -1px -1px 0 #f2d29d2e, inset 0 -3px 0 var(--brass); }
 .rotunda .sound[aria-pressed="true"] { text-decoration: underline 2px; text-underline-offset: 4px; } /* a marker forced colours keep */
 @media (hover: hover) {
   .rotunda :is(button,a,select):hover { background: #fff0c7; border-color: #fff0c7; color: #081426; }
   .rotunda .tools > [aria-pressed="true"]:hover { color: #081426; }
 }
-.rotunda .gallery-nav button:active { background: var(--brass); color: #151925; }
+.rotunda .gallery-nav button:is(:active,.touch-held) { background: var(--brass); color: var(--on-brass); }
+.rotunda .gallery-nav:has(.touch-held) [data-walk]:active:not(.touch-held) { background: var(--glass); color: var(--ink); }
 .rotunda :focus-visible { outline: 3px solid #a9faff; outline-offset: 3px; }
 /* Walking with the keys is not going through the buttons: the ring waits for the next Tab. */
 .rotunda.by-foot :is(.gallery-top *,.gallery-base *,.compass):focus-visible { outline-color: transparent; }

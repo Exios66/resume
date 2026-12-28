@@ -2,10 +2,14 @@
 title: History
 summary: One line per shipped change or milestone, newest first. Full narrative is in .10x/archive/.
 tags: [history]
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 
 # History
+
+- #253 adds the Neuron Atlas steering comparison to the planetarium.
+- #251 separates mobile navigation targets and improves homepage spacing.
+- #250 loads museum images in parallel and fits landscape controls.
 
 - #209 updates Mailroom-ML to 0.3.1 and Neuron Atlas to 1.0.0 with the replication results.
 
@@ -15,7 +19,6 @@ evidence. Long-form notes up to 19 December 2026 are in
 
 | Date | PR or run | What shipped |
 | --- | --- | --- |
-| 2026-12-28 | #253 | What steering one neuron changes in a story, told in the planetarium's case study |
 | 2026-12-27 | #249 | The museum's picture gets its sharpness back after a stall, and keeps it on a phone held to 30 frames a second; a reviewed plan for the Hall of Mirrors |
 | 2026-12-27 | #248 | The museum's second floor, Minds and machines: a lift, a gallery round the vault and the Neuron Atlas planetarium, where the AI's recorded stories are written across the sky |
 | 2026-12-26 | #247 | A Wave Laboratory that never answers is given up after twelve seconds, and the lines along the aquarium tunnel's floor are dark steel |
