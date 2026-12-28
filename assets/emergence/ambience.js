@@ -417,6 +417,9 @@ export function createAmbience(ctx) {
     stone(to, at) { note(to, at, 132, 88, .08, .016, .012); puff(to, at, .09, .0055, .6); },
     wood(to, at) { note(to, at, 168, 112, .10, .018, .012); note(to, at, 300, 240, .06, .004, .012); puff(to, at, .08, .0035, .5); }
   };
+  // Regular phrases enter one second into the crossfade, including after a long absence.
+  // Keep irregular sounds scattered so the whole room doesn't call at once.
+  const firstBeat = ([low, high], spatial) => low === high ? 1 : (spatial ? high : low)*random();
   function ready(name) {
     const bed = beds[name];
     if (!bed.gain) {
@@ -433,7 +436,7 @@ export function createAmbience(ctx) {
         (pan ? (g.connect(pan), pan) : g).connect(bed.gain);
         if (source.echo) g.connect(gain(source.echo)).connect(bed.echo);
         source.build(g, k);
-        return { ...source, spot, gain:g, pan, next: source.every && ctx.currentTime+(source.every[0] === source.every[1] ? 1 : source.every[spot ? 1 : 0]*random()) };
+        return { ...source, spot, gain:g, pan, next: source.every && ctx.currentTime+firstBeat(source.every, spot) };
       }));
       settle(bed, .05);
       bed.next = bed.every && ctx.currentTime+bed.every[0]*random();
@@ -466,7 +469,7 @@ export function createAmbience(ctx) {
     for (const v of [bed, ...bed.voices]) {
       if (!v.every) continue;
       // A bed returned to after a while starts afresh rather than catching up.
-      if (v.next < now-1) v.next = now+v.every[0]*random();
+      if (v.next < now-1) v.next = now+firstBeat(v.every, v.spot);
       while (v.next < now+.5) {
         v.event(v.gain, max(v.next, now+.02));
         v.next += v.every[0]+random()*(v.every[1]-v.every[0]);
