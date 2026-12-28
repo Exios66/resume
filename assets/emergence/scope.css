@@ -449,7 +449,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   &::before { content: ""; order: -1; flex: 0 0 100%; margin-bottom: -8px; }
   & .species { order: -6; } & .begin { order: -5; } & .feed { order: -4; } & .sail { order: -3; } & a { order: -2; } & .rest { order: 1; }
 }
-.rotunda[data-space="6"] .aquarium, .rotunda[data-space="7"] .garden, .rotunda[data-space="9"] .waves, .rotunda:is([data-space="10"],[data-space="11"]) .upstairs, .rotunda.in-room .guest-book { display: none; }
+.rotunda[data-space="6"] .aquarium, .rotunda[data-space="7"] .garden, .rotunda[data-space="9"] .waves, .rotunda.living:not([data-space="6"],[data-space="7"],[data-space="9"]) .upstairs, .rotunda.in-room .guest-book { display: none; }
 /* What the planetarium writes in the air, for someone who listens. */
 .rotunda .spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -475,7 +475,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 .rotunda.observing :is(.gallery-top,.gallery-base):is(.by-foot *, :not(:has(:focus-visible))) :is(button,a,select) { pointer-events: none; }
 /* The living rooms keep the view open: a light shade, clearer glass, no second museum title,
    a compact placard and a smaller map. */
-.rotunda:is([data-space="6"],[data-space="7"],[data-space="9"],[data-space="10"],[data-space="11"]) {
+.rotunda.living {
   --glass: #0a142594;
   .gallery-top { background: linear-gradient(#0308176b, transparent); padding-bottom: 24px; }
   .gallery-base { background: linear-gradient(transparent, #050a1899 50%, #050a18c4); padding-top: 44px; }
@@ -484,8 +484,8 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .caption { font-size: 14px; }
 }
 @media (max-width: 600px) {
-  .rotunda:is([data-space="6"],[data-space="7"],[data-space="9"],[data-space="10"],[data-space="11"]) .gallery-top { padding-bottom: 12px; }
-  .rotunda:is([data-space="6"],[data-space="7"],[data-space="9"],[data-space="10"],[data-space="11"]) .gallery-base { padding-block: 24px max(14px,env(safe-area-inset-bottom)); gap: 10px; }
+  .rotunda.living .gallery-top { padding-bottom: 12px; }
+  .rotunda.living .gallery-base { padding-block: 24px max(14px,env(safe-area-inset-bottom)); gap: 10px; }
 }
 /* The reading panel: a page from the catalogue, laid beside the exhibit. It keeps the site's own paper and ink. */
 .reader {
@@ -679,7 +679,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   }
 }
 @media (min-width: 761px) and (min-height: 551px) {
-  .rotunda:is([data-space="6"],[data-space="7"],[data-space="9"],[data-space="10"],[data-space="11"]) .compass:not([aria-expanded="true"]) { width: 96px; height: 96px; }
+  .rotunda.living .compass:not([aria-expanded="true"]) { width: 96px; height: 96px; }
 }
 @media (max-width: 1020px) {
   .rotunda.walking[data-space="11"] .gallery-nav { justify-content: center; }

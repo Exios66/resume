@@ -520,7 +520,7 @@ export function createGallery(dialog, models, portrait, observe) {
     // The computer's screen belongs to the room it stands in.
     document.querySelector(":is(.terminal,.lab)[open]")?.close();
     canvas.hidden = false;
-    dialog.classList.remove("walking","in-room");
+    dialog.classList.remove("walking","in-room","living");
     delete dialog.dataset.space;
     walkButton.setAttribute("aria-pressed","false");
     walkButton.textContent = "Free walk";
@@ -574,6 +574,7 @@ export function createGallery(dialog, models, portrait, observe) {
     drop();
     dialog.classList.add("walking");
     dialog.classList.toggle("in-room",destination>=0);
+    dialog.classList.toggle("living",isGallery(destination));
     dialog.dataset.space = String(destination);
     walkButton.setAttribute("aria-pressed","true");
     walkButton.textContent = wayOut(destination);

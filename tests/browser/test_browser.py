@@ -5116,7 +5116,7 @@ class _Hands:
         elif self.space == 11:
             shown |= {"identify", "begin", "Push at random", "What is left"} | ({"Case study"} if self.width > 600 else set())
         elif self.space == 12:
-            shown |= {"Case study"} if self.width > 600 else set()
+            shown.add("Case study")
         elif self.space == 10:
             pass      # nothing to press until one stands before the lift, the door or a bench
         elif self.room:
