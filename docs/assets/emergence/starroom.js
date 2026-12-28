@@ -14,7 +14,7 @@ const fetched = async (name, kind) => {
 const upward = .56;
 // draw: the walk's renderer. visitor: where they stand, the clock, and how to say, sound and show something.
 export async function starroom(draw, visitor) {
-  const [{ domePass }, bytes, stories] = await Promise.all([import("./dome.js?v=3a6928a856"),fetched("atlas/sky.bin?v=d56d2dee2a","arrayBuffer"),fetched("atlas/stories.json?v=1b004e2565","json")]);
+  const [{ domePass }, bytes, stories] = await Promise.all([import("./dome.js?v=48767938fb"),fetched("atlas/sky.bin?v=d56d2dee2a","arrayBuffer"),fetched("atlas/stories.json?v=1b004e2565","json")]);
   draw.openSky({ domePass });
   const sky = draw.sky, words = guide(stories), rings = [];
   const stars = charted(new Uint8Array(bytes));
@@ -90,6 +90,15 @@ export async function starroom(draw, visitor) {
   };
   return {
     ...actions,
+    // Only the reader needs the schematic. A missing module leaves the case study usable.
+    diagram() {
+      const star = last, slot = document.createElement("div");
+      slot.textContent = "Opening the steering diagram…";
+      import("./steering.js?v=833b21bab6").then(({ steering }) => {
+        if (slot.isConnected) slot.replaceWith(steering(stories,star,ring));
+      }).catch(() => { slot.textContent = "The diagram could not load. Read the recorded results below."; });
+      return slot;
+    },
     enter(calm) {
       asked++;
       turned = -1;

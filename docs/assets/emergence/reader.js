@@ -71,7 +71,7 @@ const inside = href => href.startsWith(site.href) && /\.html(#.*)?$/.test(href);
 const bare = href => href.split("#")[0];
 
 // models: the studies' own drawing (assets/js/emergence.js). enterSky(i) leaves the museum for study i.
-export function createReader(gallery, models, { enterSky, hold }) {
+export function createReader(gallery, models, { enterSky, hold, diagram }) {
   const back = make("button", { className:"reader-back", textContent:"← Back", hidden:true });
   const full = make("a", { className:"reader-full", textContent:"Open full page ↗", target:"_blank", rel:"noopener" });
   const close = make("button", { className:"reader-close", textContent:"Close" });
@@ -93,6 +93,8 @@ export function createReader(gallery, models, { enterSky, hold }) {
     try {
       const copy = article(await page(bare(url)), url);
       if (mine !== turn || !panel.open) return;
+      const figure = diagram?.(bare(url));
+      if (figure) copy.querySelector("h1")?.after(figure);
       show(copy);
       name(copy.querySelector("h1")?.textContent.trim() || title);
       const place = url.split("#")[1];

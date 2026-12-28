@@ -1,10 +1,10 @@
 // The guided hall: a panorama from its centre and one close-up per exhibit, all rendered from the
 // walk's own scene (scripts/build/make-hall.cjs), so stepping into Free walk changes nothing but freedom.
-import { spaces, routes } from "./rooms.js?v=4262c30756";
-import { floorPlan } from "./floor-plan.js?v=66dc59f272";
+import { spaces, routes } from "./rooms.js?v=c564891a51";
+import { floorPlan } from "./floor-plan.js?v=5948040932";
 import { bays, tour, isGallery, swing } from "./bays.js?v=0d1e582777";
 import { kinds } from "./mailroom.js?v=9912c6b08e";
-import { createReader } from "./reader.js?v=b40b8819a9";
+import { createReader } from "./reader.js?v=58cfe7c88d";
 import { lectern } from "./lectern.js?v=c7a4c69dfb";
 import { lift as cage } from "./lift.js?v=57c751d7c9";
 const turn = Math.PI / 3;
@@ -459,7 +459,7 @@ export function createGallery(dialog, models, portrait, observe) {
     enter.hidden = link.hidden = false;
     enter.textContent = "Enter room";
     link.href = atlas.href;
-    say(sorts[11],spaces[11][0],"A sky of 8,192 stars, one for each neuron of a small AI that writes children’s stories.");
+    say(sorts[11],spaces[11][0],"Neuron Atlas maps 8,192 neurons as stars. Step inside to steer a story and compare a random push.");
   }
   function say(collection, name, caption) {
     find(".ordinal").textContent = "";
@@ -609,7 +609,7 @@ export function createGallery(dialog, models, portrait, observe) {
       refocus();
     };
     try {
-      const { createWalk } = await import("./walk.js?v=a10fb12c58").catch(error => { throw Object.assign(error,{ again:true }); });
+      const { createWalk } = await import("./walk.js?v=1a6f8c6d0c").catch(error => { throw Object.assign(error,{ again:true }); });
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       // Kept from here on, so closing the museum lets go of it like any other.
@@ -841,7 +841,8 @@ export function createGallery(dialog, models, portrait, observe) {
   step.onclick = () => move(0, !near);
   // The case study, or a study's notes, opens beside the exhibit. The link stays a link, so a visitor can
   // still open the page itself in a tab of its own.
-  const reader = createReader(dialog,models,{ enterSky:observe, hold:on => walk?.hold(on) });
+  const reader = createReader(dialog,models,{ enterSky:observe, hold:on => walk?.hold(on),
+    diagram:url => url.endsWith(atlas.href) ? walk?.diagram() : null });
   open.onclick = () => reader.notes(exhibits[index].study);
   link.onclick = event => {
     if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;

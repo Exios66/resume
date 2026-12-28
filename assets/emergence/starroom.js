@@ -90,6 +90,15 @@ export async function starroom(draw, visitor) {
   };
   return {
     ...actions,
+    // Only the reader needs the schematic. A missing module leaves the case study usable.
+    diagram() {
+      const star = last, slot = document.createElement("div");
+      slot.textContent = "Opening the steering diagram…";
+      import("./steering.js").then(({ steering }) => {
+        if (slot.isConnected) slot.replaceWith(steering(stories,star,ring));
+      }).catch(() => { slot.textContent = "The diagram could not load. Read the recorded results below."; });
+      return slot;
+    },
     enter(calm) {
       asked++;
       turned = -1;
