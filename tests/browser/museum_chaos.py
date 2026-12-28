@@ -528,7 +528,7 @@ class MuseumChaos:
                               (2, "blur"), (2, "hide"), (1, "motion"), (3, "walkbutton"), (2, "settle")] + seen(
                 (4, "touchpad", '[data-walk="up"]'), (2, "species", ".species"), (2, ".feed", ".feed"), (2, ".gaze", ".gaze"), (4, ".rest", ".rest"), (1, ".hud", ".hud"),
                 (2, "nod", ".gaze"), (3, ".begin", ".begin"), (1, "pause", ".pause-reef"),
-                (1, ".upstairs", ".upstairs"), (2, ".enter-room", ".enter-room")) + ([(3, ".sail")] if state["space"] == 11 else [])
+                (1, ".upstairs", ".upstairs"), (2, ".enter-room", ".enter-room")) + ([(3, ".sail")] if state["space"] in (11, 12) else [])
         return options + [(4, "hallkey"), (4, "halldrag"), (3, "hallclick"), (3, "plan")] + seen(
             *((weight, name, name) for name, weight in ((".walk", 5), (".enter-room", 4), (".aquarium", 3), (".garden", 3), (".waves", 3), (".upstairs", 4), (".approach", 2))))
 

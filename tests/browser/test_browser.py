@@ -9414,6 +9414,31 @@ def test_the_crowd_is_there_at_once_when_the_clock_stops(site):
         page.close()
 
 
+def test_less_motion_during_a_walk_still_ends_before_the_mirrors(site):
+    """Who asks for less motion while walking in, and then to look closer, is there at once, looks straight ahead and stays:
+    the walk that was under way does not lead them back."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 700, "height": 500})
+    page.add_init_script(_SIGHT)
+    try:
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, 12)
+        # On the way in from the door, which ends at -2.7.
+        page.wait_for_function("document.querySelector('#museum').dataset.space === '12' && pose()[1] < -3.2 && !document.querySelector('#museum .begin').hidden", timeout=ROOM_OPENS)
+        level = page.evaluate("pose()[3]")
+        page.emulate_media(reduced_motion="reduce")
+        assert page.evaluate("pose()[1]") < -2.8, "the walk in is over already"
+        dialog.locator(".gaze").click()
+        page.wait_for_function("Math.abs(pose()[3]) > .4")
+        dialog.locator(".begin").click()
+        there = "Math.hypot(pose()[0], pose()[1]-.9) < .02 && Math.abs(pose()[3]-(" + str(level) + ")) < .01"
+        page.wait_for_function(there, timeout=5000)
+        page.wait_for_timeout(600)
+        assert page.evaluate(there), page.evaluate("pose()")
+    finally:
+        page.close()
+
+
 def test_a_visitor_is_walked_to_the_mirrors_with_the_words(site):
     """With motion on, the visitor goes there on foot, round the figure if they stand behind it, and what was said goes with them.
     Somebody on a bench keeps their seat."""

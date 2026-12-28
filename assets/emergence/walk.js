@@ -2279,8 +2279,13 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     // A key let go just before still has a moment to run. It came first, so it does not call this walk off.
     for (const [id,input] of inputs) if (!input.down) inputs.delete(id);
     // Someone who asked for less motion arrives at once; the way there is the motion.
+    // A walk begun before they asked does not go on from there.
     if (calm.matches) {
-      if (inside(to.x,to.y)) { x = to.x; y = to.y; angle = to.face ?? angle; }
+      goal = null;
+      if (inside(to.x,to.y)) {
+        x = to.x; y = to.y; angle = to.face ?? angle;
+        if (to.face !== undefined) { aim = null; tilt(0); }
+      }
       return paint();
     }
     // Walking up to an exhibit, the view comes level to meet it.

@@ -226,6 +226,7 @@ test("each end mirror parts its two images evenly, by the average miss drawn fro
   const broad = Math.max(...meshed(layFigure).filter((_, k) => k%4 === 0).map(x => Math.abs(x/1000)).filter(x => x < .45));
   const hidden = y => broad*(y-view.y)/(figure.y-view.y);
   assert.ok(hallPath(view.x,view.y) && seesMirrors(view.x,view.y,view.face) && !seesMirrors(0,-2.7,0) && !seesMirrors(view.x,view.y,Math.PI));
+  let seen = 0;
   for (const { model, ai } of [...steps,{ model:always, ai:always }]) {
     const all = images([model,ai]);
     [[-1,model],[1,ai]].forEach(([side, miss], k) => {
@@ -237,11 +238,13 @@ test("each end mirror parts its two images evenly, by the average miss drawn fro
     assert.ok(all.every(({ x, y }) => y === hall.north+beyond && Math.abs(x) > hidden(y)), "the figure hides the middle of an image");
     // Whoever is not led there sees them as well: no image hidden, no mirror outside even a tall phone's picture (.75 to either side).
     for (let x = -2.2; x <= 2.2; x += .05) for (let y = -6; y < 3; y += .1) for (let angle = -.8; angle <= .8; angle += .05) if (seesMirrors(x,y,angle)) {
+      seen++;
       const beside = at => x+(at-x)*(all[0].y-y)/(figure.y-y);
       assert.ok(all.every(image => image.x < beside(figure.x-broad) || image.x > beside(figure.x+broad)), "an image is hidden from "+[x,y]);
       for (const at of [-1,1].map(s => s*(ends.at+ends.half))) assert.ok(Math.abs(Math.tan(Math.atan2(at-x,hall.north-y)-angle)) < .75, "a mirror is off the picture from "+[x,y,angle]);
     }
   }
+  assert.ok(seen > 0, "nobody sees the mirrors from anywhere");
   assert.ok(!seesMirrors(1.2,2.1,.4), "a mirror that is off a phone's picture counts as seen");
 });
 
