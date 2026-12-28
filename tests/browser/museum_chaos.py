@@ -780,8 +780,13 @@ class MuseumChaos:
                 return
             door = self.rng.choice(doors)
             self.click(door)
-            page.locator(".rotunda.walking").wait_for(timeout=ROOM_OPENS)
-            self.history.append(f"(walk via {door})")
+            # A missing WebGL context is a final response too. Don't wait out the
+            # entire room deadline once the guide has reported that walking is offline.
+            page.locator('.rotunda.walking, .rotunda .walk:text-is("Walk offline")').first.wait_for(timeout=ROOM_OPENS)
+            if self.state()["walking"]:
+                self.history.append(f"(walk via {door})")
+            else:
+                self.history.append(f"(walk unavailable via {door})")
         except ChaosFailure:
             raise
         except Exception as error:

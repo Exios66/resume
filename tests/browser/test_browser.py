@@ -39,6 +39,11 @@ def playwright():
         yield instance
 
 
+# The bundled Chromium on macOS can use Metal. The headless shell uses SwiftShader,
+# which competes for CPU with every other worker during the museum tests.
+CHROMIUM_CHANNEL = "chromium" if sys.platform == "darwin" and not os.getenv("PORTFOLIO_HEADLESS_SHELL") else None
+
+
 @pytest.fixture(scope="module")
 def engines(playwright):
     """One browser per engine per test worker, launched on first use. Tests open their own
@@ -47,7 +52,7 @@ def engines(playwright):
 
     def get(name):
         if name not in launched:
-            launched[name] = getattr(playwright, name).launch()
+            launched[name] = getattr(playwright, name).launch(channel=CHROMIUM_CHANNEL if name == "chromium" else None)
         return launched[name]
 
     yield get
@@ -56,7 +61,7 @@ def engines(playwright):
 
 
 @pytest.fixture(scope="module")
-def site(playwright):
+def site(engines):
     class QuietHandler(SimpleHTTPRequestHandler):
         def log_message(self, *_):
             pass
@@ -71,9 +76,8 @@ def site(playwright):
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=ROOT))
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
-    browser = playwright.chromium.launch()
+    browser = engines("chromium")
     yield browser, f"http://127.0.0.1:{server.server_port}/docs/"
-    browser.close()
     server.shutdown()
     server.server_close()
     thread.join()
@@ -3875,6 +3879,49 @@ def test_museum_sound_stays_gentle(site):
             page.close()
 
 
+def _watch_sound_start(button):
+    """Start the one wall-clock budget at the click, before the museum handles it."""
+    button.evaluate("""button => button.addEventListener("click", () => {
+        const start = performance.now();
+        const timer = setInterval(() => {
+            const elapsed = performance.now() - start;
+            if (elapsed > 10000) window.soundStart = "late";
+            else if (window.tap && tap.context.state === "running" && listen().rms > .003)
+                window.soundStart = "audible";
+            else return;
+            clearInterval(timer);
+        }, 50);
+    }, {capture:true, once:true})""")
+
+
+@pytest.mark.parametrize("delay, expected", [(500, "audible"), (2000, "late")])
+def test_sound_start_includes_initialization(site, delay, expected):
+    """Nine seconds of startup leave one second for the first audible sample."""
+    browser, _ = site
+    page = browser.new_page()
+    try:
+        page.clock.install()
+        page.set_content("<button>Sound</button>")
+        button = page.get_by_role("button")
+        _watch_sound_start(button)
+        button.evaluate("""(button, delay) => {
+            button.onclick = () => setTimeout(() => {
+                window.tap = {context: {state: 'running', currentTime: 0}};
+                window.listen = () => ({rms: 0});
+                setTimeout(() => {
+                    tap.context.currentTime = delay / 1000;
+                    window.listen = () => ({rms: .01});
+                }, delay);
+            }, 9000);
+            button.click();
+        }""", delay)
+        page.clock.run_for(11500)
+        assert page.evaluate("listen().rms") > .003
+        assert page.evaluate("window.soundStart") == expected
+    finally:
+        page.close()
+
+
 @pytest.mark.parametrize("width", [375, 1280])
 def test_museum_ambient_sound_is_opt_in_and_follows_the_space(site, width):
     """Sound stays silent until pressed. Then each space starts a generated bed of its own, and none is bright: the garden
@@ -3943,14 +3990,17 @@ def test_museum_ambient_sound_is_opt_in_and_follows_the_space(site, width):
             return settled()
 
         def settled():
-            """What is heard once the sound's own clock has run on for five seconds: a busy computer slows it."""
+            """Allow the audio clock five seconds to settle independently of startup."""
             page.evaluate("window.since = tap.context.currentTime")
-            page.wait_for_function("tap.context.currentTime > since + 5", timeout=40000)
+            page.wait_for_function("tap.context.currentTime > since + 5", polling=50, timeout=40000)
             return page.evaluate("hear()")
 
+        _watch_sound_start(sound)
         sound.click()
         expect(sound).to_have_attribute("aria-pressed", "true")
-        page.wait_for_function("() => window.tap && listen().rms > .003", timeout=10000)
+        # The extra second is only for delivery of the result. Late audio cannot pass.
+        page.wait_for_function("() => window.soundStart", polling=50, timeout=11000)
+        assert page.evaluate("window.soundStart") == "audible", "no sound within 10 seconds of the click"
         hall = settled()
         water = heard("aquarium")
         garden = heard("garden")
@@ -4221,14 +4271,21 @@ def test_morningstar_unlock_holds_a_dawn_beat_before_the_boot(site, width):
         expect(sync).to_contain_text("aligning to the morning star")
         assert page.locator(".star-card .banner").evaluate(
             "b => b.getAnimations().some(a => a.animationName === 'banner-shine')")
-        canvas = page.locator(".scope-screen > canvas")
-        page.wait_for_function("parseInt(document.querySelector('.dawn-sync .pct').textContent) >= 10")
-        low, first = canvas.evaluate(star), int(sync.locator(".pct").text_content().rstrip("%"))
-        page.wait_for_function("parseInt(document.querySelector('.dawn-sync .pct').textContent) >= 90")
-        high, later = canvas.evaluate(star), int(sync.locator(".pct").text_content().rstrip("%"))
+        # Read the star, meter and boot state together. Several Python round trips
+        # can otherwise straddle the start of the next scene on a busy machine.
+        def sample(percent):
+            return page.wait_for_function("""threshold => {
+                const pct = parseInt(document.querySelector('.dawn-sync .pct').textContent);
+                if (!(pct >= threshold)) return false;
+                const row = (""" + star + """)(document.querySelector('.scope-screen > canvas'));
+                const box = selector => document.querySelector(selector).getBoundingClientRect().toJSON();
+                return [row, pct, !!document.querySelector('.departure'), box('.dawn-sync'), box('.scope-copy')];
+            }""", arg=percent, timeout=5000).json_value()
+
+        low, first, *_ = sample(10)
+        high, later, departed, sync_box, copy = sample(90)
         assert later > first and high < low, (first, later, low, high)
-        assert page.locator(".departure").count() == 0, "the monitor waits for the beat"
-        sync_box, copy = sync.bounding_box(), page.locator(".scope-copy").bounding_box()
+        assert not departed, "the monitor waits for the beat"
         assert sync_box["x"] + sync_box["width"] <= copy["x"] + copy["width"] + 1, (sync_box, copy)
         expect(sync.locator(".venus")).to_have_text("risen", timeout=3000)
         page.wait_for_selector(".departure", timeout=5000)
@@ -5158,9 +5215,17 @@ class _Hands:
         self.page.wait_for_function(test, arg=arg, timeout=15000)
 
     def rest(self):
-        self.page.evaluate("""() => new Promise(done => { let was = '', same = 0; const look = () => {
-          const now = pose().map(v => v.toFixed(5)).join(); same = now === was ? same + 1 : 0; was = now;
-          same > 6 ? done() : requestAnimationFrame(look); }; look(); })""")
+        # Keep the seven stable animation frames, but fail with the control that never settled.
+        state = self.page.evaluate_handle("({was: '', same: 0})")
+        try:
+            self.wait("""state => {
+                const now = pose().map(v => v.toFixed(5)).join();
+                state.same = now === state.was ? state.same + 1 : 0;
+                state.was = now;
+                return state.same > 6;
+            }""", state)
+        finally:
+            state.dispose()
 
     def names(self):
         """The name of every control this space should show."""
@@ -5380,7 +5445,7 @@ def test_every_control_answers_in_every_space(site, space, width):
     page = browser.new_page(viewport={"width": width, "height": 800}, reduced_motion="no-preference")
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.add_init_script(_UNDRAWN)
+    page.add_init_script(_BRISK + _UNDRAWN)
     try:
         dialog = _open_museum(page, base)
         _enter(page, dialog, space)
@@ -6223,14 +6288,16 @@ def test_aquarium_idle_fade_resumes_after_blur_drops_a_held_key(site):
     browser, base = site
     page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
     try:
+        page.clock.install()
         dialog = _open_museum(page, base)
         dialog.locator(".aquarium").click()
         expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
         page.locator(".walk-view").hover()
         page.keyboard.down("w")
-        page.wait_for_timeout(6500)
+        page.clock.fast_forward(6500)
         assert "observing" not in (dialog.get_attribute("class") or "")
         page.evaluate("window.dispatchEvent(new Event('blur'))")
+        page.clock.fast_forward(5100)
         expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=8000)
     finally:
         page.keyboard.up("w")
@@ -6243,6 +6310,7 @@ def test_controls_fade_after_a_walk_on_the_keys_but_stay_for_the_tab_key(site):
     browser, base = site
     page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
     try:
+        page.clock.install()
         # Not drawn: software takes seconds over each resting picture, and none of this is about the picture.
         page.add_init_script(_UNDRAWN)
         dialog = _open_museum(page, base)
@@ -6254,13 +6322,15 @@ def test_controls_fade_after_a_walk_on_the_keys_but_stay_for_the_tab_key(site):
         marked = dialog.locator(".gallery-top :focus-visible")
         expect(marked).to_have_text("← Hall")
         expect(marked).to_have_css("outline-color", "rgba(0, 0, 0, 0)")
+        page.clock.fast_forward(5100)
         expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=12000)
         for bar in bars:
             expect(bar).to_have_css("opacity", "0")
         page.keyboard.press("Tab")
         expect(dialog).not_to_have_class(re.compile(r"\bobserving\b"))
+        page.clock.fast_forward(5100)
         expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=12000)
-        page.wait_for_timeout(1100)
+        page.clock.fast_forward(1100)
         expect(bars[0]).to_have_css("opacity", "1")
         expect(dialog.locator(":focus-visible")).to_have_css("outline-color", "rgb(169, 250, 255)")
         # On the quality menu an arrow belongs to the menu, so the bar stays and nobody walks. On the button after it, an arrow walks.
@@ -6268,14 +6338,16 @@ def test_controls_fade_after_a_walk_on_the_keys_but_stay_for_the_tab_key(site):
         stood = page.evaluate("pose()")
         page.keyboard.press("ArrowUp")
         expect(dialog).not_to_have_class(re.compile(r"\bobserving\b"))
+        page.clock.fast_forward(5100)
         expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=12000)
-        page.wait_for_timeout(1100)
+        page.clock.fast_forward(1100)
         expect(bars[0]).to_have_css("opacity", "1")
         assert page.evaluate("pose()") == stood
         page.keyboard.press("Tab")
         expect(dialog.locator(".sound")).to_be_focused()
         page.keyboard.press("ArrowUp")
         page.wait_for_function("was => pose()[1] > was[1]", arg=stood)
+        page.clock.fast_forward(5100)
         expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=12000)
         for bar in bars:
             expect(bar).to_have_css("opacity", "0")
@@ -6289,6 +6361,7 @@ def test_controls_fade_on_time_however_slowly_the_device_draws(site):
     browser, base = site
     page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
     try:
+        page.clock.install()
         page.add_init_script(_UNDRAWN)
         dialog = _open_museum(page, base)
         dialog.locator(".aquarium").click()
@@ -6296,11 +6369,12 @@ def test_controls_fade_on_time_however_slowly_the_device_draws(site):
         # No frame is drawn from here on.
         page.evaluate("window.requestAnimationFrame = () => 0")
         page.keyboard.down("w")
-        page.wait_for_timeout(6500)
+        page.clock.fast_forward(6500)
         expect(dialog).not_to_have_class(re.compile(r"\bobserving\b"))
         page.keyboard.up("w")
-        page.wait_for_timeout(3000)
+        page.clock.fast_forward(3000)
         expect(dialog).not_to_have_class(re.compile(r"\bobserving\b"))
+        page.clock.fast_forward(2100)
         expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=5000)
     finally:
         page.close()
@@ -6878,7 +6952,7 @@ def test_museum_survives_a_seeded_chaos_run(site, engines, engine, seed, options
     from museum_chaos import MuseumChaos
     _, base = site
     touch = options.get("touch", False)
-    # The suite's Chromium draws on the CPU; a 1024 px desktop keeps each run near a minute. The soak
+    # Keep the desktop viewport affordable on software renderers. The soak
     # (.10x/reviews/museum/chaos.py) covers 1280 px on the GPU.
     context = engines(engine).new_context(viewport={"width": 375, "height": 760} if touch else {"width": 1024, "height": 640},
                                           has_touch=touch, is_mobile=touch, reduced_motion="reduce")
@@ -8279,7 +8353,7 @@ def test_a_tap_in_the_wave_room_is_for_what_the_visitor_sees(site):
 _TANK = "<!doctype html><title>Wave Laboratory</title><h1>Sea state 4</h1><button>Bridge</button>"
 
 
-@pytest.mark.parametrize("width,height,motion", [(375, 812, "reduce"), (1280, 800, "no-preference")])
+@pytest.mark.parametrize("width,height,motion", [(320, 640, "reduce"), (375, 812, "reduce"), (1280, 800, "no-preference")])
 def test_the_computer_in_the_tide_hall_runs_the_wave_laboratory(site, width, height, motion):
     """The computer on the pier, beside the boat, opens the same Morningstar terminal as the one in the wave room. Its
     first choice runs the owner's Wave Laboratory, of which nothing loads until then. The laboratory's own button, Escape and the
@@ -8814,11 +8888,21 @@ def test_the_museum_button_leads_from_the_page_into_the_museum(site, name, motio
         page.close()
 
 
-def test_airliners_come_and_go_over_the_flight_deck(site):
+@pytest.fixture(params=["shell", "metal"] if CHROMIUM_CHANNEL else ["shell"])
+def flight_site(request, site, playwright):
+    # Keep the original byte-for-byte software check as well as the Mac GPU run.
+    if request.param == "shell" and CHROMIUM_CHANNEL:
+        with playwright.chromium.launch() as shell:
+            yield shell, site[1], True
+    else:
+        yield site[0], site[1], request.param == "shell"
+
+
+def test_airliners_come_and_go_over_the_flight_deck(flight_site):
     """The AeroGlobe room is an airport at night. From where a visitor comes in, a departing airliner's red tail light
     can be followed from the runway into the stars, an arrival's landing lights come down to the other runway, and one
     that only passes is dark against the moon. The same moment always looks the same."""
-    browser, base = site
+    browser, base, exact = flight_site
     page = browser.new_page(viewport={"width": 480, "height": 300})
     try:
         page.goto(base + "404.html")
@@ -8841,9 +8925,17 @@ def test_airliners_come_and_go_over_the_flight_deck(site):
           const landing = [-14, -10, -7, -4].map(s => { const p = spot(coming+touchdown+s, 1, [0, .92, .42]); return { s, i: p.i, j: p.j, bright: bright(p), inside: p.inside }; });
           // The pass over the moon: the dark pixels where its body is, and at the same place when it has gone.
           const over = Array.from({ length: 1024 }, (_, i) => i*.1).find(t => Math.abs(clocks(t)[2]-51) < .06), body = spot(over, 2, [0, 0, .58]), later = at(over+15);
-          const same = (a, b) => a.data.every((v, i) => v === b.data[i]);
+          const difference = (a, b) => {
+            let changed = 0, largest = 0;
+            a.data.forEach((v, i) => {
+              const delta = Math.abs(v - b.data[i]);
+              if (delta) changed++;
+              largest = Math.max(largest, delta);
+            });
+            return { changed, largest };
+          };
           const gone = later.data.slice(4*(body.j*later.w+body.i), 4*(body.j*later.w+body.i)+3);
-          return { tail, landing, moon: { dark: dark(body), gone: [...gone] }, same: same(at(12), at(12)), moves: !same(at(12), at(12.5)) };
+          return { tail, landing, moon: { dark: dark(body), gone: [...gone] }, repeat: difference(at(12), at(12)), motion: difference(at(12), at(12.5)) };
         }""")
         for light in seen["tail"]:
             assert light["inside"] and light["red"] > 60, seen["tail"]
@@ -8852,7 +8944,10 @@ def test_airliners_come_and_go_over_the_flight_deck(site):
         assert max(light["i"] for light in seen["tail"]) < 195, seen["tail"]
         assert all(light["inside"] and light["bright"] > 150 for light in seen["landing"]), seen["landing"]
         assert seen["moon"]["dark"] >= 6 and min(seen["moon"]["gone"]) > 150, seen["moon"]
-        assert seen["same"] and seen["moves"], seen
+        # Metal can round one channel differently by two levels in an otherwise identical frame.
+        repeat = seen["repeat"]
+        assert repeat["changed"] <= (0 if exact else 4) and repeat["largest"] <= (0 if exact else 3), repeat
+        assert seen["motion"]["changed"] > 100 and seen["motion"]["largest"] > 10, seen
     finally:
         page.close()
 
@@ -9700,5 +9795,40 @@ def test_the_hall_s_tools_fit_side_by_side_on_every_phone(site):
                   return { name: e.textContent.trim().slice(0, 9), row: box.top, spare: e.matches('select') ? 1 : box.width-text.width, high: box.height, right: box.right }; })""")
                 assert len(tools) == 8 and len({tool["row"] for tool in tools}) == (2 if width <= 600 else 1), (width, tools)
                 assert all(tool["spare"] >= 1 and tool["high"] >= (44 if width <= 600 else 36) and tool["right"] <= width for tool in tools), (width, tools)
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("width,height", [(375, 812), (1280, 800)])
+def test_museum_displays_every_space(site, width, height):
+    """Complement the instrumented input tests with real composited frames, including the upstairs rooms."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    seen = {}
+    try:
+        dialog = _open_museum(page, base)
+        for space, name in _SPACES.items():
+            dialog.evaluate("(d, room) => d.dispatchEvent(new CustomEvent('through', {detail: room}))", space)
+            expect(dialog).to_have_attribute("data-space", str(space), timeout=ROOM_OPENS)
+            expect(dialog.locator(".walk-view")).to_be_visible()
+            expect(dialog.locator("strong")).to_have_text(name, timeout=ROOM_OPENS)
+            # Inspect the composited centre, away from the HUD. A WebGL drawing buffer may
+            # already have been discarded when a screenshot is taken.
+            frame = page.screenshot()
+            sample = page.evaluate("""async png => {
+                const image = new Image();
+                image.src = 'data:image/png;base64,' + png;
+                await image.decode();
+                const ctx = document.createElement('canvas').getContext('2d');
+                ctx.drawImage(image, image.width*.2, image.height*.25, image.width*.6, image.height*.5, 0, 0, 32, 24);
+                const pixels = ctx.getImageData(0, 0, 32, 24).data;
+                return Array.from(new Uint32Array(pixels.buffer));
+            }""", base64.b64encode(frame).decode())
+            assert len(set(sample)) > 32, f"{name} has a blank or nearly flat view"
+            assert tuple(sample) not in seen, f"{name} still shows {seen[tuple(sample)]}"
+            seen[tuple(sample)] = name
+            assert not errors, (name, errors)
     finally:
         page.close()

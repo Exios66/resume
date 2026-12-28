@@ -44,6 +44,8 @@ void main() {
   // A light too small to fill a pixel is drawn as one, fainter; its halo is a matter of brightness, not of size.
   float px=size*scale.y*tall/z;
   if (on>=0) px=max(px,tall*.0021);
+  // Keep the red fin beacon visible between pixel centres on small render targets.
+  if (how==7) px=max(px,1.5);
   float wide=px*(1.+2.1*halo)+tall*(on>=0 ? .0095 : .0035)*halo;
   gl_PointSize=clamp(wide,2.5,tall*.24);
   core=clamp(px/gl_PointSize,.10,.8);

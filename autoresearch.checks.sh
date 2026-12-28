@@ -7,11 +7,11 @@ QUARTO_BIN="${QUARTO:-$(command -v quarto || echo /opt/quarto/quarto-1.10.19/bin
 # Resolve a symlinked quarto (e.g. /usr/local/bin/quarto) to its install, where the bundled pandoc lives.
 QUARTO_DIR="$(dirname "$(readlink -f "$QUARTO_BIN")")"
 PANDOC="$(ls "$QUARTO_DIR"/tools/*/pandoc 2>/dev/null | head -1)"
-LUA="$(command -v lua || echo "$PANDOC lua")"
+if command -v lua >/dev/null; then lua_cmd=(lua); else lua_cmd=("$PANDOC" lua); fi
 
 echo "Lua filter tests"
-$LUA tests/lua/test_site.lua
-$LUA tests/lua/test_charts.lua
+"${lua_cmd[@]}" tests/lua/test_site.lua
+"${lua_cmd[@]}" tests/lua/test_charts.lua
 
 echo "Node tests"
 node --test tests/node/theme.test.cjs tests/node/icons.test.cjs tests/node/emergence.test.cjs tests/node/waves.test.cjs tests/node/upstairs.test.cjs tests/node/guestbook.test.cjs tests/node/preview.test.cjs
@@ -21,14 +21,16 @@ python3 scripts/build/check_versions.py
 
 echo "Python and browser tests (Chromium, Firefox and WebKit)"
 # Honor PLAYWRIGHT_BROWSERS_PATH when set; otherwise use the cache setup verified.
-# One pytest worker per CPU (pytest-xdist); CHECKS_WORKERS=N sets the count, 0 runs in one process.
+# Limit concurrent browser processes on Macs. Let idle workers take pending tests from busy ones.
 workers="${CHECKS_WORKERS:-auto}"
-if [ "$workers" = "0" ]; then parallel=(-p no:xdist); else parallel=(-n "$workers"); fi
-RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q -x "${parallel[@]}" -k "not seeded_chaos_run" tests
+if [[ -z "${CHECKS_WORKERS:-}" && "$OSTYPE" == darwin* ]]; then workers=3; fi
+if [ "$workers" = "0" ]; then parallel=(-p no:xdist); else parallel=(-n "$workers" --dist=worksteal); fi
+RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q -x --durations=10 "${parallel[@]}" -k "not seeded_chaos_run" tests
 
 echo "Museum chaos runs (tests/browser/museum_chaos.py)"
-# On their own afterwards: their CPU-drawn 3D would starve the timing-sensitive WebGL tests beside them.
-if [ "$workers" = "0" ]; then chaos=(-p no:xdist); else chaos=(-n 4); fi
-RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q -x "${chaos[@]}" -k seeded_chaos_run tests/browser
+# Run separately to avoid competing with timing-sensitive WebGL tests.
+chaos=("${parallel[@]}")
+if [[ -z "${CHECKS_WORKERS:-}" || "$workers" == auto ]]; then chaos=(-n 4); fi
+RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q -x --durations=10 "${chaos[@]}" -k seeded_chaos_run tests/browser
 
 echo "All checks passed."

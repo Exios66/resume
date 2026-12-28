@@ -422,7 +422,7 @@ test("a file that a render removes while it is being served ends that request, n
   const preview = await startPreview({ repo, requests: ["."], port: 0, fetch: false });
   t.after(() => preview.close());
   const live = `http://127.0.0.1:${preview.builds[0].port}/resume/`;
-  const film = path.join(repo, "docs/take.mp4"), open = fs.createReadStream, stat = fs.statSync;
+  const film = fs.realpathSync(path.join(repo, "docs/take.mp4")), open = fs.createReadStream, stat = fs.statSync;
   t.after(() => { fs.createReadStream = open; fs.statSync = stat; });
   // Quarto clears docs/ between the size check and the read …
   fs.createReadStream = (file, ...rest) => open(`${file}.gone`, ...rest);

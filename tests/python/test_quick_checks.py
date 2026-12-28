@@ -143,3 +143,50 @@ def test_unknown_subcommand_prints_usage_and_fails(tmp_path):
                             capture_output=True, text=True)
     assert result.returncode == 2
     assert 'hc.sh quick' in result.stdout and 'hc.sh doctor' in result.stdout
+
+
+@pytest.mark.parametrize("platform,override,main,chaos", [
+    ("darwin24", "", "3", "4"),
+    ("linux-gnu", "", "auto", "4"),
+    ("darwin24", "2", "2", "2"),
+    ("darwin24", "0", None, None),
+])
+def test_full_gate_distributes_browser_tests_and_keeps_chaos_separate(checkout, platform, override, main, chaos):
+    root, logs, env = checkout
+    stub(Path(env["PATH"]) / "python3", "versions", logs / "versions")
+    shutil.copy(ROOT / "autoresearch.checks.sh", root)
+    result = subprocess.run([shutil.which("bash"), "-c", 'OSTYPE=$1; source autoresearch.checks.sh', "bash", platform],
+                            cwd=root, env={**env, "CHECKS_WORKERS": override}, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    normal, seeded = calls(logs / "python")
+    assert normal[-3:] == ["-k", "not seeded_chaos_run", "tests"]
+    assert seeded[-3:] == ["-k", "seeded_chaos_run", "tests/browser"]
+    for args, count in [(normal, main), (seeded, chaos)]:
+        assert "--durations=10" in args
+        if count is None:
+            assert "no:xdist" in args and "-n" not in args
+        else:
+            assert args[args.index("-n") + 1] == count
+    if main:
+        assert "--dist=worksteal" in normal
+
+
+@pytest.mark.parametrize("platform,shell,required", [("darwin24", "", True), ("darwin24", "1", False),
+                                                    ("linux-gnu", "", False)])
+def test_doctor_checks_full_chromium_when_selected(tmp_path, platform, shell, required):
+    """A working shell alone cannot establish readiness for the macOS default."""
+    root = hc_checkout(tmp_path)
+    python = root / ".venv/bin/python"
+    python.parent.mkdir(parents=True)
+    python.write_text(FAKE_PYTHON.format(bash=shutil.which("bash")))
+    python.chmod(0o755)
+    stub(tmp_path / "bin/node", "node", tmp_path / "node.log")
+    env = {**os.environ, "PATH": f'{tmp_path / "bin"}:{os.environ["PATH"]}',
+           "MISSING_MODULE": 'channel="chromium"', "PORTFOLIO_HEADLESS_SHELL": shell}
+    result = subprocess.run(["bash", "-c", 'OSTYPE=$1; set -- doctor; source "$0"',
+                             str(root / "scripts/hillclimb/hc.sh"), platform],
+                            cwd=root, env=env, capture_output=True, text=True)
+    assert "ok    Python chromium" in result.stdout
+    assert ("MISSING Python full Chromium" in result.stdout) is required
+    if required:
+        assert result.returncode == 1
