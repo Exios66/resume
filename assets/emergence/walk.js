@@ -1968,6 +1968,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     play.hidden = own ? !own.play : room!==9 && (!acts[room] || paused);
     sail.hidden = own ? !own.sail : room!==3;
     if (active && living()) start();
+    if (paused) opened[room]?.halt?.();
   }
   pause.onclick = () => { paused = !paused; syncMotion(); };
   calm.addEventListener("change", () => { paused = calm.matches; syncMotion(); }, own);

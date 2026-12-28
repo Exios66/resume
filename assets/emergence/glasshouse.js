@@ -457,11 +457,13 @@ export const glassSources = [[cover,shell],solid,plate,thread,column];
 
 function engraved() {
   const sheet = Object.assign(document.createElement("canvas"),{ width:1024, height:352 }), pen = sheet.getContext("2d");
+  // An older browser draws the plates with square corners.
+  const frame = (x, y, w, h, corner) => { pen.beginPath(); if (pen.roundRect) pen.roundRect(x,y,w,h,corner); else pen.rect(x,y,w,h); };
   names.forEach((name,k) => {
     const y = k*176;
     pen.fillStyle = "#0d1526"; pen.strokeStyle = "#aeb8c9"; pen.lineWidth = 5;
-    pen.beginPath(); pen.roundRect(8,y+8,1008,160,22); pen.fill(); pen.stroke();
-    pen.lineWidth = 1.5; pen.beginPath(); pen.roundRect(20,y+20,984,136,14); pen.stroke();
+    frame(8,y+8,1008,160,22); pen.fill(); pen.stroke();
+    pen.lineWidth = 1.5; frame(20,y+20,984,136,14); pen.stroke();
     pen.fillStyle = "#e3eaf6"; pen.textAlign = "center"; pen.textBaseline = "middle"; pen.font = "500 98px Newsreader, Georgia, 'Times New Roman', serif";
     pen.fillText(name,512,y+94);
   });
@@ -596,7 +598,42 @@ export function glassPass(gl) {
     gl.uniform4f(label.where,...at); gl.uniform3f(label.sheet,k,of,y); gl.uniform1f(label.shown,shown);
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   }
-  function rewrite() { letter(sheet,{ misses:state.wanted, crowded:state.crowded }); fill(writing,sheet); state.told = 0; state.telling = true; }
+  // The guessers are told so much, from 0 to 3, and either the images or the columns stand in the glass.
+  function change(k, crowded) {
+    state.wanted = [steps[k].model,steps[k].ai];
+    state.crowded = crowded;
+    letter(sheet,{ misses:state.wanted, crowded }); fill(writing,sheet);
+    state.told = 0;
+    state.telling = true;
+  }
+  // The furniture and the figure, and behind the mirrors that the picture looks toward, the room again. there: how strongly the images show.
+  function furnished(shot, deep, there) {
+    put(inside,straight,1); figureAt(0,1);
+    const look = faces(shot), sides = [-1,1].filter(look.side), further = deep ? sides : [];
+    for (const k of sides) { put(inside,turnedBy(k),.72); figureAt(k,.72); }
+    if (look.end) put(inside,ended(straight),.72);
+    for (const k of further) { put(inside,turnedBy(2*k),.50); figureAt(2*k,.50); if (look.end) put(inside,ended(turnedBy(k)),.50); }
+    gl.enable(gl.BLEND);
+    gl.blendFuncSeparate(gl.ONE,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
+    if (look.end && there>.02) { doubled(0,.88,there); for (const k of further) doubled(k,.62,there); }
+  }
+  // The names, what is written over them, and the numbers under the columns.
+  function written(shot, risen) {
+    const half = broad.across/2, tall = broad.high/2;
+    common(label,shot);
+    gl.uniform1i(label.engraving,engravingUnit);
+    for (const k of [0,1]) {
+      const s = k*2-1, x = s*ends.at;
+      row(engraving,k,2,E-.10,[x,3.38,1.12,.193],1);
+      if (state.told>.01) row(writing,k,rows,E-.10,[x,3.74,half*.8,tall*.8],state.told);
+      if (risen>.01) row(writing,k+2,rows,columns.y,[s*columns.at,columns.foot-.05-tall,half,tall],risen);
+    }
+  }
+  function risenColumns(shot, risen) {
+    common(beam,shot);
+    gl.uniform1f(beam.strength,risen);
+    for (const { x, count } of stands) if (count) { gl.uniform4f(beam.where,x,columns.half,columns.foot,count*columns.tall*risen); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }
+  }
   function step(dt) {
     state.lit = ease(state.lit,1,dt,.7);
     state.miss = state.miss.map((miss,k) => ease(miss,state.wanted[k],dt,2));
@@ -605,12 +642,12 @@ export function glassPass(gl) {
   }
   return {
     state,
-    // Told so much, from 0 to 3: the images move to the misses of that step.
-    tell(k) { state.wanted = [steps[k].model,steps[k].ai]; state.crowded = false; rewrite(); },
-    // The three columns take the images' place in the glass.
-    gather() { state.crowded = true; rewrite(); },
+    // The images move to the misses of a step.
+    tell:k => change(k,false),
+    // The three columns take the images' place in the glass, as they were after a step.
+    gather:k => change(k,true),
     // Everything under way is done with at once, for somebody who asked for less motion or has stopped the clock.
-    finish() { state.lit = state.told = 1; state.miss = [...state.wanted]; state.crowd = +state.crowded; },
+    finish() { state.lit = 1; state.told = +state.telling; state.miss = [...state.wanted]; state.crowd = +state.crowded; },
     // How strongly the finishing pass mirrors the room in its waxed floor.
     sheen:.46,
     enter(calm) { Object.assign(state,{ lit:calm ? 1 : .25, miss:[...first], wanted:first, crowd:0, crowded:false, told:0, telling:false }); last = null; },
@@ -630,31 +667,12 @@ export function glassPass(gl) {
       gl.drawArrays(gl.TRIANGLES,0,3);
       gl.depthFunc(gl.LESS);
       common(things,shot);
-      put(inside,straight,1); figureAt(0,1);
-      // Behind the mirrors that the picture looks toward, the room again.
-      const look = faces(shot), sides = [-1,1].filter(look.side);
-      for (const k of sides) { put(inside,turnedBy(k),.72); figureAt(k,.72); }
-      if (look.end) put(inside,ended(straight),.72);
-      if (deep) for (const k of sides) { put(inside,turnedBy(2*k),.50); figureAt(2*k,.50); if (look.end) put(inside,ended(turnedBy(k)),.50); }
-      gl.enable(gl.BLEND);
-      gl.blendFuncSeparate(gl.ONE,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
-      if (look.end && there>.02) { doubled(0,.88,there); if (deep) for (const k of sides) doubled(k,.62,there); }
+      furnished(shot,deep,there);
       gl.depthMask(false);
-      common(label,shot);
-      gl.uniform1i(label.engraving,engravingUnit);
       gl.bindVertexArray(bare);
-      for (const k of [0,1]) {
-        const x = (k*2-1)*ends.at, half = broad.across/2, tall = broad.high/2;
-        row(engraving,k,2,E-.10,[x,3.38,1.12,.193],1);
-        if (state.told>.01) row(writing,k,rows,E-.10,[x,3.74,half*.8,tall*.8],state.told);
-        if (risen>.01) row(writing,k+2,rows,columns.y,[(k*2-1)*columns.at,columns.foot-.05-tall,half,tall],risen);
-      }
+      written(shot,risen);
       gl.blendFunc(gl.ONE,gl.ONE);
-      if (risen>.01) {
-        common(beam,shot);
-        gl.uniform1f(beam.strength,risen);
-        for (const { x, count } of stands) if (count) { gl.uniform4f(beam.where,x,columns.half,columns.foot,count*columns.tall*risen); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }
-      }
+      if (risen>.01) risenColumns(shot,risen);
       common(ray,shot);
       gl.uniform2f(ray.extent,w,h);
       if (there>.02) spans(there);

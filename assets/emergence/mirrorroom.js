@@ -14,7 +14,7 @@ const styles = `
 }
 @media (max-width: 600px) {
   .rotunda.walking[data-space="12"] .gallery-nav { display: flex; flex-wrap: wrap; }
-  .rotunda.walking[data-space="12"] .gallery-nav :is(button,a) { flex: 1 1 0; min-width: 0; padding: 4px 6px; font-size: 13px; line-height: 1.15; white-space: normal; }
+  .rotunda.walking[data-space="12"] .gallery-nav :is(button,a) { flex: 1 1 0; min-width: 0; padding: 4px 6px; font-size: 14px; line-height: 1.15; white-space: normal; }
 }
 @media (max-height: 510px) {
   .rotunda.walking[data-space="12"] .caption { -webkit-line-clamp: 4; }
@@ -51,12 +51,11 @@ export async function mirrorroom(draw, visitor) {
     if (crowded) return tell(step);
     step = told.length-1;
     crowded = true;
-    glass.tell(step);
-    glass.gather();
+    glass.gather(step);
     show(gathered,"crowd");
   }
   const buttons = { play:["Look closer",more], sail:["See the crowd",gather] };
-  document.querySelector("#museum").append(Object.assign(document.createElement("style"),{ textContent:styles }));
+  if (!document.querySelector("#mirror-styles")) document.querySelector("#museum").append(Object.assign(document.createElement("style"),{ id:"mirror-styles", textContent:styles }));
   return {
     title:"The Psychometric Digital Twin",
     // Where a visitor comes to a stand after the door.
@@ -71,6 +70,8 @@ export async function mirrorroom(draw, visitor) {
       visitor.rename("sail",buttons.sail[0] = "See the crowd");
       glass.enter(calm);
     },
+    // The clock has stopped: whatever was on its way is there at once, as the words already say.
+    halt() { glass.finish(); visitor.paint(); },
     reshaped:() => false,
     // A tap on the figure or on a mirror at the end tells the machines more. Says whether it was one.
     tap(px, py, eye, way) {

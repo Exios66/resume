@@ -59,8 +59,9 @@ A link leads to the case study. Two buttons and the link are all the room adds t
 
 ## How it is built
 
-- Room 12, in files of its own, fetched when the door is first used: `mirrors.js` (plan and words; no drawing),
-  `glasshouse.js` (drawing), `mirror-data.js` (the numbers, made by `scripts/build/make-mirrors.py`).
+- Room 12, in files of its own. `glasshouse.js` and `mirrorroom.js` are fetched when the door is first used; the plan and the
+  numbers come with the walk, whose map needs them: `mirrors.js` (plan and words; no drawing),
+  `glasshouse.js` (drawing), `mirrorroom.js` (what a visitor can do, and the room's styles), `mirror-data.js` (the numbers, made by `scripts/build/make-mirrors.py`).
 - The mirrors are openings with a second, turned copy of the room behind them, not a second camera. At most two copies deep
   on the sides, one on weaker devices.
 - The page's text size, the 14 px floor, sideways phones, the map, the terminal's search, the visitor's stamps, the keyboard,

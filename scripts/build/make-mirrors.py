@@ -36,7 +36,10 @@ def gather(source: Path) -> dict:
 
     def called(guesser: str) -> list[int]:
         # A band that was never named has no row of its own.
+        # No row at all means that the table is not the one this script knows.
         rows = {r["predicted_band"]: int(r["n"]) for r in table["bands"] if (r["model"], r["tier"], r["side"]) == (guesser, "transit", "group")}
+        if not rows or not set(rows) <= set(BANDS):
+            raise ValueError(f"the table of bands has no summary of {guesser} that can be read")
         return [rows.get(band, 0) for band in BANDS]
 
     [everyone] = [r for r in table["people"] if r["scope"] == "overall"]

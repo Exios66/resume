@@ -8003,7 +8003,7 @@ def test_the_old_computer_is_a_guide_to_the_museum(site, width, height, motion):
         assert box["x"] >= 0 and box["y"] >= 0 and box["x"] + box["width"] <= width and box["y"] + box["height"] <= height, box
         computer.get_by_role("button", name="Map").click()
         places = computer.locator(".place")
-        expect(places).to_have_count(13)
+        expect(places).to_have_count(len(_SPACES))
         named = places.locator(".name").all_inner_texts()
         assert named[0] == "Rotunda" and set(named[1:]) == {_SPACES[space] for space in range(13)}, named
         # Everything to press is large enough, and nothing runs out of the glass.
@@ -9285,7 +9285,11 @@ def test_the_mirrors_are_told_more_and_show_the_crowd(site, size):
     page = browser.new_page(viewport={"width": size[0], "height": size[1]}, reduced_motion="reduce")
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.add_init_script(_SIGHT)
+    # This one looks at the picture, so it is drawn, and kept until it is read.
+    drawn = _SIGHT.replace("if (!ours(this)) return real", "return real")
+    assert drawn != _SIGHT
+    page.add_init_script(drawn + """;(() => { const real = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function(kind, how) { return real.call(this, kind, kind === 'webgl2' ? { ...how, preserveDrawingBuffer: true } : how); }; })()""")
     try:
         dialog = _open_museum(page, base)
         _enter(page, dialog, 12)
@@ -9304,6 +9308,8 @@ def test_the_mirrors_are_told_more_and_show_the_crowd(site, size):
         expect(more).to_have_text("Look closer")
         shown(more, "1 of 4", "5.72", "5.05", "4.93")
         assert math.dist(page.evaluate("pose().slice(0, 2)"), (0, .9)) < .1
+        # Both end mirrors are wholly on the screen from there.
+        assert page.evaluate("[-2.54, -.34, .34, 2.54].every(x => onScreen([x, 7.2, 1.6]))")
         expect(more).to_have_text("Tell it more")
         shown(more, "2 of 4", "5.59", "5.15")
         shown(more, "3 of 4", "5.05", "4.89")
@@ -9313,9 +9319,12 @@ def test_the_mirrors_are_told_more_and_show_the_crowd(site, size):
         expect(crowd).to_have_text("See the pairs")
         shown(crowd, "4 of 4", "4.68")
         expect(crowd).to_have_text("See the crowd")
-        if any(any(picture) for picture in pictures):
-            apart = lambda a, b: sum(abs(p - q) for p, q in zip(a, b)) / len(a)
-            assert apart(pictures[3], pictures[4]) > 3 * max(.2, apart(pictures[3], pictures[5])), "the crowd is not seen in the glass"
+        assert all(max(picture) > 60 for picture in pictures), "nothing was drawn"
+
+        def apart(a, b):
+            return sum(abs(p - q) for p, q in zip(a, b, strict=True)) / len(a)
+
+        assert apart(pictures[3], pictures[4]) > 3 * max(.2, apart(pictures[3], pictures[5])), "the crowd is not seen in the glass"
         shown(more, "1 of 4", "5.72")
         # A tap on the figure does what the button does, and one on the floor walks.
         page.mouse.click(size[0] / 2, size[1] * .47)
@@ -9327,6 +9336,36 @@ def test_the_mirrors_are_told_more_and_show_the_crowd(site, size):
         expect(more).to_have_text("Look closer")
         expect(name).to_have_text("Hall of mirrors")
         assert not errors, errors
+    finally:
+        page.close()
+
+
+def test_the_crowd_is_there_at_once_when_the_clock_stops(site):
+    """Pausing, or asking for less motion, while the columns still rise shows them whole: the words already tell of them."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 700, "height": 500})
+    page.add_init_script(_SIGHT + """;(() => { const P = WebGL2RenderingContext.prototype, name = new WeakMap(), locate = P.getUniformLocation, one = P.uniform1f;
+      P.getUniformLocation = function(program, n) { const at = locate.call(this, program, n); if (at) name.set(at, n); return at; };
+      P.uniform1f = function(at, v) { if (at && name.get(at) === 'strength') window.risen = v; return one.call(this, at, v); }; })()""")
+    try:
+        dialog = _open_museum(page, base)
+        for stop in ("pause", "less motion"):
+            _enter(page, dialog, 12)
+            page.evaluate("window.risen = 0")
+            dialog.locator(".sail").click()
+            page.wait_for_function("window.risen > 0")
+            assert page.evaluate("window.risen") < 1, "the columns do not rise"
+            if stop == "pause":
+                dialog.locator(".pause-reef").click()
+            else:
+                page.emulate_media(reduced_motion="reduce")
+            page.wait_for_function("window.risen === 1", timeout=5000)
+            if stop == "pause":
+                dialog.locator(".pause-reef").click()
+                dialog.locator(".walk").click()
+                expect(dialog).to_have_attribute("data-space", "10")
+                dialog.locator(".walk").click()
+                expect(dialog).not_to_have_attribute("data-space", "10")
     finally:
         page.close()
 

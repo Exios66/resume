@@ -1,6 +1,6 @@
 import { portraitCard } from "./field-guide.js?v=afa37efbba";
 import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=516c919b0e";
-import { compass } from "./compass.js?v=b798c94a67";
+import { compass } from "./compass.js?v=7452f1b1f5";
 import { interior, hallAdditions, meshed, gardenPath, roomPath } from "./rooms.js?v=0034f4c23c";
 import { shoal, reefSources, species, counts, reach, casters, firsts } from "./reef.js?v=d7d2e374b9";
 import { pond, pondField, overWater, residents } from "./garden.js?v=6d4d5ddd22";
@@ -1913,7 +1913,7 @@ const polish=[.62,.55,.5,.6,.16,.5,.62,.6,.10,.58,0,.62];
 // tap() and reshaped(). Its picture is a pass that it gives to draw.furnish().
 const chambers={
   11:async (...given) => (await import("./starroom.js?v=08e0d2168f")).starroom(...given),
-  12:async (...given) => (await import("./mirrorroom.js?v=ed0e2c2a5d")).mirrorroom(...given)
+  12:async (...given) => (await import("./mirrorroom.js?v=18709a90bb")).mirrorroom(...given)
 };
 
 export async function createWalk(dialog, tiles, update, unavailable, portrait, signal) {
@@ -1968,6 +1968,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     play.hidden = own ? !own.play : room!==9 && (!acts[room] || paused);
     sail.hidden = own ? !own.sail : room!==3;
     if (active && living()) start();
+    if (paused) opened[room]?.halt?.();
   }
   pause.onclick = () => { paused = !paused; syncMotion(); };
   calm.addEventListener("change", () => { paused = calm.matches; syncMotion(); }, own);

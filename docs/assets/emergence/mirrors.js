@@ -18,11 +18,9 @@ export const plinths = [-1,1].map(s => ({ x:s*2.36, y:0 }));
 const benches = [-2.75,2.75].flatMap(y => [-1,1].map(s => ({ s, y }))), bench = { x:2.52, half:.86, deep:.46, high:.46 };
 export const seats = { places:benches, ...bench };
 
-export function hallPath(x, y) {
-  if (abs(x) > 2.28 || y < -6.2 || y > 6.35) return false;
-  if (hypot(x-figure.x,y-figure.y) < figure.clear) return false;
-  return plinths.every(p => hypot(x-p.x,y-p.y) >= .78);
-}
+// What one walks round, and how far from its middle.
+const round = [figure,...plinths.map(p => ({ ...p, clear:.78 }))];
+export const hallPath = (x, y) => abs(x) <= 2.28 && y >= -6.2 && y <= 6.35 && round.every(o => hypot(x-o.x,y-o.y) >= o.clear);
 // The bench within reach. Whoever sits looks across the hall, and a little toward its end.
 export function hallSeat(x, y, within = 1.9) {
   const near = benches.reduce((a,b) => hypot(b.s*bench.x-x,b.y-y) < hypot(a.s*bench.x-x,a.y-y) ? b : a);
@@ -32,7 +30,11 @@ export function hallSeat(x, y, within = 1.9) {
 export const onHallSeat = (x, y) => benches.some(({ s, y:at }) => abs(y-at) < bench.half && s*x > bench.x-bench.deep/2-.1 && s*x < hall.half);
 // The way on foot from one place to another: straight there, or round the figure on the nearer side.
 export function hallWay(x, y, u, v) {
-  const clear = (a,b,c,d) => { for (let k=1;k<30;k++) if (!hallPath(a+(c-a)*k/30,b+(d-b)*k/30)) return false; return true; };
+  // Whether a straight line keeps clear of the figure and the plinths. Nothing else stands inside the four walls.
+  const clear = (a,b,c,d) => hallPath(c,d) && round.every(o => {
+    const dx = c-a, dy = d-b, t = max(0,min(1,((o.x-a)*dx+(o.y-b)*dy)/(dx*dx+dy*dy || 1)));
+    return hypot(a+dx*t-o.x,b+dy*t-o.y) >= o.clear-1e-9;
+  });
   if (clear(x,y,u,v)) return [[u,v]];
   const spots = [-2.6,-1.3,1.3,2.6].map(b => [0,b]).concat([-1,1].flatMap(s => [3.1,4.35,5.6].map(b => [s*1.45,b])));
   // The shortest way through a few places that are always open.
@@ -52,7 +54,11 @@ export function hallWay(x, y, u, v) {
 
 // Where one sees both end mirrors whole, and neither image hidden by the figure.
 export const view = { x:0, y:.9, face:0 };
-export const seesMirrors = (x, y, angle) => abs(x) < 1.3 && y > -.8 && y < 2.2 && Math.cos(angle) > .9;
+// Whether somebody sees them like that from here, even on a tall phone, whose picture is .75 of its depth to either side at the least.
+export const seesMirrors = (x, y, angle) => abs(x) < .1 && y > -.8 && y < 1 && [-1,1].every(s => {
+  const turn = Math.atan2(s*(ends.at+ends.half)-x,hall.north-y)-angle;
+  return Math.cos(turn) > 0 && abs(Math.tan(turn)) < .66;
+});
 
 // --- What the mirrors show ---
 // The average miss in points, on a scale from 6 to 30, at each of the four steps. always: how far out one is by giving
@@ -83,6 +89,6 @@ export const told = [
   { name:"1 of 4: who they are", note:"Told age, sex, country and if they study. On a scale from 6 to 30, the model is "+points[0][0]+" points out on average and the AI "+points[0][1]+". Amber lines: always guessing the average, "+always+"." },
   { name:"2 of 4: their work", note:"Told their work as well, the model is "+points[1][0]+" points out and the AI "+points[1][1]+". Always guessing the average still does better: "+always+"." },
   { name:"3 of 4: where they answered", note:"Told the place as well, the model is "+points[2][0]+" points out and the AI "+points[2][1]+". Both are about level with always guessing the average: "+always+"." },
-  { name:"4 of 4: how they travel", note:"The model gets to "+points[3][0]+", a little better than guessing the average, "+always+". The AI stays at "+points[3][1]+". Two written answers did not help it either: "+written.toFixed(2)+"." }
+  { name:"4 of 4: how they travel", note:"The model gets to "+points[3][0]+", a little better than guessing the average, "+always+". The AI slips back to "+points[3][1]+". Two written answers did not help it either: "+written.toFixed(2)+"." }
 ];
-export const gathered = { name:"The AI called no one nervous", note:"Calm, in between, nervous: the model said "+model+", the AI "+ai+". The amber marks are what people said of themselves: "+people+"." };
+export const gathered = { name:"The AI called no one nervous", note:"Calm, in between, nervous: the model said "+model+", the AI "+ai+", with one answer unreadable. Amber marks what people said of themselves: "+people+"." };

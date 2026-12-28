@@ -71,7 +71,7 @@ How many respondents each source placed in each band of group-discussion apprehe
 | Random forest | 96 | 133 | 12 |
 | DeepSeek, second prompt version | 78 | 162 | 0 |
 
-One of DeepSeek's 241 answers could not be read, so its row adds up to 240. Given the two open-text answers as well, its group error was 5.07 points.
+One of DeepSeek's 241 answers could not be read, so its row adds up to 240. Given the two open-text answers as well, its error over all respondents was 5.07 points.
 
 ## Scope
 

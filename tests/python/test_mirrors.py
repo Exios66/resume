@@ -8,6 +8,8 @@ import json
 import re
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 MODULE = (ROOT / "assets/emergence/mirror-data.js").read_text(encoding="utf-8")
 DATA = json.loads(re.search(r"data = (\{.*\});", MODULE)[1])
@@ -24,7 +26,7 @@ def test_the_numbers_are_those_of_the_case_study():
         assert f"| {tier}, forest | Random forest | {step['model']:.2f} |" in STUDY
         assert f"| {tier}, DeepSeek v2 | DeepSeek v2 | {step['ai']:.2f} |" in STUDY
     assert f"always predicting the cohort mean gives {DATA['always']}" in STUDY
-    assert f"its group error was {DATA['written']} points" in APPENDIX
+    assert f"its error over all respondents was {DATA['written']} points" in APPENDIX
     for source, who in (("The respondents' own answers", "people"), ("Random forest", "model"), ("DeepSeek, second prompt version", "ai")):
         assert f"| {source} | " + " | ".join(map(str, DATA["crowd"][who])) + " |" in APPENDIX
     # One of the AI's answers could not be read.
@@ -50,3 +52,8 @@ def test_only_whole_group_rows_of_four_summary_tables_are_read(tmp_path, monkeyp
     made = MAKE.gather(tmp_path)
     assert sorted(opened) == sorted(MAKE.TABLES.values()) and len(opened) == 4
     assert made == {"steps": [{"model": 5.0, "ai": 5.0}] * 4, "always": 4.93, "written": 5.07, "crowd": {"people": [4, 4, 4], "model": [7, 7, 0], "ai": [7, 7, 0]}}
+    # A guesser with no summary at all is refused, not written down as three noughts.
+    bands = tmp_path / MAKE.TABLES["bands"]
+    bands.write_text("\n".join(line for line in bands.read_text(encoding="utf-8").splitlines() if "DeepSeek" not in line), encoding="utf-8")
+    with pytest.raises(ValueError, match="DeepSeek"):
+        MAKE.gather(tmp_path)

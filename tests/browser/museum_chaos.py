@@ -549,7 +549,8 @@ class MuseumChaos:
         if action:
             return action(state, w, h) or ""
         # In the wave room both lead to where they are used: the edge of the pool ahead, and the desk.
-        if choice in (".rest", ".begin") and state["space"] == 9:
+        # In the hall of mirrors both of its own lead to where the mirrors are seen.
+        if (choice, state["space"]) in ((".rest", 9), (".begin", 9), (".begin", 12), (".sail", 12)):
             self.arriving = self.calm()
         self.click(self.BUTTONS.get(choice, choice))
         return ""
