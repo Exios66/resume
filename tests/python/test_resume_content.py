@@ -152,6 +152,29 @@ class ResumeContentTests(unittest.TestCase):
         self.assertIn("haven't published results", normalize(section))
         self.assertNotIn("no pilot batch", section.lower())
 
+    def test_research_covers_both_universities_before_independent_work(self):
+        """The Parkside research once sat below everything else, with nothing at the top pointing to it."""
+        page = (checks.DOCS / "research.html").read_text(encoding="utf-8")
+        research = ContentParser(checks.DOCS / "research.html")
+        headings = [(research.text(attrs), checks.attr(attrs, "id")) for tag, attrs, _ in research.elements if tag == "h2"]
+        self.assertEqual([text for text, _ in headings[:3]], [
+            "Graduate research at UW–Madison", "Undergraduate research at UW–Parkside", "Independent AI-safety research"])
+        # The homepage and Projects link to this address.
+        self.assertIn('id="cognitive-neuroscience-lab-uwparkside"', page)
+        jump = page.split('class="project-jump"', 1)[1].split("</nav>", 1)[0]
+        targets = re.findall(r'href="#([^"]+)"', jump)
+        self.assertEqual(targets, ["graduate-research-at-uwmadison", "cognitive-neuroscience-lab-uwparkside",
+                                   "independent-ai-safety-research"])
+        for target in targets:
+            self.assertEqual(page.count(f'id="{target}"'), 1, target)
+        self.assertLess(page.index('class="project-jump"'), page.index("<h2"))
+
+    def test_every_page_gives_the_same_gpas(self):
+        for name, figures in (("about", ["3.56", "3.79"]), ("research", ["3.56", "3.79"]), ("resume", ["3.56", "3.79"])):
+            with self.subTest(page=name):
+                page = (checks.DOCS / f"{name}.html").read_text(encoding="utf-8")
+                self.assertEqual(re.findall(r"GPA:? ([0-9.]+[0-9])", re.sub(r"<[^>]+>", "", page)), figures)
+
     def test_research_presentations_name_both_venues_on_both_pages(self):
         research = ContentParser(checks.DOCS / "research.html")
         resume_items = [self.parser.text(attrs) for tag, attrs in self.section("Professional Experience")

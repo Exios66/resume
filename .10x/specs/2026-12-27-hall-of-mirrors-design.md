@@ -1,7 +1,6 @@
 # The Hall of Mirrors: plan for the second room upstairs
 
-Status (28 December 2026): the owner likes the look and asked for the rest. Stages 0 to 3 are built in #252, which waits, unmerged,
-for the owner's yes. Source: the owner's `psych755-jjb` at `a1126a0`, and
+Status (28 December 2026): built, and merged that day in #252 with the owner's yes. Source: the owner's `psych755-jjb` at `a1126a0`, and
 the [case study](../../projects/psychometric-digital-twin.qmd). The report cites the older `100110f` for its AUCs, which this
 room does not show. The average misses for steps one to four are the case study's own; the AI's fifth step (5.07) is only in the source.
 

@@ -7,8 +7,10 @@ updated: 2026-12-28
 
 # History
 
+- #256 brings the museum's music back promptly on a return visit.
+- #257 corrects the GPAs on the résumé, About, Research and the PDF.
 - #255 sped up the browser suite and fixed Wave Lab and Flight Deck visibility.
-- #252 added the Hall of Mirrors upstairs.
+- #252 opens the Hall of Mirrors on the museum's second floor, and gives every room one movement bar.
 - #254 shortened featured projects and improved museum touch navigation.
 - #253 adds the Neuron Atlas steering comparison to the planetarium.
 - #251 separates mobile navigation targets and improves homepage spacing.
