@@ -116,6 +116,9 @@ case "${1:-}" in
     for engine in chromium firefox webkit; do
       check "Python $engine" ".venv/bin/python -c 'from playwright.sync_api import sync_playwright; p = sync_playwright().start(); b = p.$engine.launch(); b.close(); p.stop()'" ".venv/bin/python -m playwright install $engine"
     done
+    if [[ "$OSTYPE" == darwin* && -z "${PORTFOLIO_HEADLESS_SHELL:-}" ]]; then
+      check "Python full Chromium" ".venv/bin/python -c 'from playwright.sync_api import sync_playwright; p = sync_playwright().start(); b = p.chromium.launch(channel=\"chromium\"); b.close(); p.stop()'" "run bash scripts/setup-agent.sh"
+    fi
     check "built site in docs/" "[ -f docs/index.html ]" "run: hc.sh baseline"
     check "browser verification runner (verify.cjs)" "node --check $HERE/verify.cjs && python3 -c 'import ast, sys; ast.parse(open(sys.argv[1]).read())' $HERE/evidence_check.py" "restore scripts/hillclimb/verify.cjs and evidence_check.py"
     # Optional real-browser and real-device routes: reported, never required.

@@ -169,3 +169,24 @@ def test_full_gate_distributes_browser_tests_and_keeps_chaos_separate(checkout, 
             assert args[args.index("-n") + 1] == count
     if main:
         assert "--dist=worksteal" in normal
+
+
+@pytest.mark.parametrize("platform,shell,required", [("darwin24", "", True), ("darwin24", "1", False),
+                                                    ("linux-gnu", "", False)])
+def test_doctor_checks_full_chromium_when_selected(tmp_path, platform, shell, required):
+    """A working shell alone cannot establish readiness for the macOS default."""
+    root = hc_checkout(tmp_path)
+    python = root / ".venv/bin/python"
+    python.parent.mkdir(parents=True)
+    python.write_text(FAKE_PYTHON.format(bash=shutil.which("bash")))
+    python.chmod(0o755)
+    stub(tmp_path / "bin/node", "node", tmp_path / "node.log")
+    env = {**os.environ, "PATH": f'{tmp_path / "bin"}:{os.environ["PATH"]}',
+           "MISSING_MODULE": 'channel="chromium"', "PORTFOLIO_HEADLESS_SHELL": shell}
+    result = subprocess.run(["bash", "-c", 'OSTYPE=$1; set -- doctor; source "$0"',
+                             str(root / "scripts/hillclimb/hc.sh"), platform],
+                            cwd=root, env=env, capture_output=True, text=True)
+    assert "ok    Python chromium" in result.stdout
+    assert ("MISSING Python full Chromium" in result.stdout) is required
+    if required:
+        assert result.returncode == 1
