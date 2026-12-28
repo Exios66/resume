@@ -28,8 +28,8 @@ heard it; its files match too, and the sound test passes on the live site. #246 
 computer always on the published laboratory) merged that day as well; its 26 files on the live site match, and its tests pass there.
 #247 (three small faults a review found in #246) merged the same day. #248 (the second floor) merged on 27 December;
 its 91 files on the live site match. #249 (the wave room stays sharp on a phone) and #250 (the museum's
-images load side by side, landscape controls fit) merged that day too; on 28 December the live museum's page and three main scripts match `main` at #250. The Hall of Mirrors ([plan](../specs/2026-12-27-hall-of-mirrors-design.md)) has its groundwork and
-its look on `claude/ecstatic-ride-w665ju`, in a draft pull request, and stops there until the owner says yes to the look.
+images load side by side, landscape controls fit) merged that day too; on 28 December the live museum's page and three main scripts match `main` at #250. #251 (homepage spacing and phone links) followed. The Hall of Mirrors ([plan](../specs/2026-12-27-hall-of-mirrors-design.md)) has its groundwork and
+its look on `claude/ecstatic-ride-w665ju`, in draft pull request #252, and stops there until the owner says yes to the look.
 
 ## Numbers on main
 
