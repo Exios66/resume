@@ -609,7 +609,7 @@ export function createGallery(dialog, models, portrait, observe) {
       refocus();
     };
     try {
-      const { createWalk } = await import("./walk.js?v=485006a287").catch(error => { throw Object.assign(error,{ again:true }); });
+      const { createWalk } = await import("./walk.js?v=a10fb12c58").catch(error => { throw Object.assign(error,{ again:true }); });
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       // Kept from here on, so closing the museum lets go of it like any other.
