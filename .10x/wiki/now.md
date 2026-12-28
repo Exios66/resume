@@ -51,7 +51,7 @@ See [Quality bars](quality-bars.md) for what each counts.
 | #252 | [Hall of Mirrors](../specs/2026-12-27-hall-of-mirrors-design.md) | Separate second-floor draft |
 | #234 | The Mandalay Bay pages rewritten for the rebuilt game | another session's, base `main`; leave `projects/degen-llms*` to it |
 | #252 | The Hall of Mirrors, the second floor's next room | finished on `claude/ecstatic-ride-w665ju`; the owner has said yes, once every check passes |
-| #238 | GPAs corrected on the résumé, About and Research | another session's, base `main`; leave the GPA lines to it |
+| #238 | GPAs corrected on the résumé, About and Research | an older draft of the same change, replaced from `claude/ecstatic-ride-w665ju` |
 
 The guest book stays closed until the owner sends the address of its store ([steps](../../scripts/guestbook/README.md)); it goes in
 `data-guest-book` in `emergence.qmd`. Nothing merges

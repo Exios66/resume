@@ -9,7 +9,7 @@ description: "Jack J. Burleson’s research on document processing, survey predi
 
 ## Graduate research at UW–Madison
 
-[M.S. in Psychology: [Data Science in Human Behavior]{.degree-field} · August 2025 – December 2026 · GPA 3.85]{.kicker}
+[M.S. in Psychology: [Data Science in Human Behavior]{.degree-field} · August 2025 – December 2026 · GPA 3.56]{.kicker}
 
 ::: {.split}
 At UW–Madison I studied statistical modeling, trained transformers and built distributed systems as part of my master’s in psychology. In fall 2026 I received the Graduate School’s **Excellence in Data Science Scholarship**.
