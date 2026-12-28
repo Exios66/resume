@@ -424,6 +424,9 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 .rotunda :is(.tools,.steering) > *:focus-visible { outline-offset: -4px; }
 .rotunda .tools option { background: #101a2d; color: var(--ink); }
 .gallery-nav { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+/* On foot the steering comes last and keeps its corner. What else a room offers stands beside it, or above it if that is too much for one row. */
+.rotunda.walking .gallery-nav { justify-content: flex-end; }
+.rotunda .steering { order: 1; }
 .rotunda .gallery-nav > :is(:first-child,:last-child) { font-size: 20px; padding: 6px 10px; width: 50px; }
 .rotunda .steering > * { min-height: 44px; min-width: 52px; padding-block: 0; }
 /* One solid brass button at a time: the way on from here. A tool that is on is marked in brass, not filled. */
@@ -446,9 +449,9 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 .rotunda :is(.begin,.sail) { order: -2; }
 /* The planetarium's console: its controls in a row, in the order they stand on it, and the steering below them. */
 .rotunda.walking[data-space="11"] .gallery-nav {
-  justify-content: flex-end; row-gap: 4px;
+  row-gap: 4px;
   &::before { content: ""; order: -1; flex: 0 0 100%; }
-  & .species { order: -6; } & .begin { order: -5; } & .feed { order: -4; } & .sail { order: -3; } & a { order: -2; } & .rest { order: 1; }
+  & .species { order: -6; } & .begin { order: -5; } & .feed { order: -4; } & .sail { order: -3; } & a { order: -2; }
 }
 .rotunda[data-space="6"] .aquarium, .rotunda[data-space="7"] .garden, .rotunda[data-space="9"] .waves, .rotunda.living:not([data-space="6"],[data-space="7"],[data-space="9"]) .upstairs, .rotunda.in-room .guest-book { display: none; }
 /* What the planetarium writes in the air, for someone who listens. */
@@ -683,7 +686,6 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .rotunda.living .compass:not([aria-expanded="true"]) { width: 96px; height: 96px; }
 }
 @media (max-width: 1020px) {
-  .rotunda.walking[data-space="11"] .gallery-nav { justify-content: center; }
   .gallery-base { flex-direction: column; text-align: center; align-items: center; gap: 14px; padding-block: 72px max(20px,env(safe-area-inset-bottom)); }
   .placard { max-width: 56ch; }
   .museum-name { display: none; }
@@ -724,14 +726,12 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .rotunda.walking .gallery-nav :is(.steering,a,.observe,.enter-room,.species,.rest) { grid-column: 1 / -1; }
   .rotunda.walking .gallery-nav .species:is(:has(~ .feed:not([hidden])),.rest:not([hidden]) ~ *), .rotunda.walking .gallery-nav :is(.feed,.rest),
   .rotunda.walking .gallery-nav:has(.begin:not([hidden])) :is(a,.observe,.begin) { grid-column: span 5; padding-inline: 6px; }
-  /* The Tide hall has three actions of its own. They share one row above the steering, so the sea stays in view. */
-  .rotunda.walking:is([data-space="3"],[data-space="11"]) .gallery-nav { display: flex; flex-wrap: wrap; row-gap: 3px; }
-  .rotunda.walking[data-space="3"] .gallery-nav::before { content: ""; order: -1; flex: 0 0 100%; }
-  .rotunda.walking:is([data-space="3"],[data-space="11"]) .gallery-nav > * { flex: 1 1 0; min-width: 0; padding: 4px 6px; font-size: 13px; line-height: 1.15; white-space: normal; }
-  .rotunda.walking:is([data-space="3"],[data-space="11"]) .steering { flex: 6 1 0; padding: 0; }
-  .rotunda.walking[data-space="11"] .rest { padding-inline: 2px; }
-  .rotunda.walking[data-space="3"] .gallery-nav :is(a,.observe) { order: -2; }
-  .rotunda.walking[data-space="3"] .gallery-nav :is(.begin,.sail) { order: -3; }
+  /* The Tide hall and the wave room have three actions of their own. They share one row above the steering, so the water stays in view. */
+  .rotunda.walking:is([data-space="3"],[data-space="9"],[data-space="11"]) .gallery-nav { display: flex; flex-wrap: wrap; }
+  .rotunda.walking[data-space="11"] .gallery-nav { row-gap: 3px; }
+  .rotunda.walking:is([data-space="3"],[data-space="9"],[data-space="11"]) .gallery-nav > * { flex: 1 1 0; min-width: 0; padding: 4px 2px; font-size: 13px; line-height: 1.15; white-space: normal; }
+  .rotunda.walking:is([data-space="3"],[data-space="9"],[data-space="11"]) .steering { flex: 1 0 100%; padding: 0; }
+  .rotunda.walking[data-space="11"] .rest { order: -2; }
   /* What is written about the atlas is at the room's door. */
   .rotunda.walking[data-space="11"] .gallery-nav a { display: none; }
   .rotunda:not(.walking) .gallery-nav:has(.approach[hidden]):has(a:not([hidden]),.observe:not([hidden])) { grid-template-columns: 48px 1fr 48px; }
@@ -746,6 +746,10 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .gallery-top { padding-inline: 10px; gap: 8px; }
   .ways button { padding-inline: 10px; }
   .rotunda .tools > * { font-size: 14px; padding-inline: 5px; }
+}
+/* A tablet centres its rows, so there the steering always has one to itself. */
+@media (min-width: 601px) and (max-width: 1020px) and (min-height: 511px) {
+  .rotunda.walking[data-space] .gallery-nav { justify-content: center; row-gap: 4px; &::before { content: ""; order: 0; flex: 0 0 100%; } }
 }
 /* On a desktop the console's four controls and its case study share a row above the steering. */
 @media (min-width: 1021px) and (min-height: 511px) { .rotunda.walking[data-space="11"] .gallery-nav { flex: none; width: 600px; } }
@@ -771,6 +775,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .placard strong { font-size: 24px; }
   .ordinal, .collection, .museum-name { display: none; }
   .gallery-nav { flex-wrap: nowrap; }
+  .rotunda.walking .gallery-nav { flex: none; flex-wrap: wrap; max-width: max(60%,320px); gap: 6px; }
   .rotunda .tools > * { padding-inline: 10px; }
   /* The caption stays: it carries the exhibit note and the way on when 3D fails. */
   .caption { font-size: 13px; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
@@ -788,7 +793,8 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 @media (max-height: 510px) and (min-width: 601px) {
   .rotunda.walking[data-space="11"] .gallery-nav { flex: none; flex-wrap: wrap; gap: 3px 6px; width: min(56%,440px); }
   .rotunda.walking[data-space="11"] .gallery-nav > * { flex: 1 1 0; min-width: 0; padding: 4px 6px; line-height: 1.15; white-space: normal; }
-  .rotunda.walking[data-space="11"] .steering { flex: 6 1 0; padding: 0; & > * { flex: 1 1 0; min-width: 44px; padding: 0 4px; } }
+  .rotunda.walking[data-space="11"] .rest { order: -2; }
+  .rotunda.walking[data-space="11"] .steering { flex: 1 0 100%; padding: 0; & > * { flex: 1 1 0; min-width: 44px; padding: 0 4px; } }
   .rotunda.walking[data-space="11"] .gallery-nav a { display: none; }
 }
 @media (max-height: 510px) and (max-width: 600px) {

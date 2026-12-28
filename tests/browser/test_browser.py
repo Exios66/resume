@@ -7030,25 +7030,45 @@ CONTROL_FAULTS = """d => {
 }"""
 
 
-@pytest.mark.parametrize("width,height", [(320, 640), (375, 812), (667, 375), (1280, 800)])
-def test_the_steering_is_one_instrument_in_every_kind_of_room(site, width, height):
-    """The arrows and Look up stand in one outline without gaps, on one line, where nothing of the room's own comes between."""
+@pytest.mark.parametrize("width,height", [(320, 640), (375, 812), (667, 375), (844, 390), (820, 1180), (1280, 800)])
+def test_the_steering_is_one_instrument_in_every_room(site, width, height):
+    """The arrows and Look up stand in one outline without gaps, on one line, and in the same place whatever a room shows beside
+    them: with the clock running, and next to a seat."""
     browser, base = site
     page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
+    page.add_init_script(_UNDRAWN)
     try:
         dialog = _open_museum(page, base)
-        for space in (-1, 3, 7, 10, 11, 12):
+        for space in _SPACES:
             dialog.evaluate("(d, room) => d.dispatchEvent(new CustomEvent('through', { detail: room }))", space)
             expect(dialog).to_have_attribute("data-space", str(space), timeout=ROOM_OPENS)
             expect(dialog.locator(".walk")).to_be_enabled(timeout=ROOM_OPENS)
+            place = dialog.locator(".steering").bounding_box()
+            if space >= 0:
+                # Some of a room's buttons wait for its clock.
+                dialog.locator(".pause-reef").dispatch_event("click")
+                if dialog.locator(".pause-reef").inner_text() == "Play":
+                    place = dialog.locator(".steering").bounding_box()
+                    dialog.locator(".pause-reef").dispatch_event("click")
+            # Beside a seat there is one button more. It is shown and measured in one go, before the room can take it back.
+            beside = dialog.evaluate("""d => { const b = d.querySelector('.rest'), s = d.querySelector('.steering'), was = [b.hidden, b.textContent];
+              b.hidden = false; b.textContent = 'Stand up';
+              const r = s.getBoundingClientRect(), e = b.getBoundingClientRect(), wide = b.scrollWidth <= b.clientWidth + 1;
+              [b.hidden, b.textContent] = was; return { x: r.x, y: r.y, width: r.width, height: r.height, whole: wide && e.left >= 0 && e.right <= innerWidth }; }""") if space in (6, 9, 10, 11, 12) else None
+            assert dialog.locator(".steering").bounding_box() == pytest.approx(place, abs=.6), (space, "the steering moves")
+            if beside:
+                assert beside.pop("whole"), (space, "the seat's button is cut")
+                assert beside == pytest.approx(place, abs=.6), (space, "the steering moves for a seat")
             steering = dialog.get_by_role("group", name="Movement")
             expect(steering.get_by_role("button")).to_have_count(5)
             keys, outline, others = dialog.evaluate("""d => { const box = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }, bar = d.querySelector('.steering');
               return [[...bar.children].map(box), box(bar), [...d.querySelectorAll('.gallery-nav > *')].filter(e => e !== bar && e.checkVisibility()).map(box)]; }""")
             assert all(abs(a[2] - b[0]) < .1 and abs(a[1] - b[1]) < .1 and abs(a[3] - b[3]) < .1 for a, b in itertools.pairwise(keys)), (space, keys)
             assert outline[3] - outline[1] < 48.5, (space, "a label breaks into two lines and makes it taller", outline)
-            # On a phone it has a row to itself, below everything the room offers.
-            assert width > 600 or all(other[3] <= outline[1] for other in others), (space, outline, others)
+            # On a phone and a tablet it has a row to itself, below everything the room offers.
+            assert width > 600 and width != 820 or all(other[3] <= outline[1] for other in others), (space, outline, others)
+            # Its own buttons share one row there, so the view stays open.
+            assert width > 600 or len({round(other[1]) for other in others}) < 2, (space, others)
             assert dialog.evaluate(CONTROL_FAULTS) == [], space
     finally:
         page.close()

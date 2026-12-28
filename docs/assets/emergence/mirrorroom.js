@@ -8,7 +8,7 @@ import { glassPass } from "./glasshouse.js?v=3c73de7377";
 // room, so nobody downloads them who does not go in.
 const styles = `
 .rotunda.walking[data-space="12"] .gallery-nav {
-  justify-content: flex-end; row-gap: 4px;
+  row-gap: 4px;
   &::before { content: ""; order: -1; flex: 0 0 100%; }
   & :is(.begin,.sail) { order: -4; } & a { order: -3; } & .rest { order: -2; }
 }
