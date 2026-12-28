@@ -118,6 +118,7 @@ Only a change to the architecture needs Blender. The normal site build uses the 
 | `poolroom.js`, `ripples.js`, `waveroom.js` | the wave room: its plan, seats, bells and four hours; the water, simulated; the shader that draws it and the screen saver on its old computer |
 | `lift.js`, `upper.js`, `drawings.js` | the lift by the northeast pier; the gallery it leads to, round the hall's vault; the line drawings in its arches |
 | `planetarium.js`, `dome.js`, `starroom.js` | the planetarium: its plan, sky and words; the shaders that draw it; what its console does and the recordings it fetches (`atlas/`) |
+| `mirrors.js`, `glasshouse.js`, `mirrorroom.js` | the hall of mirrors: its plan and the published numbers; the shaders that draw it; what a visitor can do in it |
 | `terminal.js` | the Morningstar terminal on both computers, the wave room's and the Tide hall's: the museum's guide, its commands and how it finds a place |
 | `helm.js`, `wavelab.js` | the computer on the Tide hall's pier and its screen; the live Wave Laboratory it runs, in a frame made when it is used and removed afterwards |
 | `water.js`, `surfaces.js`, `motes.js`, `ceiling.js` | light in water, reflections, drifting motes and the hall's painted vault |

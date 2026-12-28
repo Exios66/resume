@@ -2,10 +2,10 @@
 title: Now
 summary: The current state of main, open pull requests, live numbers and the next steps. Rewritten, never appended.
 tags: [state]
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 
-# Now (27 December 2026)
+# Now (28 December 2026)
 
 Trust GitHub over this page for merge state: `gh pr list`, `git log origin/main`. Rewrite this page
 when the state changes; move anything that shipped to one line in [History](history.md).
@@ -27,8 +27,9 @@ the live site match `main`. #245 (a quieter garden, much less hiss, lapping wave
 heard it; its files match too, and the sound test passes on the live site. #246 (the aquarium's chandelier and dark frame, and the Tide hall's
 computer always on the published laboratory) merged that day as well; its 26 files on the live site match, and its tests pass there.
 #247 (three small faults a review found in #246) merged the same day. #248 (the second floor) merged on 27 December;
-its 91 files on the live site match. The next room, the Hall of Mirrors, has a reviewed
-[plan](../specs/2026-12-27-hall-of-mirrors-design.md) and waits for the owner's go-ahead.
+its 91 files on the live site match. #249 (the wave room stays sharp on a phone) merged the same
+day; its four changed files on the live site match. The Hall of Mirrors ([plan](../specs/2026-12-27-hall-of-mirrors-design.md)) has its groundwork and
+its look on `claude/ecstatic-ride-w665ju`, in a draft pull request, and stops there until the owner says yes to the look.
 
 ## Numbers on main
 

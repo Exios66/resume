@@ -1,6 +1,7 @@
 # The Hall of Mirrors: plan for the second room upstairs
 
-Status: reviewed, waiting for the owner's go-ahead. Nothing is built. Source: the owner's `psych755-jjb` at `a1126a0`, and
+Status (28 December 2026): the owner gave the go-ahead for stages 0 and 1. Both are built and wait, unmerged, for the owner's yes
+on the look. Source: the owner's `psych755-jjb` at `a1126a0`, and
 the [case study](../../projects/psychometric-digital-twin.qmd). The report cites the older `100110f` for its AUCs, which this
 room does not show. The average misses for steps one to four are the case study's own; the AI's fifth step (5.07) is only in the source.
 
@@ -69,7 +70,8 @@ A link leads to the case study. Two buttons and the link are all the room adds t
 0. **Groundwork, nothing visible.** One list of what each room has, in place of the 17 tests for room 10 or 11 in `walk.js`,
    and a list of doors in place of one. The present tests must pass unchanged.
 1. **The look.** The room, figure and mirrors at step 1. Pictures on a phone and a computer go to the owner. **Stop here for a yes.**
-2. **The working room.** Steps, crowd, words, data and its tests, map, search, stamps, keyboard, reduced motion.
+2. **The working room.** Steps, crowd, words, data and its tests, keyboard, spoken text. The map, the search, the stamp and reduced
+   motion came with stage 1, because the present tests ask them of every room. On a phone, "Case study" and "Sit down" should share a row.
 3. **Sound and proof.** Quiet, low and soft, nothing glassy or metallic, under the same limits for hiss and likeness (.78) as
    every room. Random visitors, one full run, one round of reviews.
 4. **Merge** when the owner says so.
@@ -91,5 +93,14 @@ A link leads to the case study. Two buttons and the link are all the room adds t
 | 11 | Glass suggests bells and glass harmonica, the metallic sound the owner dislikes | Soft and low instead |
 | 12 | The fifth step, for the AI only, was left out without a word | It is named |
 | 13 | The case study's appendix gives "exact match" the meaning of band accuracy | Still to do, in the pull request that builds the room: it means that the predicted score equals the reported one |
+
+## What stage 1 settled
+
+- The mirrors turn the line of sight itself (`glasshouse.js`), up to three times, or two on weaker devices. The furniture is drawn again,
+  turned round, behind each wall that the picture looks toward, and the wall hides all but what a mirror's opening lets through.
+- Two images stand 13 cm apart for each point of the average miss: 74 cm for the model, 66 cm for the AI. The pale line over their heads is that
+  distance. The two warm upright lines are where always guessing the average would put them: 64 cm.
+- The figure looks into the mirrors, one hand raised as if it were about to speak, so a visitor sees its back and the mirrors show its face.
+- A frame on a phone draws about 117,000 triangles.
 
 Cannot be proven here: smoothness on a real phone, real speakers, a screen reader. The owner's phone is the test at stage 1.

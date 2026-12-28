@@ -1,14 +1,15 @@
 ---
 title: The second floor
-summary: The museum's upstairs, minds and machines. The lift, the gallery round the hall, the planetarium and the Neuron Atlas data it tells.
+summary: The museum's upstairs, minds and machines. The lift, the gallery round the hall, the planetarium and the Neuron Atlas data it tells, and the look of the hall of mirrors.
 tags: [area, feature, emergence, museum]
-updated: 2026-12-26
+updated: 2026-12-28
 ---
 
 # The second floor
 
 Upstairs in the museum of [Studies in Emergence](emergence.md) is about minds and machines, where the ground floor is about
-nature and simple rules. The owner chose the theme and its first exhibit. Rooms 10 (the gallery) and 11 (the planetarium).
+nature and simple rules. The owner chose the theme and its first exhibit. Rooms 10 (the gallery), 11 (the planetarium)
+and 12 (the hall of mirrors, whose look is built and whose working part waits for the owner's yes).
 
 ## Where things are
 
@@ -21,7 +22,11 @@ nature and simple rules. The owner chose the theme and its first exhibit. Rooms 
   `starroom.js` loads the sky and answers the console.
 - `atlas/`: the data, made by `scripts/build/make-atlas.py` from a checkout of the owner's `LLM_Viz` (commit in `stories.json`).
   `sky.bin` has four bytes a star. A layer's stories are fetched when a star of that layer is first chosen.
-- In `walk.js`: `prepare()` fetches, `takeLift()`, `setOff()`, `travel()` and `land()` are the ride, `toPortal()` the door.
+- `mirrors.js`: the hall of mirrors' plan and the published average misses. `glasshouse.js` draws it, `mirrorroom.js` is its controller.
+- In `walk.js`: `chambers` lists the rooms off the gallery, and `opened` holds what each one gives once it is loaded: title, buttons,
+  path, seats, tap. `portals` in `upper.js` lists the doors. A new room upstairs is one line in each, and no test for its number.
+- `studies` in `rotunda.js`: the case study behind each door. The class `living` marks the rooms with the lighter controls.
+- `prepare()` fetches, `takeLift()`, `setOff()`, `travel()` and `land()` are the ride, `toPortal()` the door.
 
 ## Rules worth knowing
 
@@ -37,7 +42,8 @@ nature and simple rules. The owner chose the theme and its first exhibit. Rooms 
 - With reduced motion there is no ride: `land()` puts the visitor upstairs, or down again, at once.
 - A room chosen during a ride drops the ride (`trip = null` in `enter()`). Otherwise the ride would end after the new room opened.
 - The hall's still pictures show the lift: bake them again with `make-hall.cjs` after changing it.
-- The next room is the Hall of Mirrors (Psychometric Digital Twin, [plan](../../specs/2026-12-27-hall-of-mirrors-design.md)). It shows published averages only, never a person's answers.
+- The hall of mirrors (Psychometric Digital Twin, [plan](../../specs/2026-12-27-hall-of-mirrors-design.md)) shows published averages only, never a
+  person's answers. Each end mirror parts its two images evenly, from zero, on one scale; a Node test compares the numbers with the case study.
 
 ## Proof
 
