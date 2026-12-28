@@ -7,6 +7,14 @@ description: "Jack J. Burleson’s research on document processing, survey predi
 
 # Research {.page-title}
 
+I’ve done research at two universities: data science and language models at UW–Madison, and cognitive neuroscience at UW–Parkside. I also study AI safety on my own.
+
+<nav class="project-jump" aria-label="Research sections">
+
+[Madison](#graduate-research-at-uwmadison) [Parkside](#cognitive-neuroscience-lab-uwparkside) [AI safety](#independent-ai-safety-research)
+
+</nav>
+
 ## Graduate research at UW–Madison
 
 [M.S. in Psychology: [Data Science in Human Behavior]{.degree-field} · August 2025 – December 2026 · GPA 3.56]{.kicker}
@@ -66,6 +74,30 @@ I worked with Dr. Tim Rodgers to extend his research on how language models repr
 {{< include partials/diagrams/_ai-terrarium.qmd >}}
 :::
 
+## Undergraduate research at UW–Parkside {#cognitive-neuroscience-lab-uwparkside}
+
+[B.S. in Psychology, neuroscience concentration · September 2020 – May 2025 · GPA 3.79]{.kicker}
+
+At UW–Parkside I studied cognitive and computational neuroscience, psychometrics and statistics, with a minor in sociology. I completed 300 lab hours for my **Psychological Research Certification** and received the Distinguished Achievement Award in 2025.
+
+### Cognitive Neuroscience Lab
+
+[Undergraduate Researcher · Jun 2024 – Aug 2025 · Advisor: Dr. Melissa Gregg]{.kicker}
+
+::: {.with-figure}
+::: {}
+I designed and pilot-tested [The Neural Architecture of Truth and Deception](projects/natd.qmd) to study what people learn from a chatbot and whether they notice when it misleads them. Nine people took part in 18 sessions. The chatbot had instructions to help or deceive, depending on the session. A participant flagged the deception in just one session.
+
+I built the demographic intake forms. Participants also completed the [Dark Triad Assessments](https://exios66.github.io/dark-triad-assessments/) and a [15-question knowledge quiz](https://exios66.github.io/Intro-Knowledge-Quiz/). The larger study also examines cognitive workload using eye tracking, EEG and other physiological recordings. The linked report covers the pilot.
+
+My other work in the lab included running EEG recordings and analyzing changes in brain activity during studies of sleep quality and cognitive load.
+
+- Presented findings at the 2025 Midwestern Psychological Association conference in Chicago and at Research in the Rotunda.
+:::
+
+{{< include partials/diagrams/_natd-sessions.qmd >}}
+:::
+
 ## Independent AI-safety research
 
 ### Alignment-Gym
@@ -88,24 +120,6 @@ The assistant’s tools can’t access the answer key. I keep the repository pri
 :::
 
 {{< include partials/diagrams/_alignment-gym.qmd >}}
-:::
-
-## Cognitive Neuroscience Lab, UW–Parkside
-
-[Undergraduate Researcher · Jun 2024 – Aug 2025 · Advisor: Dr. Melissa Gregg]{.kicker}
-
-::: {.with-figure}
-::: {}
-I designed and pilot-tested [The Neural Architecture of Truth and Deception](projects/natd.qmd) to study what people learn from a chatbot and whether they notice when it misleads them. Nine people took part in 18 sessions. The chatbot had instructions to help or deceive, depending on the session. A participant flagged the deception in just one session.
-
-I built the demographic intake forms. Participants also completed the [Dark Triad Assessments](https://exios66.github.io/dark-triad-assessments/) and a [15-question knowledge quiz](https://exios66.github.io/Intro-Knowledge-Quiz/). The larger study also examines cognitive workload using eye tracking, EEG and other physiological recordings. The linked report covers the pilot.
-
-My other work in the lab included running EEG recordings and analyzing changes in brain activity during studies of sleep quality and cognitive load.
-
-- Presented findings at the 2025 Midwestern Psychological Association conference in Chicago and at Research in the Rotunda.
-:::
-
-{{< include partials/diagrams/_natd-sessions.qmd >}}
 :::
 
 ## Research training

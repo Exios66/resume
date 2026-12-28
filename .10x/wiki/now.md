@@ -29,9 +29,9 @@ computer always on the published laboratory) merged that day as well; its 26 fil
 #247 (three small faults a review found in #246) merged the same day. #248 (the second floor) merged on 27 December;
 its 91 files on the live site match. #249 keeps the wave room sharp on a phone. #250 improved museum image loading and landscape
 controls. #251 increased mobile navigation spacing. In #253 the planetarium gained a [Neuron Atlas comparison](areas/second-floor.md)
-with recorded continuations for the selected neuron, a random control and a baseline. The Hall of Mirrors
-([plan](../specs/2026-12-27-hall-of-mirrors-design.md)) is built on `claude/ecstatic-ride-w665ju`, in pull request #252: its look,
-which the owner likes, its steps, crowd and sound. The owner has said yes to merging it once every check passes.
+with recorded continuations for the selected neuron, a random control and a baseline. #252, the Hall of Mirrors
+([plan](../specs/2026-12-27-hall-of-mirrors-design.md)), merged on 28 December, and its files on the live site match. #257 corrected
+the GPAs the same day: 3.56 for the M.S. and 3.79 for the B.S.
 
 ## Numbers on main
 
@@ -48,10 +48,9 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| #252 | [Hall of Mirrors](../specs/2026-12-27-hall-of-mirrors-design.md) | Separate second-floor draft |
 | #234 | The Mandalay Bay pages rewritten for the rebuilt game | another session's, base `main`; leave `projects/degen-llms*` to it |
-| #252 | The Hall of Mirrors, the second floor's next room | finished on `claude/ecstatic-ride-w665ju`; the owner has said yes, once every check passes |
-| #238 | GPAs corrected on the résumé, About and Research | an older draft of the same change, replaced from `claude/ecstatic-ride-w665ju` |
+| from `claude/ecstatic-ride-w665ju` | Research names both universities at the top, with links, and Parkside comes before the independent work | waits for the owner's yes |
+| #238 | An older draft of the GPA correction | replaced by #257, which has merged; the owner can close it |
 
 The guest book stays closed until the owner sends the address of its store ([steps](../../scripts/guestbook/README.md)); it goes in
 `data-guest-book` in `emergence.qmd`. Nothing merges

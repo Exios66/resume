@@ -7,6 +7,8 @@ updated: 2026-12-28
 
 # History
 
+- #257 corrects the GPAs on the résumé, About, Research and the PDF.
+- #252 opens the Hall of Mirrors on the museum's second floor, and gives every room one movement bar.
 - #253 adds the Neuron Atlas steering comparison to the planetarium.
 - #251 separates mobile navigation targets and improves homepage spacing.
 - #250 loads museum images in parallel and fits landscape controls.
