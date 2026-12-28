@@ -1907,7 +1907,8 @@ const polish=[.62,.55,.5,.6,.16,.5,.62,.6,.10,.58,0,.62];
 // and gives a visitor all that the walk needs to know of it: title, stop (where one arrives), buttons, path, seats, enter(),
 // tap() and reshaped(). Its picture is a pass that it gives to draw.furnish().
 const chambers={
-  11:async (...given) => (await import("./starroom.js")).starroom(...given)
+  11:async (...given) => (await import("./starroom.js")).starroom(...given),
+  12:async (...given) => (await import("./mirrorroom.js")).mirrorroom(...given)
 };
 
 export async function createWalk(dialog, tiles, update, unavailable, portrait, signal) {

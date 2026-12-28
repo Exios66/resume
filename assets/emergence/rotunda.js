@@ -357,8 +357,8 @@ function tile(item, portrait) {
 // Other names a visitor may know a place by, for the museum's computers.
 const wordsFor = { "-1":["hall","atrium"], 0:["lorenz","eternal return"], 1:["aeroglobe","airport","planes"], 2:["neuron","hindmarsh rose"],
   3:["wave laboratory","ship","pier"], 4:["rossler"], 5:["ant"], 6:["reef","fish","jellies","whale"], 7:["koi pond","tea pavilion","lily pools"], 8:["post office","mail"], 9:["pool","baths"],
-  10:["upstairs","balcony","lift","elevator","second floor","minds and machines"], 11:["neuron atlas","stars","dome","sky"] };
-const sorts = { 9:"Somewhere to rest", 10:"Upstairs", 11:"The Neuron Atlas" };
+  10:["upstairs","balcony","lift","elevator","second floor","minds and machines"], 11:["neuron atlas","stars","dome","sky"], 12:["psychometric digital twin","mirror","glass","figure","survey"] };
+const sorts = { 9:"Somewhere to rest", 10:"Upstairs", 11:"The Neuron Atlas", 12:"The Psychometric Digital Twin" };
 // What the button that leaves says, by where the visitor is.
 const wayOut = space => space>10 ? "← Gallery" : space>=0 ? "← Hall" : "End walk";
 
@@ -453,11 +453,12 @@ export function createGallery(dialog, models, portrait, observe) {
   function atLift(up) {
     enter.hidden = false;
     enter.textContent = up ? "Go up" : "Go down";
-    say("The lift",up ? "Upstairs" : "Down to the hall",up ? "Minds and machines: the gallery over the hall, and the planetarium." : "Back to the rotunda and its rooms.");
+    say("The lift",up ? "Upstairs" : "Down to the hall",up ? "Minds and machines: the gallery over the hall, the planetarium and the hall of mirrors." : "Back to the rotunda and its rooms.");
   }
   // The rooms that open off the gallery upstairs: the case study each belongs to, and what is said of it at its door.
   const studies = {
-    11:{ href:"projects/neuron-atlas.html", title:"Neuron Atlas", note:"A sky of 8,192 stars, one for each neuron of a small AI that writes children’s stories." }
+    11:{ href:"projects/neuron-atlas.html", title:"Neuron Atlas", note:"A sky of 8,192 stars, one for each neuron of a small AI that writes children’s stories." },
+    12:{ href:"projects/psychometric-digital-twin.html", title:"The Psychometric Digital Twin", note:"Two machines guessed how nervous 241 people feel when they speak. See how good a likeness each one made." }
   };
   const beyond = target => typeof target==="string" && target.startsWith("door ") ? Number(target.slice(5)) : null;
   function atDoor(room) {
@@ -879,7 +880,7 @@ export function createGallery(dialog, models, portrait, observe) {
     };
     const rest = room => ({ name:spaces[room][0], about:[spaces[room][1],routes[room]], words:wordsFor[room], seen:been.has(room), here:here === room, go:travel(room) });
     return [{ name:"Rotunda", about:["The hall in the middle, with seven exhibits round it. Every other place on this floor opens off it, and the lift goes up to the gallery."], words:wordsFor[-1], seen:true, here:here === -1, go:() => { leaveWalk(); walkButton.focus({ preventScroll:true }); } },
-      ...tour.map(bay), ...[6,7,9,10,11].map(rest)];
+      ...tour.map(bay), ...[6,7,9,10,11,12].map(rest)];
   };
   // The Wave Laboratory, from the terminal of the computer on the Tide hall's pier: gives what opens it, once its code is
   // here. The room holds still meanwhile, so the device draws one sea. Leaving it leaves the visitor on the pier.

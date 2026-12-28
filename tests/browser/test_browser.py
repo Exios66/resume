@@ -5048,7 +5048,8 @@ _PACED = """(() => {
   window.requestAnimationFrame = call => next(() => { now += window.pace(); call(now); });
 })()"""
 _SPACES = {-1: "Free walk", 0: "Twin orbits", 1: "Flight deck", 2: "Axon grove", 3: "Tide hall", 4: "Spiral pavilion",
-           5: "The lattice", 6: "Grand aquarium", 7: "Glass garden", 8: "Sorting hall", 9: "Wave room", 10: "The gallery", 11: "Planetarium"}
+           5: "The lattice", 6: "Grand aquarium", 7: "Glass garden", 8: "Sorting hall", 9: "Wave room", 10: "The gallery", 11: "Planetarium",
+           12: "Hall of mirrors"}
 # The spaces reached with a button of their own.
 _WAYS = {6: ".aquarium", 7: ".garden", 9: ".waves", 10: ".upstairs"}
 
@@ -5059,10 +5060,10 @@ def _enter(page, dialog, space):
         dialog.locator(_WAYS[space]).click()
     elif space == -1:
         dialog.locator(".walk").click()
-    elif space == 11:
+    elif space > 10:
         # Through its door from the gallery. test_a_visitor_can_take_the_lift_and_find_the_planetarium walks there.
         _enter(page, dialog, 10)
-        dialog.evaluate("d => d.dispatchEvent(new CustomEvent('through', { detail: 11 }))")
+        dialog.evaluate("(d, room) => d.dispatchEvent(new CustomEvent('through', { detail: room }))", space)
     else:
         for _ in range(7):
             if dialog.locator(".collection").inner_text() == _SPACES[space]:
@@ -5082,7 +5083,7 @@ class _Hands:
 
     def __init__(self, page, dialog, space, width):
         self.page, self.dialog, self.space, self.width = page, dialog, space, width
-        self.gallery, self.room = space in _WAYS or space == 11, space >= 0
+        self.gallery, self.room = space in _WAYS or space > 10, space >= 0
 
     def pose(self):
         return self.page.evaluate("pose()")
@@ -5100,7 +5101,7 @@ class _Hands:
         # On foot the compass is the map.
         plan = "Expand map of " + (_SPACES[self.space] if self.room else "the rotunda")
         upstairs = self.space >= 10
-        shown = {"← Sky", "Sound", "Aquarium", "Garden", "Wave room", plan, "← Gallery" if self.space == 11 else "← Hall" if self.room else "End walk", "Turn left", "Turn right",
+        shown = {"← Sky", "Sound", "Aquarium", "Garden", "Wave room", plan, "← Gallery" if self.space > 10 else "← Hall" if self.room else "End walk", "Turn left", "Turn right",
                  "Walk forward", "Walk backward", "Look up", "Render quality", "Hide the controls"} - {{6: "Aquarium", 7: "Garden", 9: "Wave room"}.get(self.space)}
         if self.width == 375 and self.room and (upstairs or not self.gallery):
             shown.remove("Wave room")      # a phone's study rooms leave it to the hall
@@ -5114,6 +5115,8 @@ class _Hands:
             shown |= {"begin", "Touch the water"}
         elif self.space == 11:
             shown |= {"identify", "begin", "Push at random", "What is left"} | ({"Case study"} if self.width > 600 else set())
+        elif self.space == 12:
+            shown |= {"Case study"} if self.width > 600 else set()
         elif self.space == 10:
             pass      # nothing to press until one stands before the lift, the door or a bench
         elif self.room:
@@ -5294,7 +5297,7 @@ class _Hands:
     def go_the_rounds(self):
         """The other two living collections open from here, and the way back leads to the hall. Then Escape."""
         page, dialog, space = self.page, self.dialog, self.space
-        if space == 11:
+        if space > 10:
             dialog.locator(".walk").click()
             expect(dialog.locator("strong")).to_have_text("The gallery")
         dialog.locator(".garden" if space != 7 else ".aquarium").click()
@@ -5390,6 +5393,8 @@ _ROUTES = {
     # Right round behind the rail, and round the projector.
     10: [(8.5 * math.sin(k * math.pi / 6), 8.5 * math.cos(k * math.pi / 6)) for k in range(2, 14)],
     11: [(-3.2, -3), (-5, 0), (-3.2, 3.6), (0, 5), (0, 1.8), (3.2, 3.6), (5, 0), (3.2, -3), (0, -4.4)],
+    # Up the west side past the abacus, round the figure close to the end mirrors, and back by the candles.
+    12: [(-1.9, -4), (-1.2, 0), (-1.9, 2.6), (-1.8, 5.6), (0, 5.8), (1.8, 5.6), (1.9, 2.6), (1.2, 0), (1.9, -4), (0, -5.6)],
     8: [(-4.6, -3), (-4.9, 1.4), (-3.5, 4.9), (0, 6.4), (3.5, 4.9), (4.9, 1.4), (4.6, -3), (0, -3)],
     **{i: [(-w, -5.4), (-w, end), (w, end), (w, -5.4)] for i, (w, end) in enumerate((w - .3, end - .3) for w, end in museum_chaos.LIMITS)},
     # Up to the computer in the far corner of the pier, across before it, and back.
@@ -6066,7 +6071,7 @@ def test_a_visitor_can_walk_all_of_every_space(site, space):
             page.wait_for_function("q => Math.floor(((pose()[2] + 2 * Math.PI) % (2 * Math.PI)) / (Math.PI / 2)) === q", arg=quarter, timeout=15000, polling="raf")
         page.keyboard.up("ArrowRight")
         dialog.locator(".walk").click()
-        expect(dialog.locator(".walk")).to_have_text("← Hall" if space == 11 else "Free walk")
+        expect(dialog.locator(".walk")).to_have_text("← Hall" if space > 10 else "Free walk")
         assert not errors, errors
     finally:
         page.close()
@@ -7934,7 +7939,7 @@ def test_the_old_computer_is_a_guide_to_the_museum(site, width, height, motion):
         places = computer.locator(".place")
         expect(places).to_have_count(13)
         named = places.locator(".name").all_inner_texts()
-        assert named[0] == "Rotunda" and set(named[1:]) == {_SPACES[space] for space in range(12)}, named
+        assert named[0] == "Rotunda" and set(named[1:]) == {_SPACES[space] for space in range(13)}, named
         # Everything to press is large enough, and nothing runs out of the glass.
         for left, top, right, bottom in computer.evaluate("""c => [...c.querySelectorAll('button')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; })"""):
             assert right - left >= 44 and bottom - top >= 43.9 and left >= box["x"] and right <= box["x"] + box["width"], (left, top, right, bottom)
@@ -9158,6 +9163,50 @@ def test_the_arrow_keys_work_on_when_the_map_makes_way_for_a_story(site):
         before = page.evaluate("pose()[2]")
         page.keyboard.press("ArrowRight", delay=200)
         page.wait_for_function("a => Math.abs(pose()[2] - a) > .05", arg=before)
+    finally:
+        page.close()
+
+
+def test_the_hall_of_mirrors_is_entered_by_its_own_door_and_has_benches(site):
+    """The door at nine o'clock names its room and leads into it, a bench there can be sat on, and the way out ends before
+    that door, not the planetarium's. A download that fails on the way in is told, and works the next time."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1000, "height": 700}, reduced_motion="reduce")
+    errors, lost = [], [True]
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(_SIGHT)
+    try:
+        page.route("**/glasshouse.js*", lambda route: route.abort() if lost else route.continue_())
+        dialog = _open_museum(page, base)
+        name, rest, door = dialog.locator("strong"), dialog.locator(".rest"), dialog.locator(".enter-room")
+        _enter(page, dialog, 10)
+        page.wait_for_function("height() === 10.4")
+        through = lambda: dialog.evaluate("d => d.dispatchEvent(new CustomEvent('through', { detail: 12 }))")
+        through()
+        expect(dialog.locator(".caption")).to_contain_text("did not load", timeout=ROOM_OPENS)
+        expect(dialog).to_have_attribute("data-space", "10")
+        lost.clear()
+        through()
+        expect(dialog).to_have_attribute("data-space", "12", timeout=ROOM_OPENS)
+        expect(name).to_have_text("Hall of mirrors")
+        dialog.locator(".walk").click()
+        expect(dialog).to_have_attribute("data-space", "10")
+        assert math.dist(page.evaluate("pose().slice(0, 2)"), (-8.9, 0)) < .2
+        _turn_to(page, -10.4, 0)
+        expect(name).to_have_text("Hall of mirrors")
+        expect(dialog.get_by_role("link", name="Case study")).to_have_attribute("href", re.compile("psychometric-digital-twin"))
+        door.focus()
+        page.keyboard.press("Enter")
+        expect(dialog).to_have_attribute("data-space", "12", timeout=ROOM_OPENS)
+        _walk_to(page, -1.4, -2.6)
+        expect(rest).to_have_text("Sit down")
+        rest.click()
+        expect(rest).to_have_text("Stand up")
+        assert museum_chaos.seated_at(12, *page.evaluate("pose().slice(0, 2)"))
+        rest.click()
+        expect(rest).not_to_have_text("Stand up")
+        assert museum_chaos.walkable(12, *page.evaluate("pose().slice(0, 2)"))
+        assert not errors, errors
     finally:
         page.close()
 

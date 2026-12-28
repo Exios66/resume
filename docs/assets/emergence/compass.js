@@ -1,5 +1,5 @@
 // The compass: a small plan of the space a visitor is in, which opens in place without leaving the walk.
-import { spaces, limits, routes } from "./rooms.js?v=4262c30756";
+import { spaces, limits, routes } from "./rooms.js?v=0034f4c23c";
 import { bays, tour } from "./bays.js?v=0d1e582777";
 import { lectern } from "./lectern.js?v=c7a4c69dfb";
 import { gardenChart, pond } from "./garden.js?v=6d4d5ddd22";
@@ -10,6 +10,7 @@ import { wall, desk } from "./mailroom.js?v=9912c6b08e";
 import { helm } from "./helm.js?v=991aa2cbf0";
 import { lift, ring } from "./lift.js?v=57c751d7c9";
 import { room as sky, projector, desk as controls, seats } from "./planetarium.js?v=1c6785ae5a";
+import { hall as mirrored, bays as glasses, side, ends, figure, plinths, seats as settles } from "./mirrors.js?v=d0524c6528";
 import { hall as baths, pool, alcoves as nooks, piers, pierRadius, desk as station, outOf } from "./poolroom.js?v=2bc5cae8ca";
 
 const gold="#ffdb94", jade="#207067", path="#bbd0ce";
@@ -32,7 +33,9 @@ const views={
   10:{ zoom:13, middle:0, shift:0, draw:upperPlan,
     route:routes[10] },
   11:{ zoom:18, middle:0, shift:0, draw:skyPlan,
-    route:routes[11] }
+    route:routes[11] },
+  12:{ zoom:18, middle:0, shift:0, draw:mirrorPlan,
+    route:routes[12] }
 };
 const viewOf=room=>room<0 ? views.hall : views[room] ?? views.room;
 
@@ -153,7 +156,7 @@ function upperPlan({ zoom, disc, rect, label, large }) {
   disc(0,0,ring.outer*zoom,path); disc(0,0,ring.inner*zoom,"#103049"); disc(0,0,2.1*zoom,"#158ba1");
   for(let r=lift.r;r<ring.inner+.2;r+=.4) disc(r*Math.sin(lift.turn),r*Math.cos(lift.turn),.7*zoom,path);
   disc(lift.x,lift.y,lift.shaft*zoom,gold); disc(lift.x,lift.y,.5*zoom,"#17607a");
-  if(large) { label("Lift",lift.x-1.9,lift.y,14); label("Planetarium",ring.outer-2.6,-1.7,14); label("The hall below",0,-3.6,14); }
+  if(large) { label("Lift",lift.x-1.9,lift.y,14); label("Planetarium",ring.outer-2.6,-1.7,14); label("Mirrors",2-ring.outer,-1.7,14); label("The hall below",0,-3.6,14); }
 }
 
 // The planetarium: benches round the wall, the projector in the middle and the console before it.
@@ -163,6 +166,20 @@ function skyPlan({ zoom, disc, rect, label, large }) {
   disc(0,0,projector.r*zoom,"#0b2334"); disc(0,0,.4*zoom,gold);
   rect(controls.x,controls.y,2*controls.half,2*controls.deep,"#6b3b1e"); disc(controls.x,controls.y,3,"#7fe3f5");
   if(large) { label("Projector",0,1.7,14); label("Console",2.1,controls.y,14); }
+}
+
+// The hall of mirrors: glass along both sides and at the end, where the figure stands.
+function mirrorPlan({ zoom, disc, rect, label, large }) {
+  const glass="#a9c4e8", oak="#6b3b1e", { half, south, north }=mirrored;
+  rect(0,(south+north)/2,2*half+.3,north-south,oak); rect(0,(south+north)/2,2*half,north-south,path);
+  for(const s of [-1,1]) {
+    for(const y of glasses) rect(s*(half+.05),y,.22,2*side.half,glass);
+    rect(s*ends.at,north+.02,2*ends.half,.24,glass);
+    for(const { s:own, y } of settles.places) if(own===s) rect(s*settles.x,y,settles.deep,2*settles.half,"#2c4a86");
+  }
+  for(const { x, y } of plinths) rect(x,y,.7,.7,oak);
+  disc(figure.x,figure.y,.5*zoom,oak); disc(figure.x,figure.y,.22*zoom,gold);
+  if(large) { label("The figure",0,figure.y-1.3,14); label("Mirrors",0,north-.9,14); }
 }
 
 function roomPlan({ rect, disc, label, large, room }) {

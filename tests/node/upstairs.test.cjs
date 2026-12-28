@@ -187,3 +187,47 @@ test("a story is set in even lines that keep every word", async () => {
   }
   assert.deepEqual(wrapped("",20), [""]);
 });
+
+test("the hall of mirrors can be walked round its figure, plinths and benches, and nothing in it stands in the way", async () => {
+  const { hallPath, hallWay, hallSeat, onHallSeat, figure, plinths, hall } = await museum("mirrors"), { furniture, layFigure } = await museum("glasshouse"), { meshed } = await museum("rooms");
+  const { walked, lost } = floor(hallPath,[0,-2.7],8);
+  assert.deepEqual(lost, []);
+  assert.ok(hallPath(0,-5.8) && walked.length > 4000, walked.length+" spots");
+  // Whatever stands between the knees and the eyes keeps clear of everywhere a visitor can be.
+  const spots = new Set(walked.map(([x, y]) => Math.round(x*10)+","+Math.round(y*10)));
+  for (const [build, dx, dy] of [[furniture,0,0],[layFigure,figure.x,figure.y]]) {
+    const mesh = meshed(build);
+    assert.ok(mesh.length > 12000 && mesh.length%12 === 0 && mesh.every(Number.isFinite), "a point is nowhere");
+    for (let k = 0; k < mesh.length; k += 4) {
+      const [x, y, z] = [mesh[k]/1000+dx,mesh[k+1]/1000+dy,mesh[k+2]/1000];
+      if (z > .4 && z < 1.95) assert.ok(!spots.has(Math.round(x*10)+","+Math.round(y*10)), "something stands at "+[x,y,z]);
+    }
+  }
+  for (const [x, y] of walked) assert.ok(Math.abs(x) < hall.half-.5 && plinths.every(p => Math.hypot(x-p.x,y-p.y) > .7));
+  const ends = [[0,-5.8],[-1.9,5.8],[1.9,5.8],[0,6.1],[-1.4,.2],[2.1,3.2],[0,3.2],[-2.1,-3]];
+  for (const from of ends) for (const to of ends) {
+    let [x, y] = from;
+    for (const [u, v] of hallWay(x,y,...to)) {
+      for (let k = 0; k <= 20; k++) assert.ok(hallPath(x+(u-x)*k/20,y+(v-y)*k/20), "the way from "+from+" to "+to+" is blocked");
+      [x, y] = [u, v];
+    }
+    assert.deepEqual([x,y], to);
+  }
+  const seats = walked.map(([x, y]) => hallSeat(x,y)).filter(Boolean);
+  assert.equal(new Set(seats.map(seat => Math.sign(seat.x)+","+Math.sign(seat.y))).size, 4, "four benches can be sat on");
+  for (const { x, y, eye, face } of seats) { assert.ok(onHallSeat(x,y)); between(eye,1.05,1.35,"eyes of someone sitting"); assert.ok(Math.sin(face)*x < 0, "a bench looks at the wall"); }
+});
+
+test("each end mirror parts its two images evenly, by the published average miss drawn from zero on one scale", async () => {
+  const { misses, images, ends, parted } = await museum("mirrors"), page = fs.readFileSync(path.join(__dirname,"../../projects/psychometric-digital-twin.qmd"),"utf8");
+  const told = name => Number(page.match(new RegExp("^\\| "+name+" \\|[^|]*\\| ([\\d.]+) \\|","m"))[1]);
+  assert.deepEqual([misses.model,misses.ai], [told("Demographics, forest"),told("Demographics, DeepSeek v2")]);
+  assert.ok(page.includes("The line is the "+misses.always+"-point error of always guessing the cohort mean"));
+  assert.equal(parted(0), 0);
+  [[-1,misses.model],[1,misses.ai]].forEach(([side, miss], k) => {
+    const [a, b] = images.slice(2*k,2*k+2).map(({ x }) => x-side*ends.at);
+    assert.ok(Math.abs(a+b) < 1e-12, "the images lean to one side");
+    assert.ok(Math.abs((b-a)/miss-2*parted(1)) < 1e-12, "a mirror has a scale of its own");
+    assert.ok(b+.45 < ends.half, "an image leaves its glass");
+  });
+});

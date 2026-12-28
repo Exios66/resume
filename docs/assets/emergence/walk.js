@@ -1,7 +1,7 @@
 import { portraitCard } from "./field-guide.js?v=afa37efbba";
 import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=516c919b0e";
-import { compass } from "./compass.js?v=4ec08d6650";
-import { interior, hallAdditions, meshed, gardenPath, roomPath } from "./rooms.js?v=4262c30756";
+import { compass } from "./compass.js?v=15e16d7812";
+import { interior, hallAdditions, meshed, gardenPath, roomPath } from "./rooms.js?v=0034f4c23c";
 import { shoal, reefSources, species, counts, reach, casters, firsts } from "./reef.js?v=d7d2e374b9";
 import { pond, pondField, overWater, residents } from "./garden.js?v=6d4d5ddd22";
 import { bathysphere, dome, lamps, signs, signSize, screenHigh, curtainHigh, arrival, aquariumPath, clearSight, seatBy, onSeat, standing } from "./aquarium.js?v=87ae608a10";
@@ -1907,7 +1907,8 @@ const polish=[.62,.55,.5,.6,.16,.5,.62,.6,.10,.58,0,.62];
 // and gives a visitor all that the walk needs to know of it: title, stop (where one arrives), buttons, path, seats, enter(),
 // tap() and reshaped(). Its picture is a pass that it gives to draw.furnish().
 const chambers={
-  11:async (...given) => (await import("./starroom.js?v=222db99300")).starroom(...given)
+  11:async (...given) => (await import("./starroom.js?v=08e0d2168f")).starroom(...given),
+  12:async (...given) => (await import("./mirrorroom.js?v=8ac661d719")).mirrorroom(...given)
 };
 
 export async function createWalk(dialog, tiles, update, unavailable, portrait, signal) {
@@ -2415,7 +2416,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   async function furnished(destination) {
     if (destination>=10 && !upper) await shared("gallery",async () => {
-      const made = await import("./upper.js?v=39f0924233");
+      const made = await import("./upper.js?v=3c76168fd9");
       if (!life.signal.aborted) { draw.raise(made); upper = made; }
     });
     if (chambers[destination] && !opened[destination]) await shared(destination,async () => {

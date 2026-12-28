@@ -1,7 +1,7 @@
 // The museum's guest book, open on the lectern in the hall: a page of signatures, and one to sign on.
 // Signatures are kept by the script in scripts/guestbook, at the address on the museum's own element.
-import { NAME_MOST, MESSAGE_MOST, ROOMS, visited, signature } from "./guestbook-rules.js?v=0c580b4228";
-import { stamp } from "./room-marks.js?v=c58cdbe598";
+import { NAME_MOST, MESSAGE_MOST, ROOMS, visited, signature } from "./guestbook-rules.js?v=59dfb201f1";
+import { stamp } from "./room-marks.js?v=043826fdf9";
 
 const make = (tag, props, ...children) => {
   const node = Object.assign(document.createElement(tag), props);

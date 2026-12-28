@@ -23,8 +23,9 @@ export const spaces = [
   ["Glass garden", "Follow the lily pools to the koi pond and the tea pavilion."],
   ["Sorting hall", "A pigeonhole for each of the 3,302 documents in the Mailroom Dataset."],
   ["Wave room", "A warm pool at rest. Sit down, touch the water, or see what the old computer knows."],
-  ["The gallery", "Minds and machines. Look down on the hall from the rail, or go on into the planetarium."],
-  ["Planetarium", "8,192 stars, one for each neuron of a small AI that writes children’s stories. Choose a star, then push it to see where the story goes."]
+  ["The gallery", "Minds and machines. Look down on the hall from the rail, or go on into the planetarium or the hall of mirrors."],
+  ["Planetarium", "8,192 stars, one for each neuron of a small AI that writes children’s stories. Choose a star, then push it to see where the story goes."],
+  ["Hall of mirrors", "Two machines guessed how nervous 241 people feel when they speak. The further apart the two images in a mirror, the further out its guesses were."]
 ];
 // The way through each space that is more than one room deep, for its chart and for the computer in the wave room.
 export const routes = {
@@ -33,8 +34,9 @@ export const routes = {
   7:"Three paths lead north past the lily pools. A bridge crosses the koi pond to the terrace and the tea pavilion, and wisteria tunnels run along both sides.",
   8:"The sorting tree stands in the middle, before a round wall of pigeonholes. The desk is on its right.",
   9:"A long pool lies ahead, with a walk all round it. Sit on its near edge over the steps, or on a bench in an alcove. The old computer stands to the left. It keeps the hour, and a guide to the museum.",
-  10:"The gallery runs all the way round above the hall. The lift is at the northeast, and the door to the planetarium at the east.",
-  11:"The console stands before the star projector in the middle. Benches along the wall look up at the dome. The door behind leads back to the gallery."
+  10:"The gallery runs all the way round above the hall. The lift is at the northeast, the door to the planetarium at the east, and the door to the hall of mirrors at the west.",
+  11:"The console stands before the star projector in the middle. Benches along the wall look up at the dome. The door behind leads back to the gallery.",
+  12:"A long hall leads north, with mirrors and benches on both sides. A wooden figure stands at its end before two tall mirrors. The door behind leads back to the gallery."
 };
 
 // How far a visitor may walk in each of the first six: either side of the middle, and north of it.
