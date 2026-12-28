@@ -2874,6 +2874,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (goal?.aboard) Object.assign(goal,stood);
     if (goal?.between) { goal.arrived = undefined; settle(); }
     inputs.clear();
+    showTouches();
     drag = goal = aim = null;
     ahead = aside = turning = spin = nodding = 0;
     cancelAnimationFrame(frame);
@@ -2908,16 +2909,37 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (!document.hidden) regain();
   },own);
   window.addEventListener("focus",regain,own);
-  for (const button of dialog.querySelectorAll("[data-walk]")) {
+  const directions = [...dialog.querySelectorAll("[data-walk]")];
+  function showTouches() {
+    const held = new Set([...inputs.values()].filter(input => input.touch && input.down).map(input => input.action));
+    for (const button of directions) button.classList.toggle("touch-held",held.has(button.dataset.walk));
+  }
+  for (const button of directions) {
     button.onpointerdown = e => {
       if (e.button!==0 || !active) return;
       button.setPointerCapture(e.pointerId);
       press(e.pointerId,button.dataset.walk);
+      if (e.pointerType==="touch") {
+        inputs.get(e.pointerId).touch = true;
+        showTouches();
+      }
     };
-    button.onpointerup = e => release(e.pointerId);
-    button.onpointercancel = e => inputs.delete(e.pointerId);
-    button.onlostpointercapture = e => {
+    // Keep capture on the original button so a slide cannot activate a room or tap the floor.
+    button.onpointermove = e => {
+      const input = inputs.get(e.pointerId);
+      if (!input?.touch || !input.down) return;
+      const over = document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-walk]");
+      const next = directions.includes(over) ? over.dataset.walk : null;
+      if (next === input.action) return;
+      if (next==="up" || next==="down") callOff();
+      input.action = next;
+      input.remaining = 0;
+      showTouches();
+    };
+    button.onpointerup = e => { release(e.pointerId); showTouches(); };
+    button.onpointercancel = button.onlostpointercapture = e => {
       if (inputs.get(e.pointerId)?.down) inputs.delete(e.pointerId);
+      showTouches();
     };
     button.onclick = e => {
       if (e.detail || !active) return;

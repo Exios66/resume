@@ -433,7 +433,8 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .rotunda :is(button,a,select):hover { background: #fff0c7; border-color: #fff0c7; color: #081426; }
   .rotunda .tools > [aria-pressed="true"]:hover { color: #081426; }
 }
-.rotunda .gallery-nav button:active { background: var(--brass); color: #151925; }
+.rotunda .gallery-nav button:is(:active,.touch-held) { background: var(--brass); color: #151925; }
+.rotunda .gallery-nav:has(.touch-held) [data-walk]:active:not(.touch-held) { background: var(--glass); color: var(--ink); }
 .rotunda :focus-visible { outline: 3px solid #a9faff; outline-offset: 3px; }
 /* Walking with the keys is not going through the buttons: the ring waits for the next Tab. */
 .rotunda.by-foot :is(.gallery-top *,.gallery-base *,.compass):focus-visible { outline-color: transparent; }
