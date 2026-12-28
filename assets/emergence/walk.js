@@ -3046,6 +3046,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   return {
     dispose, prepare, takeLift,
+    diagram:() => room===11 && sky ? sky.diagram() : null,
     // Back out of the planetarium, on to the gallery in front of its door.
     backUpstairs() {
       clear();

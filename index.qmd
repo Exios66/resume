@@ -114,7 +114,7 @@ Can an AI claims assistant bypass a rule? Two models reached a blocked status th
 ### [Loss Ledger](projects/loss-ledger.qmd)
 [Insurance reserving · SQL]{.kicker}
 
-I tested insurance forecasts against nine years of payments across 332 real books of business. The nominal 95% intervals caught 76% of outcomes.
+I rebuilt chain-ladder forecasts for 332 real books of business and checked them against nine years of payments. The nominal 95% intervals caught 76% of outcomes.
 
 [Version 0.1.0]{.tag .status}
 :::
@@ -123,7 +123,7 @@ I tested insurance forecasts against nine years of payments across 332 real book
 ### [Telematics Risk Model](projects/telematics-risk.qmd)
 [Insurance pricing · GLMs & boosting]{.kicker}
 
-Driving data improved risk ranking in a synthetic portfolio scored on 15,000 held-out drivers. It raised the Gini from 0.28 to 0.56. The harsh-braking effect didn’t replicate for 354 Irish drivers.
+Driving data improved risk ranking in a synthetic portfolio scored on 15,000 held-out drivers. It raised the simple pricing model’s Gini from 0.28 to 0.56. The harsh-braking effect didn’t replicate for 354 Irish drivers.
 
 [Version 1.1.0]{.tag .status}
 :::

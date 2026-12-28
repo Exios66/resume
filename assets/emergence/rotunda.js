@@ -459,7 +459,7 @@ export function createGallery(dialog, models, portrait, observe) {
     enter.hidden = link.hidden = false;
     enter.textContent = "Enter room";
     link.href = atlas.href;
-    say(sorts[11],spaces[11][0],"A sky of 8,192 stars, one for each neuron of a small AI that writes children’s stories.");
+    say(sorts[11],spaces[11][0],"Neuron Atlas maps 8,192 neurons as stars. Step inside to steer a story and compare a random push.");
   }
   function say(collection, name, caption) {
     find(".ordinal").textContent = "";
@@ -841,7 +841,8 @@ export function createGallery(dialog, models, portrait, observe) {
   step.onclick = () => move(0, !near);
   // The case study, or a study's notes, opens beside the exhibit. The link stays a link, so a visitor can
   // still open the page itself in a tab of its own.
-  const reader = createReader(dialog,models,{ enterSky:observe, hold:on => walk?.hold(on) });
+  const reader = createReader(dialog,models,{ enterSky:observe, hold:on => walk?.hold(on),
+    diagram:url => url.endsWith(atlas.href) ? walk?.diagram() : null });
   open.onclick = () => reader.notes(exhibits[index].study);
   link.onclick = event => {
     if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -1018,11 +1019,14 @@ export function createGallery(dialog, models, portrait, observe) {
   canvas.onpointerup = event => {
     if (drag?.id !== event.pointerId) return;
     const dx = drag.x-event.clientX, dy = drag.y-event.clientY;
-    const swipe = !map && Math.abs(dx)>25 && Math.abs(dx)>Math.abs(dy);
-    // A vertical swipe or a drag back to the starting point should never open a room.
+    const swipe = !map && Math.abs(dx)>25 && (event.pointerType!=="touch" || Math.abs(dx)>Math.abs(dy));
+    // A vertical touch swipe or a touch drag back to the start should never open a room.
     if (event.pointerType==="touch" && !swipe && (drag.moved || Math.hypot(dx,dy)>16)) return resetDrag();
+    // A return move and release can arrive before the queued frame updates hit targets.
+    const refresh = drag.frame && !swipe && !map;
     cancelAnimationFrame(drag.frame);
     drag = null;
+    if (refresh) paint();
     const px = event.offsetX*canvas.width/canvas.clientWidth;
     const py = event.offsetY*canvas.height/canvas.clientHeight;
     if (map) tapPlan(px,py);
