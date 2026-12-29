@@ -87,12 +87,13 @@ function face(x,y,blink) {
   rect(ink,x,y+2,1,1);
 }
 
-function owl(x, jump, direction, time, sip, carrying) {
+function owl(x, jump, bob, direction, time, sip, carrying) {
   const blink = sip || [640,3150,8640,11200].some(at => time>=at && time<150+at);
-  const landing = [depart,returnHome].some(start => time>=start && time<start+hopTime);
-  const bob = (landing && jump<3) || (time<submitted && time%400>=270) ? 1 : 0;
   const y = 50-jump+bob;
-  rect(1,x-10,65,21,1);
+  // His shadow lies under the floor line and narrows as he rises.
+  const reach = 11-Math.floor(jump/2);
+  rect(1,x-reach,66,2*reach+1,1);
+  rect(1,x-reach+3,67,2*reach-5,1);
   oval(0,x,y+1,14,12);
   for (const side of [-1,1]) {
     const step = jump && side===direction ? 2 : 0;
@@ -236,19 +237,23 @@ function coffeeBreak(left, right, time) {
   const home = left+53, counter = right-13;
   const going = time<returnHome;
   const leg = Math.min(1,Math.max(0,(time-(going ? depart : returnHome))/hopTime));
-  const hop = (leg*4)%1;
-  const jump = Math.round(24*hop*(1-hop));
-  const x = Math.round(home+(counter-home)*(going ? leg : 1-leg));
+  // Four hops. Each starts with a crouch on the spot, so his feet never slide.
+  const hops = leg*4, hop = Math.max(0,hops%1-.24)/.76;
+  const jump = Math.round(30*hop*(1-hop));
+  const along = leg<1 ? (Math.floor(hops)+hop)/4 : 1;
+  const x = Math.round(home+(counter-home)*(going ? along : 1-along));
   const sip = time>=sipStart && time<sipEnd;
   const carrying = time>=7190 && time<10700 ? 2 : time>=4700 && time<7190 ? 1 : 0;
   const turn = time<submitted || time>=returnHome ? -1 : time<7200 ? 1 : 0;
-  owl(x,jump,turn,time,sip,carrying);
+  const hopping = [depart,returnHome].some(start => time>=start && time<start+hopTime+110);
+  const bob = hopping && jump<2 ? 2 : time<submitted && time%400>=270 ? 1 : 0;
+  owl(x,jump,bob,turn,time,sip,carrying);
   if (time<submitted) {
     const tap = Math.floor(time/100)%2;
     rect(3,x-13,55+tap,6,3);
     rect(4,x-14,57+tap,3,1);
   }
-  moveCup(left, right, time, x, jump);
+  moveCup(left, right, time, x, jump-bob);
   if (time>=sipStart && time<8550) {
     sprite(heart,counter-3,29-Math.floor((time-sipStart)/120));
     if (time>7930) sprite(["5.5","555",".5."],counter+6,32-Math.floor((time-7930)/95));
@@ -267,7 +272,7 @@ function demitasse(x,y,held) {
   sprite(held && !light ? heldCup : cup,x,y);
 }
 
-function moveCup(left, right, time, x, jump) {
+function moveCup(left, right, time, x, rise) {
   const ramp = (start, end) => {
     const t = Math.max(0,Math.min(1,(time-start)/(end-start)));
     return t*t*(3-2*t);
@@ -276,8 +281,8 @@ function moveCup(left, right, time, x, jump) {
     Math.round(from[0]+(to[0]-from[0])*t),
     Math.round(from[1]+(to[1]-from[1])*t-arc*4*t*(1-t)), held
   );
-  const desk = [left+30,52], tray = [right+11,52], wing = [x+8,53-jump];
-  const chest = [x-4,56-jump-3*(ramp(7330,sipStart)-ramp(sipEnd,returnHome))];
+  const desk = [left+30,52], tray = [right+11,52], wing = [x+8,53-rise];
+  const chest = [x-4,56-rise-3*(ramp(7330,sipStart)-ramp(sipEnd,returnHome))];
   const change = ramp(swap,swapped);
   if (time<swap) slide(desk,wing,ramp(pickUp,depart),3);
   else slide(wing,tray,change,0);
@@ -350,7 +355,7 @@ function tick() {
   if (last!==undefined) elapsed = (elapsed+Math.min(now-last,150))%cycle;
   last = now;
   draw(elapsed);
-  timer = setTimeout(tick,1000/18);
+  timer = setTimeout(tick,1000/30);
 }
 
 if (ctx && pen) {
