@@ -118,6 +118,9 @@ class Notes:
         listed = "\n".join(str(self.root / name) for name in names).encode()
         return dict(zip(names, self.git("hash-object", "-w", "--no-filters", "--stdin-paths", data=listed).decode().split()))
 
+    def blob(self, path: Path) -> str:
+        return self.git("hash-object", "--no-filters", "--", str(path)).decode().strip()
+
     def read(self, blob: str) -> bytes:
         return self.git("cat-file", "blob", blob)
 
@@ -269,6 +272,14 @@ def download(notes: Notes, paths: list[str]) -> int:
         files = notes.tree(notes.tip, path)
         if not files:
             print(f"Nothing at {path} on {BRANCH}")
+            return 1
+        # A copy that is older, or edited, may not be mixed with the current files, nor replaced unasked.
+        there = notes.root / SCRATCH / path
+        here = [p.relative_to(notes.root / SCRATCH).as_posix() for p in (there, *there.rglob("*")) if p.is_file()]
+        odd = [name for name in here if name not in files or notes.blob(notes.root / SCRATCH / name) != files[name]]
+        if odd:
+            print(f"{SCRATCH}{odd[0]} is edited here or no longer on {BRANCH} ({len(odd)} such files). "
+                  f"Publish {SCRATCH}{path}, or move it away or delete it, then get it again.")
             return 1
         notes.write({f"{SCRATCH}{name}": blob for name, blob in files.items()})
         print(f"{len(files)} files in {SCRATCH}{path}")

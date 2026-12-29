@@ -381,3 +381,20 @@ def test_evidence_is_listed_read_and_replaced_without_fetching_the_branch(shared
     assert git(a, "branch", "--all", "--list", "*evidence") == ""
     assert "already published" in run(PUBLISH, copy, "--push", cwd=a).stdout
     assert notes(b, "pull").returncode == 0 and (b / ".10x/wiki/now.md").is_file()
+
+
+def test_a_download_of_evidence_is_never_mixed_with_an_older_or_edited_one(shared):
+    remote, a, b = shared
+    for checkout in (a, b):
+        assert notes(checkout, "get", "reviews/task").returncode == 0
+    copy, theirs = b / ".10x/evidence/reviews/task", a / ".10x/evidence/reviews/task"
+    assert notes(b, "get", "reviews/task").returncode == 0, "the same files again are no problem"
+    (theirs / "proof.txt").unlink()
+    (theirs / "better.png").write_bytes(b"png")
+    assert run(PUBLISH, theirs, "--push", cwd=a).returncode == 0
+    refused = notes(b, "get", "reviews/task")
+    assert refused.returncode == 1 and "proof.txt" in refused.stdout and [p.name for p in copy.iterdir()] == ["proof.txt"]
+    shutil.rmtree(copy)
+    assert notes(b, "get", "reviews/task").returncode == 0 and [p.name for p in copy.iterdir()] == ["better.png"]
+    (copy / "better.png").write_bytes(b"mine")
+    assert notes(b, "get", "reviews/task").returncode == 1 and (copy / "better.png").read_bytes() == b"mine"
