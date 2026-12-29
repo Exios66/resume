@@ -65,7 +65,8 @@ test('a frame depends only on its time', () => {
   assert.equal(JSON.stringify(record(6000).calls), alone);
 });
 
-test('pink belongs to the coffee: it is on the still and on no frame before the sip', () => {
+// The city's neon stays a shade under full pink, so the hearts still stand out.
+test('the purest pink belongs to the coffee: it is on the still and on no frame before the sip', () => {
   const pink = (ms) => record(ms).calls.some(([name, value]) => name === 'fillStyle' && /^rgba\(\d+,255,0,(1|0\.[1-9])/.test(String(value)));
   assert.ok(pink(scene.poster));
   for (let ms = 0; ms < 8400; ms += 100) assert.ok(!pink(ms), `${ms} ms`);
