@@ -19,7 +19,7 @@ resources:
 
 [Flight data · data pipeline & 3D visualization]{.kicker}
 
-[In active development]{.tag .status}
+[In active development]{.tag .status} [Version 1.0.0]{.tag .status}
 
 ![The opening view of the live demo: recorded traffic shortly after 16:00 UTC on 22 December 2026, colored by altitude, with night falling where it fell at that minute.](aeroglobe/figures/globe-traffic.jpg){.fig fig-alt="AeroGlobe in its night theme. A globe turned to North America floats in a star field, sunlit over the United States and dark over Alaska and the Pacific. Thousands of small points of light, amber near the ground and pale blue at cruise, crowd the United States and trail out over both oceans. The title reads: 12,760 aircraft were in the sky at 16:00 UTC. Below it are two buttons, Take the tour and Explore on your own, and a time bar with a column for each of the 24 hours." width="100%" srcset="aeroglobe/figures/globe-traffic-720w.webp 720w, aeroglobe/figures/globe-traffic-1080w.webp 1080w, aeroglobe/figures/globe-traffic-1440w.webp 1440w, aeroglobe/figures/globe-traffic.jpg 2880w" sizes="(max-width: 720px) calc(100vw - 40px), 720px"}
 

@@ -188,7 +188,7 @@ class PortfolioAdditionTests(unittest.TestCase):
         self.assertNotIn("In active development", parser.text(kickers[0]), "The kicker names the topic; status is a tag")
         statuses = [attrs for element, attrs, _ in parser.elements
                     if element == "span" and {"tag", "status"} <= set(checks.classes(attrs))]
-        self.assertEqual([parser.text(s) for s in statuses], ["In active development"])
+        self.assertEqual([parser.text(s) for s in statuses], ["In active development", "Version 1.0.0"])
         caveat = self.one(parser, "div", **{"class": "caveat"})
         # The page describes the code at 0b6318d. The page must say which part of the
         # demo is recorded, which is projected and which is simulated.
@@ -247,7 +247,7 @@ class PortfolioAdditionTests(unittest.TestCase):
         _, index = self.read_page("projects/index.html")
         card = self.one(index, "section", id="aeroglobe")
         statuses = [attrs for _, attrs in index.children(card) if {"tag", "status"} <= set(checks.classes(attrs))]
-        self.assertEqual([index.text(s) for s in statuses], ["In active development"])
+        self.assertEqual([index.text(s) for s in statuses], ["In active development", "Version 1.0.0"])
         self.assertIn("planned", index.text(card))
 
     def test_architecture_diagrams_publish_the_shared_partial_without_geometry_loss(self):

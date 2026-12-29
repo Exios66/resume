@@ -17,6 +17,8 @@ image-alt: "Claims Desk MCP project motif"
 
 [Agent tooling · MCP server & tool-call evaluation]{.kicker}
 
+[Version 1.0.0]{.tag .status}
+
 ::: {.page-cover cover="claims-desk-mcp"}
 :::
 
