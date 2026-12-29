@@ -9957,7 +9957,8 @@ def test_projects_owlcot_pauses_and_respects_motion_preferences(site, engines, e
     try:
         page.goto(base + "projects/index.html")
         scene = page.locator(".projects-owlcot")
-        canvas = scene.locator("canvas")
+        # The film is drawn on two canvases: the wall of dots, and the glass over it with the fine print.
+        canvas, glass = scene.locator("canvas:not(.owlcot-glass)"), scene.locator(".owlcot-glass")
         button = scene.locator("button")
         expect(canvas).to_be_visible()
         caption = scene.locator("figcaption")
@@ -9977,11 +9978,12 @@ def test_projects_owlcot_pauses_and_respects_motion_preferences(site, engines, e
         assert dots.bounding_box()["x"] == left
         button.click()
         expect(button).to_have_accessible_name("Play Owlcot animation")
-        paused = canvas.evaluate(snapshot)
+        paused, print_paused = canvas.evaluate(snapshot), glass.evaluate(snapshot)
         frozen = dots.text_content()
         page.wait_for_timeout(600)
         assert dots.text_content() == frozen
         assert canvas.evaluate(snapshot) == paused
+        assert glass.evaluate(snapshot) == print_paused
         button.press("Enter")
         expect(button).to_have_accessible_name("Pause Owlcot animation")
         page.wait_for_function(changed, arg=paused)
@@ -10010,9 +10012,10 @@ def test_projects_owlcot_pauses_and_respects_motion_preferences(site, engines, e
           }
           return pink.size >= 10;
         }""")
-        still = canvas.evaluate(snapshot)
+        still, print_still = canvas.evaluate(snapshot), glass.evaluate(snapshot)
         page.wait_for_timeout(350)
         assert canvas.evaluate(snapshot) == still
+        assert glass.evaluate(snapshot) == print_still
         page.locator("html").evaluate("el => el.dataset.theme = 'dark'")
         page.wait_for_function(changed, arg=still)
         assert scene.bounding_box()["width"] <= width
@@ -10029,7 +10032,7 @@ def test_projects_owlcot_forced_colors(site, width, scheme):
         page.goto(base + "projects/index.html")
         scene = page.locator(".projects-owlcot")
         scene.scroll_into_view_if_needed()
-        canvas = scene.locator("canvas")
+        canvas = scene.locator("canvas:not(.owlcot-glass)")
         expect(scene.locator("button")).to_be_hidden()
         # The corner stays bare, and the hearts take the link colour.
         system_pixels = """() => {

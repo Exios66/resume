@@ -90,7 +90,7 @@ function page(wide, high) {
   };
 }
 // A letter for each ink that is set by hand
-const LETTERS = {d: "coat2", c: "coat3", C: "coat4", l: "coat5", h: "coat6", m: "face1", s: "face2", w: "face3", b: "blush2", n: "gold0", o: "gold1", G: "gold2", g: "gold3", k: "eye0", x: "eye4", r: "rim0", R: "rim1"};
+const LETTERS = {d: "coat2", c: "coat3", C: "coat4", l: "coat5", h: "coat6", m: "face1", s: "face2", w: "face3", b: "blush2", n: "gold0", o: "gold1", G: "gold2", g: "gold3", k: "eye0", x: "eye4", r: "rim0", R: "rim1", t: "trough3"};
 
 // ---------------------------------------------------------------- Hermes
 const EYES = {
@@ -208,18 +208,37 @@ function pose(step) {
   return {x: way*.8*hop, lift: 1.1*hop, squash, tilt: way*.09*hop, wings: [swing(2.5, 1.5), swing(2.5, 1.5)], eyes: "glad"};
 }
 
-// The loading bar he stands on: a lit top, a front with a seam for every eighth, and a trough where it isn't full yet.
-const LEFT = 10, LONG = 40;
-function bar(sheet, full, {lift = 0, x: along = 0}) {
-  const mark = LEFT+Math.round(LONG*full), shadow = 10*(1-clamp(lift/16, 0, .75)), under = WIDE/2+along*TALL;
-  sheet.lay([LEFT, FLOOR-1, LEFT+LONG, FLOOR+4], (x, y) => [x-.5, y-FLOOR+.5], (x, row) => {
-    if ((x===LEFT || x===LEFT+LONG-1) && row===4) return null;
-    const on = x<mark, seam = (x-LEFT)%5===4, dark = row<2 && Math.abs(x+.5-under)<shadow-row*2 ? 1 : 0;
-    if (row===4) return ["trough", 0, 0];
-    // The charge glows in the film's own light, brightest where it is still filling.
-    if (on) return ["charge", (row<2 ? 3 : 1)-dark-(seam && row>1 ? 1 : 0)+(x===mark-1 && full<1 && row>1 ? 1 : 0), 0];
-    return ["trough", (row<2 ? 2 : 1)-dark, 0];
+// The loading bar he stands on is the meter of the museum's terminal: a pair of brackets round thirteen cells, which light one after
+// another. FIRST_CELL is the column of the first one, and each is 2 wide and 3 high with a gap of 1 to the next.
+export const CELLS = 13;
+const FIRST_CELL = 11, BRACKET = 8;
+function meter(sheet, full, {lift = 0, x: along = 0}) {
+  const count = Math.floor(CELLS*full+1e-6), shadow = 10*(1-clamp(lift/16, 0, .75)), under = WIDE/2+along*TALL;
+  sheet.lay([FIRST_CELL, FLOOR, FIRST_CELL+CELLS*3-1, FLOOR+3], (x, y) => [x-.5, y-FLOOR-.5], (x, row) => {
+    const n = Math.floor((x-FIRST_CELL)/3), dark = row===0 && Math.abs(x+.5-under)<shadow ? 1 : 0;
+    if ((x-FIRST_CELL)%3===2) return null;
+    // The charge glows in the film's own light, brightest in the cell that has just lit. A cell still to come is a light screen of dots.
+    if (n<count) return ["charge", (n===count-1 && full<1 ? 3 : 3-row)-dark, 0];
+    return ["trough", ((x-FIRST_CELL)%3+row)%2 ? 1-dark : 2-dark, 0];
   });
+}
+function brackets(sheet, out) {
+  const rows = [".tt", ".t.", ".t.", ".t.", ".tt"];
+  sheet.set(rows, BRACKET+.5-out, FLOOR-1, 0);
+  sheet.set(rows.map(row => [...row].reverse().join("")), WIDE-BRACKET+.5+out, FLOOR-1, 0);
+}
+// Once it is full its cells break up and fly apart, and the brackets slide out to become the ends of the box to type in.
+export const BURST = 10;
+function burst(sheet, age) {
+  let seed = 183;
+  const next = () => (seed = seed*16807%2147483647)/2147483647;
+  if (age<4) brackets(sheet, age);
+  for (let i = 0; i<CELLS*6; i++) {
+    const x = FIRST_CELL+Math.floor(i/6)*3+i%2, y = FLOOR+Math.floor(i%6/2), gone = 5+next()*(BURST-5), u = clamp((age+1-next()*2)/BURST), dx = (next()-.5)*46, dy = -34*next();
+    if (age>=gone) continue;
+    const px = Math.round(x+dx*u), py = Math.round(y+dy*u+(i%4<2 ? 3 : -3)*Math.sin(u*Math.PI));
+    sheet.lay([px, py, px+1, py+1], (x, y) => [x, y], () => ["charge", age>gone-2 ? 1 : i%3 ? 2 : 3, 0]);
+  }
 }
 // Puffs of dust where he lands
 function dust(sheet, age) {
@@ -229,7 +248,7 @@ function dust(sheet, age) {
 // The picture for one step of the dance, with the bar so far full
 export function dance(step, full) {
   const sheet = page(WIDE, HIGH), now = pose(step);
-  bar(sheet, full, now);
+  if (step<LENGTH) { meter(sheet, full, now); brackets(sheet, 0); } else burst(sheet, step-LENGTH);
   dust(sheet, step-2);
   owl(sheet, WIDE/2, FLOOR, TALL, now);
   return sheet.press();

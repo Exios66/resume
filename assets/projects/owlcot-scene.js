@@ -4,7 +4,7 @@
 export const cycle = 30000;
 export const poster = 9600;
 
-import {BEATEN, INKS, LENGTH, WIDE, corner, dance} from "./owlcot-sprite.js";
+import {BEATEN, BURST, CELLS, INKS, LENGTH, WIDE, corner, dance} from "./owlcot-sprite.js";
 
 const TAU = Math.PI*2;
 const HOME = 104, LOOK = 160, RACKS = 218, BAR = 334;
@@ -456,7 +456,18 @@ function chart(drawn, t) {
   shape([sx, sy-r], [sx+waist, sy-waist], [sx+r, sy], [sx+waist, sy+waist], [sx, sy+r], [sx-waist, sy+waist], [sx-r, sy], [sx-waist, sy-waist]); fill(1);
 }
 
-// He types, and the chart follows the keys.
+// The meter of the museum's terminal: brackets round seven cells, which light one after another and then fly apart
+function meter(full, gone) {
+  const x = 31.5, y = -24.6, count = Math.floor(7*full+1e-6), left = 1-gone;
+  for (const [edge, foot] of [[x-1.5*gone, 0], [x+13.6+1.5*gone, -.6]]) { box(edge, y-.4, .5, 2.8, INK, left); for (const end of [y-.4, y+1.9]) box(edge+foot, end, 1.1, .5, INK, left); }
+  for (let n = 0; n<7; n++) for (let j = 0; j<4; j++) {
+    const px = x+1.6+n*1.72+j%2*.65, py = y+(j>>1), k = n*4+j, u = ease(gone);
+    if (gone) box(px+(rand(k)*26-9)*u, py+(rand(k+40)*18-11)*u, .6, .95, INK, left);
+    else if (n<count) box(px, py, .66, 1, n===count-1 && full<1 ? 1 : INK);
+    else if ((j%2)===(j>>1)) box(px, py, .66, 1, SOFT, .8);
+  }
+}
+// He types, and the chart and the meter follow the keys.
 function prompt(typed, t) {
   if (typed>.14) chart(seg(typed, .3, 1.84), t);
   shape([31.5, -36.4], [34.1, -34.8], [31.5, -33.2]); fill(INK);
@@ -465,6 +476,7 @@ function prompt(typed, t) {
     const u = seg(typed, .2+i*.18, .32+i*.18);
     if (u) { round(...place(i), 1.8, 1.8, .5); fill(INK, u); }
   }
+  if (typed>.14) meter(seg(typed, .3, 1.84), 0);
   if (Math.floor(t*2+.5)%2===0 || typed>.2) { const [x, y] = place(keys); round(x+2.6*seg(typed, .2+keys*.18, .24+keys*.18)*(keys<9), y-.8, 1.1, 3.4, .3); fill(INK); }
 }
 
@@ -474,11 +486,13 @@ function results(t) {
   for (let i = 0; i<18; i++) {
     const y = -39-Math.max(0, scroll-15)+i*3.1;
     if (i*3.1<scroll && y>-38) {
-      // Each line of it starts with a light, which goes bright once the next line is in.
-      round(31.5, y-.1, 1.4, 1.4, .4); fill((i+1.6)*3.1<scroll ? INK : SOFT);
-      round(33.9, y, 3.4+rand(i)*7, 1.2, .6); fill(i%4===0 ? INK : SOFT);
+      // Each line of it starts with a light in brackets, which goes bright once the next line is in.
+      box(31.5, y-.3, .3, 1.8, SOFT); box(34.1, y-.3, .3, 1.8, SOFT); box(32.4, y, 1.1, 1.2, (i+1.6)*3.1<scroll ? INK : SOFT);
+      round(35.4, y, 3+rand(i)*6.4, 1.2, .6); fill(i%4===0 ? INK : SOFT);
     }
   }
+  const gone = seg(t, T.enter, T.enter+.55);
+  if (gone<1) meter(1, Math.max(.001, gone));
   chart(1, t);
 }
 
@@ -645,9 +659,10 @@ function pixels(name, key, picture, x, y, size) {
 }
 
 // Beats a second, when the dance starts, and how big a square of the small one is. The big one's squares fill the screen, 60 across.
-const BEAT = 2.1, DANCE = T.open-LENGTH/BEATEN/BEAT, SMALL = .42;
+// The screen goes off once he has flown clear of it, while the camera still has it in view.
+const BEAT = 2.1, OFF = T.done-.7, DANCE = T.open-LENGTH/BEATEN/BEAT, SMALL = .42;
 function chatbot(t) {
-  const {x, y, w, h} = CHAT, on = pulse(t, WAKE, WAKE+.12, T.done+.9, T.done+1.5);
+  const {x, y, w, h} = CHAT, [wide, tall] = power(t), on = Math.max(tall, .5*wide);
   // It hooks over the last rack, and one pulse up its cable starts it.
   for (const hook of [286, 296]) { box(hook, -53.6, 2.4, 6, EDGE); box(hook, -53.6, 2.4, 1, BRIGHT); }
   g.beginPath(); FEED.forEach(([fx, fy], i) => i ? g.lineTo(fx, fy) : g.moveTo(fx, fy)); stroke([.24, .55], 1.2);
@@ -656,32 +671,46 @@ function chatbot(t) {
   round(x, y, w, h, 2); fill([.17, .3]); stroke(EDGE, .9);
   round(x+1.5, y+1.5, w-3, h-3, 1); fill([.05, .1]);
   if (!on) { box(x+w-4, y+h-1.2, 1.4, .7, [.5, .8]); return; }
-  print("chat", [x, y, w, h], () => { round(x+1.5, y+1.5, w-3, h-3, 1); g.clip(); g.globalAlpha = on; sheen(x+1.5, y+1.5, w-3, h-3); screen(t, on); });
-  const flash = pulse(t, WAKE, WAKE+.05, WAKE+.08, WAKE+.5);
-  glow(x+w/2, y+h/2, 30, on*(.13+.3*flash+.08*pulse(t, T.ping, T.ping+.1, T.ping+.15, T.ping+.6)));
+  print("chat", [x, y, w, h], () => {
+    const half = (h-3)/2*tall, middle = y+h/2, spark = (1-tall)**2;
+    round(x+1.5, y+1.5, w-3, h-3, 1); g.clip();
+    if (tall) {
+      g.save(); g.beginPath(); g.rect(x, middle-half, w, half*2); g.clip();
+      sheen(x+1.5, y+1.5, w-3, h-3); screen(t);
+      g.restore();
+      box(x, middle-half, w, half*2, .95, .7*spark);
+    }
+    if (tall<1) { const long = Math.max(1, (w-3)*wide); round(x+w/2-long/2, middle-.45, long, .9, .45); fill(1, spark*Math.min(1, wide*4)); }
+  });
+  glow(x+w/2, y+h/2, 30, on*(.13+.3*(1-tall)+.08*pulse(t, T.ping, T.ping+.1, T.ping+.15, T.ping+.6)));
 }
-function screen(t, on) {
+// It comes on and goes off as the museum's terminal does: a point, a line, and the picture opens from it, then the same way back.
+// [how much of the line there is, how far the picture is open]
+function power(t) {
+  return t<OFF ? [seg(t, WAKE, WAKE+.12), ramp(t, WAKE+.12, WAKE+.38)] : [1-seg(t, OFF+.2, OFF+.36), 1-ramp(t, OFF, OFF+.2)];
+}
+function screen(t) {
   const {x, y, w} = CHAT, open = ramp(t, T.open+.2, T.open+.55), step = Math.floor((t-DANCE)*BEAT*BEATEN+1e-6);
-  if (step<LENGTH+4) {
-    // He dances on the loading bar, and leaps out over the top of the screen once it is full.
-    const full = Math.round(40*ramp(t, WAKE+.2, T.open-.15))/40;
-    g.globalAlpha = on*(1-ramp(t, T.open+.1, T.open+.3));
+  if (step<LENGTH+BURST) {
+    // He dances on the loading bar. Once it is full he leaps out over the top of the screen, and it flies apart.
+    const full = Math.floor(CELLS*ramp(t, WAKE+.2, T.open-.15)+1e-6)/CELLS;
     pixels("dance", `${step},${full}`, () => dance(step, full), x, y, w/WIDE);
   }
-  g.globalAlpha = on*open;
+  g.globalAlpha = open;
   if (open) conversation(t);
-  // A smaller one drops in beside the name. He hops when a question comes in, and is glad of the heart.
-  g.globalAlpha = on;
+  // A smaller one drops in beside the name. He hops when a question comes in, and is glad of the heart. His eyes
+  // are shut before the screen goes off.
+  g.globalAlpha = 1;
   const drop = seg(t, T.open+.36, T.open+.56), hop = [T.ping+.15, T.tap+.1, T.tap+.4].some(start => t>=start && t<start+.14);
-  const mood = t>T.tap && t<T.tap+1.1 ? "glad" : [11.6, 14.3].some(start => t>=start && t<start+.13) ? "shut" : "open";
+  const mood = t>T.tap && t<T.tap+1.1 ? "glad" : t>OFF-.15 || (t>=11.6 && t<11.73) ? "shut" : "open";
   if (drop) pixels("corner", mood, () => corner(mood), x+3, y+3-SMALL*(Math.round(16*(1-drop**2))+(hop ? 1 : 0)), SMALL);
 }
 function conversation(t) {
   const {x, y, w, h} = CHAT, open = ramp(t, T.open+.05, T.open+.5);
-  // A name, a line that fades towards its ends, and a box to type in, which the loading bar turns into
+  // A name, a line that fades towards its ends, and a box to type in, which the brackets of the loading bar turn into
   set(INTER, "CHAT", x+16, y+6.6, 3.1, 12, INK);
   for (const way of [-1, 1]) { g.fillStyle = fading([x+w/2, y], [x+w/2+way*(w/2-1.5), y], SOFT, 1, .25); g.fillRect(way<0 ? x+1.5 : x+w/2, y+8.6, w/2-1.5, .35); }
-  round(mix(x+6, x+3, open), mix(y+22.6, y+h-5, open), mix(24, w-6, open), 2.9, mix(.4, 1.45, open)); fill([.12, .2], .7); stroke(SOFT, .45);
+  round(mix(x+4.8, x+3, open), mix(y+22.8, y+h-5, open), mix(26.4, w-6, open), 2.9, mix(.4, 1.45, open)); fill([.12, .2], .7); stroke(SOFT, .45);
   if (Math.sin(t*TAU*1.1)>0) { round(x+4.6, y+h-4.4, .55, 1.7, .25); fill(INK); }
   const asked = seg(t, T.ping, T.ping+.22), thinking = pulse(t, T.ping+.3, T.ping+.45, T.reply-.08, T.reply), loved = ramp(t, T.tap, T.tap+.12);
   // The button that sends, lit as the question goes

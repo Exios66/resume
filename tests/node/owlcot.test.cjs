@@ -111,7 +111,7 @@ async function play(paint, prints = [], colours = null) {
     addEventListener(name, run) { this[name] = run; }, getContext() { context.canvas = this; return context; } });
   const canvas = element(), dots = element(), button = element();
   const figure = { ...element(), clientWidth: 400, querySelector: (name) => ({ canvas, button })[name] || dots };
-  let now = 0, waiting = new Map(), id = 0;
+  let now = 0, waiting = new Map(), id = 0, painted = false;
   const page = {
     document: { querySelector: () => figure, createElement: element, addEventListener() {}, documentElement: {}, hidden: false },
     matchMedia: (query) => ({ matches: Boolean(colours) && query.includes('forced-colors'), addEventListener() {} }),
@@ -120,11 +120,13 @@ async function play(paint, prints = [], colours = null) {
     ResizeObserver: class { observe() {} }, MutationObserver: class { observe() {} },
     requestAnimationFrame: (run) => { waiting.set(++id, run); return id; }, cancelAnimationFrame: (old) => waiting.delete(old),
     devicePixelRatio: 1, performance: { now: () => now },
-    loaded: Promise.resolve({ ...scene, paint: (...args) => { now += paint(args[3]); return prints; } }),
+    loaded: Promise.resolve({ ...scene, paint: (...args) => { painted = true; now += paint(args[3]); return prints; } }),
   };
   const source = fs.readFileSync(path.join(__dirname, '../../assets/projects/owlcot.js'), 'utf8').replace('import("./owlcot-scene.js")', 'loaded');
   new Function(...Object.keys(page), source)(...Object.values(page));
-  await new Promise((done) => setTimeout(done, 20));
+  // Until its first frame is drawn, however busy the machine is
+  for (let i = 0; i < 1000 && !painted; i++) await new Promise((done) => setImmediate(done));
+  await new Promise((done) => setImmediate(done));
   return { button, log, step(ms) { now += ms; const due = [...waiting.values()]; waiting.clear(); due.forEach((run) => run(now)); } };
 }
 
@@ -544,7 +546,7 @@ test('the racks wake a small dancing Hermes, he makes way for the chat, and Herm
   }
   assert.ok(poses.size >= 60, `${poses.size} pictures`);
   // Then a smaller one stands beside the name, and stays there while the chat is on.
-  for (const width of [184, 224]) for (const ms of [10500, 12000, 15000]) {
+  for (const width of [184, 224]) for (const ms of [10500, 12000, 14300]) {
     const shot = record(ms, true, width), him = small(shot);
     assert.ok(him && !him.dancing, `he is there at ${ms} ms`);
     const { chat } = words(shot), room = frame(shot, 'chat'), zoom = (room.right - room.left)/36;
@@ -642,20 +644,57 @@ test('he is drawn no finer than the big Hermes: one of his squares is about one 
   }
 });
 
-test('the bar he dances on fills without going back, and becomes the box to type in', () => {
+test('the meter he dances on lights cell by cell, flies apart, and its brackets become the box to type in', () => {
   const charge = skin('night').charge;
-  // The front of the bar, below his feet
+  // The squares lit in the lowest row of the cells, which are two wide
   const filled = (ms) => {
     const { canvas } = small(record(ms)), by = canvas.width/sprite.WIDE;
     return canvas.squares.filter(([colour, , y]) => y === 41*by && charge.includes(colour.split(' ')[0])).reduce((sum, [, , , wide]) => sum + wide/by, 0);
   };
   let before = 0;
-  for (let ms = 3700; ms <= 9800; ms += 100) { const now = filled(ms); assert.ok(now >= before, `${before} then ${now} at ${ms} ms`); before = now; }
+  for (let ms = 3700; ms <= 9800; ms += 100) {
+    const now = filled(ms);
+    assert.ok(now >= before && now % 2 === 0, `${before} then ${now} at ${ms} ms`);
+    before = now;
+  }
   assert.equal(filled(3700), 0);
-  assert.equal(before, 40, 'full before the chat opens');
+  assert.equal(before, 2*sprite.CELLS, 'full before the chat opens');
+  // The pieces thin out until none is left.
+  const pieces = Array.from({ length: sprite.BURST + 1 }, (_, age) => sprite.dance(sprite.LENGTH + age, 1).cells.slice(sprite.WIDE*25).filter(Boolean).length);
+  assert.ok(pieces[1] > 60 && pieces.at(-1) === 0 && pieces.at(-2) < 25, `${pieces}`);
   const box = (ms) => record(ms).fine.chat.find(([name, , , , h]) => name === 'roundRect' && h === 2.9);
-  box(10060).slice(1, 4).forEach((value, i) => assert.ok(Math.abs(value - [287, -26.9, 24][i]) < 1.8, `it starts where the bar was: ${value}`));
+  box(10060).slice(1, 4).forEach((value, i) => assert.ok(Math.abs(value - [285.8, -26.7, 26.4][i]) < 1.1, `it starts where the brackets were: ${value}`));
   assert.deepEqual(box(10800).slice(1, 4), [284, -27.5, 30], 'and spreads to the width of the chat');
+});
+
+test('the chat screen comes on and goes off as the museum terminal does: a point, a line, and the picture', () => {
+  // How far the picture is open, out of 24, and how long the line across the middle is
+  const at = (ms) => {
+    const drawn = record(ms).fine.chat ?? [], open = drawn.find(([name, x, , w]) => name === 'rect' && x === 281 && w === 36), line = drawn.find(([name, , , , h]) => name === 'roundRect' && h === .9);
+    return [open?.[4] ?? 0, line?.[3] ?? 0];
+  };
+  assert.deepEqual(at(3500), [0, 0], 'dark');
+  assert.ok(at(3560)[0] === 0 && at(3560)[1] > 1 && at(3560)[1] < 33, 'the line grows');
+  assert.ok(at(3780)[0] > 1 && at(3780)[0] < 23, 'the picture opens');
+  for (const ms of [4000, 9000, 12000, 14450]) assert.deepEqual(at(ms), [24, 0], `open at ${ms} ms`);
+  assert.notEqual(small(record(14450)).look, small(record(14300)).look, 'he shuts his eyes first');
+  assert.ok(at(14600)[0] > 1 && at(14600)[0] < 23, 'the picture closes');
+  assert.ok(at(14780)[0] === 0 && at(14780)[1] < 33, 'the line shrinks');
+  assert.deepEqual(at(14900), [0, 0], 'dark again');
+});
+
+test('a meter fills on the terminal as he types, and is gone soon after he presses the key', () => {
+  const lit = (ms) => new Set((record(ms).fine.terminal ?? []).filter(([name, x, y, w, h]) => name === 'fillRect' && w === .66 && h === 1 && Math.abs(y + 24.1) < .6).map(([, x, y]) => `${x} ${y}`)).size;
+  // An empty cell has two dots and a lit one four.
+  assert.equal(lit(100), 0);
+  assert.equal(lit(400), 14);
+  let before = 14;
+  for (let ms = 400; ms <= 2000; ms += 50) { const now = lit(ms); assert.ok(now >= before, `${before} then ${now} at ${ms} ms`); before = now; }
+  assert.equal(before, 28);
+  // Then its pieces fly apart, and none of it stays beside the log.
+  const pieces = (ms) => record(ms).fine.terminal.filter(([name, , , w, h]) => name === 'fillRect' && w === .6 && h === .95).length;
+  assert.equal(pieces(2300), 28);
+  assert.deepEqual([lit(2700), pieces(2700)], [0, 0]);
 });
 
 test('the label for screen readers tells of the chatbot, on both pages and as built', () => {
