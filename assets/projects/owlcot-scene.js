@@ -678,18 +678,25 @@ function wing(x, facing, arm, from = -1) {
     trace(outline(COVERTS.map(([along, across]) => [along, across*mix(1.05, 1, open)]))); paint([mix(.47, .6, open), .54]); ink([.68, .2], .5, .7);
   });
 }
+// As he turns, the near wing rides across his flank to the other side. The far one narrows away at the edge, and only
+// changes sides once it is out of sight behind him. Each wing's shoulder, facing and width, left then right:
+function sockets({torso = 0}) {
+  const round = Math.cos(torso), far = Math.sign(round) || 1;
+  return [{x: -SHOULDER.x*round, facing: -round, wide: 1}, {x: far*SHOULDER.x, facing: far, wide: Math.max(0, Math.abs(round)-.15)/.85}];
+}
 // The last feathers close over whatever a wing holds.
-function fingers(arms) {
-  arms.forEach((arm, i) => {
+function fingers(pose) {
+  const held = sockets(pose);
+  pose.arms.forEach((arm, i) => {
     if (!arm.hold) return;
-    const side = i ? 1 : -1, place = spine(arm);
-    at(side*SHOULDER.x, SHOULDER.y, -side*arm.angle, side, 1, () => {
+    const {x, facing, wide} = held[i], place = spine(arm);
+    at(x, SHOULDER.y, 0, wide, 1, () => at(0, 0, -facing*arm.angle, facing, 1, () => {
       // Outlined where they cross the cup, and one with the wing behind it.
       const draw = (start, ...ink) => {
         for (const [across, reach] of [[-1.6, .9], [1.6, .7], [0, 1.7]]) { g.beginPath(); g.moveTo(...place([1-start/arm.span, across])); g.lineTo(...place([1+reach*arm.hold/arm.span, across*.9])); stroke(...ink); }
       };
       draw(.4, PAPER, 2.8*arm.hold); draw(3.4, [.44, .42], 1.9*arm.hold);
-    });
+    }));
   });
 }
 
@@ -774,20 +781,20 @@ function profile(head) {
 // Each wing is drawn behind his body, and again over his flank while it is folded or holding something. On its way up the
 // near one slips behind him from the shoulder down, so it is never see-through.
 function drawWings(pose, front) {
-  // As he turns, the near wing rides across his flank to the other side. The far one narrows away at the edge, and only changes sides once it is out of sight behind him.
-  const {arms: [left, right], torso = 0} = pose, round = Math.cos(torso), far = Math.sign(round) || 1, shown = Math.max(0, Math.abs(round)-.15)/.85;
+  const [left, right] = pose.arms, [one, other] = sockets(pose);
   const layer = (arm, draw) => {
     const behind = Math.max(ramp(arm.open, .1, .55), ramp(arm.angle, .6, 1.2))*(1-arm.near);
     if (!front) draw(arm);
     else if (behind<1) draw(arm, mix(0, .95, behind));
   };
-  layer(right, (arm, from) => at(far*SHOULDER.x, 0, 0, shown, 1, () => wing(0, far, arm, from)));
-  layer(left, (arm, from) => wing(-SHOULDER.x*round, -round, arm, from));
+  layer(right, (arm, from) => at(other.x, 0, 0, other.wide, 1, () => wing(0, other.facing, arm, from)));
+  layer(left, (arm, from) => wing(one.x, one.facing, arm, from));
 }
-function drawMug({mug, arms}) {
+function drawMug(pose) {
+  const {mug} = pose;
   if (!mug) return;
   cup(mug.x, mug.y, mug.turn, mug.full);
-  fingers(arms);
+  fingers(pose);
 }
 
 // torso and head are how far each has turned from us, in radians.
@@ -862,6 +869,10 @@ function dancing(pose, t) {
   pose.y = -2.6*beat*pulse(t, 3, 3.2, 4.5, 4.7); pose.squash = .06*(1-beat);
   pose.wings = [0, 0].fill(REST+.5*beat*pulse(t, 3, 3.3, 4.3, 4.6));
 }
+// Between sips one wing holds the cup out at his side, handle showing. Right under his beak it would look like an open mouth.
+const ASIDE = 9.5, HELD = -3.2;
+// He takes it on his right as we see him. At the window it changes sides during the first sip, so he can lean round to the lights.
+const aside = t => ASIDE*(1-2*ramp(t, T.taste, T.tasted));
 // Lift first, tip only after contact, then level the rim before lowering.
 function drink(pose, t, start, end, up, remaining) {
   const tilt = pulse(t, start, start+.26, end-.22, end);
@@ -869,8 +880,9 @@ function drink(pose, t, start, end, up, remaining) {
   const turn = -.23*tilt;
   const rim = mix(-8, -11.2, up) - .35*swallow;
   const y = rim+6.4*Math.cos(turn);
-  pose.mug = {x: -6.4*Math.sin(turn), y, turn, full: remaining-.2*ramp(t, start+.12, end)};
   pose.grip = 1-(t<T.away ? ramp(t, 10.16, T.crouchBack) : ramp(t, T.release, T.crouchHome));
+  const side = aside(t)*(1-up); pose.beside = side/ASIDE;
+  pose.mug = {x: side-6.4*Math.sin(turn), y: y+(HELD+1.6)*Math.abs(pose.beside)*pose.grip, turn, full: remaining-.2*ramp(t, start+.12, end)};
   pose.look = [0,.65*(1-up)-.35*swallow];
   pose.squash += -.025*tilt+.02*swallow;
   pose.blush = pulse(t, start-.06, start+.23, end, end+.32);
@@ -889,24 +901,32 @@ function toward(side, x, y) {
   const slack = 1-Math.min(.96, chord/11), half = Math.sqrt(10-Math.sqrt(100-120*Math.min(slack, .3)))*mix(-1, 1, ramp(aim, .9, 1.9));
   return {angle: aim-half, curl: 2*half, span: half ? chord*half/Math.sin(half) : chord, open: 0};
 }
+// The same on his turned body, where the left wing swings less and the right one is drawn narrower.
+function reaching(pose, side, x, y) {
+  const [left, right] = sockets(pose);
+  if (side>0) return toward(side, SHOULDER.x+(x-SHOULDER.x)/Math.max(.75, right.facing*right.wide), y);
+  const arm = toward(side, x-left.x-SHOULDER.x, y);
+  return {...arm, angle: arm.angle/Math.max(.75, -left.facing)};
+}
 const mixed = (a, b, u) => Object.fromEntries(Object.keys(a).map(key => [key, mix(a[key], b[key], u)]));
 
 function atTheBar(pose, t) {
   const reach = ramp(t, T.swap, T.swapped);
   pose.look = [1.7*(1-reach), .65*reach];
-  // One wing brings the cup from the tray, and the other meets it.
+  // One wing brings the cup from the tray to his side.
   pose.grip = ramp(t, T.swapped-.2, T.swapped);
+  pose.beside = 1;
   if (t>=T.swapped-.2) pose.mug = grasp(pose, pickedUp(t), 1, ramp(t, T.swapped-.2, T.swapped));
   if (t>=T.swapped) drink(pose, t, T.sip, T.lower, pulse(t,T.raise, T.sip, T.lower, 10.22), 1);
 }
 
 // A cup on its way into his wings, and the last stretch of it as he sees it, where his feather tips close round it.
-// Off the tray it goes up first, over the empty cup and the edge of the bar.
+// Off the tray it goes up and over the empty cup, comes down along his flank, clear of his eyes, and in to his side.
 function pickedUp(t) {
-  const u = ramp(t, T.swap, T.swapped), cup = carry(TRAY, {x: BAR, y: -1.6}, u, 0);
-  return {...cup, y: cup.y-22*u*(1-u)**2};
+  const over = ramp(t, T.swap, T.swap+.38), down = ramp(t, T.swap+.24, T.swapped), home = ramp(t, T.swapped-.16, T.swapped), up = pulse(t, T.swap, T.swap+.2, T.swap+.24, T.swapped);
+  return {x: mix(TRAY.x, BAR+14, over)+(ASIDE-14)*home, y: mix(TRAY.y, HELD, down)-2*up, turn: 0};
 }
-const offTheSill = t => carry(SILL, {x: LOOK, y: -1.6}, ramp(t, T.reach, T.lifted), 3);
+const offTheSill = t => carry(SILL, {x: LOOK+ASIDE, y: HELD}, ramp(t, T.reach, T.lifted), 3);
 const grasp = (pose, cup, full, hold) => ({...cup, x: cup.x-pose.x, full, hold});
 
 // The head leads each pivot by a fraction of a beat. Step onto the planted foot.
@@ -926,13 +946,14 @@ function atTheGlass(pose, t) {
   const reach = ramp(t, T.reach, T.lifted);
   pose.look = [1.3*(1-reach),.65];
   pose.grip = ramp(t, T.lifted-.2, T.lifted);
+  pose.beside = 1;
   if (t>=T.lifted-.12) pose.mug = grasp(pose, offTheSill(t), .8, ramp(t, T.lifted-.12, T.lifted));
   if (t>=T.lifted) {
     if (t<T.peek) drink(pose, t, T.taste, T.tasted, pulse(t, T.lifted, T.taste, T.tasted, T.peek), .8);
     else drink(pose, t, T.again, T.drained, pulse(t, T.again-.4, T.again, T.drained, T.sated), .6);
     // Between sips he leans back round to the lights, cup in his wings.
     const lean = pulse(t, T.admire, T.admire+.6, T.again-.85, T.again-.35);
-    pose.torso = -.3*lean; pose.head = -.52*lean; pose.mug.x += 3.7*lean;
+    pose.torso = -.3*lean; pose.head = -.52*lean;
     pose.look = [pose.look[0]+1.1*lean, mix(pose.look[1], -1, lean)];
     if (t>T.peek+.2 && (t<T.admire+.2 || t>T.drained)) pose.eyes = "happy";
   }
@@ -979,10 +1000,14 @@ function hermes(t) {
       const hold = hand===side ? pulse(t, out, touch, off, back) : 0;
       if (!hold) continue;
       const {x, y} = mug(t, {...pose, mug: null});
-      arm = mixed(arm, toward(side, ...onHim(pose, x, y-1)), hold); near = hold;
+      arm = mixed(arm, reaching(pose, side, ...onHim(pose, x, y-1)), hold); near = hold;
     }
-    if (pose.mug && pose.grip) arm = mixed(arm, toward(side, pose.mug.x+side*6.6, pose.mug.y-2.6), pose.grip);
-    if (pose.mug) near = Math.max(near, pose.grip);
+    if (pose.mug) {
+      // Both wings close round it for a sip. Beside him, the nearer one cradles it and the other rests.
+      const beside = side*(pose.beside || 0), grip = pose.grip*(1-Math.max(0, -beside)), cradle = Math.max(0, beside);
+      arm = mixed(arm, reaching(pose, side, pose.mug.x+side*mix(6.6, 2.2, cradle), pose.mug.y-mix(2.6, .2, cradle)), grip);
+      near = Math.max(near, grip);
+    }
     return {...arm, near, hold: ramp(near, .5, 1)};
   });
   return pose;
@@ -1005,7 +1030,7 @@ function emptyCup(t, pose) {
 }
 function fullCup(t, pose) {
   if (pose.mug) return null;
-  const held = {x: pose.x, y: pose.y-1.6};
+  const held = {x: pose.x+aside(t<T.landBack ? T.crouchBack : T.crouchHome), y: pose.y-1.6};
   if (t<T.swap) return {...TRAY, full: ramp(t, T.pour+.15, T.poured)};
   if (t<T.swapped) return {...pickedUp(t), full: 1, front: true};
   if (t<T.leapBack) return {...held, full: .8, front: true};
@@ -1133,8 +1158,8 @@ export function paint(context, width, height, ms, isNight) {
   for (const m of cups) if (m.steams) steam(m.x, m.y-6, t, m.steams, .8);
   dust(t); streaks(t, pose); sparks(t); burst(t); owl(pose);
   for (const m of cups) if (m.front) cup(m.x, m.y, m.turn, m.full);
-  if (!pose.mug) at(pose.x, pose.y, pose.turn, ...stretch(pose), () => fingers(pose.arms));
-  if (pose.mug) steam(pose.x, pose.y+pose.mug.y-7, t, .55*ramp(pose.mug.y,-4.8,-1.6), .8);
+  if (!pose.mug) at(pose.x, pose.y, pose.turn, ...stretch(pose), () => fingers(pose));
+  if (pose.mug) steam(pose.x+pose.mug.x, pose.y+pose.mug.y-7, t, .55*ramp(pose.mug.y,-4.8,-1.6), .8);
   hearts(t, pose); afterglow(t);
   const kick = spring(t, T.land-.6, .12, 4, 1.1)*(1-ramp(t, 9.5, 10.5));
   lamp(58, -72, t, 0); lamp(BAR+10, -72, t, kick);
