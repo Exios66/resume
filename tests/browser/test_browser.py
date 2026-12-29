@@ -9957,13 +9957,13 @@ def test_projects_owlcot_pauses_and_respects_motion_preferences(site, engines, e
     try:
         page.goto(base + "projects/index.html")
         scene = page.locator(".projects-owlcot")
-        canvas = scene.locator("canvas")
+        canvas = scene.locator("canvas[role=img]")
         button = scene.locator("button")
         expect(canvas).to_be_visible()
         caption = scene.locator("figcaption")
         assert caption.evaluate("el => parseFloat(getComputedStyle(el).fontSize)") >= 18
         snapshot = "el => el.toDataURL()"
-        changed = "(before) => document.querySelector('.projects-owlcot canvas').toDataURL() !== before"
+        changed = "(before) => document.querySelector('.projects-owlcot canvas[role=img]').toDataURL() !== before"
         initial = canvas.evaluate(snapshot)
         page.wait_for_timeout(250)
         assert canvas.evaluate(snapshot) == initial
@@ -10000,7 +10000,7 @@ def test_projects_owlcot_pauses_and_respects_motion_preferences(site, engines, e
         page.wait_for_function(changed, arg=paused)
         # Wait for the reduced-motion frame to show the signature pink hearts.
         page.wait_for_function("""() => {
-          const c = document.querySelector('.projects-owlcot canvas');
+          const c = document.querySelector('.projects-owlcot canvas[role=img]');
           const pixels = c.getContext('2d').getImageData(0,0,c.width,c.height).data;
           const pink = new Set();
           for (let i=0; i<pixels.length; i+=4) {
@@ -10029,11 +10029,11 @@ def test_projects_owlcot_forced_colors(site, width, scheme):
         page.goto(base + "projects/index.html")
         scene = page.locator(".projects-owlcot")
         scene.scroll_into_view_if_needed()
-        canvas = scene.locator("canvas")
+        canvas = scene.locator("canvas[role=img]")
         expect(scene.locator("button")).to_be_hidden()
         # The corner stays bare, and the hearts take the link colour.
         system_pixels = """() => {
-          const c = document.querySelector('.projects-owlcot canvas');
+          const c = document.querySelector('.projects-owlcot canvas[role=img]');
           const probe = document.createElement('span');
           probe.style.cssText = 'forced-color-adjust:none;background:Canvas;color:LinkText';
           c.parentElement.append(probe);

@@ -31,7 +31,7 @@ const pulse = (t, a, b, c, d) => ramp(t, a, b)*(1-ramp(t, c, d));
 const spring = (t, at, size, pace = 15, fade = 6) => t<at ? 0 : size*Math.sin((t-at)*pace)*Math.exp((at-t)*fade);
 const rand = n => { const s = Math.sin(n*127.1+311.7)*43758.5453; return s-Math.floor(s); };
 
-let g, night, lens, spot, prints, fine;
+let g, night, lens, spot, prints, fine, grid;
 // Every value is a pair: by night, by day.
 const pick = v => Array.isArray(v) ? v[night ? 0 : 1] : v;
 const tone = (v, a = 1, p = 0) => fine ? fine(pick(v), pick(a), p) : `rgba(${Math.round(255*pick(v))},${Math.round(255*p)},0,${pick(a)})`;
@@ -67,7 +67,7 @@ function print(name, [x, y, w, h], draw) {
   g.restore();
   prints.push({name, left, top: here.y+y*here.zoom, width: wide, height: h*here.zoom, draw(context, shade, size) {
     const wall = g;
-    g = context; fine = shade;
+    g = context; fine = shade; grid = {scale: size*here.zoom, x: size*here.x, y: size*here.y};
     g.save(); g.setTransform(size*here.zoom, 0, 0, size*here.zoom, size*here.x, size*here.y); g.lineJoin = g.lineCap = "round";
     // A screen hides the signs behind it.
     g.clearRect(x, y, w, h);
@@ -594,37 +594,136 @@ const CHAT = {x: 281, y: -49.5, w: 36, h: 27}, WAKE = T.racks+.42, PRESS = {x: C
 const FEED = [[301, -6], [306, -6], [306, -23]];
 // The words of the answer: how long each one is, line by line.
 const ANSWER = [[4, 2, 5, 3, 4], [3, 5, 2, 4, 4], [5, 3, 4]], WORDS = ANSWER.flat().length;
-// A tiny Hermes in clay and cream dances on the screen while the chatbot loads. b counts the beats, and calm stills him.
-const CLAY = "#de7d52", DEEP = "#b5532f", CREAM = "#f9ead7", DARK = "#2c140c";
-const WING = "M0 0C4.6 .6 6.6 5.6 5.2 11.4Q4.4 13.6 3 12.2Q1.8 14.2 .3 12.4Q-1.4 13 -2 10.6C-3.4 6 -3 1.4 0 0Z";
-function littleHermes(x, y, size, b, calm = 0) {
-  const lively = 1-calm, side = Math.sin(Math.PI*b), hop = Math.abs(side)**.8, both = pulse(b%8, 3.9, 4.2, 7.7, 8), wave = Math.max(0, side);
-  const lift = (1.6+3.4*both)*hop*lively, squash = (.13*(1-hop)**2-.05*hop)*lively, sway = .15*side*(1-.6*both)*lively;
-  const raised = k => .22+(mix(1.9*(k<0 ? wave : Math.max(0, -side)), .5+1.8*hop, both))*lively;
-  at(x, y, 0, size, size, () => {
-    oval(0, 0, 11-lift*.7, 1.3); fill(DARK, .5);
-    for (const k of [-1, 1]) at(k*5, -1.2-2.4*Math.max(0, k*side)*(1-both)*lively-lift, 0, 1, 1, () => { oval(0, 0, 3.3, 1.9); fill(DEEP); });
-    at(0, -lift, sway, 1+squash*.6, 1-squash, () => {
-      for (const k of [-1, 1]) at(k*11.6, -15, -k*raised(k), k, 1, () => { g.fillStyle = tone(DEEP); g.fill(curve(WING)); });
-      body(); fill(CLAY);
-      g.save(); body(); g.clip();
-      oval(0, -5.6, 9.6, 7.2); fill(CREAM);
-      for (const [fx, fy] of [[-3.4, -5.4], [0, -4], [3.4, -5.4]]) { shape([fx-1, fy-.6], [fx, fy+.6], [fx+1, fy-.6]); fill(CLAY); }
-      for (const k of [-1, 1]) { oval(k*5.8, -16.2, 7.4, 6.8); fill(CREAM); }
-      shape([-4.6, -25.5], [4.6, -25.5], [0, -15.4]); fill(CLAY);
-      for (const k of [-1, 1]) { oval(k*9.4, -11.9, 2.4, 1.4); fill(CLAY, .55); }
-      g.restore();
-      const glad = both>.5 && !calm, shut = !glad && b%3.5<.22;
-      for (const k of [-1, 1]) {
-        if (glad || shut) { g.beginPath(); g.arc(k*5.4, -16.4+(glad ? 1.4 : -.8), 2.6, glad ? Math.PI*1.1 : .2, glad ? Math.PI*1.9 : Math.PI-.2); stroke(DARK, 1.5); }
-        else { oval(k*5.4+.6*side*lively, -16.4, 2.5, 3.2); fill(DARK); oval(k*5.4+.6*side*lively-.8, -17.7, 1, 1.1); fill("#ffffff"); }
-      }
-      shape([-1.8, -13.4], [1.8, -13.4], [0, -10.2]); fill(DEEP);
-    });
-  });
+// Draw the boot owl in held cels. The left half includes one ear tuft, eye, cheek and foot.
+// The side and back have their own plumage so the turn reads even on a small screen.
+const CLAY = "#de7d52";
+const FEATHERS = {k: "#321824", d: "#853936", r: "#b95136", c: CLAY, h: "#ffad6a",
+  w: "#ffefd6", s: "#efbf91", a: "#ffbf43", i: "#ffffff"};
+const reverse = row => [...row].reverse().join("");
+const pair = rows => rows.map(row => row+reverse(row));
+const FRONT = pair([
+  ".kk.........",
+  ".khkk.......",
+  ".khhhkkkkkkk",
+  ".khcchhhhhhh",
+  ".kcccccccccc",
+  "kchwwwwwshcc",
+  "khwwwwwwwshc",
+  "kwwwwwwwwwsc",
+  "kwwwkkkkwwws",
+  "kwwkiikkkwws",
+  "kwwkikkkkwws",
+  "kwwkkkkkkwwd",
+  "krwwkkkkwwda",
+  ".kshhwwwssda",
+  ".krcccsssrrd",
+  "..krrcccccrr",
+  "..krchwwwwww",
+  "..krcwwhwwww",
+  "..krwwwwhwwc",
+  "..kdwswwwwww",
+  "...krwshwwww",
+  "...kdrswhwws",
+  "....kdrssssr",
+  ".....kkddddk",
+  ".....kaahkk.",
+  "....kaaaak.."
+]);
+const BACK = pair([
+  ...FRONT.slice(0, 5).map(row => row.slice(0, 12)),
+  "khcchccccccc",
+  "khccchccchcc",
+  "kccccccchccc",
+  "kccccccccccc",
+  "kccccccccccc",
+  "krcccrcccccr",
+  "krccccrcccrc",
+  "krrccccccccc",
+  ".krrcccccccr",
+  ".kdrrrrrrrrd",
+  "..kddddddddd",
+  "..krcchccccc",
+  "..krccchccch",
+  "..krrccccchc",
+  "..kdrrcrcccc",
+  "...kdrrcrccr",
+  "...kddrrrrrr",
+  "....kddrddrd",
+  ".....kkdrdrd",
+  ".....kaakddk",
+  "....krrrk..."
+]);
+const SIDE = [
+  "...kk.................",
+  "...khkk...............",
+  "...khhhkkkkkkkk.......",
+  "...kccchhhhhhhhkk.....",
+  "..khcccccccccccchk....",
+  ".khccccccccshwwwsk....",
+  ".kccccccccswwwwwwsk...",
+  "khcccccccswwwwwwwwk...",
+  "kccccccccswwwkkkkwk...",
+  "kccccccccswwkiikkkk...",
+  "krcccccccswwkikkkkk...",
+  "krcccccccswwkkkkkkdk..",
+  "krrcccccccswwkkkkdaak.",
+  ".krrccccccshhwwwsdaawk",
+  ".kdrrrrrcccchsssrkakk.",
+  "..kddddrrrrrrrrrrkk...",
+  "..krchhhcccccwwwwk....",
+  "..krcchhhcccswwwhk....",
+  ".kdrrccchcccswwwwk....",
+  ".kdrccrccrrcswwssk....",
+  "kdrrcrcrrrrswwssk.....",
+  "kddrrdrddrswwssk......",
+  ".kkkddkdrssssrk.......",
+  ".......kkddddk........",
+  ".........kaahk........",
+  ".........kaaaak......."
+];
+const ICON = [
+  "h.......h", "chhhhhhhc", "cwwwcwwwc", "cwkwcwkwc", "cwwwawwwc",
+  "rccwwwccr", "rcwwwwwcr", ".rcwwwcr.", "..aa.aa.."
+];
+// Move the face around the near cheek before the beak breaks the silhouette.
+const QUARTER = FRONT.map((row, i) => i<5 || i>22 ? row :
+  BACK[i].slice(0, 5)+row.slice(1, 13).replace(/^[.k]+/, edge => "r".repeat(edge.length))+[13, 15, 16, 19, 20, 22, 23].map(j => row[j]).join(""));
+const TURN = [FRONT, QUARTER, SIDE, BACK, SIDE.map(reverse), QUARTER.map(reverse)];
+const PINION = [
+  ["..kr", ".khr", "khcr", "kcrd", "krrd", "kdrk", ".kk."],
+  ["kkkkkk", "khhhcc", ".kcccr", "..krrd", "...kkk"],
+  ["kk....", "khk...", "kchk..", ".kchk.", ".krcck", "..krrd", "...kkk"]
+];
+// Compile each row once into colour runs. Snap shared edges to the overlay's device pixels.
+function cel(rows) {
+  return rows.flatMap((row, y) => Array.from(row.matchAll(/([a-z])\1*/g), run =>
+    [run.index-row.length/2, y-rows.length, run[0].length, FEATHERS[run[1]]]));
+}
+const SPIN = TURN.map(cel), BADGE = cel(ICON);
+const FLAP = PINION.map(rows => [cel(rows), cel(rows.map(reverse))]);
+function littleHermes(x, y, size, elapsed, u) {
+  const snap = (v, offset) => (Math.round(v*grid.scale+offset)-offset)/grid.scale;
+  function stamp(runs, dx = 0, dy = 0) {
+    for (const [col, row, length, ink] of runs) {
+      const left = snap(x+(col+dx)*size, grid.x), top = snap(y+(row+dy)*size, grid.y);
+      const w = snap(x+(col+dx+length)*size, grid.x)-left, h = snap(y+(row+dy+1)*size, grid.y)-top;
+      if (w && h) box(left, top, w, h, ink);
+    }
+  }
+  if (u>.65) { size *= 26/9; stamp(BADGE); return; }
+  // Two accelerating revolutions, then a front-facing hover while the answer engine loads.
+  const spin = seg(elapsed, .25, 1.75);
+  const face = Math.round(12*spin*(.5+.5*spin))%6;
+  const beat = Math.floor(elapsed*8)%4, wing = [0, 1, 2, 1][beat];
+  y -= size*wing*(1-u);
+  if (face!==2 && face!==4) {
+    const spread = [12, 13, 13][wing], rise = [-4, -8, -10][wing];
+    stamp(FLAP[wing][0], -spread, rise);
+    stamp(FLAP[wing][1], spread, rise);
+  }
+  stamp(SPIN[face]);
 }
 
-const BEAT = 2.1;
 function chatbot(t) {
   const {x, y, w, h} = CHAT, on = pulse(t, WAKE, WAKE+.12, T.done+.9, T.done+1.5);
   // It hooks over the last rack, and one pulse up its cable starts it.
@@ -651,8 +750,8 @@ function screen(t, on) {
   if (open) conversation(t);
   // He springs up as the screen starts, and hops into the corner of the chat once it opens.
   g.globalAlpha = on;
-  const u = ramp(t, T.open, T.open+.5), up = clamp(ramp(t, WAKE+.08, WAKE+.3)+spring(t, WAKE+.3, .12, 16, 7), 0, 2), nod = pulse(t, T.ping+.3, T.ping+.45, T.reply, T.reply+.3);
-  littleHermes(mix(mx, x+5.7, u), mix(y+20.6, y+7.2, u), mix(.56, .165, u)*up, Math.max(0, t-WAKE-.2)*BEAT, u*(1-.4*nod));
+  const u = ramp(t, T.open, T.open+.5), up = clamp(ramp(t, WAKE+.08, WAKE+.3)+spring(t, WAKE+.3, .12, 16, 7), 0, 2);
+  littleHermes(mix(mx, x+5.7, u), mix(y+20.6, y+7.2, u), mix(.6, .16, u)*up, t-WAKE, u);
 }
 function conversation(t) {
   const {x, y, w, h} = CHAT;
