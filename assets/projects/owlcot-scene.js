@@ -8,7 +8,8 @@ const TAU = Math.PI*2;
 const HOME = 104, LOOK = 160, RACKS = 218, BAR = 334;
 const T = {enter: 2.05, racks: 3.1, pour: 4.55, poured: 6.5, crouch: 4.95, leap: 5.35, land: 7.05,
            swap: 7.25, swapped: 7.85, raise: 8.0, sip: 8.45, lower: 9.75, crouchBack: 10.35, leapBack: 10.7,
-           landBack: 12.4, done: 12.2, away: 12.7, gaze: 13.4, taste: 14.5, tasted: 15.6, peek: 16.05, back: 17,
+           landBack: 12.4, done: 12.2, away: 12.86, gaze: 13.56, reach: 14.55, lifted: 15,
+           taste: 15.36, tasted: 16.04, peek: 16.42,
            crouchHome: 17.35, leapHome: 17.65, landHome: 18.3, setDown: 18.4, down: 18.8, clear: 19.35, end: 20};
 
 // The dots across a frame of a given CSS width. On wide frames one canvas pixel covers a whole
@@ -30,7 +31,7 @@ const pulse = (t, a, b, c, d) => ramp(t, a, b)*(1-ramp(t, c, d));
 const spring = (t, at, size, pace = 15, fade = 6) => t<at ? 0 : size*Math.sin((t-at)*pace)*Math.exp((at-t)*fade);
 const rand = n => { const s = Math.sin(n*127.1+311.7)*43758.5453; return s-Math.floor(s); };
 
-let g, night;
+let g, night, lens;
 // Every value is a pair: by night, by day.
 const pick = v => Array.isArray(v) ? v[night ? 0 : 1] : v;
 const tone = (v, a = 1, p = 0) => `rgba(${Math.round(255*pick(v))},${Math.round(255*p)},0,${pick(a)})`;
@@ -260,32 +261,67 @@ function cable(t) {
 }
 
 const INK = [.95, .98], SOFT = [.42, .55];
+// MORNINGSTAR in two widths. A frame with room takes the wide one, a phone the narrow one.
+const WIDE = [
+  "#...#..##..###..#...#.#.#...#..###..###.#####..##..###.",
+  "##.##.#..#.#..#.##..#.#.##..#.#....#......#...#..#.#..#",
+  "#.#.#.#..#.#..#.##..#.#.##..#.#....#......#...#..#.#..#",
+  "#.#.#.#..#.###..#.#.#.#.#.#.#.#.##..##....#...####.###.",
+  "#...#.#..#.#.#..#..##.#.#..##.#..#....#...#...#..#.#.#.",
+  "#...#.#..#.#..#.#..##.#.#..##.#..#....#...#...#..#.#..#",
+  "#...#..##..#..#.#...#.#.#...#..##..###....#...#..#.#..#"
+];
+const NARROW = [
+  "#...#.###.##..#..#.#.#..#.###.###.###.###.##.",
+  "##.##.#.#.#.#.##.#.#.##.#.#...#....#..#.#.#.#",
+  "#.#.#.#.#.#.#.##.#.#.##.#.#...#....#..#.#.#.#",
+  "#.#.#.#.#.##..#.##.#.#.##.#.#.###..#..###.##.",
+  "#...#.#.#.#.#.#.##.#.#.##.#.#...#..#..#.#.#.#",
+  "#...#.#.#.#.#.#..#.#.#..#.#.#...#..#..#.#.#.#",
+  "#...#.###.#.#.#..#.#.#..#.###.###..#..#.#.#.#"
+];
+// One dot of the wall for each dot of a letter, wherever the camera stands, so the strokes stay even.
+function sharp(rows, x, y, ink) {
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+  lettering(rows, Math.round(lens.x+x*lens.zoom-rows[0].length/2), Math.round(lens.y+y*lens.zoom), ink);
+  g.restore();
+}
+
+// The curve settles from the left, led by a morning star.
+const CHART = {x: 47.5, y: -20.5, w: 27, h: 14.4};
+const curve = u => [CHART.x+1+u*(CHART.w-3), CHART.y-1.2-(CHART.h-2)*Math.exp(-3.6*u)-1.1*Math.sin(u*31)*(1-u)];
+function chart(drawn, t) {
+  const {x, y, w, h} = CHART;
+  box(x, y-h, .8, h, SOFT); box(x, y, w, .8, SOFT);
+  g.beginPath();
+  for (let i = 0; i<=60*drawn; i++) i ? g.lineTo(...curve(i/60)) : g.moveTo(...curve(0));
+  stroke(INK, 1.1);
+  const [sx, sy] = curve(Math.floor(60*drawn)/60), r = 2.3+.5*Math.sin(t*TAU*.75);
+  glow(sx, sy, 6, .4);
+  shape([sx, sy-r], [sx+.6, sy-.6], [sx+r, sy], [sx+.6, sy+.6], [sx, sy+r], [sx-.6, sy+.6], [sx-r, sy], [sx-.6, sy-.6]); fill(1);
+}
+
+// He types, and the chart follows the keys.
 function prompt(typed, t) {
-  shape([38, -42], [40.6, -40.4], [38, -38.8]); fill(INK);
+  chart(seg(typed, .3, 1.84), t);
+  shape([31.5, -36.4], [34.1, -34.8], [31.5, -33.2]); fill(INK);
+  const keys = clamp(Math.floor((typed-.14)/.18), 0, 9), place = i => i<4 ? [35.5+i*2.6, -35.7] : [32+(i-4)*2.6, -31.7];
   for (let i = 0; i<9; i++) {
     const u = seg(typed, .2+i*.18, .32+i*.18);
-    if (u) box(42.5+i*3, -41.3, 2.2, 1.8, INK, u);
+    if (u) box(...place(i), 1.8, 1.8, INK, u);
   }
-  const caret = 42.5+3*clamp(Math.floor((typed-.14)/.18), 0, 9);
-  if (Math.floor(t*2+.5)%2===0 || typed>.2) box(caret, -42.2, 1.3, 3.4, INK);
+  if (Math.floor(t*2+.5)%2===0 || typed>.2) { const [x, y] = place(keys); box(x, y-.9, 1.3, 3.4, INK); }
 }
 
 // A log scrolls on the left while a curve settles on the right.
 function results(t) {
   const age = t-T.enter, scroll = Math.min(age, T.done-T.enter)*5.5;
   for (let i = 0; i<18; i++) {
-    const y = -27+i*3.1-Math.max(0, scroll-15);
-    if (i*3.1<scroll && y>-44) box(38, y-(i*3.1<15 ? 15 : 15), 4+rand(i)*9, 1.4, i%4===0 ? INK : SOFT);
+    const y = -39-Math.max(0, scroll-15)+i*3.1;
+    if (i*3.1<scroll && y>-38) box(31.5, y, 4+rand(i)*8, 1.4, i%4===0 ? INK : SOFT);
   }
-  const drawn = seg(t, T.enter+.2, T.done);
-  g.beginPath();
-  for (let i = 0; i<=60*drawn; i++) {
-    const u = i/60, y = -25.5-15*Math.exp(-3.6*u)-1.1*Math.sin(u*31)*(1-u);
-    i ? g.lineTo(54+u*20, y) : g.moveTo(54, y);
-  }
-  stroke(INK, 1.1);
-  box(53, -43, .7, 18.5, SOFT); box(53, -24.8, 22, .7, SOFT);
-  if (t>T.done) { const p = ramp(t, T.done, T.done+.25); g.beginPath(); g.moveTo(62, -36); g.lineTo(64.5, -33.4); g.lineTo(69, -39); stroke(INK, 1.7, p); }
+  chart(seg(t, T.enter+.2, T.done), t);
+  if (t>T.done) { const p = ramp(t, T.done, T.done+.25); g.beginPath(); g.moveTo(60.5, -30.8); g.lineTo(63, -28.2); g.lineTo(67.5, -33.8); stroke(INK, 1.7, p); }
 }
 
 // Hand-lettered Wisconsin keepsake, drawn on the same dot grid as the terminal.
@@ -312,6 +348,7 @@ function lettering(rows, x, y, ink) {
 }
 
 function plaque() {
+  g.save(); g.translate(-6, 0);
   shape([5,-43], [17,-50], [29,-43]); stroke(EDGE, 1);
   box(16,-51,2,2,BRIGHT);
   box(3,-43,29,23,EDGE);
@@ -320,21 +357,23 @@ function plaque() {
   box(12,-31,11,1,EDGE);
   box(15,-30,5,1,EDGE);
   lettering(varsity, 12, -40, PAPER);
-  lettering(alumni, 5, -27, night ? 1 : 0);
+  g.restore();
+  sharp(alumni, 11.5, -27, night ? 1 : 0);
 }
 
 function desk(t) {
   const flash = pulse(t, T.enter-.02, T.enter+.05, T.enter+.1, T.enter+.6);
-  box(30, -15, 66, 2.4, [.42, .2]); box(34, -13, 2.4, 13, STEEL); box(89, -13, 2.4, 13, STEEL);
+  box(24, -15, 72, 2.4, [.42, .2]); box(28, -13, 2.4, 13, STEEL); box(89, -13, 2.4, 13, STEEL);
   box(36, -9, 12, 9, [.13, .6]); box(39, -6.5, 6, 1, EDGE);
-  box(53, -20, 6, 5, STEEL); box(48, -16.4, 16, 1.6, [.4, .4]);
-  round(33, -47, 46, 28, 2); fill([.17, .3]); stroke(EDGE, .9);
-  round(35.2, -45, 41.6, 23.6, 1); fill([.05, .1]);
+  box(50.5, -19, 6, 4, STEEL); box(45.5, -16.4, 16, 1.6, [.4, .4]);
+  round(28, -47, 51, 29.4, 2); fill([.17, .3]); stroke(EDGE, .9);
+  round(29.8, -45.2, 47.4, 25.8, 1); fill([.05, .1]);
   g.save(); g.clip();
   if (t>=T.enter && t<T.clear) results(t); else prompt(t<T.enter ? t : 0, t);
-  box(33, -47, 46, 28, 1, flash*(night ? .45 : .14));
+  sharp(lens.width<219 ? NARROW : WIDE, 53.5, -43.9, INK);
+  box(28, -47, 51, 29.4, 1, flash*(night ? .45 : .07));
   g.restore();
-  glow(56, -33, 44, .3+(night ? .25 : 0)*flash);
+  glow(53.5, -33, 44, .3+(night ? .25 : 0)*flash);
   // Keyboard
   round(74, -17.2, 19, 2.2, .8); fill([.55, .25]);
   for (let i = 0; i<6; i++) box(75.6+i*2.8, -17, 1.7, .8, [.9, .8], .8);
@@ -446,8 +485,8 @@ function bar(t) {
 }
 
 // ---------------------------------------------------------------- Hermes
-function wing(side, angle, reach, held) {
-  at(side*12.6, held ? -12.5 : -15.5, 0, side, 1, () => {
+function wing(side, angle, reach, grip, pivot) {
+  at(side*12.6*(1-pivot), -15.5+3*grip, 0, side, 1, () => {
     g.rotate(-angle);
     const long = 13.5*reach;
     g.beginPath(); g.moveTo(-2, -3); g.quadraticCurveTo(5, -3.5, 4.6, 4);
@@ -461,10 +500,10 @@ function wing(side, angle, reach, held) {
 }
 
 // Feet tuck back in flight, and the tail shows.
-function stance(feet) {
+function stance(feet, step) {
   for (const side of [-1, 1]) {
     const tuck = feet*5;
-    at(side*5, -1.6+tuck*.2, feet*.9, 1, 1+feet*.4, () => { oval(0, 0, 3.4, 1.9); stroke(PAPER, 1); fill([.62, .4]); for (const d of [-1.7, 0, 1.7]) box(d-.3, .2, .6, 1.6, [.2, .85]); });
+    at(side*5, -1.6+tuck*.2-Math.max(0, side*step), feet*.9, 1, 1+feet*.4, () => { oval(0, 0, 3.4, 1.9); stroke(PAPER, 1); fill([.62, .4]); for (const d of [-1.7, 0, 1.7]) box(d-.3, .2, .6, 1.6, [.2, .85]); });
   }
   if (feet) { shape([-5, -4], [5, -4], [3.4, 5*feet], [0, 7*feet], [-3.4, 5*feet]); fill([.34, .5]); stroke([.6, .2], .6); }
 }
@@ -526,14 +565,44 @@ function features([lx, ly], eyes) {
   shape([-1.7+lx*.6, -13.4+ly], [1.7+lx*.6, -13.4+ly], [lx*.7, -10.4+ly]); fill([.12, .1]);
 }
 
+// Carry the near cheek and eye through the side view as the far eye disappears.
+function profile(head) {
+  const u = pulse(head, -2.18, -1.64, -1.23, -.78);
+  if (!u) return;
+  at(12, -16, 0, u, 1, () => {
+    oval(-1, 0, 3.5, 5.7); fill([.86,.99]);
+    oval(0, 0, 1.5, 2.8); fill([.01,.04]);
+    oval(-.3, -1, .55, .8); fill(1);
+    shape([1,2], [4,4], [1,5]); fill(EDGE);
+  });
+}
+
+function drawWings(pose) {
+  const {wings: [left, right], reach = 1, mug, torso = 0, grip = 0} = pose;
+  // The near wing sweeps across the flank while the far wing goes out of sight.
+  const pivot = Math.sin(torso)**2;
+  if (pivot) {
+    at(12.6*pivot, 0, 0, 1-pivot, 1, () => wing(1, right, reach, 0, 0));
+  } else wing(1, right, reach, grip, 0);
+  wing(-1, left, reach, grip, pivot);
+  if (mug) {
+    cup(mug.x, mug.y, mug.turn, mug.full);
+    // Feather tips curl around the porcelain, moving with the cup.
+    for (const side of [-1,1]) {
+      oval(mug.x+side*4.6, mug.y-2.1, 1.9*grip, 1.6*grip, side*.45);
+      fill([.4,.45]); stroke(EDGE,.55);
+    }
+  }
+}
+
 // torso and head are how far each has turned from us, in radians.
 function owl(pose) {
-  const {x, y, turn = 0, squash = 0, wings: [left, right], reach = 1, eyes = "open", look = [0, 0], feet = 0, blush = 0, rim = 0, mug = null, torso = 0, head = 0} = pose;
+  const {x, y, turn = 0, squash = 0, eyes = "open", look = [0, 0], feet = 0, blush = 0, rim = 0, torso = 0, head = 0} = pose;
   // Contact shadow
   const height = Math.max(0, -y), away = clamp(-Math.cos(torso));
   oval(x, .6, 14*(1-height/75), 1.8*(1-height/75)); fill([0, .35], [.75, .45*(1-height/60)]);
-  at(x, y, turn, 1+squash*.55, 1-squash, () => {
-    stance(feet);
+  at(x, y, turn, 1+squash*.55-.14*Math.sin(torso)**2, 1-squash, () => {
+    stance(feet, pose.step || 0);
     body(); stroke(PAPER, 2); fill([mix(.4, .33, away), mix(.45, .36, away)]);
     g.save(); body(); g.clip();
     turned(torso, plumage); if (torso) turned(torso-Math.PI, mantle);
@@ -544,8 +613,8 @@ function owl(pose) {
     // The city lights his edge when he faces it.
     body(); stroke(EDGE, .9); if (away) stroke([.95, .05], 1.05, away);
     turned(head, () => features(look, eyes));
-    wing(-1, left, reach, mug && mug.held); wing(1, right, reach, mug && mug.held);
-    if (mug && mug.held) cup(mug.x-.6, mug.y, mug.turn, mug.full, 1.12);
+    profile(head);
+    drawWings(pose);
   });
 }
 
@@ -590,26 +659,55 @@ function dancing(pose, t) {
   pose.look = [1.8, -.2]; pose.eyes = "happy";
   pose.y = -2.6*beat*pulse(t, 3, 3.2, 4.5, 4.7); pose.squash = .06*(1-beat);
 }
+// Lift first, tip only after contact, then level the rim before lowering.
+function drink(pose, t, start, end, up, remaining) {
+  const tilt = pulse(t, start, start+.26, end-.22, end);
+  const swallow = pulse(t, start+.18, start+.32, start+.34, start+.49);
+  const turn = -.23*tilt;
+  const rim = mix(-8, -11.2, up) - .35*swallow;
+  const y = rim+6.4*Math.cos(turn);
+  pose.mug = {x: -6.4*Math.sin(turn), y, turn, full: remaining-.2*ramp(t, start+.12, end)};
+  const hold = Math.atan2(-8, y+10.4);
+  const release = start===T.sip ? ramp(t,10.16,T.crouchBack) : ramp(t,17.06,T.crouchHome);
+  pose.grip = 1-release;
+  const angle = mix(hold, .25, release);
+  pose.wings = [angle, angle];
+  pose.reach = mix(Math.hypot(8,y+10.4)/12, 1, release);
+  pose.look = [0,.65*(1-up)-.35*swallow];
+  pose.squash += -.025*tilt+.02*swallow;
+  pose.blush = pulse(t, start-.06, start+.23, end, end+.32);
+  if (t>start-.07 && t<end+.18) pose.eyes = "happy";
+}
+
 function atTheBar(pose, t) {
-  const up = pulse(t, T.raise, T.sip, T.lower, T.lower+.45), taste = pulse(t, T.sip, T.sip+.3, 10.1, 10.4);
-  if (t>=T.swap) pose.look = t<T.swapped ? [1.5, .4] : [0, 0];
-  if (t>=T.swapped-.2) { const hold = mix(.25, -.62, ramp(t, T.swapped-.2, T.swapped)); pose.wings = [hold, hold]; }
-  pose.blush = taste;
-  pose.turn += .035*Math.sin((t-T.sip)*4.6)*taste;
-  pose.squash += -.03*up+.018*Math.sin((t-T.sip)*9.2)*taste;
-  if (t>T.sip-.05 && t<10.2) pose.eyes = "happy";
+  const reach = ramp(t, T.swap, T.swapped);
+  pose.look = [1.5*(1-reach), .65*reach];
+  pose.grip = reach;
+  pose.wings = pose.wings.map(angle => mix(angle, -.73, reach));
+  if (t>=T.swapped) drink(pose, t, T.sip, T.lower, pulse(t,T.raise, T.sip, T.lower, 10.22), 1);
 }
-// Back at his desk he takes the coffee to the glass, watches the city, then looks round at us.
+
+// The head leads each pivot by a fraction of a beat. Step onto the planted foot.
 function atTheGlass(pose, t) {
-  const sip = pulse(t, T.taste, T.taste+.4, T.tasted-.4, T.tasted), peek = pulse(t, T.peek, T.peek+.35, T.back+.3, T.back+.31);
-  pose.torso = Math.PI*(ramp(t, T.away, T.gaze)-ramp(t, T.back-.1, T.back+.3));
-  pose.head = Math.PI*(ramp(t, T.away-.1, T.gaze-.15)-ramp(t, T.peek, T.peek+.4));
-  if (t<T.away-.1) return;
-  const hold = pulse(t, T.away+.1, T.gaze, T.back-.1, T.back+.2);
-  pose.wings = [.25, mix(.25, 1.18+.5*sip, hold)];
-  pose.turn += -.05*sip+.02*Math.sin(t*TAU/2.5)*hold; pose.squash += -.035*sip;
-  if (peek) { pose.eyes = "happy"; pose.blush = .5*peek; }
+  const pivot = pulse(t, T.away, T.gaze, 14.02, 14.8);
+  pose.torso = -Math.PI*pivot;
+  pose.head = -Math.PI*pulse(t, T.away-.14, T.gaze-.11, 13.91, 14.68);
+  const weight = Math.sin(pivot*Math.PI);
+  pose.step = 2*Math.sin(pivot*TAU);
+  pose.turn += .085*weight;
+  pose.squash += .07*weight;
+  pose.look = [1.3*Math.max(weight, ramp(t,14.23,T.reach)), .75*weight];
+  if (t<T.reach) return;
+  const reach = ramp(t, T.reach, T.lifted);
+  pose.look = [1.3*(1-reach),.65];
+  pose.grip = reach;
+  pose.wings = [.25-.98*reach, .25-.98*reach+.35*Math.sin(reach*Math.PI)];
+  if (t>=T.lifted) {
+    drink(pose, t, T.taste, T.tasted, pulse(t, T.lifted, T.taste, T.tasted, T.peek), .8);
+    if (t>T.peek+.2) pose.eyes = "happy";
+  }
 }
+
 // A stretch, then back to the keys
 function settling(pose, t) {
   const turn = ramp(t, 18.6, 18.95), stretch = pulse(t, 18.85, 19.1, 19.25, 19.6);
@@ -639,7 +737,7 @@ function hermes(t) {
 }
 
 // The empty cup goes out and the full one comes back, so each loop starts with one cup on each side.
-const DESK = {x: 84, y: -17.2}, TRAY = {x: SPOUT[0], y: SPOUT[1]}, GRAB = {x: HOME-16, y: -3}, DROP = {x: BAR+12, y: -4}, SILL = {x: LOOK+14, y: -3};
+const DESK = {x: 84, y: -17.2}, TRAY = {x: SPOUT[0], y: SPOUT[1]}, GRAB = {x: HOME-16, y: -3}, DROP = {x: BAR+12, y: -4}, SILL = {x: LOOK+19, y: 0};
 const carry = (a, b, u, arc) => ({x: mix(a.x, b.x, u), y: mix(a.y, b.y, u)-arc*4*u*(1-u), turn: mix(a.turn || 0, b.turn || 0, u)});
 // In flight a cup hangs from his talons.
 function flown(t, pose, from, to, leap, land) {
@@ -653,20 +751,18 @@ function emptyCup(t, pose) {
   return {...carry(DROP, TRAY, ramp(t, T.swap, T.swapped), 5), full: 0, front: t<T.swapped};
 }
 function fullCup(t, pose) {
-  const chest = {x: 0, y: -1.2-3.6*pulse(t, T.raise, T.sip, T.lower, T.lower+.45), turn: 0};
-  const held = {x: pose.x+chest.x, y: pose.y+chest.y};
+  if (pose.mug) return null;
+  const held = {x: pose.x, y: pose.y-1.6};
   if (t<T.swap) return {...TRAY, full: ramp(t, T.pour+.15, T.poured)};
-  if (t<T.swapped) return {...carry(TRAY, held, ramp(t, T.swap, T.swapped), 15), full: 1, front: true};
-  if (t<T.leapBack) { pose.mug = {held: true, ...chest, full: t<T.sip+.4 ? 1 : .8}; return null; }
+  if (t<T.swapped) return {...carry(TRAY, held, ramp(t, T.swap, T.swapped), 7), full: 1, front: true};
+  if (t<T.leapBack) return {...held, full: .8, front: true};
   if (t<T.landBack) return {...flown(t, pose, held, SILL, T.leapBack, T.landBack), full: .8, front: true};
-  if (t<T.leapHome) {
-    // At the glass he holds it out to one side, and it goes behind him when he drinks.
-    const sip = pulse(t, T.taste, T.taste+.4, T.tasted-.4, T.tasted);
-    const out = {x: LOOK+mix(25.5, 10, sip), y: mix(-10.5, -17, sip), turn: -.35*sip};
-    const u = ramp(t, T.landBack+.15, T.away+.35)-ramp(t, T.back, T.crouchHome+.1);
-    return {...carry(SILL, out, u, 0), full: .7, steams: .9*u*(1-sip), front: sip<.3};
+  if (t<T.lifted) {
+    const lift = ramp(t, T.reach, T.lifted);
+    return {...carry(SILL, held, lift, 3), full:.8, front:true, steams:.6*(1-lift)};
   }
-  if (t<T.landHome) return {...flown(t, pose, SILL, GRAB, T.leapHome, T.landHome), full: .6, front: true};
+  if (t<T.leapHome) return {...held, full: .6, front: true};
+  if (t<T.landHome) return {...flown(t, pose, held, GRAB, T.leapHome, T.landHome), full: .6, front: true};
   return {...carry(GRAB, DESK, ramp(t, T.setDown, T.down), 9), full: .6*(1-ramp(t, 19, 19.7)), front: t<T.down};
 }
 // Drawn left to right, whichever cup is which.
@@ -758,6 +854,7 @@ export function paint(context, width, height, ms, isNight) {
   const haste = .72*pulse(t, 2.05, 2.35, 3.05, 3.4);
   const jolt = spring(t, T.enter, 1.1, 34, 9)+spring(t, T.land, 1.6, 30, 8)+spring(t, T.landBack, 1.3, 30, 8)+spring(t, T.landHome, .8, 30, 9);
   const floor = fy*height+jolt;
+  lens = {width, zoom, x: width/2-cx*zoom, y: floor};
   const view = (px, pz) => g.setTransform(zoom*pz, 0, 0, zoom*pz, width/2-px*zoom*pz, floor);
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.lineJoin = g.lineCap = "round";
@@ -774,7 +871,7 @@ export function paint(context, width, height, ms, isNight) {
   for (const m of cups) if (m.steams) steam(m.x, m.y-6, t, m.steams, .8);
   dust(t); streaks(t, pose); sparks(t); burst(t); owl(pose);
   for (const m of cups) if (m.front) cup(m.x, m.y, m.turn, m.full);
-  if (pose.mug) steam(pose.x, pose.y-12, t, .9*pulse(t, T.swapped-.1, T.raise-.05, T.sip-.15, T.sip+.1)+.8*pulse(t, T.lower, T.lower+.3, 10.3, 10.6), .8);
+  if (pose.mug) steam(pose.x, pose.y+pose.mug.y-7, t, .55*ramp(pose.mug.y,-4.8,-1.6), .8);
   hearts(t, pose);
   const kick = spring(t, T.land-.6, .12, 4, 1.1)*(1-ramp(t, 9.5, 10.5));
   lamp(58, -72, t, 0); lamp(BAR+10, -72, t, kick);
