@@ -15,7 +15,7 @@ before(async () => {
 globalThis.Path2D ??= class { constructor(d) { this.d = d; } };
 
 /** Paint one frame. calls holds every call and property set on the wall, in order, as [name, ...values]. fine holds the same for each part of the fine print, by name. */
-function record(ms, night = true, width = 224) {
+function record(ms, night = true, width = 224, sharp = 1) {
   let calls = [];
   let depth = 0, deepest = 0;
   const gradient = (...args) => ({ args, stops: [], addColorStop(...stop) { this.stops.push(stop); } });
@@ -37,7 +37,7 @@ function record(ms, night = true, width = 224) {
   const prints = scene.paint(context, width, 90, ms, night), wall = calls, fine = {};
   for (const part of prints) {
     calls = [];
-    part.draw(context, (value, alpha, pink) => (typeof value === 'string' ? `${value} ${alpha}` : `rgba(${Math.round(255*value)},${Math.round(255*pink)},0,${alpha})`), 1);
+    part.draw(context, (value, alpha, pink) => (typeof value === 'string' ? `${value} ${alpha}` : `rgba(${Math.round(255*value)},${Math.round(255*pink)},0,${alpha})`), sharp);
     (fine[part.name] ??= []).push(...calls);
   }
   return { calls: wall, fine, prints, depth, deepest };
@@ -240,7 +240,7 @@ function outlines(calls = []) {
 function words({ fine }) {
   const letters = (part) => outlines(fine[part]);
   const [shield, block, ...rest] = letters('plaque');
-  return { title: letters('terminal'), chat: letters('chat').filter(({ turn, d }) => turn === 0 && !d.startsWith('M0 0C')), shield, block, alumni: rest.slice(0, 6), signature: rest[6] };
+  return { title: letters('terminal'), chat: letters('chat').filter(({ turn, d }) => turn === 0), shield, block, alumni: rest.slice(0, 6), signature: rest[6] };
 }
 /** Where a part of the fine print lies on the wall. */
 const frame = ({ prints }, name) => { const { left, top, width, height } = prints.find((part) => part.name === name); return { left, top, right: left + width, bottom: top + height }; };
@@ -513,29 +513,59 @@ test('between sips the cup stays out at his side, with one wing on it and its ha
   }
 });
 
-test('the racks wake a small dancing Hermes, he makes way for the chat, and Hermes gives its answer a heart', () => {
-  // The small one has feet of his own to dance on, and two wings.
-  const small = ({ fine }) => outlines(fine.chat).filter(({ d }) => d.startsWith('M0 0C'));
-  const tall = (shot) => { const [one] = small(shot), { left, right } = frame(shot, 'chat'); return Math.hypot(one.bottom - one.top, one.right - one.left)/(right - left); };
-  assert.equal(small(record(3400)).length, 0, 'the screen is off until the fans turn');
-  const poses = new Set();
-  for (let ms = 3900; ms < 9800; ms += 100) {
-    const shot = record(ms), wings = small(shot);
-    assert.ok(shot.fine.chat, `the screen is there at ${ms} ms`);
-    assert.equal(wings.length, 2, `he dances at ${ms} ms`);
-    assert.equal(words(shot).chat.length, 0, `no chat yet at ${ms} ms`);
-    // Each wing is down, out or up.
-    poses.add(wings.map(({ turn }) => Math.min(2, Math.floor(Math.min(Math.abs(turn), Math.PI - Math.abs(turn) || 9)/.6))).join());
+/** The flat squares of the little Hermes, where they land on the wall and in which ink. */
+function squares({ fine }) {
+  const found = [];
+  let matrix = [1, 0, 0, 1, 0, 0], ink;
+  for (const [name, ...n] of fine.chat || []) {
+    if (name === 'setTransform') matrix = n;
+    else if (name === 'fillStyle') [ink] = String(n[0]).split(' ');
+    else if (name === 'fillRect' && /^#(de7d52|b5532f|f9ead7|2c140c)$/.test(ink)) {
+      const [scale, , , , x, y] = matrix, [left, top, wide, high] = n;
+      found.push({ ink, scale, floor: y + scale*-28.9, x0: x + scale*left, y0: y + scale*top, x1: x + scale*(left + wide), y1: y + scale*(top + high) });
+    }
   }
-  assert.ok(poses.size >= 4, `${poses.size} poses`);
-  // Then he is a small figure beside the name, and stays there while the chat is on.
+  return found;
+}
+const bounds = (blocks) => [Math.min(...blocks.map(({ x0 }) => x0)), Math.min(...blocks.map(({ y0 }) => y0)), Math.max(...blocks.map(({ x1 }) => x1)), Math.max(...blocks.map(({ y1 }) => y1))];
+/** What the squares show, whatever the camera's distance. */
+const picture = (blocks) => blocks.map(({ ink, scale, x0, y0, x1, y1 }) => [ink, ...[x0 - bounds(blocks)[0], y0 - bounds(blocks)[1], x1 - x0, y1 - y0].map((v) => Math.round(v/scale))].join()).join(' ');
+
+test('the little Hermes is flat pixel art: hard squares that lie on whole pixels while the camera moves', () => {
+  for (const size of [5, 7.5, 10]) for (let ms = 3700; ms < 15000; ms += 90) {
+    const { fine } = record(ms, true, 224, size), blocks = squares({ fine });
+    if (ms < 9800 || ms > 10600) assert.ok(blocks.length > 20, `he is there at ${ms} ms`);
+    for (const { ink, ...edges } of blocks) for (const side of ['x0', 'y0', 'x1', 'y1']) assert.ok(Math.abs(edges[side] - Math.round(edges[side])) < 1e-6, `${ink} at ${edges[side]}, ${ms} ms`);
+    // Nothing of his is painted as a curve.
+    let ink;
+    for (const [name, value] of fine.chat || []) { if (name === 'fillStyle') ink = String(value); else if (name === 'fill') assert.doesNotMatch(ink, /^#(de7d52|b5532f|f9ead7|2c140c)/, `${ms} ms`); }
+  }
+});
+
+test('the racks wake a small dancing Hermes, he makes way for the chat, and Hermes gives its answer a heart', () => {
+  const loader = (block) => block.ink === '#de7d52' && block.y1 - block.y0 < 2.5*block.scale && block.y0 > block.floor;
+  const small = (shot) => squares(shot).filter((block) => !loader(block));
+  const size = (blocks) => { const [left, top, right, bottom] = bounds(blocks); return { left, top, right, bottom, tall: bottom - top }; };
+  assert.equal(small(record(3400)).length, 0, 'the screen is off until the fans turn');
+  // While it loads he steps through his poses, each held for an eighth of a second.
+  const poses = new Set();
+  for (let step = 2; step < 48; step++) {
+    const from = 3820 + 125*step, [first, , last] = [10, 60, 115].map((ms) => record(from + ms, true, 224, 10));
+    assert.ok(first.fine.chat, `the screen is there at ${from} ms`);
+    assert.equal(words(first).chat.length, 0, `no chat yet at ${from} ms`);
+    const pattern = picture(small(first));
+    assert.equal(pattern, picture(small(last)), `one pose from ${from} ms`);
+    poses.add(pattern);
+  }
+  assert.ok(poses.size >= 8, `${poses.size} poses`);
+  // Then a smaller one stands beside the name, and stays there while the chat is on.
   for (const width of [184, 224]) for (const ms of [10500, 12000, 15000]) {
     const shot = record(ms, true, width);
     assert.ok(shot.fine.chat, `the screen is there at ${ms} ms`);
-    const { chat } = words(shot), [wing] = small(shot);
+    const { chat } = words(shot), { right, tall } = size(small(shot)), room = frame(shot, 'chat'), big = record(8000, true, width), wide = frame(big, 'chat');
     assert.equal(chat.length, 4, `open at ${ms} ms`);
-    assert.ok(tall(shot) < .45*tall(record(8000, true, width)), 'he has shrunk');
-    assert.ok(wing.right < chat[0].left, 'beside the name');
+    assert.ok(tall/(room.right - room.left) < .45*size(small(big)).tall/(wide.right - wide.left), 'he has shrunk');
+    assert.ok(chat[0].left - right > .035*(room.right - room.left), 'beside the name, with room between them');
   }
   assert.equal(record(29900).fine.chat, undefined);
   // The words of the answer are the only bars this tall, and each fades in on its turn.
