@@ -67,11 +67,27 @@ def test_timeline_provenance_matches_the_commits_it_cites():
     assert "merged as 5849fc9, then moved" in december
 
 
+ON_MAIN = {"c5e0164", "228d0d7", "07e0851", "5849fc9"}
+
+
+def cited_commits(text):
+    """Commit ids of 7 to 40 characters, cut to the 7 that the pages use. A real id mixes digits and letters."""
+    ids = re.findall(r"(?<![0-9a-zA-Z])[0-9a-f]{7,40}(?![0-9a-zA-Z])", text)
+    return {i[:7] for i in ids if re.search("[0-9]", i) and re.search("[a-f]", i)}
+
+
+def test_cited_commits_finds_every_spelling():
+    full = "b731f9b" + "0c" * 16 + "a"
+    assert len(full) == 40
+    for spelling in ("b731f9b", "b731f9b0", full):
+        assert cited_commits(f"[export](https://github.com/x/y/blob/{spelling}/a.json)") == {"b731f9b"}
+    assert cited_commits("case 2026-DEL-005-001, 20260216 and a defaced page") == set()
+
+
 def test_pages_cite_only_commits_on_main():
     """Issue #265: b731f9b and 7ac992f sit on unmerged LLM_Personas branches, so no page may cite them."""
     pages = [ROOT / "projects" / "llm-personas.qmd", *sorted((ROOT / "projects" / "llm-personas").glob("*.qmd"))]
     assert len(pages) == 3
     for page in pages:
-        text = page.read_text(encoding="utf-8")
-        cited = set(re.findall(r"\b(?=[0-9a-f]*[0-9])(?=[0-9a-f]*[a-f])[0-9a-f]{7}\b", text))
-        assert cited <= {"c5e0164", "228d0d7", "07e0851", "5849fc9"}, (page.name, cited)
+        cited = cited_commits(page.read_text(encoding="utf-8"))
+        assert cited and cited <= ON_MAIN, (page.name, cited)
