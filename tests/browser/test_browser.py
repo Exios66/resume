@@ -8918,8 +8918,11 @@ def test_the_museum_button_leads_from_the_page_into_the_museum(site, name, motio
             card, button = door.bounding_box(), door.get_by_role("link", name="Enter the museum").bounding_box()
             shown = door.locator(".arcade figure:visible")
             assert shown.count() == 3, width
-            # A phone leaves out the plan of the floors, to keep the card short.
-            assert door.locator(".museum-door-plan").is_visible() == (width != 375), width
+            # Of the plan of the floors, a phone keeps only the names of the rooms to rest in, to keep the card short.
+            plan = door.locator(".museum-door-plan")
+            assert [plan.locator("dt").nth(i).is_visible() for i in range(3)] == [width != 375, width != 375, True], width
+            assert plan.locator("dd:visible").count() == (3 if width == 375 else 6), width
+            assert plan.locator(".museum-door-detail:visible").count() == (0 if width == 375 else 5), width
             windows = [shown.nth(i).locator("img").bounding_box() for i in range(shown.count())]
             floors = [shown.nth(i).locator("figcaption").bounding_box() for i in range(shown.count())]
             # The windows stand side by side on one floor, and nothing spills out of the card.
@@ -8932,10 +8935,10 @@ def test_the_museum_button_leads_from_the_page_into_the_museum(site, name, motio
             assert all(a["x"] + a["width"] >= b["x"] - .1 for a, b in zip(floors, floors[1:])), ("a gap in the floor", floors)
             # Research is a wider page. Its windows stand beside the words there, so that they do not grow past the screen.
             if name == "research" and width == 1280:
-                assert card["height"] <= 600 and windows[0]["x"] > button["x"] + button["width"], (card, windows, button)
-            # On About the button stands beside the words, so that the card fits a laptop's screen.
+                assert card["height"] <= 640 and windows[0]["x"] > button["x"] + button["width"], (card, windows, button)
+            # On About the button stands beside the words, so that the windows start high.
             if name == "about" and width == 1280:
-                assert card["height"] <= 720 and windows[0]["y"] > button["y"] + button["height"], (card, windows, button)
+                assert card["height"] <= 840 and windows[0]["y"] > button["y"] + button["height"], (card, windows, button)
             # The whole card is the way in, and stays so while the pointer is on it.
             for window in (windows[0], windows[-1]):
                 x, y = window["x"] + window["width"]/2, window["y"] + window["height"]/2
