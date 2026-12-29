@@ -235,6 +235,12 @@ def test_notes_edited_in_two_places_are_merged_and_clashes_are_never_published(s
     assert git(remote, "rev-parse", "evidence") == tip
     (b / now).write_text("settled\n")
     assert notes(b, "push", "-m", "b").returncode == 0 and git(remote, "show", f"evidence:{now}") == "settled"
+    # Deleted here and changed there: said out loud, not decided by the script.
+    assert notes(a, "pull").returncode == 0
+    (a / now).unlink()
+    (b / now).write_text("newer\n")
+    assert notes(b, "push", "-m", "b").returncode == 0
+    assert f"CONFLICT {now}" in notes(a, "push", "-m", "a").stdout and git(remote, "show", f"evidence:{now}") == "newer"
 
 
 def test_a_removed_copy_is_fetched_again_and_never_published_as_a_deletion(shared):

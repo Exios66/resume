@@ -118,30 +118,30 @@ class Notes:
         (self.root / name).write_bytes(merged)
         return not CONFLICT.search(merged)
 
+    def last_pull(self, folder: str, mine: Files, theirs: Files) -> Files:
+        """The files as they were last pulled here. Stops when edits cannot be told from an old copy."""
+        if not mine:
+            return {}  # a folder that is gone is fetched again, not taken as a wish to delete every file
+        since = self.base(folder)
+        unknown = [name for name in mine if name in theirs and mine[name] != theirs[name]]
+        if unknown and not since:
+            sys.exit(f"{unknown[0]} differs from the {BRANCH} branch and was never pulled here "
+                     f"({len(unknown)} such files). Move {folder}/ aside, pull, and copy your edits back.")
+        return self.tree(since, folder)
+
     def pull(self, folder: str) -> list[str]:
         """Bring the working copy up to the branch and return the files that need a person."""
-        mine, theirs, since = self.local(folder), self.tree(self.tip, folder), self.base(folder)
-        if not mine:
-            since = ""  # a folder that is gone is fetched again, not taken as a wish to delete every file
-        elif not since:
-            unknown = [name for name in mine if name in theirs and mine[name] != theirs[name]]
-            if unknown:
-                sys.exit(f"{unknown[0]} differs from the {BRANCH} branch and was never pulled here "
-                         f"({len(unknown)} such files). Move {folder}/ aside, pull, and copy your edits back.")
-        base = self.tree(since, folder)
-        take, clash = {}, []
-        for name in sorted({*mine, *theirs, *base}):
-            m, t, b = mine.get(name), theirs.get(name), base.get(name)
-            if m == t or t == b:
-                continue
-            if m == b:
-                if t:
-                    take[name] = t
-                else:
-                    (self.root / name).unlink()
-            elif not (m and t and b) or not self.merge(name, m, b, t):
-                clash.append(name)
-        self.write(take)
+        mine, theirs = self.local(folder), self.tree(self.tip, folder)
+        base = self.last_pull(folder, mine, theirs)
+        news = [name for name in sorted({*theirs, *base}) if theirs.get(name) not in (base.get(name), mine.get(name))]
+        untouched = [name for name in news if mine.get(name) == base.get(name)]
+        self.write({name: theirs[name] for name in untouched if name in theirs})
+        for name in untouched:
+            if name not in theirs:
+                (self.root / name).unlink()
+        both = [name for name in news if name not in untouched]
+        clash = [name for name in both if not (name in mine and name in theirs and name in base)
+                 or not self.merge(name, mine[name], base[name], theirs[name])]
         self.set_base(folder, self.tip)
         return clash
 
