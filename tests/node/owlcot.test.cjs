@@ -305,7 +305,7 @@ test('his own signature sits under ALUMNI inside the plaque, at every width', ()
       assert.equal(signature.d, name);
       assert.ok(outlines(shot.fine.plaque).every(({ d }) => d !== swash), 'no underline');
       assert.ok(block.left > shield.left && block.right < shield.right && block.bottom < shield.bottom, 'the W sits on its shield');
-      assert.ok(alumni[0].top > shield.bottom && signature.top > alumni[0].bottom - 1.5*zoom, `each under the last at ${width} dots, ${ms} ms`);
+      assert.ok(alumni[0].top > shield.bottom && signature.top > alumni[0].bottom - .2*zoom, `each under the last at ${width} dots, ${ms} ms`);
       assert.ok(signature.left > room.left + zoom && signature.right < room.right - zoom && signature.bottom < room.bottom - zoom, `inside at ${width} dots, ${ms} ms`);
     }
   }
