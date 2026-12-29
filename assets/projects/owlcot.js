@@ -146,6 +146,13 @@ function sync() {
 }
 
 function tick(now) {
+  // A frame can already be queued when the visitor changes motion preferences.
+  // Stop the chain before scheduling another callback or advancing the clock.
+  if (still.matches) {
+    refresh();
+    return;
+  }
+  if (paused || !visible || document.hidden) return;
   timer = requestAnimationFrame(tick);
   // Up to 60 frames a second, or 30 where a frame takes this machine long to draw.
   const since = last===undefined ? 1000/60 : now-last;

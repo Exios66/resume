@@ -103,6 +103,13 @@ function heavens(t) {
   });
 }
 
+function rooftop(kind, x, top, w, h, face) {
+  if (kind===0) { box(x+w*.22, top-6, w*.56, 7, face); box(x+w*.48, top-15, .9, 10, face); }
+  if (kind===1) { shape([x, top+.2], [x+w, top+.2], [x+w, top-w*.55]); fill(face); }
+  if (kind===2) { box(x+w*.14, top-4, w*.2, 5, face); box(x+w*.6, top-11, 1, 12, face); box(x+w*.76, top-7, 1, 8, face); }
+  if (kind===3) { box(x-1.4, top+h*.18, w+2.8, 3, face); box(x+w*.3, top-3, w*.4, 4, face); }
+}
+
 // A block of towers. Lit windows are gathered into one path, so a whole skyline costs a few fills.
 function towers(t, [left, right], {seed, from, step, count, low, high, face, lamps, neon, gap = [0, 0], hidden = 0}) {
   const lit = [], dim = [];
@@ -111,10 +118,7 @@ function towers(t, [left, right], {seed, from, step, count, low, high, face, lam
     if (x>right+2 || x+w<left-2) continue;
     const h = (low+(high-low)*r(2)**1.4)*(x+w>gap[0] && x<gap[1] ? .5 : 1), top = -h, kind = Math.floor(r(3)*4);
     box(x, top, w, h+2, face);
-    if (kind===0) { box(x+w*.22, top-6, w*.56, 7, face); box(x+w*.48, top-15, .9, 10, face); }
-    if (kind===1) { shape([x, top+.2], [x+w, top+.2], [x+w, top-w*.55]); fill(face); }
-    if (kind===2) { box(x+w*.14, top-4, w*.2, 5, face); box(x+w*.6, top-11, 1, 12, face); box(x+w*.76, top-7, 1, 8, face); }
-    if (kind===3) { box(x-1.4, top+h*.18, w+2.8, 3, face); box(x+w*.3, top-3, w*.4, 4, face); }
+    rooftop(kind, x, top, w, h, face);
     const cols = Math.max(2, Math.floor((w-2)/2.7)), rows = Math.floor(h/3.6-hidden);
     for (let k = 0; k<cols*rows; k++) {
       if (rand(seed+i*31+k)<.6) continue;
@@ -613,17 +617,21 @@ function settling(pose, t) {
   pose.wings = [mix(.25, .85, ramp(t, 19.4, 19.95))+stretch, .28+stretch]; pose.squash = -.05*stretch;
 }
 
+function groundPose(pose, t) {
+  if (t<T.enter+.9 || t>T.end-.4) atTheKeys(pose, t);
+  else if (t<T.crouch) dancing(pose, t);
+  if (t>=T.land && t<T.crouchBack) atTheBar(pose, t);
+  if (t>=T.landBack && t<T.crouchHome) atTheGlass(pose, t);
+  if (t>T.landHome+.4) settling(pose, t);
+}
+
 const blinkAt = [1.2, 3.6, 4.7, 7.6, 12.55, 18.7];
 const FLIGHTS = [[T.crouch, T.leap, T.land, HOME, BAR, 33], [T.crouchBack, T.leapBack, T.landBack, BAR, LOOK, 33], [T.crouchHome, T.leapHome, T.landHome, LOOK, HOME, 13]];
 function hermes(t) {
   const x = t<T.leap || t>=T.leapHome ? HOME : t<T.leapBack ? BAR : LOOK;
   const pose = {x, y: 0, turn: 0, squash: 0, wings: [.25, .25], look: [0, 0], feet: 0, eyes: "open"};
   for (const flight of FLIGHTS) crossing(pose, t, flight);
-  if (t<T.enter+.9 || t>T.end-.4) atTheKeys(pose, t);
-  else if (t<T.crouch) dancing(pose, t);
-  if (t>=T.land && t<T.crouchBack) atTheBar(pose, t);
-  if (t>=T.landBack && t<T.crouchHome) atTheGlass(pose, t);
-  if (t>T.landHome+.4) settling(pose, t);
+  groundPose(pose, t);
   if (pose.eyes==="open" && blinkAt.some(b => t>b && t<b+.13)) pose.eyes = "shut";
   // Light comes from whatever he faces.
   pose.rim = pose.x<150 ? -.9 : pose.x<300 ? .5 : .9;

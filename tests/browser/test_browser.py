@@ -9985,7 +9985,16 @@ def test_projects_owlcot_pauses_and_respects_motion_preferences(site, engines, e
         button.press("Enter")
         expect(button).to_have_accessible_name("Pause Owlcot animation")
         page.wait_for_function(changed, arg=paused)
+        # The neon skyline can already contain pink dots. Wait for the browser
+        # to deliver the preference change to the player before sampling its poster.
+        page.evaluate("""() => {
+          const motion = matchMedia('(prefers-reduced-motion: reduce)');
+          window.posterReady = new Promise(resolve => {
+            motion.addEventListener('change', () => requestAnimationFrame(() => resolve(true)), {once:true});
+          });
+        }""")
         page.emulate_media(reduced_motion="reduce")
+        page.wait_for_function("() => window.posterReady", timeout=3000)
         expect(button).to_be_hidden()
         expect(dots).to_have_text("...")
         page.wait_for_function(changed, arg=paused)

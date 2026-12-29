@@ -124,6 +124,11 @@ function sync() {
   if (film && visible && !document.hidden && !paused && !still.matches) timer = requestAnimationFrame(tick);
 }
 function tick(now) {
+  if (still.matches) {
+    refresh();
+    return;
+  }
+  if (paused || !visible || document.hidden) return;
   timer = requestAnimationFrame(tick);
   const since = last===undefined ? 1000/60 : now-last;
   if (last!==undefined && since<(cost>7 ? 30 : 15)) return;
@@ -135,7 +140,7 @@ function tick(now) {
 }
 async function load() {
   try {
-    film = await import("./owlcot-scene.js?v=86479b22aa");
+    film = await import("./owlcot-scene.js?v=27d51079fc");
   } catch {
     scene.hidden = true;
     return;
