@@ -1,4 +1,4 @@
-node --test tests/node/*.test.cjs                  176 pass, 0 fail
+node --test tests/node/*.test.cjs                  177 pass, 0 fail
 python3 -m pytest -q tests/python                  754 passed, 18 skipped
 Largest step of any wing point between two frames, in pixels of the wall with the camera's zoom counted: 4.9 (limit 6)
 Share of any 341 x 256 px area with more than three flashes in a second (limit 25%): 7.8% dark (was 5.8%), 18.2% light (was 23.4%)
