@@ -9,7 +9,7 @@ const HOME = 104, LOOK = 160, RACKS = 218, BAR = 334;
 const T = {enter: 2.05, racks: 3.1, pour: 4.55, poured: 6.5, crouch: 4.95, leap: 5.35, land: 7.05,
            swap: 7.25, swapped: 7.85, raise: 8.0, sip: 8.45, lower: 9.75, crouchBack: 10.35, leapBack: 10.7,
            landBack: 12.4, done: 12.2, away: 12.7, gaze: 13.4, taste: 14.5, tasted: 15.6, peek: 16.05, back: 17,
-           crouchHome: 17.35, leapHome: 17.6, landHome: 18.2, setDown: 18.3, down: 18.7, clear: 19.35, end: 20};
+           crouchHome: 17.35, leapHome: 17.65, landHome: 18.3, setDown: 18.4, down: 18.8, clear: 19.35, end: 20};
 
 // The dots across a frame of a given CSS width. On wide frames one canvas pixel covers a whole
 // number of screen pixels, because scaling by a fraction makes the dots uneven.
@@ -557,7 +557,7 @@ function crouching(pose, u, side) {
   pose.look = [side*1.6, -.6]; pose.eyes = "wide";
 }
 function flying(pose, u, side, high) {
-  const beat = Math.sin(u*TAU*(high>20 ? 4.5 : 2)+.8), glide = pulse(u, .36, .46, .7, .82);
+  const beat = Math.sin(u*TAU*(high>20 ? 4.5 : 1.5)+.8), glide = pulse(u, .36, .46, .7, .82);
   const flap = mix(1.35+1.05*beat, 1.62+.1*Math.sin(u*40), glide);
   pose.y = -high*Math.sin(Math.PI*u**.82)**.85-1.6*beat*(1-glide);
   pose.wings = [flap+side*.12, flap-side*.12]; pose.reach = 1.35;
@@ -625,7 +625,7 @@ function groundPose(pose, t) {
   if (t>T.landHome+.4) settling(pose, t);
 }
 
-const blinkAt = [1.2, 3.6, 4.7, 7.6, 12.55, 18.7];
+const blinkAt = [1.2, 3.6, 4.7, 7.6, 12.55, 18.75];
 const FLIGHTS = [[T.crouch, T.leap, T.land, HOME, BAR, 33], [T.crouchBack, T.leapBack, T.landBack, BAR, LOOK, 33], [T.crouchHome, T.leapHome, T.landHome, LOOK, HOME, 13]];
 function hermes(t) {
   const x = t<T.leap || t>=T.leapHome ? HOME : t<T.leapBack ? BAR : LOOK;

@@ -1,6 +1,7 @@
 // The Projects footer scene. owlcot-scene.js is a pure function of time, so a stand-in canvas that
 // writes down every call is enough to check it without a browser.
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 const { test, before } = require('node:test');
 const { pathToFileURL } = require('node:url');
@@ -81,4 +82,46 @@ test('on wide pages one canvas pixel covers a whole number of screen pixels', ()
     assert.ok(css >= width - 1e-9 && css - width < cell * zoom / ratio + 1e-9, `${width}px at ${ratio}x is ${css}px wide`);
   }
   assert.deepEqual(scene.columns(333, 3, cell), { count: 184, css: 0 });
+});
+
+/** Run the player against a stand-in page. step(ms) moves the clock on and runs the waiting frames. */
+async function play(paint) {
+  const context = new Proxy({}, { get: (target, name) => {
+    if (name in target) return target[name];
+    if (name === 'getImageData') return (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) });
+    if (name === 'createImageData') return (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) });
+    return () => {};
+  } });
+  const element = () => ({ style: {}, textContent: '', classList: { toggle() {} }, setAttribute() {}, append() {}, remove() {},
+    addEventListener(name, run) { this[name] = run; }, getContext() { context.canvas = this; return context; } });
+  const canvas = element(), dots = element(), button = element();
+  const figure = { ...element(), clientWidth: 400, querySelector: (name) => ({ canvas, button })[name] || dots };
+  let now = 0, waiting = new Map(), id = 0;
+  const page = {
+    document: { querySelector: () => figure, createElement: element, addEventListener() {}, documentElement: {}, hidden: false },
+    matchMedia: () => ({ matches: false, addEventListener() {} }),
+    getComputedStyle: () => ({ colorScheme: 'light', getPropertyValue: () => '#fe01b1' }),
+    IntersectionObserver: class { constructor(run) { this.run = run; } observe() { setImmediate(() => this.run([{ isIntersecting: true }])); } disconnect() {} },
+    ResizeObserver: class { observe() {} }, MutationObserver: class { observe() {} },
+    requestAnimationFrame: (run) => { waiting.set(++id, run); return id; }, cancelAnimationFrame: (old) => waiting.delete(old),
+    devicePixelRatio: 1, performance: { now: () => now },
+    loaded: Promise.resolve({ ...scene, paint: (...args) => { now += paint(args[3]); } }),
+  };
+  const source = fs.readFileSync(path.join(__dirname, '../../assets/projects/owlcot.js'), 'utf8').replace('import("./owlcot-scene.js")', 'loaded');
+  new Function(...Object.keys(page), source)(...Object.values(page));
+  await new Promise((done) => setTimeout(done, 20));
+  return { button, step(ms) { now += ms; const due = [...waiting.values()]; waiting.clear(); due.forEach((run) => run(now)); } };
+}
+
+test('a slow machine drops to 30 frames a second and still resumes after a pause', async () => {
+  const times = [];
+  const player = await play((ms) => { times.push(ms); return 12; });
+  for (let i = 0; i < 120; i++) player.step(17);
+  const before = times.length;
+  for (let i = 0; i < 60; i++) player.step(17);
+  assert.ok(times.length - before <= 31, `${times.length - before} frames drawn in 60`);
+  player.button.click(); player.button.click();
+  const paused = times.at(-1);
+  for (let i = 0; i < 10; i++) player.step(17);
+  assert.ok(times.at(-1) > paused, 'the clock moves again');
 });
