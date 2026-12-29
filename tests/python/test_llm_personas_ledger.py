@@ -71,17 +71,18 @@ ON_MAIN = {"c5e0164", "228d0d7", "07e0851", "5849fc9"}
 
 
 def cited_commits(text):
-    """Commit ids of 7 to 40 characters, cut to the 7 that the pages use. A real id mixes digits and letters."""
-    ids = re.findall(r"(?<![0-9a-zA-Z])[0-9a-f]{7,40}(?![0-9a-zA-Z])", text)
-    return {i[:7] for i in ids if re.search("[0-9]", i) and re.search("[a-f]", i)}
+    """Every word of 7 to 40 hex characters, cut to the 7 that the pages use. Nothing that looks like an id is
+    skipped, so a date such as 20260216 or a word such as defaced would fail the page test: reword it there."""
+    return {i[:7] for i in re.findall(r"(?<![0-9a-zA-Z])[0-9a-f]{7,40}(?![0-9a-zA-Z])", text)}
 
 
 def test_cited_commits_finds_every_spelling():
     full = "b731f9b" + "0c" * 16 + "a"
     assert len(full) == 40
-    for spelling in ("b731f9b", "b731f9b0", full):
-        assert cited_commits(f"[export](https://github.com/x/y/blob/{spelling}/a.json)") == {"b731f9b"}
-    assert cited_commits("case 2026-DEL-005-001, 20260216 and a defaced page") == set()
+    for spelling in ("b731f9b", "b731f9b0", full, "1234567", "deadbee"):
+        for text in (f"[export](https://github.com/x/y/blob/{spelling}/a.json)", f"read at {spelling}."):
+            assert cited_commits(text) == {spelling[:7]}
+    assert cited_commits("case 2026-DEL-005-001 on 2026-02-16") == set()
 
 
 def test_pages_cite_only_commits_on_main():
