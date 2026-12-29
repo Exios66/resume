@@ -1395,6 +1395,14 @@ test("the map names each project beside its room, on the page and clear of the o
   }
 });
 
+test("a short screen hides how to look round from the eye only", () => {
+  const css = readFileSync(path.join(ROOT,"assets/emergence/scope.css"),"utf8");
+  const rules = [...css.matchAll(/\.caption \.hint \{([^}]*)\}/g)].map(([,rule]) => rule);
+  assert.equal(rules.length,2);
+  for (const rule of rules) assert.doesNotMatch(rule,/display: none|visibility: hidden/);
+  assert.match(rules[1],/clip-path: inset\(50%\)/);
+});
+
 test("a study's single run is marked in the colour its notes name, and the sky never scrolls sideways", () => {
   const reader = readFileSync(path.join(ROOT,"assets/emergence/reader.js"),"utf8");
   assert.match(reader,/pen\.fillStyle = ink\(k \|\| paths\.length===1 \? "--point" : "--brand"\)/);
