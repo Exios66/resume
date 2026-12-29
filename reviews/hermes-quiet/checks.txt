@@ -1,0 +1,5 @@
+node --test tests/node/*.test.cjs                  173 pass, 0 fail
+python3 -m pytest -q tests/python                  754 passed, 18 skipped
+Share of any 341 x 256 px area with more than three flashes in a second (limit 25%): 5.8% dark, 23.4% light
+Difference between the last frame and the first, largest dot: 15 of 255 dark, 12 light
+Film test on the previous scene: "Morningstar writes itself in as he types, and is off the screen long before he comes back" fails
