@@ -256,10 +256,10 @@ test('he looks out at the city for a good while', () => {
   }
 });
 
-/** Seven points along each wing's edge, measured from its shoulder, then the shoulder and how much of the wing shows. The far wing is drawn first. */
+/** His wings, left then right: ten points round each edge, the shoulder, how much of it shows, and whether it lies in front. Then his open eyes and the cups. */
 function wings(calls) {
-  let matrix = [1, 0, 0, 1, 0, 0];
-  const kept = [], found = [];
+  let matrix = [1, 0, 0, 1, 0, 0], side = 0;
+  const kept = [], found = [], eyes = [], cups = [];
   const times = ([a, b, c, d, e, f]) => {
     const [p, q, r, s, x, y] = matrix;
     matrix = [p*a + r*b, q*a + s*b, p*c + r*d, q*c + s*d, p*e + r*f + x, q*e + s*f + y];
@@ -269,24 +269,27 @@ function wings(calls) {
     if (name === 'save') kept.push(matrix);
     else if (name === 'restore') matrix = kept.pop() || matrix;
     else if (name === 'setTransform') matrix = [1, 0, 0, 1, 0, 0];
-    else if (name === 'translate') times([1, 0, 0, 1, ...n]);
+    else if (name === 'translate') { times([1, 0, 0, 1, ...n]); if (n[1] === -14) side = n[0] === 0 ? 1 : 0; }
     else if (name === 'rotate') times([Math.cos(n[0]), Math.sin(n[0]), -Math.sin(n[0]), Math.cos(n[0]), 0, 0]);
     else if (name === 'scale') times([n[0], 0, 0, n[1], 0, 0]);
-    // Only a wing starts with one point and seven or more curves.
-    else if (name === 'moveTo' && calls.slice(i + 1, i + 8).every(([curve]) => curve === 'quadraticCurveTo')) {
+    else if (name === 'ellipse' && Math.abs(n[3]/n[2] - 3.3/2.5) < 1e-6) eyes.push(place(n[0], n[1]));
+    else if (name === 'ellipse' && n[1] === -6.4 && n[2] === 5) cups.push(place(0, -2));
+    // Only a wing starts with one point and ten curves.
+    else if (name === 'moveTo' && calls.slice(i + 1, i + 11).every(([curve]) => curve === 'quadraticCurveTo')) {
       const shoulder = place(0, 0);
-      const points = calls.slice(i + 1, i + 8).map((curve) => place(...curve.slice(-2)).map((value, axis) => value - shoulder[axis]));
-      found.push({ points, shoulder, shown: Math.abs(matrix[0]*matrix[3] - matrix[1]*matrix[2]) });
+      const points = calls.slice(i + 1, i + 11).map((curve) => place(...curve.slice(-2)).map((value, axis) => value - shoulder[axis]));
+      // A wing halfway to the front is drawn twice, in one place.
+      found[side] = { points, shoulder, shown: Math.abs(matrix[0]*matrix[3] - matrix[1]*matrix[2]), front: eyes.length > 0 };
     }
   });
-  return found;
+  return Object.assign(found, { eyes, cups });
 }
 
 test('his wings never jump between frames, from one loop into the next', () => {
   let before = wings(record(0).calls);
   for (let frame = 1; frame <= 1620; frame += 1) {
     const now = wings(record((frame % 1620)*1000/60).calls);
-    assert.equal(now.length, 2, `both wings at frame ${frame}`);
+    assert.ok(now[0] && now[1], `both wings at frame ${frame}`);
     now.forEach(({ points, shoulder, shown }, i) => {
       const old = before[i], steps = points.map(([x, y], n) => Math.hypot(x - old.points[n][0], y - old.points[n][1]));
       assert.ok(Math.max(...steps) < 6, `wing ${i} jumps ${Math.max(...steps).toFixed(1)} at ${(frame/60).toFixed(2)} s`);
@@ -326,5 +329,31 @@ test('Morningstar writes itself in as he types, and is off the screen long befor
       // Only the plaque's own lettering is left, so no half-written title either.
       assert.equal(words(calls).count, 1, `an empty prompt at ${ms} ms`);
     }
+  }
+});
+
+test('his wings keep clear of his eyes', () => {
+  for (let ms = 0; ms < scene.cycle; ms += 50) {
+    const now = wings(record(ms).calls);
+    assert.ok(now[0] && now[1], `both wings at ${ms} ms`);
+    // Face on only. In a turn the near wing rides across him.
+    if (now.eyes.length !== 2 || Math.hypot(now.eyes[1][0] - now.eyes[0][0], now.eyes[1][1] - now.eyes[0][1]) < 10) continue;
+    for (const { points, shoulder, front } of now) for (const [x, y] of front ? points : []) for (const eye of now.eyes) {
+      const gap = Math.hypot(x + shoulder[0] - eye[0], y + shoulder[1] - eye[1]);
+      assert.ok(gap > 2.5, `a feather is ${gap.toFixed(1)} from an eye at ${ms} ms`);
+    }
+  }
+});
+
+test('a wing is on the cup whenever he carries it on foot', () => {
+  const gap = ({ points, shoulder }, cups) => Math.min(...cups.flatMap(([x, y]) => points.map(([px, py]) => Math.hypot(px + shoulder[0] - x, py + shoulder[1] - y))));
+  // One wing puts the empty cup down, fetches the full one, lifts it off the sill and sets it on the desk.
+  for (const [side, start, end] of [[0, 4500, 4850], [1, 7300, 7800], [1, 17800, 18100], [0, 25450, 25750]]) {
+    for (let ms = start; ms <= end; ms += 50) { const now = wings(record(ms).calls); assert.ok(gap(now[side], now.cups) < 6, `${gap(now[side], now.cups).toFixed(1)} away at ${ms} ms`); }
+  }
+  // Both hold it for each sip.
+  for (const ms of [8500, 9000, 9700, 18600, 19400, 20800, 22600, 23500]) {
+    const now = wings(record(ms).calls);
+    for (const wing of now) assert.ok(gap(wing, now.cups) < 7, `${gap(wing, now.cups).toFixed(1)} away at ${ms} ms`);
   }
 });

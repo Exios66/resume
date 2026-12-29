@@ -631,27 +631,37 @@ function bar(t) {
 }
 
 // ---------------------------------------------------------------- Hermes
-// One outline serves both wings: [across, down, down per unit of length], from the shoulder round the three feathers.
-const WING = [[-2, -3, 0], [5, -3.5, 0], [4.6, 4, 0], [6.4, 0, .62], [3.8, 0, 1], [2.4, 0, .92], [1.9, 0, .8], [1.4, 0, .98], [-.6, 0, .92],
-  [-1.2, 0, .8], [-1.2, 0, .68], [-2.6, 0, .8], [-3.4, 0, .62], [-3.4, 1.5, .31], [-3.05, .75, .155], [-2.7, 0, 0]];
-const VANES = [[2.6, .42, 3, .8], [.3, .42, .7, .74], [-2, .42, -1.6, .68]];
+// One outline, folded against his flank and spread for flight: [along, across] for each point, from the shoulder down the
+// leading edge to the tip and back over the flight feathers. Along runs from 0 at the shoulder to 1 at the tip.
+const FOLDED = [[-.2, .4], [-.17, 3.2], [.06, 3.9], [.28, 4.5], [.46, 4.1], [.64, 3.7], [.78, 2.7], [.9, 1.9], [.97, .9], [1.03, .2],
+  [.99, -.8], [.98, -1.9], [.86, -1.9], [.9, -3.3], [.72, -3], [.74, -4.4], [.52, -3.7], [.46, -4.6], [.2, -3.7], [-.1, -3.1]];
+const SPREAD = [[-.16, .2], [-.12, 3], [.1, 3.3], [.26, 3.6], [.44, 3.5], [.6, 3.3], [.76, 2.5], [.9, 1.7], [1, .3], [1.06, -.9],
+  [.95, -1.7], [1, -4.5], [.8, -4], [.82, -7.6], [.6, -6], [.58, -9.6], [.36, -6.9], [.28, -9.4], [.12, -6], [-.1, -4]];
+// The small feathers over the arm, and the shafts of the flight feathers
+const COVERTS = [[-.14, 0], [.1, 2.4], [.5, 2.4], [.66, .4], [.5, -1.9], [.4, -3], [.3, -2.2], [.2, -3.2], [.08, -2.1], [-.06, -2.6]];
+const SHAFTS = [[10, .62], [12, .5], [14, .36], [16, .2]];
+const SHOULDER = {x: 13, y: -14};
 // facing runs from -1, a left wing, to 1, a right one. The outline reshapes on the way, so it never flips or folds flat.
-// trail is how far the tips lag behind the shoulder.
-function wing(x, y, facing, angle, reach, trail) {
-  const long = 13.5*reach, right = (1+facing)/2;
-  const point = (across, down) => [across+facing*trail*down*Math.max(0, down)/long, down];
-  const edge = i => {
-    const [ax, ay, al] = WING[i%16], [bx, by, bl] = WING[(16-i)%16];
-    return point(mix(-bx, ax, right), mix(by+bl*long, ay+al*long, right));
+// curl bends the wing along its length: above 0 the tip rises, below 0 it folds in.
+function wing(x, facing, {angle, open, span, curl}) {
+  const right = (1+facing)/2, bend = Math.abs(curl)<.01 ? .01 : curl;
+  const place = ([along, across]) => {
+    const a = bend*Math.max(0, along), far = along<0 ? span*along : span*Math.sin(a)/bend;
+    return [span*(1-Math.cos(a))/bend+across*Math.cos(a), far-across*Math.sin(a)];
   };
-  at(x, y, -facing*angle, 1, 1, () => {
-    g.beginPath(); g.moveTo(...edge(0));
-    for (let i = 1; i<16; i += 2) g.quadraticCurveTo(...edge(i), ...edge(i+1));
-    g.closePath(); stroke(PAPER, 1.5); fill([.36, .4]); stroke([.74, .1], .8);
-    VANES.forEach((vane, i) => {
-      const other = VANES[2-i], [x0, y0, x1, y1] = vane.map((v, n) => mix(n%2 ? other[n] : -other[n], v, right));
-      g.beginPath(); g.moveTo(...point(x0, y0*long)); g.lineTo(...point(x1, y1*long)); stroke([.72, .25], .7, .8);
-    });
+  const outline = points => {
+    const placed = points.map(place), n = placed.length;
+    return placed.map(([px, py], i) => { const [qx, qy] = placed[(n-i)%n]; return [mix(-qx, px, right), mix(qy, py, right)]; });
+  };
+  const trace = points => { g.beginPath(); g.moveTo(...points[0]); for (let i = 1; i<points.length; i += 2) g.quadraticCurveTo(...points[i], ...points[(i+1)%points.length]); g.closePath(); };
+  at(x, SHOULDER.y, -facing*angle, 1, 1, () => {
+    const edge = outline(FOLDED.map((point, i) => point.map((v, k) => mix(v, SPREAD[i][k], open))));
+    trace(edge); stroke(PAPER, 1.6); fill([mix(.34, .46, open), .42]); stroke([mix(.76, .95, open), .1], mix(.8, 1, open));
+    for (const [notch, root] of SHAFTS) {
+      const [sx, sy] = place([root+.12*(1-open), -1]);
+      g.beginPath(); g.moveTo(...edge[facing<0 ? 20-notch : notch]); g.lineTo(facing*sx, sy); stroke([.62, .22], .6, .8*Math.abs(facing));
+    }
+    trace(outline(COVERTS.map(([along, across]) => [along, across*mix(1.05, 1, open)]))); fill([mix(.47, .6, open), .54]); stroke([.68, .2], .5, .7);
   });
 }
 
@@ -733,20 +743,26 @@ function profile(head) {
   });
 }
 
-function drawWings(pose) {
-  const {wings: [left, right], trail = [0, 0], reach = 1, mug, torso = 0, grip = 0} = pose;
+// Raised or spread wings grow from behind his body, folded ones lie over his flanks, and in between one gives way to the other.
+function drawWings(pose, front) {
   // As he turns, the near wing rides across his flank to the other side. The far one narrows away at the edge, and only changes sides once it is out of sight behind him.
-  const round = Math.cos(torso), far = Math.sign(round) || 1, shown = Math.max(0, Math.abs(round)-.15)/.85, y = -15.5+3*grip;
-  at(far*12.6, 0, 0, shown, 1, () => wing(0, y, far, right, reach, trail[1]));
-  wing(-12.6*round, y, -round, left, reach, trail[0]);
-  if (mug) {
-    cup(mug.x, mug.y, mug.turn, mug.full);
-    // Feather tips curl around the porcelain, moving with the cup.
-    const {hold = grip} = mug;
-    if (hold) for (const side of [-1,1]) {
-      oval(mug.x+side*4.6, mug.y-2.1, 1.9*hold, 1.6*hold, side*.45);
-      fill([.4,.45]); stroke(EDGE,.55*hold);
-    }
+  const {arms: [left, right], torso = 0} = pose, round = Math.cos(torso), far = Math.sign(round) || 1, shown = Math.max(0, Math.abs(round)-.15)/.85;
+  const layer = (arm, draw) => {
+    const over = 1-Math.max(ramp(arm.open, .2, .55), ramp(arm.angle, .75, 1.15));
+    if (front ? !over : over===1) return;
+    g.save(); if (front) g.globalAlpha = over; draw(); g.restore();
+  };
+  layer(right, () => at(far*SHOULDER.x, 0, 0, shown, 1, () => wing(0, far, right)));
+  layer(left, () => wing(-SHOULDER.x*round, -round, left));
+}
+function drawMug({mug, grip = 0}) {
+  if (!mug) return;
+  cup(mug.x, mug.y, mug.turn, mug.full);
+  // Feather tips curl around the porcelain, moving with the cup.
+  const {hold = grip} = mug;
+  if (hold) for (const side of [-1,1]) {
+    oval(mug.x+side*4.6, mug.y-2.1, 1.9*hold, 1.6*hold, side*.45);
+    fill([.4,.45]); stroke(EDGE,.55*hold);
   }
 }
 
@@ -757,6 +773,7 @@ function owl(pose) {
   const height = Math.max(0, -y), away = clamp(-Math.cos(torso));
   oval(x, .6, 14*(1-height/75), 1.8*(1-height/75)); fill([0, .35], [.75, .45*(1-height/60)]);
   at(x, y, turn, 1+squash*.55-.14*Math.sin(torso)**2, 1-squash, () => {
+    drawWings(pose, false);
     stance(feet, pose.step || 0);
     body(); stroke(PAPER, 2); fill([mix(.4, .33, away), mix(.45, .36, away)]);
     g.save(); body(); g.clip();
@@ -769,24 +786,25 @@ function owl(pose) {
     body(); stroke(EDGE, .9); if (away) stroke([.95, .05], 1.05, away);
     turned(head, () => features(look, eyes));
     profile(head);
-    drawWings(pose);
+    drawWings(pose, true); drawMug(pose);
   });
 }
 
 // He crosses the room in three beats: crouch, fly, land. Each beat starts from the pose the last one ends in.
-const RAISED = 2;
+const REST = .02, RAISED = 2.25;
 function crouching(pose, u, side, from) {
   const dip = Math.sin(Math.min(1, u*1.25)*Math.PI*.5)*(1-ramp(u, .6, 1)), glance = ramp(u, 0, .4);
   pose.squash = .24*dip-.16*ramp(u, .6, 1);
-  pose.wings = [0, 0].fill(mix(.25, RAISED, ramp(u, .1, 1)));
+  pose.wings = [0, 0].fill(mix(REST, RAISED, ramp(u, .15, 1))); pose.open = [0, 0].fill(ramp(u, .1, .75));
   pose.look = [mix(from===HOME ? 1.8 : 0, side*1.6, glance), -.6*glance]; pose.eyes = "wide";
 }
 function flying(pose, u, side, high) {
   // Whole beats, so the wings leave and arrive raised. A long flight glides in the middle.
   const long = high>20, phase = u*TAU*(long ? 4 : 1), glide = long ? pulse(u, .38, .5, .62, .76) : 0;
-  const flap = mix(RAISED-.78*(1-Math.cos(phase)), 1.55, glide), lean = .12*side*pulse(u, 0, .25, .75, 1);
+  const flap = mix(RAISED-.76*(1-Math.cos(phase)), 1.62, glide), lean = .12*side*pulse(u, 0, .25, .75, 1);
   pose.y = -high*Math.sin(Math.PI*u**.82)**.85-1.6*Math.sin(phase)*(1-glide);
-  pose.wings = [flap+lean, flap-lean];
+  // They close a little on the way up, and open wide to press down.
+  pose.wings = [flap+lean, flap-lean]; pose.open = [0, 0].fill(1-.3*Math.max(0, -Math.sin(phase))*(1-glide));
   pose.squash = -.16*(1-ramp(u, 0, .3));
   pose.feet = pulse(u, 0, .3, .7, 1);
   pose.look = [side*1.7, .2]; pose.eyes = glide>.5 ? "happy" : "open";
@@ -794,29 +812,31 @@ function flying(pose, u, side, high) {
 function crossing(pose, t, [crouch, leap, land, from, to, high]) {
   const side = Math.sign(to-from), u = seg(t, leap, land);
   if (t<crouch || t>=land+1) return;
-  pose.reach = 1+.3*pulse(t, crouch+.1, leap+.1, land-.05, land+.5);
   pose.turn = side*mix(.42, -.34, ramp(u, .25, .95))*pulse(t, leap-.12, leap+.14, land-.1, land+.18);
   if (t<leap) { pose.x = from; crouching(pose, seg(t, crouch, leap), side, from); return; }
   if (t<land) { pose.x = mix(from, to, mix(u, ease(u), .72)); flying(pose, u, side, high); return; }
   pose.x = to; pose.squash = spring(t, land, .34, 13, 6.5);
-  pose.wings = [0, 0].fill(mix(RAISED, .25, ramp(t, land, land+.5)));
+  pose.wings = [0, 0].fill(mix(RAISED, REST, ramp(t, land, land+.5))); pose.open = [0, 0].fill(1-ramp(t, land+.08, land+.5));
   pose.look = [side*1.7*(1-ramp(t, land, land+.3)), 0];
 }
 
+const KEYS = 1.5;
 function atTheKeys(pose, t) {
   const typing = pulse(t, .08, .2, 1.72, 1.8), windUp = pulse(t, 1.62, 1.88, 1.91, T.enter), tap = Math.sin(t*TAU*2.8);
   pose.turn = -.05*typing; pose.look = [-1.7, .9];
-  pose.wings = [.85+typing*.22*tap+windUp*1.15, .28+typing*.05*tap+windUp*.4];
+  // One wing lies along the keys, taps, then swings up for Enter.
+  pose.wings = [KEYS+.13*typing*tap+windUp*.85, REST+typing*.05*tap+windUp*.35];
   pose.squash = .025*typing*tap-.09*windUp+spring(t, T.enter, .17, 15, 7);
   if (t<=T.enter || t>T.crouch) return;
   const u = ramp(t, T.enter, T.enter+.5);
-  pose.look = [mix(-1.7, 1.9, u), mix(.9, 0, u)]; pose.wings = [mix(.85, .25, u), .25]; pose.eyes = "wide";
+  pose.look = [mix(-1.7, 1.9, u), mix(.9, 0, u)]; pose.wings = [mix(KEYS, REST, u), REST]; pose.eyes = "wide";
 }
 // A little dance as the racks wake
 function dancing(pose, t) {
   const beat = Math.abs(Math.sin((t-3)*TAU*.9));
   pose.look = [1.8, -.2]; pose.eyes = "happy";
   pose.y = -2.6*beat*pulse(t, 3, 3.2, 4.5, 4.7); pose.squash = .06*(1-beat);
+  pose.wings = [0, 0].fill(REST+.5*beat*pulse(t, 3, 3.3, 4.3, 4.6));
 }
 // Lift first, tip only after contact, then level the rim before lowering.
 function drink(pose, t, start, end, up, remaining) {
@@ -826,24 +846,27 @@ function drink(pose, t, start, end, up, remaining) {
   const rim = mix(-8, -11.2, up) - .35*swallow;
   const y = rim+6.4*Math.cos(turn);
   pose.mug = {x: -6.4*Math.sin(turn), y, turn, full: remaining-.2*ramp(t, start+.12, end)};
-  const hold = Math.atan2(-8, y+10.4);
-  const release = t<T.away ? ramp(t,10.16,T.crouchBack) : ramp(t,T.release,T.crouchHome);
-  pose.grip = 1-release;
-  const angle = mix(hold, .25, release);
-  pose.wings = [angle, angle];
-  pose.reach = mix(Math.hypot(8,y+10.4)/12, 1, release);
+  pose.grip = 1-(t<T.away ? ramp(t, 10.16, T.crouchBack) : ramp(t, T.release, T.crouchHome));
   pose.look = [0,.65*(1-up)-.35*swallow];
   pose.squash += -.025*tilt+.02*swallow;
   pose.blush = pulse(t, start-.06, start+.23, end, end+.32);
   if (t>start-.07 && t<end+.18) pose.eyes = "happy";
 }
 
+// A wing bends to put its tip on a point beside him. The elbow points out, and swings under when he reaches up.
+function toward(side, x, y) {
+  const out = side*x-SHOULDER.x, down = y-SHOULDER.y, chord = Math.max(4, Math.hypot(out, down)), aim = Math.atan2(out, down);
+  const slack = 1-Math.min(.96, chord/11), half = Math.sqrt(10-Math.sqrt(100-120*Math.min(slack, .3)))*mix(-1, 1, ramp(aim, .9, 1.9));
+  return {angle: aim-half, curl: 2*half, span: half ? chord*half/Math.sin(half) : chord, open: 0};
+}
+const mixed = (a, b, u) => Object.fromEntries(Object.keys(a).map(key => [key, mix(a[key], b[key], u)]));
+
 function atTheBar(pose, t) {
   const reach = ramp(t, T.swap, T.swapped);
   pose.look = [1.7*(1-reach), .65*reach];
-  pose.grip = reach;
-  pose.wings = pose.wings.map(angle => mix(angle, -.73, reach));
-  if (t>=T.swapped-.2) pose.mug = grasp(pose, lifted(TRAY, t, T.swap, T.swapped, 7), 1, ramp(t, T.swapped-.2, T.swapped));
+  // One wing brings the cup from the tray, and the other meets it.
+  pose.grip = ramp(t, T.swapped-.2, T.swapped);
+  if (t>=T.swapped-.2) pose.mug = grasp(pose, lifted(TRAY, t, T.swap, T.swapped, -2), 1, ramp(t, T.swapped-.2, T.swapped));
   if (t>=T.swapped) drink(pose, t, T.sip, T.lower, pulse(t,T.raise, T.sip, T.lower, 10.22), 1);
 }
 
@@ -858,7 +881,7 @@ function atTheGlass(pose, t) {
   const along = pulse(t, 14.9, 15.5, 16.2, 16.8);
   pose.torso = -Math.PI*pivot;
   pose.head = -Math.PI*pulse(t, T.away-.14, T.gaze-.11, T.turnBack-.11, T.turnBack+.66)+1.62*along;
-  pose.wings = pose.wings.map(angle => angle+.34*pulse(t, 14.1, 14.4, 14.5, 14.9));
+  pose.wings = pose.wings.map(angle => angle+.3*pulse(t, 14.1, 14.4, 14.5, 14.9));
   const weight = Math.sin(pivot*Math.PI);
   pose.step = 2*Math.sin(pivot*TAU);
   pose.turn += .085*weight;
@@ -867,8 +890,7 @@ function atTheGlass(pose, t) {
   if (t<T.reach) return;
   const reach = ramp(t, T.reach, T.lifted);
   pose.look = [1.3*(1-reach),.65];
-  pose.grip = reach;
-  pose.wings = [.25-.98*reach, .25-.98*reach+.35*Math.sin(reach*Math.PI)];
+  pose.grip = ramp(t, T.lifted-.2, T.lifted);
   if (t>=T.lifted-.12) pose.mug = grasp(pose, lifted(SILL, t, T.reach, T.lifted, 3, LOOK), .8, ramp(t, T.lifted-.12, T.lifted));
   if (t>=T.lifted) {
     if (t<T.peek) drink(pose, t, T.taste, T.tasted, pulse(t, T.lifted, T.taste, T.tasted, T.peek), .8);
@@ -883,9 +905,9 @@ function atTheGlass(pose, t) {
 
 // A stretch, then back to the keys
 function settling(pose, t) {
-  const u = t-T.landHome, turn = ramp(u, .3, .65), stretch = pulse(u, .5, .8, .95, 1.3), type = ramp(u, 1.1, 1.65), rest = pose.wings[0];
+  const u = t-T.landHome, turn = ramp(u, .3, .65), stretch = pulse(u, .5, .8, .95, 1.3), type = ramp(u, 1.1, 1.65);
   pose.look = [mix(pose.look[0], -1.7, turn), .9*turn];
-  pose.wings = [rest+.6*type+stretch, rest+.03*type+stretch]; pose.squash += -.05*stretch;
+  pose.wings = pose.wings.map((angle, i) => angle+(i ? 0 : (KEYS-REST)*type)+1.5*stretch); pose.open = pose.open.map(open => Math.max(open, .9*stretch)); pose.squash += -.05*stretch;
 }
 
 function groundPose(pose, t) {
@@ -900,7 +922,7 @@ const blinkAt = [1.2, 3.6, 4.7, 7.6, 12.55, 20.9, 21.7, 25.75];
 const FLIGHTS = [[T.crouch, T.leap, T.land, HOME, BAR, 33], [T.crouchBack, T.leapBack, T.landBack, BAR, LOOK, 33], [T.crouchHome, T.leapHome, T.landHome, LOOK, HOME, 13]];
 function posed(t) {
   const x = t<T.leap || t>=T.leapHome ? HOME : t<T.leapBack ? BAR : LOOK;
-  const pose = {x, y: 0, turn: 0, squash: 0, wings: [.25, .25], look: [0, 0], feet: 0, eyes: "open"};
+  const pose = {x, y: 0, turn: 0, squash: 0, wings: [REST, REST], open: [0, 0], look: [0, 0], feet: 0, eyes: "open"};
   for (const flight of FLIGHTS) crossing(pose, t, flight);
   groundPose(pose, t);
   if (pose.eyes==="open" && blinkAt.some(b => t>b && t<b+.13)) pose.eyes = "shut";
@@ -909,15 +931,30 @@ function posed(t) {
   return pose;
 }
 
-// The tips follow the shoulder a moment late, so a beat rolls out along the wing.
+// Which wing is on which cup, and how firmly: [side, cup, reach out, touch, let go, back].
+const HANDS = [[-1, emptyCup, T.crouch-.75, T.crouch-.5, T.crouch-.05, T.crouch+.1], [1, fullCup, T.swap-.25, T.swap, T.swapped-.02, T.swapped],
+  [1, fullCup, T.reach-.2, T.reach, T.lifted-.02, T.lifted], [-1, fullCup, T.setDown-.2, T.setDown, T.down, T.down+.25]];
+// Folded wings curl in along his flanks. In flight the tips follow the shoulder a moment late, so a beat rolls out along the wing.
 function hermes(t) {
-  const pose = posed(t), before = posed((t+T.end-.045)%T.end).wings;
-  pose.trail = pose.wings.map((angle, i) => clamp(before[i]-angle, -.5, .5));
+  const pose = posed(t), before = posed((t+T.end-.05)%T.end).wings;
+  pose.arms = pose.wings.map((angle, i) => {
+    const side = i ? 1 : -1, open = pose.open[i], lag = .9*Math.tanh(1.5*(before[i]-angle));
+    let arm = {angle, open, span: mix(13.6, 21, open), curl: mix(-.5+.43*ramp(angle, .3, 1.3), -.3, open)+lag};
+    for (const [hand, mug, out, touch, off, back] of HANDS) {
+      const hold = hand===side ? pulse(t, out, touch, off, back) : 0;
+      if (!hold) continue;
+      const {x, y} = mug(t, {...pose, mug: null});
+      arm = mixed(arm, toward(side, x-pose.x, y-pose.y-1), hold);
+    }
+    if (pose.mug && pose.grip) arm = mixed(arm, toward(side, pose.mug.x+side*5, pose.mug.y-2.4), pose.grip);
+    return arm;
+  });
   return pose;
 }
 
-// The empty cup goes out and the full one comes back, so each loop starts with one cup on each side.
-const DESK = {x: 84, y: -17.2}, TRAY = {x: SPOUT[0], y: SPOUT[1]}, GRAB = {x: HOME-16, y: -3}, DROP = {x: BAR+12, y: -4}, SILL = {x: LOOK+19, y: 0};
+// The empty cup goes out and the full one comes back, so each loop starts with one cup on each side. He leaves the empty one
+// beside the tray, and it moves under the spout while the camera is away.
+const DESK = {x: 84, y: -17.2}, TRAY = {x: SPOUT[0], y: SPOUT[1]}, GRAB = {x: HOME-16, y: -3}, SPARE = {x: BAR+21, y: -16.6}, SILL = {x: LOOK+19, y: 0};
 const carry = (a, b, u, arc) => ({x: mix(a.x, b.x, u), y: mix(a.y, b.y, u)-arc*4*u*(1-u), turn: mix(a.turn || 0, b.turn || 0, u)});
 // In flight a cup hangs from his talons.
 function flown(t, pose, from, to, leap, land) {
@@ -925,16 +962,16 @@ function flown(t, pose, from, to, leap, land) {
   return carry(carry(from, talons, ramp(t, leap, leap+(leap===T.leap ? .18 : .2)), 0), to, ramp(t, land-.16, land), 0);
 }
 function emptyCup(t, pose) {
-  if (t<T.crouch-.35) return {...DESK, full: 0};
-  if (t<T.leap) return {...carry(DESK, GRAB, ramp(t, T.crouch-.35, T.crouch+.1), 6), full: 0, front: true};
-  if (t<T.land) return {...flown(t, pose, GRAB, DROP, T.leap, T.land), full: 0, front: true};
-  return {...carry(DROP, TRAY, ramp(t, T.swap, T.swapped), 5), full: 0, front: t<T.swapped};
+  if (t<T.crouch-.5) return {...DESK, full: 0};
+  if (t<T.leap) return {...carry(DESK, GRAB, ramp(t, T.crouch-.5, T.crouch-.05), 6), full: 0, front: true};
+  if (t<T.land) return {...flown(t, pose, GRAB, SPARE, T.leap, T.land), full: 0, front: true};
+  return {...(t<T.gaze ? SPARE : TRAY), full: 0};
 }
 function fullCup(t, pose) {
   if (pose.mug) return null;
   const held = {x: pose.x, y: pose.y-1.6};
   if (t<T.swap) return {...TRAY, full: ramp(t, T.pour+.15, T.poured)};
-  if (t<T.swapped) return {...lifted(TRAY, t, T.swap, T.swapped, 7), full: 1, front: true};
+  if (t<T.swapped) return {...lifted(TRAY, t, T.swap, T.swapped, -2), full: 1, front: true};
   if (t<T.leapBack) return {...held, full: .8, front: true};
   if (t<T.landBack) return {...flown(t, pose, held, SILL, T.leapBack, T.landBack), full: .8, front: true};
   if (t<T.lifted) {
