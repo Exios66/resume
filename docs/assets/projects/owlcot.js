@@ -13,6 +13,7 @@ const cycle = 12000;
 const submitted = 1600, brewStart = 3000, ready = 4600, depart = 4900;
 const hopTime = 1920, returnHome = 8500;
 // He takes the empty cup along and swaps it for the full one, so the loop has no spare cup.
+const jobDone = 10500, cleared = 11500;
 const pickUp = 4450, swap = 6880, swapped = 7280, setDown = 10800;
 const sipStart = 7580, sipEnd = 8280;
 let light, palette, dots, width, elapsed = 0, last, timer;
@@ -89,7 +90,7 @@ function face(x,y,blink) {
 function owl(x, jump, direction, time, sip, carrying) {
   const blink = sip || [640,3150,8640,11200].some(at => time>=at && time<150+at);
   const landing = [depart,returnHome].some(start => time>=start && time<start+hopTime);
-  const bob = (landing && jump<3) || (time<submitted && time%400<130) ? 1 : 0;
+  const bob = (landing && jump<3) || (time<submitted && time%400>=270) ? 1 : 0;
   const y = 50-jump+bob;
   rect(1,x-10,65,21,1);
   oval(0,x,y+1,14,12);
@@ -122,7 +123,8 @@ function terminal(x, time) {
   rect(3,x+15,58,6,2);
   rect(3,x+11,60,14,1);
   rect(4,x+28,56,2,1);
-  // The prompt fills in as the owl taps the keys. Enter starts the job.
+  // The prompt fills in as the owl taps the keys. Enter starts the job, and its end clears the screen.
+  if (time>=cleared) time = 0;
   const typed = Math.min(15,Math.floor(time/100));
   sprite(["3..",".3.","3.."],x+7,41);
   rect(4,x+11,42,typed,1);
@@ -130,7 +132,7 @@ function terminal(x, time) {
   else {
     rect(2,x+8,46,13,1);
     rect(2,x+8,49,7,1);
-    rect(3,x+8,52,Math.min(18,Math.floor((time-submitted)/500)),1);
+    rect(3,x+8,52,Math.floor(18*Math.min(1,(time-submitted)/(jobDone-submitted))),1);
   }
   rect(3,x+28,59,15,2);
 }
@@ -154,13 +156,18 @@ function rack(mid,time) {
     const y = 25+row*13;
     rect(0,x+2,y,30,12);
     rect(1,x+3,y+1,28,10);
-    const age = Math.max(0,time-submitted-row*260);
-    const speedUp = Math.min(1,age/1000);
-    const angle = 2.6*speedUp*speedUp+Math.max(0,age-1000)*.0052;
+    // Speed up for a second, then coast down for 900 ms. The whole run is a whole number of
+    // blade steps, so the fans stop exactly where the next loop starts them.
+    const start = submitted+row*260, stop = jobDone+row*160;
+    const age = Math.max(0,time-start), coast = Math.min(900,Math.max(0,time-stop));
+    const speedUp = Math.min(1,age/1000), step = 2*Math.PI/3;
+    const span = stop-start-50, speed = Math.round(.0052*span/step)*step/span;
+    const angle = speed*(500*speedUp*speedUp+Math.max(0,Math.min(time,stop)-start-1000)+coast-coast*coast/1800);
+    const on = age>0 && time<stop;
     fan(x+8,y+6,angle);
     fan(x+20,y+6,angle);
-    rect(age>0 ? 4 : 2,x+27,y+3,2,2);
-    for (let k=0;k<3;k++) rect(age>0 && (Math.floor(age/300)+k)%3 ? 3 : 2,x+27,y+6+k,3,1);
+    rect(on ? 4 : 2,x+27,y+3,2,2);
+    for (let k=0;k<3;k++) rect(on && (Math.floor(age/300)+k)%3 ? 3 : 2,x+27,y+6+k,3,1);
   }
 }
 
