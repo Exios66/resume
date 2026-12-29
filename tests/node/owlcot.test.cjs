@@ -158,7 +158,7 @@ function tiltedCup(ms) {
 }
 
 test('all three sips tilt around the beak and level the cup before lowering', () => {
-  for (const [start, end] of [[8450, 9750], [18540, 19460], [22300, 23300]]) {
+  for (const [start, end] of [[8450, 9750], [21540, 22460], [25300, 26300]]) {
     assert.equal(tiltedCup(start), undefined);
     for (let ms = start+150; ms < end-100; ms += 50) {
       const cup = tiltedCup(ms);
@@ -170,7 +170,7 @@ test('all three sips tilt around the beak and level the cup before lowering', ()
 });
 
 test('Hermes leaves the cup on the sill throughout the pivot', () => {
-  for (let ms = 12700; ms <= 17650; ms += 50) {
+  for (let ms = 15700; ms <= 20650; ms += 50) {
     const { calls } = record(ms);
     const onSill = calls.findIndex(([op, x, y]) => op === 'translate' && x === 179 && y === 0);
     assert.ok(onSill >= 0, `cup moved at ${ms} ms`);
@@ -190,7 +190,7 @@ function words(calls) {
     if (dots.length) found.push(dots);
   });
   const word = (columns, rows) => found.find((dots) => { const size = [0, 1].map((axis) => span(dots, axis)).map(([from, to]) => to - from); return size[0] === columns && size[1] === rows; });
-  return { alumni: word(25, 5), title: word(45, 7) || word(55, 7), count: found.length };
+  return { chat: word(15, 5), alumni: word(25, 5), title: word(45, 7) || word(55, 7), count: found.length };
 }
 const span = (dots, axis) => [Math.min(...dots.map((dot) => dot[axis])), Math.max(...dots.map((dot) => dot[axis])) + 1];
 
@@ -236,7 +236,7 @@ test('the chart shares the screen with the title and climbs as he types', () => 
 
 test('his signature sits under ALUMNI inside the plaque, at every width', () => {
   for (const width of [184, 200, 224, 280]) {
-    for (const ms of [0, 1700, 26300, 26700]) {
+    for (const ms of [0, 1700, 29300, 29700]) {
       const { calls, signature: { rows, left, top, across } } = record(ms, true, width);
       assert.ok(rows.every((row) => row.length === rows[0].length && /^[.123]+$/.test(row)));
       const bottom = top + rows.length*across/rows[0].length;
@@ -251,7 +251,7 @@ test('his signature sits under ALUMNI inside the plaque, at every width', () => 
 
 test('he looks out at the city for a good while', () => {
   // The collar across his back shows only while he faces the glass.
-  for (let ms = 13600; ms <= 17200; ms += 100) {
+  for (let ms = 16600; ms <= 20200; ms += 100) {
     assert.ok(record(ms).calls.some(([name, x, y]) => name === 'moveTo' && x === -9 && y === -17.4), `he faces the glass at ${ms} ms`);
   }
 });
@@ -303,8 +303,8 @@ const jump = (now, old) => Math.max(...now.points.map(([x, y], n) => Math.hypot(
 test('his wings never jump between frames, from one loop into the next', () => {
   assert.ok(jump({ zoom: 1.7, points: [[4, 0]] }, { points: [[0, 0]] }) > 6, 'the camera counts');
   let before = wings(record(0).calls);
-  for (let frame = 1; frame <= 1620; frame += 1) {
-    const now = wings(record((frame % 1620)*1000/60).calls);
+  for (let frame = 1; frame <= 1800; frame += 1) {
+    const now = wings(record((frame % 1800)*1000/60).calls);
     assert.ok(now[0] && now[1], `both wings at frame ${frame}`);
     now.forEach((wing, i) => {
       const old = before[i], { shoulder, shown } = wing;
@@ -320,7 +320,7 @@ test('he leaves the empty cup on the counter as he lands, and it stays there unt
   const empty = wings(record(7060).calls).cups[0];
   // Beside the machine, with its base above the bar's top at -15. Each cup is measured two above its base.
   assert.ok(empty[0] > 345 && empty[0] < 362 && empty[1] + 2 < -15, `set down at ${empty}`);
-  for (let ms = 7060; ms < 13500; ms += 40) {
+  for (let ms = 7060; ms < 16500; ms += 40) {
     const { cups } = wings(record(ms).calls);
     assert.ok(cups.some((cup) => Math.hypot(cup[0] - empty[0], cup[1] - empty[1]) < 1e-6), `the empty cup moves at ${ms} ms`);
   }
@@ -352,8 +352,8 @@ test('Morningstar writes itself in as he types, and is off the screen long befor
       const { calls } = record(ms, true, width);
       assert.equal(words(calls).title, undefined, `gone at ${ms} ms`);
       assert.ok(!chart(calls), `no chart at ${ms} ms`);
-      // Only the plaque's own lettering is left, so no half-written title either.
-      assert.equal(words(calls).count, 1, `an empty prompt at ${ms} ms`);
+      // Only the plaque's own lettering and the chat's name are left, so no half-written title either.
+      assert.equal(words(calls).count, words(calls).chat ? 2 : 1, `an empty prompt at ${ms} ms`);
     }
   }
 });
@@ -369,8 +369,8 @@ test('his wings keep clear of his eyes', () => {
   for (let ms = 0; ms < scene.cycle; ms += 50) {
     const now = wings(record(ms).calls);
     assert.ok(now[0] && now[1], `both wings at ${ms} ms`);
-    // Not while he turns to the window and back, or leans round to it. There his eyes slide past the near wing.
-    if ((ms > 12700 && ms < 18000) || (ms > 20000 && ms < 22000)) continue;
+    // Not while he turns to the window and back, or leans round to it or to the chat. There his eyes slide past the near wing.
+    if ((ms > 10400 && ms < 13400) || (ms > 15700 && ms < 21000) || (ms > 23000 && ms < 25000)) continue;
     for (const { edge, front } of now) for (const eye of front ? now.eyes : []) {
       assert.ok(!edge.some(eye.inside) && !within(edge, eye.centre), `a wing covers an eye at ${ms} ms`);
       checked += 1;
@@ -383,7 +383,7 @@ test('a wing is on the cup whenever he carries it on foot', () => {
   const far = ([ax, ay], [bx, by]) => Math.hypot(ax - bx, ay - by);
   const gap = ({ edge }, cup) => Math.min(...edge.map((point) => far(point, cup)));
   // One wing puts the empty cup down, fetches the full one, lifts it off the sill and sets it on the desk. The carried cup is the one that moves.
-  for (const [side, start, end] of [[0, 4500, 4850], [1, 7300, 7800], [1, 17800, 18100], [0, 25450, 25750]]) {
+  for (const [side, start, end] of [[0, 4500, 4850], [1, 7300, 7800], [1, 20800, 21100], [0, 28450, 28750]]) {
     for (let ms = start; ms <= end; ms += 50) {
       const now = wings(record(ms).calls), before = wings(record(ms - 20).calls).cups;
       const moved = now.cups.map((cup, i) => far(cup, before[i])), carried = now.cups[moved.indexOf(Math.max(...moved))];
@@ -399,9 +399,30 @@ test('a wing is on the cup whenever he carries it on foot', () => {
     assert.ok(full[1] + 2 < -15, `the cup dips to ${(full[1] + 2).toFixed(1)} at ${ms} ms`);
   }
   // Both hold it for each sip, between his shoulders.
-  for (const ms of [8500, 9000, 9700, 18600, 19400, 20800, 22600, 23500]) {
+  for (const ms of [8500, 9000, 9700, 21600, 22400, 23800, 25600, 26500]) {
     const now = wings(record(ms).calls), chest = [0, 1].map((axis) => (now[0].shoulder[axis] + now[1].shoulder[axis])/2);
     const held = now.cups.toSorted((a, b) => far(a, chest) - far(b, chest))[0];
     for (const wing of [now[0], now[1]]) assert.ok(gap(wing, held) < 7, `${gap(wing, held).toFixed(1)} away at ${ms} ms`);
   }
+});
+
+test('the racks wake the chatbot, it answers a few words at a time, and he gives the answer a heart', () => {
+  const named = (calls) => { const { chat } = words(calls); return Boolean(chat); };
+  // The words of the answer are the only boxes this tall that start inside the screen.
+  const said = (calls) => calls.filter(([name, x, , , h]) => name === 'fillRect' && h === 1.1 && x > 281 && x < 317).length;
+  // The fans turn first. The chat opens after the screen has started, and is off again before the loop ends.
+  for (const [ms, open] of [[3100, false], [3500, false], [4500, true], [9000, true], [12000, true], [17500, false], [29900, false]]) {
+    for (const width of [184, 224]) assert.equal(named(record(ms, true, width).calls), open, `${open ? 'open' : 'closed'} at ${ms} ms, ${width} dots`);
+  }
+  let before = 0;
+  for (let ms = 10900; ms <= 12700; ms += 50) {
+    const now = said(record(ms).calls);
+    assert.ok(now >= before && now <= before + 2, `${before} then ${now} words at ${ms} ms`);
+    before = now;
+  }
+  assert.equal(said(record(11000).calls), 0, 'nothing is said before he turns to it');
+  assert.equal(before, 13, 'the whole answer');
+  // His left wingtip is on the screen when the heart appears beside the answer.
+  const tip = wings(record(12680).calls)[0].edge;
+  assert.ok(Math.min(...tip.map(([x, y]) => Math.hypot(x - 308, y + 31.1))) < 2, 'his wing touches the screen');
 });

@@ -1,16 +1,16 @@
 // Hermes's coffee break, as a pure function of time: paint(g, width, height, time, night).
 // The player turns the picture into dots, so only two channels matter here. Red is brightness and
 // green is how pink a spot is. World units are cells at zoom 1, with the floor at y = 0 and up negative.
-export const cycle = 27000;
+export const cycle = 30000;
 export const poster = 9600;
 
 const TAU = Math.PI*2;
 const HOME = 104, LOOK = 160, RACKS = 218, BAR = 334;
 const T = {enter: 2.05, dark: 3.5, racks: 3.1, pour: 4.55, poured: 6.5, crouch: 4.95, leap: 5.35, land: 7.05,
-           swap: 7.25, swapped: 7.85, raise: 8.0, sip: 8.45, lower: 9.75, crouchBack: 10.35, leapBack: 10.7,
-           landBack: 12.4, done: 12.2, away: 12.86, gaze: 13.56, turnBack: 17.2, reach: 17.73, lifted: 18.18,
-           taste: 18.54, tasted: 19.46, peek: 19.84, admire: 20.05, again: 22.3, drained: 23.3, sated: 23.7, release: 24.06,
-           crouchHome: 24.35, leapHome: 24.65, landHome: 25.3, setDown: 25.4, down: 25.8, end: 27};
+           swap: 7.25, swapped: 7.85, raise: 8.0, sip: 8.45, lower: 9.75, ping: 10.35, reply: 11.1, told: 12.35, tap: 12.62, crouchBack: 13.35, leapBack: 13.7,
+           landBack: 15.4, done: 15.2, away: 15.86, gaze: 16.56, turnBack: 20.2, reach: 20.73, lifted: 21.18,
+           taste: 21.54, tasted: 22.46, peek: 22.84, admire: 23.05, again: 25.3, drained: 26.3, sated: 26.7, release: 27.06,
+           crouchHome: 27.35, leapHome: 27.65, landHome: 28.3, setDown: 28.4, down: 28.8, end: 30};
 
 // The dots across a frame of a given CSS width. On wide frames one canvas pixel covers a whole
 // number of screen pixels, because scaling by a fraction makes the dots uneven.
@@ -60,11 +60,12 @@ const PAPER = [0, 1], WALL = [.05, .8], EDGE = [.62, .1], STEEL = [.2, .5], BRIG
 // ---------------------------------------------------------------- camera
 // time, world x, zoom, screen height of the floor (as a share of the frame)
 const SHOTS = [
-  [0, 65, 1.34, .93], [1.7, 66, 1.45, .95], [2.1, 72, 1.4, .94], [3.5, 238, 1.12, .92], [4.1, 254, 1.16, .92],
-  [4.95, 214, .6, .84], [5.4, 208, .62, .84], [6.2, 246, .9, .95], [7.0, 338, 1.2, .92], [7.9, 347, 1.36, .93],
-  [8.6, 347, 1.6, .945], [9.8, 344, 1.7, .95], [10.45, 326, 1.24, .93], [11.4, 236, .84, .92], [12.4, 162, 1.2, .93],
-  [13.4, 159, 1.36, .94], [14.5, 152, .97, .92], [16.9, 149, .91, .915], [18.2, 162, 1.28, .94], [19.4, 160, 1.42, .94],
-  [20.5, 152, .98, .92], [22, 153, 1.02, .925], [22.9, 160, 1.34, .94], [24.1, 158, 1.12, .93], [25.3, 108, 1.26, .92], [27, 65, 1.34, .93]
+  [0, 65, 1.34, .93], [1.7, 66, 1.45, .95], [2.1, 72, 1.4, .94], [3.5, 238, 1.12, .92], [4.1, 264, 1.2, .92],
+  [4.95, 214, .6, .84], [5.4, 208, .62, .84], [6.2, 246, .9, .95], [7, 338, 1.2, .92], [7.9, 347, 1.36, .93],
+  [8.6, 347, 1.6, .945], [9.8, 344, 1.7, .95], [10.6, 318, 1.4, .965], [12.75, 316, 1.46, .97], [13.45, 326, 1.24, .93],
+  [14.4, 236, .84, .92], [15.4, 162, 1.2, .93], [16.4, 159, 1.36, .94], [17.5, 152, .97, .92], [19.9, 149, .91, .915],
+  [21.2, 162, 1.28, .94], [22.4, 160, 1.42, .94], [23.5, 152, .98, .92], [25, 153, 1.02, .925], [25.9, 160, 1.34, .94],
+  [27.1, 158, 1.12, .93], [28.3, 108, 1.26, .92], [30, 65, 1.34, .93]
 ];
 function camera(t) {
   let i = 0;
@@ -170,7 +171,7 @@ function needle(t) {
 // The great sphere shows bands of light. When Hermes comes to the glass it opens as an owl's eye and looks at him.
 function sphere(t) {
   const x = 116, y = -15, r = 13, open = pulse(t, T.gaze-.3, T.gaze+.4, T.crouchHome-.4, T.crouchHome+.1);
-  const blink = 1-Math.max(pulse(t, 15.6, 15.72, 15.76, 15.9), pulse(t, 21.2, 21.32, 21.36, 21.5));
+  const blink = 1-Math.max(pulse(t, 18.6, 18.72, 18.76, 18.9), pulse(t, 24.2, 24.32, 24.36, 24.5));
   glow(x, y, 26, .34, .6);
   g.save(); oval(x, y, r, r); fill([.13, .85]); g.clip();
   for (let i = 0; i<6; i++) {
@@ -185,7 +186,7 @@ function sphere(t) {
 }
 
 function wheel(t) {
-  const x = 236, y = -52, r = 21, turn = (10*ramp(t, 2.5, 26.6)+1e-6)%2*TAU/14;
+  const x = 236, y = -52, r = 21, turn = (10*ramp(t, 2.5, 29.6)+1e-6)%2*TAU/14;
   glow(x, y, 32, .2, .85);
   g.beginPath(); g.moveTo(x-12, 0); g.lineTo(x, y); g.lineTo(x+12, 0); stroke([.55, .4], 1.4);
   for (let i = 0; i<7; i++) { const a = turn+i*TAU/14; g.beginPath(); g.moveTo(x-Math.cos(a)*r, y-Math.sin(a)*r); g.lineTo(x+Math.cos(a)*r, y+Math.sin(a)*r); stroke([.45, .5], .45, .8); }
@@ -226,8 +227,8 @@ function lake(t, [left, right]) {
 }
 
 // Fireworks open over the isthmus while he looks out. By day, balloons drift there instead.
-const SHOWS = [[14, 186, -66, .85], [14.5, 100, -62, 0], [15, 146, -70, .7], [15.4, 240, -72, 0], [15.8, 92, -70, .85], [16.2, 182, -72, 0], [16.6, 136, -66, .85],
-  [20.4, 236, -72, .85], [20.9, 98, -66, 0], [21.4, 184, -70, .7]];
+const SHOWS = [[17, 186, -66, .85], [17.5, 100, -62, 0], [18, 146, -70, .7], [18.4, 240, -72, 0], [18.8, 92, -70, .85], [19.2, 182, -72, 0], [19.6, 136, -66, .85],
+  [23.4, 236, -72, .85], [23.9, 98, -66, 0], [24.4, 184, -70, .7]];
 function spectacle(t) {
   if (!night) {
     for (const [x, y, p, k] of [[112, -80, .8, 1], [246, -88, 0, 2], [186, -96, .5, 3]]) at(x+5*Math.sin(t*TAU/T.end+k), y+2*Math.sin(t*TAU/T.end*2+k), 0, 1, 1, () => {
@@ -595,6 +596,70 @@ function cup(x, y, turn = 0, full = 0, scale = 1) {
   });
 }
 
+// ---------------------------------------------------------------- the chatbot
+// A second screen hangs off the racks. The job wakes them, they wake it, and it opens a chat. Once Hermes has his coffee
+// a question comes in, and the racks answer it a few words at a time.
+const CHAT = {x: 281, y: -49.5, w: 36, h: 27}, WAKE = T.racks+.42, PRESS = {x: CHAT.x+27, y: CHAT.y+18.4};
+const CHAT_WORD = [
+  "###.#.#.###.###",
+  "#...#.#.#.#..#.",
+  "#...###.###..#.",
+  "#...#.#.#.#..#.",
+  "###.#.#.#.#..#."
+];
+const FEED = [[301, -6], [306, -6], [306, -23]];
+// The words of the answer: how long each one is, line by line.
+const ANSWER = [[4, 2, 5, 3, 4], [3, 5, 2, 4, 4], [5, 3, 4]], WORDS = ANSWER.flat().length;
+const spark = (x, y, r) => { const w = .3*r; shape([x, y-r], [x+w, y-w], [x+r, y], [x+w, y+w], [x, y+r], [x-w, y+w], [x-r, y], [x-w, y-w]); };
+function chatbot(t) {
+  const {x, y, w, h} = CHAT, on = pulse(t, WAKE, WAKE+.12, T.done+.9, T.done+1.5), open = ramp(t, WAKE+.62, WAKE+.86);
+  // It hooks over the last rack, and one pulse up its cable starts it.
+  for (const hook of [286, 296]) { box(hook, -53.6, 2.4, 6, EDGE); box(hook, -53.6, 2.4, 1, BRIGHT); }
+  g.beginPath(); FEED.forEach(([fx, fy], i) => i ? g.lineTo(fx, fy) : g.moveTo(fx, fy)); stroke([.24, .55], 1.2);
+  const climb = seg(t, WAKE-.32, WAKE);
+  if (climb>0 && climb<1) { const u = climb*22, [px, py] = u<5 ? [301+u, -6] : [306, -1-u]; box(px-1, py-1, 2, 2, 1); glow(px, py, 14, .7); }
+  round(x, y, w, h, 2); fill([.17, .3]); stroke(EDGE, .9);
+  round(x+1.5, y+1.5, w-3, h-3, 1); fill([.05, .1]);
+  if (!on) { box(x+w-4, y+h-1.2, 1.4, .7, [.5, .8]); return; }
+  g.save(); g.clip(); g.globalAlpha = on;
+  const mx = x+w/2, asked = ramp(t, T.ping, T.ping+.18), thinking = pulse(t, T.ping+.3, T.ping+.45, T.reply-.08, T.reply), loved = ramp(t, T.tap, T.tap+.12);
+  // Starting up: a spark and a bar that fills.
+  if (open<1) {
+    g.save(); g.globalAlpha = on*(1-open);
+    spark(mx, y+11, 4.4*ramp(t, WAKE+.05, WAKE+.3)); fill(1);
+    box(x+8, y+19, 18, 1.6, [.2, .3]); box(x+8, y+19, 18*ramp(t, WAKE+.12, WAKE+.6), 1.6, INK);
+    g.restore();
+  }
+  g.globalAlpha = on*open;
+  // The window: a name, a line and a box to type in.
+  // From far off there is only room for the name.
+  spark(x+5, y+5, 2.1); fill(.62, ramp(lens.zoom, .8, 1), .8);
+  if (open>.5) sharp(CHAT_WORD, x+16.5, y+2.9, INK);
+  box(x+1.5, y+7.6, w-3, .7, SOFT);
+  round(x+3, y+h-5.4, w-6, 3, 1.4); stroke(SOFT, .7);
+  if (Math.sin(t*TAU*1.1)>0) box(x+4.6, y+h-4.8, .8, 1.8, INK);
+  // Until someone writes, the spark waits.
+  if (asked<1) { spark(mx, y+14, 3+.4*Math.sin(t*TAU*.5)); fill(INK, .75*(1-asked)); }
+  if (asked) {
+    // The question, on the right
+    const ax = x+w-3, wide = 14*asked;
+    round(ax-wide, y+9.3, wide, 3.8, 1.4); fill(.62, asked, 1);
+    if (asked===1) { box(ax-12.2, y+10.6, 4, 1.2, [.05, .1]); box(ax-7.2, y+10.6, 5.2, 1.2, [.05, .1]); }
+  }
+  if (thinking) for (let k = 0; k<3; k++) oval(x+5+k*2.8, y+16.4-1.1*Math.max(0, Math.sin(t*TAU*1.6-k*.9)), .9, .9), fill(INK, thinking);
+  // The answer, on the left
+  const said = Math.floor(WORDS*seg(t, T.reply, T.told)+1e-6);
+  let n = 0;
+  if (t>=T.reply) ANSWER.forEach((words, row) => {
+    let at = x+4;
+    for (const long of words) { if (n++<said) box(at, y+14.9+row*2.2, long, 1.1, INK); at += long+1; }
+  });
+  if (loved) at(PRESS.x+3, PRESS.y-.6, 0, .5*loved*(1+spring(t, T.tap, .6, 18, 6)), .5*loved*(1+spring(t, T.tap, .6, 18, 6)), () => { HEART(); fill(.62, 1, 1); });
+  g.restore();
+  const flash = pulse(t, WAKE, WAKE+.05, WAKE+.08, WAKE+.5);
+  glow(mx, y+h/2, 30, on*(.13+.3*flash+.08*pulse(t, T.ping, T.ping+.1, T.ping+.15, T.ping+.6)));
+}
+
 const SPOUT = [BAR+32, -16.6];
 function bar(t) {
   const x = BAR+14, pouring = pulse(t, T.pour, T.pour+.12, T.poured-.1, T.poured), hum = pouring*.25*Math.sin(t*90);
@@ -870,7 +935,7 @@ function drink(pose, t, start, end, up, remaining) {
   const rim = mix(-8, -11.2, up) - .35*swallow;
   const y = rim+6.4*Math.cos(turn);
   pose.mug = {x: -6.4*Math.sin(turn), y, turn, full: remaining-.2*ramp(t, start+.12, end)};
-  pose.grip = 1-(t<T.away ? ramp(t, 10.16, T.crouchBack) : ramp(t, T.release, T.crouchHome));
+  pose.grip = 1-(t<T.away ? ramp(t, T.crouchBack-.19, T.crouchBack) : ramp(t, T.release, T.crouchHome));
   pose.look = [0,.65*(1-up)-.35*swallow];
   pose.squash += -.025*tilt+.02*swallow;
   pose.blush = pulse(t, start-.06, start+.23, end, end+.32);
@@ -898,6 +963,17 @@ function atTheBar(pose, t) {
   pose.grip = ramp(t, T.swapped-.2, T.swapped);
   if (t>=T.swapped-.2) pose.mug = grasp(pose, pickedUp(t), 1, ramp(t, T.swapped-.2, T.swapped));
   if (t>=T.swapped) drink(pose, t, T.sip, T.lower, pulse(t,T.raise, T.sip, T.lower, 10.22), 1);
+  reading(pose, t);
+}
+// The screen calls him. He leans round to it with his cup, follows the answer down, and gives it a heart.
+function reading(pose, t) {
+  const turn = pulse(t, T.ping+.08, T.ping+.45, T.tap+.4, T.crouchBack);
+  if (!turn) return;
+  const down = seg(t, T.reply, T.told), line = down*3%1*(down<1 ? 1 : 0);
+  pose.torso = .3*turn; pose.head = .52*turn; pose.mug.x -= 3.7*turn;
+  pose.look = [mix(pose.look[0], -1.5+.9*line, turn), mix(pose.look[1], -1.3+.5*down, turn)];
+  pose.eyes = t<T.reply-.2 ? "wide" : t>T.told ? "happy" : pose.eyes;
+  pose.squash += spring(t, T.ping+.05, -.07, 16, 7)+spring(t, T.tap, .09, 15, 6);
 }
 
 // A cup on its way into his wings, and the last stretch of it as he sees it, where his feather tips close round it.
@@ -913,10 +989,10 @@ const grasp = (pose, cup, full, hold) => ({...cup, x: cup.x-pose.x, full, hold})
 function atTheGlass(pose, t) {
   const pivot = pulse(t, T.away, T.gaze, T.turnBack, T.turnBack+.78);
   // He takes in the view, and turns his head along the shore once.
-  const along = pulse(t, 14.9, 15.5, 16.2, 16.8);
+  const along = pulse(t, 17.9, 18.5, 19.2, 19.8);
   pose.torso = -Math.PI*pivot;
   pose.head = -Math.PI*pulse(t, T.away-.14, T.gaze-.11, T.turnBack-.11, T.turnBack+.66)+1.62*along;
-  pose.wings = pose.wings.map(angle => angle+.3*pulse(t, 14.1, 14.4, 14.5, 14.9));
+  pose.wings = pose.wings.map(angle => angle+.3*pulse(t, 17.1, 17.4, 17.5, 17.9));
   const weight = Math.sin(pivot*Math.PI);
   pose.step = 2*Math.sin(pivot*TAU);
   pose.turn += .085*weight;
@@ -953,7 +1029,7 @@ function groundPose(pose, t) {
   if (t>T.landHome+.3) settling(pose, t);
 }
 
-const blinkAt = [1.2, 3.6, 4.7, 7.6, 12.55, 20.9, 21.7, 25.75];
+const blinkAt = [1.2, 3.6, 4.7, 7.6, 15.55, 23.9, 24.7, 28.75];
 const FLIGHTS = [[T.crouch, T.leap, T.land, HOME, BAR, 33], [T.crouchBack, T.leapBack, T.landBack, BAR, LOOK, 33], [T.crouchHome, T.leapHome, T.landHome, LOOK, HOME, 13]];
 function posed(t) {
   const x = t<T.leap || t>=T.leapHome ? HOME : t<T.leapBack ? BAR : LOOK;
@@ -962,10 +1038,12 @@ function posed(t) {
   groundPose(pose, t);
   if (pose.eyes==="open" && blinkAt.some(b => t>b && t<b+.13)) pose.eyes = "shut";
   // Light comes from whatever he faces.
-  pose.rim = pose.x<150 ? -.9 : pose.x<300 ? .5 : .9;
+  pose.rim = mix(pose.x<150 ? -.9 : pose.x<300 ? .5 : .9, -.8, pulse(t, T.ping, T.ping+.4, T.tap+.4, T.crouchBack));
   return pose;
 }
 
+// The wing that leaves the cup for the screen, from when to when
+const TAPS = [T.told-.3, T.tap, T.tap+.12, T.tap+.5];
 // Which wing is on which cup, and how firmly: [side, cup, reach out, touch, let go, back].
 const HANDS = [[-1, emptyCup, T.crouch-.75, T.crouch-.5, T.crouch-.05, T.crouch+.1], [1, fullCup, T.swap-.3, T.swap-.06, T.swapped-.02, T.swapped],
   [1, fullCup, T.reach-.2, T.reach, T.lifted-.02, T.lifted], [-1, fullCup, T.setDown-.2, T.setDown, T.down, T.down+.25]];
@@ -983,6 +1061,9 @@ function hermes(t) {
     }
     if (pose.mug && pose.grip) arm = mixed(arm, toward(side, pose.mug.x+side*6.6, pose.mug.y-2.6), pose.grip);
     if (pose.mug) near = Math.max(near, pose.grip);
+    const tap = side<0 ? pulse(t, ...TAPS) : 0;
+    if (tap) arm = mixed(arm, toward(side, ...onHim(pose, PRESS.x, PRESS.y)), tap);
+    near *= 1-tap;
     return {...arm, near, hold: ramp(near, .5, 1)};
   });
   return pose;
@@ -1027,8 +1108,8 @@ function hearts(t, pose) {
   const big = pulse(t, T.sip+.1, T.sip+.4, 9.95, 10.3);
   if (big) {
     const beat = 1+.16*Math.max(0, Math.sin((t-T.sip)*TAU*1.15))**3, pop = 1+spring(t, T.sip+.1, .5, 16, 6);
-    at(BAR-21, -31-3*ramp(t, T.sip, 10.2), .06*Math.sin(t*3), big*beat*pop*1.35, big*beat*pop*1.35, () => { HEART(); stroke(PAPER, 1.2, .8); fill(.62, 1, 1); });
-    glow(BAR-21, -32, 22, .13*big, 1);
+    at(BAR+1, -36-3*ramp(t, T.sip, 10.2), .06*Math.sin(t*3), big*beat*pop*1.35, big*beat*pop*1.35, () => { HEART(); stroke(PAPER, 1.2, .8); fill(.62, 1, 1); });
+    glow(BAR+1, -38, 22, .13*big, 1);
   }
   for (let i = 0; i<12; i++) {
     const born = T.leapBack+.12+i*.12, u = seg(t, born, born+1.1);
@@ -1125,7 +1206,7 @@ export function paint(context, width, height, ms, isNight) {
   city(t, cx, z, view, zoom);
   // The city dims while the racks draw their power. That also keeps the quick pan from flickering.
   if (haste) { g.setTransform(1, 0, 0, 1, 0, 0); box(0, 0, width, height, [.12, .93], haste*1.2); }
-  view(cx, 1); wall(1-haste); cable(t); plaque(t); desk(t); racks(t, haste); bar(t);
+  view(cx, 1); wall(1-haste); cable(t); plaque(t); desk(t); racks(t, haste); bar(t); chatbot(t);
   const pose = hermes(t), cups = mugs(t, pose);
   for (const m of cups) if (!m.front) cup(m.x, m.y, m.turn, m.full);
   steam(SPOUT[0], -23, t, pulse(t, T.pour+.4, 5.6, T.swap, T.swap+.3));
