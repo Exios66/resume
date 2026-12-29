@@ -26,7 +26,7 @@ class LedgerTests(unittest.TestCase):
         return yes, no, abstain
 
     def test_marks_match_the_export_totals(self):
-        # The export at b731f9b: 63 ballots, 56 yes (one of them the Judge's), 6 no, 1 abstention.
+        # The export at 5849fc9: 63 ballots, 56 yes (one of them the Judge's), 6 no, 1 abstention.
         self.assertEqual(self.count("d-yes") + self.count("d-judge"), 56)
         self.assertEqual(self.count("d-judge"), 1)
         self.assertEqual(self.count("d-no"), 6)
@@ -57,11 +57,21 @@ if __name__ == "__main__":
 
 
 def test_timeline_provenance_matches_the_commits_it_cites():
-    """The history cites commits, so it must not say commit history was unused, and b731f9b (29 November,
-    on the hardening branch) is where the export is read, not a step after the 11 December merge."""
+    """The history cites commits, so it must not say commit history was unused, and the export
+    arrived with the 11 December merge, not in a step after it."""
     report = (ROOT / "projects" / "llm-personas" / "report.qmd").read_text(encoding="utf-8")
     assert "did not use commit history" not in report
-    assert "export followed (b731f9b)" not in report
+    assert "export followed" not in report
     december = next(line for line in report.splitlines() if line.startswith("- **2026-12-11"))
     assert "(228d0d7, below). That merge also brought in the court-record export" in december
-    assert "b731f9b, a commit on the hardening branch" in december
+    assert "merged as 5849fc9, then moved" in december
+
+
+def test_pages_cite_only_commits_on_main():
+    """Issue #265: b731f9b and 7ac992f sit on unmerged LLM_Personas branches, so no page may cite them."""
+    pages = [ROOT / "projects" / "llm-personas.qmd", *sorted((ROOT / "projects" / "llm-personas").glob("*.qmd"))]
+    assert len(pages) == 3
+    for page in pages:
+        text = page.read_text(encoding="utf-8")
+        cited = set(re.findall(r"\b(?=[0-9a-f]*[0-9])(?=[0-9a-f]*[a-f])[0-9a-f]{7}\b", text))
+        assert cited <= {"c5e0164", "228d0d7", "07e0851", "5849fc9"}, (page.name, cited)
