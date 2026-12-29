@@ -10087,3 +10087,28 @@ def test_projects_owlcot_slow_frame_resume(site):
         page.wait_for_function("n => window.framesPainted >= n + 3", arg=before, timeout=3000)
     finally:
         page.close()
+
+
+@pytest.mark.parametrize("width,scheme", [(375, "light"), (1280, "dark")])
+def test_resume_owlcot_is_screen_only(site, width, scheme):
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 850}, color_scheme=scheme)
+    try:
+        page.goto(base + "resume.html")
+        scene = page.locator(".resume-page .projects-owlcot")
+        scene.scroll_into_view_if_needed()
+        expect(scene.locator(".brew-dots")).to_have_text("..")
+        rect = scene.bounding_box()
+        assert rect["x"] >= 0 and rect["x"] + rect["width"] <= width
+        assert rect["y"] >= page.locator(".resume-page .footer").bounding_box()["y"]
+        button = scene.locator("button")
+        button.press("Space")
+        expect(button).to_have_accessible_name("Play Owlcot animation")
+        page.emulate_media(media="print")
+        expect(scene).to_be_hidden()
+        page.emulate_media(media="screen", reduced_motion="reduce")
+        expect(scene).to_be_visible()
+        expect(button).to_be_hidden()
+        expect(scene.locator(".brew-dots")).to_have_text("...")
+    finally:
+        page.close()

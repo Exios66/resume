@@ -171,6 +171,8 @@ async function load() {
     scene.hidden = true;
     return;
   }
+  const start = Number(scene.dataset?.startMs);
+  if (start>=0 && start<film.cycle) elapsed = start;
   refresh();
   sync();
 }

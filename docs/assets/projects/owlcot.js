@@ -140,11 +140,13 @@ function tick(now) {
 }
 async function load() {
   try {
-    film = await import("./owlcot-scene.js?v=669182659e");
+    film = await import("./owlcot-scene.js?v=1c5420bbb7");
   } catch {
     scene.hidden = true;
     return;
   }
+  const start = Number(scene.dataset?.startMs);
+  if (start>=0 && start<film.cycle) elapsed = start;
   refresh();
   sync();
 }

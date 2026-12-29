@@ -163,3 +163,12 @@ test('Hermes leaves the cup on the sill throughout the pivot', () => {
       op === 'ellipse' && x === 5.2 && y === -3.6), 'cup handle');
   }
 });
+
+test('the Morningstar header stays inside the terminal and clears for the results', () => {
+  const pixels = ms => record(ms).calls.filter(([op,x,y,w,h]) =>
+    op === 'fillRect' && x>=0 && x<47 && y>=0 && y<5 && w===1 && h===1);
+  const header = pixels(1200);
+  assert.ok(header.length > 90);
+  assert.deepEqual(pixels(0), header);
+  assert.equal(pixels(3000).length, 0);
+});

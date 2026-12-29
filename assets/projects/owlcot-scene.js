@@ -261,14 +261,36 @@ function cable(t) {
 }
 
 const INK = [.95, .98], SOFT = [.42, .55];
+// The dawn over pines from the museum terminal, in the monitor's 41-cell width.
+const morningstar = [
+  "#...#.###.##..#..#.###.#..#..##.###.###..#..##.",
+  "##.##.#.#.#.#.##.#..#..##.#.#...#....#..#.#.#.#",
+  "#.#.#.#.#.##..#.##..#..#.##.#.#.###..#..###.##.",
+  "#...#.#.#.#.#.#..#..#..#..#.#.#...#..#..#.#.#.#",
+  "#...#.###.#.#.#..#.###.#..#..##.###..#..#.#.#.#"
+];
+
+function dawn(t) {
+  const y = -27-3*ramp(t, .08, 1.7);
+  glow(56, y, 8, .32);
+  box(55.5, y-3, 1, 7, INK);
+  box(53, y, 6, 1, INK);
+  for (const x of [38, 42, 46, 50, 62, 66, 70, 74]) {
+    const h = 3+rand(x)*4;
+    shape([x-3,-22], [x,-22-h], [x+3,-22]); fill(SOFT);
+  }
+  at(36.4, -43.6, 0, .84, 1, () => lettering(morningstar, 0, 0, INK));
+}
+
 function prompt(typed, t) {
-  shape([38, -42], [40.6, -40.4], [38, -38.8]); fill(INK);
+  dawn(typed);
+  shape([38, -36], [40.6, -34.4], [38, -32.8]); fill(INK);
   for (let i = 0; i<9; i++) {
     const u = seg(typed, .2+i*.18, .32+i*.18);
-    if (u) box(42.5+i*3, -41.3, 2.2, 1.8, INK, u);
+    if (u) box(42.5+i*3, -35.3, 2.2, 1.8, INK, u);
   }
   const caret = 42.5+3*clamp(Math.floor((typed-.14)/.18), 0, 9);
-  if (Math.floor(t*2+.5)%2===0 || typed>.2) box(caret, -42.2, 1.3, 3.4, INK);
+  if (Math.floor(t*2+.5)%2===0 || typed>.2) box(caret, -36.2, 1.3, 3.4, INK);
 }
 
 // A log scrolls on the left while a curve settles on the right.
