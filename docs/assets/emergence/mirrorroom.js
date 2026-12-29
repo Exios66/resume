@@ -2,7 +2,7 @@
 // people. The plan, the numbers and the words are in mirrors.js, the drawing in glasshouse.js. The walk (walk.js) loads this
 // the first time somebody goes in.
 import { hallPath, hallWay, hallSeat, onHallSeat, onTwin, view, seesMirrors, told, gathered } from "./mirrors.js?v=2eefd1524c";
-import { glassPass } from "./glasshouse.js?v=ba65a9daae";
+import { glassPass } from "./glasshouse.js?v=227cf2cafe";
 
 // The room's own buttons and its case study stand in a row above the steering, as the planetarium's do. The rules come with the
 // room, so nobody downloads them who does not go in.

@@ -10,7 +10,7 @@ const { chromium }=require(process.cwd()+"/node_modules/playwright");
  await page.goto('http://127.0.0.1:8729/emergence.html');
  const click=s=>page.locator(s).click();
  await click('.login');await click('.museum-entry');
- await page.waitForFunction(()=>document.querySelector('.caption').textContent.startsWith('Drag'));
+ await page.waitForFunction(()=>document.querySelector('.caption').textContent.includes('Drag to turn'));
  await click('.walk');await page.locator('.walking').waitFor();
  console.log(await page.evaluate(()=>{
  const gl=document.querySelector('.walk-view').getContext('webgl2');

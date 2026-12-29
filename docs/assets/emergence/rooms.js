@@ -6,10 +6,10 @@ import { garden, pondSurface } from "./garden.js?v=6d4d5ddd22";
 import { aquarium } from "./aquarium.js?v=87ae608a10";
 import { mailroom, letterChute, chute } from "./mailroom.js?v=85c1ba6bd2";
 import { lectern, lecternModel } from "./lectern.js?v=c7a4c69dfb";
-import { helm, helmModel } from "./helm.js?v=848bb2b728";
-import { lift, liftModel } from "./lift.js?v=6a8f8a8a43";
+import { helm, helmModel } from "./helm.js?v=4f09cf724a";
+import { lift, liftModel } from "./lift.js?v=9e132da968";
 import { doorway, landmark } from "./landmarks.js?v=1f7e2870e5";
-import { parting, runsOf, tracePoint } from "./exhibits.js?v=5f3bbc10fc";
+import { parting, runsOf, tracePoint } from "./exhibits.js?v=4a9f362771";
 const { cos, sin, PI } = Math;
 const tau = PI*2;
 
