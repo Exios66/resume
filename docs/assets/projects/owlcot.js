@@ -12,6 +12,8 @@ const systemDark = matchMedia("(prefers-color-scheme: dark)");
 const cycle = 12000;
 const submitted = 1600, brewStart = 3000, ready = 4600, depart = 4900;
 const hopTime = 1920, returnHome = 8500;
+// He takes the empty cup along and swaps it for the full one, so the loop has no spare cup.
+const pickUp = 4450, swap = 6880, swapped = 7280, setDown = 10800;
 const sipStart = 7580, sipEnd = 8280;
 let light, palette, dots, width, elapsed = 0, last, timer;
 let paused = false, visible = false;
@@ -103,8 +105,9 @@ function owl(x, jump, direction, time, sip, carrying) {
 
 function wings(x,y,jump,carrying) {
   for (const side of [-1,1]) {
-    const flap = carrying ? 0 : Math.floor(jump/2);
-    const wing = x+side*(carrying ? 7 : 10+flap);
+    // Both wings hold the full cup. On the way over, the leading wing holds the empty one.
+    const flap = carrying===2 || (carrying && side>0) ? 0 : Math.floor(jump/2);
+    const wing = x+side*(carrying===2 ? 10 : 10+flap);
     oval(2,wing,y+5-flap,3,3);
     rect(3,wing-2,y+3-flap,5,3);
   }
@@ -189,11 +192,12 @@ function machine(x,time) {
   }
 }
 
-function steam(x,y,time) {
+function steam(x,y,time,strength) {
   for (let i=0;i<2;i++) {
     for (let j=0;j<7;j++) {
       const height = (j+Math.floor(time/160)+i*4)%11;
-      rect(height>6 ? 1 : 2,x+4*i+Math.round(Math.sin(height*.8+time/400)),y-height,1,1);
+      if (height>11*strength) continue;
+      rect(height>7 ? 1 : height>3 ? 2 : 3,x+4*i+Math.round(Math.sin(height*.8+time/400)),y-height,1,1);
     }
   }
 }
@@ -229,7 +233,7 @@ function coffeeBreak(left, right, time) {
   const jump = Math.round(24*hop*(1-hop));
   const x = Math.round(home+(counter-home)*(going ? leg : 1-leg));
   const sip = time>=sipStart && time<sipEnd;
-  const carrying = time>=7190 && time<10700;
+  const carrying = time>=7190 && time<10700 ? 2 : time>=4700 && time<7190 ? 1 : 0;
   const turn = time<submitted || time>=returnHome ? -1 : time<7200 ? 1 : 0;
   owl(x,jump,turn,time,sip,carrying);
   if (time<submitted) {
@@ -237,29 +241,47 @@ function coffeeBreak(left, right, time) {
     rect(3,x-13,55+tap,6,3);
     rect(4,x-14,57+tap,3,1);
   }
-  moveCup(left, right, time, x, jump, sip);
+  moveCup(left, right, time, x, jump);
   if (time>=sipStart && time<8550) {
     sprite(heart,counter-3,29-Math.floor((time-sipStart)/120));
     if (time>7930) sprite(["5.5","555",".5."],counter+6,32-Math.floor((time-7930)/95));
   }
 }
 
-function moveCup(left, right, time, x, jump, sip) {
-  const ramp = (start, end) => Math.max(0,Math.min(1,(time-start)/(end-start)));
-  const onTray = 1-ramp(depart+hopTime,7300);
-  const atDesk = ramp(returnHome+hopTime,10800);
-  const held = 1-atDesk-onTray;
-  const lift = ramp(7330,sipStart)-ramp(sipEnd,returnHome);
-  const cupX = Math.round(atDesk*(left+30)+onTray*(right+11)+held*(x-4));
-  const cupY = Math.round(52+held*(4-jump-4*lift));
-  sprite(cup,cupX,cupY);
-  if (held===1) {
-    oval(2,x-5,cupY+3,2,2);
-    oval(2,x+5,cupY+3,2,2);
+// A one-cell gap keeps the cup readable against the plumage.
+const heldCup = cup.map(row => row.replace(/\d/g, tone => ["0","2","3","4","4"][tone]));
+function demitasse(x,y,held) {
+  cup.forEach((row, j) => {
+    const start = row.search(/[^.]/), end = row.trimEnd().replace(/\.+$/,"").length;
+    rect(0,x+start-1,y+j,end-start+2,1);
+    rect(0,x+start,y+j-1,end-start,1);
+    rect(0,x+start,y+j+1,end-start,1);
+  });
+  sprite(held && !light ? heldCup : cup,x,y);
+}
+
+function moveCup(left, right, time, x, jump) {
+  const ramp = (start, end) => {
+    const t = Math.max(0,Math.min(1,(time-start)/(end-start)));
+    return t*t*(3-2*t);
+  };
+  const slide = (from, to, t, arc, held) => demitasse(
+    Math.round(from[0]+(to[0]-from[0])*t),
+    Math.round(from[1]+(to[1]-from[1])*t-arc*4*t*(1-t)), held
+  );
+  const desk = [left+30,52], tray = [right+11,52], wing = [x+8,53-jump];
+  const chest = [x-4,56-jump-3*(ramp(7330,sipStart)-ramp(sipEnd,returnHome))];
+  const change = ramp(swap,swapped);
+  if (time<swap) slide(desk,wing,ramp(pickUp,depart),3);
+  else slide(wing,tray,change,0);
+  if (time<swapped) slide(tray,chest,change,7);
+  else slide(chest,desk,ramp(returnHome+hopTime,setDown),3,time<setDown);
+  if (time>=swapped && time<returnHome+hopTime) {
+    oval(2,x-7,chest[1]+4,2,2);
+    oval(2,x+7,chest[1]+4,2,2);
   }
-  if (time>=ready && !sip) steam(cupX+2,cupY-2,time);
-  // The next demitasse is waiting by the end of the job.
-  if (time>10800) sprite(cup,right+11,52);
+  if (time>=ready && time<swap) steam(tray[0]+2,50,time,ramp(ready,depart));
+  if (time>=setDown) steam(desk[0]+2,50,time,1-ramp(11100,11800));
 }
 
 function draw(time) {
