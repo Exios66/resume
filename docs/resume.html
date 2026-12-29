@@ -196,7 +196,7 @@ Docker, gRPC, FastAPI, OAuth, CI/CD (CircleCI, GitHub Actions), pytest, OpenTele
 </div>
 <ul>
 <li>Caught label leakage (42.8% of filenames gave away the subtype), removed it, and fine-tuned ModernBERT in PyTorch to 96% document-type accuracy on 323 test documents (expected calibration error 0.019).</li>
-<li>Built a calibrated confidence gate with an out-of-distribution check to send unclear documents to an LLM: 126 of 323 test documents, mostly insurance claims, cleared it with no type errors; exported to ONNX for CPU use.</li>
+<li>Built a calibrated confidence gate with an out-of-distribution check to send unclear documents to an LLM: on confidence alone, 126 of 323 test documents, mostly insurance claims, cleared it with no type errors; exported to ONNX for CPU use.</li>
 </ul>
 </div>
 <div class="entry">

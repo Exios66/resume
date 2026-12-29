@@ -204,13 +204,18 @@ class ResumeContentTests(unittest.TestCase):
         for page, parser, elements in (("resume", self.parser, self.section("Technical Skills")),
                                        ("about", about, about_elements)):
             labels = [parser.text(attrs) for tag, attrs in elements if tag == "dt"]
+            # Drop About's "Used in" lines, so a skill named only there does not count as listed.
+            used = [parser.text(attrs) for tag, attrs in elements if tag == "span" and "used-in" in checks.classes(attrs)]
             values = [parser.text(attrs) for tag, attrs in elements if tag == "dd"]
+            if page == "about":
+                self.assertEqual(len(used), len(values))
+                values = [value.replace(note, "") for value, note in zip(values, used)]
             self.assertEqual(labels, list(expected), page)
             self.assertEqual(len(values), len(labels))
             for label, value in zip(labels, values):
                 for skill in expected[label]:
                     with self.subTest(page=page, category=label, skill=skill):
-                        self.assertIn(skill, value)
+                        self.assertRegex(value, rf"(?<![\w-]){re.escape(skill)}(?![\w-])")
 
     def test_nine_projects_in_order_link_to_public_repositories_only(self):
         entries = self.entries("Projects")
@@ -231,7 +236,8 @@ class ResumeContentTests(unittest.TestCase):
     def test_project_claims_match_v21_and_the_source_repositories(self):
         claims = {
             "mailroom-ml": ("42.8% of filenames", "96% document-type accuracy on 323 test documents",
-                            "126 of 323 test documents", "exported to ONNX"),
+                            # Confidence only: the case study says the other routing checks could accept fewer.
+                            "on confidence alone, 126 of 323 test documents", "exported to ONNX"),
             "Telematics Risk Model": ("15,000 held-out synthetic drivers", "rose from 0.34 to 0.74",
                                       "Poisson GLM's from 0.28 to 0.56"),
             "Claims Desk MCP": ("8 role-based tools", "non-inferior to Claude Haiku 5.5",
@@ -254,7 +260,9 @@ class ResumeContentTests(unittest.TestCase):
         """The case study's table is the published source for the 1,000-document comparison."""
         capstone = normalize(self.parser.text(self.entries("Applied AI Experience")[0]))
         study = (checks.ROOT / "projects/digital-mailroom.qmd").read_text(encoding="utf-8")
-        self.assertIn("| jev-1.14 (decision model) | 0.52 | 98.7% | 26 | 2 | 6.4 |", study)
+        for row in ("| jev-1.14 (decision model) | 0.52 | 98.7% | 26 | 2 | 6.4 |",
+                    "| Haiku 5.5 (LLM sorter) | 5.02 | 98.3% |", "| qwen3.7-flash (LLM sorter) | 0.83 | 99.8% |"):
+            self.assertIn(row, study)
         self.assertIn("sent 26 to a person and let only 2 errors through", capstone)
         self.assertIn("(99.8% vs. 98.3%) at one-sixth the cost", capstone)
 

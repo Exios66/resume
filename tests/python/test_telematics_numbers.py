@@ -64,6 +64,7 @@ WRONG_FIGURES = [
     (PAGE, "expects only 16 claims", "expects only 61 claims", "thin tier"),
     (PAGE, "all 15,000 test drivers in the same tier", "most test drivers in the same tier", "saved plan"),
     (PAGE, "from 0.34 to 0.74, and", "from 0.28 to 0.74, and", "page description"),
+    ("README.md", "Gini from 0.28 to 0.74", "Gini from 0.28 to 0.76", "README: total"),
     ("README.md", "captures 61% of that gain", "captures 60% of that gain", "README: GLM share"),
     ("README.md", "captures 61% of that gain", "captures 161% of that gain", "README: GLM share"),
     ("resume.qmd", "rose from 0.34 to 0.74", "rose from 0.28 to 0.74", "resume: boosted gain"),

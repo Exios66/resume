@@ -53,7 +53,7 @@ class ResumePdfLayout(unittest.TestCase):
 
     def test_no_tuning_slice_or_stale_figures(self):
         text = "".join(self.pages)
-        for stale in ("99.4%", "17+", "7PYTHONPACKAGES", "LOGISTICSCOORDINATOR", "AUG2025–", "–AUG2025"):
+        for stale in ("99.4%", "17+", "7PYTHONPACKAGES", "LOGISTICSCOORDINATOR", "–AUG2025", "–AUGUST2025"):
             self.assertNotIn(stale, text)
 
     def test_telematics_figures_match_the_resume_page(self):
@@ -65,8 +65,12 @@ class ResumePdfLayout(unittest.TestCase):
     def test_jobs_schools_and_dates_survive_pdf_export(self):
         text = "".join(self.pages)
         for claim in ("GPA: 3.56", "GPA: 3.79", "Magna Cum Laude", "Dean's List (7x)", "Provost's List (5x)",
-                      "April 2026 – December 2026", "June 2024 – June 2025",
-                      "Meijer Distribution", "Individual Contributor", "July 2020 – January 2026",
+                      # Each name, title and date together, so a date cannot match on another entry.
+                      "The Digital Mailroom Capstone with American Family Insurance; primary engineer April 2026 – December 2026",
+                      "University of Wisconsin–Madison M.S., Psychology: Data Science in Human Behavior August 2025 – December 2026",
+                      "University of Wisconsin–Parkside B.S., Psychology; Focus: Neuroscience September 2020 – May 2025",
+                      "Cognitive Neuroscience Lab Undergraduate Researcher June 2024 – June 2025",
+                      "Meijer Distribution Individual Contributor, Pleasant Prairie, WI July 2020 – January 2026",
                       "Wisconsin AI Safety Initiative"):
             with self.subTest(claim=claim):
                 self.assertIn(squash(claim), text)
@@ -107,7 +111,9 @@ class ResumePdfLayout(unittest.TestCase):
         }
         links = {annotation.get_object().get("/A", {}).get("/URI")
                  for page in self.reader.pages for annotation in page.get("/Annots", [])}
-        self.assertEqual(expected - links, set())
+        repositories = {url for url in links if url and re.match(r"https://github\.com/[^/]+/[^/]+", url)}
+        # The research entry links its study code, which is not a project.
+        self.assertEqual(repositories - {"https://github.com/Exios66/truth-deception-architecture"}, expected)
         # The private Alignment-Gym repository must not be linked.
         self.assertFalse([url for url in links if url and "alignment-gym" in url.lower()])
 
