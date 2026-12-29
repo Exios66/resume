@@ -91,3 +91,10 @@ def test_pages_cite_only_commits_on_main():
     for page in pages:
         cited = cited_commits(page.read_text(encoding="utf-8"))
         assert cited and cited <= ON_MAIN, (page.name, cited)
+
+
+def test_archived_records_are_described_as_outside_the_record_not_as_unvoted():
+    """Three of the nine archived transcripts hold a vote, so the page may only say that none is a ruling on record."""
+    page = (ROOT / "projects" / "llm-personas.qmd").read_text(encoding="utf-8")
+    assert "None of them is a ruling" not in page
+    assert "None of the nine is among the 13 rulings on record" in page
