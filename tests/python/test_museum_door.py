@@ -22,6 +22,8 @@ def card(name):
 
 
 def text(fragment):
+    # A project's name stands in a span of its own (translate="no"), which adds no space.
+    fragment = re.sub(r"</?span[^>]*>", "", fragment)
     return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", fragment)).split())
 
 
@@ -43,9 +45,19 @@ def test_the_card_counts_what_the_museum_holds(name):
     assert f"{(MUSEUM / 'atlas/sky.bin').stat().st_size // 4:,} neurons" in words
     # The hall of mirrors counts the people it guesses at.
     assert "241 people" in words and "241 people" in module("rooms.js")
-    assert "Digital Mailroom" in words and 'title: "Digital Mailroom"' in module("rotunda.js")
+    # The exhibits it names, as the museum's own signs spell them.
+    assert "including the Digital Mailroom, AeroGlobe and the Tide hall" in words
+    assert all(f'title: "{title}"' in module("rotunda.js") for title in ("Digital Mailroom", "AeroGlobe"))
+    assert '["Tide hall", ' in module("rooms.js")
     # The pool is for swimming: a pool hall is for billiards.
     assert "an indoor pool" in words and "pool hall" not in words.lower()
+
+
+def test_the_museum_names_no_partner():
+    """The museum is a personal project. The capstone's partner is named on the project's own pages, not here."""
+    texts = {"card": card("about"), "page": (checks.DOCS / "emergence.html").read_text(encoding="utf-8")}
+    texts.update((path.name, path.read_text(encoding="utf-8")) for path in MUSEUM.glob("*.js"))
+    assert [name for name, words in texts.items() if re.search(r"american family insurance|\bamfam\b", words, re.I)] == []
 
 
 # The windows in order: each name's picture, a phrase only its description has, and the words on the card that name what is
@@ -53,12 +65,13 @@ def test_the_card_counts_what_the_museum_holds(name):
 WINDOWS = {
     "A neuron": ("door-neuron", "light running out along its branches", "found it in neurons"),
     "The sea": ("door-sea", "red-sailed boat riding tall waves", "in ocean waves"),
-    "The mailroom": ("door-mailroom", "wall of glowing pigeonholes", "an AI mailroom"),
+    "The Digital Mailroom": ("door-mailroom", "wall of glowing pigeonholes", "in the Digital Mailroom"),
 }
 
 
 def test_each_window_shows_what_its_name_says():
-    windows = re.findall(r'<img src="([^"]+)" srcset="([^"]+)"[^>]*alt="([^"]+)"[^>]*><figcaption>([^<]+)</figcaption>', card("about"))
+    windows = re.findall(r'<img src="([^"]+)" srcset="([^"]+)"[^>]*alt="([^"]+)"[^>]*><figcaption>(.+?)</figcaption>', card("about"))
+    windows = [(*picture, text(caption)) for *picture, caption in windows]
     assert [caption for *_, caption in windows] == list(WINDOWS)
     for source, smaller, described, caption in windows:
         picture, phrase, _ = WINDOWS[caption]
