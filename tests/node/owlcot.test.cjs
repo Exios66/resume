@@ -426,7 +426,10 @@ test('Morningstar writes itself in as he types, and is off the screen long befor
   const there = [100, 300, 500, 700, 900].map((ms) => words(record(ms)).title.length);
   assert.ok(there[0] === 0 && there.at(-1) === 11 && there.every((count, i) => !i || count > there[i - 1]), `letter by letter: ${there}`);
   for (const width of [184, 224]) {
-    for (let ms = 800; ms <= 2400; ms += 100) assert.ok(words(record(ms, true, width)).title.every(({ solid }) => solid === 1), `written at ${ms} ms`);
+    for (let ms = 800; ms <= 2400; ms += 100) {
+      const { title } = words(record(ms, true, width));
+      assert.ok(title.length === 11 && title.every(({ solid }) => solid === 1), `written at ${ms} ms`);
+    }
     for (let ms = 3500; ms <= scene.cycle + 100; ms += 100) {
       const shot = record(ms, true, width);
       assert.equal(words(shot).title.length, 0, `gone at ${ms} ms`);
@@ -518,7 +521,7 @@ test('the racks wake a small dancing Hermes, he makes way for the chat, and Herm
   const poses = new Set();
   for (let ms = 3900; ms < 9800; ms += 100) {
     const shot = record(ms), wings = small(shot);
-    if (!shot.fine.chat) continue;
+    assert.ok(shot.fine.chat, `the screen is there at ${ms} ms`);
     assert.equal(wings.length, 2, `he dances at ${ms} ms`);
     assert.equal(words(shot).chat.length, 0, `no chat yet at ${ms} ms`);
     // Each wing is down, out or up.
@@ -528,7 +531,7 @@ test('the racks wake a small dancing Hermes, he makes way for the chat, and Herm
   // Then he is a small figure beside the name, and stays there while the chat is on.
   for (const width of [184, 224]) for (const ms of [10500, 12000, 15000]) {
     const shot = record(ms, true, width);
-    if (!shot.fine.chat) continue;
+    assert.ok(shot.fine.chat, `the screen is there at ${ms} ms`);
     const { chat } = words(shot), [wing] = small(shot);
     assert.equal(chat.length, 4, `open at ${ms} ms`);
     assert.ok(tall(shot) < .45*tall(record(8000, true, width)), 'he has shrunk');
