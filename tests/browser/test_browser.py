@@ -9923,35 +9923,38 @@ def test_museum_displays_every_space(site, width, height):
 
 
 @pytest.mark.parametrize("engine,width", [("chromium", 375), ("firefox", 1280), ("webkit", 375), ("chromium", 1280)])
-def test_projects_owlcot_plays_once_and_respects_motion_preferences(site, engines, engine, width):
+def test_projects_owlcot_pauses_and_respects_motion_preferences(site, engines, engine, width):
     _, base = site
     page = engines(engine).new_page(viewport={"width": width, "height": 800}, color_scheme="light")
     try:
         page.goto(base + "projects/index.html")
         scene = page.locator(".projects-owlcot")
         canvas = scene.locator("canvas")
-        replay = scene.get_by_role("button", name="Replay Owlcot animation")
+        button = scene.locator("button")
         expect(canvas).to_be_visible()
         snapshot = "el => el.toDataURL()"
+        changed = "(before) => document.querySelector('.projects-owlcot canvas').toDataURL() !== before"
         initial = canvas.evaluate(snapshot)
         page.wait_for_timeout(250)
         assert canvas.evaluate(snapshot) == initial
         scene.scroll_into_view_if_needed()
-        # The crema appears as the shot finishes. The foam-coloured cup is there throughout.
-        finished = """el => Array.from(el.getContext('2d').getImageData(285,48,1,1).data).join() === '204,138,76,255'"""
-        page.wait_for_function(finished, arg=canvas.element_handle(), timeout=12000)
-        page.wait_for_timeout(700)
-        terminal = canvas.evaluate(snapshot)
-        page.wait_for_timeout(250)
-        assert canvas.evaluate(snapshot) == terminal
-        replay.click()
-        assert canvas.evaluate(snapshot) != terminal
+        page.wait_for_function(changed, arg=initial)
+        button.click()
+        expect(button).to_have_accessible_name("Play Owlcot animation")
+        paused = canvas.evaluate(snapshot)
+        page.wait_for_timeout(350)
+        assert canvas.evaluate(snapshot) == paused
+        button.press("Enter")
+        expect(button).to_have_accessible_name("Pause Owlcot animation")
+        page.wait_for_function(changed, arg=paused)
         page.emulate_media(reduced_motion="reduce")
-        expect(replay).to_be_hidden()
-        page.wait_for_function(finished, arg=canvas.element_handle())
-        assert canvas.evaluate(snapshot) == terminal
+        expect(button).to_be_hidden()
+        page.wait_for_function(changed, arg=paused)
+        still = canvas.evaluate(snapshot)
+        page.wait_for_timeout(350)
+        assert canvas.evaluate(snapshot) == still
         page.locator("html").evaluate("el => el.dataset.theme = 'dark'")
-        page.wait_for_function("(before) => document.querySelector('.projects-owlcot canvas').toDataURL() !== before", arg=terminal)
+        page.wait_for_function(changed, arg=still)
         assert scene.bounding_box()["width"] <= width
     finally:
         page.close()

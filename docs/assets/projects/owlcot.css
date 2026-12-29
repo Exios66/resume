@@ -1,41 +1,57 @@
 .projects-owlcot {
-  overflow: hidden;
   margin: clamp(2rem, 5vw, 4rem) 0 0;
-  border: 1px solid var(--rule);
+  position: relative;
+  overflow: hidden;
   border-radius: 16px;
-  background: var(--paper);
+  border: 1px solid var(--rule);
+  background: var(--accent-soft);
 }
 .projects-owlcot figcaption {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .5rem;
-  padding: .45rem clamp(.75rem, 3vw, 1.25rem);
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  place-items: center;
+  height: 48px;
   color: var(--accent);
-  font: 400 .875rem/1.4 var(--mono);
+  font: 400 .875rem/1 var(--mono);
+  letter-spacing: .13em;
+  text-transform: uppercase;
 }
-.projects-owlcot canvas {
-  display: block;
-  width: 100%;
-  height: auto;
-  background: var(--accent-soft);
-  image-rendering: pixelated;
-}
+.projects-owlcot canvas { display: block; width: 100%; height: auto; }
 .projects-owlcot button {
-  min-height: 44px;
-  padding: 0 .65rem;
-  border: 1px solid var(--rule);
-  border-radius: 8px;
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
   color: var(--accent);
-  background: var(--paper);
-  font: inherit;
+  background: transparent;
   cursor: pointer;
 }
-.projects-owlcot button:hover { background: var(--accent-soft); }
-.projects-owlcot button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.projects-owlcot button::before {
+  content: "";
+  width: 11px;
+  height: 13px;
+  border-inline: 3px solid currentColor;
+}
+.projects-owlcot button.paused::before {
+  width: 0;
+  height: 0;
+  border: 7px solid transparent;
+  border-right: 0;
+  border-left: 11px solid currentColor;
+}
+.projects-owlcot button:hover { color: var(--brand); }
+.projects-owlcot button:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+@media (max-width: 620px) {
+  .projects-owlcot figcaption { height: 36px; font-size: .75rem; letter-spacing: .06em; }
+  .projects-owlcot button { padding-left: 7px; }
+}
 @media (prefers-reduced-motion: reduce), (forced-colors: active) {
   .projects-owlcot button { display: none; }
 }
-@media print {
-  .projects-owlcot { display: none; }
-}
+@media print { .projects-owlcot { display: none; } }
