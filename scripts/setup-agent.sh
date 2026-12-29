@@ -154,6 +154,10 @@ main() {
   mv -f "$env_file.tmp" "$env_file"
   say "locale probe: UTF-8 letter match=$probe_result; env.sh forces byte-based C locale"
   . "$env_file"
+  # The agent notes live on the evidence branch. Rendering and testing work without them.
+  if [ -f scripts/evidence/notes.py ]; then
+    python3 scripts/evidence/notes.py pull || say 'could not fetch the agent notes; run python3 scripts/evidence/notes.py pull later' >&2
+  fi
   bash scripts/hillclimb/hc.sh doctor
   say "agent environment ready; source $env_file"
 }
