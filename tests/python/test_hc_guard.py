@@ -89,3 +89,43 @@ def test_archive_shots_fails_loudly_when_evidence_cannot_be_rewritten(tmp_path, 
 def test_hillclimb_shell_avoids_gnu_only_in_place_sed():
     for script in (ROOT / 'scripts').rglob('*.sh'):
         assert not re.search(r'\bsed\s+-i\b', script.read_text()), f'{script}: sed -i differs between GNU and BSD'
+
+
+def test_a_snapshot_keeps_what_another_checkout_published_meanwhile(tmp_path):
+    """The snapshot is shared: copying stale living files over newer published ones would lose them silently."""
+    code = re.search(r'^LIVING=.*\n', HC, re.M)[0] + re.search(r'^living_to_snapshot\(\) \{\n.*?^\}\n', HC, re.M | re.S)[0]
+    snap, origin = tmp_path / '.autoresearch', tmp_path / '.hillclimb-evidence/restored'
+    notes, log = tmp_path / 'autoresearch.md', tmp_path / 'autoresearch.jsonl'
+
+    def snapshot():
+        return subprocess.run(['bash', '-c', 'set -euo pipefail; SNAP=.autoresearch EVID=.hillclimb-evidence; ' + code + 'living_to_snapshot'],
+                              cwd=tmp_path, capture_output=True, text=True)
+
+    notes.write_text('one\ntwo\nthree\nfour\nfive\n')
+    log.write_text('run 1\n')
+    assert snapshot().returncode == 0 and (origin / 'session-notes.md').read_text() == notes.read_text()
+    # Another checkout publishes, and this one pulls it before it takes its own snapshot.
+    (snap / 'session-notes.md').write_text('ONE\ntwo\nthree\nfour\nfive\n')
+    notes.write_text('one\ntwo\nthree\nfour\nFIVE\n')
+    assert snapshot().returncode == 0
+    assert (snap / 'session-notes.md').read_text() == notes.read_text() == 'ONE\ntwo\nthree\nfour\nFIVE\n'
+    # Runs logged only there arrive here. Runs logged in both would share their numbers, so a person renumbers them.
+    (snap / 'session-log.jsonl').write_text('run 1\nrun 2 there\n')
+    assert snapshot().returncode == 0 and log.read_text() == 'run 1\nrun 2 there\n'
+    (snap / 'session-log.jsonl').write_text('run 1\nrun 2 there\nrun 3 there\n')
+    log.write_text('run 1\nrun 2 there\nrun 3 here\n')
+    refused = snapshot()
+    assert refused.returncode == 1 and 'next free numbers' in refused.stdout
+    log.write_text('run 1\nrun 2 there\nrun 3 there\nrun 4 here\n')
+    assert snapshot().returncode == 0 and (snap / 'session-log.jsonl').read_text().count('run 3') == 1
+    # The same line changed in both: nothing is copied until somebody has settled it.
+    (snap / 'session-notes.md').write_text('theirs\n')
+    notes.write_text('mine\n')
+    refused = snapshot()
+    assert refused.returncode == 1 and 'REFUSED' in refused.stdout
+    assert (snap / 'session-notes.md').read_text() == 'theirs\n' and '<<<<<<<' in notes.read_text()
+    again = snapshot()
+    assert again.returncode == 1 and 'still has conflict markers' in again.stdout, 'trying again settles nothing'
+    assert (snap / 'session-notes.md').read_text() == 'theirs\n'
+    notes.write_text('settled\n')
+    assert snapshot().returncode == 0 and (snap / 'session-notes.md').read_text() == 'settled\n'

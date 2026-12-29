@@ -30,8 +30,10 @@
 #   hc.sh probe [--pages a,b]                 discovery probes beyond the audit; appends to autoresearch.probes.jsonl
 #   hc.sh next [--json]                       rank improvement areas from outcomes, probes and weight (Bayesian)
 #   hc.sh verify-evidence [N|all] [--strict]  re-check evidence: commits, check stamps, hashes, verify records
-#   hc.sh snapshot                            copy session files and evidence records into .autoresearch/ to commit
-#   hc.sh restore                             copy .autoresearch/ back to the living files (fresh clone)
+#   hc.sh snapshot                            copy session files and evidence records into .autoresearch/, to publish
+#                                             with python3 scripts/evidence/notes.py push .autoresearch -m "<what it adds>"
+#   hc.sh restore                             fetch .autoresearch/ from the evidence branch and copy it back to the living
+#                                             files (fresh clone)
 #
 # Environment: QUARTO (path to quarto), PLAYWRIGHT_BROWSERS_PATH (preinstalled browsers).
 # Commit messages are plain: no session links, co-author trailers or tool footers (the script refuses them).
@@ -39,9 +41,10 @@ set -euo pipefail
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
 HERE="scripts/hillclimb"
-SNAP=.autoresearch
+SNAP=.autoresearch   # gitignored working copy; it lives on the evidence branch (scripts/evidence/notes.py)
 EVID=.hillclimb-evidence
 SHOTS=.hillclimb-shots
+LIVING="autoresearch.md:session-notes.md autoresearch.ideas.md:ideas-backlog.md autoresearch.jsonl:session-log.jsonl autoresearch.probes.jsonl:probe-log.jsonl"   # living file:its name in the snapshot
 QUARTO_BIN="${QUARTO:-$(command -v quarto || echo /opt/quarto/quarto-1.10.19/bin/quarto)}"
 # Use the same explicit override or Playwright default cache as setup-agent.sh.
 
@@ -52,7 +55,7 @@ metrics() {
   python3 -c 'import json;d=json.load(open("audit.details.json"))["details"];print("non-zero:",{k:v for k,v in d.items() if v} or "none")'
 }
 
-# Copy run N's screenshots to the tracked archive and point its evidence at the copies. Uses a temporary
+# Copy run N's screenshots to the snapshot's archive and point its evidence at the copies. Uses a temporary
 # file: in-place sed takes different arguments in GNU and BSD sed (macOS read the script as a suffix).
 archive_shots() {
   local run=$1 f
@@ -64,7 +67,33 @@ archive_shots() {
       rm -f "$f.tmp"; echo "FAILED: could not point $f at the archived screenshots; it still cites $SHOTS/"; return 1
     fi
   done
-  echo "archived $(ls "$SHOTS"/run-"$run"-* | wc -l | tr -d ' ') screenshot(s) to $SNAP/screenshots/ (commit them with hc.sh snapshot)"
+  echo "archived $(ls "$SHOTS"/run-"$run"-* | wc -l | tr -d ' ') screenshot(s) to $SNAP/screenshots/ (publish them after hc.sh snapshot)"
+}
+
+# Copy the living files into the snapshot. $EVID/restored/ keeps what each one was last in step with: when the
+# snapshot has moved on since (another checkout published), its news is merged in first instead of overwritten.
+living_to_snapshot() {
+  local pair living snap origin
+  mkdir -p "$SNAP" "$EVID/restored"
+  for pair in $LIVING; do
+    living=${pair%%:*}; snap="$SNAP/${pair##*:}"; origin="$EVID/restored/${pair##*:}"
+    [ -f "$living" ] || continue
+    if grep -qE '^(<{7}|>{7}) ' "$living"; then
+      echo "REFUSED: $living still has conflict markers. Settle the marked lines, then run hc.sh snapshot again."
+      return 1
+    fi
+    if [ -f "$origin" ] && [ -f "$snap" ] && ! cmp -s "$origin" "$snap"; then
+      if ! git merge-file -L yours -L "last in step" -L evidence "$living" "$origin" "$snap"; then
+        cp "$snap" "$origin"
+        echo "REFUSED: $living clashes with what another checkout published. Settle the marked lines, then run hc.sh snapshot again."
+        case "$living" in *.jsonl) echo "Both logged runs since: give yours the next free numbers, here and in the names of their evidence and screenshots." ;; esac
+        return 1
+      fi
+    elif [ ! -f "$origin" ] && [ -f "$snap" ] && ! cmp -s "$living" "$snap"; then
+      echo "NOTE: $living did not come from the snapshot and replaces the published $snap (the evidence branch keeps the old one)."
+    fi
+    cp "$living" "$snap"; cp "$living" "$origin"
+  done
 }
 
 # Quarto rewrites every <lastmod> on each render. Keep docs/sitemap.xml unless its pages changed.
@@ -280,8 +309,8 @@ for line in open(sys.argv[1]):
     fi
     if [ "$status" = keep ] && [ -f findings.tsv ]; then cp findings.tsv findings.best.tsv; fi
     shift; ledger log "$@"
-    # A kept run's screenshots and device captures are archived where a fresh clone can see them, and its
-    # record cites those tracked copies (identical bytes, so the recorded hashes still hold).
+    # A kept run's screenshots and device captures are archived in the snapshot, and its
+    # record cites those copies (identical bytes, so the recorded hashes still hold).
     if [ "$status" = keep ]; then archive_shots "$run"; fi ;;
   discard)
     git checkout -- docs 2>/dev/null || true
@@ -299,18 +328,22 @@ for line in open(sys.argv[1]):
   probe) shift; node "$HERE/probes.cjs" --append autoresearch.probes.jsonl "$@" ;;
   next) shift; python3 "$HERE/priorities.py" "$@" ;;
   snapshot)
+    python3 scripts/evidence/notes.py pull "$SNAP"
+    living_to_snapshot
     mkdir -p "$SNAP/evidence"
-    for pair in autoresearch.md:session-notes.md autoresearch.ideas.md:ideas-backlog.md autoresearch.jsonl:session-log.jsonl autoresearch.probes.jsonl:probe-log.jsonl; do
-      [ -f "${pair%%:*}" ] && cp "${pair%%:*}" "$SNAP/${pair##*:}"
-    done
     cp "$EVID"/*.md "$SNAP/evidence/" 2>/dev/null || true
     cp "$EVID"/*.attest.jsonl "$SNAP/evidence/" 2>/dev/null || true
     # Verify records for logged runs (small JSON) travel with the evidence; ad hoc records stay local.
     ls "$EVID"/verify/run-*.json >/dev/null 2>&1 && { mkdir -p "$SNAP/evidence/verify"; cp "$EVID"/verify/run-*.json "$SNAP/evidence/verify/"; }
-    ls -R "$SNAP" ;;
+    python3 scripts/evidence/notes.py status "$SNAP"
+    echo "Read those files, then publish them: python3 scripts/evidence/notes.py push $SNAP -m \"<what this snapshot adds>\"" ;;
   restore)
-    for pair in autoresearch.md:session-notes.md autoresearch.ideas.md:ideas-backlog.md autoresearch.jsonl:session-log.jsonl autoresearch.probes.jsonl:probe-log.jsonl; do
-      if [ -f "$SNAP/${pair##*:}" ] && [ ! -f "${pair%%:*}" ]; then cp "$SNAP/${pair##*:}" "${pair%%:*}"; echo "restored ${pair%%:*}"; fi
+    python3 scripts/evidence/notes.py pull "$SNAP"
+    mkdir -p "$EVID/restored"
+    for pair in $LIVING; do
+      if [ -f "$SNAP/${pair##*:}" ] && [ ! -f "${pair%%:*}" ]; then
+        cp "$SNAP/${pair##*:}" "${pair%%:*}"; cp "$SNAP/${pair##*:}" "$EVID/restored/${pair##*:}"; echo "restored ${pair%%:*}"
+      fi
     done ;;
-  *) sed -n '2,37p' "$0"; exit 2 ;;
+  *) sed -n '2,39p' "$0"; exit 2 ;;
 esac
