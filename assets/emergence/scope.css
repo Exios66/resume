@@ -400,6 +400,10 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   padding-block: 88px max(28px,env(safe-area-inset-bottom));
   background: linear-gradient(transparent, #050a18c9 50%, #050a18f2);
 }
+/* The map is dark already, and its lowest names stand just over the placard: the shade begins with the text, below them. */
+@media (min-height: 511px) {
+  .rotunda:not(.walking):has(.plan[aria-pressed="true"]) .gallery-base { background: linear-gradient(transparent 72px, #050a18c9 60%, #050a18f2); }
+}
 .ways { display: flex; gap: 8px; }
 .museum-name {
   margin-inline: 8px auto; font: 500 22px/1.2 var(--serif); letter-spacing: -.02em; text-shadow: 0 1px 5px #000;

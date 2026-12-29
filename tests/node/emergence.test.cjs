@@ -1395,6 +1395,16 @@ test("the map names each project beside its room, on the page and clear of the o
   }
 });
 
+test("the shade behind the placard starts below the map's lowest names", async () => {
+  const css = readFileSync(path.join(ROOT,"assets/emergence/scope.css"),"utf8");
+  const [,clear] = css.match(/\.plan\[aria-pressed="true"\]\) \.gallery-base \{ background: linear-gradient\(transparent (\d+)px/);
+  // Both the wide and the tall layout leave at least this much over the placard's text, and the names keep above the text.
+  const over = [...css.matchAll(/^ *\.gallery-base \{[^}]*padding-block: (\d+)px/gm)].map(([,px]) => +px);
+  assert.deepEqual(over,[88,72]);
+  assert(+clear>=Math.min(...over));
+  assert.match(readFileSync(path.join(ROOT,"assets/emergence/rotunda.js"),"utf8"),/plan\.setAttribute\("aria-pressed", String\(map\)\)/);
+});
+
 test("a short screen hides how to look round from the eye only", () => {
   const css = readFileSync(path.join(ROOT,"assets/emergence/scope.css"),"utf8");
   const rules = [...css.matchAll(/\.caption \.hint \{([^}]*)\}/g)].map(([,rule]) => rule);
