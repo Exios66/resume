@@ -1382,9 +1382,17 @@ test("the map names each project beside its room, on the page and clear of the o
   Object.assign(globalThis,{ getComputedStyle:() => ({ fontFamily:"Inter" }), document:{ createElement:() => paper(76,76) } });
   const projects = [undefined,"AeroGlobe",undefined,"Wave Laboratory",undefined,"Langton’s Ant","Digital Mailroom"];
   // On a tall screen the names also keep between the toolbar and the placard, however little is left between them.
-  for (const [w,h,free=[0,h]] of [[1440,813],[844,390],[750,1600,[184,1150]],[750,1334,[184,860]],[640,1136,[184,700]]]) {
+  // The dark shade behind the placard's text starts below every name. A wide screen's shade reaches up a share of its height;
+  // a tall screen's starts at the text, and the names already keep above that.
+  const css = readFileSync(path.join(ROOT,"assets/emergence/scope.css"),"utf8");
+  const reach = [...css.matchAll(/--reach: ([^;]+);/g)].map(([,value]) => value);
+  const [,tall] = css.match(/@media \(max-width: 1020px\) \{\s*\.gallery-base \{[^}]*padding-block: (\d+)px/);
+  assert.deepEqual(reach,["min(22dvh,100%)","calc(100% - "+tall+"px)"]);
+  assert.match(css,/@media \(orientation: portrait\) \{ \.rotunda:not\(\.walking\):has\(\.plan\[aria-pressed="true"\]\) \.gallery-base \{ --reach:/);
+  for (const [w,h,free=[0,h]] of [[1440,813],[1280,600],[1280,515],[812,375],[844,390],[750,1600,[184,1150]],[750,1334,[184,860]],[640,1136,[184,700]]]) {
     const canvas = paper(w,h);
     floorPlan(canvas.getContext("2d"),Array(7).fill(paper(76,76)),projects,0,true,free);
+    if (w>h) for (const { text, y, h:size } of canvas.words) assert(y+size*.22<=h*(1-.22),`the shade covers ${text} at ${w} by ${h}`);
     const seen = canvas.words.filter(({ text }) => projects.includes(text));
     assert.deepEqual(seen.map(({ text }) => text).sort(),projects.filter(Boolean).sort());
     for (const a of seen) {
