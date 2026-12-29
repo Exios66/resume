@@ -17,7 +17,7 @@ image-alt: "Digital Mailroom project motif"
 
 [Document routing · Data Science in Human Behavior capstone with American Family Insurance]{.kicker}
 
-[Version 0.10.0]{.tag .status} [UW–Madison · Capstone · February – December 2026]{.tag}
+[Version 0.10.0]{.tag .status} [UW–Madison · Capstone · April – December 2026]{.tag}
 
 ::: {.page-cover cover="digital-mailroom"}
 :::
@@ -160,7 +160,7 @@ Numbers come from the comparison report at [`b878486`](https://github.com/Exios6
 
 ## Results and links
 
-The capstone ran from February to December 2026. Its results are published here as each one is finished. The sorter comparison above is the first, and other experiments are still in development and testing. The classifier work that feeds the pipeline is public too:
+The capstone ran from April to December 2026. Its results are published here as each one is finished. The sorter comparison above is the first, and other experiments are still in development and testing. The classifier work that feeds the pipeline is public too:
 
 - [Mailroom ML](mailroom-ml.qmd): the ModernBERT classifier, its calibration and its routing gate. The case study has the current M9c results; its [technical report](mailroom-ml/report.qmd) has the earlier runs in full.
 - [Mailroom Reloaded](mailroom-reloaded.qmd): a related pipeline that uses that classifier as its first stage.

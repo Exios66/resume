@@ -392,6 +392,7 @@ body{font-size: 15px;}
 .skills dd{margin-bottom: 10px;}
 .date{margin-left: 0;flex-basis: 100%;}
 .head-main .sub, .training .date{margin-left: 0;}
+.head-main .sub{white-space: normal;}
 }
 @media (max-width: 480px){
 .actions{gap: 10px;}

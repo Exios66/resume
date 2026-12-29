@@ -226,10 +226,12 @@ says("saved plan", f"all {plan['test_drivers']:,} test drivers in the same tier 
 
 # Wording: what each headline figure is a gain from
 says("credits boosting separately", "adding driving data to the same boosted model")
-for doc, name in ((README, "README"), (RESUME, "resume")):
-    says(f"{name}: total", f"Gini from {g['glm_traditional']} to {g['gbm']}", doc)
-    stale = [x for x in doc.splitlines() if "Gini from" in x and not quotes(x, f"{share} of ")]
-    checks.append((f"{name}: GLM share", not stale, f"{share} in each line that quotes the Gini; without it {stale}"))
+says("README: total", f"Gini from {g['glm_traditional']} to {g['gbm']}", README)
+stale = [x for x in README.splitlines() if "Gini from" in x and not quotes(x, f"{share} of ")]
+checks.append(("README: GLM share", not stale, f"{share} in each line that quotes the Gini; without it {stale}"))
+# The résumé gives each model's own gain instead of the GLM's share.
+says("resume: boosted gain", f"rose from {g['gbm_traditional']} to {g['gbm']}", RESUME)
+says("resume: GLM gain", f"Poisson GLM's from {g['glm_traditional']} to {g['glm_telematics']}", RESUME)
 says("page description", f"from {g['gbm_traditional']} to {g['gbm']}", PAGE.split("---")[1])
 pins = {part[:40] for part in PAGE.split("Exios66/telematics-risk/blob/")[1:]}
 checks.append(("one pinned commit", len(pins) == 1 and len(next(iter(pins))) == 40, f"pins {sorted(pins)}"))

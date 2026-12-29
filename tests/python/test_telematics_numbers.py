@@ -66,8 +66,8 @@ WRONG_FIGURES = [
     (PAGE, "from 0.34 to 0.74, and", "from 0.28 to 0.74, and", "page description"),
     ("README.md", "captures 61% of that gain", "captures 60% of that gain", "README: GLM share"),
     ("README.md", "captures 61% of that gain", "captures 161% of that gain", "README: GLM share"),
-    ("resume.qmd", "with 61% of the gain", "with -61% of the gain", "resume: GLM share"),
-    ("resume.qmd", "Gini from 0.28 to 0.74", "Gini from 0.28 to 0.76", "resume: total"),
+    ("resume.qmd", "rose from 0.34 to 0.74", "rose from 0.28 to 0.74", "resume: boosted gain"),
+    ("resume.qmd", "GLM's from 0.28 to 0.56", "GLM's from 0.28 to 0.65", "resume: GLM gain"),
     ("docs/projects/telematics-risk.html", "LightGBM, traditional factors: 0.338", "LightGBM, traditional factors: 0.34",
      "drawn gbm_traditional"),
 ]

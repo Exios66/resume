@@ -11,7 +11,7 @@ I studied psychology at both UW–Parkside and UW–Madison. At Parkside, I work
 
 Most of my graduate work at Madison was in data science and data engineering. I used survey responses from 241 people to see how well a language model could predict an individual’s answers. For my capstone with American Family Insurance, I built [Digital Mailroom](projects/digital-mailroom.qmd) and assembled the [Mailroom Dataset](projects/mailroom-corpus-eda.qmd) from 3,302 publicly sourced documents.
 
-I spent five years working in distribution at Meijer, much of it while I was in school. Part of my job was tracking down the source of errors across 64 deliveries a day. I still like that part of the work. When a model misroutes a document, I want to know what it read, where it went wrong and how many other documents it sent to the same place.
+I worked in distribution at Meijer from July 2020 to January 2026, much of it while I was in school. I moved up from warehouse associate to retail loader to individual contributor, trained new staff and kept errors below 1% on outbound loads. I still think about errors that way. When a model misroutes a document, I want to know what it read, where it went wrong and how many other documents it sent to the same place.
 
 ## Interests
 
@@ -27,25 +27,30 @@ I also enjoy building things you can experiment with in a browser. In [Neuron At
 ## Technical skills
 
 ::: {.skills}
-**Languages & Data**
-: Python (pandas, NumPy, scikit-learn, PyTorch, Hugging Face, PyArrow), R, MATLAB, SQL, Parquet, Hive, JavaScript/TypeScript, Git
+**AI Engineering**
+: LangGraph, multi-agent pipelines, MCP servers, tool calling, agent memory, human-in-the-loop review, prompt engineering, LLM evaluation, LLM-as-judge, vLLM, Ollama, OpenRouter, Langfuse, Claude Code
 
-    [Used in [Loss Ledger](projects/loss-ledger.qmd) (SQL), [Mailroom Corpus EDA](projects/mailroom-corpus-eda.qmd) (pandas, PyArrow) and [Neuron Atlas](projects/neuron-atlas.qmd) (TypeScript, PyTorch)]{.used-in}
+    [Used in [Digital Mailroom](projects/digital-mailroom.qmd) (LangGraph, human review), [Claims Desk MCP](projects/claims-desk-mcp.qmd) (MCP server, LLM evaluation) and [RVL-CDIP Classifier](projects/rvl-cdip-classifier.qmd) (prompt engineering)]{.used-in}
 
 **Machine Learning**
-: transformer fine-tuning, neural networks, regularization & penalized models (Lasso/Ridge), ensemble methods (random forests, bagging), resampling methods, model evaluation & calibration, cross-validation, SHAP/feature importance, error analysis, computer vision
+: PyTorch, Hugging Face Transformers, scikit-learn, XGBoost, LightGBM, transformer fine-tuning, confidence calibration, cross-validation, SHAP, NLP, OCR and computer vision, ONNX
 
-    [Used in [Mailroom ML](projects/mailroom-ml.qmd) (fine-tuning, calibration), [Psychometric Digital Twin](projects/psychometric-digital-twin.qmd) (Ridge, random forest, SHAP) and [Telematics Risk Model](projects/telematics-risk.qmd) (boosting)]{.used-in}
+    [Used in [Mailroom ML](projects/mailroom-ml.qmd) (fine-tuning, calibration), [Telematics Risk Model](projects/telematics-risk.qmd) (LightGBM) and [Psychometric Digital Twin](projects/psychometric-digital-twin.qmd) (scikit-learn, SHAP)]{.used-in}
 
-**AI Engineering**
-: LangGraph (LangChain), multi-agent pipelines, LLM evaluation (bias and robustness), prompt engineering, model serving (vLLM, Ollama, LM Studio, OpenRouter), ONNX + FastAPI deployment on Modal
+**Statistics & Data Science**
+: regression (GLM, ridge, elastic net), experimental design, causal inference, hypothesis testing, bootstrap confidence intervals, factor analysis, pandas, NumPy, SciPy, Matplotlib, Jupyter, Quarto
 
-    [Used in [Digital Mailroom](projects/digital-mailroom.qmd) (LangGraph), [Claims Desk MCP](projects/claims-desk-mcp.qmd) (LLM evaluation) and [RVL-CDIP Classifier](projects/rvl-cdip-classifier.qmd) (prompt engineering, vision)]{.used-in}
+    [Used in [Telematics Risk Model](projects/telematics-risk.qmd) (GLMs), [Psychometric Digital Twin](projects/psychometric-digital-twin.qmd) (ridge, factor analysis) and [Loss Ledger](projects/loss-ledger.qmd) (bootstrap intervals)]{.used-in}
 
-**Engineering & Cloud Services**
-: Docker, gRPC, Apache Spark, PySpark, HDFS, shell scripting (bash), pytest, Quarto, CHTC (high-throughput computing), AWS, Azure, GCP
+**Languages & Data Systems**
+: Python, SQL, Go, R, TypeScript/JavaScript, Spark, Kafka, Hadoop HDFS, Parquet, BigQuery, dbt, DuckDB, PostgreSQL, SQLite, Cassandra
 
-    [Used in [MapReduce Reloaded](projects/mapreduce-reloaded.qmd) (gRPC, Docker) and [Mailroom Reloaded](projects/mailroom-reloaded.qmd) (Docker, pytest)]{.used-in}
+    [Used in [Loss Ledger](projects/loss-ledger.qmd) (SQL, dbt, DuckDB, PostgreSQL), [MapReduce Reloaded](projects/mapreduce-reloaded.qmd) (Go) and [Neuron Atlas](projects/neuron-atlas.qmd) (TypeScript)]{.used-in}
+
+**Engineering & Cloud**
+: Docker, gRPC, FastAPI, OAuth, CI/CD (CircleCI, GitHub Actions), pytest, OpenTelemetry, Prometheus, Grafana, Linux, Git, Modal, Google Cloud
+
+    [Used in [MapReduce Reloaded](projects/mapreduce-reloaded.qmd) (gRPC, Docker, CircleCI) and [Claims Desk MCP](projects/claims-desk-mcp.qmd) (OAuth)]{.used-in}
 :::
 
 ## Education
@@ -70,14 +75,14 @@ My [graduate research](research.qmd) included work on language models and survey
 :::
 
 ::: {.degree}
-*B.S., Psychology*
+*B.S., Psychology*, Magna Cum Laude
 
 Concentration: Neuroscience. **GPA: 3.79**
 :::
 
 I minored in sociology and studied cognitive and computational neuroscience, clinical psychology, psychopharmacology, psychometrics and statistics. I also took courses in philosophy, neuroethics and pre-law.
 
-I completed 300 lab hours for my Psychological Research Certification and received the Distinguished Achievement Award in 2025. I made the Provost’s List seven times and the Dean’s List eight times.
+I completed 300 lab hours for my Psychological Research Certification and received the Distinguished Achievement Award in 2025. I made the Dean’s List seven times and the Provost’s List five times.
 :::
 
 ## Research training
