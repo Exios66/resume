@@ -52,8 +52,11 @@ Featured UTM link is in BUILDING.md, "Visitor analytics".
 
 ## Openings and small drawings
 
-The Projects footer scene lives in `assets/projects/`. It loops in view with a pause button and a still for reduced motion and forced colours. Hermes takes his empty cup along and swaps it for the full one, so the last
-frame leads into the first. On wide pages the dot grid follows the screen's pixels. `tests/node/owlcot.test.cjs` draws it without a browser and guards both.
+The Projects footer scene (`assets/projects/`) is a 15-second film of Hermes's coffee break on a wall of dots. `owlcot-scene.js`
+paints any moment of it small, as a pure function of time (`paint`), at night in the dark theme and by day in the light one;
+camera shots, cues and drawing all live there. `owlcot.js` turns that brightness into dots, adds the glow, and plays it in
+view with a pause button, a still for reduced motion and system colours when they are forced. It loads the scene as the
+reader comes near. `tests/node/owlcot.test.cjs` checks the loop, the still and the dot grid without a browser.
 
 - A case study without an opening screenshot starts with `::: {.page-cover cover="<slug>"}`: its card's drawing as a 3:1 band, which the
   card grows into on browsers with cross-page view transitions. Then one primary button.

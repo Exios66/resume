@@ -1,80 +1,83 @@
-// The Projects footer scene, drawn on a plain array instead of a browser canvas.
+// The Projects footer scene. owlcot-scene.js is a pure function of time, so a stand-in canvas that
+// writes down every call is enough to check it without a browser.
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const path = require('node:path');
-const test = require('node:test');
+const { test, before } = require('node:test');
+const { pathToFileURL } = require('node:url');
 
-const source = fs.readFileSync(path.join(__dirname, '../../assets/projects/owlcot.js'), 'utf8');
+let scene;
+before(async () => {
+  scene = await import(pathToFileURL(path.join(__dirname, '../../assets/projects/owlcot-scene.js')));
+});
 
-function surface() {
-  let canvas;
-  const context = {
-    fillStyle: '',
-    fillRect(x, y, w, h) {
-      for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) {
-        if (i >= 0 && j >= 0 && i < canvas.width && j < canvas.height) canvas.cells[j * canvas.width + i] = context.fillStyle;
-      }
+/** Paint one frame. Returns every call and property set, in order, as [name, ...values]. */
+function record(ms, night = true, width = 224) {
+  const calls = [];
+  let depth = 0, deepest = 0;
+  const gradient = (...args) => ({ args, stops: [], addColorStop(...stop) { this.stops.push(stop); } });
+  const context = new Proxy({ canvas: 'itself' }, {
+    get(target, name) {
+      if (name in target) return target[name];
+      if (name.endsWith('Gradient')) return gradient;
+      return (...args) => {
+        if (name === 'save') deepest = Math.max(deepest, ++depth);
+        if (name === 'restore') depth -= 1;
+        calls.push([name, ...args.flat()]);
+      };
     },
-    drawImage() {},
-    createPattern: () => 'dots',
-  };
-  canvas = { cells: [], style: {}, getContext: () => context };
-  return canvas;
+    set(target, name, value) {
+      calls.push([name, ...(value.stops ? [...value.args, ...value.stops.flat()] : [value])]);
+      return true;
+    },
+  });
+  scene.paint(context, width, 90, ms, night);
+  return { calls, depth, deepest };
 }
 
-/** Load the scene at a content width, pixel ratio and theme. frame(ms) returns the logical grid. */
-function scene(width, ratio = 1, theme = 'dark') {
-  const surfaces = [];
-  const element = () => ({ textContent: '...', addEventListener() {}, setAttribute() {}, classList: { toggle() {} } });
-  const canvas = { style: {}, getContext: () => ({ drawImage() {}, fillRect() {}, createPattern: () => 'dots' }) };
-  const figure = { clientWidth: width, querySelector: (q) => (q === 'canvas' ? canvas : element()) };
-  const observer = class { observe() {} };
-  const globals = {
-    document: {
-      querySelector: () => figure, documentElement: {}, addEventListener() {},
-      createElement: () => (surfaces.push(surface()), surfaces.at(-1)),
-    },
-    matchMedia: () => ({ matches: false, addEventListener() {} }),
-    getComputedStyle: () => ({ colorScheme: theme, getPropertyValue: () => '#fe01b1' }),
-    IntersectionObserver: observer, ResizeObserver: observer, MutationObserver: observer,
-    devicePixelRatio: ratio, performance, setTimeout, clearTimeout,
-  };
-  const load = new Function(...Object.keys(globals), `${source}\nreturn { draw, cycle, palette: () => palette };`);
-  const api = load(...Object.values(globals));
-  const grid = surfaces[0];
-  return { ...api, canvas, grid, frame: (ms) => (api.draw(ms), grid.cells.slice()) };
-}
+const colours = (value) => (typeof value === 'string' && value.startsWith('rgba(') ? value.slice(5, -1).split(',').map(Number) : [value]);
+const flat = (frame) => frame.calls.flat().flatMap(colours);
 
-const changed = (a, b) => a.filter((cell, i) => cell !== b[i]).length;
-
-test('the loop closes without a jump', () => {
-  for (const width of [333, 1118]) {
-    const { frame, cycle } = scene(width);
-    // Only the wing that types the first key may move.
-    assert.ok(changed(frame(cycle - 1), frame(0)) <= 20, `${width}px`);
+test('every frame is finite and leaves the canvas as it found it', () => {
+  for (const night of [true, false]) {
+    for (let ms = 0; ms < scene.cycle; ms += 40) {
+      const frame = record(ms, night);
+      assert.equal(frame.depth, 0, `unbalanced save at ${ms} ms`);
+      const bad = frame.calls.find((call) => call.some((value) => (typeof value === 'number' && !Number.isFinite(value)) || String(value).includes('NaN')));
+      assert.equal(bad, undefined, `${ms} ms: ${bad}`);
+    }
   }
 });
 
-test('one canvas pixel covers a whole number of screen pixels on wide pages', () => {
-  for (const [width, ratio] of [[1118, 1], [1118, 2], [1118, 3], [1022, 1], [1022, 2]]) {
-    const { canvas } = scene(width, ratio);
-    const zoom = parseFloat(canvas.style.width) * ratio / canvas.width;
-    assert.equal(zoom, Math.round(zoom), `${width}px at ${ratio}x`);
-    const over = parseFloat(canvas.style.width) - width;
-    assert.ok(over >= 0 && over < 5, `${width}px at ${ratio}x runs ${over}px past the frame`);
+test('the loop closes: the last frame draws what the first one draws', () => {
+  for (const night of [true, false]) {
+    const first = flat(record(0, night)), last = flat(record(scene.cycle - 0.5, night));
+    assert.equal(last.length, first.length);
+    first.forEach((value, i) => {
+      if (typeof value === 'number') assert.ok(Math.abs(value - last[i]) < 1.5, `value ${i}: ${last[i]} then ${value}`);
+      else assert.equal(last[i], value);
+    });
   }
-  const phone = scene(333, 3).canvas;
-  assert.equal(phone.width, 184 * 5);
-  assert.equal(phone.style.width, '');
 });
 
-test('the cup stands out from his plumage while he sips', () => {
-  for (const theme of ['dark', 'light']) {
-    const { frame, grid, palette } = scene(1118, 1, theme);
-    const cells = frame(8110), left = grid.width - 47 - 13 - 4;
-    const at = (x, y) => palette().indexOf(cells[y * grid.width + x]);
-    // The rim, the coffee under it and the gap above it.
-    assert.deepEqual([at(left + 3, 52), at(left + 3, 53)], [0, 4], theme);
-    assert.notEqual(at(left + 3, 54), at(left + 3, 53), theme);
+test('a frame depends only on its time', () => {
+  const alone = JSON.stringify(record(6000).calls);
+  record(9000); record(100, false);
+  assert.equal(JSON.stringify(record(6000).calls), alone);
+});
+
+test('pink belongs to the coffee: it is on the still and on no frame before the sip', () => {
+  const pink = (ms) => record(ms).calls.some(([name, value]) => name === 'fillStyle' && /^rgba\(\d+,255,0,(1|0\.[1-9])/.test(String(value)));
+  assert.ok(pink(scene.poster));
+  for (let ms = 0; ms < 8400; ms += 100) assert.ok(!pink(ms), `${ms} ms`);
+});
+
+test('on wide pages one canvas pixel covers a whole number of screen pixels', () => {
+  const cell = 5;
+  for (const [width, ratio] of [[1118, 1], [1118, 1.1], [1118, 2], [1118, 3], [1022, 1], [1022, 2]]) {
+    const { count, css } = scene.columns(width, ratio, cell);
+    const zoom = css * ratio / (count * cell);
+    assert.ok(Math.abs(zoom - Math.round(zoom)) < 1e-9, `${width}px at ${ratio}x`);
+    assert.ok(css >= width - 1e-9 && css - width < cell * zoom / ratio + 1e-9, `${width}px at ${ratio}x is ${css}px wide`);
   }
+  assert.deepEqual(scene.columns(333, 3, cell), { count: 184, css: 0 });
 });

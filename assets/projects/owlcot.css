@@ -24,7 +24,8 @@
   letter-spacing: 0;
   text-align: left;
 }
-.projects-owlcot canvas { display: block; width: 100%; height: auto; }
+/* The scene loads as the reader comes near; the ratio holds its place until then. */
+.projects-owlcot canvas { display: block; width: 100%; height: auto; aspect-ratio: 224 / 90; }
 .projects-owlcot button {
   position: absolute;
   right: 0;
@@ -55,6 +56,7 @@
 .projects-owlcot button:hover { color: var(--brand); }
 .projects-owlcot button:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
 @media (max-width: 620px) {
+  .projects-owlcot canvas { aspect-ratio: 184 / 90; }
   .projects-owlcot figcaption { height: 40px; letter-spacing: .04em; }
   .projects-owlcot button { padding-left: 7px; }
 }

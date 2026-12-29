@@ -9988,13 +9988,14 @@ def test_projects_owlcot_pauses_and_respects_motion_preferences(site, engines, e
         expect(button).to_be_hidden()
         expect(dots).to_have_text("...")
         page.wait_for_function(changed, arg=paused)
-        # Wait for the reduced-motion frame to show both signature pink hearts.
+        # Wait for the reduced-motion frame to show the signature pink hearts.
         page.wait_for_function("""() => {
           const c = document.querySelector('.projects-owlcot canvas');
           const pixels = c.getContext('2d').getImageData(0,0,c.width,c.height).data;
           const pink = new Set();
           for (let i=0; i<pixels.length; i+=4) {
-            if (pixels[i]===254 && pixels[i+1]===1 && pixels[i+2]===177)
+            // Dots glow by night, so allow for the light that they add to each other.
+            if (pixels[i]>=240 && pixels[i+1]<=60 && pixels[i+2]>=150)
               pink.add(Math.floor((i/4%c.width)/5));
           }
           return pink.size >= 10;
@@ -10020,7 +10021,7 @@ def test_projects_owlcot_forced_colors(site, width, scheme):
         scene.scroll_into_view_if_needed()
         canvas = scene.locator("canvas")
         expect(scene.locator("button")).to_be_hidden()
-        # Sample the background and a heart inside the dot grid, away from its seams.
+        # The corner stays bare, and the hearts take the link colour.
         system_pixels = """() => {
           const c = document.querySelector('.projects-owlcot canvas');
           const probe = document.createElement('span');
@@ -10029,11 +10030,14 @@ def test_projects_owlcot_forced_colors(site, width, scheme):
           const style = getComputedStyle(probe);
           const expected = [style.backgroundColor, style.color];
           probe.remove();
+          const {data} = c.getContext('2d').getImageData(0,0,c.width,c.height);
           const pixel = (x,y) => {
-            const rgba = c.getContext('2d').getImageData(x*5+2,y*5+2,1,1).data;
-            return 'rgb(' + rgba.slice(0,3).join(', ') + ')';
+            const i = ((y*5+2)*c.width+x*5+2)*4;
+            return `rgb(${data[i]}, ${data[i+1]}, ${data[i+2]})`;
           };
-          return pixel(0,0) === expected[0] && pixel(c.width/5-60,27) === expected[1];
+          let hearts = 0;
+          for (let y=0; y<c.height/5; y++) for (let x=0; x<c.width/5; x++) hearts += pixel(x,y) === expected[1];
+          return pixel(0,0) === expected[0] && hearts >= 60;
         }"""
         page.wait_for_function(system_pixels, timeout=3000)
         original = canvas.evaluate("c => c.toDataURL()")
