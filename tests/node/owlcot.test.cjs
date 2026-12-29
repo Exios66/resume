@@ -164,11 +164,45 @@ test('Hermes leaves the cup on the sill throughout the pivot', () => {
   }
 });
 
-test('the Morningstar header stays inside the terminal and clears for the results', () => {
-  const pixels = ms => record(ms).calls.filter(([op,x,y,w,h]) =>
-    op === 'fillRect' && x>=0 && x<47 && y>=0 && y<5 && w===1 && h===1);
-  const header = pixels(1200);
-  assert.ok(header.length > 90);
-  assert.deepEqual(pixels(0), header);
-  assert.equal(pixels(3000).length, 0);
+/** The dots of each sharp word in a frame: [plaque, title], drawn on the wall's own grid. */
+function words(calls) {
+  const found = [];
+  calls.forEach(([name, ...transform], i) => {
+    if (name !== 'setTransform' || transform.join() !== '1,0,0,1,0,0' || calls[i + 1][0] !== 'fillStyle') return;
+    const dots = [];
+    for (let n = i + 2; calls[n]?.[0] === 'fillRect' && calls[n][3] === 1 && calls[n][4] === 1; n += 2) dots.push(calls[n].slice(1, 3));
+    if (dots.length) found.push(dots);
+  });
+  return found;
+}
+const span = (dots, axis) => [Math.min(...dots.map((dot) => dot[axis])), Math.max(...dots.map((dot) => dot[axis])) + 1];
+
+test('the Morningstar title lands on whole dots inside the monitor, on a phone and on a desktop', () => {
+  for (const [width, columns] of [[184, 45], [192, 45], [224, 55], [280, 55]]) {
+    for (const ms of [0, 900, 1700, 18600, 19000, 19300, 19700]) {
+      const { calls } = record(ms, true, width);
+      const [plaque, title] = words(calls);
+      assert.ok(plaque && title, `both words at ${width} dots, ${ms} ms`);
+      assert.ok([...plaque, ...title].flat().every(Number.isInteger), 'whole dots');
+      const [left, right] = span(title, 0), [top, bottom] = span(title, 1);
+      assert.equal(right - left, columns);
+      assert.equal(bottom - top, 7);
+      // The glass of the monitor, through the camera that was set when it was drawn.
+      const glass = calls.findIndex(([name, x, y, w]) => name === 'roundRect' && x === 29.8 && w === 47.4);
+      const [, zoom, , , , dx, dy] = calls.slice(0, glass).findLast(([name, scale]) => name === 'setTransform' && scale !== 1);
+      const [, x, y, w, h] = calls[glass];
+      assert.ok(left >= x*zoom + dx + 2 && right <= (x + w)*zoom + dx - 2, `margins at ${width} dots, ${ms} ms`);
+      assert.ok(top > y*zoom + dy && bottom < (y + h)*zoom + dy);
+    }
+  }
+});
+
+test('the chart shares the screen with the title and follows the typing', () => {
+  // The curve is the longest line drawn in the chart's corner of the monitor.
+  const points = (ms) => record(ms).calls.filter(([name, x, y]) => name === 'lineTo' && x > 48.4 && x < 73 && y > -37 && y < -21).length;
+  assert.ok(points(0) < points(900) && points(900) < points(1700), 'it grows as he types');
+  for (const ms of [1900, 18600, 19300]) {
+    assert.ok(points(ms) >= 60, `whole curve at ${ms} ms`);
+    assert.equal(words(record(ms).calls).length, 2, `title at ${ms} ms`);
+  }
 });

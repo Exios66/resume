@@ -31,7 +31,7 @@ const pulse = (t, a, b, c, d) => ramp(t, a, b)*(1-ramp(t, c, d));
 const spring = (t, at, size, pace = 15, fade = 6) => t<at ? 0 : size*Math.sin((t-at)*pace)*Math.exp((at-t)*fade);
 const rand = n => { const s = Math.sin(n*127.1+311.7)*43758.5453; return s-Math.floor(s); };
 
-let g, night;
+let g, night, lens;
 // Every value is a pair: by night, by day.
 const pick = v => Array.isArray(v) ? v[night ? 0 : 1] : v;
 const tone = (v, a = 1, p = 0) => `rgba(${Math.round(255*pick(v))},${Math.round(255*p)},0,${pick(a)})`;
@@ -261,54 +261,67 @@ function cable(t) {
 }
 
 const INK = [.95, .98], SOFT = [.42, .55];
-// The dawn over pines from the museum terminal, in the monitor's 41-cell width.
-const morningstar = [
-  "#...#.###.##..#..#.###.#..#..##.###.###..#..##.",
-  "##.##.#.#.#.#.##.#..#..##.#.#...#....#..#.#.#.#",
-  "#.#.#.#.#.##..#.##..#..#.##.#.#.###..#..###.##.",
-  "#...#.#.#.#.#.#..#..#..#..#.#.#...#..#..#.#.#.#",
-  "#...#.###.#.#.#..#.###.#..#..##.###..#..#.#.#.#"
+// MORNINGSTAR in two widths. A frame with room takes the wide one, a phone the narrow one.
+const WIDE = [
+  "#...#..##..###..#...#.#.#...#..###..###.#####..##..###.",
+  "##.##.#..#.#..#.##..#.#.##..#.#....#......#...#..#.#..#",
+  "#.#.#.#..#.#..#.##..#.#.##..#.#....#......#...#..#.#..#",
+  "#.#.#.#..#.###..#.#.#.#.#.#.#.#.##..##....#...####.###.",
+  "#...#.#..#.#.#..#..##.#.#..##.#..#....#...#...#..#.#.#.",
+  "#...#.#..#.#..#.#..##.#.#..##.#..#....#...#...#..#.#..#",
+  "#...#..##..#..#.#...#.#.#...#..##..###....#...#..#.#..#"
 ];
-
-function dawn(t) {
-  const y = -27-3*ramp(t, .08, 1.7);
-  glow(56, y, 8, .32);
-  box(55.5, y-3, 1, 7, INK);
-  box(53, y, 6, 1, INK);
-  for (const x of [38, 42, 46, 50, 62, 66, 70, 74]) {
-    const h = 3+rand(x)*4;
-    shape([x-3,-22], [x,-22-h], [x+3,-22]); fill(SOFT);
-  }
-  at(36.4, -43.6, 0, .84, 1, () => lettering(morningstar, 0, 0, INK));
+const NARROW = [
+  "#...#.###.##..#..#.#.#..#.###.###.###.###.##.",
+  "##.##.#.#.#.#.##.#.#.##.#.#...#....#..#.#.#.#",
+  "#.#.#.#.#.#.#.##.#.#.##.#.#...#....#..#.#.#.#",
+  "#.#.#.#.#.##..#.##.#.#.##.#.#.###..#..###.##.",
+  "#...#.#.#.#.#.#.##.#.#.##.#.#...#..#..#.#.#.#",
+  "#...#.#.#.#.#.#..#.#.#..#.#.#...#..#..#.#.#.#",
+  "#...#.###.#.#.#..#.#.#..#.###.###..#..#.#.#.#"
+];
+// One dot of the wall for each dot of a letter, wherever the camera stands, so the strokes stay even.
+function sharp(rows, x, y, ink) {
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+  lettering(rows, Math.round(lens.x+x*lens.zoom-rows[0].length/2), Math.round(lens.y+y*lens.zoom), ink);
+  g.restore();
 }
 
+// The curve settles from the left, led by a morning star.
+const CHART = {x: 47.5, y: -20.5, w: 27, h: 14.4};
+const curve = u => [CHART.x+1+u*(CHART.w-3), CHART.y-1.2-(CHART.h-2)*Math.exp(-3.6*u)-1.1*Math.sin(u*31)*(1-u)];
+function chart(drawn, t) {
+  const {x, y, w, h} = CHART;
+  box(x, y-h, .8, h, SOFT); box(x, y, w, .8, SOFT);
+  g.beginPath();
+  for (let i = 0; i<=60*drawn; i++) i ? g.lineTo(...curve(i/60)) : g.moveTo(...curve(0));
+  stroke(INK, 1.1);
+  const [sx, sy] = curve(Math.floor(60*drawn)/60), r = 2.3+.5*Math.sin(t*TAU*.75);
+  glow(sx, sy, 6, .4);
+  shape([sx, sy-r], [sx+.6, sy-.6], [sx+r, sy], [sx+.6, sy+.6], [sx, sy+r], [sx-.6, sy+.6], [sx-r, sy], [sx-.6, sy-.6]); fill(1);
+}
+
+// He types, and the chart follows the keys.
 function prompt(typed, t) {
-  dawn(typed);
-  shape([38, -36], [40.6, -34.4], [38, -32.8]); fill(INK);
+  chart(seg(typed, .3, 1.84), t);
+  shape([31.5, -36.4], [34.1, -34.8], [31.5, -33.2]); fill(INK);
+  const keys = clamp(Math.floor((typed-.14)/.18), 0, 9), place = i => i<4 ? [35.5+i*2.6, -35.7] : [32+(i-4)*2.6, -31.7];
   for (let i = 0; i<9; i++) {
     const u = seg(typed, .2+i*.18, .32+i*.18);
-    if (u) box(42.5+i*3, -35.3, 2.2, 1.8, INK, u);
+    if (u) box(...place(i), 1.8, 1.8, INK, u);
   }
-  const caret = 42.5+3*clamp(Math.floor((typed-.14)/.18), 0, 9);
-  if (Math.floor(t*2+.5)%2===0 || typed>.2) box(caret, -36.2, 1.3, 3.4, INK);
+  if (Math.floor(t*2+.5)%2===0 || typed>.2) { const [x, y] = place(keys); box(x, y-.9, 1.3, 3.4, INK); }
 }
 
 // A log scrolls on the left while a curve settles on the right.
 function results(t) {
   const age = t-T.enter, scroll = Math.min(age, T.done-T.enter)*5.5;
   for (let i = 0; i<18; i++) {
-    const y = -27+i*3.1-Math.max(0, scroll-15);
-    if (i*3.1<scroll && y>-44) box(38, y-(i*3.1<15 ? 15 : 15), 4+rand(i)*9, 1.4, i%4===0 ? INK : SOFT);
+    const y = -39-Math.max(0, scroll-15)+i*3.1;
+    if (i*3.1<scroll && y>-38) box(31.5, y, 4+rand(i)*8, 1.4, i%4===0 ? INK : SOFT);
   }
-  const drawn = seg(t, T.enter+.2, T.done);
-  g.beginPath();
-  for (let i = 0; i<=60*drawn; i++) {
-    const u = i/60, y = -25.5-15*Math.exp(-3.6*u)-1.1*Math.sin(u*31)*(1-u);
-    i ? g.lineTo(54+u*20, y) : g.moveTo(54, y);
-  }
-  stroke(INK, 1.1);
-  box(53, -43, .7, 18.5, SOFT); box(53, -24.8, 22, .7, SOFT);
-  if (t>T.done) { const p = ramp(t, T.done, T.done+.25); g.beginPath(); g.moveTo(62, -36); g.lineTo(64.5, -33.4); g.lineTo(69, -39); stroke(INK, 1.7, p); }
+  chart(seg(t, T.enter+.2, T.done), t);
+  if (t>T.done) { const p = ramp(t, T.done, T.done+.25); g.beginPath(); g.moveTo(60.5, -30.8); g.lineTo(63, -28.2); g.lineTo(67.5, -33.8); stroke(INK, 1.7, p); }
 }
 
 // Hand-lettered Wisconsin keepsake, drawn on the same dot grid as the terminal.
@@ -335,6 +348,7 @@ function lettering(rows, x, y, ink) {
 }
 
 function plaque() {
+  g.save(); g.translate(-6, 0);
   shape([5,-43], [17,-50], [29,-43]); stroke(EDGE, 1);
   box(16,-51,2,2,BRIGHT);
   box(3,-43,29,23,EDGE);
@@ -343,21 +357,23 @@ function plaque() {
   box(12,-31,11,1,EDGE);
   box(15,-30,5,1,EDGE);
   lettering(varsity, 12, -40, PAPER);
-  lettering(alumni, 5, -27, night ? 1 : 0);
+  g.restore();
+  sharp(alumni, 11.5, -27, night ? 1 : 0);
 }
 
 function desk(t) {
   const flash = pulse(t, T.enter-.02, T.enter+.05, T.enter+.1, T.enter+.6);
-  box(30, -15, 66, 2.4, [.42, .2]); box(34, -13, 2.4, 13, STEEL); box(89, -13, 2.4, 13, STEEL);
+  box(24, -15, 72, 2.4, [.42, .2]); box(28, -13, 2.4, 13, STEEL); box(89, -13, 2.4, 13, STEEL);
   box(36, -9, 12, 9, [.13, .6]); box(39, -6.5, 6, 1, EDGE);
-  box(53, -20, 6, 5, STEEL); box(48, -16.4, 16, 1.6, [.4, .4]);
-  round(33, -47, 46, 28, 2); fill([.17, .3]); stroke(EDGE, .9);
-  round(35.2, -45, 41.6, 23.6, 1); fill([.05, .1]);
+  box(50.5, -19, 6, 4, STEEL); box(45.5, -16.4, 16, 1.6, [.4, .4]);
+  round(28, -47, 51, 29.4, 2); fill([.17, .3]); stroke(EDGE, .9);
+  round(29.8, -45.2, 47.4, 25.8, 1); fill([.05, .1]);
   g.save(); g.clip();
   if (t>=T.enter && t<T.clear) results(t); else prompt(t<T.enter ? t : 0, t);
-  box(33, -47, 46, 28, 1, flash*(night ? .45 : .14));
+  sharp(lens.width<219 ? NARROW : WIDE, 53.5, -43.9, INK);
+  box(28, -47, 51, 29.4, 1, flash*(night ? .45 : .07));
   g.restore();
-  glow(56, -33, 44, .3+(night ? .25 : 0)*flash);
+  glow(53.5, -33, 44, .3+(night ? .25 : 0)*flash);
   // Keyboard
   round(74, -17.2, 19, 2.2, .8); fill([.55, .25]);
   for (let i = 0; i<6; i++) box(75.6+i*2.8, -17, 1.7, .8, [.9, .8], .8);
@@ -838,6 +854,7 @@ export function paint(context, width, height, ms, isNight) {
   const haste = .72*pulse(t, 2.05, 2.35, 3.05, 3.4);
   const jolt = spring(t, T.enter, 1.1, 34, 9)+spring(t, T.land, 1.6, 30, 8)+spring(t, T.landBack, 1.3, 30, 8)+spring(t, T.landHome, .8, 30, 9);
   const floor = fy*height+jolt;
+  lens = {width, zoom, x: width/2-cx*zoom, y: floor};
   const view = (px, pz) => g.setTransform(zoom*pz, 0, 0, zoom*pz, width/2-px*zoom*pz, floor);
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.lineJoin = g.lineCap = "round";
