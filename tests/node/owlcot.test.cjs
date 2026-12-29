@@ -622,6 +622,7 @@ test('he wears the colours of the room, by night and by day, and stands clear of
   }
   for (const part of 'CDW') assert.ok(read(skins.night[part])[1] < read(skins.day[part])[1], 'dimmer at night');
   const [dark, light] = [true, false].map((night) => new Set(small(record(9000, night)).canvas.squares.map(([colour]) => colour.split(' ')[0])));
+  assert.ok(dark.size >= 6 && light.size >= 6, 'he is drawn in both');
   assert.ok([...dark].every((hex) => sprite.INKS.night.includes(hex)) && [...light].every((hex) => sprite.INKS.day.includes(hex)), 'each theme uses its own skin');
 });
 
@@ -631,6 +632,7 @@ test('his squares are enlarged by a whole number and only ever taken down, so th
     const across = him.dancing ? sprite.WIDE : 10, by = him.canvas.width/across, on = him.wide*(room.right - room.left)/36*size;
     assert.ok(Number.isInteger(by), `${by} pixels to a square`);
     assert.ok(him.canvas.width >= on - 1 && him.canvas.width < on + across + 1, `${him.canvas.width} pixels taken down to ${on.toFixed(1)}`);
+    assert.ok(him.canvas.squares.length > 20, `he is drawn at ${ms} ms`);
     assert.ok(him.canvas.squares.every(([, ...at]) => at.every((value) => value%by === 0)), 'whole squares');
   }
 });
@@ -725,7 +727,7 @@ test('the espresso machine stands in a kitchen, which never covers the window he
   // The camera's right edge while he looks out at the city
   for (const width of [184, 224, 280]) for (let ms = 16600; ms <= 20200; ms += 200) {
     const { calls } = record(ms, true, width), at = calls.findIndex(([name, x, , w]) => name === 'fillRect' && x === 346 && w === 86);
-    if (at < 0) continue;
+    assert.ok(at > 0, `the kitchen is drawn at ${ms} ms`);
     const [, zoom, , , , dx] = calls.slice(0, at).findLast(([name, scale, , , , x]) => name === 'setTransform' && scale !== 1 && x !== 0);
     assert.ok(346*zoom + dx >= width, `the kitchen is out of the frame at ${ms} ms on a wall of ${width}`);
   }
