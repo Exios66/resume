@@ -7019,7 +7019,7 @@ def test_museum_survives_a_seeded_chaos_run(site, engines, engine, seed, options
     _, base = site
     touch = options.get("touch", False)
     # Keep the desktop viewport affordable on software renderers. The soak
-    # (.10x/reviews/museum/chaos.py) covers 1280 px on the GPU.
+    # (tests/browser/museum_soak.py) covers 1280 px on the GPU.
     context = engines(engine).new_context(viewport={"width": 375, "height": 760} if touch else {"width": 1024, "height": 640},
                                           has_touch=touch, is_mobile=touch, reduced_motion="reduce")
     try:
@@ -7030,7 +7030,7 @@ def test_museum_survives_a_seeded_chaos_run(site, engines, engine, seed, options
 
 
 def test_the_soak_does_not_pass_where_nothing_was_drawn_in_3d(site):
-    """The soak tool (.10x/reviews/museum/chaos.py), run as its own command in a browser without WebGL 2, sees only the
+    """The soak tool (tests/browser/museum_soak.py), run as its own command in a browser without WebGL 2, sees only the
     guide. That is reported as a failure, not as a clean run."""
     blind = """import runpy, sys
 from playwright.sync_api import Browser
@@ -7042,7 +7042,7 @@ def new_context(self, **options):
 Browser.new_context = new_context
 del sys.argv[0]
 runpy.run_path(sys.argv[0], run_name="__main__")"""
-    run = subprocess.run([sys.executable, "-c", blind, str(ROOT / ".10x/reviews/museum/chaos.py"), "--swiftshader", "--seeds", "1", "--steps", "8"],
+    run = subprocess.run([sys.executable, "-c", blind, str(ROOT / "tests/browser/museum_soak.py"), "--swiftshader", "--seeds", "1", "--steps", "8"],
                          capture_output=True, text=True, timeout=180)
     assert run.returncode == 1 and run.stdout, run.stderr
     result = json.loads(run.stdout.splitlines()[0])

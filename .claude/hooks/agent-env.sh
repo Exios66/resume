@@ -24,4 +24,9 @@ elif [ "$registered" = yes ]; then
 else
   echo "Could not register .autoresearch-tools/env.sh with the session; source it before rendering or auditing."
 fi
+# The agent notes live on the evidence branch; refresh the working copy in .10x/ (your edits are kept).
+if [ -f scripts/evidence/notes.py ]; then
+  python3 scripts/evidence/notes.py pull --timeout 40 2>&1 ||
+    echo "The agent notes in .10x/ were not refreshed. Run 'python3 scripts/evidence/notes.py pull' before relying on them."
+fi
 exit 0

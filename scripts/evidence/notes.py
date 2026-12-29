@@ -1,0 +1,243 @@
+#!/usr/bin/env python3
+"""Fetch and publish the agent notes, which live on the ``evidence`` branch and not on ``main``.
+
+``.10x/`` (the agent wiki, metrics, specs and decisions) and ``.autoresearch/`` (the hill-climb
+snapshot) are kept at those same paths on ``evidence``, so review bots never read them. On a source
+branch both are gitignored working copies that this script fills and publishes:
+
+    python3 scripts/evidence/notes.py pull                              # fetch or refresh .10x
+    python3 scripts/evidence/notes.py pull .autoresearch                # the hill-climb snapshot (76 MB)
+    python3 scripts/evidence/notes.py status                            # what you changed since the last pull
+    python3 scripts/evidence/notes.py push -m "Say what #270 changed"   # publish your .10x edits
+
+``pull`` keeps your edits: a file changed on both sides is merged, and lines that clash are left
+between conflict markers for you to settle. ``push`` pulls first, then adds one commit to the branch;
+it never rewrites it. Fetching goes through a small repository of its own inside ``.git``, so your
+checkout, index and branches are untouched and a shallow clone stays small.
+The branch is public with the repository, so read your changes before you publish them.
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from publish import BRANCH, LARGE, REFUSED  # noqa: E402
+
+FOLDERS = (".10x", ".autoresearch")
+SCRATCH = ".10x/evidence/"  # captures on their way to reviews/, published by publish.py
+BINARY = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".mp4", ".webm", ".mov", ".log", ".zip", ".pdf"}
+PRIVATE = re.compile(rb"claude\.ai/code/session_[0-9A-Za-z]{6,}")
+CONFLICT = re.compile(rb"^(<{7}|>{7}) ", re.M)
+Files = dict[str, str]  # path -> blob id
+
+
+class Notes:
+    """The checkout and its side repository, which holds only the newest state of the evidence branch."""
+
+    def __init__(self, remote: str, timeout: int):
+        self.root = Path(self._run("git", "rev-parse", "--show-toplevel").decode().strip())
+        os.chdir(self.root)
+        self.timeout = timeout
+        self.url = self._run("git", "remote", "get-url", remote).decode().strip()
+        self.dir = Path(self._run("git", "rev-parse", "--absolute-git-dir").decode().strip()) / "agent-notes.git"
+        if not (self.dir / "HEAD").is_file():
+            self._run("git", "init", "--quiet", "--bare", str(self.dir))
+        self.tip = ""
+
+    def _run(self, *args: str, data: bytes | None = None, env: dict | None = None, codes: tuple = (0,)) -> bytes:
+        try:
+            done = subprocess.run(args, input=data, capture_output=True, env=env, timeout=getattr(self, "timeout", None))
+        except subprocess.TimeoutExpired:
+            sys.exit(f"{' '.join(args[:4])} took longer than {self.timeout} seconds")
+        if done.returncode not in codes:
+            sys.exit(f"{' '.join(args)} failed:\n{done.stderr.decode(errors='replace').strip()}")
+        return done.stdout
+
+    def git(self, *args: str, **kwargs) -> bytes:
+        return self._run("git", f"--git-dir={self.dir}", *args, **kwargs)
+
+    def fetch(self) -> None:
+        self.git("fetch", "--quiet", "--depth=1", "--filter=blob:none", self.url, f"+refs/heads/{BRANCH}:refs/heads/{BRANCH}")
+        self.tip = self.git("rev-parse", f"refs/heads/{BRANCH}").decode().strip()
+
+    def tree(self, commit: str, folder: str) -> Files:
+        if not commit:
+            return {}
+        rows = self.git("ls-tree", "-r", "-z", commit, "--", f"{folder}/").decode().split("\0")
+        return {row.split("\t", 1)[1]: row.split()[2] for row in rows if row}
+
+    def base(self, folder: str) -> str:
+        """The commit this checkout's copy came from, or nothing before the first pull."""
+        return self.git("for-each-ref", "--format=%(objectname)", f"refs/base/{folder.lstrip('.')}").decode().strip()
+
+    def set_base(self, folder: str, commit: str) -> None:
+        self.git("update-ref", f"refs/base/{folder.lstrip('.')}", commit)
+
+    def local(self, folder: str) -> Files:
+        found = [p for p in sorted((self.root / folder).rglob("*")) if (p.is_file() or p.is_symlink()) and p.name != ".DS_Store"]
+        names = [name for name in (p.relative_to(self.root).as_posix() for p in found) if not name.startswith(SCRATCH)]
+        for name in names:
+            if (self.root / name).is_symlink():
+                sys.exit(f"refusing {name}: it is a symbolic link; copy the file in instead")
+        if not names:
+            return {}
+        listed = "\n".join(str(self.root / name) for name in names).encode()
+        return dict(zip(names, self.git("hash-object", "-w", "--no-filters", "--stdin-paths", data=listed).decode().split()))
+
+    def read(self, blob: str) -> bytes:
+        return self.git("cat-file", "blob", blob)
+
+    def write(self, files: Files) -> None:
+        """Put these blobs at their paths. One checkout of one tree, so that git downloads all missing blobs together."""
+        if not files:
+            return
+        with tempfile.TemporaryDirectory() as scratch:
+            env = {**os.environ, "GIT_INDEX_FILE": str(Path(scratch) / "list")}
+            rows = "".join(f"100644 {blob}\t{name}\0" for name, blob in files.items()).encode()
+            self.git("update-index", "-z", "--index-info", data=rows, env=env)
+            tree = self.git("write-tree", "--missing-ok", env=env).decode().strip()
+            env["GIT_INDEX_FILE"] = str(Path(scratch) / "checkout")
+            self.git(f"--work-tree={self.root}", "-c", "core.autocrlf=false", "read-tree", "--reset", "-u", tree, env=env)
+
+    def merge(self, name: str, mine: str, base: str, theirs: str) -> bool:
+        """Merge a file both sides changed into the working copy. False when lines clash or it is not text."""
+        if Path(name).suffix.lower() in BINARY:
+            return False
+        with tempfile.TemporaryDirectory() as scratch:
+            paths = [Path(scratch) / part for part in ("mine", "base", "theirs")]
+            for path, blob in zip(paths, (mine, base, theirs)):
+                path.write_bytes(self.read(blob))
+            merged = self._run("git", "merge-file", "-p", "-L", "yours", "-L", "last pull", "-L", BRANCH,
+                               *map(str, paths), codes=tuple(range(128)))
+        (self.root / name).write_bytes(merged)
+        return not CONFLICT.search(merged)
+
+    def pull(self, folder: str) -> list[str]:
+        """Bring the working copy up to the branch and return the files that need a person."""
+        mine, theirs, since = self.local(folder), self.tree(self.tip, folder), self.base(folder)
+        if not mine:
+            since = ""  # a folder that is gone is fetched again, not taken as a wish to delete every file
+        elif not since:
+            unknown = [name for name in mine if name in theirs and mine[name] != theirs[name]]
+            if unknown:
+                sys.exit(f"{unknown[0]} differs from the {BRANCH} branch and was never pulled here "
+                         f"({len(unknown)} such files). Move {folder}/ aside, pull, and copy your edits back.")
+        base = self.tree(since, folder)
+        take, clash = {}, []
+        for name in sorted({*mine, *theirs, *base}):
+            m, t, b = mine.get(name), theirs.get(name), base.get(name)
+            if m == t or t == b:
+                continue
+            if m == b:
+                if t:
+                    take[name] = t
+                else:
+                    (self.root / name).unlink()
+            elif not (m and t and b) or not self.merge(name, m, b, t):
+                clash.append(name)
+        self.write(take)
+        self.set_base(folder, self.tip)
+        return clash
+
+    def changes(self, folder: str) -> dict[str, str | None]:
+        """What differs from the last pull: path -> new blob, or None for a deleted file."""
+        mine, base = self.local(folder), self.tree(self.base(folder), folder)
+        if not mine:
+            return {}
+        return {name: mine.get(name) for name in sorted({*mine, *base}) if mine.get(name) != base.get(name)}
+
+    def check(self, changes: dict[str, str | None]) -> None:
+        for name, blob in changes.items():
+            if not blob:
+                continue
+            path = self.root / name
+            if REFUSED.search(name):
+                sys.exit(f"refusing {name}: it looks like a secret")
+            if path.stat().st_size > LARGE:
+                sys.exit(f"refusing {name}: over 50 MB")
+            if path.suffix.lower() in BINARY:
+                if name.startswith(".10x/"):
+                    sys.exit(f"refusing {name}: publish captures with scripts/evidence/publish.py")
+                continue
+            text = path.read_bytes()
+            if CONFLICT.search(text):
+                sys.exit(f"refusing {name}: it still has conflict markers")
+            if PRIVATE.search(text):
+                sys.exit(f"refusing {name}: it holds a session link")
+
+    def push(self, changes: dict[str, str | None], message: str) -> str:
+        with tempfile.TemporaryDirectory() as scratch:
+            env = {**os.environ, "GIT_INDEX_FILE": str(Path(scratch) / "index")}
+            self.git("read-tree", self.tip, env=env)
+            rows = "".join(f"{'100644' if blob else '0'} {blob or '0' * 40}\t{name}\0" for name, blob in changes.items())
+            self.git("update-index", "-z", "--index-info", data=rows.encode(), env=env)
+            # The files nobody changed were never downloaded, so git must not look for them.
+            tree = self.git("write-tree", "--missing-ok", env=env).decode().strip()
+        # Commit as this checkout does; the side repository does not see its settings.
+        who = [part for key in ("user.name", "user.email")
+               if (value := self._run("git", "config", key, codes=(0, 1)).decode().strip()) for part in ("-c", f"{key}={value}")]
+        commit = self.git(*who, "commit-tree", tree, "-p", self.tip, "-m", message).decode().strip()
+        self.git("push", "--quiet", self.url, f"{commit}:refs/heads/{BRANCH}")
+        self.git("update-ref", f"refs/heads/{BRANCH}", commit)
+        self.tip = commit
+        return commit
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("command", choices=["pull", "push", "status"])
+    parser.add_argument("folders", nargs="*", metavar="folder", help=f"{' or '.join(FOLDERS)} (default .10x)")
+    parser.add_argument("-m", "--message", help="push: what changed, for the commit")
+    parser.add_argument("--remote", default="origin")
+    parser.add_argument("--timeout", type=int, default=600, help="seconds one git command may take")
+    args = parser.parse_args(argv)
+    folders = [folder.strip("/") for folder in args.folders] or [FOLDERS[0]]
+    if unknown := [folder for folder in folders if folder not in FOLDERS]:
+        parser.error(f"{unknown[0]} is not one of {', '.join(FOLDERS)}")
+    if args.command == "push" and not (args.message or "").strip():
+        parser.error("push needs -m \"what changed\"")
+    if args.command == "push" and (PRIVATE.search(args.message.encode()) or re.search(r"^(Claude-Session|Co-Authored-By):", args.message, re.I | re.M)):
+        sys.exit("refusing the message: no session links or co-author trailers")
+
+    notes = Notes(args.remote, args.timeout)
+    tracked = notes._run("git", "ls-files", "--", *folders).decode().split("\n")[0]
+    if tracked:
+        sys.exit(f"{tracked} is tracked on this branch, which is older than the move of the notes to {BRANCH}. "
+                 "Merge main first; until then the notes here are plain files of the branch.")
+    if args.command == "status":
+        for folder in folders:
+            for name, blob in notes.changes(folder).items():
+                print(f"{'changed' if blob else 'deleted'}  {name}")
+        return 0
+
+    notes.fetch()
+    clash = [name for folder in folders for name in notes.pull(folder)]
+    for name in clash:
+        print(f"CONFLICT {name}: changed here and on {BRANCH}; settle it, then push")
+    if clash:
+        return 1
+    if args.command == "pull":
+        print(f"{', '.join(folders)}: up to date with {BRANCH} at {notes.tip[:12]}.")
+        return 0
+    changes = {name: blob for folder in folders for name, blob in notes.changes(folder).items()}
+    if not changes:
+        print("Nothing to publish.")
+        return 0
+    notes.check(changes)
+    commit = notes.push(changes, args.message)
+    for folder in folders:
+        notes.set_base(folder, commit)
+    for name, blob in changes.items():
+        print(f"{'published' if blob else 'deleted'}  {name}")
+    print(f"Pushed {commit[:12]} to {BRANCH}.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

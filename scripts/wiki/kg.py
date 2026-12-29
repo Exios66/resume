@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Query and check the agent wiki in .10x/wiki/ as a knowledge graph.
 
+The wiki lives on the evidence branch: scripts/evidence/notes.py pull fetches it, push publishes edits.
+
 The wiki is a set of short Markdown pages with front matter (title, summary, tags, updated).
 Nodes are pages, the repository files they link to, the pull requests and issues they cite
 (#123) and their tags. Edges are the links between them. Nothing is generated into the tree
@@ -191,6 +193,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--wiki", type=Path, default=WIKI, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     pages = load(args.wiki)
+    if not pages:
+        sys.exit(f"No wiki in {shown(WIKI)}. It lives on the evidence branch: run python3 scripts/evidence/notes.py pull")
     nodes, edges, _ = graph(pages)
 
     if args.command == "brief":
@@ -213,7 +217,7 @@ def main(argv: list[str] | None = None) -> int:
             for line in hits[:4]:
                 print(f"    {line[:200]}")
         if not ranked:
-            print(f"No page mentions {term!r}. Try `git grep -n {term!r} -- .10x` or the evidence branch.")
+            print(f"No page mentions {term!r}. Try `grep -rn {term!r} .10x`.")
     elif args.command == "show":
         node = resolve(args.terms[0] if args.terms else "index", nodes)
         if not node.startswith("page:"):

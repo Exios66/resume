@@ -321,3 +321,14 @@ def test_session_hook_says_when_it_cannot_register(tmp_path, set_up):
     out = _run_hook(tmp_path, tmp_path / 'missing-dir/claude-env')
     assert 'Could not register' in out
     assert 'load .autoresearch-tools/env.sh' not in out and 'load it automatically' not in out
+
+
+@pytest.mark.parametrize('works', [True, False])
+def test_session_hook_refreshes_the_agent_notes_and_never_fails_the_session(tmp_path, works):
+    """The wiki is on the evidence branch, so a session without it must be told how to get it."""
+    tool = tmp_path / 'scripts/evidence/notes.py'
+    tool.parent.mkdir(parents=True)
+    tool.write_text(f"import sys\nprint('ran', *sys.argv[1:])\nsys.exit({0 if works else 1})\n")
+    out = _run_hook(tmp_path, tmp_path / 'claude-env')
+    assert 'ran pull' in out
+    assert ('were not refreshed' in out) is not works

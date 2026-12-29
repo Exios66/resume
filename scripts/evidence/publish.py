@@ -12,7 +12,7 @@ prints permalinks pinned to that commit for the pull request body.
 
 By default the folder lands at ``reviews/<folder name>/`` on the branch; ``--dest`` changes that.
 Publishing to the same destination again replaces its files. Capture into ``.10x/evidence/``,
-which is gitignored, so nothing there is committed to a source branch by accident.
+which is gitignored like the rest of ``.10x/`` (see notes.py), so nothing there is committed to a source branch by accident.
 Read the files before publishing: the evidence branch is public with the repository.
 """
 from __future__ import annotations
@@ -33,7 +33,10 @@ ROOT_README = """# Evidence
 This orphan branch holds review evidence (screenshots, recordings, logs, verify records) so that
 `main` holds only the site and its tooling. It is never merged. Publish with
 `python3 scripts/evidence/publish.py <folder> --push` from a checkout of `main`; the condensed
-index of what each folder proves is `.10x/wiki/reviews.md` on `main`.
+index of what each folder proves is `.10x/wiki/reviews.md` on this branch.
+
+`.10x/` (agent wiki, metrics, specs and decisions) and `.autoresearch/` (the hill-climb snapshot) are
+the living notes. Fetch and publish them with `python3 scripts/evidence/notes.py`.
 
 `reviews/` also holds the evidence that lived in `.10x/reviews/` on `main` until 18 December 2026,
 under the same folder names.

@@ -3,7 +3,8 @@
 
     python3 scripts/hillclimb/evidence_check.py [N ...|all] [--strict]      (hc.sh verify-evidence wraps this)
 
-For each record .hillclimb-evidence/run-N.md (or its committed copy in .autoresearch/evidence/) it checks that
+For each record .hillclimb-evidence/run-N.md (or its snapshot in .autoresearch/evidence/, which
+scripts/evidence/notes.py pull .autoresearch fetches from the evidence branch) it checks that
 - the commit it names exists in this repository, and the correctness checks were stamped on that same commit;
 - every artefact listed with a SHA-256 (screenshots, verify records, attested device captures) still hashes the same;
 - every browser verification record for the run passed, was taken on the commit the record names with no uncommitted
@@ -26,7 +27,7 @@ from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[2]
 LIVE, SNAP = ROOT / ".hillclimb-evidence", ROOT / ".autoresearch" / "evidence"
-SHOTS_ARCHIVE = ROOT / ".autoresearch" / "screenshots"  # tracked copies of kept runs' screenshots
+SHOTS_ARCHIVE = ROOT / ".autoresearch" / "screenshots"  # copies of kept runs' screenshots
 COMMIT = re.compile(r"^- Commit: `([0-9a-f]{7,40}) ", re.M)
 CHECKS = re.compile(r"^- Command: `bash autoresearch\.checks\.sh` on `([0-9a-f]{7,40})`", re.M)
 HASHED = re.compile(r"`([^`]+)` sha256 ([0-9a-f]{64})")
@@ -74,7 +75,7 @@ def attestations(run: str) -> list[dict]:
 
 
 def locate(rel: str) -> Path | None:
-    """The file a record names, or its tracked copy: verify records are snapshotted, kept screenshots archived."""
+    """The file a record names, or its copy in the snapshot: verify records are snapshotted, kept screenshots archived."""
     candidates = [ROOT / rel]
     if rel.startswith(".hillclimb-evidence/verify/"):
         candidates.append(SNAP / "verify" / Path(rel).name)
@@ -184,7 +185,7 @@ def check_run(run: str, strict: bool) -> list[tuple[str, str]]:
     """Return (status, message) rows; status is ok, unavailable or FAIL."""
     path = record_path(run)
     if path is None:
-        return [("FAIL", f"run {run}: no evidence record")]
+        return [("FAIL", f"run {run}: no evidence record (published ones: scripts/evidence/notes.py pull .autoresearch)")]
     text = path.read_text()
     match = COMMIT.search(text)
     commit = match.group(1) if match else None

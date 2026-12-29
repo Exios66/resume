@@ -2,7 +2,7 @@
 # CodeRabbit review settings for this Quarto portfolio. Reference: https://docs.coderabbit.ai/reference/configuration
 # Goal: spend the review on hand-written sources. docs/ is Quarto output and once pushed a PR past the
 # reviewer's file limit, so it is filtered out; findings should point at the source that generates it.
-# The guidance below comes from what became of about 500 findings on earlier pull requests (.10x/wiki/reviewers.md).
+# The guidance below comes from what became of about 500 findings on earlier pull requests (.10x/wiki/reviewers.md on the evidence branch).
 # tests/python/test_review_bots.py checks that every path here still exists and that both bots skip the same files.
 language: en-US
 tone_instructions: "Plain, specific and brief. Name the file, the reader-visible effect and the check that would catch it. No praise, no restating the diff."
@@ -22,9 +22,9 @@ reviews:
   in_progress_fortune: false
   path_filters:
     - "!docs/**"
+    # Both live on the evidence branch; an older pull request can still touch them.
     - "!.autoresearch/**"
-    - "!.10x/evidence/**"
-    - "!.10x/archive/**"
+    - "!.10x/**"
     - "!assets/og/**"
     - "!assets/fonts/**"
     - "!assets/emergence/atlas/**"
@@ -51,7 +51,8 @@ reviews:
         - If a thread was answered "kept on purpose" or "not changed" with a reason, raise it again only when the code
           under it changed in a way that defeats the reason.
         - Screenshots and recordings live on the `evidence` branch by design. Links to it are not broken evidence.
-        - Severity follows the reader. Wording in notes under .10x/ is minor at most.
+        - The agent notes (.10x/, .autoresearch/) live on the `evidence` branch by design, as gitignored copies here. A path into
+          them in a source file is not a broken reference.
     - path: "**/*.qmd"
       instructions: |
         These are the site's pages. Review them as published writing and as claims about real projects.
@@ -146,17 +147,6 @@ reviews:
         zero times, a stale element, a sample taken while something still moves.
         Long waits in tests/browser/ bound a hang and are not speed targets: the 3D rooms are drawn without a graphics card
         there. Skips for root are deliberate, because agent containers run as root.
-    - path: ".10x/**"
-      instructions: |
-        The agent wiki (.10x/wiki/), metrics, specs and decisions. Check that they agree with each other and with the
-        diff: a number quoted here matches the pull request, and dates and counts match between pages.
-        These pages describe `main`. In a pull request whose base is `main`, a line reaches `main` only when that pull
-        request lands. So there a line in now.md or history.md that calls this same pull request shipped is right; do not
-        ask to remove or reword it. With any other base (a stacked or staging branch) it is wrong. Do flag a line that
-        calls another open pull request merged, or anything live, deployed, released or checked before it was.
-        Wiki pages stay short and linked. scripts/wiki/kg.py check decides the length and leaves the generated graph in
-        index.md out of the count, so trust it over a line count of the file. now.md is rewritten, not appended. Screenshots,
-        recordings and logs must not be committed under .10x/; they belong on the evidence branch.
     - path: "{AGENTS.md,README.md,.github/**}"
       instructions: |
         Check paths and commands against the repository as it is in this pull request.
@@ -229,11 +219,7 @@ knowledge_base:
     filePatterns:
       - "AGENTS.md"
       - ".github/BUILDING.md"
-      - ".10x/metrics.md"
       - "scripts/hillclimb/README.md"
-      - ".10x/specs/2026-11-29-bold-redesign.md"
-      - ".10x/wiki/owner.md"
-      - ".10x/wiki/areas/emergence.md"
   learnings:
     scope: local
   issues:
