@@ -323,11 +323,11 @@ function haze(a) {
 }
 
 // Where each landmark stands, back to front
-const LANDMARKS = [[74, 94, needle], [232, 304, pyramid], [211, 261, wheel], [120, 194, capitol]];
+const LANDMARKS = [[74, 94, needle], [232, 304, pyramid], [203, 269, wheel], [108, 206, capitol]];
 function city(t, cx, z, view, zoom) {
   let edges;
   const layer = (slide, scale) => {
-    const middle = mix(176, cx, slide), size = mix(1, 1/z, scale), reach = 114/z/size;
+    const middle = mix(176, cx, slide), size = mix(1, 1/z, scale), reach = lens.width/2/zoom/size;
     view(middle, size); edges = [middle-reach, middle+reach];
   };
   layer(.26, .6); heavens(t);
@@ -336,12 +336,12 @@ function city(t, cx, z, view, zoom) {
   layer(.42, .45); for (const [from, to, draw] of LANDMARKS) if (to>edges[0] && from<edges[1]) draw(t);
   traffic(t, LANES.slice(1, 3));
   towers(t, edges, {seed: 41, from: -10, step: 21, count: 4, low: 26, high: 62, face: [.08, .66], lamps: [.7, .46], neon: .8});
-  towers(t, edges, {seed: 73, from: 300, step: 21, count: 6, low: 30, high: 78, face: [.08, .66], lamps: [.7, .46], neon: .8}); if (edges[0]<130 && edges[1]>102) sphere(t);
+  towers(t, edges, {seed: 73, from: 300, step: 21, count: 6, low: 30, high: 78, face: [.08, .66], lamps: [.7, .46], neon: .8}); if (edges[0]<143 && edges[1]>89) sphere(t);
   haze([.4, .5]);
   layer(.52, .38); billboard(t); traffic(t, LANES.slice(0, 1));
   sign(306, -62, 7, 5, 0, t); sign(262, -54, 6, 4, .85, t); sign(58, -52, 6, 9, .85, t);
   towers(t, edges, {seed: 11, from: 0, step: 17, count: 22, low: 5, high: 13, face: [.03, .5], lamps: [.85, .9], neon: .9});
-  const size = mix(1, 1/z, .38); if (edges[0]<136) marquee(t, zoom*size, mix(176, cx, .52));
+  const size = mix(1, 1/z, .38); if (edges[0]<144) marquee(t, zoom*size, mix(176, cx, .52));
   traffic(t, LANES.slice(3)); lake(t, edges);
 }
 
@@ -752,9 +752,9 @@ function profile(head) {
 
 function drawWings(pose) {
   const {wings: [left, right], trail = [0, 0], reach = 1, mug, torso = 0, grip = 0} = pose;
-  // As he turns, the near wing rides across his flank to the other side. The far one narrows out of sight at the edge and comes back opposite.
-  const round = Math.cos(torso), far = Math.sign(round) || 1, y = -15.5+3*grip;
-  at(far*12.6, 0, 0, Math.abs(round), 1, () => wing(0, y, far, right, reach, trail[1]));
+  // As he turns, the near wing rides across his flank to the other side. The far one narrows away at the edge, and only changes sides once it is out of sight behind him.
+  const round = Math.cos(torso), far = Math.sign(round) || 1, shown = Math.max(0, Math.abs(round)-.15)/.85, y = -15.5+3*grip;
+  at(far*12.6, 0, 0, shown, 1, () => wing(0, y, far, right, reach, trail[1]));
   wing(-12.6*round, y, -round, left, reach, trail[0]);
   if (mug) {
     cup(mug.x, mug.y, mug.turn, mug.full);

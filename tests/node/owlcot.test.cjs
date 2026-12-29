@@ -255,7 +255,7 @@ test('he looks out at the city for a good while, and the sign outside stays whol
   }
 });
 
-/** From each shoulder to the middle of its wing. The far wing is drawn first. */
+/** Each wing's middle, measured from its shoulder, then the shoulder and how much of the wing shows. The far wing is drawn first. */
 function wings(calls) {
   let matrix = [1, 0, 0, 1, 0, 0];
   const kept = [], found = [];
@@ -276,7 +276,7 @@ function wings(calls) {
       const ends = calls.slice(i + 1).slice(0, 7).map((curve) => curve.slice(-2));
       const [x, y] = [0, 1].map((axis) => ends.reduce((sum, end) => sum + end[axis], 0)/ends.length);
       const shoulder = place(0, 0), middle = place(x, y);
-      found.push([middle[0] - shoulder[0], middle[1] - shoulder[1]]);
+      found.push([middle[0] - shoulder[0], middle[1] - shoulder[1], ...shoulder, Math.abs(matrix[0]*matrix[3] - matrix[1]*matrix[2])]);
     }
   });
   return found;
@@ -287,10 +287,31 @@ test('his wings never jump between frames, from one loop into the next', () => {
   for (let frame = 1; frame <= 1620; frame += 1) {
     const now = wings(record((frame % 1620)*1000/60).calls);
     assert.equal(now.length, 2, `both wings at frame ${frame}`);
-    now.forEach(([x, y], i) => {
+    now.forEach(([x, y, shoulderX, shoulderY, shown], i) => {
       const moved = Math.hypot(x - before[i][0], y - before[i][1]);
       assert.ok(moved < 3, `wing ${i} jumps ${moved.toFixed(1)} at ${(frame/60).toFixed(2)} s`);
+      // A shoulder rides with him, and changes sides only while its wing is out of sight.
+      const [, , oldX, oldY, oldShown] = before[i];
+      if (shown && oldShown) assert.ok(Math.hypot(shoulderX - oldX, shoulderY - oldY) < 7, `shoulder ${i} jumps at ${(frame/60).toFixed(2)} s`);
     });
     before = now;
+  }
+});
+
+test('the landmarks stay while any of them is in the frame', () => {
+  // The needle tower's own body, at its place in the city.
+  const tower = (calls) => calls.findIndex(([name, x, y, w, h]) => name === 'fillRect' && [x, y, w, h].join() === '76,-68.2,16,1.5');
+  for (const width of [184, 224, 280]) {
+    let seen = 0;
+    for (let ms = 0; ms < scene.cycle; ms += 100) {
+      const { calls } = record(ms, true, width), at = tower(calls);
+      // The sky and the far towers have the first two cameras of a frame, the landmarks the third.
+      const layers = calls.filter(([name, scale]) => name === 'setTransform' && scale !== 1);
+      const [, zoom, , , , dx] = layers[2];
+      const inside = 92*zoom + dx > 0 && 76*zoom + dx < width;
+      assert.ok(at >= 0 || !inside, `the tower is missing at ${width} dots, ${ms} ms`);
+      seen += at >= 0;
+    }
+    assert.ok(seen > 40);
   }
 });
