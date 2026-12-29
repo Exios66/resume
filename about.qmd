@@ -91,4 +91,12 @@ I completed 300 lab hours for my Psychological Research Certification and receiv
 
 {{< include partials/emergence/_door.qmd >}}
 
+::: {.about-signoff}
+*Don't hesitate to [reach out](mailto:jackjburleson@proton.me), I would always love to connect with likeminded individuals!*
+
+*As always, wishing you godspeed my friend...*
+
+{{< include partials/layout/_about-signature.qmd >}}
+:::
+
 :::

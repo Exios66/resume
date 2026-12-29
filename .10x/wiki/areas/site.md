@@ -2,7 +2,7 @@
 title: Site
 summary: What pages exist, where their sources live, how the site deploys, and the analytics switch.
 tags: [area, site]
-updated: 2026-12-23
+updated: 2026-12-28
 ---
 
 # Site
@@ -24,6 +24,10 @@ Exios66/resume). Layout in full: [README.md](../../../README.md) and
 Shared parts: `partials/layout/` (head, scripts, skip link), `partials/covers/` (generated cover
 SVGs), `partials/diagrams/` (per-project diagrams), `partials/emergence/` (on #206). Styles are one
 `styles.css`; behaviour is `assets/js/site.js` plus page scripts.
+
+About closes with the GitHub profile sign-off after the museum card. The words and email link live
+in `about.qmd`, and the profile signature paths in `partials/layout/_about-signature.qmd` follow the
+site theme through `currentColor`.
 
 ## Tooling folders
 
