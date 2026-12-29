@@ -236,36 +236,43 @@ function workshop(left, right, time) {
   machine(right,time);
 }
 
-function coffeeBreak(left, right, time) {
-  const home = left+53, counter = right-13;
-  const going = time<returnHome;
-  const leg = Math.min(1,Math.max(0,(time-(going ? depart : returnHome))/hopTime));
-  // Four hops. Each starts with a crouch on the spot, so his feet never slide.
+// Where he is on his way across: four hops, each with a crouch on the spot, so his feet never slide.
+function travel(time, home, counter) {
+  const start = time<returnHome ? depart : returnHome, since = time-start;
+  const leg = Math.min(1,Math.max(0,since/hopTime));
   const hops = leg*4, hop = Math.max(0,hops%1-.24)/.76;
   const jump = Math.round(30*hop*(1-hop));
   const along = leg<1 ? (Math.floor(hops)+hop)/4 : 1;
-  const x = Math.round(home+(counter-home)*(going ? along : 1-along));
+  const x = Math.round(home+(counter-home)*(start===depart ? along : 1-along));
+  return {x, jump, crouch: since>=0 && since<hopTime+110 && jump<2};
+}
+
+function typing(x, time) {
+  const tap = Math.floor(time/100)%2;
+  rect(3,x-13,55+tap,6,3);
+  rect(4,x-14,57+tap,3,1);
+}
+
+// Each heart starts and ends small, so neither pops in or out at full size.
+function float(time, start, end, x, y, pace, big) {
+  if (time<start || time>=end) return;
+  const edge = time<start+130 || time>=end-160;
+  const shape = edge || !big ? heartlet : heart;
+  sprite(shape,x-(shape[0].length>>1),y-Math.floor((time-start)/pace));
+}
+
+function coffeeBreak(left, right, time) {
+  const counter = right-13, atKeys = time<submitted;
+  const {x, jump, crouch} = travel(time,left+53,counter);
   const sip = time>=sipStart && time<sipEnd;
-  const carrying = time>=7190 && time<10700 ? 2 : time>=4700 && time<7190 ? 1 : 0;
-  const turn = time<submitted || time>=returnHome ? -1 : time<7200 ? 1 : 0;
-  const hopping = [depart,returnHome].some(start => time>=start && time<start+hopTime+110);
-  const bob = hopping && jump<2 ? 2 : time<submitted && time%400>=270 ? 1 : 0;
+  const carrying = [4700,7190].filter(from => time>=from && time<10700).length;
+  const turn = atKeys || time>=returnHome ? -1 : Number(time<7200);
+  const bob = crouch ? 2 : Number(atKeys && time%400>=270);
   owl(x,jump,bob,turn,time,sip,carrying);
-  if (time<submitted) {
-    const tap = Math.floor(time/100)%2;
-    rect(3,x-13,55+tap,6,3);
-    rect(4,x-14,57+tap,3,1);
-  }
+  if (atKeys) typing(x,time);
   moveCups(left, right, time, x, jump-bob);
-  // Each heart starts and ends small, so neither pops in or out at full size.
-  const float = (start, end, x, y, pace, big) => {
-    if (time<start || time>=end) return;
-    const edge = time<start+130 || time>=end-160;
-    const shape = edge || !big ? heartlet : heart;
-    sprite(shape,x-(shape[0].length>>1),y-Math.floor((time-start)/pace));
-  };
-  float(sipStart,8800,counter,29,120,true);
-  float(7930,8980,counter+7,32,95,false);
+  float(time,sipStart,8800,counter,29,120,true);
+  float(time,7930,8980,counter+7,32,95,false);
 }
 
 // A one-cell gap keeps the cup readable against the plumage.
