@@ -2,11 +2,12 @@
 title: History
 summary: One line per shipped change or milestone, newest first. Full narrative is in .10x/archive/.
 tags: [history]
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 # History
 
+- #270 moves `.10x/` and `.autoresearch/` from `main` to the `evidence` branch; `scripts/evidence/notes.py` fetches and publishes them.
 - The museum says what emergence is, gives each exhibit a line of its own and names the projects on its map.
 - Issue #262: release tags for Claims Desk MCP, AeroGlobe and AI Build-out Ledger (1.0.0) and MapReduce Reloaded (0.6.0), whose
   page now covers its Python workers and job service, pinned to `d106382`.

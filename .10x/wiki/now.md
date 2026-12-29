@@ -2,7 +2,7 @@
 title: Now
 summary: The current state of main, open pull requests, live numbers and the next steps. Rewritten, never appended.
 tags: [state]
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 # Now (28 December 2026)
@@ -79,5 +79,5 @@ or unpublished.
   with the full gate before changing worker counts.
 - Next hill-climb segment: fix the measure bar for nested lists (MapReduce artefact) at a segment
   boundary ([Hill-climb](areas/hillclimb.md)).
-- In-flight branches that still add files under `.10x/reviews/` must publish them with
-  [Evidence](evidence.md) instead when they next rebase.
+- Open branches from before #270 still track `.10x/`: when they merge `main`, accept the deletion, then publish their
+  edits to these notes with `notes.py push` once they land ([Evidence](evidence.md)).

@@ -43,10 +43,10 @@ a 375 px touch phone, Chromium with faults, and WebKit (about 1–1.5 minutes ea
 Chromium). `autoresearch.checks.sh` runs them in a phase of their own after the rest of the suite. For longer soaks, other engines, the GPU, 1280 px, or the live site after a deploy:
 
 ```sh
-.venv/bin/python .10x/reviews/museum/chaos.py --engines chromium,firefox,webkit --seeds 10-17
-.venv/bin/python .10x/reviews/museum/chaos.py --touch --seeds 20-27
-.venv/bin/python .10x/reviews/museum/chaos.py --faults --seeds 30-37
-.venv/bin/python .10x/reviews/museum/chaos.py --base https://exios66.github.io/resume/ --seeds 1-4
+.venv/bin/python tests/browser/museum_soak.py --engines chromium,firefox,webkit --seeds 10-17
+.venv/bin/python tests/browser/museum_soak.py --touch --seeds 20-27
+.venv/bin/python tests/browser/museum_soak.py --faults --seeds 30-37
+.venv/bin/python tests/browser/museum_soak.py --base https://exios66.github.io/resume/ --seeds 1-4
 ```
 
 ## Final soak (200 actions per seed)

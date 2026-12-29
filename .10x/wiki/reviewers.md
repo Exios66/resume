@@ -2,7 +2,7 @@
 title: Reviewers
 summary: What the review bots get right and wrong here, how their instructions answer that, and how to change them.
 tags: [process, review]
-updated: 2026-12-27
+updated: 2026-12-29
 ---
 
 # Reviewers
@@ -16,7 +16,8 @@ finding up to #248: 331 from CodeRabbit and 172 from CodeAnt.
 - **Most findings hold.** Where a thread was answered or marked, nearly all of CodeRabbit's and about five in six of
   CodeAnt's led to a change. The other 133 threads have no recorded answer. Best were work that finishes after a visitor has left, a number that lost its
   qualifier on a card, tests that could not fail, and scripts that write before they check.
-- **CodeAnt misread the wiki.** Since 16 December, 4 of its 13 findings there were turned down. Most asked to remove
+- **The bots no longer see the wiki.** Since #270 it lives on the `evidence` branch ([Evidence](evidence.md)).
+- **CodeAnt misread the wiki** while it was on `main`. Since 16 December, 4 of its 13 findings there were turned down. Most asked to remove
   a line that calls its own pull request shipped. Where the base is `main`, the line
   arrives only with that merge, so it is right. On a stacked branch it is wrong, and those findings held (#216, #217, #219).
 - **CodeAnt still commented on `docs/`** 11 times in those days, although its filter named `docs/*`. The filter now

@@ -2,7 +2,7 @@
 title: Agent wiki
 summary: Start here. A condensed, linked map of this portfolio repository for people and agents.
 tags: [start]
-updated: 2026-12-18
+updated: 2026-12-29
 ---
 
 # Agent wiki
@@ -13,13 +13,13 @@ knowledge graph: `python3 scripts/wiki/kg.py brief` prints every page in one scr
 searches, and `kg.py neighbors '#207'` shows what touches a pull request, issue, file or tag.
 
 Rules still come from [AGENTS.md](../../AGENTS.md). Where this wiki and a source file disagree,
-the source wins; fix the page in the same pull request.
+the source wins; fix the page and publish it ([Evidence](evidence.md)). The wiki lives on the `evidence` branch.
 
 ## Read in this order
 
 1. [Now](now.md): what is on `main`, what is open, the current numbers.
 2. [Workflow](workflow.md): set up, change, render, test, prove, open and land a pull request.
-3. [Evidence](evidence.md): where screenshots and records go (not `main`).
+3. [Evidence](evidence.md): where screenshots, records and these notes live (not `main`), and how to publish them.
 4. [Pitfalls](pitfalls.md): mistakes earlier sessions made, one line each.
 
 ## Reference
@@ -115,6 +115,7 @@ graph LR
   n15 --> n7
   n15 --> n13
   n16 --> n4
+  n17 --> n9
   n18 --> n9
   n19 --> n2
   n19 --> n4

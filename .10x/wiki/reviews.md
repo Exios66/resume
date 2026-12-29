@@ -2,13 +2,13 @@
 title: Reviews
 summary: One line per evidence folder on the evidence branch, what it proves, and how to open it.
 tags: [evidence, history]
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 # Reviews
 
 Each folder is on the `evidence` branch at `reviews/<folder>/`
-([Evidence](evidence.md)): `git show origin/evidence:reviews/<folder>/README.md`.
+([Evidence](evidence.md)): `python3 scripts/evidence/notes.py get reviews/<folder>` downloads it into `.10x/evidence/`.
 Add a line here when you publish a new folder.
 
 | Folder | Date | PR | What it proves |

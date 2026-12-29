@@ -2,7 +2,7 @@
 title: Studies in Emergence
 summary: The attractor artwork (spec #199, released with the museum in #206) and the Owlcot terminal gateway (#207), with its boot and boot-down scenes.
 tags: [area, feature, emergence]
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 # Studies in Emergence
@@ -108,7 +108,7 @@ blur, hidden tabs, context loss, Back and logout, with optional network faults. 
 checks that nothing errs, the camera stays finite, walkable and no faster than walking pace (or lands on
 an entry point), input never sticks, a closed museum stops drawing and falls silent, focus leaves the
 closed dialog and GPU contexts never pile up. Four seeds run in the gate, after the rest of the suite
-(`test_museum_survives_a_seeded_chaos_run`); `.10x/reviews/museum/chaos.py` soaks any engine, phone
+(`test_museum_survives_a_seeded_chaos_run`); `tests/browser/museum_soak.py` soaks any engine, phone
 size, fault mode or base URL (including the live site). [chaos.md](../../reviews/museum/chaos.md) lists
 the invariants and the planted bugs each seed set catches. Add new rooms, controls or invariants to the
 harness when the museum grows.

@@ -2,7 +2,7 @@
 title: Hill-climb
 summary: The measured polish loop (one change, measure, keep or revert), its segments, commands and ledger.
 tags: [area, process, metrics]
-updated: 2026-12-18
+updated: 2026-12-29
 ---
 
 # Hill-climb
@@ -42,7 +42,8 @@ All of them are described in the [command map](../../../scripts/hillclimb/README
 ## Where things live
 
 - Ledger and notes: `autoresearch.jsonl`, `autoresearch.ideas.md`; snapshots in `.autoresearch/`
-  (records, evidence, screenshots; `hc.sh log keep` archives a kept run's shots there).
+  (records, evidence, screenshots; `hc.sh log keep` archives a kept run's shots there). It is a gitignored copy of the
+  folder on the `evidence` branch: `hc.sh restore` fetches it, `hc.sh snapshot` fills it, `notes.py push .autoresearch` publishes it.
 - Local scratch: `.hillclimb-shots/`, `.hillclimb-evidence/` (gitignored).
 - Metrics and adaptive-priority rules: [metrics.md](../../metrics.md), "Adaptive priorities".
 
