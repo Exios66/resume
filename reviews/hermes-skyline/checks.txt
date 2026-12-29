@@ -1,0 +1,13 @@
+The neon skyline, the longer window scene and the finer signature, PR 272 at 2c9962e8
+
+Largest step of a wing between two frames at 60 fps, whole 27 s loop: under the test's limit of 3 (main: 12.9)
+Flicker: largest share of any 341 x 256 px area with more than three flashes in a second (limit 25%)
+  dark 5.8%   light 23.4%
+Loop seam: largest change of a cell from the last frame to the first: 20 of 255 dark, 23 light
+Drawing time per frame (Skia in Node, 4 cores): 6.2 ms at night, 6.7 by day; 6.3 before the new skyline
+
+node --test tests/node/*.test.cjs        171 pass, 0 fail
+python3 -m pytest -q tests/python        754 passed, 18 skipped
+
+Stills and film: the shipped player drawn with Skia in Node, not a browser.
+Not checked: the browser suite, real phones, Safari.
