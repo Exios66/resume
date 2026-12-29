@@ -267,7 +267,7 @@ function demitasse(x,y,held) {
     const start = row.search(/[^.]/), end = row.trimEnd().replace(/\.+$/,"").length;
     rect(0,x+start-1,y+j,end-start+2,1);
     rect(0,x+start,y+j-1,end-start,1);
-    rect(0,x+start,y+j+1,end-start,1);
+    if (held) rect(0,x+start,y+j+1,end-start,1);
   });
   sprite(held && !light ? heldCup : cup,x,y);
 }
@@ -328,7 +328,13 @@ function refresh() {
     : ["#eef7f5","#c9e3e0","#84bbb9","#357d81","#08464f"];
   if (forced.matches) palette = systemPalette();
   else palette.push(getComputedStyle(scene).getPropertyValue("--pop").trim());
-  width = scene.clientWidth<600 ? 184 : 260;
+  // Where the scene is wide enough, choose the grid so that one canvas pixel covers a whole
+  // number of screen pixels: scaling by a fraction makes the dots uneven.
+  const screen = scene.clientWidth*devicePixelRatio;
+  const zoom = scene.clientWidth<600 ? 0 : [1,2,3].find(n => screen/n>=960 && screen/n<=1400) || 0;
+  width = zoom ? Math.ceil(screen/zoom/5) : scene.clientWidth<600 ? 184 : 260;
+  // The last cell can run past the frame, which clips it.
+  canvas.style.width = zoom ? width*5*zoom/devicePixelRatio+"px" : "";
   grid.width = width;
   grid.height = 76;
   canvas.width = width*5;
@@ -365,7 +371,8 @@ if (ctx && pen) {
     visible = entry.isIntersecting;
     sync();
   }).observe(scene);
-  new ResizeObserver(refresh).observe(scene);
+  // Redraw in the next frame: refresh() can change the height that this observer is reporting.
+  new ResizeObserver(() => requestAnimationFrame(refresh)).observe(scene);
   new MutationObserver(refresh).observe(document.documentElement, {attributes:true,attributeFilter:["data-theme"]});
   systemDark.addEventListener("change",refresh);
   // The combined still query stays true when reduced motion is already on.
