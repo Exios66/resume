@@ -633,35 +633,63 @@ function bar(t) {
 // ---------------------------------------------------------------- Hermes
 // One outline, folded against his flank and spread for flight: [along, across] for each point, from the shoulder down the
 // leading edge to the tip and back over the flight feathers. Along runs from 0 at the shoulder to 1 at the tip.
-const FOLDED = [[-.2, .4], [-.17, 3.2], [.06, 3.9], [.28, 4.5], [.46, 4.1], [.64, 3.7], [.78, 2.7], [.9, 1.9], [.97, .9], [1.03, .2],
-  [.99, -.8], [.98, -1.9], [.86, -1.9], [.9, -3.3], [.72, -3], [.74, -4.4], [.52, -3.7], [.46, -4.6], [.2, -3.7], [-.1, -3.1]];
-const SPREAD = [[-.16, .2], [-.12, 3], [.1, 3.3], [.26, 3.6], [.44, 3.5], [.6, 3.3], [.76, 2.5], [.9, 1.7], [1, .3], [1.06, -.9],
-  [.95, -1.7], [1, -4.5], [.8, -4], [.82, -7.6], [.6, -6], [.58, -9.6], [.36, -6.9], [.28, -9.4], [.12, -6], [-.1, -4]];
+const FOLDED = [[-.1, 0], [-.1, 2.4], [.1, 3.1], [.3, 3.7], [.48, 3.5], [.68, 3.1], [.82, 2.2], [.96, 1.4], [1.04, 0], [1.1, -.9],
+  [1, -1.3], [1, -2.6], [.86, -2.2], [.86, -3.8], [.7, -3], [.68, -4.5], [.5, -3.4], [.4, -4.4], [.18, -3.2], [-.06, -2.6]];
+const SPREAD = [[-.06, .2], [-.05, 3.2], [.1, 3.6], [.26, 4], [.44, 3.8], [.6, 3.6], [.76, 2.7], [.92, 2], [1.02, .3], [1.12, -1.2],
+  [.95, -2], [1.08, -5.8], [.79, -4.6], [.88, -9.4], [.6, -6.6], [.6, -11.6], [.36, -7.4], [.28, -11], [.12, -6.4], [-.04, -4.4]];
 // The small feathers over the arm, and the shafts of the flight feathers
 const COVERTS = [[-.14, 0], [.1, 2.4], [.5, 2.4], [.66, .4], [.5, -1.9], [.4, -3], [.3, -2.2], [.2, -3.2], [.08, -2.1], [-.06, -2.6]];
 const SHAFTS = [[10, .62], [12, .5], [14, .36], [16, .2]];
-const SHOULDER = {x: 13, y: -14};
-// facing runs from -1, a left wing, to 1, a right one. The outline reshapes on the way, so it never flips or folds flat.
-// curl bends the wing along its length: above 0 the tip rises, below 0 it folds in.
-function wing(x, facing, {angle, open, span, curl}) {
-  const right = (1+facing)/2, bend = Math.abs(curl)<.01 ? .01 : curl;
-  const place = ([along, across]) => {
-    const a = bend*Math.max(0, along), far = along<0 ? span*along : span*Math.sin(a)/bend;
-    return [span*(1-Math.cos(a))/bend+across*Math.cos(a), far-across*Math.sin(a)];
+const SHOULDER = {x: 12, y: -14};
+// The line a wing follows from the shoulder. curl turns its tip: above 0 the tip rises, below 0 it folds in. A resting
+// wing curves evenly, and a spread one bends at the wrist, so the hand can trail the arm.
+function spine({open, span, curl}) {
+  const heading = u => curl*mix(u, ease(seg(u, .2, .75)), open), line = [[0, 0]], steps = 14, wide = Math.min(1, mix(span/13.6, 1, open));
+  for (let i = 0; i<steps; i++) { const a = heading((i+.5)/steps), [px, py] = line[i]; line.push([px+Math.sin(a)*span/steps, py+Math.cos(a)*span/steps]); }
+  return ([along, across]) => {
+    const u = clamp(along), i = Math.min(steps-1, Math.floor(u*steps)), f = u*steps-i, a = heading(u), past = (along-u)*span, w = across*wide;
+    return [mix(line[i][0], line[i+1][0], f)+past*Math.sin(a)+w*Math.cos(a), mix(line[i][1], line[i+1][1], f)+past*Math.cos(a)-w*Math.sin(a)];
   };
+}
+// facing runs from -1, a left wing, to 1, a right one. The outline reshapes on the way, so it never flips or folds flat.
+// from is how far along the wing comes into view: its root melts into the plumage, or passes behind him.
+function wing(x, facing, arm, from = -1) {
+  const {angle, open, span} = arm, right = (1+facing)/2, place = spine(arm);
   const outline = points => {
     const placed = points.map(place), n = placed.length;
     return placed.map(([px, py], i) => { const [qx, qy] = placed[(n-i)%n]; return [mix(-qx, px, right), mix(qy, py, right)]; });
   };
   const trace = points => { g.beginPath(); g.moveTo(...points[0]); for (let i = 1; i<points.length; i += 2) g.quadraticCurveTo(...points[i], ...points[(i+1)%points.length]); g.closePath(); };
+  const [tx, ty] = place([1, 0]), far = Math.hypot(tx, ty) || 1;
+  const shade = (v, a = 1) => {
+    if (from<0) return tone(v, a);
+    const fade = g.createLinearGradient(0, 0, facing*tx, ty);
+    fade.addColorStop(clamp(from), tone(v, 0)); fade.addColorStop(clamp(from+3.6/far), tone(v, a));
+    return fade;
+  };
+  const ink = (v, w, a) => { g.strokeStyle = shade(v, a); g.lineWidth = w; g.stroke(); }, paint = (v, a) => { g.fillStyle = shade(v, a); g.fill(); };
   at(x, SHOULDER.y, -facing*angle, 1, 1, () => {
     const edge = outline(FOLDED.map((point, i) => point.map((v, k) => mix(v, SPREAD[i][k], open))));
-    trace(edge); stroke(PAPER, 1.6); fill([mix(.34, .46, open), .42]); stroke([mix(.76, .95, open), .1], mix(.8, 1, open));
+    trace(edge); ink(PAPER, 1.6); paint([mix(.34, .46, open), .42]); ink([mix(.76, .95, open), .1], mix(.8, 1, open));
     for (const [notch, root] of SHAFTS) {
       const [sx, sy] = place([root+.12*(1-open), -1]);
-      g.beginPath(); g.moveTo(...edge[facing<0 ? 20-notch : notch]); g.lineTo(facing*sx, sy); stroke([.62, .22], .6, .8*Math.abs(facing));
+      g.beginPath(); g.moveTo(...edge[facing<0 ? 20-notch : notch]); g.lineTo(facing*sx, sy); ink([.62, .22], .6, .8*Math.abs(facing));
     }
-    trace(outline(COVERTS.map(([along, across]) => [along, across*mix(1.05, 1, open)]))); fill([mix(.47, .6, open), .54]); stroke([.68, .2], .5, .7);
+    trace(outline(COVERTS.map(([along, across]) => [along, across*mix(1.05, 1, open)]))); paint([mix(.47, .6, open), .54]); ink([.68, .2], .5, .7);
+  });
+}
+// The last feathers close over whatever a wing holds.
+function fingers(arms) {
+  arms.forEach((arm, i) => {
+    if (!arm.hold) return;
+    const side = i ? 1 : -1, place = spine(arm);
+    at(side*SHOULDER.x, SHOULDER.y, -side*arm.angle, side, 1, () => {
+      // Outlined where they cross the cup, and one with the wing behind it.
+      const draw = (start, ...ink) => {
+        for (const [across, reach] of [[-1.6, .9], [1.6, .7], [0, 1.7]]) { g.beginPath(); g.moveTo(...place([1-start/arm.span, across])); g.lineTo(...place([1+reach*arm.hold/arm.span, across*.9])); stroke(...ink); }
+      };
+      draw(.4, PAPER, 2.8*arm.hold); draw(3.4, [.44, .42], 1.9*arm.hold);
+    });
   });
 }
 
@@ -743,27 +771,23 @@ function profile(head) {
   });
 }
 
-// Raised or spread wings grow from behind his body, folded ones lie over his flanks, and in between one gives way to the other.
+// Each wing is drawn behind his body, and again over his flank while it is folded or holding something. On its way up the
+// near one slips behind him from the shoulder down, so it is never see-through.
 function drawWings(pose, front) {
   // As he turns, the near wing rides across his flank to the other side. The far one narrows away at the edge, and only changes sides once it is out of sight behind him.
   const {arms: [left, right], torso = 0} = pose, round = Math.cos(torso), far = Math.sign(round) || 1, shown = Math.max(0, Math.abs(round)-.15)/.85;
   const layer = (arm, draw) => {
-    const over = 1-Math.max(ramp(arm.open, .2, .55), ramp(arm.angle, .75, 1.15));
-    if (front ? !over : over===1) return;
-    g.save(); if (front) g.globalAlpha = over; draw(); g.restore();
+    const behind = Math.max(ramp(arm.open, .1, .55), ramp(arm.angle, .6, 1.2))*(1-arm.near);
+    if (!front) draw(arm);
+    else if (behind<1) draw(arm, mix(0, .95, behind));
   };
-  layer(right, () => at(far*SHOULDER.x, 0, 0, shown, 1, () => wing(0, far, right)));
-  layer(left, () => wing(-SHOULDER.x*round, -round, left));
+  layer(right, (arm, from) => at(far*SHOULDER.x, 0, 0, shown, 1, () => wing(0, far, arm, from)));
+  layer(left, (arm, from) => wing(-SHOULDER.x*round, -round, arm, from));
 }
-function drawMug({mug, grip = 0}) {
+function drawMug({mug, arms}) {
   if (!mug) return;
   cup(mug.x, mug.y, mug.turn, mug.full);
-  // Feather tips curl around the porcelain, moving with the cup.
-  const {hold = grip} = mug;
-  if (hold) for (const side of [-1,1]) {
-    oval(mug.x+side*4.6, mug.y-2.1, 1.9*hold, 1.6*hold, side*.45);
-    fill([.4,.45]); stroke(EDGE,.55*hold);
-  }
+  fingers(arms);
 }
 
 // torso and head are how far each has turned from us, in radians.
@@ -791,7 +815,7 @@ function owl(pose) {
 }
 
 // He crosses the room in three beats: crouch, fly, land. Each beat starts from the pose the last one ends in.
-const REST = .02, RAISED = 2.25;
+const REST = -.04, RAISED = 2.25;
 function crouching(pose, u, side, from) {
   const dip = Math.sin(Math.min(1, u*1.25)*Math.PI*.5)*(1-ramp(u, .6, 1)), glance = ramp(u, 0, .4);
   pose.squash = .24*dip-.16*ramp(u, .6, 1);
@@ -943,22 +967,23 @@ function posed(t) {
 }
 
 // Which wing is on which cup, and how firmly: [side, cup, reach out, touch, let go, back].
-const HANDS = [[-1, emptyCup, T.crouch-.75, T.crouch-.5, T.crouch-.05, T.crouch+.1], [1, fullCup, T.swap-.25, T.swap, T.swapped-.02, T.swapped],
+const HANDS = [[-1, emptyCup, T.crouch-.75, T.crouch-.5, T.crouch-.05, T.crouch+.1], [1, fullCup, T.swap-.3, T.swap-.06, T.swapped-.02, T.swapped],
   [1, fullCup, T.reach-.2, T.reach, T.lifted-.02, T.lifted], [-1, fullCup, T.setDown-.2, T.setDown, T.down, T.down+.25]];
-// Folded wings curl in along his flanks. In flight the tips follow the shoulder a moment late, so a beat rolls out along the wing.
+// Folded wings curl in along his flanks. near keeps a wing in front of him while it carries, and hold closes its feathers. In flight the tips follow the shoulder a moment late, so a beat rolls out along the wing.
 function hermes(t) {
   const pose = posed(t), before = posed((t+T.end-.05)%T.end).wings;
   pose.arms = pose.wings.map((angle, i) => {
-    const side = i ? 1 : -1, open = pose.open[i], lag = .9*Math.tanh(1.5*(before[i]-angle));
-    let arm = {angle, open, span: mix(13.6, 21, open), curl: mix(-.5+.43*ramp(angle, .3, 1.3), -.3, open)+lag};
+    const side = i ? 1 : -1, open = pose.open[i], lag = mix(.6, 1.2, open)*Math.tanh(1.5*(before[i]-angle));
+    let near = 0, arm = {angle, open, span: mix(13.6, 25, open), curl: mix(-.55+.48*ramp(angle, .3, 1.3), -.3, open)+lag};
     for (const [hand, mug, out, touch, off, back] of HANDS) {
       const hold = hand===side ? pulse(t, out, touch, off, back) : 0;
       if (!hold) continue;
       const {x, y} = mug(t, {...pose, mug: null});
-      arm = mixed(arm, toward(side, ...onHim(pose, x, y-1)), hold);
+      arm = mixed(arm, toward(side, ...onHim(pose, x, y-1)), hold); near = hold;
     }
-    if (pose.mug && pose.grip) arm = mixed(arm, toward(side, pose.mug.x+side*5, pose.mug.y-2.4), pose.grip);
-    return arm;
+    if (pose.mug && pose.grip) arm = mixed(arm, toward(side, pose.mug.x+side*6.6, pose.mug.y-2.6), pose.grip);
+    if (pose.mug) near = Math.max(near, pose.grip);
+    return {...arm, near, hold: ramp(near, .5, 1)};
   });
   return pose;
 }
@@ -1108,6 +1133,7 @@ export function paint(context, width, height, ms, isNight) {
   for (const m of cups) if (m.steams) steam(m.x, m.y-6, t, m.steams, .8);
   dust(t); streaks(t, pose); sparks(t); burst(t); owl(pose);
   for (const m of cups) if (m.front) cup(m.x, m.y, m.turn, m.full);
+  if (!pose.mug) at(pose.x, pose.y, pose.turn, ...stretch(pose), () => fingers(pose.arms));
   if (pose.mug) steam(pose.x, pose.y+pose.mug.y-7, t, .55*ramp(pose.mug.y,-4.8,-1.6), .8);
   hearts(t, pose); afterglow(t);
   const kick = spring(t, T.land-.6, .12, 4, 1.1)*(1-ramp(t, 9.5, 10.5));
