@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch and publish the agent notes, which live on the ``evidence`` branch and not on ``main``.
+"""Read and update what lives on the ``evidence`` branch: the agent notes and the review evidence.
 
 ``.10x/`` (the agent wiki, metrics, specs and decisions) and ``.autoresearch/`` (the hill-climb
 snapshot) are kept at those same paths on ``evidence``, so review bots never read them. On a source
@@ -9,6 +9,14 @@ branch both are gitignored working copies that this script fills and publishes:
     python3 scripts/evidence/notes.py pull .autoresearch                # the hill-climb snapshot (76 MB)
     python3 scripts/evidence/notes.py status                            # what you changed since the last pull
     python3 scripts/evidence/notes.py push -m "Say what #270 changed"   # publish your .10x edits
+
+Everything else on the branch (``reviews/``, ``specs/``) is review evidence. Read it with
+
+    python3 scripts/evidence/notes.py list reviews                      # what is there; also list reviews/<folder>
+    python3 scripts/evidence/notes.py get reviews/<folder>              # download it into .10x/evidence/reviews/<folder>
+
+and add or replace a folder of it with ``scripts/evidence/publish.py``. None of these fetches the whole
+branch, which is over a gigabyte.
 
 ``pull`` keeps your edits: a file changed on both sides is merged, and lines that clash are left
 between conflict markers for you to settle. Where markers cannot show it (a file deleted on one side, a
@@ -80,11 +88,17 @@ class Notes:
         self.git("fetch", "--quiet", "--depth=1", "--filter=blob:none", self.url, f"+refs/heads/{BRANCH}:refs/heads/{BRANCH}")
         self.tip = self.git("rev-parse", f"refs/heads/{BRANCH}").decode().strip()
 
-    def tree(self, commit: str, folder: str) -> Files:
+    def tree(self, commit: str, path: str) -> Files:
+        """The files at a path of the branch, which may be one file or a folder."""
         if not commit:
             return {}
-        rows = self.git("ls-tree", "-r", "-z", commit, "--", f"{folder}/").decode().split("\0")
+        rows = self.git("ls-tree", "-r", "-z", commit, "--", path).decode().split("\0")
         return {row.split("\t", 1)[1]: row.split()[2] for row in rows if row}
+
+    def entries(self, path: str) -> list[str]:
+        """What is directly in a folder of the branch, folders with a slash at the end."""
+        rows = self.git("ls-tree", "-z", self.tip, "--", *([f"{path}/"] if path else [])).decode().split("\0")
+        return [row.split("\t", 1)[1] + ("/" if row.split()[1] == "tree" else "") for row in rows if row]
 
     def base(self, folder: str) -> str:
         """The commit this checkout's copy came from, or nothing before the first pull."""
@@ -216,13 +230,19 @@ class Notes:
 
 def arguments(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("command", choices=["pull", "push", "status"])
-    parser.add_argument("folders", nargs="*", metavar="folder", help=f"{' or '.join(FOLDERS)} (default .10x)")
+    parser.add_argument("command", choices=["pull", "push", "status", "list", "get"])
+    parser.add_argument("folders", nargs="*", metavar="path",
+                        help=f"{' or '.join(FOLDERS)} (default .10x); for list and get, any path on the branch")
     parser.add_argument("-m", "--message", default="", help="push: what changed, for the commit")
     parser.add_argument("--remote", default="origin")
     parser.add_argument("--timeout", type=int, default=600, help="seconds one git command may take")
     args = parser.parse_args(argv)
-    args.folders = [folder.strip("/") for folder in args.folders] or [FOLDERS[0]]
+    args.folders = [folder.strip("/") for folder in args.folders]
+    if args.command in ("list", "get"):
+        if args.command == "get" and not args.folders:
+            parser.error("get needs a path; notes.py list shows what there is")
+        return args
+    args.folders = args.folders or [FOLDERS[0]]
     if unknown := [folder for folder in args.folders if folder not in FOLDERS]:
         parser.error(f"{unknown[0]} is not one of {', '.join(FOLDERS)}")
     if args.command == "push" and not args.message.strip():
@@ -230,6 +250,29 @@ def arguments(argv: list[str] | None) -> argparse.Namespace:
     if PRIVATE.search(args.message.encode()) or TRAILER.search(args.message):
         parser.error("no session links or co-author trailers in the message")
     return args
+
+
+def show(notes: Notes, paths: list[str]) -> int:
+    for path in paths or [""]:
+        entries = notes.entries(path)
+        if not entries:
+            print(f"Nothing at {path} on {BRANCH}")
+            return 1
+        print("\n".join(entries))
+    return 0
+
+
+def download(notes: Notes, paths: list[str]) -> int:
+    for path in paths:
+        if path.split("/")[0] in FOLDERS:
+            sys.exit(f"{path} is part of the notes: use pull, which keeps track of your edits")
+        files = notes.tree(notes.tip, path)
+        if not files:
+            print(f"Nothing at {path} on {BRANCH}")
+            return 1
+        notes.write({f"{SCRATCH}{name}": blob for name, blob in files.items()})
+        print(f"{len(files)} files in {SCRATCH}{path}")
+    return 0
 
 
 def publish_changes(notes: Notes, folders: list[str], message: str) -> None:
@@ -249,6 +292,9 @@ def publish_changes(notes: Notes, folders: list[str], message: str) -> None:
 def main(argv: list[str] | None = None) -> int:
     args = arguments(argv)
     notes = Notes(args.remote, args.timeout)
+    if args.command in ("list", "get"):
+        notes.fetch()
+        return (show if args.command == "list" else download)(notes, args.folders)
     tracked = notes.tracked(args.folders)
     if tracked:
         sys.exit(f"{tracked} is tracked on this branch, which is older than the move of the notes to {BRANCH}. "

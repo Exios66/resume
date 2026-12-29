@@ -8,7 +8,7 @@ The owner is about to feature the portfolio on LinkedIn and wants to see who
 arrives, where they come from and which pages they actually spend time on.
 They are at a pilot, exploratory stage, so the tool must be free.
 
-This reverses one line of `.10x/specs/2026-11-10-portfolio-experience-v2-design.md`
+This reverses one line of `.10x/specs/2026-11-10-portfolio-experience-v2-design.md` (on the `evidence` branch)
 ("Out of scope: … analytics"): the owner asked for it.
 
 ## Goals

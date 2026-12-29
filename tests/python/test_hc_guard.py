@@ -106,12 +106,18 @@ def test_a_snapshot_keeps_what_another_checkout_published_meanwhile(tmp_path):
     assert snapshot().returncode == 0 and (origin / 'session-notes.md').read_text() == notes.read_text()
     # Another checkout publishes, and this one pulls it before it takes its own snapshot.
     (snap / 'session-notes.md').write_text('ONE\ntwo\nthree\nfour\nfive\n')
-    (snap / 'session-log.jsonl').write_text('run 1\nrun 2 there\n')
     notes.write_text('one\ntwo\nthree\nfour\nFIVE\n')
-    log.write_text('run 1\nrun 2 here\n')
     assert snapshot().returncode == 0
     assert (snap / 'session-notes.md').read_text() == notes.read_text() == 'ONE\ntwo\nthree\nfour\nFIVE\n'
-    assert sorted((snap / 'session-log.jsonl').read_text().splitlines()) == ['run 1', 'run 2 here', 'run 2 there']
+    # Runs logged only there arrive here. Runs logged in both would share their numbers, so a person renumbers them.
+    (snap / 'session-log.jsonl').write_text('run 1\nrun 2 there\n')
+    assert snapshot().returncode == 0 and log.read_text() == 'run 1\nrun 2 there\n'
+    (snap / 'session-log.jsonl').write_text('run 1\nrun 2 there\nrun 3 there\n')
+    log.write_text('run 1\nrun 2 there\nrun 3 here\n')
+    refused = snapshot()
+    assert refused.returncode == 1 and 'next free numbers' in refused.stdout
+    log.write_text('run 1\nrun 2 there\nrun 3 there\nrun 4 here\n')
+    assert snapshot().returncode == 0 and (snap / 'session-log.jsonl').read_text().count('run 3') == 1
     # The same line changed in both: nothing is copied until somebody has settled it.
     (snap / 'session-notes.md').write_text('theirs\n')
     notes.write_text('mine\n')

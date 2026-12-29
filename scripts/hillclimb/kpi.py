@@ -4,7 +4,8 @@
 Run after a render: python3 scripts/hillclimb/kpi.py
 Prints METRIC lines in the same form as autoresearch.sh. The primary metric is experience_gaps
 (lower is better, target 0): the number of countable gaps between the built site and the
-portfolio experience v2 roadmap. Targets and rules are in .10x/metrics.md.
+portfolio experience v2 roadmap. Targets and rules are in .10x/metrics.md on the
+evidence branch (scripts/evidence/notes.py pull).
 It reads files only. It starts no browser and changes nothing.
 """
 import gzip

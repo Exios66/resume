@@ -4,6 +4,7 @@ The wiki in .10x/wiki/ is checked as a graph by scripts/wiki/kg.py. It lives on 
 branch with the rest of .10x/ and .autoresearch/: scripts/evidence/notes.py fetches and publishes them,
 and scripts/evidence/publish.py publishes captures.
 """
+import re
 import shutil
 import subprocess
 import sys
@@ -78,6 +79,28 @@ def test_the_notes_are_not_tracked_on_a_source_branch():
                            "branch: git rm -r --cached them, and publish edits with scripts/evidence/notes.py push")
     for path in (".10x/wiki/now.md", ".autoresearch/session-notes.md"):
         assert subprocess.run(["git", "check-ignore", "-q", "--no-index", path], cwd=ROOT).returncode == 0, f"{path} is not ignored"
+
+
+def pointers():
+    """Every line of a tracked text file, outside the built site and the tests, that names one of the two folders."""
+    listed = subprocess.run(["git", "grep", "-n", "-I", "-E", r"\.(10x|autoresearch)/", "--", ".", ":!docs", ":!tests"],
+                            cwd=ROOT, capture_output=True, text=True).stdout.splitlines()
+    assert len(listed) > 20
+    return [line.split(":", 2) for line in listed]
+
+
+def test_no_link_looks_for_the_notes_on_main():
+    """A relative link into .10x/ worked while main held it; on GitHub it now opens nothing."""
+    wrong = [f"{file}:{line}" for file, line, text in pointers()
+             if re.search(r"\]\((?!https?:)[^)]*\.(10x|autoresearch)/|/(blob|tree|raw)/main/\.(10x|autoresearch)", text)]
+    assert not wrong, f"link to github.com/Exios66/resume/blob/evidence/… instead: {wrong}"
+
+
+@needs_wiki
+def test_every_note_that_main_points_to_exists():
+    gone = {f"{file}:{line} {name}" for file, line, text in pointers() if "/blob/36c63804" not in text and "/tree/36c63804" not in text
+            for name in re.findall(r"\.10x/(?!evidence/)[\w./-]+\.(?:md|cjs|py|html)\b", text) if not (ROOT / name).is_file()}
+    assert not gone
 
 
 def test_a_missing_wiki_says_how_to_fetch_it(tmp_path):
@@ -332,3 +355,29 @@ def test_a_branch_that_still_tracks_the_notes_is_left_alone(shared):
     result = notes(a, "pull")
     assert result.returncode == 1 and "Merge main first" in result.stderr
     assert (a / ".10x/old.md").read_text() == "tracked\n"
+
+
+def test_evidence_is_listed_read_and_replaced_without_fetching_the_branch(shared):
+    """A cloud session's clone holds one commit of main. The branch it needs is over a gigabyte."""
+    remote, a, b = shared
+    before = git(remote, "rev-parse", "evidence")
+    assert notes(a, "list").stdout.split() == [".10x/", ".autoresearch/", "reviews/"]
+    assert notes(a, "list", "reviews/task").stdout.split() == ["reviews/task/proof.txt"]
+    assert notes(a, "list", "reviews/none").returncode == notes(a, "get", "reviews/none").returncode == 1
+    assert notes(a, "get", "reviews/task").returncode == 0
+    copy = a / ".10x/evidence/reviews/task"
+    assert (copy / "proof.txt").read_text() == "proof\n"
+    assert notes(a, "status").stdout == "", "a download is not an edit of the notes"
+    assert "use pull" in notes(a, "get", ".10x/wiki").stderr
+    # Update that evidence and add to it, from the same clone.
+    (copy / "proof.txt").unlink()
+    (copy / "better.png").write_bytes(b"png")
+    result = run(PUBLISH, copy, "--push", cwd=a)
+    assert result.returncode == 0, result.stderr
+    assert git(remote, "rev-parse", "evidence~1") == before
+    assert git(remote, "diff", "--name-status", "--no-renames", "evidence~1", "evidence").split("\n") == [
+        "A\treviews/task/better.png", "D\treviews/task/proof.txt"]
+    assert git(remote, "log", "-1", "--format=%an", "evidence") == "A"
+    assert git(a, "branch", "--all", "--list", "*evidence") == ""
+    assert "already published" in run(PUBLISH, copy, "--push", cwd=a).stdout
+    assert notes(b, "pull").returncode == 0 and (b / ".10x/wiki/now.md").is_file()

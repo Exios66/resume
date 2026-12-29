@@ -73,16 +73,17 @@ archive_shots() {
 # Copy the living files into the snapshot. $EVID/restored/ keeps what each one was last in step with: when the
 # snapshot has moved on since (another checkout published), its news is merged in first instead of overwritten.
 living_to_snapshot() {
-  local pair living snap origin union
+  local pair living snap origin
   mkdir -p "$SNAP" "$EVID/restored"
   for pair in $LIVING; do
     living=${pair%%:*}; snap="$SNAP/${pair##*:}"; origin="$EVID/restored/${pair##*:}"
     [ -f "$living" ] || continue
     if [ -f "$origin" ] && [ -f "$snap" ] && ! cmp -s "$origin" "$snap"; then
-      union=''; case "$living" in *.jsonl) union=--union ;; esac   # logs only grow: keep the lines of both
-      if ! git merge-file $union -L yours -L "last in step" -L evidence "$living" "$origin" "$snap"; then
+      if ! git merge-file -L yours -L "last in step" -L evidence "$living" "$origin" "$snap"; then
         cp "$snap" "$origin"
-        echo "REFUSED: $living clashes with what another checkout published. Settle the marked lines, then run hc.sh snapshot again."; return 1
+        echo "REFUSED: $living clashes with what another checkout published. Settle the marked lines, then run hc.sh snapshot again."
+        case "$living" in *.jsonl) echo "Both logged runs since: give yours the next free numbers, here and in the names of their evidence and screenshots." ;; esac
+        return 1
       fi
     elif [ ! -f "$origin" ] && [ -f "$snap" ] && ! cmp -s "$living" "$snap"; then
       echo "NOTE: $living did not come from the snapshot and replaces the published $snap (the evidence branch keeps the old one)."

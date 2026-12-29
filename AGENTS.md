@@ -9,13 +9,19 @@
 - Report the exact commands, results, evidence paths, and what was not checked. Screenshots supplement assertions; they do not prove functionality. If a required tool, permission, or check is unavailable, report the blocker and do not claim that validation passed.
 - Never invent results, screenshots, recordings, or coverage. Do not test external links by submitting forms, sending messages, or otherwise changing external state without permission.
 
-## Agent notes live on the evidence branch
+## Notes and evidence live on the evidence branch
 
-`.10x/` (agent wiki, metrics, specs, ADRs and decisions) and `.autoresearch/` (the hill-climb snapshot) are not on `main`, so that review bots do not read them. They are kept at the same paths on the `evidence` branch. Here both are gitignored working copies, and every `.10x/…` path in this document means that copy.
+`main` holds the site and its tooling. Everything agents write about the work is on the `evidence` branch, so that review bots do not read it. Every `.10x/…` or `.autoresearch/…` path in this repository, its issues and its pull requests means that branch, and the gitignored copy of it here.
 
-- **Read:** `python3 scripts/evidence/notes.py pull` fetches `.10x/` or refreshes it, and keeps your edits. Setup runs it, and so does the `SessionStart` hook in Claude Code; other agents run it before they start. `pull .autoresearch` fetches the snapshot (76 MB), which only the hill-climb needs.
-- **Write:** edit the copy, run `python3 scripts/wiki/kg.py check`, then `python3 scripts/evidence/notes.py push -m "<what changed>"`. That adds one commit to `evidence`; never force-push or rebase that branch, because pull requests link to its commits.
-- **When:** the notes describe `main`, and a push shows at once. Publish edits about a pull request after it merges, and mention in its description that they are waiting. Notes that hold regardless, such as a new pitfall, can go at any time.
+| What | On `evidence` | Read it | Update it |
+| --- | --- | --- | --- |
+| Agent wiki, metrics, specs, ADRs, decisions | `.10x/` | `python3 scripts/evidence/notes.py pull`, then the files in `.10x/` | edit them, `python3 scripts/wiki/kg.py check`, `python3 scripts/evidence/notes.py push -m "<what changed>"` |
+| Hill-climb log, notes, run records and screenshots | `.autoresearch/` | `scripts/hillclimb/hc.sh restore`, or `notes.py pull .autoresearch` (76 MB) | `hc.sh snapshot`, then `notes.py push .autoresearch -m "<what it adds>"` |
+| Review evidence: screenshots, recordings, logs | `reviews/<task>/`, `specs/` | `notes.py list reviews`, then `notes.py get reviews/<task>`; `.10x/wiki/reviews.md` says what each proves | capture into `.10x/evidence/<task>/`, `python3 scripts/evidence/publish.py .10x/evidence/<task> --push`, and a line in `.10x/wiki/reviews.md` |
+
+- `pull` keeps your edits and refreshes the rest. Setup runs it, and so does the `SessionStart` hook in Claude Code; other agents run it before they start.
+- The notes describe `main`, and a push shows at once. Publish edits about a pull request after it merges, and say in its description that they are waiting. Notes that hold regardless, such as a new pitfall, can go at any time.
+- `evidence` only grows: every command above adds one commit. Never merge, rebase or force-push it, because pull requests link to its commits.
 - Never add either folder to a source branch: no `git add -f`.
 
 ## Repository layout
@@ -34,11 +40,11 @@ Commits use the repository owner's git identity as author and committer. Squash 
 
 # Metrics for auto-research
 
-Targets, gates and success points for experiments on the site are in `.10x/metrics.md`. Measure the experience metric with `python3 scripts/hillclimb/kpi.py` after a render; the roadmap and its tasks are in issue #117.
+Targets, gates and success points for experiments on the site are in `.10x/metrics.md` (on the `evidence` branch, see "Notes and evidence"). Measure the experience metric with `python3 scripts/hillclimb/kpi.py` after a render; the roadmap and its tasks are in issue #117.
 
 # Efficient task selection and verification
 
-- Start with the agent wiki: `.10x/wiki/index.md` (or `python3 scripts/wiki/kg.py brief`) and `.10x/wiki/now.md`, then the live issue and review threads. `kg.py find <term>` and `kg.py neighbors '#<PR>'` search it as a knowledge graph. When durable knowledge changes, update the relevant wiki page and publish it with `python3 scripts/evidence/notes.py push` once the pull request merges: rewrite `now.md` rather than appending, and add one line to `history.md` when a change ships. `.10x/archive/` holds the old status and handoff logs, which are no longer edited. Historical plans and unchecked tracker boxes can lag shipped code; inspect current sources before starting duplicate work.
+- Start with the agent wiki, which lives on the `evidence` branch (`python3 scripts/evidence/notes.py pull` fetches it): `.10x/wiki/index.md` (or `python3 scripts/wiki/kg.py brief`) and `.10x/wiki/now.md`, then the live issue and review threads. `kg.py find <term>` and `kg.py neighbors '#<PR>'` search it as a knowledge graph. When durable knowledge changes, update the relevant wiki page and publish it with `python3 scripts/evidence/notes.py push` once the pull request merges: rewrite `now.md` rather than appending, and add one line to `history.md` when a change ships. `.10x/archive/` holds the old status and handoff logs, which are no longer edited. Historical plans and unchecked tracker boxes can lag shipped code; inspect current sources before starting duplicate work.
 - Use `.github/BUILDING.md` for build commands and `scripts/hillclimb/README.md` for the tooling command map, test selection, evidence, and metric limitations. Run shell commands from the repository root unless a helper explicitly changes directory.
 - For a normal feature, bug fix, review response, or documentation task, use a focused branch and relevant checks. The measured hill-climb workflow applies to polish experiments; it does not require an experiment ledger entry for routine maintenance.
 - Inspect `git status --short` and `git worktree list` before changing branches. Preserve existing edits, use a separate worktree when another task owns a branch, and run setup in each new worktree. Do not spawn or delegate agents unless the user or applicable task guidance requests it.
