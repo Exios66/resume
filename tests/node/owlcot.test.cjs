@@ -316,6 +316,16 @@ test('his wings never jump between frames, from one loop into the next', () => {
   }
 });
 
+test('he leaves the empty cup on the counter as he lands, and it stays there until the camera has gone', () => {
+  const empty = wings(record(7060).calls).cups[0];
+  // Beside the machine, with its base above the bar's top at -15. Each cup is measured two above its base.
+  assert.ok(empty[0] > 345 && empty[0] < 362 && empty[1] + 2 < -15, `set down at ${empty}`);
+  for (let ms = 7060; ms < 13500; ms += 40) {
+    const { cups } = wings(record(ms).calls);
+    assert.ok(cups.some((cup) => Math.hypot(cup[0] - empty[0], cup[1] - empty[1]) < 1e-6), `the empty cup moves at ${ms} ms`);
+  }
+});
+
 test('the landmarks stay while any of them is in the frame', () => {
   // The needle tower's own body, at its place in the city.
   const tower = (calls) => calls.findIndex(([name, x, y, w, h]) => name === 'fillRect' && [x, y, w, h].join() === '76,-68.2,16,1.5');
