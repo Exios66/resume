@@ -9980,3 +9980,40 @@ def test_projects_owlcot_pauses_and_respects_motion_preferences(site, engines, e
         assert scene.bounding_box()["width"] <= width
     finally:
         page.close()
+
+
+@pytest.mark.parametrize("width,scheme", [(375, "light"), (1280, "dark")])
+def test_projects_owlcot_forced_colors(site, width, scheme):
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 800}, color_scheme=scheme,
+                            forced_colors="active", reduced_motion="reduce")
+    try:
+        page.goto(base + "projects/index.html")
+        scene = page.locator(".projects-owlcot")
+        scene.scroll_into_view_if_needed()
+        canvas = scene.locator("canvas")
+        expect(scene.locator("button")).to_be_hidden()
+        # Sample the background and a heart inside the dot grid, away from its seams.
+        system_pixels = """() => {
+          const c = document.querySelector('.projects-owlcot canvas');
+          const probe = document.createElement('span');
+          probe.style.cssText = 'forced-color-adjust:none;background:Canvas;color:LinkText';
+          c.parentElement.append(probe);
+          const style = getComputedStyle(probe);
+          const expected = [style.backgroundColor, style.color];
+          probe.remove();
+          const pixel = (x,y) => {
+            const rgba = c.getContext('2d').getImageData(x*5+2,y*5+2,1,1).data;
+            return 'rgb(' + rgba.slice(0,3).join(', ') + ')';
+          };
+          return pixel(0,0) === expected[0] && pixel(c.width/5-60,27) === expected[1];
+        }"""
+        page.wait_for_function(system_pixels, timeout=3000)
+        original = canvas.evaluate("c => c.toDataURL()")
+        page.emulate_media(forced_colors="none")
+        page.wait_for_function("() => !(" + system_pixels + ")()", timeout=3000)
+        page.emulate_media(forced_colors="active")
+        page.wait_for_function(system_pixels, timeout=3000)
+        assert canvas.evaluate("c => c.toDataURL()") == original
+    finally:
+        page.close()

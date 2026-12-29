@@ -6,6 +6,7 @@ const button = scene.querySelector("button");
 const ctx = canvas.getContext("2d");
 const grid = document.createElement("canvas");
 const pen = grid.getContext("2d");
+const forced = matchMedia("(forced-colors: active)");
 const still = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active), print");
 const systemDark = matchMedia("(prefers-color-scheme: dark)");
 const cycle = 12000;
@@ -273,13 +274,26 @@ function draw(time) {
   ctx.fillRect(0,0,canvas.width,canvas.height);
 }
 
+// Resolve system colours in the document before drawing on the detached grid.
+function systemPalette() {
+  const probe = document.createElement("span");
+  probe.style.cssText = "display:none;forced-color-adjust:none;background:Canvas;color:CanvasText;border-color:GrayText;outline-color:LinkText";
+  scene.append(probe);
+  const style = getComputedStyle(probe);
+  const colors = [style.backgroundColor, style.backgroundColor, style.borderTopColor,
+                  style.color, style.color, style.outlineColor];
+  probe.remove();
+  return colors;
+}
+
 function refresh() {
   const dark = getComputedStyle(scene).colorScheme === "dark";
-  light = !dark;
+  light = forced.matches || !dark;
   palette = dark
     ? ["#06191f","#133740","#27616b","#52a4ad","#a5e8e5"]
     : ["#eef7f5","#c9e3e0","#84bbb9","#357d81","#08464f"];
-  palette.push(getComputedStyle(scene).getPropertyValue("--pop").trim());
+  if (forced.matches) palette = systemPalette();
+  else palette.push(getComputedStyle(scene).getPropertyValue("--pop").trim());
   width = scene.clientWidth<600 ? 184 : 260;
   grid.width = width;
   grid.height = 76;
@@ -320,6 +334,8 @@ if (ctx && pen) {
   new ResizeObserver(refresh).observe(scene);
   new MutationObserver(refresh).observe(document.documentElement, {attributes:true,attributeFilter:["data-theme"]});
   systemDark.addEventListener("change",refresh);
+  // The combined still query stays true when reduced motion is already on.
+  forced.addEventListener("change",refresh);
   still.addEventListener("change",() => { refresh(); sync(); });
   document.addEventListener("visibilitychange",sync);
   button.addEventListener("click",() => {
