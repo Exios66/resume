@@ -31,13 +31,79 @@ services:
       - type: redirect
         source: /resume/*
         destination: /*
+      # Short addresses for a business card, an email signature or an application form.
+      - type: redirect
+        source: /cv
+        destination: /assets/Jack_Burleson_Resume.pdf
+      - type: redirect
+        source: /museum
+        destination: /emergence.html
+      - type: redirect
+        source: /github
+        destination: https://github.com/Exios66
+      - type: redirect
+        source: /linkedin
+        destination: https://www.linkedin.com/in/jackjburleson
 
     headers:
-      # Browsers may keep a file for 10 minutes. Links to the stylesheet and scripts carry a content
-      # hash, so a page from a new deploy never picks up an old one.
-      - path: /*
+      # Cache rules. No file matches two of them, because Render's docs don't say which rule would win.
+      #
+      # One year: scripts, styles and museum data. The pages ask for these with a content hash
+      # (?v=... or in the file name), so a new deploy uses a new address. The one exception is
+      # Quarto's clipboard.min.js, which only changes with a Quarto upgrade.
+      - path: /*.css
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /**/*.css
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /**/*.js
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /**/*.json
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /**/*.bin
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      # One week: fonts. They have no hash, but rarely change.
+      - path: /**/*.woff2
+        name: Cache-Control
+        value: public, max-age=604800
+      # One hour: pictures. For a week after that, a browser that supports it shows the saved picture
+      # at once and fetches the new one behind it.
+      - path: /**/*.webp
+        name: Cache-Control
+        value: public, max-age=3600, stale-while-revalidate=604800
+      - path: /**/*.jpg
+        name: Cache-Control
+        value: public, max-age=3600, stale-while-revalidate=604800
+      - path: /**/*.png
+        name: Cache-Control
+        value: public, max-age=3600, stale-while-revalidate=604800
+      - path: /**/*.svg
+        name: Cache-Control
+        value: public, max-age=3600, stale-while-revalidate=604800
+      # Ten minutes, as today: pages, the search index, the résumé PDF and the clips, so edits show quickly.
+      - path: /
         name: Cache-Control
         value: public, max-age=600
+      - path: /*.html
+        name: Cache-Control
+        value: public, max-age=600
+      - path: /**/*.html
+        name: Cache-Control
+        value: public, max-age=600
+      - path: /*.json
+        name: Cache-Control
+        value: public, max-age=600
+      - path: /**/*.pdf
+        name: Cache-Control
+        value: public, max-age=600
+      - path: /**/*.mp4
+        name: Cache-Control
+        value: public, max-age=600
+
       - path: /*
         name: X-Content-Type-Options
         value: nosniff
