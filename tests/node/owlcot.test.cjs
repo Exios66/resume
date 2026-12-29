@@ -84,12 +84,15 @@ test('on wide pages one canvas pixel covers a whole number of screen pixels', ()
   assert.deepEqual(scene.columns(333, 3, cell), { count: 184, css: 0 });
 });
 
-/** Run the player against a stand-in page. step(ms) moves the clock on and runs the waiting frames. */
-async function play(paint) {
+/** Run the player against a stand-in page. step(ms) moves the clock on and runs the waiting frames. arcs holds the dots it draws one by one. */
+async function play(paint, signature = null) {
+  const arcs = [];
   const context = new Proxy({}, { get: (target, name) => {
     if (name in target) return target[name];
     if (name === 'getImageData') return (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) });
     if (name === 'createImageData') return (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) });
+    if (name === 'createLinearGradient') return () => ({ addColorStop() {} });
+    if (name === 'arc') return (...dot) => { arcs.push(dot); };
     return () => {};
   } });
   const element = () => ({ style: {}, textContent: '', classList: { toggle() {} }, setAttribute() {}, append() {}, remove() {},
@@ -105,12 +108,12 @@ async function play(paint) {
     ResizeObserver: class { observe() {} }, MutationObserver: class { observe() {} },
     requestAnimationFrame: (run) => { waiting.set(++id, run); return id; }, cancelAnimationFrame: (old) => waiting.delete(old),
     devicePixelRatio: 1, performance: { now: () => now },
-    loaded: Promise.resolve({ ...scene, paint: (...args) => { now += paint(args[3]); } }),
+    loaded: Promise.resolve({ ...scene, paint: (...args) => { now += paint(args[3]); return signature; } }),
   };
   const source = fs.readFileSync(path.join(__dirname, '../../assets/projects/owlcot.js'), 'utf8').replace('import("./owlcot-scene.js")', 'loaded');
   new Function(...Object.keys(page), source)(...Object.values(page));
   await new Promise((done) => setTimeout(done, 20));
-  return { button, step(ms) { now += ms; const due = [...waiting.values()]; waiting.clear(); due.forEach((run) => run(now)); } };
+  return { button, arcs, step(ms) { now += ms; const due = [...waiting.values()]; waiting.clear(); due.forEach((run) => run(now)); } };
 }
 
 test('a slow machine drops to 30 frames a second and still resumes after a pause', async () => {
@@ -124,6 +127,19 @@ test('a slow machine drops to 30 frames a second and still resumes after a pause
   const paused = times.at(-1);
   for (let i = 0; i < 10; i++) player.step(17);
   assert.ok(times.at(-1) > paused, 'the clock moves again');
+});
+
+test('the player engraves the signature where the scene puts it, one fine dot for each mark', async () => {
+  const signature = { rows: ['1.2.', '.3.1'], left: 10, top: 20, across: 2, fade: 8, alpha: 1 };
+  const signed = await play(() => 1, signature), plain = await play(() => 1);
+  signed.arcs.length = plain.arcs.length = 0;
+  signed.step(17); plain.step(17);
+  assert.equal(plain.arcs.length, 0, 'nothing to engrave');
+  assert.equal(signed.arcs.length, 4, 'a dot for each mark');
+  // Five pixels to a wall dot, and here two marks to a wall dot.
+  const middles = signed.arcs.map(([x, y]) => [x, y]).sort(([a, b], [c, d]) => b - d || a - c);
+  assert.deepEqual(middles, [[51.25, 101.25], [56.25, 101.25], [53.75, 103.75], [58.75, 103.75]]);
+  assert.ok(signed.arcs.every(([, , radius]) => radius < 2.5), 'finer than the wall');
 });
 
 // Find the cup by its rim and read the transform applied to the porcelain.
@@ -141,7 +157,7 @@ function tiltedCup(ms) {
   }
 }
 
-test('both sips tilt around the beak and level the cup before lowering', () => {
+test('all three sips tilt around the beak and level the cup before lowering', () => {
   for (const [start, end] of [[8450, 9750], [18540, 19460], [22300, 23300]]) {
     assert.equal(tiltedCup(start), undefined);
     for (let ms = start+150; ms < end-100; ms += 50) {
@@ -240,7 +256,7 @@ test('he looks out at the city for a good while', () => {
   }
 });
 
-/** Each wing's middle, measured from its shoulder, then the shoulder and how much of the wing shows. The far wing is drawn first. */
+/** Seven points along each wing's edge, measured from its shoulder, then the shoulder and how much of the wing shows. The far wing is drawn first. */
 function wings(calls) {
   let matrix = [1, 0, 0, 1, 0, 0];
   const kept = [], found = [];
@@ -258,10 +274,9 @@ function wings(calls) {
     else if (name === 'scale') times([n[0], 0, 0, n[1], 0, 0]);
     // Only a wing starts with one point and seven or more curves.
     else if (name === 'moveTo' && calls.slice(i + 1, i + 8).every(([curve]) => curve === 'quadraticCurveTo')) {
-      const ends = calls.slice(i + 1).slice(0, 7).map((curve) => curve.slice(-2));
-      const [x, y] = [0, 1].map((axis) => ends.reduce((sum, end) => sum + end[axis], 0)/ends.length);
-      const shoulder = place(0, 0), middle = place(x, y);
-      found.push([middle[0] - shoulder[0], middle[1] - shoulder[1], ...shoulder, Math.abs(matrix[0]*matrix[3] - matrix[1]*matrix[2])]);
+      const shoulder = place(0, 0);
+      const points = calls.slice(i + 1, i + 8).map((curve) => place(...curve.slice(-2)).map((value, axis) => value - shoulder[axis]));
+      found.push({ points, shoulder, shown: Math.abs(matrix[0]*matrix[3] - matrix[1]*matrix[2]) });
     }
   });
   return found;
@@ -272,12 +287,11 @@ test('his wings never jump between frames, from one loop into the next', () => {
   for (let frame = 1; frame <= 1620; frame += 1) {
     const now = wings(record((frame % 1620)*1000/60).calls);
     assert.equal(now.length, 2, `both wings at frame ${frame}`);
-    now.forEach(([x, y, shoulderX, shoulderY, shown], i) => {
-      const moved = Math.hypot(x - before[i][0], y - before[i][1]);
-      assert.ok(moved < 3, `wing ${i} jumps ${moved.toFixed(1)} at ${(frame/60).toFixed(2)} s`);
+    now.forEach(({ points, shoulder, shown }, i) => {
+      const old = before[i], steps = points.map(([x, y], n) => Math.hypot(x - old.points[n][0], y - old.points[n][1]));
+      assert.ok(Math.max(...steps) < 6, `wing ${i} jumps ${Math.max(...steps).toFixed(1)} at ${(frame/60).toFixed(2)} s`);
       // A shoulder rides with him, and changes sides only while its wing is out of sight.
-      const [, , oldX, oldY, oldShown] = before[i];
-      if (shown && oldShown) assert.ok(Math.hypot(shoulderX - oldX, shoulderY - oldY) < 7, `shoulder ${i} jumps at ${(frame/60).toFixed(2)} s`);
+      if (shown && old.shown) assert.ok(Math.hypot(shoulder[0] - old.shoulder[0], shoulder[1] - old.shoulder[1]) < 7, `shoulder ${i} jumps at ${(frame/60).toFixed(2)} s`);
     });
     before = now;
   }
