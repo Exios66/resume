@@ -41,25 +41,30 @@ def test_the_card_counts_what_the_museum_holds(name):
     assert f"{WORDS[exhibits].capitalize()} exhibits" in words
     # Four bytes a star, one star a neuron (scripts/build/make-atlas.py).
     assert f"{(MUSEUM / 'atlas/sky.bin').stat().st_size // 4:,} neurons" in words
-    for project in ("Digital Mailroom", "AeroGlobe", "Wave Laboratory"):
-        assert project in words and f'title: "{project}"' in module("rotunda.js")
+    # The hall of mirrors counts the people it guesses at, and the ant's caption tells the story the card opens with.
+    assert "241 people" in words and "241 people" in module("rooms.js")
+    assert "Two rules move an ant. After about ten thousand steps" in captions
+    assert "ant with two rules" in words and "about ten thousand steps" in words
+    assert "Digital Mailroom" in words and 'title: "Digital Mailroom"' in module("rotunda.js")
     # The pool is for swimming: a pool hall is for billiards.
     assert "an indoor pool" in words and "pool hall" not in words.lower()
 
 
-# What each room's picture has to mention, so that two descriptions cannot change places.
-SEEN = {"Twin orbits": "Lorenz", "Axon grove": "neuron", "Tide hall": "boat", "Sorting hall": "pigeonholes",
-        "Hall of mirrors": "mirrors"}
+# The windows, in the order the words name what is in them, and what each one's description has to mention, so that two
+# descriptions cannot change places.
+SEEN = {"The ant": "golden road", "A neuron": "neuron", "The sea": "waves", "Air traffic": "flight paths",
+        "The mailroom": "pigeonholes"}
 
 
-def test_each_window_is_named_as_the_museum_names_the_room():
-    rooms = re.search(r"export const spaces = \[(.*?)\n\];", module("rooms.js"), re.S).group(1)
-    names = re.findall(r'^  \["([^"]+)"', rooms, re.M)
+def test_each_window_shows_what_its_name_says():
     windows = re.findall(r'<img src="([^"]+)"[^>]*alt="([^"]+)"[^>]*><figcaption>([^<]+)</figcaption>', card("about"))
     assert [caption for _, _, caption in windows] == list(SEEN)
     for source, described, caption in windows:
         assert (checks.DOCS / source.split("?")[0]).is_file(), source
-        assert caption in names and SEEN[caption] in described, (caption, described)
+        assert SEEN[caption] in described, (caption, described)
+    words = text(card("about"))
+    named = [words.index(subject) for subject in ("ant with two rules", "neurons", "ocean waves", "air traffic", "language models")]
+    assert named == sorted(named)
 
 
 def test_the_whole_card_stays_the_way_in_under_the_pointer():
