@@ -467,3 +467,11 @@ test('the racks wake the chatbot, it answers a few words at a time, and he gives
   const tip = wings(record(12680).calls)[0].edge;
   assert.ok(Math.min(...tip.map(([x, y]) => Math.hypot(x - 308, y + 31.1))) < 2, 'his wing touches the screen');
 });
+
+test('the label for screen readers tells of the chatbot, on both pages and as built', () => {
+  for (const file of ['projects/index.qmd', 'resume.qmd', 'docs/projects/index.html', 'docs/resume.html']) {
+    const [canvas] = fs.readFileSync(path.join(__dirname, '../..', file), 'utf8').match(/<canvas[^>]*aria-label="[^"]*"[^>]*>/) || [];
+    assert.ok(canvas, `${file} has a labelled canvas`);
+    assert.match(canvas, /aria-label="[^"]*chatbot[^"]*"/, file);
+  }
+});
