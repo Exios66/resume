@@ -257,7 +257,7 @@ Work on `claude/nice-bell-1dynua`, based on staging at `e8b2d708` (after #226).
 |---|---|---|
 | Twin orbits | Release two paths | Both recorded Lorenz runs are drawn from the start, each led by a bead. They share one line until the gap between them passes 5% of the figure; the caption turns at that moment, worked out from the runs. |
 | Flight deck | Send a flight | An aircraft leaves its stand, takes off in front of the visitor, laps the globe twice and lands where it began. Illustrative, like the globe's routes. |
-| Axon grove | Fire the neuron | Six spikes climb the fibers, a silence, then six more: the burst rhythm of the Hindmarsh–Rose study. The timing is illustrative. |
+| Axon grove | Fire the neuron | Four spikes climb the fibers, a silence, then four more: two neighbouring bursts of the Hindmarsh–Rose study's own run, at their own times (`spikes` in `exhibits.js`; a Node test finds them in the run). |
 | Tide hall | Send a wave | The swell settles and a wave group crosses the hall, lifting the boat. Its crests run at twice the speed of the group, as deep-water waves do. |
 | Spiral pavilion | Trace the fold | The Rössler run is drawn again; it glows gold where it leaves its disc and folds back. |
 | The lattice | Start the ant | The tiles return in the order the ant last turned them, highway last. |

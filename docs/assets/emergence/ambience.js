@@ -18,9 +18,10 @@
 // they face, so each grows as they walk up to it and moves across as they turn.
 import { airStones, falls, skeleton, jellies, outlets, pools, chimes, frogs, shore, spout, fountain, immersed } from "./places.js?v=a3bfae7c15";
 import { sorting } from "./mailroom.js?v=85c1ba6bd2";
+import { spikes } from "./exhibits.js?v=4a9f362771";
 import { instruments } from "./instruments.js?v=72c37b205c";
-import { scores } from "./scores.js?v=32bb9d7d32";
-export { spaceOf } from "./scores.js?v=32bb9d7d32";
+import { scores } from "./scores.js?v=abd2ba528c";
+export { spaceOf } from "./scores.js?v=abd2ba528c";
 const { random, sin, cos, PI, hypot, min, max } = Math;
 const pick = list => list[random()*list.length|0];
 
@@ -510,8 +511,8 @@ export function createAmbience(ctx) {
     (out, t) => { for (const end of [330, 415]) { note(out, t, 330, 330, 3.5, .009, .5); note(out, t+3.4, 330, end, 5, .009, .5); } },
     // Engines opening up, a long way off.
     (out, t) => { note(out, t, 82, 123, 7, .017, 2.6); note(out, t, 123, 185, 7, .009, 3); },
-    // Six spikes at the pace they climb the fibers.
-    (out, t) => { for (let k = 0; k < 6; k++) note(out, t+k*.42, 196, 294, .26, .016, .03); },
+    // One burst, at the pace its spikes climb the fibers.
+    (out, t) => { for (const at of spikes.filter(at => at < 4)) note(out, t+at, 196, 294, .26, .016, .03); },
     // The group arriving: two swells, the second higher.
     (out, t) => { note(out, t+1, 82, 98, 5, .019, 2.2); note(out, t+5, 98, 123, 5, .019, 2.2); },
     // A turn that widens, then falls back to where it began.

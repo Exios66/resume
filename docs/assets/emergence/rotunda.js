@@ -1,12 +1,13 @@
 // The guided hall: a panorama from its centre and one close-up per exhibit, all rendered from the
 // walk's own scene (scripts/build/make-hall.cjs), so stepping into Free walk changes nothing but freedom.
-import { spaces, routes } from "./rooms.js?v=64c951edaa";
-import { floorPlan } from "./floor-plan.js?v=7187780931";
-import { bays, tour, isGallery, swing } from "./bays.js?v=0c65d6fa61";
+import { spaces, routes } from "./rooms.js?v=0c446caf18";
+import { floorPlan } from "./floor-plan.js?v=8ccf6543f3";
+import { bays, tour, isGallery, swing } from "./bays.js?v=05c8c8a9c7";
 import { kinds } from "./mailroom.js?v=85c1ba6bd2";
-import { createReader } from "./reader.js?v=58cfe7c88d";
+import { captions, welcome } from "./exhibits.js?v=4a9f362771";
+import { createReader } from "./reader.js?v=20b33a16d9";
 import { lectern } from "./lectern.js?v=c7a4c69dfb";
-import { lift as cage } from "./lift.js?v=6a8f8a8a43";
+import { lift as cage } from "./lift.js?v=9e132da968";
 const turn = Math.PI / 3;
 
 // Decoding and reading back a 4608×2304 bake held the main thread for 200–300 ms, which froze the
@@ -367,16 +368,13 @@ export function createGallery(dialog, models, portrait, observe) {
   const canvas = find("canvas");
   const ctx = canvas.getContext("2d");
   const step = find(".approach"), link = find("a"), open = find(".observe");
-  const study = (i, caption) => ({ ...models.studies[i], study: i, caption });
+  const study = i => ({ ...models.studies[i], study: i });
   const exhibits = [
-    study(1, "Two nearly identical starting points diverge in the Lorenz system."),
-    { slug: "aeroglobe", title: "AeroGlobe", caption: "More than 11,000 recorded aircraft, on an Earth lit by the Sun as it was then." },
-    study(0, "Watch a model neuron switch between rapid firing and silence."),
-    { slug: "wave-laboratory", title: "Wave Laboratory", caption: "See how a spectrum of ocean waves sets a ship in motion." },
-    study(2, "Trace the Rössler spiral as it stretches and folds back on itself."),
-    { slug: "langtons-ant", title: "Langton’s Ant", caption: "After thousands of turns, a repeating highway emerges from two simple rules." },
-    { slug: "digital-mailroom", title: "Digital Mailroom", caption: "Easy letters take the cheapest path. Doubtful ones get a second reading, or a person." }
-  ];
+    study(1), { slug: "aeroglobe", title: "AeroGlobe" }, study(0), { slug: "wave-laboratory", title: "Wave Laboratory" },
+    study(2), { slug: "langtons-ant", title: "Langton’s Ant" }, { slug: "digital-mailroom", title: "Digital Mailroom" }
+  ].map((item, i) => ({ ...item, caption: captions[i] }));
+  // The map names the projects under their rooms. A study is already known by its room.
+  const projects = exhibits.map(({ slug, title }) => slug && title);
   const tiles = exhibits.map(item => tile(item, portrait));
   const rooms = [], pending = [];
   const view = () => near ? index+1 : 0;
@@ -385,6 +383,8 @@ export function createGallery(dialog, models, portrait, observe) {
   const targets = [];
   const reduced = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
   let animation;
+  // settled: the visitor has moved, so the hall speaks of its exhibits and no longer of itself.
+  let settled = false;
   let index = 0, near = false, yaw = 0, drag, turning = false;
   const walkButton = find(".walk");
   const enter = find(".enter-room");
@@ -567,7 +567,7 @@ export function createGallery(dialog, models, portrait, observe) {
   let arrivals = 0;
   // The dialog as it is on foot: in a room (0 and up), or free in the hall (-1).
   function arrive(destination) {
-    walking = true;
+    walking = settled = true;
     arrivals++;
     target = undefined;
     canvas.hidden = true;
@@ -615,7 +615,7 @@ export function createGallery(dialog, models, portrait, observe) {
       refocus();
     };
     try {
-      const { createWalk } = await import("./walk.js?v=7e951e52dd").catch(error => { throw Object.assign(error,{ again:true }); });
+      const { createWalk } = await import("./walk.js?v=431d205d7c").catch(error => { throw Object.assign(error,{ again:true }); });
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       // Kept from here on, so closing the museum lets go of it like any other.
@@ -715,7 +715,7 @@ export function createGallery(dialog, models, portrait, observe) {
     }
     if (map) {
       const { top } = canvas.getBoundingClientRect(), edge = (part,side) => (find(part).getBoundingClientRect()[side]-top)/scale;
-      layout = floorPlan(ctx, tiles, index, near, w<h ? [edge(".tools","bottom"),edge(".placard","top")] : undefined);
+      layout = floorPlan(ctx, tiles, projects, index, near, w<h ? [edge(".tools","bottom"),edge(".placard","top")] : undefined);
       return;
     }
     const f = Math.min(w*.78, h*(near ? .66 : .52));
@@ -750,7 +750,10 @@ export function createGallery(dialog, models, portrait, observe) {
     find(".ordinal").textContent = (tour.indexOf(index)+1)+" of "+exhibits.length;
     find(".collection").textContent = spaces[bays[index].room][0];
     find("strong").textContent = item.title;
-    find(".caption").textContent = near ? item.caption : "Drag to turn. Tap an exhibit to step closer.";
+    const caption = find(".caption");
+    caption.textContent = near || settled ? item.caption : welcome;
+    // In the hall it also says how to look round: to the eye until the visitor first moves, and always to whoever listens.
+    if (!near) caption.append(" ",Object.assign(document.createElement("span"),{ className:settled ? "spoken" : "hint", textContent:"Drag to turn. Tap an exhibit to step closer." }));
     step.textContent = near ? "Step back" : "Step closer";
     // There is nothing to step toward on the plan.
     step.hidden = map && !walking;
@@ -821,6 +824,7 @@ export function createGallery(dialog, models, portrait, observe) {
     leaving = near && !close && !map;
     index = next;
     near = close;
+    settled = true;
     show();
     if (rotate) {
       const start = performance.now();
@@ -1064,7 +1068,7 @@ export function createGallery(dialog, models, portrait, observe) {
     context ??= new Context({ latencyHint:"playback" });
     // Resuming can fail if the page is leaving; there is nothing to play then.
     if (!document.hidden) context.resume().catch(() => {});
-    ambienceReady ??= import("./ambience.js?v=ddd015d125").then(({createAmbience, spaceOf}) => {
+    ambienceReady ??= import("./ambience.js?v=3725605909").then(({createAmbience, spaceOf}) => {
       ambience = { ...createAmbience(context), spaceOf };
       if (standing) ambience.stand(...standing);
       if (sounding() && dialog.open) ambience.play(space());
