@@ -57,6 +57,7 @@ def test_the_museum_names_no_partner():
     """The museum is a personal project. The capstone's partner is named on the project's own pages, not here."""
     texts = {"card": card("about"), "page": (checks.DOCS / "emergence.html").read_text(encoding="utf-8")}
     texts.update((path.name, path.read_text(encoding="utf-8")) for path in MUSEUM.glob("*.js"))
+    assert {"rotunda.js", "rooms.js", "exhibits.js", "terminal.js"} <= texts.keys(), "the museum's files have moved"
     assert [name for name, words in texts.items() if re.search(r"american family insurance|\bamfam\b", words, re.I)] == []
 
 
