@@ -4,7 +4,7 @@
 export const cycle = 30000;
 export const poster = 9600;
 
-import {BEATEN, BURST, CELLS, INKS, LENGTH, WIDE, corner, dance} from "./owlcot-sprite.js?v=383bcc1492";
+import {BEATEN, BURST, CELLS, INKS, LENGTH, WIDE, corner, dance} from "./owlcot-sprite.js?v=ef65030280";
 
 const TAU = Math.PI*2;
 const HOME = 104, LOOK = 160, RACKS = 218, BAR = 334;
@@ -319,37 +319,96 @@ function spectacle(t) {
   }
 }
 
-// Signs hang down the nearer towers, in letters nobody here can read.
-const GLYPHS = ["M0 .2H3.4V2.2M1.7 .2V3.8", "M.2 0V3.6H3.4M1.8 1.6H3.4", "M0 .4H3.4L1 3.8M.4 2.2H1.6", "M.3 3.7V.4H3.3V2.4H1.6", "M0 1.9H3.4M1 0V1.9M2.5 1.9V3.8", "M.2 .2H3.2M.2 1.7Q.2 3 1.7 3H3.2V3.8"];
-function sign(x, y, glyphs, seed, p, t) {
-  const h = glyphs*5.4+1.6, hum = .86+.14*Math.sin(t*TAU/T.end*(5+seed%4)+seed);
-  glow(x+3, y+h/2, h*.62, .2*hum, p);
-  round(x, y, 6, h, .8); fill([.05, .92]); stroke([.75, .4], .7, hum, p);
-  print("sign", [x+.6, y+.6, 4.8, h-1.2], () => {
-    for (let i = 0; i<glyphs; i++) at(x+1.3, y+1.6+i*5.4, 0, 1, 1, () => { g.strokeStyle = tone([.95, .3], hum, p); g.lineWidth = .62; g.stroke(curve(GLYPHS[(seed*5+i*(1+seed%5))%GLYPHS.length])); });
-  });
+// Signs hang down the nearer towers in neon katakana: owl cafe, espresso and Madison. The strokes of each letter sit in a box
+// 3.4 by 3.8. The long mark stands upright in a column and lies down in a row.
+const KANA = {
+  コ: "M.3 .5H3.1V3.4M.1 3.4H3.4", ヒ: "M.5 .3V2.9Q.5 3.5 1.2 3.5H3.1M.5 1.9Q2 1.8 2.9 1.2", ー: "M.2 1.9H3.2", "|": "M1.7 .2V3.6",
+  フ: "M.3 .5H3.1Q2.9 2.7 .9 3.7", ク: "M1.3 .1Q1 1.2 .1 1.9M1.1 .9H3Q2.7 2.9 .8 3.7", ロ: "M.4 .6H3V3.3H.4Z", ウ: "M1.7 .1V.9M.3 1.9V.9H3.1Q3 2.9 1.2 3.7",
+  カ: "M.2 1.2H3.1Q3.1 3.6 2.6 3.6Q2.3 3.6 1.9 3.3M1.6 .2Q1.6 2.6 .3 3.7", ェ: "M1 1.6H3.1M2.05 1.6V3.4M.8 3.4H3.3", エ: "M.4 .6H3M1.7 .6V3.3M.1 3.3H3.3",
+  ス: "M.4 .5H2.9Q2.2 2.5 .2 3.6M1.9 2.2L3.2 3.5", プ: "M.2 .8H2.6Q2.4 2.8 .8 3.7M3.5 .4A.4 .4 0 1 1 2.7 .4A.4 .4 0 1 1 3.5 .4", レ: "M.7 .3V3.4Q2.5 2.9 3.2 1.4",
+  ッ: "M.9 1.2L1.2 2.1M1.9 1L2.2 1.9M3.1 1.1Q3 2.9 1.5 3.6", ソ: "M.4 .5L.9 1.7M3.1 .4Q2.9 2.7 1 3.7", マ: "M.2 .6H3.2Q2.6 1.9 1.6 2.7M1 1.9L2.3 3.5",
+  デ: "M.6 .5H2.2M.1 1.6H3M1.6 1.6Q1.6 3 .6 3.7M2.6 .1L2.8 .7M3.1 0L3.3 .6", ィ: "M3 1.2Q2.2 2.1 .9 2.6M2.1 2.1V3.7", ン: "M.4 .7L1.3 1.4M.3 3.5Q2.6 3 3.2 1.1", "・": "M1.6 1.9H1.8"
+};
+// Neon letters: a soft tube with a bright core
+function neon(letter, x, y, size, a, p) {
+  at(x, y, 0, size, size, () => { for (const [v, w, k] of [[[.7, .55], 1.15, .28], [[1, .3], .56, 1]]) { g.strokeStyle = tone(v, a*k, p); g.lineWidth = w; g.stroke(curve(KANA[letter])); } });
+}
+function sign(x, y, word, seed, p, t) {
+  const h = word.length*5.4+1.6, hum = .86+.14*Math.sin(t*TAU/T.end*(5+seed%4)+seed);
+  glow(x+3.4, y+h/2, h*.62, .24*hum, p);
+  // Arms hold it off the tower. A second, plain tube runs down the side.
+  for (const k of [.12, .88]) box(x-3, y+h*k, 13, .8, [.24, .5]);
+  round(x, y, 6.8, h, .8); fill([.04, .94]); stroke([.8, .4], .8, hum, p);
+  box(x+8, y+1, .9, h-2, [.8, .4], hum*.8, p ? 0 : .85);
+  print("sign", [x+.6, y+.6, 5.6, h-1.2], () => { for (let i = 0; i<word.length; i++) neon(word[i], x+1.6, y+1.6+i*5.4, 1.08, hum, p); });
 }
 
-// A screen across a tower sells coffee until Hermes looks round. Then it shows a heart.
+// The tower with the big screens. One sells coffee until Hermes looks round. Then it shows a heart. Under it runs a band of words.
+const TICKER = "コーヒー・エスプレッソ・フクロウカフェ・";
+function frame(x, y, w, h, p) {
+  box(x-1.4, y-1.4, w+2.8, h+2.8, [.04, .56]); round(x, y, w, h, .8); fill([.09, .97]); stroke([.85, .3], .9, 1, p);
+  // Steel corners, and lamps that light it from above
+  for (const [cx, cy, dx, dy] of [[x-2, y-2, 1, 1], [x+w+2, y-2, -1, 1], [x-2, y+h+2, 1, -1], [x+w+2, y+h+2, -1, -1]]) { box(Math.min(cx, cx+5*dx), cy-.4, 5, .8, [.66, .3]); box(cx-.4, Math.min(cy, cy+4*dy), .8, 4, [.66, .3]); }
+}
+// The rows of lamps of a screen, and one brighter row that slides down it
+function rows(x, y, w, h, t) {
+  for (let k = 1; k<h; k += 2) box(x, y+k, w, .7, [0, 1], .26);
+  box(x, y+(t*6/T.end+.5)%1*(h+4)-2, w, 1.4, 1, .16);
+}
 function billboard(t) {
-  const x = 188, y = -53, love = pulse(t, T.peek+.1, T.peek+.4, T.crouchHome-.05, T.crouchHome+.45);
-  box(x-4, y-7, 34, 64, [.09, .7]);
-  glow(x+13, y+11, 32, .28, .8);
-  round(x, y, 26, 22, 1); fill([.12, .97]); stroke([.8, .3], .9, 1, .75);
-  g.save(); g.clip();
+  const x = 186, y = -57, w = 31, h = 25, love = pulse(t, T.peek+.1, T.peek+.4, T.crouchHome-.05, T.crouchHome+.45);
+  box(x-4, y-6, w+8, 70, [.07, .7]); box(x-1, y-14, .9, 9, [.2, .6]); box(x+w-4, y-11, .9, 6, [.2, .6]);
+  glow(x+w/2, y+h/2, 40, .3, .8);
+  frame(x, y, w, h, .8);
+  g.save(); round(x, y, w, h, .8); g.clip();
+  // The sun rises behind the cup.
+  const mx = x+20, my = y+14, turn = t*TAU/T.end;
+  for (let i = 0; i<14; i++) { const a = turn+i*TAU/14; shape([mx, my], [mx+40*Math.cos(a), my+40*Math.sin(a)], [mx+40*Math.cos(a+.2), my+40*Math.sin(a+.2)]); fill([.34, .8], .42, .85); }
+  oval(mx, my, 10, 10); fill([.46, .72], 1, .85);
   if (love<1) {
     g.save(); g.globalAlpha = 1-love;
-    round(x+7, y+10, 10, 8, [.6, .6, 3.4, 3.4]); fill([.9, .3], 1, .8);
-    oval(x+18, y+13, 2.2, 2.4); stroke([.9, .3], 1.2, 1, .8);
+    // Printed twice, a little apart, as a tired screen shows it
+    for (const [dx, v, a, p] of [[-1, [.2, .4], .7, .8], [0, [1, .05], 1, 0]]) {
+      round(mx-5.4+dx, my-1.6, 10, 8, [.6, .6, 3.4, 3.4]); fill(v, a, p);
+      oval(mx+5.6+dx, my+1.4, 2.2, 2.4); stroke(v, 1.2, a, p);
+    }
     for (const k of [0, 1, 2]) {
-      const sway = 1.1*Math.sin(t*TAU/T.end*8+k);
-      g.beginPath(); g.moveTo(x+9+k*3, y+8.4); g.quadraticCurveTo(x+9+k*3+sway, y+6, x+9+k*3-sway*.6, y+3.4); stroke([.95, .3], .9, 1, .8);
+      const sway = 1.1*Math.sin(t*TAU/T.end*8+k), sx = mx-3.4+k*3;
+      g.beginPath(); g.moveTo(sx, my-3.2); g.quadraticCurveTo(sx+sway, my-5.4, sx-sway*.6, my-8); stroke([1, .05], 1, 1, 0);
     }
     g.restore();
   }
-  if (love) at(x+13, y+11.4, 0, love*(1.7+.2*Math.sin(t*9)), love*(1.7+.2*Math.sin(t*9)), () => { HEART(); fill(.62, 1, 1); });
-  // A scan line slides down the screen.
-  box(x, y+(t*6/T.end+.5)%1*26-2, 26, 1.4, 1, .16);
+  if (love) at(mx, my+.4, 0, love*(1.8+.2*Math.sin(t*9)), love*(1.8+.2*Math.sin(t*9)), () => { HEART(); stroke([1, .98], 1.6, 1); fill(.62, 1, 1); });
+  rows(x, y, w, h, t);
+  g.restore();
+  box(x+1, y+1, 7.4, h-2, [.05, .94]); box(x+8.4, y+1, .6, h-2, [.8, .4], 1, .85);
+  print("coffee", [x+1.2, y+1.2, 7, h-2.4], () => ["コ", "|", "ヒ", "|"].forEach((letter, i) => neon(letter, x+2.4, y+2.3+i*5.6, 1.3, 1, 0)));
+  // The band wraps the tower. Its words go by three times in the film, and it has the same letters again behind them. They go
+  // out while he is at the bar, where the racks would leave only slivers of them.
+  const top = y+h+4, step = 5, long = TICKER.length*step, slide = (t/T.end*3+.4)%1*long, lit = 1-pulse(t, 6, 6.8, T.leapBack, T.leapBack+.7);
+  glow(x+w/2, top+3, 26, .16); box(x-5, top, w+10, 6.6, [.05, .94]); box(x-5, top, w+10, .6, [.8, .35]); box(x-5, top+6, w+10, .6, [.8, .35]);
+  if (lit) print("band", [x-4.6, top+.8, w+9.2, 5], () => { for (let i = 0; i<TICKER.length*2; i++) { const at0 = x-4.6+i*step-slide; if (at0>x-9 && at0<x+w+5) neon(TICKER[i%TICKER.length], at0, top+1.35, 1.02, lit, 0); } });
+}
+
+// A tall screen stands on a mast beside the dome. A koi climbs a stream on it, under a low sun.
+function koi(t) {
+  const x = 112, y = -73, w = 21, h = 36, cx = x+w/2, cy = y+h/2-1+1.4*Math.sin(t*TAU/T.end*2), swim = t*TAU/T.end*12;
+  for (const k of [.26, .7]) box(x+w*k, y+h, 1.2, 40, [.07, .56]);
+  box(x+w-1, y-10, .9, 8, [.2, .6]);
+  glow(cx, y+h/2, 34, .24, .3);
+  frame(x, y, w, h, 0);
+  g.save(); round(x, y, w, h, .8); g.clip();
+  oval(x+w-6.4, y+7, 4.8, 4.8); fill([.5, .62], .9, .8);
+  for (let i = 0; i<5; i++) { const u = (t/T.end*4+i/5+.1)%1, ry = y-3+u*(h+6); g.beginPath(); g.moveTo(x, ry); g.bezierCurveTo(x+w*.3, ry-2.4, x+w*.6, ry+2.4, x+w, ry); stroke([.36, .72], .7, .7); }
+  // His spine bends as he swims, more towards the tail.
+  const spine = u => [cx-2.4+(.6+3*u*u)*Math.sin(swim-u*3.4), cy-9+u*18.5], width = u => 4.5*Math.sin(Math.PI*Math.min(1, .2+u*.8))**.75+.4;
+  const side = k => Array.from({length: 13}, (_, i) => { const [sx, sy] = spine(i/12); return [sx+k*width(i/12), sy]; });
+  const [nx, ny] = spine(.32), [ex, ey] = spine(1), wag = 1.6*Math.sin(swim-4.2);
+  for (const k of [-1, 1]) { shape([nx+k*3, ny-1.4], [nx+k*8.6, ny+3.4+.6*Math.sin(swim)], [nx+k*3.4, ny+3.8]); fill([.66, .34], 1); }
+  shape([ex, ey-1.8], [ex-4.6+wag, ey+6.6], [ex+wag*.6, ey+3.8], [ex+4.6+wag, ey+6.6]); fill([.72, .34], 1);
+  shape(...side(-1), ...side(1).reverse()); fill([1, .9]); stroke([.5, .04], .9);
+  for (const [u, k, r] of [[.12, 0, 2.1], [.46, .9, 2.7], [.78, -.5, 1.9]]) { const [sx, sy] = spine(u); oval(sx+k, sy, r, r*1.1); fill([.6, .4], 1, .85); }
+  rows(x, y, w, h, t);
   g.restore();
 }
 
@@ -388,8 +447,8 @@ function city(t, cx, z, view, zoom) {
   towers(t, edges, {seed: 41, from: -10, step: 21, count: 4, low: 26, high: 62, face: [.08, .66], lamps: [.7, .46], neon: .8});
   towers(t, edges, {seed: 73, from: 300, step: 21, count: 6, low: 30, high: 78, face: [.08, .66], lamps: [.7, .46], neon: .8}); if (edges[0]<143 && edges[1]>89) sphere(t);
   haze([.4, .5]);
-  layer(.52, .38); billboard(t); traffic(t, LANES.slice(0, 1));
-  sign(306, -62, 7, 5, 0, t); sign(262, -54, 6, 4, .85, t); sign(58, -52, 6, 9, .85, t);
+  layer(.52, .38); koi(t); billboard(t); traffic(t, LANES.slice(0, 1));
+  sign(306, -62, "フクロウカフェ", 5, 0, t); sign(262, -54, "エスプレッソ", 4, .85, t); sign(58, -52, "マディソン", 9, .85, t);
   towers(t, edges, {seed: 11, from: 0, step: 17, count: 22, low: 5, high: 13, face: [.03, .5], lamps: [.85, .9], neon: .9});
   traffic(t, LANES.slice(3)); lake(t, edges);
 }
@@ -658,9 +717,9 @@ function pixels(name, key, picture, x, y, size) {
   g.drawImage(kept.sheet.canvas, x, y, kept.wide*size, kept.high*size);
 }
 
-// Beats a second, when the dance starts, and how big a square of the small one is. The big one's squares fill the screen, 60 across.
+// Beats a second, when the dance starts, and how big a square of the small one is. The big one's squares fill the screen, 40 across.
 // The screen goes off once he has flown clear of it, while the camera still has it in view.
-const BEAT = 2.1, OFF = T.done-.7, DANCE = T.open-LENGTH/BEATEN/BEAT, SMALL = .42;
+const BEAT = 2.1, OFF = T.done-.7, DANCE = T.open-LENGTH/BEATEN/BEAT, SMALL = .5;
 function chatbot(t) {
   const {x, y, w, h} = CHAT, [wide, tall] = power(t), on = Math.max(tall, .5*wide);
   // It hooks over the last rack, and one pulse up its cable starts it.
@@ -710,7 +769,7 @@ function conversation(t) {
   // A name, a line that fades towards its ends, and a box to type in, which the brackets of the loading bar turn into
   set(INTER, "CHAT", x+16, y+6.6, 3.1, 12, INK);
   for (const way of [-1, 1]) { g.fillStyle = fading([x+w/2, y], [x+w/2+way*(w/2-1.5), y], SOFT, 1, .25); g.fillRect(way<0 ? x+1.5 : x+w/2, y+8.6, w/2-1.5, .35); }
-  round(mix(x+4.8, x+3, open), mix(y+22.8, y+h-5, open), mix(26.4, w-6, open), 2.9, mix(.4, 1.45, open)); fill([.12, .2], .7); stroke(SOFT, .45);
+  round(mix(x+3.6, x+3, open), mix(y+21.5, y+h-5, open), mix(28.8, w-6, open), 2.9, mix(.4, 1.45, open)); fill([.12, .2], .7); stroke(SOFT, .45);
   if (Math.sin(t*TAU*1.1)>0) { round(x+4.6, y+h-4.4, .55, 1.7, .25); fill(INK); }
   const asked = seg(t, T.ping, T.ping+.22), thinking = pulse(t, T.ping+.3, T.ping+.45, T.reply-.08, T.reply), loved = ramp(t, T.tap, T.tap+.12);
   // The button that sends, lit as the question goes
@@ -744,29 +803,98 @@ function conversation(t) {
   if (loved) at(PRESS.x+3, PRESS.y-.6, 0, .5*loved*(1+spring(t, T.tap, .6, 18, 6)), .5*loved*(1+spring(t, T.tap, .6, 18, 6)), () => { HEART(); fill(.62, 1, 1); });
 }
 
+// ---------------------------------------------------------------- the kitchen
+// It opens off the end of the window: a wall of veined stone with lit shelves, tall doors with two ovens, and an island that he
+// lands beside, with the espresso machine on it. The city still shows between it and the racks.
+const STONE = [[372, -98, 388, -78, 432, -70], [394, -49, 410, -47, 418, -54], [396, -17, 409, -24, 414, -34], [408, -23, 420, -20, 432, -30], [418, -36, 424, -27, 421, -15]];
+function kitchen(t) {
+  const left = 346, right = 432, top = -98, warm = night ? .04*Math.sin(t*TAU/T.end*4) : 0;
+  box(left, top, right-left, 98, [.1, .76]); box(left, top, 1, 98, [.3, .4]);
+  for (const [x, y, cx, cy, ex, ey] of STONE) { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(cx, cy, ex, ey); stroke([.32, .6], .8); }
+  // Light falls from under each shelf over the stone.
+  for (const [y, from, to] of [[-37.5, 395, 430], [-52.5, 395, 430], [-68, 352, 430]]) {
+    g.fillStyle = fading([0, y+1.2], [0, y+15], [.92, 1], night ? .56+warm : .8, 0); g.fillRect(from, y+1.2, to-from, 14);
+    box(from, y, to-from, 1.3, [.46, .36]); box(from, y+1.2, to-from, .5, [.95, 1]);
+  }
+  // Stemware and a fern, with cups and a row of jars above them
+  for (let i = 0; i<4; i++) { const x = 398+i*4.2; g.beginPath(); g.moveTo(x-1.5, -43.3); g.quadraticCurveTo(x-1.4, -40.6, x, -40.4); g.quadraticCurveTo(x+1.4, -40.6, x+1.5, -43.3); g.closePath(); fill([.66, .42]); box(x-.3, -40.5, .6, 2.6, [.66, .42]); box(x-1.1, -38.2, 2.2, .7, [.74, .34]); }
+  round(420, -42.1, 6, 4.6, [.4, .4, 1.6, 1.6]); fill([.62, .36]);
+  for (let i = 0; i<9; i++) { const way = -Math.PI*(i+1)/10, far = 5+2.4*rand(i+4), sway = .25*Math.sin(t*TAU/T.end*6+i); g.beginPath(); g.moveTo(423, -41.8); g.quadraticCurveTo(423+Math.cos(way)*far*.7, -42+Math.sin(way)*far*1.2, 423+Math.cos(way)*far+sway, -41.6+Math.sin(way)*far*.7+1.2); stroke(i%2 ? [.44, .42] : [.62, .26], .9); }
+  for (let i = 0; i<4; i++) { round(397.4+i*4, -57.2+(i%2)*.9, 3, 4.8-(i%2)*.9, [.4, .4, 1.2, 1.2]); fill([.6, .4]); }
+  for (let i = 0; i<3; i++) { round(417+i*4.3, -57.6, 3.4, 5.1, .7); fill([.36+.08*i, .54-.1*i]); box(417+i*4.3, -58.7, 3.4, 1.2, [.72, .24]); }
+  // Tall doors. Two ovens are built into the first.
+  for (const [x, w] of [[right, 28], [right+28, 28]]) {
+    box(x, top, w, 98, [.13, .62]); box(x, top, .8, 98, [.34, .4]); box(x+w-3, -84, .9, 78, [.55, .32]);
+  }
+  for (const [y, lit] of [[-58, .5], [-37, .9]]) {
+    round(right+3, y, 20, 18, 1); fill([.05, .3]); stroke([.42, .36], .8);
+    round(right+5, y+5.4, 16, 10.4, .8); g.fillStyle = fading([0, y+5], [0, y+16], [.2, .42], 1, 1); g.fill();
+    box(right+5, y+3.6, 16, .9, [.72, .8]); box(right+19, y+1.3, 2, .9, 1, lit); glow(right+13, y+11, 12, .2*lit);
+    box(right+6.4, y+11.4, 13.2, .5, [.5, .62], .7);
+  }
+}
+function island() {
+  const left = BAR+6, right = 430;
+  // A front of slim upright reeds, set back under the top, over a line of light at the floor
+  box(left+4, -12.4, right-left-4, 11, [.1, .56]);
+  for (let x = left+5; x<right; x += 2.7) box(x, -12.4, 1.2, 10.2, [.2, .72]);
+  box(left+4, -12.4, right-left-4, 1.6, [.05, .38]);
+  box(left+4, -2.2, right-left-4, .8, [.85, .95]);
+  glow(left+30, -1, 26, .13); glow(left+70, -1, 26, .13);
+  // The stone runs over the top and down the near end.
+  box(left, -15, right-left, 2.8, [.5, .24]); box(left, -15, right-left, .8, [.88, .5]);
+  box(left, -12.4, 4, 12.4, [.34, .32]); box(left, -14.2, .7, 14.2, [.66, .48]);
+  // A grinder with a hopper of beans
+  shape([397.4, -36], [408.6, -36], [406.4, -28.6], [399.6, -28.6]); fill([.34, .6]); stroke([.74, .24], .8);
+  shape([398.6, -33.4], [407.4, -33.4], [406.1, -29], [399.9, -29]); fill([.14, .2]); box(397, -37.2, 12, 1.4, [.74, .24]);
+  round(399, -28.6, 8, 11.6, 1); g.fillStyle = fading([399, 0], [407, 0], [.62, .62], 1, .55); g.fill(); stroke([.62, .24], .7); box(400, -27.8, 1, 9.6, [.9, .92]); round(396.8, -17.8, 12.4, 2.8, .8); fill([.6, .3]);
+  oval(403.6, -24.2, 1.5, 1.5); fill([.92, .95]); box(396.6, -22.6, 3.2, 1.1, [.62, .3]);
+  // A tall tap over the sink
+  g.beginPath(); g.moveTo(418, -15); g.lineTo(418, -28); g.bezierCurveTo(418, -34.5, 426, -34.5, 426, -28); g.lineTo(426, -26); stroke([.72, .3], 1.4);
+  box(416.4, -16.4, 3.2, 1.4, [.72, .3]); box(418, -20, 3.4, .9, [.72, .3]);
+}
+
+// ---------------------------------------------------------------- the espresso machine
 const SPOUT = [BAR+32, -16.6];
+// A group: the head, the ring, and a filter basket whose handle comes towards us and to the left
+function group(x) {
+  round(x-6, -34, 12, 3.4, 1); fill([.62, .84]); stroke([.5, .26], .5); box(x-5.4, -33.6, 10.8, .8, [.95, 1]);
+  box(x-4.6, -30.8, 9.2, 1.7, [.34, .2]);
+  shape([x-4, -29.3], [x+4, -29.3], [x+2.4, -27], [x-2.4, -27]); fill([.76, .9]); stroke([.6, .26], .5);
+  g.beginPath(); g.moveTo(x-3.8, -28.7); g.lineTo(x-6.4, -28.4); stroke([.8, .36], 1.2);
+  g.beginPath(); g.moveTo(x-6.6, -28.4); g.lineTo(x-13, -27.2); stroke([.1, .1], 2.4);
+  g.beginPath(); g.moveTo(x-7, -28.9); g.lineTo(x-12.6, -27.9); stroke([.42, .5], .6);
+}
 function bar(t) {
+  kitchen(t); island();
   const x = BAR+14, pouring = pulse(t, T.pour, T.pour+.12, T.poured-.1, T.poured), hum = pouring*.25*Math.sin(t*90);
-  box(x-6, -15, 58, 2.6, [.45, .2]); box(x-3, -12.4, 52, 12.4, [.1, .62]);
-  for (let i = 0; i<5; i++) box(x+1+i*10, -10, 7, 8, [.16, .52]);
   g.save(); g.translate(hum, 0);
-  // Body, group head and drip tray
-  box(x+30, -36, 12, 20, [.2, .45]);
-  round(x+4, -51, 40, 18, 2.4); fill([.26, .56]); stroke(EDGE, 1);
-  box(x+6, -49.6, 36, 1.4, [.8, .95]); box(x+6, -36.4, 36, 1, [.12, .3]);
+  // Behind the cups: a polished back that catches the light of the tray
+  box(x+5, -34, 40, 18, [.09, .4]); g.fillStyle = fading([0, -33], [0, -17], [.12, .42], 1, 1); g.fillRect(x+6.4, -33, 37.2, 16);
+  g.fillStyle = fading([0, -24], [0, -16.6], [.5, .8], 0, .55); g.fillRect(x+6.4, -24, 37.2, 7.6);
+  for (const side of [x+3.4, x+43]) { box(side, -34, 3.2, 18, [.42, .42]); box(side, -34, .8, 18, [.78, .78]); }
+  // The boiler's case: a rolled top, a brushed front and a bright band under it
+  round(x+2, -51, 46, 18, 3); g.fillStyle = fading([0, -51], [0, -33], [.44, .74], 1, 1); g.fill(); g.fillStyle = fading([0, -45], [0, -33], [.1, .3], 0, .75); g.fill(); stroke(EDGE, 1);
+  box(x+4.6, -49.8, 40.8, 1.3, [.98, 1]); box(x+3, -35.6, 44, 1.1, [.84, .28]);
+  round(x+6, -47, 38, 10, 1.4); fill([.12, .5], .85); stroke([.52, .36], .6);
   const sheen = seg(t, 7.2, 8);
-  if (sheen>0 && sheen<1) { g.save(); round(x+4, -51, 40, 18, 2.4); g.clip(); shape([x-6+56*sheen, -52], [x-1+56*sheen, -52], [x-9+56*sheen, -32], [x-14+56*sheen, -32]); fill(1, .55); g.restore(); }
-  oval(x+13, -42, 4.6, 4.6); fill([.95, 1]); stroke([.5, .2], .9);
+  if (sheen>0 && sheen<1) { g.save(); round(x+2, -51, 46, 18, 3); g.clip(); shape([x-6+60*sheen, -52], [x-1+60*sheen, -52], [x-9+60*sheen, -32], [x-14+60*sheen, -32]); fill(1, .55); g.restore(); }
+  // Two dials: one for the pump, and one for the boiler
+  oval(x+13, -42, 5.4, 5.4); fill([.62, .3]); oval(x+13, -42, 4.5, 4.5); fill([.95, 1]);
+  for (let i = 0; i<7; i++) { const a = -2.6+i*.52-Math.PI/2+1.57; box(x+13+3.5*Math.cos(a)-.3, -42+3.5*Math.sin(a)-.3, .6, .6, [.4, .4]); }
   const needle = -2.3+3.1*pulse(t, T.pour-.35, T.pour+.4, T.poured, T.poured+.8)+.06*Math.sin(t*37)*pouring;
-  g.beginPath(); g.moveTo(x+13, -42); g.lineTo(x+13+3.6*Math.cos(needle), -42+3.6*Math.sin(needle)); stroke(.05, 1);
-  for (let i = 0; i<3; i++) { oval(x+24+i*6, -42, 1.7, 1.7); fill(i===0 ? [.35+.65*pouring, .7-.6*pouring] : [.4, .55]); }
-  round(x+11, -33.5, 14, 4, 1); fill([.5, .3]); box(x+16.4, -29.6, 3.4, 2.4, [.65, .3]);
-  g.beginPath(); g.moveTo(x+12, -31.6); g.lineTo(x+1, -30); stroke([.12, .15], 2.2);
-  box(x+4, -16.4, 38, 1.5, [.75, .3]);
-  for (let i = 0; i<9; i++) box(x+6+i*3.4, -16, 1.6, .7, [.1, .8]);
-  g.beginPath(); g.moveTo(x+36, -33); g.quadraticCurveTo(x+33, -26, x+31, -21); stroke([.7, .35], 1.3);
-  // Cups keep warm on top.
-  for (let i = 0; i<3; i++) { round(x+9+i*9.5, -56.4, 7.6, 5.4, [1, 1, 2.4, 2.4]); fill([.55, .9]); stroke([.75, .3], .6); }
+  g.beginPath(); g.moveTo(x+13, -42); g.lineTo(x+13+3.4*Math.cos(needle), -42+3.4*Math.sin(needle)); stroke(.05, 1);
+  oval(x+38, -42, 3.4, 3.4); fill([.62, .3]); oval(x+38, -42, 2.6, 2.6); fill([.8, .95]); g.beginPath(); g.moveTo(x+38, -42); g.lineTo(x+39.3, -43.5); stroke(.05, .8);
+  for (let i = 0; i<4; i++) { round(x+20.6+i*3.6, -43.4, 2.5, 2.8, .6); fill(i===0 ? [.35+.65*pouring, .7-.6*pouring] : [.46, .66]); }
+  group(SPOUT[0]); group(SPOUT[0]+17);
+  // The steam wand, and a jug under it
+  g.beginPath(); g.moveTo(x+46, -36); g.quadraticCurveTo(x+50, -31, x+48.6, -21.5); stroke([.8, .34], 1.2); oval(x+47, -37.6, 1.8, 1.8); fill([.2, .16]); stroke([.72, .5], .6);
+  shape([x+45.4, -22], [x+51.6, -22], [x+52.6, -15], [x+44.8, -15]); fill([.56, .56]); box(x+46, -21.4, .9, 6, [.92, .95]); g.beginPath(); g.moveTo(x+51.8, -20.6); g.quadraticCurveTo(x+55.4, -19.6, x+52.4, -16.6); stroke([.7, .4], .9);
+  box(x+4, -16.6, 41, 1.7, [.8, .34]);
+  for (let i = 0; i<12; i++) box(x+6+i*3.2, -16.2, 1.7, .8, [.08, .82]);
+  // A rail holds the cups that keep warm on top.
+  for (let i = 0; i<4; i++) { round(x+7+i*9.3, -56.8, 7.6, 5.6, [1, 1, 2.4, 2.4]); fill([.6, .92]); stroke([.78, .3], .6); box(x+8+i*9.3, -56, .9, 3.4, [1, 1], .8); }
+  box(x+4, -54, 42, .7, [.86, .3]); for (let i = 0; i<4; i++) box(x+4+i*13.8, -54, .7, 3.2, [.86, .3]);
   g.restore();
   if (pouring) {
     for (const dx of [-1.1, 1.1]) {
@@ -1315,7 +1443,14 @@ export function paint(context, width, height, ms, isNight) {
   city(t, cx, z, view, zoom);
   // The city dims while the racks draw their power. That also keeps the quick pan from flickering.
   if (haste) { g.setTransform(1, 0, 0, 1, 0, 0); box(0, 0, width, height, [.12, .93], haste*1.2); }
+  // By day a haze lies over the city, and then over the room, while the camera sweeps. Dark dots that race over a pale wall would
+  // flicker, and Hermes stands out better in front of it. The first pan dims the city by itself, above.
+  const [ax, az] = camera((t+T.end-.03)%T.end), [bx, bz] = camera((t+.03)%T.end);
+  const rush = night ? 0 : ramp((Math.abs(bx-ax)*zoom+Math.abs(bz-az)*90)/.06, 32, 90)*ramp(t, 3.05, 3.4);
+  const veil = () => { if (!rush) return; g.setTransform(1, 0, 0, 1, 0, 0); box(0, 0, width, height, [0, .97], rush*.4); view(cx, 1); };
+  veil();
   view(cx, 1); wall(1-haste); cable(t); plaque(t); desk(t); racks(t, haste); bar(t); chatbot(t);
+  veil();
   const pose = hermes(t), cups = mugs(t, pose);
   for (const m of cups) if (!m.front) cup(m.x, m.y, m.turn, m.full);
   steam(SPOUT[0], -23, t, pulse(t, T.pour+.4, 5.6, T.swap, T.swap+.3));
@@ -1327,7 +1462,7 @@ export function paint(context, width, height, ms, isNight) {
   if (pose.mug) steam(pose.x+pose.mug.x, pose.y+pose.mug.y-7, t, .55*ramp(pose.mug.y,-4.8,-1.6), .8);
   hearts(t, pose); afterglow(t);
   const kick = spring(t, T.land-.6, .12, 4, 1.1)*(1-ramp(t, 9.5, 10.5));
-  lamp(58, -72, t, 0); lamp(BAR+10, -72, t, kick);
+  lamp(58, -72, t, 0); lamp(BAR+10, -72, t, kick); lamp(BAR+74, -72, t, kick*.6);
   finish(width, height, floor);
   return prints;
 }

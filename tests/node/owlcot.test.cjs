@@ -167,7 +167,7 @@ test('the player lays the fine print over the wall, keeps what the wall shows of
 
 test('readers who set their own colours see a pale face on a dark screen, on dark pages and light ones', async () => {
   for (const [back, text] of [['rgb(0,0,0)', 'rgb(255,255,255)'], ['rgb(255,255,255)', 'rgb(0,0,0)']]) {
-    const seen = [], part = { left: 10, top: 20, width: 8, height: 4, draw(context, shade) { seen.push([sprite.INKS.night[11], sprite.INKS.night[17], sprite.INKS.night[4]].map((ink) => shade(ink, 1, 0))); } };
+    const seen = [], part = { left: 10, top: 20, width: 8, height: 4, draw(context, shade) { seen.push([skin('night').W, skin('night').K, skin('night').C].map((ink) => shade(ink, 1, 0))); } };
     await play(() => 1, [part], { backgroundColor: back, color: text, borderTopColor: 'rgb(96,0,0)', outlineColor: 'rgb(0,0,159)' });
     assert.deepEqual(seen.at(-1), ['rgba(255,255,255,1)', 'rgba(0,0,0,1)', 'rgba(96,0,0,1)'], `face, eye and coat on ${back}`);
   }
@@ -544,7 +544,7 @@ test('the racks wake a small dancing Hermes, he makes way for the chat, and Herm
     assert.equal(words(shot).chat.length, 0, `no chat yet at ${ms} ms`);
     poses.add(him.look);
   }
-  assert.ok(poses.size >= 60, `${poses.size} pictures`);
+  assert.ok(poses.size >= 45, `${poses.size} pictures`);
   // Then a smaller one stands beside the name, and stays there while the chat is on.
   for (const width of [184, 224]) for (const ms of [10500, 12000, 14300]) {
     const shot = record(ms, true, width), him = small(shot);
@@ -579,49 +579,48 @@ function read(hex) {
 }
 /** The colours of one skin by part, since both list the same ramps in the same order. */
 function skin(room) {
-  const inks = sprite.INKS[room].slice(1);
-  return Object.fromEntries([['coat', 7], ['face', 5], ['gold', 4], ['eye', 5], ['blush', 3], ['rim', 2], ['trough', 4], ['charge', 4]].map(([part, size]) => [part, inks.splice(0, size)]));
+  return Object.fromEntries([...'CDWKGBLMN'].map((part, i) => [part, sprite.INKS[room][i + 1]]));
 }
 
-test('the small Hermes is shaded pixel art, lit from the upper left, and never leaves his screen', () => {
-  const inks = skin('night'), part = [null, ...Object.entries(inks).flatMap(([name, tones]) => tones.map((_, tone) => [name, tone]))];
+/** One step of the dance, as rows of the letters its parts are set in. */
+function drawn({ wide, high, cells }) {
+  return Array.from({ length: high }, (_, y) => Array.from(cells.slice(y*wide, (y + 1)*wide), (ink) => ' CDWKGBLMN'[ink]).join(''));
+}
+
+test('the small Hermes is a few flat blocks, as plain as the film round him, and never leaves his screen', () => {
+  // His coat, wings, face, eyes, beak and blush each have one colour, so there is no shading on him.
+  assert.equal(new Set(sprite.INKS.night.slice(1, 7)).size, 6);
+  assert.equal(sprite.INKS.night.length, 10, 'and three for the meter');
   for (let step = 3; step < sprite.LENGTH; step++) {
-    const { wide, high, cells } = sprite.dance(step, .5), seen = {}, coat = [[], []];
-    assert.equal(cells.length, wide*high);
-    let top = high;
-    cells.forEach((ink, i) => {
-      if (!ink) return;
-      const [name, tone] = part[ink], x = i%wide, y = Math.floor(i/wide);
-      (seen[name] ??= new Set()).add(tone);
-      if (name === 'trough' || name === 'charge') return;
-      top = Math.min(top, y);
-      // The screen's own frame is two and a half squares wide.
-      assert.ok(x > 2 && x < wide - 3 && y > 2, `inside the screen at step ${step}: ${x}, ${y}`);
-      if (name === 'coat') coat[x + y < wide/2 + 26 ? 0 : 1].push(tone);
-    });
-    assert.ok(seen.coat.size >= 6, `${seen.coat.size} tones of his coat at step ${step}`);
-    const turning = step >= 43 && step <= 51;
-    if (!turning) assert.ok(seen.face.size >= 3 && seen.gold.size >= 3 && seen.eye && seen.blush, `his whole face at step ${step}`);
-    const [lit, shaded] = coat.map((tones) => tones.reduce((a, b) => a + b, 0)/tones.length);
-    assert.ok(lit > shaded + .4, `light from the upper left at step ${step}: ${lit.toFixed(2)} and ${shaded.toFixed(2)}`);
+    const rows = drawn(sprite.dance(step, .5)), his = rows.flatMap((row, y) => [...row].flatMap((part, x) => ('CDWKGB'.includes(part) ? [[x, y, part]] : [])));
+    assert.ok(his.every(([x, y]) => x > 2 && x < sprite.WIDE - 3 && y > 2), `inside the screen at step ${step}`);
+    const parts = new Set(his.map(([, , part]) => part)), turning = step >= 43 && step <= 49;
+    if (!turning) assert.equal([...parts].sort().join(''), 'BCDGKW', `his whole face at step ${step}`);
+    // He is plain inside: at most three in ten neighbouring squares of his differ in colour. Texture or shading would make it more.
+    const pairs = rows.flatMap((row) => [...row].map((part, x) => part + (row[x + 1] || ' '))).filter(([one, two]) => 'CDWKGB'.includes(one) && 'CDWKGB'.includes(two));
+    const edges = pairs.filter(([one, two]) => one !== two).length/pairs.length;
+    assert.ok(edges <= .3, `${edges.toFixed(2)} of his squares meet another colour at step ${step}`);
+    // Two ears stand at the corners of a broad head, with nothing between them.
+    const top = rows.findIndex((row) => row.includes('C')), ears = rows[top].match(/C+/g);
+    assert.equal(ears.length, 2, `two ears at step ${step}`);
     // The film's top edge fades while the camera is close, so he dances lower then.
-    if (step > 54) assert.ok(top >= 9, `his ears reach row ${top} at step ${step}`);
+    if (step > 54) assert.ok(Math.min(...his.map(([, y]) => y)) >= 7, `his ears at step ${step}`);
   }
-  assert.ok(sprite.dance(sprite.LENGTH + 3, 1).cells.every((ink) => !ink || ['trough', 'charge'].includes(part[ink][0])), 'he has left over the top');
+  assert.ok(!drawn(sprite.dance(sprite.LENGTH + 3, 1)).join('').match(/[CDWKGB]/), 'he has left over the top');
 });
 
 test('he wears the colours of the room, by night and by day, and stands clear of the screen in both', () => {
   // The darkest dots of each wall, which his screen is made of
   const screens = { night: '#06191f', day: '#12525a' }, skins = { night: skin('night'), day: skin('day') };
   for (const [room, screen] of Object.entries(screens)) {
-    const { coat, face, gold } = skins[room], behind = read(screen)[1], against = (hex) => (read(hex)[1] + .05)/(behind + .05);
-    coat.forEach((hex) => assert.ok(read(hex)[0] > 170 && read(hex)[0] < 200, `${hex} is one of the teals of the film`));
-    gold.slice(1).forEach((hex) => assert.ok(read(hex)[0] > 15 && read(hex)[0] < 45, `${hex} is warm`));
-    for (const tones of [coat, face]) tones.slice(1).forEach((hex, i) => assert.ok(read(hex)[1] > read(tones[i])[1], `${tones[i]} is darker than ${hex}`));
-    assert.ok(against(coat[4]) >= 3, `coat ${against(coat[4]).toFixed(1)}:1 by ${room}`);
-    assert.ok(against(face[3]) >= 7, `face ${against(face[3]).toFixed(1)}:1 by ${room}`);
+    const { C, D, W, K, G, L, N } = skins[room], bright = (hex) => read(hex)[1] + .05, against = (one, two = screen) => Math.max(bright(one)/bright(two), bright(two)/bright(one));
+    for (const hex of [C, D]) assert.ok(read(hex)[0] > 170 && read(hex)[0] < 200, `${hex} is one of the teals of the film`);
+    assert.ok(read(G)[0] > 15 && read(G)[0] < 45, `${G} is warm`);
+    assert.ok(against(C) >= 3, `coat ${against(C).toFixed(1)}:1 by ${room}`);
+    assert.ok(against(W) >= 7, `face ${against(W).toFixed(1)}:1 by ${room}`);
+    assert.ok(against(W, K) >= 7 && against(L, N) >= 3, `eyes on his face and lit cells beside dark ones, by ${room}`);
   }
-  assert.ok(skins.night.coat.every((hex, i) => read(hex)[1] < read(skins.day.coat[i])[1]), 'dimmer at night');
+  for (const part of 'CDW') assert.ok(read(skins.night[part])[1] < read(skins.day[part])[1], 'dimmer at night');
   const [dark, light] = [true, false].map((night) => new Set(small(record(9000, night)).canvas.squares.map(([colour]) => colour.split(' ')[0])));
   assert.ok([...dark].every((hex) => sprite.INKS.night.includes(hex)) && [...light].every((hex) => sprite.INKS.day.includes(hex)), 'each theme uses its own skin');
 });
@@ -629,27 +628,27 @@ test('he wears the colours of the room, by night and by day, and stands clear of
 test('his squares are enlarged by a whole number and only ever taken down, so they stay even as the camera moves', () => {
   for (const [width, size] of [[184, 5], [224, 5], [224, 10]]) for (const ms of [4400, 5400, 7000, 9000, 12000]) {
     const shot = record(ms, true, width, size), him = small(shot), room = frame(shot, 'chat');
-    const across = him.dancing ? sprite.WIDE : 12, by = him.canvas.width/across, on = him.wide*(room.right - room.left)/36*size;
+    const across = him.dancing ? sprite.WIDE : 10, by = him.canvas.width/across, on = him.wide*(room.right - room.left)/36*size;
     assert.ok(Number.isInteger(by), `${by} pixels to a square`);
     assert.ok(him.canvas.width >= on - 1 && him.canvas.width < on + across + 1, `${him.canvas.width} pixels taken down to ${on.toFixed(1)}`);
     assert.ok(him.canvas.squares.every(([, ...at]) => at.every((value) => value%by === 0)), 'whole squares');
   }
 });
 
-test('he is drawn no finer than the big Hermes: one of his squares is about one dot of the wall', () => {
+test('he is drawn no finer than the film: one of his squares is always larger than a dot of the wall', () => {
   for (const width of [184, 224]) for (const ms of [8200, 9000, 9700]) {
     const shot = record(ms, true, width), him = small(shot), room = frame(shot, 'chat');
     const dots = him.wide*(room.right - room.left)/36/sprite.WIDE;
-    assert.ok(dots > .7 && dots < 1.3, `a square covers ${dots.toFixed(2)} dots at ${ms} ms on a wall of ${width}`);
+    assert.ok(dots > 1.1 && dots < 2, `a square covers ${dots.toFixed(2)} dots at ${ms} ms on a wall of ${width}`);
   }
 });
 
 test('the meter he dances on lights cell by cell, flies apart, and its brackets become the box to type in', () => {
-  const charge = skin('night').charge;
+  const lit = skin('night').L;
   // The squares lit in the lowest row of the cells, which are two wide
   const filled = (ms) => {
     const { canvas } = small(record(ms)), by = canvas.width/sprite.WIDE;
-    return canvas.squares.filter(([colour, , y]) => y === 41*by && charge.includes(colour.split(' ')[0])).reduce((sum, [, , , wide]) => sum + wide/by, 0);
+    return canvas.squares.filter(([colour, , y]) => y === 26*by && colour.split(' ')[0] === lit).reduce((sum, [, , , wide]) => sum + wide/by, 0);
   };
   let before = 0;
   for (let ms = 3700; ms <= 9800; ms += 100) {
@@ -660,10 +659,10 @@ test('the meter he dances on lights cell by cell, flies apart, and its brackets 
   assert.equal(filled(3700), 0);
   assert.equal(before, 2*sprite.CELLS, 'full before the chat opens');
   // The pieces thin out until none is left.
-  const pieces = Array.from({ length: sprite.BURST + 1 }, (_, age) => sprite.dance(sprite.LENGTH + age, 1).cells.slice(sprite.WIDE*25).filter(Boolean).length);
-  assert.ok(pieces[1] > 60 && pieces.at(-1) === 0 && pieces.at(-2) < 25, `${pieces}`);
+  const pieces = Array.from({ length: sprite.BURST + 1 }, (_, age) => sprite.dance(sprite.LENGTH + age, 1).cells.slice(sprite.WIDE*12).filter(Boolean).length);
+  assert.ok(pieces[3] > 55 && pieces.at(-1) === 0 && pieces.at(-2) < 25, `${pieces}`);
   const box = (ms) => record(ms).fine.chat.find(([name, , , , h]) => name === 'roundRect' && h === 2.9);
-  box(10060).slice(1, 4).forEach((value, i) => assert.ok(Math.abs(value - [285.8, -26.7, 26.4][i]) < 1.1, `it starts where the brackets were: ${value}`));
+  box(10060).slice(1, 4).forEach((value, i) => assert.ok(Math.abs(value - [284.6, -28, 28.8][i]) < 1.1, `it starts where the brackets were: ${value}`));
   assert.deepEqual(box(10800).slice(1, 4), [284, -27.5, 30], 'and spreads to the width of the chat');
 });
 
@@ -703,4 +702,45 @@ test('the label for screen readers tells of the chatbot, on both pages and as bu
     assert.ok(canvas, `${file} has a labelled canvas`);
     assert.match(canvas, /aria-label="[^"]*chatbot[^"]*"/, file);
   }
+});
+
+test('the signs of the city are real katakana, and the band under the big screen loops without a jump', () => {
+  const source = fs.readFileSync(path.join(__dirname, '../../assets/projects/owlcot-scene.js'), 'utf8');
+  const strokes = Object.fromEntries([...source.match(/const KANA = \{([\s\S]*?)\n\};/)[1].matchAll(/"?([^\s",:]+)"?: "([^"]+)"/g)].map(([, letter, d]) => [d, letter]));
+  // Each letter is stroked twice, a soft tube and then its bright core.
+  const read = (calls = []) => calls.filter(([name, shape]) => name === 'stroke' && strokes[shape?.d]).map(([, shape]) => strokes[shape.d]).filter((_, i) => i % 2).join('');
+  const seen = new Set();
+  for (let ms = 0; ms < scene.cycle; ms += 500) seen.add(read(record(ms, true, 280).fine.sign));
+  const said = [...seen].join(' ');
+  for (const word of ['フクロウカフェ', 'エスプレッソ', 'マディソン']) assert.ok(said.includes(word), `${word} in ${said}`);
+  assert.equal(read(record(18000).fine.coffee), 'コ|ヒ|');
+  assert.ok('コーヒー・エスプレッソ・フクロウカフェ・'.repeat(2).includes(read(record(18000).fine.band)) && read(record(18000).fine.band).length > 6);
+  assert.equal(read(record(29999).fine.band).slice(0, 7), read(record(0).fine.band).slice(0, 7), 'the last frame runs into the first');
+  assert.equal(record(9000).fine.band, undefined, 'dark while the racks stand in front of it');
+});
+
+test('the espresso machine stands in a kitchen, which never covers the window he looks out of', () => {
+  const wall = (calls) => calls.some(([name, x, y, w, h]) => name === 'fillRect' && [x, y, w, h].join() === '346,-98,86,98');
+  for (const night of [true, false]) assert.ok(wall(record(9000, night).calls), 'the stone wall behind the machine');
+  // The camera's right edge while he looks out at the city
+  for (const width of [184, 224, 280]) for (let ms = 16600; ms <= 20200; ms += 200) {
+    const { calls } = record(ms, true, width), at = calls.findIndex(([name, x, , w]) => name === 'fillRect' && x === 346 && w === 86);
+    if (at < 0) continue;
+    const [, zoom, , , , dx] = calls.slice(0, at).findLast(([name, scale, , , , x]) => name === 'setTransform' && scale !== 1 && x !== 0);
+    assert.ok(346*zoom + dx >= width, `the kitchen is out of the frame at ${ms} ms on a wall of ${width}`);
+  }
+});
+
+test('by day a haze calms the scene while the camera sweeps, and Hermes stays in front of it', () => {
+  const hazes = (ms, night) => record(ms, night).calls.flatMap(([name, x, y, w, h], i, calls) => (name === 'fillRect' && [x, y, w, h].join() === '0,0,224,90' && String(calls[i - 1][1]).startsWith('rgba(247,') ? [i] : []));
+  for (const ms of [5800, 14500, 27900]) {
+    const { calls } = record(ms, false), found = hazes(ms, false), hermes = wings(calls.slice(found[1])).cups;
+    assert.equal(found.length, 2, `over the city and over the room at ${ms} ms`);
+    assert.ok(hermes.length, `he and his cup come after the haze at ${ms} ms`);
+    // The camera has to come back after the haze, or everything after it lands off the wall.
+    assert.ok(calls[found[1] + 1][0] === 'setTransform' && calls[found[1] + 1][1] !== 1, `the camera is back at ${ms} ms`);
+    assert.equal(hazes(ms, true).length, 0, 'none at night');
+  }
+  // The first pan to the racks keeps its own dimming, so MORNINGSTAR stays in view.
+  for (const ms of [500, 2500, 3000, 9000, 12000, 18000]) assert.equal(hazes(ms, false).length, 0, `clear at ${ms} ms`);
 });
