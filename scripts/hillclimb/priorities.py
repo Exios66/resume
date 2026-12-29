@@ -21,7 +21,7 @@ It combines three kinds of evidence into a posterior per improvement area:
 It also proposes segment changes, without making them:
 - *promote*: a probe signal seen in three or more probe records that experiments have already moved
   is a candidate for a scored metric in the next segment (a separate, reviewed commit; see
-  ``.10x/metrics.md``, "Adaptive priorities").
+  ``.10x/metrics.md`` on the evidence branch, "Adaptive priorities").
 - *retire*: an area kept under 20% of the time after six or more attempts needs a different approach
   or an owner decision.
 

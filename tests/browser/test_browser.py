@@ -7020,7 +7020,7 @@ def test_museum_survives_a_seeded_chaos_run(site, engines, engine, seed, options
     _, base = site
     touch = options.get("touch", False)
     # Keep the desktop viewport affordable on software renderers. The soak
-    # (.10x/reviews/museum/chaos.py) covers 1280 px on the GPU.
+    # (tests/browser/museum_soak.py) covers 1280 px on the GPU.
     context = engines(engine).new_context(viewport={"width": 375, "height": 760} if touch else {"width": 1024, "height": 640},
                                           has_touch=touch, is_mobile=touch, reduced_motion="reduce")
     try:
@@ -7031,7 +7031,7 @@ def test_museum_survives_a_seeded_chaos_run(site, engines, engine, seed, options
 
 
 def test_the_soak_does_not_pass_where_nothing_was_drawn_in_3d(site):
-    """The soak tool (.10x/reviews/museum/chaos.py), run as its own command in a browser without WebGL 2, sees only the
+    """The soak tool (tests/browser/museum_soak.py), run as its own command in a browser without WebGL 2, sees only the
     guide. That is reported as a failure, not as a clean run."""
     blind = """import runpy, sys
 from playwright.sync_api import Browser
@@ -7043,7 +7043,7 @@ def new_context(self, **options):
 Browser.new_context = new_context
 del sys.argv[0]
 runpy.run_path(sys.argv[0], run_name="__main__")"""
-    run = subprocess.run([sys.executable, "-c", blind, str(ROOT / ".10x/reviews/museum/chaos.py"), "--swiftshader", "--seeds", "1", "--steps", "8"],
+    run = subprocess.run([sys.executable, "-c", blind, str(ROOT / "tests/browser/museum_soak.py"), "--swiftshader", "--seeds", "1", "--steps", "8"],
                          capture_output=True, text=True, timeout=180)
     assert run.returncode == 1 and run.stdout, run.stderr
     result = json.loads(run.stdout.splitlines()[0])
@@ -9946,5 +9946,144 @@ def test_museum_displays_every_space(site, width, height):
             assert tuple(sample) not in seen, f"{name} still shows {seen[tuple(sample)]}"
             seen[tuple(sample)] = name
             assert not errors, (name, errors)
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("engine,width", [("chromium", 375), ("firefox", 1280), ("webkit", 375), ("chromium", 1280)])
+def test_projects_owlcot_pauses_and_respects_motion_preferences(site, engines, engine, width):
+    _, base = site
+    page = engines(engine).new_page(viewport={"width": width, "height": 800}, color_scheme="light")
+    try:
+        page.goto(base + "projects/index.html")
+        scene = page.locator(".projects-owlcot")
+        canvas = scene.locator("canvas")
+        button = scene.locator("button")
+        expect(canvas).to_be_visible()
+        caption = scene.locator("figcaption")
+        assert caption.evaluate("el => parseFloat(getComputedStyle(el).fontSize)") >= 18
+        snapshot = "el => el.toDataURL()"
+        changed = "(before) => document.querySelector('.projects-owlcot canvas').toDataURL() !== before"
+        initial = canvas.evaluate(snapshot)
+        page.wait_for_timeout(250)
+        assert canvas.evaluate(snapshot) == initial
+        scene.scroll_into_view_if_needed()
+        page.wait_for_function(changed, arg=initial)
+        dots = caption.locator(".brew-dots")
+        expect(dots).to_have_text(".")
+        left = dots.bounding_box()["x"]
+        expect(dots).to_have_text("..")
+        expect(dots).to_have_text("...")
+        assert dots.bounding_box()["x"] == left
+        button.click()
+        expect(button).to_have_accessible_name("Play Owlcot animation")
+        paused = canvas.evaluate(snapshot)
+        frozen = dots.text_content()
+        page.wait_for_timeout(600)
+        assert dots.text_content() == frozen
+        assert canvas.evaluate(snapshot) == paused
+        button.press("Enter")
+        expect(button).to_have_accessible_name("Pause Owlcot animation")
+        page.wait_for_function(changed, arg=paused)
+        # The neon skyline can already contain pink dots. Wait for the browser
+        # to deliver the preference change to the player before sampling its poster.
+        page.evaluate("""() => {
+          const motion = matchMedia('(prefers-reduced-motion: reduce)');
+          window.posterReady = new Promise(resolve => {
+            motion.addEventListener('change', () => requestAnimationFrame(() => resolve(true)), {once:true});
+          });
+        }""")
+        page.emulate_media(reduced_motion="reduce")
+        page.wait_for_function("() => window.posterReady", timeout=3000)
+        expect(button).to_be_hidden()
+        expect(dots).to_have_text("...")
+        page.wait_for_function(changed, arg=paused)
+        # Wait for the reduced-motion frame to show the signature pink hearts.
+        page.wait_for_function("""() => {
+          const c = document.querySelector('.projects-owlcot canvas');
+          const pixels = c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+          const pink = new Set();
+          for (let i=0; i<pixels.length; i+=4) {
+            // Dots glow by night, so allow for the light that they add to each other.
+            if (pixels[i]>=240 && pixels[i+1]<=60 && pixels[i+2]>=150)
+              pink.add(Math.floor((i/4%c.width)/5));
+          }
+          return pink.size >= 10;
+        }""")
+        still = canvas.evaluate(snapshot)
+        page.wait_for_timeout(350)
+        assert canvas.evaluate(snapshot) == still
+        page.locator("html").evaluate("el => el.dataset.theme = 'dark'")
+        page.wait_for_function(changed, arg=still)
+        assert scene.bounding_box()["width"] <= width
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("width,scheme", [(375, "light"), (1280, "dark")])
+def test_projects_owlcot_forced_colors(site, width, scheme):
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 800}, color_scheme=scheme,
+                            forced_colors="active", reduced_motion="reduce")
+    try:
+        page.goto(base + "projects/index.html")
+        scene = page.locator(".projects-owlcot")
+        scene.scroll_into_view_if_needed()
+        canvas = scene.locator("canvas")
+        expect(scene.locator("button")).to_be_hidden()
+        # The corner stays bare, and the hearts take the link colour.
+        system_pixels = """() => {
+          const c = document.querySelector('.projects-owlcot canvas');
+          const probe = document.createElement('span');
+          probe.style.cssText = 'forced-color-adjust:none;background:Canvas;color:LinkText';
+          c.parentElement.append(probe);
+          const style = getComputedStyle(probe);
+          const expected = [style.backgroundColor, style.color];
+          probe.remove();
+          const {data} = c.getContext('2d').getImageData(0,0,c.width,c.height);
+          const pixel = (x,y) => {
+            const i = ((y*5+2)*c.width+x*5+2)*4;
+            return `rgb(${data[i]}, ${data[i+1]}, ${data[i+2]})`;
+          };
+          let hearts = 0;
+          for (let y=0; y<c.height/5; y++) for (let x=0; x<c.width/5; x++) hearts += pixel(x,y) === expected[1];
+          return pixel(0,0) === expected[0] && hearts >= 60;
+        }"""
+        page.wait_for_function(system_pixels, timeout=3000)
+        original = canvas.evaluate("c => c.toDataURL()")
+        page.emulate_media(forced_colors="none")
+        page.wait_for_function("() => !(" + system_pixels + ")()", timeout=3000)
+        page.emulate_media(forced_colors="active")
+        page.wait_for_function(system_pixels, timeout=3000)
+        assert canvas.evaluate("c => c.toDataURL()") == original
+    finally:
+        page.close()
+
+
+def test_projects_owlcot_slow_frame_resume(site):
+    """A costly first draw must not strand the frame limiter after a pause."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 800})
+    try:
+        page.goto(base + "projects/index.html")
+        scene = page.locator(".projects-owlcot")
+        # Simulate 100 ms of drawing cost without sleeping or changing rAF timestamps.
+        page.evaluate("""() => {
+          const now = performance.now.bind(performance);
+          const put = CanvasRenderingContext2D.prototype.putImageData;
+          window.framesPainted = 0;
+          performance.now = () => now() + window.framesPainted * 100;
+          CanvasRenderingContext2D.prototype.putImageData = function(...args) {
+            if (this.canvas.matches('.projects-owlcot canvas')) window.framesPainted++;
+            return put.apply(this, args);
+          };
+        }""")
+        scene.scroll_into_view_if_needed()
+        page.wait_for_function("window.framesPainted >= 5", timeout=4000)
+        button = scene.locator("button")
+        button.click()
+        before = page.evaluate("window.framesPainted")
+        button.press("Enter")
+        page.wait_for_function("n => window.framesPainted >= n + 3", arg=before, timeout=3000)
     finally:
         page.close()

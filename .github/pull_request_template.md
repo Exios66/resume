@@ -23,13 +23,13 @@ A screenshot supports a row. It never replaces an assertion for behaviour.
 
 | # | Claim: what a reader sees or can do | Proof: test, record or measure | Parent → this PR | Evidence |
 |---|---|---|---|---|
-| 1 | _Stat values count up once when they scroll into view_ | _`test_motion_matrix_control_sees_motion_when_allowed`; `hc.sh compare run-208-settles`_ | _fails → passes_ | _`.autoresearch/evidence/verify/run-208-settles.json`, frames below_ |
+| 1 | _Stat values count up once when they scroll into view_ | _`test_motion_matrix_control_sees_motion_when_allowed`; `hc.sh compare run-208-settles`_ | _fails → passes_ | _`.autoresearch/evidence/verify/run-208-settles.json` on `evidence`, frames below_ |
 
 ## Visual and interaction evidence
 
 <!--
 Required for any change to layout, styling, motion, figures, covers or controls.
-Capture into the gitignored `.10x/evidence/<task>/`, run `python3 scripts/evidence/publish.py .10x/evidence/<task> --push`, and paste the permalinks it prints; or drag images or a recording into the PR. Never commit captures to the source branch (`.10x/wiki/evidence.md`).
+Capture into the gitignored `.10x/evidence/<task>/`, run `python3 scripts/evidence/publish.py .10x/evidence/<task> --push`, and paste the permalinks it prints; or drag images or a recording into the PR. Never commit captures to the source branch (`.10x/wiki/evidence.md` on the `evidence` branch).
 Name each capture by page, width, theme and state. Open every capture and check it shows no private data before sharing it.
 -->
 
@@ -65,7 +65,7 @@ _experience_gaps=…  pages_over_budget=…_
 - [ ] No page is over its weight budget; if a page type got heavier, its gz size is in the table below
 - [ ] Anything that moves or changes colour stays still under reduced motion, forced colours and print
 - [ ] New controls work from the keyboard, show focus, and have accessible names; the audit's axe pass is clean
-- [ ] Hill-climb keeps: each run has `hc.sh evidence`, passes `hc.sh verify-evidence <N> --strict`, and is logged and snapshotted (`hc.sh snapshot`), so its records and screenshots are committed under `.autoresearch/`
+- [ ] Hill-climb keeps: each run has `hc.sh evidence`, passes `hc.sh verify-evidence <N> --strict`, and is logged and snapshotted (`hc.sh snapshot`), and its records and screenshots are published under `.autoresearch/` on the `evidence` branch (`python3 scripts/evidence/notes.py push .autoresearch -m "<what it adds>"`)
 
 Engines actually exercised: _e.g. Chromium for the full gate; Firefox and WebKit for translated pages, charts and recordings_ <!-- Name only engines that ran tests, not those that are merely installed. -->
 
@@ -89,5 +89,5 @@ _None._
 ## Reviewer guide
 
 - Start with: _the file or behaviour that carries the most risk_
-- Generated, no line-by-line review needed: _`docs/`, `partials/covers/*.svg`, `assets/og/*.png`, `.autoresearch/`_
-- Hand-off docs: [ ] `.10x/wiki/` updated (`now.md` rewritten, a `history.md` line, `kg.py check` passes)  [ ] `README.md` or `.github/BUILDING.md` updated if commands or layout changed  [ ] not needed
+- Generated, no line-by-line review needed: _`docs/`, `partials/covers/*.svg`, `assets/og/*.png`_
+- Hand-off docs: [ ] wiki edits ready to publish after the merge (`now.md` rewritten, a `history.md` line, `kg.py check` passes, then `python3 scripts/evidence/notes.py push -m "<what changed>"`)  [ ] `README.md` or `.github/BUILDING.md` updated if commands or layout changed  [ ] not needed

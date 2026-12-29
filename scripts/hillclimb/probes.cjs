@@ -2,7 +2,7 @@
 // node scripts/hillclimb/probes.cjs [--pages a.html,b.html] [--out file.json] [--append autoresearch.probes.jsonl]
 //
 // Probes are evidence for choosing experiments (scripts/hillclimb/priorities.py), never a keep metric:
-// a probe only becomes a scored metric through a new segment (see .10x/metrics.md, "Adaptive priorities").
+// a probe only becomes a scored metric through a new segment (see .10x/metrics.md on the evidence branch, "Adaptive priorities").
 // Each probe returns a count (lower is better) and up to five examples. Pages are served at /resume/.
 //
 //   focus_unseen     focusable controls whose keyboard focus changes nothing visible (outline, ring, colour)

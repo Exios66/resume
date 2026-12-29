@@ -12,7 +12,8 @@ prints permalinks pinned to that commit for the pull request body.
 
 By default the folder lands at ``reviews/<folder name>/`` on the branch; ``--dest`` changes that.
 Publishing to the same destination again replaces its files. Capture into ``.10x/evidence/``,
-which is gitignored, so nothing there is committed to a source branch by accident.
+which is gitignored like the rest of ``.10x/`` (see notes.py), so nothing there is committed to a source branch by accident.
+Read or list what is already there with ``python3 scripts/evidence/notes.py list`` and ``get``.
 Read the files before publishing: the evidence branch is public with the repository.
 """
 from __future__ import annotations
@@ -33,7 +34,11 @@ ROOT_README = """# Evidence
 This orphan branch holds review evidence (screenshots, recordings, logs, verify records) so that
 `main` holds only the site and its tooling. It is never merged. Publish with
 `python3 scripts/evidence/publish.py <folder> --push` from a checkout of `main`; the condensed
-index of what each folder proves is `.10x/wiki/reviews.md` on `main`.
+index of what each folder proves is `.10x/wiki/reviews.md` on this branch.
+
+`.10x/` (agent wiki, metrics, specs and decisions) and `.autoresearch/` (the hill-climb snapshot) are
+the living notes. Start with `.10x/wiki/index.md`. From a checkout of `main`, `python3 scripts/evidence/notes.py`
+fetches and publishes them, and lists or downloads any other folder here without fetching the whole branch.
 
 `reviews/` also holds the evidence that lived in `.10x/reviews/` on `main` until 18 December 2026,
 under the same folder names.
@@ -55,6 +60,35 @@ def repository_url(remote: str) -> str | None:
     url = git("remote", "get-url", remote, check=False)
     match = re.search(r"github\.com[:/]([^/]+)/(.+?)(\.git)?$", url)
     return f"https://github.com/{match[1]}/{match[2]}" if match else None
+
+
+def publish_without_fetching(args: argparse.Namespace, dest: str, files: dict[str, Path]) -> str:
+    """Publish from a clone that never fetched the branch, such as a cloud session's, without downloading
+    the gigabyte of evidence that is already there. Returns the commit."""
+    from notes import Notes
+    notes = Notes(args.remote, 600)
+    notes.fetch()
+    there = notes.tree(notes.tip, dest)
+    listed = "\n".join(map(str, files.values())).encode()
+    new = dict(zip(files, notes.git("hash-object", "-w", "--stdin-paths", data=listed).decode().split()))
+    changes = {name: new.get(name) for name in {**there, **new} if new.get(name) != there.get(name)}
+    if not changes:
+        print(f"{dest} is already published at {notes.tip[:12]}; nothing to commit.")
+        return notes.tip
+    commit = notes.push(changes, args.message or f"Publish {dest} ({len(files)} files)")
+    print(f"Pushed {len(files)} files to {args.remote}/{BRANCH} at {commit[:12]} under {dest}/.")
+    return commit
+
+
+def print_links(remote: str, commit: str, dest: str, names: list[str]) -> None:
+    base = repository_url(remote)
+    if not base:
+        return
+    print(f"\nFolder: {base}/tree/{commit}/{dest}")
+    for name in names[:60]:
+        print(f"{base}/blob/{commit}/{name}")
+    if len(names) > 60:
+        print(f"… and {len(names) - 60} more in the folder link.")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -87,6 +121,12 @@ def main(argv: list[str] | None = None) -> int:
         if path.stat().st_size > LARGE:
             sys.exit(f"refusing {rel}: over 50 MB; compress it or link it from the pull request")
 
+    named = {f"{dest}/{path.relative_to(source).as_posix()}": path for path in files}
+    known = any(git("rev-parse", "--verify", "--quiet", ref, check=False)
+                for ref in (f"refs/heads/{BRANCH}", f"refs/remotes/{args.remote}/{BRANCH}"))
+    if args.push and not known and git("ls-remote", args.remote, f"refs/heads/{BRANCH}", check=False):
+        print_links(args.remote, publish_without_fetching(args, dest, named), dest, list(named))
+        return 0
     if args.push:
         git("fetch", "--quiet", args.remote, f"+refs/heads/{BRANCH}:refs/remotes/{args.remote}/{BRANCH}", check=False)
     remote_tip = git("rev-parse", "--verify", "--quiet", f"refs/remotes/{args.remote}/{BRANCH}", check=False)
@@ -128,13 +168,7 @@ def main(argv: list[str] | None = None) -> int:
         if pushed.returncode:
             sys.exit("Push was rejected. Someone published meanwhile: run the same command again.")
         print(f"Pushed to {args.remote}/{BRANCH}.")
-    base = repository_url(args.remote)
-    if base:
-        print(f"\nFolder: {base}/tree/{commit}/{dest}")
-        for path in files[:60]:
-            print(f"{base}/blob/{commit}/{dest}/{path.relative_to(source).as_posix()}")
-        if len(files) > 60:
-            print(f"… and {len(files) - 60} more in the folder link.")
+    print_links(args.remote, commit, dest, list(named))
     if not args.push:
         print("\nNot pushed. Add --push to publish these links.")
     return 0

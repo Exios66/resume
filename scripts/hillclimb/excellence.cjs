@@ -1,7 +1,7 @@
 // Excellence KPI: how far the built site is from a stricter bar than the polish audit and kpi.py hold it to.
 // node scripts/hillclimb/excellence.cjs [--pages a.html,b.html] [--skip speed,engines]
 // Prints METRIC lines; the primary metric is excellence_gaps (lower is better, target 0). Targets, baseline and
-// the reasons for each bar are in .10x/metrics.md ("Excellence bar"). AUDIT_LIST=<file> appends one line per
+// the reasons for each bar are in .10x/metrics.md on the evidence branch ("Excellence bar"). AUDIT_LIST=<file> appends one line per
 // failing page and part (width, theme, page, kind, where), the format autoresearch.audit.cjs writes, so the
 // evidence record of an experiment shows exactly which pages it moved.
 //

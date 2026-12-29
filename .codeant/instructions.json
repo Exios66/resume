@@ -8,7 +8,7 @@
     },
     {
       "id": "post-only-what-fails",
-      "description": "A finding names an input or a state, what then goes wrong for a visitor or a maintainer, and the line that causes it. Trace the failure to its end: if a guard elsewhere already stops it, do not post. One cause is one comment that lists every place, not one per file and not again as a nitpick. Severity follows the reader: wording in notes under .10x/ is minor at most.",
+      "description": "A finding names an input or a state, what then goes wrong for a visitor or a maintainer, and the line that causes it. Trace the failure to its end: if a guard elsewhere already stops it, do not post. One cause is one comment that lists every place, not one per file and not again as a nitpick. The agent notes (.10x/, .autoresearch/) live on the evidence branch by design, as gitignored copies here: a path into them in a source file is not a broken reference.",
       "files": ["**/*"],
       "scope": ["pr"]
     },

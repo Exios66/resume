@@ -47,7 +47,7 @@ blob-report/
 /*_files/
 /*.log
 
-# Polish hill-climb: living session state and local outputs (snapshots go in .autoresearch/)
+# Polish hill-climb: living session state and local outputs
 autoresearch.jsonl
 autoresearch.probes.jsonl
 autoresearch.md
@@ -67,5 +67,7 @@ findings.best.tsv
 # Branch previews (scripts/hillclimb/preview.cjs): read-only snapshots of committed docs/
 .previews/
 
-# Review evidence captured locally; publish it with scripts/evidence/publish.py (never commit it)
-.10x/evidence/
+# Agent notes and the hill-climb snapshot live on the evidence branch. These are working copies: fetch and publish
+# them with scripts/evidence/notes.py, and captures in .10x/evidence/ with scripts/evidence/publish.py
+/.10x/
+/.autoresearch/

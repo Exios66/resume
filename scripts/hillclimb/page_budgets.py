@@ -3,7 +3,8 @@
 Shared by scripts/hillclimb/kpi.py and tests/python/test_page_budget.py so the
 experience KPI and the correctness gate cannot drift apart. Sizes are gzipped
 bytes at compression level 9. Raising a budget is a deliberate pull-request
-decision; record the reason and the new measurement in .10x/metrics.md.
+decision; record the reason and the new measurement in .10x/metrics.md on the
+evidence branch (scripts/evidence/notes.py).
 """
 
 # (measured heaviest at the last metrics refresh, budget) in gzip bytes.

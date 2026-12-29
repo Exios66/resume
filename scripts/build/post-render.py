@@ -115,7 +115,8 @@ def add_og_url_pages():
             page.write_text(fixed, encoding="utf-8")
 
 
-CACHE_BUSTED = ("styles.css", "assets/js/site.js", "assets/js/emergence.js", "assets/emergence/scope.js", "assets/emergence/scope.css")
+CACHE_BUSTED = ("styles.css", "assets/js/site.js", "assets/js/emergence.js", "assets/emergence/scope.js", "assets/emergence/scope.css",
+               "assets/projects/owlcot.js", "assets/projects/owlcot.css")
 CSS_COMMENT = re.compile(r"/\*.*?\*/", re.S)
 # site.js and emergence.js comments each start their own line (and the file has no template literals), so only whole-line
 # comments are dropped; a "//" inside a string or regular expression is never at the start of a line.
@@ -156,15 +157,17 @@ MUSEUM = "assets/emergence"
 MUSEUM_REFERENCE = re.compile(r"""(["'])((?:\./)?)((?:[\w-]+/)?[\w-]+\.(?:js|bin|webp|json))(?:\?v=[0-9a-f]+)?\1""")
 
 
-def stamp_museum_modules():
-    """Stamp each museum module's imports and data files with their content hashes, leaves first.
+def stamp_museum_modules(home=MUSEUM):
+    """Stamp each module's imports and data files with their content hashes, leaves first.
+
+    home is the folder of modules: the museum's, or the Projects scene's.
 
     GitHub Pages lets browsers keep a file for ten minutes. Without stamps, a visitor who returns
     just after a deploy can pair a new walk.js with a cached rooms.js and lose the 3D walk to a
     missing export. A module's hash is taken after its own references are stamped, so a change
     anywhere below scope.js changes scope.js's address too (and cache_bust_pages stamps that).
     """
-    folder = DOCS / MUSEUM
+    folder = DOCS / home
     if not folder.is_dir():
         return {}
     hashes, active = {}, set()
@@ -746,6 +749,7 @@ def main():
     prepare_translation_pages()
     strip_published_comments()
     stamp_museum_modules()
+    stamp_museum_modules("assets/projects")
     cache_bust_pages()
     build_search_index()
     publish_pdf()
