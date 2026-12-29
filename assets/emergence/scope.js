@@ -1,4 +1,6 @@
 // The prompt is a local study picker, never a shell. The owl and palette nod to Owlcot.
+import { clockText, museumZone } from "./clock.js";
+
 document.querySelector(".scope").addEventListener("models", ({ detail: models }) => {
   const root = document.querySelector(".scope");
   const get = selector => root.querySelector(selector);
@@ -1182,7 +1184,11 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   // The status bar's clock, as in the journal's shell.
   const clock = root.querySelector(".scope-bar .clock");
   if (clock) {
-    const tick = () => { clock.textContent = new Date().toTimeString().slice(0, 8); };
+    const tick = () => {
+      const now = new Date();
+      clock.dateTime = now.toISOString();
+      clock.textContent = clockText(now) + " CT";
+    };
     tick();
     setInterval(tick, 1000);
   }
@@ -1209,7 +1215,10 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     // Return to the study a previous session left open.
     select(index);
     const now = new Date();
-    stamp = now.toDateString().slice(0, 10) + " " + now.toTimeString().slice(0, 8);
+    const date = new Intl.DateTimeFormat("en-US", {
+      timeZone: museumZone, weekday:"short", month:"short", day:"numeric"
+    });
+    stamp = date.format(now) + " " + clockText(now) + " CT";
     root.append(terminal);
     command.placeholder = "help";
     output.textContent = "Type ls for the studies or help for commands.";

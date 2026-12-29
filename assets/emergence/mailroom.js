@@ -2,6 +2,7 @@
 // is sure of leaves at once by the tube of its kind; a doubtful one goes round for a second reading, and one
 // that is still doubtful goes to a person's desk. The wall holds one pigeonhole for each document of the
 // project's public dataset, in blocks as large as its five kinds are.
+import { sortingClock, hourHand, minuteHand } from "./clock.js";
 const { sin, cos, atan2, hypot, min, max, floor, sqrt, PI, abs } = Math;
 const tau = PI*2;
 
@@ -243,11 +244,13 @@ function side(kit, s) {
 // Over the door, the sorters' clock.
 function clock({ box, rod, curve, tri, bud }) {
   box(0,south-.05,4.93,4.52,.1,1.2,12); box(0,south+.02,top+.23,4.04,.2,.46,1); box(0,south+.1,top+.02,4.04,.12,.08,0);
-  const at = (a,q,y=.12) => [q*sin(a),south+y,5.0+q*cos(a)];
+  const at = (a,q,y=.12) => [q*sin(a),south+y,sortingClock.z+q*cos(a)];
   curve(36,t => at(t*tau,.40),.035,0);
   for (let j=0;j<24;j++) tri(at(0,0,.06),at((j+1)*tau/24,.39,.06),at(j*tau/24,.39,.06),18);
   for (let j=0;j<12;j++) rod(at(j*tau/12,.30,.07),at(j*tau/12,j%3 ? .34 : .26,.07),j%3 ? .008 : .013,2);
-  rod(at(0,0,.09),at(-1.05,.19,.09),.014,2); rod(at(0,0,.10),at(1.05,.29,.10),.010,2); bud(0,south+.11,5.0,.028,0);
+  rod(at(0,0,.09),at(0,.19,.09),.014,2+hourHand);
+  rod(at(0,0,.10),at(0,.29,.10),.010,2+minuteHand);
+  bud(0,south+.11,sortingClock.z,.028,0);
 }
 
 function roof({ rod, curve, lathe }) {

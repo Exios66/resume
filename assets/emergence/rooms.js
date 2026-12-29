@@ -1,5 +1,6 @@
 // Procedural gallery interiors. Z is up, with one unit per metre.
 // Each surface is a non-indexed triangle list in the Blender mesh's input format.
+import { towerClock, hourHand, minuteHand } from "./clock.js";
 import { airfield, airliner, tags } from "./airport.js";
 import { garden, pondSurface } from "./garden.js";
 import { aquarium } from "./aquarium.js";
@@ -239,11 +240,14 @@ function clockTower({ box, rod, curve, voxels }, s) {
     if(Math.abs(x)+z*.8>7 || Math.abs(y)+z*.34>4) return;
     return z===1.5 ? 0 : 2;
   });
+  const face = [s*towerClock.x,5.12,towerClock.z];
+  rod(face,[face[0],face[1],face[2]+1.45],.11,5+hourHand);
+  rod(face,[face[0],face[1],face[2]+2.22],.07,5+minuteHand);
+  box(...face,.23,.19,.23,5);
   for(let i=0;i<48;i++) {
     const a=i*tau/48;
     const y=5.23+s*sin(a)*.58;
-    // The hour marks turn (phase .5) inside the fixed rings.
-    box(s*(4.94+cos(a)*2.81),y,2.96+sin(a)*2.81,.09,.14,.09,(i%4?0:5)+.5);
+    box(s*(4.94+cos(a)*2.81),y,2.96+sin(a)*2.81,.09,.14,.09,i%4?0:5);
   }
   for (let i=0;i<4;i++) curve(80,t => {
     const a=t*tau, r=2.52+i*.14;

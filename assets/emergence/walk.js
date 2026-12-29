@@ -1,6 +1,7 @@
 import { portraitCard } from "./field-guide.js";
 import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js";
 import { compass } from "./compass.js";
+import { hasClock, clockHands } from "./clock.js";
 import { interior, hallAdditions, meshed, gardenPath, roomPath } from "./rooms.js";
 import { shoal, reefSources, species, counts, reach, casters, firsts } from "./reef.js";
 import { pond, pondField, overWater, residents } from "./garden.js";
@@ -1162,14 +1163,14 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
       const [vert,frag] = written(room,part);
       const program = compile(gl,vert,frag);
       set = { program };
-      for (const name of ["eye","stature","scale","dial","clockTime","lift","koi","fed","since","heads","mail","posted","fleet","hoist"]) set[name] = gl.getUniformLocation(program,name);
+      for (const name of ["eye","stature","scale","dial","wallClock","clockTime","lift","koi","fed","since","heads","mail","posted","fleet","hoist"]) set[name] = gl.getUniformLocation(program,name);
       gl.useProgram(program);
       for (const [name,unit] of [["medal",0],["paintings",1],["shade",2],["grains",5],["grown",12],["lettering",15]]) gl.uniform1i(gl.getUniformLocation(program,name),unit);
       gl.uniform4f(gl.getUniformLocation(program,"sunFrame"),...frame);
       if (part===0) {
         const depthOnly = source => {
           const outline = { program:compile(gl,vert,source) };
-          for (const name of ["eye","stature","scale","clockTime","lift","since","heads","mail","fleet"]) outline[name] = gl.getUniformLocation(outline.program,name);
+          for (const name of ["eye","stature","scale","wallClock","clockTime","lift","since","heads","mail","fleet"]) outline[name] = gl.getUniformLocation(outline.program,name);
           return outline;
         };
         set.outline = depthOnly(outlined);
@@ -1337,6 +1338,7 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
     if (room!==loaded && drawing) traced=runsOf(room,portrait);
     const mail=room===8 && letters(time,since);
     return { x,y,angle,room,time,w,h,frame,lift,since,mail,
+      hands:hasClock(room) && clockHands(),
       camera:[x,y,Math.sin(angle),Math.cos(angle),height], zoom:[f/w,f/h],
       lead:since>=0 && drawing && heads(room,traced,since), filled:mail && posted(time,since),
       planes:room===1 && fleet(time), fish:room===7 && life.at(time,meal,frame) };
@@ -1350,6 +1352,7 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
     gl.uniform1f(at.stature,camera[4]);
     gl.uniform4f(at.dial,0,0,0,0);
     gl.uniform1f(at.clockTime,time);
+    if (shot.hands) gl.uniform2f(at.wallClock,...shot.hands);
     gl.uniform1f(at.since,since);
     if (at.hoist) gl.uniform3f(at.hoist,...hoist);
     if (lead) gl.uniform3fv(at.heads,lead);
@@ -1428,6 +1431,7 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
     gl.uniform1f(outline.stature,camera[4]);
     gl.uniform2f(outline.scale,...zoom);
     gl.uniform1f(outline.clockTime,time);
+    if (shot.hands) gl.uniform2f(outline.wallClock,...shot.hands);
     gl.uniform1f(outline.lift,lift);
     gl.uniform1f(outline.since,since);
     if (lead) gl.uniform3fv(outline.heads,lead);
@@ -2724,9 +2728,16 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (isAhead(lift.x,lift.y,2.5,.9)) target = "lift";
     return target;
   }
+  // A paused exhibit still shows the current minute, without keeping its animation running.
+  let paintedHands;
+  const clockTimer = setInterval(() => {
+    if (active && !frame && !document.hidden && hasClock(room) && paintedHands !== clockHands()) paint();
+  },1000);
+  life.signal.addEventListener("abort",() => clearInterval(clockTimer),{ once:true });
   function paint(dt=0,failed=retire) {
     if (!active) return;
     cancelAnimationFrame(failing);
+    paintedHands = hasClock(room) && clockHands();
     try {
       draw(x,y,angle,room,time,inputs.size || drag || drifting(),dt,living(),look,ground+eyes);
     } catch (error) {

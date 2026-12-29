@@ -1,14 +1,15 @@
 // Procedural gallery interiors. Z is up, with one unit per metre.
 // Each surface is a non-indexed triangle list in the Blender mesh's input format.
+import { towerClock, hourHand, minuteHand } from "./clock.js?v=5c6d7fb029";
 import { airfield, airliner, tags } from "./airport.js?v=1b8f11c4ed";
 import { garden, pondSurface } from "./garden.js?v=6d4d5ddd22";
 import { aquarium } from "./aquarium.js?v=87ae608a10";
-import { mailroom, letterChute, chute } from "./mailroom.js?v=9912c6b08e";
+import { mailroom, letterChute, chute } from "./mailroom.js?v=85c1ba6bd2";
 import { lectern, lecternModel } from "./lectern.js?v=c7a4c69dfb";
-import { helm, helmModel } from "./helm.js?v=991aa2cbf0";
-import { lift, liftModel } from "./lift.js?v=57c751d7c9";
+import { helm, helmModel } from "./helm.js?v=848bb2b728";
+import { lift, liftModel } from "./lift.js?v=6a8f8a8a43";
 import { doorway, landmark } from "./landmarks.js?v=1f7e2870e5";
-import { parting, runsOf, tracePoint } from "./exhibits.js?v=2a0920c326";
+import { parting, runsOf, tracePoint } from "./exhibits.js?v=5f3bbc10fc";
 const { cos, sin, PI } = Math;
 const tau = PI*2;
 
@@ -239,11 +240,14 @@ function clockTower({ box, rod, curve, voxels }, s) {
     if(Math.abs(x)+z*.8>7 || Math.abs(y)+z*.34>4) return;
     return z===1.5 ? 0 : 2;
   });
+  const face = [s*towerClock.x,5.12,towerClock.z];
+  rod(face,[face[0],face[1],face[2]+1.45],.11,5+hourHand);
+  rod(face,[face[0],face[1],face[2]+2.22],.07,5+minuteHand);
+  box(...face,.23,.19,.23,5);
   for(let i=0;i<48;i++) {
     const a=i*tau/48;
     const y=5.23+s*sin(a)*.58;
-    // The hour marks turn (phase .5) inside the fixed rings.
-    box(s*(4.94+cos(a)*2.81),y,2.96+sin(a)*2.81,.09,.14,.09,(i%4?0:5)+.5);
+    box(s*(4.94+cos(a)*2.81),y,2.96+sin(a)*2.81,.09,.14,.09,i%4?0:5);
   }
   for (let i=0;i<4;i++) curve(80,t => {
     const a=t*tau, r=2.52+i*.14;
