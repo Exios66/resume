@@ -1,0 +1,11 @@
+PR 271, source head 7a493231 (main c900a681 merged in)
+
+Stills: the shipped player and scene drawn with the Skia canvas in Node, not a browser, at 1.5 s and 19.1 s.
+375-*: figure 335 px wide at 2x. 1280-*: figure 1118 px wide at 1x.
+
+node --test tests/node/*.test.cjs        168 pass, 0 fail
+python3 -m pytest -q tests/python        751 passed, 21 skipped
+quarto render                            docs/ matches the commit (sitemap dates aside)
+Flicker, share of any 341 x 256 px area with more than three flashes in a second (limit 25%):
+  dark 5.8%, light 21.4%
+Not run: tests/browser (no browser on this machine).
