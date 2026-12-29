@@ -287,18 +287,22 @@ function sharp(rows, x, y, ink) {
   g.restore();
 }
 
-// The curve settles from the left, led by a morning star.
-const CHART = {x: 47.5, y: -20.5, w: 27, h: 14.4};
-const curve = u => [CHART.x+1+u*(CHART.w-3), CHART.y-1.2-(CHART.h-2)*Math.exp(-3.6*u)-1.1*Math.sin(u*31)*(1-u)];
+// The line climbs through a few dips. The morning star leads it, and shines once it is up.
+const CHART = {x: 47.5, y: -20.5, w: 27, h: 14.4}, CLIMB = [0, .2, .11, .38, .27, .56, .45, .77, .67, 1], STEPS = 63;
+function climb(u) {
+  const i = Math.min(CLIMB.length-2, Math.floor(u*(CLIMB.length-1)+1e-6));
+  return [CHART.x+1.4+u*(CHART.w-3.6), CHART.y-1.6-(CHART.h-3.6)*mix(CLIMB[i], CLIMB[i+1], u*(CLIMB.length-1)-i)];
+}
 function chart(drawn, t) {
   const {x, y, w, h} = CHART;
   box(x, y-h, .8, h, SOFT); box(x, y, w, .8, SOFT);
   g.beginPath();
-  for (let i = 0; i<=60*drawn; i++) i ? g.lineTo(...curve(i/60)) : g.moveTo(...curve(0));
+  for (let i = 0; i<=STEPS*drawn; i++) i ? g.lineTo(...climb(i/STEPS)) : g.moveTo(...climb(0));
   stroke(INK, 1.1);
-  const [sx, sy] = curve(Math.floor(60*drawn)/60), r = 2.3+.5*Math.sin(t*TAU*.75);
-  glow(sx, sy, 6, .4);
-  shape([sx, sy-r], [sx+.6, sy-.6], [sx+r, sy], [sx+.6, sy+.6], [sx, sy+r], [sx-.6, sy+.6], [sx-r, sy], [sx-.6, sy-.6]); fill(1);
+  const [sx, sy] = climb(Math.floor(STEPS*drawn)/STEPS), risen = ramp(drawn, .85, 1);
+  const r = 1.9+1.1*risen+.3*Math.sin(t*TAU*.75), waist = .5+.15*risen;
+  glow(sx, sy, 5+2*risen, .35+.3*risen);
+  shape([sx, sy-r], [sx+waist, sy-waist], [sx+r, sy], [sx+waist, sy+waist], [sx, sy+r], [sx-waist, sy+waist], [sx-r, sy], [sx-waist, sy-waist]); fill(1);
 }
 
 // He types, and the chart follows the keys.
@@ -313,15 +317,15 @@ function prompt(typed, t) {
   if (Math.floor(t*2+.5)%2===0 || typed>.2) { const [x, y] = place(keys); box(x, y-.9, 1.3, 3.4, INK); }
 }
 
-// A log scrolls on the left while a curve settles on the right.
+// A log scrolls beside the finished chart, and a tick marks the end of the run.
 function results(t) {
   const age = t-T.enter, scroll = Math.min(age, T.done-T.enter)*5.5;
   for (let i = 0; i<18; i++) {
     const y = -39-Math.max(0, scroll-15)+i*3.1;
     if (i*3.1<scroll && y>-38) box(31.5, y, 4+rand(i)*8, 1.4, i%4===0 ? INK : SOFT);
   }
-  chart(seg(t, T.enter+.2, T.done), t);
-  if (t>T.done) { const p = ramp(t, T.done, T.done+.25); g.beginPath(); g.moveTo(60.5, -30.8); g.lineTo(63, -28.2); g.lineTo(67.5, -33.8); stroke(INK, 1.7, p); }
+  chart(1, t);
+  if (t>T.done) { const p = ramp(t, T.done, T.done+.25); g.beginPath(); g.moveTo(51.2, -31.4); g.lineTo(53.3, -29.2); g.lineTo(57, -34); stroke(INK, 1.7, p); }
 }
 
 // Hand-lettered Wisconsin keepsake, drawn on the same dot grid as the terminal.
@@ -371,7 +375,8 @@ function desk(t) {
   g.save(); g.clip();
   if (t>=T.enter && t<T.clear) results(t); else prompt(t<T.enter ? t : 0, t);
   sharp(lens.width<219 ? NARROW : WIDE, 53.5, -43.9, INK);
-  box(28, -47, 51, 29.4, 1, flash*(night ? .45 : .07));
+  // By day the screen washes out as the camera sweeps off, so its bright line does not flicker past.
+  box(28, -47, 51, 29.4, 1, night ? .45*flash : .6*pulse(t, 1.95, 2.2, 3, 3.4));
   g.restore();
   glow(53.5, -33, 44, .3+(night ? .25 : 0)*flash);
   // Keyboard

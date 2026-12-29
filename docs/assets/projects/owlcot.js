@@ -140,7 +140,7 @@ function tick(now) {
 }
 async function load() {
   try {
-    film = await import("./owlcot-scene.js?v=7f2116b586");
+    film = await import("./owlcot-scene.js?v=b26af23aeb");
   } catch {
     scene.hidden = true;
     return;

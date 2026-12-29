@@ -197,12 +197,17 @@ test('the Morningstar title lands on whole dots inside the monitor, on a phone a
   }
 });
 
-test('the chart shares the screen with the title and follows the typing', () => {
-  // The curve is the longest line drawn in the chart's corner of the monitor.
-  const points = (ms) => record(ms).calls.filter(([name, x, y]) => name === 'lineTo' && x > 48.4 && x < 73 && y > -37 && y < -21).length;
-  assert.ok(points(0) < points(900) && points(900) < points(1700), 'it grows as he types');
-  for (const ms of [1900, 18600, 19300]) {
-    assert.ok(points(ms) >= 60, `whole curve at ${ms} ms`);
+test('the chart shares the screen with the title and climbs as he types', () => {
+  // The line through the chart's corner of the monitor. Its star is a closed shape of shorter strokes.
+  const line = (ms) => record(ms).calls.filter(([name, x, y]) => name === 'lineTo' && x > 48.9 && x < 73 && y > -34 && y < -21);
+  assert.ok(line(0).length < line(900).length && line(900).length < line(1700).length, 'it grows as he types');
+  for (const ms of [1900, 2300, 18600, 19300]) {
+    const points = line(ms).slice(0, 63);
+    assert.equal(points.length, 63, `whole line at ${ms} ms`);
+    const heights = points.map(([, , y]) => -y);
+    assert.equal(Math.max(...heights), heights.at(-1), 'it ends at its highest');
+    assert.ok(heights.at(-1) - heights[0] > 9, 'it climbs most of the chart');
+    assert.ok(heights.some((y, i) => i && y < heights[i - 1]), 'with dips on the way');
     assert.equal(words(record(ms).calls).length, 2, `title at ${ms} ms`);
   }
 });
