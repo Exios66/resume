@@ -1,7 +1,7 @@
 // Owned by the walk's WebGL context. Reuse the same shadow map as the camera
 // moves, and reuse the reef's color and depth while only the animals move.
 import { towerClock, sortingClock, hourHand, minuteHand } from "./clock.js?v=5c6d7fb029";
-import { acts, begun, berth } from "./exhibits.js?v=5f3bbc10fc";
+import { acts, begun, berth } from "./exhibits.js?v=4a9f362771";
 import { carry, tags } from "./airport.js?v=1b8f11c4ed";
 import { tank } from "./aquarium.js?v=87ae608a10";
 import { sea } from "./water.js?v=d3fb902d76";

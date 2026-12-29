@@ -49,6 +49,7 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
+| `museum/say-what-it-shows` | The museum says what emergence is and gives each exhibit its own line; project names on the map; the Axon grove keeps the study's timing | the owner asked for it on 28 December; rebuilt on #263; browser checks still to run |
 | #234 | The Mandalay Bay pages rewritten for the rebuilt game | another session's, base `main`; leave `projects/degen-llms*` to it |
 | #258 | Research names both universities at the top, with links, and Parkside comes before the independent work | the owner has said yes, once every check passes |
 | #238 | An older draft of the GPA correction | replaced by #257, which has merged; the owner can close it |

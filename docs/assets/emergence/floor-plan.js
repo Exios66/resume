@@ -1,9 +1,9 @@
 // The museum's plan: six rooms as wings round the rotunda, the aquarium under its pool, the glasshouse
 // garden to the east, the round sorting hall to the west, the wave room to the southeast and the lift upstairs. Shares the first-person view's bays.
-import { spaces } from "./rooms.js?v=64c951edaa";
-import { bays } from "./bays.js?v=0c65d6fa61";
+import { spaces } from "./rooms.js?v=0c446caf18";
+import { bays } from "./bays.js?v=05c8c8a9c7";
 import { kinds } from "./mailroom.js?v=85c1ba6bd2";
-import { lift } from "./lift.js?v=6a8f8a8a43";
+import { lift } from "./lift.js?v=9e132da968";
 
 // The visitor on the plan: the night watch's owl, one square per pixel.
 const owl = [
@@ -33,8 +33,9 @@ function glasshouse(width, size) {
 // Where the plan lies on the canvas, and what it is drawn with.
 function drafting(ctx, free) {
   const { width, height } = ctx.canvas;
-  const span = 1.17, size = Math.min(width*.88, height*.57, (free[1]-free[0])/span);
-  const cx = width/2, cy = Math.max(free[0]+size*span/2,Math.min(free[1]-size*span/2,height*.43));
+  // How far the plan and its names reach from the middle. Below, a project is named under its room.
+  const above = .563, below = .607, size = Math.min(width*.88, height*.57, (free[1]-free[0])/(above+below));
+  const cx = width/2, cy = Math.max(free[0]+size*above,Math.min(free[1]-size*below,height*.43));
   const r = size*.38, unit = Math.min(width/375,height/800);
   const at = (radius,a) => [cx+radius*Math.sin(a),cy-radius*Math.cos(a)];
   const spot = (x,y,radius,style) => { ctx.beginPath(); ctx.arc(x,y,radius,0,2*Math.PI); ctx.fillStyle=style; ctx.fill(); };
@@ -293,13 +294,24 @@ function lettering({ ctx, size, unit }) {
 }
 
 // Names each stop. Returns where the pool's name can be tapped.
-function names({ ctx, size, cx, cy, r, at, long, end, half }, font, index) {
+function names({ ctx, size, cx, cy, r, at, long, end, half }, font, index, projects) {
+  // The project a room shows stands in smaller letters beside the room's own name, further out.
+  const small=font*.84, project=(i,x,y) => {
+    if (!projects[i]) return;
+    const own=ctx.font;
+    ctx.font=own.replace(/[\d.]+px/,small+"px");
+    if (ctx.textAlign==="center") x=Math.max(ctx.measureText(projects[i]).width/2+font*.4,x);
+    tag(ctx,small,projects[i],x,y,"#ffd891");
+    ctx.font=own;
+  };
   // Rooms are named past the end of their wing, clear of its walls.
   floors.forEach((_,i)=>{
     const above=i<2 || i===5, [x,y]=at(r,i*turn);
     const clear=size*(i%3 ? .180 : .146);
     // The grove's name makes way for the wave room.
-    tag(ctx,font,spaces[i][0],x+(i===2 ? size*.075 : 0),y+(above ? -clear : clear+font*.72),i===index ? "#ffe2a0" : "#f1f6ff");
+    const foot=y+(above ? -clear : clear+font*.72);
+    tag(ctx,font,spaces[i][0],x+(i===2 ? size*.075 : 0),foot,i===index ? "#ffe2a0" : "#f1f6ff");
+    project(i,x,foot+(above ? -font*1.12 : font*1.02));
   });
   // On a phone the garden runs to the edge of the plan, and its name must not run past it.
   const rim=ctx.canvas.width-ctx.measureText("Garden").width/2-font*.5;
@@ -308,7 +320,9 @@ function names({ ctx, size, cx, cy, r, at, long, end, half }, font, index) {
   const name = spaces[post.room][0], beside = cx-size*(drum.u+drum.r+.02);
   const fits = beside-ctx.measureText(name).width > font*.5;
   if (fits) ctx.textAlign="right";
-  tag(ctx,font,name,fits ? beside : cx-size*drum.u,cy+(fits ? font*.35 : size*.088),index===6 ? "#ffe2a0" : "#f1f6ff");
+  const [mx,my]=fits ? [beside,cy+font*.35] : [cx-size*drum.u,cy+size*.088];
+  tag(ctx,font,name,mx,my,index===6 ? "#ffe2a0" : "#f1f6ff");
+  project(6,mx,my+font*1.02);
   ctx.textAlign="center";
   // Under the far end of its hall, clear of the names on either side.
   const [wx,wy]=at(size*baths.to,baths.turn);
@@ -319,8 +333,8 @@ function names({ ctx, size, cx, cy, r, at, long, end, half }, font, index) {
 }
 
 // free is the height between the toolbar and the placard on a screen that stacks them, which the plan and its names
-// then keep to. Returns where everything is, in the drawing buffer's pixels, for taps.
-export function floorPlan(ctx, tiles, index, near, free = [0,ctx.canvas.height]) {
+// then keep to. projects holds the project each room shows, or nothing where the room is named after its study. Returns where everything is, in the drawing buffer's pixels, for taps.
+export function floorPlan(ctx, tiles, projects, index, near, free = [0,ctx.canvas.height]) {
   const plan = drafting(ctx,free), { size,cx,cy,r,spot,end,half } = plan;
   backdrop(plan);
   garden(plan);
@@ -339,7 +353,7 @@ export function floorPlan(ctx, tiles, index, near, free = [0,ctx.canvas.height])
   const vx = Math.round(cx+distance*dx), vy = Math.round(cy+distance*dy);
   const font = lettering(plan);
   visitor(ctx,vx,vy,scale);
-  const pool = names(plan,font,index);
+  const pool = names(plan,font,index,projects);
   tag(ctx,font,"Upstairs",shaft.x,shaft.y+shaft.h/2+font*.75,gilt);
   // Hit testing stays in the drawing buffer's coordinates. The porch counts as the garden too, from the rotunda's wall.
   const gate={x:cx+size*(.24+end)/2,y:cy,w:size*(end-.24),h:size*2*half};
