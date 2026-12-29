@@ -72,9 +72,14 @@ known.MAX_TEXTURE_SIZE=known.MAX_RENDERBUFFER_SIZE=8192;
 const {renderer}=await import(pathToFileURL(root+"walk.js"));
 const clear=pic(1,1,new Uint8Array(4));
 const draw=await renderer(view,Array(7).fill(clear),portrait,new AbortController().signal);
+if (jobs.some(j=>j.room===11)) {
+  const [{domePass},{charted}]=await Promise.all([import(pathToFileURL(root+"dome.js")),import(pathToFileURL(root+"planetarium.js"))]);
+  globalThis.sky=draw.furnish(11,domePass); sky.fill(charted(new Uint8Array(fs.readFileSync(root+"atlas/sky.bin")))); 
+}
 for (const j of jobs) {
   view.clientWidth=j.cw; view.clientHeight=j.ch;
   known.MAX_TEXTURE_SIZE=j.max||4096;
+  if (j.room===11) { sky.clear(); sky.enter(true); sky.finish(j.time); sky.state.chosen=j.star??-1; if (j.push!==undefined) sky.push(j.time-j.push,j.to,1,1); }
   if (j.began!==undefined) draw.begin(j.began);
   draw(j.x,j.y,j.angle,j.room,j.time??0,false,0,false,j.look??0,j.height??1.62);
   lines.push(["__save",0,[j.name,view.width,view.height]]);
