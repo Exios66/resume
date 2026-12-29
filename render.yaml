@@ -1,0 +1,51 @@
+# Render Blueprint: a free static copy of the site, beside GitHub Pages, which stays the main address.
+# It publishes the committed docs/ folder. Nothing on GitHub Pages reads this file.
+services:
+  - type: web
+    runtime: static
+    name: jack-burleson-portfolio # becomes jack-burleson-portfolio.onrender.com if the name is free
+    branch: main
+    autoDeployTrigger: commit
+
+    # The site is already built (docs/ is committed), so nothing is rendered or installed here.
+    # The check stops a deploy if the built pages are missing.
+    buildCommand: test -s docs/index.html && test -s docs/404.html && test -s docs/assets/js/site.js
+    staticPublishPath: ./docs
+    envVars:
+      - key: SKIP_INSTALL_DEPS
+        value: "true"
+
+    # Only a change to the built site (or this file) uses build minutes.
+    buildFilter:
+      paths:
+        - docs/**
+        - render.yaml
+
+    # A preview only for a pull request labelled "render-preview", to save bandwidth.
+    # "automatic" would make one for every pull request.
+    previews:
+      generation: manual
+
+    routes:
+      # Pages lives under /resume/ today and 404.html uses those addresses. Render serves from the root.
+      - type: redirect
+        source: /resume/*
+        destination: /*
+
+    headers:
+      # Browsers may keep a file for 10 minutes. Links to the stylesheet and scripts carry a content
+      # hash, so a page from a new deploy never picks up an old one.
+      - path: /*
+        name: Cache-Control
+        value: public, max-age=600
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      # Keep this copy out of search results while GitHub Pages is the main address.
+      # Remove this rule on a full move.
+      - path: /*
+        name: X-Robots-Tag
+        value: noindex
