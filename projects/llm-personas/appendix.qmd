@@ -20,7 +20,7 @@ Supporting notes for the [MORNINGSTAR case study](../llm-personas.qmd). Everythi
 
 ## Reported deliberation counts
 
-The metrics file is `state/metrics.md`. The export is the portfolio data file built from the transcripts at commit b731f9b.
+The metrics file is `state/metrics.md`. The export is the portfolio data file built from the transcripts at commit 5849fc9.
 
 | Measure | Metrics file | Export |
 | --- | ---: | ---: |
@@ -30,7 +30,7 @@ The metrics file is `state/metrics.md`. The export is the portfolio data file bu
 | Split (a no or an abstention) | 3 | 4 |
 | Tie-breakers | 0 | 0 |
 
-The metrics file's three outcome categories add up to 11, not 12, so the file is not internally consistent. The portfolio export, [`portfolio/data/morningstar.json`](https://github.com/Exios66/LLM_Personas/blob/b731f9b/portfolio/data/morningstar.json), recounts the votes from the transcripts and finds the missing split: the 6-0-1 vote with one abstention.
+The metrics file's three outcome categories add up to 11, not 12, so the file is not internally consistent. The portfolio export, [`portfolio/data/morningstar.json`](https://github.com/Exios66/LLM_Personas/blob/5849fc9/portfolio/data/morningstar.json), recounts the votes from the transcripts and finds the missing split: the 6-0-1 vote with one abstention.
 
 One model plays every seat. Unanimity therefore says little about deliberation quality: it may reflect a consistent persona rather than agreement among independent judges.
 
