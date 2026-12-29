@@ -1173,6 +1173,7 @@ a.chip:focus-visible {
 .museum-door .btn { position: static; }
 .museum-door .btn.primary:hover { filter: none; transform: none; }
 .museum-door .btn::after { content: ""; position: absolute; inset: 0; border-radius: 13px; }
+.museum-door:is(:hover, :focus-within) { border-color: color-mix(in srgb, var(--brand) 55%, var(--rule)); }
 .museum-door-note { display: block; color: var(--muted); font-size: .875rem; line-height: 1.5; }
 /* What is on each floor, like the board beside a museum's stairs. */
 .museum-door-plan dl { margin: .4rem 0 0; }
