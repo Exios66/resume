@@ -48,6 +48,8 @@ Featured UTM link is in BUILDING.md, "Visitor analytics".
 
 ## Openings and small drawings
 
+The Projects footer scene lives in `assets/projects/`. It plays once in view, with a still for reduced motion and forced colours.
+
 - A case study without an opening screenshot starts with `::: {.page-cover cover="<slug>"}`: its card's drawing as a 3:1 band, which the
   card grows into on browsers with cross-page view transitions. Then one primary button.
 - `figure.diagram.diagram-compact` (Research) is a 340-unit drawing that fits a phone and never scrolls. `.with-figure` puts it beside
