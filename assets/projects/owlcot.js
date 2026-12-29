@@ -149,7 +149,7 @@ function tick(now) {
   timer = requestAnimationFrame(tick);
   // Up to 60 frames a second, or 30 where a frame takes this machine long to draw.
   const since = last===undefined ? 1000/60 : now-last;
-  if (since<(cost>7 ? 30 : 15)) return;
+  if (last!==undefined && since<(cost>7 ? 30 : 15)) return;
   elapsed = (elapsed+Math.min(since,150))%film.cycle;
   last = now;
   const start = performance.now();

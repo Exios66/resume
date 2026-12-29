@@ -10049,3 +10049,32 @@ def test_projects_owlcot_forced_colors(site, width, scheme):
         assert canvas.evaluate("c => c.toDataURL()") == original
     finally:
         page.close()
+
+
+def test_projects_owlcot_slow_frame_resume(site):
+    """A costly first draw must not strand the frame limiter after a pause."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 800})
+    try:
+        page.goto(base + "projects/index.html")
+        scene = page.locator(".projects-owlcot")
+        # Simulate 100 ms of drawing cost without sleeping or changing rAF timestamps.
+        page.evaluate("""() => {
+          const now = performance.now.bind(performance);
+          const put = CanvasRenderingContext2D.prototype.putImageData;
+          window.framesPainted = 0;
+          performance.now = () => now() + window.framesPainted * 100;
+          CanvasRenderingContext2D.prototype.putImageData = function(...args) {
+            if (this.canvas.matches('.projects-owlcot canvas')) window.framesPainted++;
+            return put.apply(this, args);
+          };
+        }""")
+        scene.scroll_into_view_if_needed()
+        page.wait_for_function("window.framesPainted >= 5", timeout=4000)
+        button = scene.locator("button")
+        button.click()
+        before = page.evaluate("window.framesPainted")
+        button.press("Enter")
+        page.wait_for_function("n => window.framesPainted >= n + 3", arg=before, timeout=3000)
+    finally:
+        page.close()

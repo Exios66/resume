@@ -59,10 +59,10 @@ const PAPER = [0, 1], WALL = [.05, .8], EDGE = [.62, .1], STEEL = [.2, .5], BRIG
 // ---------------------------------------------------------------- camera
 // time, world x, zoom, screen height of the floor (as a share of the frame)
 const SHOTS = [
-  [0, 78, 1.34, .93], [1.7, 82, 1.5, .95], [2.1, 88, 1.44, .94], [3.5, 238, 1.12, .92], [4.1, 254, 1.16, .92],
+  [0, 65, 1.34, .93], [1.7, 66, 1.45, .95], [2.1, 72, 1.4, .94], [3.5, 238, 1.12, .92], [4.1, 254, 1.16, .92],
   [4.95, 214, .6, .84], [5.4, 208, .62, .84], [6.2, 246, .9, .95], [7.0, 338, 1.2, .92], [7.9, 347, 1.36, .93],
   [8.6, 347, 1.6, .945], [9.8, 344, 1.7, .95], [10.45, 326, 1.24, .93], [11.4, 236, .84, .92], [12.4, 162, 1.2, .93],
-  [13.3, 158, 1.42, .94], [16.1, 160, .95, .92], [17.1, 158, 1.12, .93], [18.3, 108, 1.26, .92], [20, 78, 1.34, .93]
+  [13.3, 158, 1.42, .94], [16.1, 160, .95, .92], [17.1, 158, 1.12, .93], [18.3, 108, 1.26, .92], [20, 65, 1.34, .93]
 ];
 function camera(t) {
   let i = 0;
@@ -282,6 +282,41 @@ function results(t) {
   stroke(INK, 1.1);
   box(53, -43, .7, 18.5, SOFT); box(53, -24.8, 22, .7, SOFT);
   if (t>T.done) { const p = ramp(t, T.done, T.done+.25); g.beginPath(); g.moveTo(62, -36); g.lineTo(64.5, -33.4); g.lineTo(69, -39); stroke(INK, 1.7, p); }
+}
+
+// Hand-lettered Wisconsin keepsake, drawn on the same dot grid as the terminal.
+const alumni = [
+  ".#..#...#.#.#.#.#...#.###",
+  "#.#.#...#.#.###.##..#..#.",
+  "###.#...#.#.###.#.#.#..#.",
+  "#.#.#...#.#.#.#.#..##..#.",
+  "#.#.###.###.#.#.#...#.###"
+];
+const varsity = [
+  "##.......##",
+  "##.......##",
+  "##...#...##",
+  ".##.###.##.",
+  ".##.#.#.##.",
+  "..##...##..",
+  "..##...##.."
+];
+function lettering(rows, x, y, ink) {
+  rows.forEach((row, j) => {
+    for (let i=0; i<row.length; i++) if (row[i]==="#") box(x+i, y+j, 1, 1, ink);
+  });
+}
+
+function plaque() {
+  shape([5,-43], [17,-50], [29,-43]); stroke(EDGE, 1);
+  box(16,-51,2,2,BRIGHT);
+  box(3,-43,29,23,EDGE);
+  box(4,-42,27,21,PAPER);
+  box(10,-41,15,10,EDGE);
+  box(12,-31,11,1,EDGE);
+  box(15,-30,5,1,EDGE);
+  lettering(varsity, 12, -40, PAPER);
+  lettering(alumni, 5, -27, night ? 1 : 0);
 }
 
 function desk(t) {
@@ -723,7 +758,7 @@ export function paint(context, width, height, ms, isNight) {
   city(t, cx, z, view);
   // The city dims while the racks draw their power. That also keeps the quick pan from flickering.
   if (haste) { g.setTransform(1, 0, 0, 1, 0, 0); box(0, 0, width, height, [.12, .93], haste*1.2); }
-  view(cx, 1); wall(1-haste); cable(t); desk(t); racks(t, haste); bar(t);
+  view(cx, 1); wall(1-haste); cable(t); plaque(); desk(t); racks(t, haste); bar(t);
   const pose = hermes(t), cups = mugs(t, pose);
   for (const m of cups) if (!m.front) cup(m.x, m.y, m.turn, m.full);
   steam(SPOUT[0], -23, t, pulse(t, T.pour+.4, 5.6, T.swap, T.swap+.3));

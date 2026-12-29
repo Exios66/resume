@@ -126,7 +126,7 @@ function sync() {
 function tick(now) {
   timer = requestAnimationFrame(tick);
   const since = last===undefined ? 1000/60 : now-last;
-  if (since<(cost>7 ? 30 : 15)) return;
+  if (last!==undefined && since<(cost>7 ? 30 : 15)) return;
   elapsed = (elapsed+Math.min(since,150))%film.cycle;
   last = now;
   const start = performance.now();
@@ -135,7 +135,7 @@ function tick(now) {
 }
 async function load() {
   try {
-    film = await import("./owlcot-scene.js?v=203db6978b");
+    film = await import("./owlcot-scene.js?v=86479b22aa");
   } catch {
     scene.hidden = true;
     return;
