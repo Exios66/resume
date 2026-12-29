@@ -258,7 +258,7 @@ function racks(t, haste) {
       if (on) glow(x+13, y+6, 21, .1*on*(.6+.4*wave)+.14*hit);
     }
   }
-  // In a fast pan the fans blur into their cases, which also keeps the picture from flickering.
+  // In the whip pan the fans blur into their cases, which also keeps the picture from flickering.
   if (haste) for (let column = 0; column<3; column++) box(153+column*28, -51, 24, 50, [.16, .52], haste);
   // Warm air rises off the racks.
   for (let i = 0; i<9; i++) {
@@ -580,7 +580,7 @@ export function paint(context, width, height, ms, isNight) {
   const t = ((ms/1000)%T.end+T.end)%T.end;
   const [cx, z, fy] = camera(t);
   const zoom = z*Math.min(1, width/224)**.75;
-  const haste = .72*clamp((Math.abs(camera(Math.min(T.end, t+.02))[0]-camera(Math.max(0, t-.02))[0])/.04*z-45)/70);
+  const haste = .72*pulse(t, 2.2, 2.5, 2.95, 3.2);
   const jolt = spring(t, T.enter, 1.1, 34, 9)+spring(t, T.land, 1.6, 30, 8)+spring(t, T.landBack, 1.3, 30, 8);
   const floor = fy*height+jolt;
   const view = (px, pz) => g.setTransform(zoom*pz, 0, 0, zoom*pz, width/2-px*zoom*pz, floor);
