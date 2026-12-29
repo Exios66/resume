@@ -1,0 +1,1 @@
+The three covers, drawn by the museum's own renderer (`renderer()` in `assets/emergence/walk.js`). `record.mjs` runs it in Node and writes down its drawing commands; `replay.py` plays them on software OpenGL ES 3 (Mesa) and saves the picture. `final.json` holds the cameras and cuts. `all-seven.jpg` is the comparison of the seven exhibits that the three were chosen from.
