@@ -1,7 +1,7 @@
 // The way upstairs: a lift of brass and glass by the northeast pier. It rises through the hall to a gallery under the
 // painted night, and stops inside the balustrade that runs round the hall's cornice. This file is its plan, its model
 // in the hall's own materials, and the pass that lays its glass over the picture. The gallery itself is in upper.js.
-import { compile } from "./render-passes.js?v=e827ce6f65";
+import { compile } from "./render-passes.js?v=f2a6acba74";
 const { sin, cos, PI, hypot, min, max } = Math;
 const tau = PI*2;
 

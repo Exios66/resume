@@ -9,6 +9,7 @@ updated: 2026-12-28
 
 - Issue #265: the MORNINGSTAR pages cite only commits on LLM_Personas `main`, after its restructure merged as `5849fc9`; the 125 tests
   were run again there.
+- The museum says what emergence is, gives each exhibit a line of its own and names the projects on its map.
 - Issue #262: release tags for Claims Desk MCP, AeroGlobe and AI Build-out Ledger (1.0.0) and MapReduce Reloaded (0.6.0), whose
   page now covers its Python workers and job service, pinned to `d106382`.
 - #256 brings the museum's music back promptly on a return visit.

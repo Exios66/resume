@@ -18,7 +18,7 @@ const out=process.env.SHOTS;
       const click=async s=>{await p.mouse.move(2,300);await p.mouse.move(4,302);await p.locator(s).click();};
       await p.goto("http://127.0.0.1:8729/emergence.html");
       await click(".login");await click(".museum-entry");
-      await p.waitForFunction(()=>document.querySelector(".caption").textContent.startsWith("Drag"));
+      await p.waitForFunction(()=>document.querySelector(".caption").textContent.includes("Drag to turn"));
       await click(".plan");await shot("map");
       await p.keyboard.press("ArrowRight");await shot("flight-map");
       await p.keyboard.press("ArrowLeft");

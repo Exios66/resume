@@ -1324,3 +1324,88 @@ test('a seat is offered from the door to the great window, and by the dome bench
   assert.equal(seatBy(0,2.5),null);
   assert.equal(seatBy(0,-.9),null);
 });
+
+test("the hall gives each exhibit a line of its own, and the figure in it is the case study's", async () => {
+  const { captions, welcome } = await import("../../assets/emergence/exhibits.js");
+  const { bays } = await import("../../assets/emergence/bays.js");
+  assert.equal(captions.length,bays.length);
+  assert.equal(new Set(captions).size,captions.length);
+  for (const line of [welcome,...captions]) assert(line.length<=115,line.length+": "+line);
+  assert.match(welcome,/^Emergence is /);
+  // In the order of the bays.
+  ["Lorenz","aircraft","neuron","waves","Rössler","ant","letters"].forEach((word,i) => assert(captions[i].includes(word),word));
+  const [figure] = captions[1].match(/\d[\d,]+/);
+  assert(readFileSync(path.join(ROOT,"projects/aeroglobe.qmd"),"utf8").includes("with "+figure+" in the air"),figure);
+  const hall = readFileSync(path.join(ROOT,"assets/emergence/rotunda.js"),"utf8");
+  assert.match(hall,/near \|\| settled \? item\.caption : welcome/);
+});
+
+test("the Axon grove fires as the study's own run does, and its sound keeps the same time", async () => {
+  const { spikes, acts, glowing } = await import("../../assets/emergence/exhibits.js");
+  const study = emergence.studies[0], [run] = emergence.runs(0), apart = study.duration/(run.length-1);
+  // A spike is a peak of the membrane potential, the third number of a sample.
+  const fired = run.flatMap(([,,v],i) => i && i<run.length-1 && v>1 && v>run[i-1][2] && v>=run[i+1][2] ? [i*apart] : []);
+  const from = fired.findIndex((_,i) => fired.length-i>=spikes.length && spikes.every((at,k) => Math.abs((fired[i+k]-fired[i])/20-at)<.02));
+  assert(from>=0,"these spikes are not in the study's run");
+  // Whole bursts: a longer silence before the first and after the last than anywhere inside one.
+  const gaps = spikes.slice(1).map((at,i) => at-spikes[i]), silence = Math.max(...gaps), inside = Math.max(...gaps.filter(gap => gap<silence));
+  assert(silence>2*inside);
+  assert((fired[from]-fired[from-1])/20>inside);
+  assert((fired[from+spikes.length]-fired[from+spikes.length-1])/20>inside);
+  // The words turn in the silence, and the last spike has left the fibers before the performance ends.
+  const { said, lasts } = acts[2], quiet = gaps.indexOf(silence);
+  assert(said[1][0]>spikes[quiet] && said[1][0]<said[2][0] && said[2][0]>=spikes[quiet+1] && said[2][0]<spikes[quiet+2]);
+  assert(spikes.at(-1)+3<lasts);
+  for (const at of spikes) assert(glowing.includes("spikeAt(q,"+at.toFixed(2)+")"));
+  assert.match(readFileSync(path.join(ROOT,"assets/emergence/ambience.js"),"utf8"),/for \(const at of spikes/);
+});
+
+test("the map names each project beside its room, on the page and clear of the other names", async t => {
+  const { floorPlan } = await import("../../assets/emergence/floor-plan.js");
+  const { getComputedStyle, document } = globalThis;
+  t.after(() => Object.assign(globalThis,{ getComputedStyle, document }));
+  // A canvas that draws nothing and writes down what is lettered on it, at a little more than Inter's width.
+  const paper = (width,height) => {
+    const words = [], held = { font:"10px x", textAlign:"start" };
+    const wide = text => text.length*.6*parseFloat(held.font.match(/([\d.]+)px/)[1]);
+    const canvas = { width, height, words };
+    const ctx = new Proxy(held,{
+      get: (_,key) => key==="canvas" ? canvas : key==="measureText" ? text => ({ width:wide(text) })
+        : key==="fillText" ? (text,x,y) => { const w=wide(text), h=parseFloat(held.font.match(/([\d.]+)px/)[1]);
+            words.push({ text, h, y, x:held.textAlign==="right" ? x-w : held.textAlign==="center" ? x-w/2 : x, w }); }
+        : key in held ? held[key] : () => ({ addColorStop() {} }),
+      set: (_,key,value) => { held[key]=value; return true; }
+    });
+    canvas.getContext = () => ctx;
+    return canvas;
+  };
+  Object.assign(globalThis,{ getComputedStyle:() => ({ fontFamily:"Inter" }), document:{ createElement:() => paper(76,76) } });
+  const projects = [undefined,"AeroGlobe",undefined,"Wave Laboratory",undefined,"Langton’s Ant","Digital Mailroom"];
+  // On a tall screen the names also keep between the toolbar and the placard, however little is left between them.
+  for (const [w,h,free=[0,h]] of [[1440,813],[844,390],[750,1600,[184,1150]],[750,1334,[184,860]],[640,1136,[184,700]]]) {
+    const canvas = paper(w,h);
+    floorPlan(canvas.getContext("2d"),Array(7).fill(paper(76,76)),projects,0,true,free);
+    const seen = canvas.words.filter(({ text }) => projects.includes(text));
+    assert.deepEqual(seen.map(({ text }) => text).sort(),projects.filter(Boolean).sort());
+    for (const a of seen) {
+      assert(a.x>=2 && a.x+a.w<=w-2 && a.y-a.h*.75>=free[0] && a.y+a.h*.22<=free[1],`${a.text} runs off a ${w} by ${h} map`);
+      for (const b of canvas.words) if (b.text!==a.text)
+        assert(a.x+a.w<=b.x || b.x+b.w<=a.x || a.y<=b.y-b.h*.75 || b.y<=a.y-a.h*.75,`${a.text} covers ${b.text} at ${w} by ${h}`);
+    }
+  }
+});
+
+test("a short screen hides how to look round from the eye only", () => {
+  const css = readFileSync(path.join(ROOT,"assets/emergence/scope.css"),"utf8");
+  const rules = [...css.matchAll(/\.caption \.hint \{([^}]*)\}/g)].map(([,rule]) => rule);
+  assert.equal(rules.length,2);
+  for (const rule of rules) assert.doesNotMatch(rule,/display: none|visibility: hidden/);
+  assert.match(rules[1],/clip-path: inset\(50%\)/);
+});
+
+test("a study's single run is marked in the colour its notes name, and the sky never scrolls sideways", () => {
+  const reader = readFileSync(path.join(ROOT,"assets/emergence/reader.js"),"utf8");
+  assert.match(reader,/pen\.fillStyle = ink\(k \|\| paths\.length===1 \? "--point" : "--brand"\)/);
+  const css = readFileSync(path.join(ROOT,"assets/emergence/scope.css"),"utf8");
+  assert.match(css,/html:has\(\.scope\[data-study\]\) \{[^}]*overflow-x: hidden/);
+});

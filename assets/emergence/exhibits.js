@@ -4,6 +4,23 @@ import { sorting, wall } from "./mailroom.js";
 // "since" is the seconds since then on the room's own clock, or below zero at rest. The camera, the depth
 // pass and the shadow pass all move the exhibit through begun(), so its shadow never leaves it.
 
+// What the hall says of itself to someone who has just come in, and the simple rule behind each exhibit with what
+// comes of it, in the order of the bays (bays.js).
+export const welcome = "Emergence is a pattern that simple rules make together. Each exhibit shows one.";
+export const captions = [
+  "Two paths start a millionth apart and follow the same Lorenz equations. They soon part, yet draw the same shape.",
+  "Each of 12,760 recorded aircraft flies its own route. Together they draw the world’s air traffic.",
+  "Three equations stand in for one neuron. Together they fire in bursts, a rhythm no single one contains.",
+  "Many simple waves, added together, make a sea that sets a ship in motion.",
+  "Three short equations stretch the Rössler spiral and fold it back on itself, again and again.",
+  "Two rules move an ant. After about ten thousand steps of scribble, a repeating highway emerges.",
+  "Every step asks one thing: sure or not? Easy letters take the cheapest path, and doubtful ones reach a person."
+];
+
+// When the model neuron fires, in seconds from the press: two neighbouring bursts of the study's own run
+// (assets/js/emergence.js), twenty of its time units to a second. A Node test finds them there again.
+export const spikes = [0, .66, 1.5, 2.77, 6.35, 6.98, 7.78, 8.93];
+
 // The slice of a trajectory the room traces: the Lorenz pair from its very start, the others once settled.
 const traceFrom = [0, null, .36, null, .36], studied = [1, null, 0, null, 2];
 // The run or runs a room traces; the observatory holds both Lorenz paths.
@@ -30,8 +47,8 @@ export const acts = [
   { label: "Release two paths", lasts: 24, at: [0,2.42,2.2], reach: 1.7, said: [[0,"Two paths set off a millionth apart. For now they travel as one."]] },
   { label: "Send a flight", lasts: 17, at: [0,3,2.4], reach: 2.3, said: [[0,"Rolling. The aircraft lifts off across the runway in front of you."],
     [6,"Climbing on its second lap of the globe."], [13,"Coming in to land where it started."]] },
-  { label: "Fire the neuron", lasts: 13, at: [0,2.42,2.2], reach: 1.7, said: [[0,"A burst: spike after spike runs up the fibers."],
-    [4.4,"Now silence, while the cell recovers."], [7,"It fires again without being asked. That rhythm is the burst."]] },
+  { label: "Fire the neuron", lasts: 13, at: [0,2.42,2.2], reach: 1.7, said: [[0,"A burst, timed as in the study: spike after spike runs up the fibers."],
+    [4.6,"Now silence, while the cell recovers."], [6.8,"It fires again without being asked. That rhythm is the burst."]] },
   { label: "Send a wave", lasts: 19, at: [0,berth,1.1], reach: 1.6, said: [[0,"A group of waves is coming in from the far end."],
     [7,"It lifts the boat. Each crest runs forward through the group and fades at its front."]] },
   { label: "Trace the fold", lasts: 22, at: [0,2.42,2.2], reach: 1.7, said: [[0,"The path winds outward, a little wider each turn."],
@@ -108,15 +125,8 @@ export const glowing = `
 float acting(float lasts) { return since<0. ? 0. : smoothstep(0.,.5,since)*(1.-smoothstep(lasts-1.6,lasts,since)); }
 // The drawn part of a trace: how far behind the moving head a point lies, brightest at the head.
 float wake(float at, float head, float reach) { return at>head ? 0. : exp((at-head)*reach); }
-// Six spikes, a silence, and six more, climbing past height q.
-float burst(float q) {
-  if (since<0.) return 0.;
-  float sum = 0.;
-  for (int i=0;i<12;i++) {
-    float d = q-(since-.42*float(i)-(i>5 ? 4.6 : 0.))*3.1;
-    sum += exp(-d*d*14.);
-  }
-  return min(1.,sum);
-}
+// The neuron's spikes, climbing past height q.
+float spikeAt(float q, float at) { float d = q-(since-at)*3.1; return exp(-d*d*14.); }
+float burst(float q) { return since<0. ? 0. : min(1.,${spikes.map(at => "spikeAt(q,"+at.toFixed(2)+")").join("+")}); }
 `;
 export const lasts = i => seconds(i);

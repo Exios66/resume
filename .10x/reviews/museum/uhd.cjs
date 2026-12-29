@@ -13,7 +13,7 @@ const assert = require("node:assert/strict");
     const click = selector => page.locator(selector).click();
     await click(".login");
     await click(".museum-entry");
-    await page.waitForFunction(() => document.querySelector(".caption").textContent.startsWith("Drag"));
+    await page.waitForFunction(() => document.querySelector(".caption").textContent.includes("Drag to turn"));
     await page.locator(".quality").selectOption("uhd");
     for (const view of ["walk","aquarium","garden"]) {
       await click("." + view);
