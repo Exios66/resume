@@ -7,6 +7,8 @@ updated: 2026-12-28
 
 # History
 
+- Issue #262: release tags for Claims Desk MCP, AeroGlobe and AI Build-out Ledger (1.0.0) and MapReduce Reloaded (0.6.0), whose
+  page now covers its Python workers and job service, pinned to `d106382`.
 - #256 brings the museum's music back promptly on a return visit.
 - #257 corrects the GPAs on the résumé, About, Research and the PDF.
 - #255 sped up the browser suite and fixed Wave Lab and Flight Deck visibility.

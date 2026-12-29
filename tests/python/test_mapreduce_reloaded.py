@@ -58,7 +58,9 @@ class MapReduceReloadedTests(unittest.TestCase):
         # The implementation details live in the case study, outside the short card.
         study = (checks.DOCS / PAGE).read_text(encoding="utf-8")
         self.assertIn("LATE speculation, an eight-experiment evaluation and the final report", study)
-        self.assertIn("Python workers are planned", text)
+        # v0.6.0 shipped the Python worker (docs/interop.md there).
+        self.assertIn("Workers written in Go and Python can now share a cluster", text)
+        self.assertNotIn("workers are planned", text)
 
     def test_group_reuses_an_existing_icon_and_the_sprite_is_unchanged(self):
         _, index = self.read_page("projects/index.html")
@@ -88,7 +90,7 @@ class MapReduceReloadedTests(unittest.TestCase):
         links = [attrs for tag, attrs in parser.children(nav) if tag == "a"]
         self.assertEqual({parser.text(link): destination(page, link) for link in links},
                          {"Case study": page.resolve(), "Code": CODE_URL,
-                          "Technical report": CODE_URL + "/blob/6d93f33318a4d9195114ed59d7ad1343ce7d2c55/docs/report.md"})
+                          "Technical report": CODE_URL + "/blob/d1063827b96823851c6a1e9e41a3d5ca235950b7/docs/report.md"})
         current = [link for link in links if checks.attr(link, "aria-current") == "page"]
         self.assertEqual(len(current), 1)
         back = self.one(parser, "a", **{"class": "back"})
@@ -106,10 +108,11 @@ class MapReduceReloadedTests(unittest.TestCase):
         self.assertNotIn("Core complete", parser.text(kickers[0]), "The kicker names the topic; status is a tag")
         statuses = [attrs for element, attrs, _ in parser.elements
                     if element == "span" and {"tag", "status"} <= set(checks.classes(attrs))]
-        self.assertEqual([parser.text(s) for s in statuses], ["Core complete", "Version 0.5.0"])
+        self.assertEqual([parser.text(s) for s in statuses], ["Core complete", "Version 0.6.0"])
         caveat = self.one(parser, "div", **{"class": "caveat"})
         self.assertIn("The core is complete", parser.text(caveat))
-        self.assertIn("Python workers", parser.text(caveat))
+        self.assertIn("Version 0.6.0 added Python workers", parser.text(caveat))
+        self.assertIn("The evaluation below ran before that release", parser.text(caveat))
         page_text = parser.text(self.one(parser, "div", **{"class": "page"}))
         self.assertNotIn("WIP", page_text)
         self.assertNotIn("Work in progress", page_text)
