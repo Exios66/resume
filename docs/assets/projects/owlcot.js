@@ -33,6 +33,7 @@ function sprite(rows, x, y, mirror = false) {
 }
 
 const heart = [".55.55.", "5555555", "5555555", ".55555.", "..555..", "...5..."];
+const heartlet = ["5.5","555",".5."];
 const cup = ["44444444..", "411111144.", "3333333034", "2333333034", "233333344.", ".233332...", "..2222...."];
 // Pixel ovals with a stepped outline keep the face round even at phone size.
 function oval(tone, x, y, rx, ry) {
@@ -224,6 +225,8 @@ function workshop(left, right, time) {
     for (let i=0;i<3;i++) rect(1,x-5+i*5,21+(i%2)*2,1,2);
   }
   for (const [x,y] of [[-34,26],[35,23],[-48,18],[46,31]]) {
+    // Leave clear air above the counter for the hearts.
+    if (mid+x>right-28) continue;
     const tone = Math.sin(time*Math.PI/1200+x)>.2 ? 3 : 1;
     rect(tone,mid+x,y,1,3);
     rect(tone,mid+x-1,y+1,3,1);
@@ -254,10 +257,15 @@ function coffeeBreak(left, right, time) {
     rect(4,x-14,57+tap,3,1);
   }
   moveCup(left, right, time, x, jump-bob);
-  if (time>=sipStart && time<8550) {
-    sprite(heart,counter-3,29-Math.floor((time-sipStart)/120));
-    if (time>7930) sprite(["5.5","555",".5."],counter+6,32-Math.floor((time-7930)/95));
-  }
+  // Each heart starts and ends small, so neither pops in or out at full size.
+  const float = (start, end, x, y, pace, big) => {
+    if (time<start || time>=end) return;
+    const edge = time<start+130 || time>=end-160;
+    const shape = edge || !big ? heartlet : heart;
+    sprite(shape,x-(shape[0].length>>1),y-Math.floor((time-start)/pace));
+  };
+  float(sipStart,8800,counter,29,120,true);
+  float(7930,8980,counter+7,32,95,false);
 }
 
 // A one-cell gap keeps the cup readable against the plumage.
