@@ -6,16 +6,20 @@ const path = require('node:path');
 const { test, before } = require('node:test');
 const { pathToFileURL } = require('node:url');
 
-let scene;
+let scene, sprite;
 before(async () => {
+  sprite = await import(pathToFileURL(path.join(__dirname, '../../assets/projects/owlcot-sprite.js')));
   scene = await import(pathToFileURL(path.join(__dirname, '../../assets/projects/owlcot-scene.js')));
 });
 
 // Node has no canvas. A path only has to say what it was made of.
 globalThis.Path2D ??= class { constructor(d) { this.d = d; } };
 
+/** A small canvas that keeps the squares drawn on it, as [colour, x, y, wide, high]. */
+const surface = (width, height) => ({ canvas: { width, height, squares: [] }, clearRect() { this.canvas.squares = []; }, fillRect(...at) { this.canvas.squares.push([this.fillStyle, ...at]); } });
+
 /** Paint one frame. calls holds every call and property set on the wall, in order, as [name, ...values]. fine holds the same for each part of the fine print, by name. */
-function record(ms, night = true, width = 224) {
+function record(ms, night = true, width = 224, size = 1) {
   let calls = [];
   let depth = 0, deepest = 0;
   const gradient = (...args) => ({ args, stops: [], addColorStop(...stop) { this.stops.push(stop); } });
@@ -37,7 +41,7 @@ function record(ms, night = true, width = 224) {
   const prints = scene.paint(context, width, 90, ms, night), wall = calls, fine = {};
   for (const part of prints) {
     calls = [];
-    part.draw(context, (value, alpha, pink) => (typeof value === 'string' ? `${value} ${alpha}` : `rgba(${Math.round(255*value)},${Math.round(255*pink)},0,${alpha})`), 1);
+    part.draw(context, (value, alpha, pink) => (typeof value === 'string' ? `${value} ${alpha}` : `rgba(${Math.round(255*value)},${Math.round(255*pink)},0,${alpha})`), size, surface);
     (fine[part.name] ??= []).push(...calls);
   }
   return { calls: wall, fine, prints, depth, deepest };
@@ -94,7 +98,7 @@ test('on wide pages one canvas pixel covers a whole number of screen pixels', ()
 });
 
 /** Run the player against a stand-in page. step(ms) moves the clock on and runs the waiting frames. log holds what it does to its canvases. */
-async function play(paint, prints = []) {
+async function play(paint, prints = [], colours = null) {
   const log = [];
   const context = new Proxy({}, { get: (target, name) => {
     if (name in target) return target[name];
@@ -110,8 +114,8 @@ async function play(paint, prints = []) {
   let now = 0, waiting = new Map(), id = 0;
   const page = {
     document: { querySelector: () => figure, createElement: element, addEventListener() {}, documentElement: {}, hidden: false },
-    matchMedia: () => ({ matches: false, addEventListener() {} }),
-    getComputedStyle: () => ({ colorScheme: 'light', getPropertyValue: () => '#fe01b1' }),
+    matchMedia: (query) => ({ matches: Boolean(colours) && query.includes('forced-colors'), addEventListener() {} }),
+    getComputedStyle: () => ({ ...colours, colorScheme: 'light', getPropertyValue: () => '#fe01b1' }),
     IntersectionObserver: class { constructor(run) { this.run = run; } observe() { setImmediate(() => this.run([{ isIntersecting: true }])); } disconnect() {} },
     ResizeObserver: class { observe() {} }, MutationObserver: class { observe() {} },
     requestAnimationFrame: (run) => { waiting.set(++id, run); return id; }, cancelAnimationFrame: (old) => waiting.delete(old),
@@ -157,6 +161,14 @@ test('the player lays the fine print over the wall, keeps what the wall shows of
   assert.deepEqual(player.log[kept - 1], ['globalCompositeOperation', 'destination-in']);
   player.log.length = 0;
   (await play(() => 1)).log.forEach(([name]) => assert.notEqual(name, 'clip', 'nothing to print'));
+});
+
+test('readers who set their own colours see a pale face on a dark screen, on dark pages and light ones', async () => {
+  for (const [back, text] of [['rgb(0,0,0)', 'rgb(255,255,255)'], ['rgb(255,255,255)', 'rgb(0,0,0)']]) {
+    const seen = [], part = { left: 10, top: 20, width: 8, height: 4, draw(context, shade) { seen.push([sprite.INKS.night[11], sprite.INKS.night[17], sprite.INKS.night[4]].map((ink) => shade(ink, 1, 0))); } };
+    await play(() => 1, [part], { backgroundColor: back, color: text, borderTopColor: 'rgb(96,0,0)', outlineColor: 'rgb(0,0,159)' });
+    assert.deepEqual(seen.at(-1), ['rgba(255,255,255,1)', 'rgba(0,0,0,1)', 'rgba(96,0,0,1)'], `face, eye and coat on ${back}`);
+  }
 });
 
 // Find the cup by its rim and read the transform applied to the porcelain.
@@ -513,29 +525,32 @@ test('between sips the cup stays out at his side, with one wing on it and its ha
   }
 });
 
+/** The small Hermes in a frame: the picture laid on the screen, and where. The dance fills the screen, 36 wide. */
+function small({ fine }) {
+  const [call] = (fine.chat || []).filter(([name]) => name === 'drawImage').slice(-1);
+  if (!call) return null;
+  const [, canvas, x, y, wide, high] = call;
+  return { canvas, x, y, wide, high, dancing: wide === 36, look: JSON.stringify(canvas.squares) };
+}
+
 test('the racks wake a small dancing Hermes, he makes way for the chat, and Hermes gives its answer a heart', () => {
-  // The small one has feet of his own to dance on, and two wings.
-  const small = ({ fine }) => outlines(fine.chat).filter(({ d }) => d.startsWith('M0 0C'));
-  const tall = (shot) => { const [one] = small(shot), { left, right } = frame(shot, 'chat'); return Math.hypot(one.bottom - one.top, one.right - one.left)/(right - left); };
-  assert.equal(small(record(3400)).length, 0, 'the screen is off until the fans turn');
+  assert.equal(small(record(3400)), null, 'the screen is off until the fans turn');
   const poses = new Set();
-  for (let ms = 3900; ms < 9800; ms += 100) {
-    const shot = record(ms), wings = small(shot);
-    assert.ok(shot.fine.chat, `the screen is there at ${ms} ms`);
-    assert.equal(wings.length, 2, `he dances at ${ms} ms`);
+  for (let ms = 3900; ms < 9800; ms += 50) {
+    const shot = record(ms), him = small(shot);
+    assert.ok(him?.dancing, `he dances at ${ms} ms`);
     assert.equal(words(shot).chat.length, 0, `no chat yet at ${ms} ms`);
-    // Each wing is down, out or up.
-    poses.add(wings.map(({ turn }) => Math.min(2, Math.floor(Math.min(Math.abs(turn), Math.PI - Math.abs(turn) || 9)/.6))).join());
+    poses.add(him.look);
   }
-  assert.ok(poses.size >= 4, `${poses.size} poses`);
-  // Then he is a small figure beside the name, and stays there while the chat is on.
+  assert.ok(poses.size >= 60, `${poses.size} pictures`);
+  // Then a smaller one stands beside the name, and stays there while the chat is on.
   for (const width of [184, 224]) for (const ms of [10500, 12000, 15000]) {
-    const shot = record(ms, true, width);
-    assert.ok(shot.fine.chat, `the screen is there at ${ms} ms`);
-    const { chat } = words(shot), [wing] = small(shot);
+    const shot = record(ms, true, width), him = small(shot);
+    assert.ok(him && !him.dancing, `he is there at ${ms} ms`);
+    const { chat } = words(shot), room = frame(shot, 'chat'), zoom = (room.right - room.left)/36;
     assert.equal(chat.length, 4, `open at ${ms} ms`);
-    assert.ok(tall(shot) < .45*tall(record(8000, true, width)), 'he has shrunk');
-    assert.ok(wing.right < chat[0].left, 'beside the name');
+    assert.ok(room.left + (him.x + him.wide - 281)*zoom < chat[0].left, 'beside the name');
+    assert.ok(him.x > 281 + 1.5 && him.y > -49.5 + 1.5, 'inside the screen');
   }
   assert.equal(record(29900).fine.chat, undefined);
   // The words of the answer are the only bars this tall, and each fades in on its turn.
@@ -551,6 +566,96 @@ test('the racks wake a small dancing Hermes, he makes way for the chat, and Herm
   // His left wingtip is on the screen when the heart appears beside the answer.
   const tip = wings(record(12680).calls)[0].edge;
   assert.ok(Math.min(...tip.map(([x, y]) => Math.hypot(x - 308, y + 31.1))) < 2, 'his wing touches the screen');
+});
+
+/** A colour as [hue in degrees, relative luminance]. */
+function read(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)/255), high = Math.max(r, g, b), span = high - Math.min(r, g, b);
+  const hue = span ? 60*(high === r ? ((g - b)/span + 6)%6 : high === g ? (b - r)/span + 2 : (r - g)/span + 4) : NaN;
+  const [x, y, z] = [r, g, b].map((v) => (v <= .04045 ? v/12.92 : ((v + .055)/1.055)**2.4));
+  return [hue, .2126*x + .7152*y + .0722*z];
+}
+/** The colours of one skin by part, since both list the same ramps in the same order. */
+function skin(room) {
+  const inks = sprite.INKS[room].slice(1);
+  return Object.fromEntries([['coat', 7], ['face', 5], ['gold', 4], ['eye', 5], ['blush', 3], ['rim', 2], ['trough', 4], ['charge', 4]].map(([part, size]) => [part, inks.splice(0, size)]));
+}
+
+test('the small Hermes is shaded pixel art, lit from the upper left, and never leaves his screen', () => {
+  const inks = skin('night'), part = [null, ...Object.entries(inks).flatMap(([name, tones]) => tones.map((_, tone) => [name, tone]))];
+  for (let step = 3; step < sprite.LENGTH; step++) {
+    const { wide, high, cells } = sprite.dance(step, .5), seen = {}, coat = [[], []];
+    assert.equal(cells.length, wide*high);
+    let top = high;
+    cells.forEach((ink, i) => {
+      if (!ink) return;
+      const [name, tone] = part[ink], x = i%wide, y = Math.floor(i/wide);
+      (seen[name] ??= new Set()).add(tone);
+      if (name === 'trough' || name === 'charge') return;
+      top = Math.min(top, y);
+      // The screen's own frame is two and a half squares wide.
+      assert.ok(x > 2 && x < wide - 3 && y > 2, `inside the screen at step ${step}: ${x}, ${y}`);
+      if (name === 'coat') coat[x + y < wide/2 + 26 ? 0 : 1].push(tone);
+    });
+    assert.ok(seen.coat.size >= 6, `${seen.coat.size} tones of his coat at step ${step}`);
+    const turning = step >= 43 && step <= 51;
+    if (!turning) assert.ok(seen.face.size >= 3 && seen.gold.size >= 3 && seen.eye && seen.blush, `his whole face at step ${step}`);
+    const [lit, shaded] = coat.map((tones) => tones.reduce((a, b) => a + b, 0)/tones.length);
+    assert.ok(lit > shaded + .4, `light from the upper left at step ${step}: ${lit.toFixed(2)} and ${shaded.toFixed(2)}`);
+    // The film's top edge fades while the camera is close, so he dances lower then.
+    if (step > 54) assert.ok(top >= 9, `his ears reach row ${top} at step ${step}`);
+  }
+  assert.ok(sprite.dance(sprite.LENGTH + 3, 1).cells.every((ink) => !ink || ['trough', 'charge'].includes(part[ink][0])), 'he has left over the top');
+});
+
+test('he wears the colours of the room, by night and by day, and stands clear of the screen in both', () => {
+  // The darkest dots of each wall, which his screen is made of
+  const screens = { night: '#06191f', day: '#12525a' }, skins = { night: skin('night'), day: skin('day') };
+  for (const [room, screen] of Object.entries(screens)) {
+    const { coat, face, gold } = skins[room], behind = read(screen)[1], against = (hex) => (read(hex)[1] + .05)/(behind + .05);
+    coat.forEach((hex) => assert.ok(read(hex)[0] > 170 && read(hex)[0] < 200, `${hex} is one of the teals of the film`));
+    gold.slice(1).forEach((hex) => assert.ok(read(hex)[0] > 15 && read(hex)[0] < 45, `${hex} is warm`));
+    for (const tones of [coat, face]) tones.slice(1).forEach((hex, i) => assert.ok(read(hex)[1] > read(tones[i])[1], `${tones[i]} is darker than ${hex}`));
+    assert.ok(against(coat[4]) >= 3, `coat ${against(coat[4]).toFixed(1)}:1 by ${room}`);
+    assert.ok(against(face[3]) >= 7, `face ${against(face[3]).toFixed(1)}:1 by ${room}`);
+  }
+  assert.ok(skins.night.coat.every((hex, i) => read(hex)[1] < read(skins.day.coat[i])[1]), 'dimmer at night');
+  const [dark, light] = [true, false].map((night) => new Set(small(record(9000, night)).canvas.squares.map(([colour]) => colour.split(' ')[0])));
+  assert.ok([...dark].every((hex) => sprite.INKS.night.includes(hex)) && [...light].every((hex) => sprite.INKS.day.includes(hex)), 'each theme uses its own skin');
+});
+
+test('his squares are enlarged by a whole number and only ever taken down, so they stay even as the camera moves', () => {
+  for (const [width, size] of [[184, 5], [224, 5], [224, 10]]) for (const ms of [4400, 5400, 7000, 9000, 12000]) {
+    const shot = record(ms, true, width, size), him = small(shot), room = frame(shot, 'chat');
+    const across = him.dancing ? sprite.WIDE : 12, by = him.canvas.width/across, on = him.wide*(room.right - room.left)/36*size;
+    assert.ok(Number.isInteger(by), `${by} pixels to a square`);
+    assert.ok(him.canvas.width >= on - 1 && him.canvas.width < on + across + 1, `${him.canvas.width} pixels taken down to ${on.toFixed(1)}`);
+    assert.ok(him.canvas.squares.every(([, ...at]) => at.every((value) => value%by === 0)), 'whole squares');
+  }
+});
+
+test('he is drawn no finer than the big Hermes: one of his squares is about one dot of the wall', () => {
+  for (const width of [184, 224]) for (const ms of [8200, 9000, 9700]) {
+    const shot = record(ms, true, width), him = small(shot), room = frame(shot, 'chat');
+    const dots = him.wide*(room.right - room.left)/36/sprite.WIDE;
+    assert.ok(dots > .7 && dots < 1.3, `a square covers ${dots.toFixed(2)} dots at ${ms} ms on a wall of ${width}`);
+  }
+});
+
+test('the bar he dances on fills without going back, and becomes the box to type in', () => {
+  const charge = skin('night').charge;
+  // The front of the bar, below his feet
+  const filled = (ms) => {
+    const { canvas } = small(record(ms)), by = canvas.width/sprite.WIDE;
+    return canvas.squares.filter(([colour, , y]) => y === 41*by && charge.includes(colour.split(' ')[0])).reduce((sum, [, , , wide]) => sum + wide/by, 0);
+  };
+  let before = 0;
+  for (let ms = 3700; ms <= 9800; ms += 100) { const now = filled(ms); assert.ok(now >= before, `${before} then ${now} at ${ms} ms`); before = now; }
+  assert.equal(filled(3700), 0);
+  assert.equal(before, 40, 'full before the chat opens');
+  const box = (ms) => record(ms).fine.chat.find(([name, , , , h]) => name === 'roundRect' && h === 2.9);
+  box(10060).slice(1, 4).forEach((value, i) => assert.ok(Math.abs(value - [287, -26.9, 24][i]) < 1.8, `it starts where the bar was: ${value}`));
+  assert.deepEqual(box(10800).slice(1, 4), [284, -27.5, 30], 'and spreads to the width of the chat');
 });
 
 test('the label for screen readers tells of the chatbot, on both pages and as built', () => {

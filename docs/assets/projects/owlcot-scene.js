@@ -4,6 +4,8 @@
 export const cycle = 30000;
 export const poster = 9600;
 
+import {BEATEN, INKS, LENGTH, WIDE, corner, dance} from "./owlcot-sprite.js?v=ef5e6c1d44";
+
 const TAU = Math.PI*2;
 const HOME = 104, LOOK = 160, RACKS = 218, BAR = 334;
 const T = {enter: 2.05, dark: 3.5, racks: 3.1, pour: 4.55, poured: 6.5, crouch: 4.95, leap: 5.35, land: 7.05,
@@ -31,7 +33,7 @@ const pulse = (t, a, b, c, d) => ramp(t, a, b)*(1-ramp(t, c, d));
 const spring = (t, at, size, pace = 15, fade = 6) => t<at ? 0 : size*Math.sin((t-at)*pace)*Math.exp((at-t)*fade);
 const rand = n => { const s = Math.sin(n*127.1+311.7)*43758.5453; return s-Math.floor(s); };
 
-let g, night, lens, spot, prints, fine;
+let g, night, lens, spot, prints, fine, easel;
 // Every value is a pair: by night, by day.
 const pick = v => Array.isArray(v) ? v[night ? 0 : 1] : v;
 const tone = (v, a = 1, p = 0) => fine ? fine(pick(v), pick(a), p) : `rgba(${Math.round(255*pick(v))},${Math.round(255*p)},0,${pick(a)})`;
@@ -65,9 +67,9 @@ function print(name, [x, y, w, h], draw) {
   g.globalCompositeOperation = "lighter"; g.globalAlpha = 1; g.fillStyle = "rgba(0,0,255,1)";
   g.fillRect(x-pad, y-pad, w+2*pad, h+2*pad);
   g.restore();
-  prints.push({name, left, top: here.y+y*here.zoom, width: wide, height: h*here.zoom, draw(context, shade, size) {
+  prints.push({name, left, top: here.y+y*here.zoom, width: wide, height: h*here.zoom, draw(context, shade, size, surface) {
     const wall = g;
-    g = context; fine = shade;
+    g = context; fine = shade; easel = {surface, scale: size*here.zoom};
     g.save(); g.setTransform(size*here.zoom, 0, 0, size*here.zoom, size*here.x, size*here.y); g.lineJoin = g.lineCap = "round";
     // A screen hides the signs behind it.
     g.clearRect(x, y, w, h);
@@ -109,14 +111,19 @@ function spaced(face, word, track) {
   const starts = [...word].map((letter, i) => { const start = x; x += face[letter][0]+(KERN[letter+word[i+1]] || 0)+track; return start; });
   return {starts, wide: x-track};
 }
-// Sets a word with its middle at x and its feet at y. written is how much of it is there: each letter fades in on its turn.
+// Sets a word with its middle at x and its feet at y. written is how much of it is there: each letter settles in on its turn.
 function set(face, word, x, y, height, track, ink, written = 1) {
   const {starts, wide} = spaced(face, word, track), size = height/100;
   starts.forEach((start, i) => {
     const there = clamp(written*word.length-i);
-    if (there) at(x+(start-wide/2)*size, y, 0, size, size, () => { g.fillStyle = tone(ink, there); g.fill(curve(face[word[i]][1])); });
+    if (there) at(x+(start-wide/2)*size, y+.16*height*(1-there)**2, 0, size, size, () => { g.fillStyle = tone(ink, there); g.fill(curve(face[word[i]][1])); });
   });
 }
+
+// Light on glass and enamel: a colour that fades from one point to another
+const fading = ([x, y], [to, down], v, from, until = 0, p = 0) => { const light = g.createLinearGradient(x, y, to, down); light.addColorStop(0, tone(v, from, p)); light.addColorStop(1, tone(v, until, p)); return light; };
+// A screen is a little brighter where the lamp catches its top left corner.
+const sheen = (x, y, w, h, a = .16) => { g.fillStyle = fading([x, y], [x+w*.55, y+h*.8], [.62, .8], a); g.fillRect(x, y, w, h); };
 
 const PAPER = [0, 1], WALL = [.05, .8], EDGE = [.62, .1], STEEL = [.2, .5], BRIGHT = [.92, .96];
 
@@ -436,11 +443,14 @@ function climb(u) {
 }
 function chart(drawn, t) {
   const {x, y, w, h} = CHART;
+  for (let i = 1; i<4; i++) box(x+1.4, y-i*h/4, w-2, .22, SOFT, .45);
   box(x, y-h, .8, h, SOFT); box(x, y, w, .8, SOFT);
-  g.beginPath();
-  for (let i = 0; i<=STEPS*drawn; i++) i ? g.lineTo(...climb(i/STEPS)) : g.moveTo(...climb(0));
-  stroke(INK, 1.1);
-  const [sx, sy] = climb(Math.floor(STEPS*drawn)/STEPS), risen = ramp(drawn, .85, 1);
+  // The ground under the line fills as it climbs.
+  const steps = Math.floor(STEPS*drawn), line = Array.from({length: steps+1}, (_, i) => climb(i/STEPS));
+  shape([line[0][0], y], ...line, [line.at(-1)[0], y]); g.fillStyle = fading([x, y-h], [x, y], INK, [.42, .5]); g.fill();
+  g.beginPath(); line.forEach((point, i) => i ? g.lineTo(...point) : g.moveTo(...point));
+  stroke(INK, 2.8, .16); stroke(INK, 1.1);
+  const [sx, sy] = line.at(-1), risen = ramp(drawn, .85, 1);
   const r = 1.9+1.1*risen+.3*Math.sin(t*TAU*.75), waist = .5+.15*risen;
   glow(sx, sy, 5+2*risen, .35+.3*risen);
   shape([sx, sy-r], [sx+waist, sy-waist], [sx+r, sy], [sx+waist, sy+waist], [sx, sy+r], [sx-waist, sy+waist], [sx-r, sy], [sx-waist, sy-waist]); fill(1);
@@ -463,7 +473,11 @@ function results(t) {
   const scroll = (t-T.enter)*5.5;
   for (let i = 0; i<18; i++) {
     const y = -39-Math.max(0, scroll-15)+i*3.1;
-    if (i*3.1<scroll && y>-38) { round(31.5, y, 4+rand(i)*8, 1.2, .6); fill(i%4===0 ? INK : SOFT); }
+    if (i*3.1<scroll && y>-38) {
+      // Each line of it starts with a light, which goes bright once the next line is in.
+      round(31.5, y-.1, 1.4, 1.4, .4); fill((i+1.6)*3.1<scroll ? INK : SOFT);
+      round(33.9, y, 3.4+rand(i)*7, 1.2, .6); fill(i%4===0 ? INK : SOFT);
+    }
   }
   chart(1, t);
 }
@@ -479,16 +493,30 @@ const sweep = t => .6*pulse(t, 1.95, 2.2, 3, 3.4);
 function plaque(t) {
   shape([-6,-50], [8.5,-57], [23,-50]); stroke(EDGE, 1);
   box(7.5,-58,2,2,BRIGHT);
-  box(-9,-50,35,32,EDGE);
+  // A bevelled frame, lit from the upper left like everything on the screens
+  box(-9,-50,35,32,[.44,.3]); box(-9,-50,35,1,[.86,.06]); box(-9,-50,1,32,[.86,.06]);
   box(-8,-49,33,30,PAPER);
   print("plaque", [-9, -50, 35, 32], () => {
-    g.fillStyle = tone(EDGE); g.fill(curve(SHIELD));
+    g.fillStyle = fading([-8, -49], [25, -19], [.3, .72], .3); g.fillRect(-8, -49, 33, 30);
+    round(-6.9, -47.9, 30.8, 27.8, .7); stroke(SOFT, .24, .6);
+    for (const [px, py] of [[-5.5, -46.5], [22.5, -46.5], [-5.5, -21.5], [22.5, -21.5]]) { oval(px, py, .5, .5); fill(SOFT); oval(px-.14, py-.14, .22, .22); fill([1, .8]); }
+    // The enamel of the shield is lighter towards the lamp, with a keyline inside its edge.
+    g.fillStyle = tone([.5, .16]); g.fill(curve(SHIELD));
+    g.save(); g.clip(curve(SHIELD)); g.fillStyle = fading([1, -48], [15, -36], [.86, .5], .6); g.fillRect(1, -48, 15, 13); g.strokeStyle = tone([.95, .62], .8); g.lineWidth = .8; g.stroke(curve(SHIELD)); g.restore();
     at(3.5, -46, 0, .0909, .0909, () => { g.fillStyle = tone(PAPER); g.fill(curve(BLOCK_W)); });
     set(NEWSREADER, "ALUMNI", 8.5, -30.3, 3.1, 22, [1, 0]);
     at(8.5, -23.9, -3.5*Math.PI/180, .0715, .0715, () => {
       g.translate(-205, 10);
       g.fillStyle = tone([1, 0]); g.fill(curve(SIGNATURE)); g.strokeStyle = tone([1, 0]); g.lineWidth = 1.8; g.stroke(curve(SIGNATURE));
     });
+    // One pass of light across the glass, as the terminal comes on
+    const pass = seg(t, .55, 1.65);
+    if (pass>0 && pass<1) {
+      const px = mix(-24, 30, ease(pass));
+      g.save(); g.beginPath(); g.rect(-8, -49, 33, 30); g.clip();
+      for (const [from, wide] of [[0, 7], [8.6, 1.6]]) { shape([px+from+9, -49], [px+from+wide+9, -49], [px+from+wide, -19], [px+from, -19]); fill(1, [.13, .3]); }
+      g.restore();
+    }
   });
   if (!night) box(-9, -50, 35, 32, 1, 1.4*sweep(t));
 }
@@ -504,14 +532,14 @@ function desk(t) {
   // Morningstar has the screen from his first keys until the camera leaves. Then the terminal waits at an empty prompt.
   const lit = pulse(t, .14, .6, 3, T.dark);
   print("terminal", [28, -47, 51, 29.4], () => {
-    round(29.8, -45.2, 47.4, 25.8, 1); g.clip();
+    round(29.8, -45.2, 47.4, 25.8, 1); g.clip(); sheen(29.8, -45.2, 47.4, 25.8);
     if (t<T.enter || t>=T.dark) prompt(t<T.enter ? t : 0, t); else results(t);
     if (t>.14 && t<T.dark) set(INTER, "MORNINGSTAR", 53.5, -39.3, 3.6, 13, INK, seg(t, .14, .8));
   });
   if (t>=3 && t<T.dark) box(28, -47, 51, 29.4, [.05, .1], 1-lit);
-  box(28, -47, 51, 29.4, 1, night ? .45*flash : sweep(t));
+  box(28, -47, 51, 29.4, 1, night ? .3*flash : sweep(t));
   g.restore();
-  glow(53.5, -33, 44, .14+.16*lit+(night ? .25 : 0)*flash);
+  glow(53.5, -33, 44, .14+.16*lit+(night ? .08 : 0)*flash);
   // Keyboard
   round(74, -17.2, 19, 2.2, .8); fill([.55, .25]);
   for (let i = 0; i<6; i++) box(75.6+i*2.8, -17, 1.7, .8, [.9, .8], .8);
@@ -594,37 +622,30 @@ const CHAT = {x: 281, y: -49.5, w: 36, h: 27}, WAKE = T.racks+.42, PRESS = {x: C
 const FEED = [[301, -6], [306, -6], [306, -23]];
 // The words of the answer: how long each one is, line by line.
 const ANSWER = [[4, 2, 5, 3, 4], [3, 5, 2, 4, 4], [5, 3, 4]], WORDS = ANSWER.flat().length;
-// A tiny Hermes in clay and cream dances on the screen while the chatbot loads. b counts the beats, and calm stills him.
-const CLAY = "#de7d52", DEEP = "#b5532f", CREAM = "#f9ead7", DARK = "#2c140c";
-const WING = "M0 0C4.6 .6 6.6 5.6 5.2 11.4Q4.4 13.6 3 12.2Q1.8 14.2 .3 12.4Q-1.4 13 -2 10.6C-3.4 6 -3 1.4 0 0Z";
-function littleHermes(x, y, size, b, calm = 0) {
-  const lively = 1-calm, side = Math.sin(Math.PI*b), hop = Math.abs(side)**.8, both = pulse(b%8, 3.9, 4.2, 7.7, 8), wave = Math.max(0, side);
-  const lift = (1.6+3.4*both)*hop*lively, squash = (.13*(1-hop)**2-.05*hop)*lively, sway = .15*side*(1-.6*both)*lively;
-  const raised = k => .22+(mix(1.9*(k<0 ? wave : Math.max(0, -side)), .5+1.8*hop, both))*lively;
-  at(x, y, 0, size, size, () => {
-    oval(0, 0, 11-lift*.7, 1.3); fill(DARK, .5);
-    for (const k of [-1, 1]) at(k*5, -1.2-2.4*Math.max(0, k*side)*(1-both)*lively-lift, 0, 1, 1, () => { oval(0, 0, 3.3, 1.9); fill(DEEP); });
-    at(0, -lift, sway, 1+squash*.6, 1-squash, () => {
-      for (const k of [-1, 1]) at(k*11.6, -15, -k*raised(k), k, 1, () => { g.fillStyle = tone(DEEP); g.fill(curve(WING)); });
-      body(); fill(CLAY);
-      g.save(); body(); g.clip();
-      oval(0, -5.6, 9.6, 7.2); fill(CREAM);
-      for (const [fx, fy] of [[-3.4, -5.4], [0, -4], [3.4, -5.4]]) { shape([fx-1, fy-.6], [fx, fy+.6], [fx+1, fy-.6]); fill(CLAY); }
-      for (const k of [-1, 1]) { oval(k*5.8, -16.2, 7.4, 6.8); fill(CREAM); }
-      shape([-4.6, -25.5], [4.6, -25.5], [0, -15.4]); fill(CLAY);
-      for (const k of [-1, 1]) { oval(k*9.4, -11.9, 2.4, 1.4); fill(CLAY, .55); }
-      g.restore();
-      const glad = both>.5 && !calm, shut = !glad && b%3.5<.22;
-      for (const k of [-1, 1]) {
-        if (glad || shut) { g.beginPath(); g.arc(k*5.4, -16.4+(glad ? 1.4 : -.8), 2.6, glad ? Math.PI*1.1 : .2, glad ? Math.PI*1.9 : Math.PI-.2); stroke(DARK, 1.5); }
-        else { oval(k*5.4+.6*side*lively, -16.4, 2.5, 3.2); fill(DARK); oval(k*5.4+.6*side*lively-.8, -17.7, 1, 1.1); fill("#ffffff"); }
-      }
-      shape([-1.8, -13.4], [1.8, -13.4], [0, -10.2]); fill(DEEP);
-    });
-  });
+// A tiny pixel-art Hermes dances on the screen while the chatbot loads (owlcot-sprite.js draws him).
+// This lays a picture made of squares with its top left corner at x, y. The squares are first enlarged by a whole number, then taken
+// down smoothly to the size the camera wants, so they stay even and never crawl as it moves. A picture is only drawn again when it changes.
+const canvases = new Map();
+function pixels(name, key, picture, x, y, size) {
+  const by = Math.max(1, Math.ceil(size*easel.scale-.01)), look = `${key}/${by}/${tone("#4b9ca3")}/${night}`;
+  let kept = canvases.get(name);
+  if (kept?.look!==look) {
+    const {wide, high, cells} = picture(), inks = INKS[night ? "night" : "day"], sheet = kept?.wide===wide && kept.by===by ? kept.sheet : easel.surface(wide*by, high*by);
+    sheet.clearRect(0, 0, wide*by, high*by);
+    for (let i = 0; i<cells.length; i++) {
+      const from = i, ink = cells[i];
+      if (!ink) continue;
+      while ((i+1)%wide && cells[i+1]===ink) i++;
+      sheet.fillStyle = tone(inks[ink]); sheet.fillRect(from%wide*by, Math.floor(from/wide)*by, (i-from+1)*by, by);
+    }
+    canvases.set(name, kept = {look, wide, high, by, sheet});
+  }
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+  g.drawImage(kept.sheet.canvas, x, y, kept.wide*size, kept.high*size);
 }
 
-const BEAT = 2.1;
+// Beats a second, when the dance starts, and how big a square of the small one is. The big one's squares fill the screen, 60 across.
+const BEAT = 2.1, DANCE = T.open-LENGTH/BEATEN/BEAT, SMALL = .42;
 function chatbot(t) {
   const {x, y, w, h} = CHAT, on = pulse(t, WAKE, WAKE+.12, T.done+.9, T.done+1.5);
   // It hooks over the last rack, and one pulse up its cable starts it.
@@ -635,46 +656,61 @@ function chatbot(t) {
   round(x, y, w, h, 2); fill([.17, .3]); stroke(EDGE, .9);
   round(x+1.5, y+1.5, w-3, h-3, 1); fill([.05, .1]);
   if (!on) { box(x+w-4, y+h-1.2, 1.4, .7, [.5, .8]); return; }
-  print("chat", [x, y, w, h], () => { round(x+1.5, y+1.5, w-3, h-3, 1); g.clip(); screen(t, on); });
+  print("chat", [x, y, w, h], () => { round(x+1.5, y+1.5, w-3, h-3, 1); g.clip(); g.globalAlpha = on; sheen(x+1.5, y+1.5, w-3, h-3); screen(t, on); });
   const flash = pulse(t, WAKE, WAKE+.05, WAKE+.08, WAKE+.5);
   glow(x+w/2, y+h/2, 30, on*(.13+.3*flash+.08*pulse(t, T.ping, T.ping+.1, T.ping+.15, T.ping+.6)));
 }
 function screen(t, on) {
-  const {x, y, w, h} = CHAT, mx = x+w/2, open = ramp(t, T.open+.2, T.open+.55);
-  if (open<1) {
-    // Loading
-    const track = 1-ramp(t, T.open, T.open+.2), full = seg(t, WAKE+.2, T.open-.1);
-    g.globalAlpha = on*track;
-    round(x+8, y+22, 20, 1.3, .65); fill([.2, .3]); round(x+8, y+22, Math.max(1.3, 20*mix(full, ease(full), .5)), 1.3, .65); fill(CLAY);
+  const {x, y, w} = CHAT, open = ramp(t, T.open+.2, T.open+.55), step = Math.floor((t-DANCE)*BEAT*BEATEN+1e-6);
+  if (step<LENGTH+4) {
+    // He dances on the loading bar, and leaps out over the top of the screen once it is full.
+    const full = Math.round(40*ramp(t, WAKE+.2, T.open-.15))/40;
+    g.globalAlpha = on*(1-ramp(t, T.open+.1, T.open+.3));
+    pixels("dance", `${step},${full}`, () => dance(step, full), x, y, w/WIDE);
   }
   g.globalAlpha = on*open;
   if (open) conversation(t);
-  // He springs up as the screen starts, and hops into the corner of the chat once it opens.
+  // A smaller one drops in beside the name. He hops when a question comes in, and is glad of the heart.
   g.globalAlpha = on;
-  const u = ramp(t, T.open, T.open+.5), up = clamp(ramp(t, WAKE+.08, WAKE+.3)+spring(t, WAKE+.3, .12, 16, 7), 0, 2), nod = pulse(t, T.ping+.3, T.ping+.45, T.reply, T.reply+.3);
-  littleHermes(mix(mx, x+5.7, u), mix(y+20.6, y+7.2, u), mix(.56, .165, u)*up, Math.max(0, t-WAKE-.2)*BEAT, u*(1-.4*nod));
+  const drop = seg(t, T.open+.36, T.open+.56), hop = [T.ping+.15, T.tap+.1, T.tap+.4].some(start => t>=start && t<start+.14);
+  const mood = t>T.tap && t<T.tap+1.1 ? "glad" : [11.6, 14.3].some(start => t>=start && t<start+.13) ? "shut" : "open";
+  if (drop) pixels("corner", mood, () => corner(mood), x+3, y+3-SMALL*(Math.round(16*(1-drop**2))+(hop ? 1 : 0)), SMALL);
 }
 function conversation(t) {
-  const {x, y, w, h} = CHAT;
-  // A name, a line and a box to type in
+  const {x, y, w, h} = CHAT, open = ramp(t, T.open+.05, T.open+.5);
+  // A name, a line that fades towards its ends, and a box to type in, which the loading bar turns into
   set(INTER, "CHAT", x+16, y+6.6, 3.1, 12, INK);
-  box(x+1.5, y+8.6, w-3, .35, SOFT);
-  round(x+3, y+h-5, w-6, 2.9, 1.45); stroke(SOFT, .45);
+  for (const way of [-1, 1]) { g.fillStyle = fading([x+w/2, y], [x+w/2+way*(w/2-1.5), y], SOFT, 1, .25); g.fillRect(way<0 ? x+1.5 : x+w/2, y+8.6, w/2-1.5, .35); }
+  round(mix(x+6, x+3, open), mix(y+22.6, y+h-5, open), mix(24, w-6, open), 2.9, mix(.4, 1.45, open)); fill([.12, .2], .7); stroke(SOFT, .45);
   if (Math.sin(t*TAU*1.1)>0) { round(x+4.6, y+h-4.4, .55, 1.7, .25); fill(INK); }
-  const asked = ramp(t, T.ping, T.ping+.18), thinking = pulse(t, T.ping+.3, T.ping+.45, T.reply-.08, T.reply), loved = ramp(t, T.tap, T.tap+.12);
+  const asked = seg(t, T.ping, T.ping+.22), thinking = pulse(t, T.ping+.3, T.ping+.45, T.reply-.08, T.reply), loved = ramp(t, T.tap, T.tap+.12);
+  // The button that sends, lit as the question goes
+  const sent = pulse(t, T.ping-.16, T.ping-.08, T.ping+.1, T.ping+.5);
+  oval(x+w-5, y+h-3.55, .95, .95); fill(SOFT, 1-sent); oval(x+w-5, y+h-3.55, .95+.25*sent, .95+.25*sent); fill(.62, sent, 1);
+  shape([x+w-5.35, y+h-4.1], [x+w-4.4, y+h-3.55], [x+w-5.35, y+h-3]); fill([.05, .1]);
   if (asked) {
-    // The question, on the right
-    const ax = x+w-3, wide = 14*asked;
-    round(ax-wide, y+9.8, wide, 3.6, 1.8); fill(.62, asked, 1);
-    if (asked===1) for (const [from, long] of [[12, 4], [7.2, 5.2]]) { round(ax-from, y+11.1, long, 1, .5); fill([.05, .1]); }
+    // The question rises out of the box to its place on the right, and its last corner points back to who asked.
+    const settle = 1+spring(t, T.ping+.1, .06, 22, 9), ax = x+w-3, rise = 3*(1-ease(asked));
+    at(ax, y+13.4+rise, 0, ease(asked)*settle, ease(asked)*settle, () => {
+      g.beginPath(); g.roundRect(-14, -3.6, 14, 3.6, [1.8, 1.8, .4, 1.8]); fill(.62, asked, 1);
+      g.fillStyle = fading([-14, -3.6], [-6, 0], 1, .22*asked); g.fill();
+      for (const [from, long] of [[12, 4], [7.2, 5.2]]) { round(-from, -2.3, long, 1, .5); fill([.05, .1]); }
+    });
   }
-  if (thinking) for (let k = 0; k<3; k++) { oval(x+5+k*2.8, y+16.4-1.1*Math.max(0, Math.sin(t*TAU*1.6-k*.9)), .8, .8); fill(INK, thinking); }
-  // The answer, on the left. Each word fades in on its turn.
-  const said = WORDS*seg(t, T.reply, T.told);
+  // The answer, in a bubble of its own on the left. Three dots wait in it, then each word fades in on its turn.
+  const said = WORDS*seg(t, T.reply, T.told), grown = ramp(t, T.reply-.1, T.reply+.18), up = Math.max(thinking, ramp(t, T.ping+.3, T.ping+.45));
+  if (up) { g.beginPath(); g.roundRect(x+2.6, y+13.9, mix(9.6, 26, grown), mix(3.6, 7.3, grown), [.4, 1.4, 1.4, 1.4]); fill([.17, .3], up); stroke([.3, .42], .22, up); }
+  if (thinking) for (let k = 0; k<3; k++) { const beat = Math.max(0, Math.sin(t*TAU*1.6-k*.9)); oval(x+4.8+k*2.6, y+16.1-.7*beat, .7, .7); fill(INK, thinking*(.45+.55*beat)); }
   let n = 0;
   if (said) ANSWER.forEach((words, row) => {
     let from = x+4;
-    for (const long of words) { const there = clamp(said-n++); if (there) { round(from, y+14.9+row*2.3, long, 1.1, .55); fill(INK, there); } from += long+.95; }
+    for (const long of words) {
+      const there = clamp(said-n++);
+      if (there) { round(from, y+14.9+row*2.3, long, 1.1, .55); fill(INK, there); }
+      // A cursor runs ahead of the words.
+      if (there>0 && there<1) { round(from+long*there+.5, y+14.6+row*2.3, .5, 1.7, .2); fill(INK); }
+      from += long+.95;
+    }
   });
   if (loved) at(PRESS.x+3, PRESS.y-.6, 0, .5*loved*(1+spring(t, T.tap, .6, 18, 6)), .5*loved*(1+spring(t, T.tap, .6, 18, 6)), () => { HEART(); fill(.62, 1, 1); });
 }

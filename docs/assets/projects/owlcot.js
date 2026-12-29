@@ -106,8 +106,8 @@ function shade(value, alpha, pink) {
   if (!shades.has(key)) {
     let [colour, strength] = typeof value==="string" ? [rgb(value), 1] : look.dot(value, pink);
     if (typeof value==="string" && forced.matches) {
-      const bright = (colour[0]+colour[1]+colour[2])/765;
-      [colour, strength] = bright>.8 ? [look.dot(night ? 1 : 0, 0)[0], 1] : [look.dot(.5, 0)[0], bright<.2 ? 0 : 1];
+      const bright = (colour[0]+colour[1]+colour[2])/765, end = bright>.7 ? 1 : bright<.2 ? 0 : .5;
+      [colour, strength] = look.dot(end, 0);
     }
     shades.set(key, blend(look.back, colour, Math.min(1, strength*8)).map(Math.round).join());
   }
@@ -127,7 +127,7 @@ function press(prints, data) {
     const spot = [left*size, top*size, wide*size, high*size];
     print.save();
     print.beginPath(); print.rect(...spot); print.clip();
-    part.draw(print, shade, size);
+    part.draw(print, shade, size, surface);
     print.globalCompositeOperation = "destination-in";
     print.drawImage(mask.ctx.canvas, left, top, wide, high, ...spot);
     print.restore();
@@ -189,7 +189,7 @@ function tick(now) {
 }
 async function load() {
   try {
-    film = await import("./owlcot-scene.js?v=8409f4f86f");
+    film = await import("./owlcot-scene.js?v=4a5f44edf7");
   } catch {
     scene.hidden = true;
     return;
