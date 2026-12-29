@@ -63,18 +63,20 @@ class Notes:
         os.chdir(self.root)
         self.timeout = timeout
         self.url = self._run("git", "remote", "get-url", remote).decode().strip()
+        self.push_url = self._run("git", "remote", "get-url", "--push", remote).decode().strip()
         self.dir = Path(self._run("git", "rev-parse", "--absolute-git-dir").decode().strip()) / "agent-notes.git"
         if not (self.dir / "HEAD").is_file():
             self._run("git", "init", "--quiet", "--bare", str(self.dir))
         self.tip = ""
 
-    def _run(self, *args: str, data: bytes | None = None, env: dict | None = None, codes: tuple = (0,)) -> bytes:
+    def _run(self, *args: str, data: bytes | None = None, env: dict | None = None, codes: tuple = (0,),
+             hint: str = "") -> bytes:
         try:
             done = subprocess.run(args, input=data, capture_output=True, env=env, timeout=getattr(self, "timeout", None))
         except subprocess.TimeoutExpired:
             sys.exit(f"{' '.join(args[:4])} took longer than {self.timeout} seconds")
         if done.returncode not in codes:
-            sys.exit(f"{' '.join(args)} failed:\n{done.stderr.decode(errors='replace').strip()}")
+            sys.exit(f"{' '.join(args)} failed:\n{done.stderr.decode(errors='replace').strip()}\n{hint}".rstrip())
         return done.stdout
 
     def git(self, *args: str, **kwargs) -> bytes:
@@ -173,14 +175,34 @@ class Notes:
         base = self.last_pull(folder, mine, theirs)
         news = [name for name in sorted({*theirs, *base}) if theirs.get(name) not in (base.get(name), mine.get(name))]
         untouched = [name for name in news if mine.get(name) == base.get(name)]
-        self.write({name: theirs[name] for name in untouched if name in theirs})
-        for name in untouched:
-            if name not in theirs:
-                (self.root / name).unlink()
+        gone = [name for name in untouched if name not in theirs]
+        come = {name: theirs[name] for name in untouched if name in theirs}
+        self.stop_at_file_and_folder(set(mine) - set(gone), come)
+        for name in gone:
+            self.remove(name)
+        self.write(come)
         both = [name for name in news if name not in untouched]
         clash = [name for name in both if not self.settle(name, mine.get(name), base.get(name), theirs.get(name))]
         self.set_base(folder, self.tip)
         return clash
+
+    def stop_at_file_and_folder(self, staying: set[str], come: Files) -> None:
+        """One side has a file where the other has a folder. Writing it would erase what is there, so change nothing."""
+        folders = {parent.as_posix(): name for name in staying for parent in Path(name).parents}
+        for name in come:
+            here = folders.get(name) or next((p.as_posix() for p in Path(name).parents if p.as_posix() in staying), None)
+            if here:
+                sys.exit(f"{name} on {BRANCH} takes the place of your {here}: one is a file where the other is a folder. "
+                         "Nothing was changed. Move yours out of the way, pull, and put your edits back.")
+
+    def remove(self, name: str) -> None:
+        """Delete a file and the folders that it leaves empty."""
+        path = self.root / name
+        path.unlink()
+        for parent in path.parents:
+            if parent.parent == self.root or any(parent.iterdir()):
+                break
+            parent.rmdir()
 
     def changes(self, folder: str) -> dict[str, str | None]:
         """What differs from the last pull: path -> new blob, or None for a deleted file."""
@@ -225,7 +247,8 @@ class Notes:
         who = [part for key in ("user.name", "user.email")
                if (value := self._run("git", "config", key, codes=(0, 1)).decode().strip()) for part in ("-c", f"{key}={value}")]
         commit = self.git(*who, "commit-tree", tree, "-p", self.tip, "-m", message).decode().strip()
-        self.git("push", "--quiet", self.url, f"{commit}:refs/heads/{BRANCH}")
+        self.git("push", "--quiet", self.push_url, f"{commit}:refs/heads/{BRANCH}",
+                 hint="Nothing was published. If somebody published meanwhile, run the same command again.")
         self.git("update-ref", f"refs/heads/{BRANCH}", commit)
         self.tip = commit
         return commit

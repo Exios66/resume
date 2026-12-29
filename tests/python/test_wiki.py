@@ -398,3 +398,44 @@ def test_a_download_of_evidence_is_never_mixed_with_an_older_or_edited_one(share
     assert notes(b, "get", "reviews/task").returncode == 0 and [p.name for p in copy.iterdir()] == ["better.png"]
     (copy / "better.png").write_bytes(b"mine")
     assert notes(b, "get", "reviews/task").returncode == 1 and (copy / "better.png").read_bytes() == b"mine"
+
+
+def test_a_folder_that_became_a_file_never_erases_an_edit_inside_it(shared):
+    """And the other way round. Where nothing was edited, the change simply arrives."""
+    remote, a, b = shared
+    topic, page = ".10x/topic", ".10x/topic/a.md"
+    assert notes(a, "pull").returncode == 0
+    (a / topic).mkdir()
+    (a / page).write_text("one\n")
+    assert notes(a, "push", "-m", "folder").returncode == notes(b, "pull").returncode == 0
+    shutil.rmtree(a / topic)
+    (a / topic).write_text("a file now\n")
+    assert notes(a, "push", "-m", "file").returncode == 0 and git(remote, "show", f"evidence:{topic}") == "a file now"
+    (b / page).write_text("edited\n")
+    for command in (["pull"], ["pull"], ["push", "-m", "b"]):  # it stays refused, not only the first time
+        refused = notes(b, *command)
+        assert refused.returncode == 1 and "Nothing was changed" in refused.stderr
+        assert (b / page).read_text() == "edited\n"
+    (b / page).write_text("one\n")
+    assert notes(b, "pull").returncode == 0 and (b / topic).read_text() == "a file now\n"
+    (a / topic).unlink()
+    (a / topic).mkdir()
+    (a / page).write_text("two\n")
+    (b / topic).write_text("edited\n")
+    assert notes(a, "push", "-m", "folder again").returncode == 0
+    assert "Nothing was changed" in notes(b, "pull").stderr and (b / topic).read_text() == "edited\n"
+
+
+def test_publishing_uses_the_push_address_of_the_remote(shared):
+    """Many clones read over HTTPS and write over SSH. Here only the push address accepts anything."""
+    remote, a, _ = shared
+    readable = remote.parent / "readable.git"
+    git(remote.parent, "clone", "-q", "--bare", str(remote), str(readable))
+    git(readable, "config", "uploadpack.allowFilter", "true")
+    git(a, "remote", "set-url", "origin", readable.as_uri())
+    git(a, "remote", "set-url", "--push", "origin", remote.as_uri())
+    before = git(readable, "rev-parse", "evidence")
+    assert notes(a, "pull").returncode == 0
+    (a / ".10x/new.md").write_text("new\n")
+    assert notes(a, "push", "-m", "x").returncode == 0
+    assert git(remote, "show", "evidence:.10x/new.md") == "new" and git(readable, "rev-parse", "evidence") == before
