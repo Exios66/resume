@@ -4148,7 +4148,7 @@ def test_owlcot_terminal_uses_the_owlcot_tui_design(site, width):
         assert page.locator(".motd").evaluate("e => getComputedStyle(e).borderLeftColor") == "rgb(255, 184, 108)"
         assert page.locator("label[for=command]").evaluate("e => getComputedStyle(e).color") == "rgb(74, 222, 128)"
         if width == 1280:
-            expect(page.locator(".scope-bar .clock")).to_have_text(re.compile(r"^\d\d:\d\d:\d\d$"))
+            expect(page.locator(".scope-bar .clock")).to_have_text(re.compile(r"^\d\d:\d\d:\d\d CT$"))
             bar = page.locator(".scope-bar").bounding_box()
             exit_link = page.locator(".scope-bar a").bounding_box()
             assert exit_link["x"] + exit_link["width"] > bar["x"] + bar["width"] - 40, "Exit sits at the right end"
@@ -9834,6 +9834,55 @@ def test_the_hall_s_tools_fit_side_by_side_on_every_phone(site):
                   return { name: e.textContent.trim().slice(0, 9), row: box.top, spare: e.matches('select') ? 1 : box.width-text.width, high: box.height, right: box.right }; })""")
                 assert len(tools) == 8 and len({tool["row"] for tool in tools}) == (2 if width <= 600 else 1), (width, tools)
                 assert all(tool["spare"] >= 1 and tool["high"] >= (44 if width <= 600 else 36) and tool["right"] <= width for tool in tools), (width, tools)
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("room,width", [(0, 1280), (8, 375)])
+def test_museum_clocks_follow_central_time_while_paused(site, room, width):
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 800}, timezone_id="Asia/Tokyo", reduced_motion="reduce")
+    try:
+        # Across the fall DST transition, Chicago jumps from 01:59 CDT back to 01:00 CST.
+        page.clock.set_fixed_time("2026-11-01T06:59:30Z")
+        page.add_init_script("""(() => {
+          const gl = WebGL2RenderingContext.prototype, names = new WeakMap();
+          const locate = gl.getUniformLocation, send = gl.uniform2f;
+          gl.getUniformLocation = function(program, name) {
+            const location = locate.call(this, program, name);
+            if (location) names.set(location, name);
+            return location;
+          };
+          gl.uniform2f = function(location, ...args) {
+            if (names.get(location) === "wallClock") window.wallHands = args;
+            return send.call(this, location, ...args);
+          };
+        })()""")
+        dialog = _open_museum(page, base)
+        clock = page.locator(".scope-bar .clock")
+        expect(clock).to_have_text("01:59:30 CT")
+        dialog.evaluate("(d, room) => d.dispatchEvent(new CustomEvent('through', {detail: room}))", room)
+        expect(dialog).to_have_attribute("data-space", str(room), timeout=ROOM_OPENS)
+        expect(dialog.locator(".walk-view")).to_be_visible()
+        expect(dialog.get_by_role("button", name="Play room")).to_be_attached()
+        page.wait_for_function("window.wallHands?.[1] > 6")
+        assert page.evaluate("wallHands[0]") == pytest.approx((1 + 59/60)*math.tau/12)
+        if room == 8:
+            # The Sorting Hall clock is over the entrance. Turn back and look up.
+            reach = math.pi*width/12
+            for _ in range(2):
+                page.mouse.move(width/2+reach, 330)
+                page.mouse.down()
+                page.mouse.move(width/2-reach, 330)
+                page.mouse.up()
+            dialog.locator(".gaze").click()
+            expect(dialog.locator(".gaze")).to_have_text("Look ahead")
+        before = dialog.locator(".walk-view").screenshot()
+        page.clock.set_fixed_time("2026-11-01T07:00:30Z")
+        expect(clock).to_have_text("01:00:30 CT")
+        page.wait_for_function("window.wallHands?.[1] === 0")
+        assert page.evaluate("wallHands[0]") == pytest.approx(math.tau/12)
+        assert dialog.locator(".walk-view").screenshot() != before
     finally:
         page.close()
 

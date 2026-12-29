@@ -76,6 +76,7 @@ are each the single source of their plan: where a visitor can stand, what hides 
 light and `heard(time)` what to play, so picture and sound cannot part. `bones.js` holds the aquarium's skeletons; **Identify** meets
 them after the animals. The signs are one picture, `signs.webp`, drawn by `scripts/build/make-signs.cjs`. Each study room's music is its
 entry in `scores.js`; a new space needs one of its own, since the sound test compares every pair.
+`clock.js` keeps the terminal and room clocks on Chicago time. Their hands still update when exhibit motion is paused.
 `emergence.html#museum` logs in and opens the museum by itself, once (`bound` in `scope.js`). The card that links to it from
 About and Research is `partials/emergence/_door.qmd`; its three pictures are stills of the walk, taken again when those rooms change.
 `reader.js` is the reading panel: a second dialog beside the museum's that shows a project's own page, fetched from

@@ -8,6 +8,17 @@ const emergence = require("../../assets/js/emergence.js");
 
 const ROOT = path.resolve(__dirname, "..", "..");
 
+test("the museum clock handles Chicago midnight and the spring daylight saving jump", async () => {
+  const { clockText, clockHands } = await import("../../assets/emergence/clock.js");
+  const midnight = Date.parse("2026-01-02T06:00:00Z");
+  assert.equal(clockText(midnight), "00:00:00");
+  assert.deepEqual(clockHands(midnight), [0, 0]);
+  assert.equal(clockText(Date.parse("2026-03-08T07:59:59Z")), "01:59:59");
+  const spring = Date.parse("2026-03-08T08:00:00Z");
+  assert.equal(clockText(spring), "03:00:00");
+  assert.deepEqual(clockHands(spring), [Math.PI/2, 0]);
+});
+
 test("each study integrates to finite samples of the documented length", () => {
   const counts = { neuron: [28001], lorenz: [9601, 9601], rossler: [13001] };
   for (const study of emergence.studies) {

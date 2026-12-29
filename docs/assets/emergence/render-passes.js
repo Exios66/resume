@@ -1,6 +1,7 @@
 // Owned by the walk's WebGL context. Reuse the same shadow map as the camera
 // moves, and reuse the reef's color and depth while only the animals move.
-import { acts, begun, berth } from "./exhibits.js?v=2a0920c326";
+import { towerClock, sortingClock, hourHand, minuteHand } from "./clock.js?v=5c6d7fb029";
+import { acts, begun, berth } from "./exhibits.js?v=5f3bbc10fc";
 import { carry, tags } from "./airport.js?v=1b8f11c4ed";
 import { tank } from "./aquarium.js?v=87ae608a10";
 import { sea } from "./water.js?v=d3fb902d76";
@@ -77,7 +78,7 @@ vec3 lightSpace(vec3 p) {
 }`;
 // What moves in each room, shared by the camera and the shadow pass so a shadow
 // always follows its object. A vertex's material carries a phase in its fraction:
-// room 0 turns its clock rings, room 1 its globe, room 3 rides its boat on the
+// rooms 0 and 8 turn their clock hands, room 1 its globe, room 3 rides its boat on the
 // swell and room 7 lets its petals fall. The wave field is the one rooms.js meshes
 // at t = 0; each component travels at a quarter of its deep-water speed.
 export const swell = `
@@ -89,6 +90,7 @@ vec3 swell(vec2 p) {
 // hall is the room's number: a constant in the camera's shaders (walk.js), a uniform in the shadow pass.
 export const movement = `
 ${swell}
+uniform vec2 wallClock;
 ${begun}
 ${carry}
 // The height of the Tide hall's water: the two model fields, the shelter of the pier, and a passing group.
@@ -111,14 +113,19 @@ float lapping(vec2 p) {
   vec3 lie = afloat();
   return mix(lie.x+p.x*lie.y+(p.y-${berth.toFixed(1)})*lie.z, z, free);
 }
+bool clockHand(float w) {
+  float phase = fract(w);
+  return ((hall == 0 && int(w) == 5) || (hall == 8 && int(w) == 2)) && (phase == ${hourHand} || phase == ${minuteHand});
+}
 vec3 moved(vec3 p, float w) {
   float phase = fract(w);
   if ((hall == 0 || hall == 4) && w > 8. && w < 9.) return since < 0. ? vec3(0.,0.,-9.) : p+heads[phase > .5 ? 1 : 0];
-  if (hall == 0 && phase == .5) {
-    float s = sign(p.x), a = s*clockTime*.09, c = cos(a), d = sin(a);
-    vec2 q = vec2(p.x-s*4.94, p.z-2.96);
-    vec2 r = vec2(q.x*c-q.y*d, q.x*d+q.y*c);
-    return vec3(s*4.94+r.x, p.y+s*(r.y-q.y)*.58/2.81, 2.96+r.y);
+  if (clockHand(w)) {
+    // The sorting clock faces north, while the tower faces are seen from the south.
+    vec2 centre = hall == 0 ? vec2(sign(p.x)*${towerClock.x},${towerClock.z}) : vec2(0.,${sortingClock.z.toFixed(1)});
+    float a = (hall == 0 ? 1. : -1.)*(phase == ${hourHand} ? wallClock.x : wallClock.y);
+    vec2 q = p.xz-centre;
+    p.xz = centre+vec2(q.x*cos(a)+q.y*sin(a),-q.x*sin(a)+q.y*cos(a));
   }
   // The landmarks that turn, each about its own axis (landmarks.js). The orrery's worlds keep their own years.
   if (hall == 0 ? (w < 4. || w >= 10. && w < 11.) && phase > .05 && phase < .35 : (hall == 1 || hall == 3 || hall == 4) && (w < 4. || w >= 18.) && abs(phase-.6) < .001) {
@@ -182,7 +189,7 @@ export function shadowPass(gl, scene) {
   ${movement}
   void main(){
     // The sky, open water, moving waves and falling petals cast no shadow.
-    bool none = point.w==6. || point.w==9. || point.w==24. || point.w==25. || (hall==3 && point.w==11.) || ((hall==0 || hall==4) && point.w>8. && point.w<9.) || (hall==7 && fract(point.w)>0.) || (hall==8 && point.w>=34. && point.w<36.);
+    bool none = clockHand(point.w) || point.w==6. || point.w==9. || point.w==24. || point.w==25. || (hall==3 && point.w==11.) || ((hall==0 || hall==4) && point.w>8. && point.w<9.) || (hall==7 && fract(point.w)>0.) || (hall==8 && point.w>=34. && point.w<36.);
     place = point.xyz*.001;
     phase = fract(point.w);
     material = int(point.w);

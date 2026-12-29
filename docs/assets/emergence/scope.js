@@ -1,3 +1,4 @@
+import { clockText, museumZone } from "./clock.js?v=5c6d7fb029";
 document.querySelector(".scope").addEventListener("models", ({ detail: models }) => {
   const root = document.querySelector(".scope");
   const get = selector => root.querySelector(selector);
@@ -288,7 +289,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     if (!entry && !returning) remember();
     cancelAnimationFrame(frame);
     try {
-      const { createGallery } = await import("./rotunda.js?v=836d0c786b");
+      const { createGallery } = await import("./rotunda.js?v=a2ca2246f1");
       if (field.hidden || !gallery.open) return;
       museum ??= createGallery(gallery, models, portrait, i => {
         gallery.close();
@@ -625,7 +626,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   function warmMuseum() {
     if (warmed || navigator.connection?.saveData) return;
     warmed = true;
-    import("./rotunda.js?v=836d0c786b").catch(() => {});
+    import("./rotunda.js?v=a2ca2246f1").catch(() => {});
     fetch("assets/emergence/atrium.webp", { priority: "low" }).then(response => response.blob()).catch(() => {});
   }
   let g;
@@ -1022,7 +1023,11 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   }
   const clock = root.querySelector(".scope-bar .clock");
   if (clock) {
-    const tick = () => { clock.textContent = new Date().toTimeString().slice(0, 8); };
+    const tick = () => {
+      const now = new Date();
+      clock.dateTime = now.toISOString();
+      clock.textContent = clockText(now) + " CT";
+    };
     tick();
     setInterval(tick, 1000);
   }
@@ -1042,7 +1047,10 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     get(".field-controls a").href = "#emergence-heading";
     select(index);
     const now = new Date();
-    stamp = now.toDateString().slice(0, 10) + " " + now.toTimeString().slice(0, 8);
+    const date = new Intl.DateTimeFormat("en-US", {
+      timeZone: museumZone, weekday:"short", month:"short", day:"numeric"
+    });
+    stamp = date.format(now) + " " + clockText(now) + " CT";
     root.append(terminal);
     command.placeholder = "help";
     output.textContent = "Type ls for the studies or help for commands.";
