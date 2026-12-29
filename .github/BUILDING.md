@@ -97,7 +97,7 @@ The site has one English source (`lang="en"`) and no translated copies. Readers 
 
 On the homepage, open Owlcot, log in, then choose **Museum** or enter `museum`. Left and right turn one bay. Up approaches the display and down steps back. **Map** shows the same position from above. Escape returns to the sky.
 
-The seven entries in `assets/emergence/rotunda.js` match the places in `assets/emergence/bays.js`: six bays 60 degrees apart, and the Digital Mailroom on the west pier between the last two. `bays.js` holds where each dial hangs, how big it is, where a visitor stands before it, which room it opens and the order they are met in. To change a display, replace its entry and its drawing in `tile()`. A project slug points to `projects/<slug>.html`. Study entries use the same model indices and normalized trajectories as the sky. The globe and wave tiles are illustrations. The ant tile plots the cells after 11,000 steps. The mesh has six arches and six piers, so a further exhibit needs a pier or a new hall.
+The seven entries in `assets/emergence/rotunda.js` match the places in `assets/emergence/bays.js`: six bays 60 degrees apart, and the Digital Mailroom on the west pier between the last two. `bays.js` holds where each dial hangs, how big it is, where a visitor stands before it, which room it opens and the order they are met in. To change a display, replace its entry, its line in `captions` (`exhibits.js`) and its drawing in `tile()`. A project slug points to `projects/<slug>.html`. Study entries use the same model indices and normalized trajectories as the sky. The globe and wave tiles are illustrations. The ant tile plots the cells after 11,000 steps. The mesh has six arches and six piers, so a further exhibit needs a pier or a new hall.
 
 **Enter room** opens the selected project environment. **Aquarium** and **Garden** open the living collections, and **Wave room** a pool hall to rest in. **Upstairs** takes the lift to the second floor. These actions and **Free walk** load the indexed Blender mesh and WebGL 2 renderer on demand. Hold W/S to walk, A/D to strafe, or the arrows to walk and turn. Drag to look around. Approach a medallion to open it. **End walk** returns to the guide. See the [museum development plan](https://github.com/Exios66/resume/blob/evidence/.10x/specs/emergence/museum.md) for geometry, collision limits, proof and remaining work.
 
@@ -106,7 +106,7 @@ Only a change to the architecture needs Blender. The normal site build uses the 
 | Module | Holds |
 | --- | --- |
 | `rooms.js` | the study rooms, their texts and the tools every room is built with |
-| `exhibits.js`, `landmarks.js` | what each exhibit does when set going; the door and the landmark of each room |
+| `exhibits.js`, `landmarks.js` | the line under each exhibit in the hall, and what the exhibit does when set going; the door and the landmark of each room |
 | `reader.js` | the reading panel: a project's own page, or a study's notes, beside its exhibit |
 | `lectern.js`, `guestbook.js`, `guestbook-rules.js`, `room-marks.js` | the lectern in the hall, the guest book on it, the mark each room adds to a signature, and what may be written there (kept by `scripts/guestbook/`, see its README) |
 | `mailroom.js` | the sorting hall: its letters, pigeonholes, tree and desk, and the chute in the hall |

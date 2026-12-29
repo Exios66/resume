@@ -126,8 +126,10 @@ export function createReader(gallery, models, { enterSky, hold, diagram }) {
       let at;
       pen.beginPath();
       path.forEach((sample, j) => { at = models.place(sample, j, path.length, bounds, strip); pen.lineTo(...at); });
-      const ink = plain ? css.color : css.getPropertyValue(k ? "--point" : "--brand").trim();
-      pen.strokeStyle = pen.fillStyle = ink;
+      const ink = name => plain ? css.color : css.getPropertyValue(name).trim();
+      pen.strokeStyle = ink(k ? "--point" : "--brand");
+      // A run by itself is marked in the accent colour, as in the page's own figure and as the caption says.
+      pen.fillStyle = ink(k || paths.length===1 ? "--point" : "--brand");
       pen.globalAlpha = .9;
       pen.lineWidth = (strip ? 1.1 : .82)*unit;
       pen.stroke();

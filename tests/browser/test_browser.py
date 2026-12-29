@@ -4940,7 +4940,7 @@ def test_the_whole_wave_room_on_the_map_answers_a_tap(site, width, height):
               const w = c.width, h = c.height, k = c.clientWidth/w, r = c.getBoundingClientRect(), a = 2.5*Math.PI/3;
               // A tall screen fits the plan between the toolbar and the placard.
               const edge = (s, side) => (document.querySelector('.rotunda ' + s).getBoundingClientRect()[side] - r.top)/k, free = w < h ? [edge('.tools', 'bottom'), edge('.placard', 'top')] : [0, h];
-              const size = Math.min(w*.88, h*.57, (free[1]-free[0])/1.17), cy = Math.max(free[0]+size*.585, Math.min(free[1]-size*.585, h*.43));
+              const size = Math.min(w*.88, h*.57, (free[1]-free[0])/1.17), cy = Math.max(free[0]+size*.563, Math.min(free[1]-size*.607, h*.43));
               return [r.left + (w/2 + size*(u*Math.cos(a) + v*Math.sin(a)))*k, r.top + (cy + size*(u*Math.sin(a) - v*Math.cos(a)))*k];
             }""", [across, out])
             page.mouse.click(x, y)
@@ -4970,7 +4970,8 @@ def test_the_map_keeps_its_names_on_the_screen_and_off_the_text(site, width, hei
         page.wait_for_function("'Tide hall' in names")
         names, tools, placard = page.evaluate("""[names, document.querySelector('.rotunda .tools').getBoundingClientRect().bottom,
           document.querySelector('.rotunda .placard').getBoundingClientRect().top]""")
-        assert {"Twin orbits", "Tide hall", "Garden", "Sorting hall", "Aquarium", "Wave room", "Upstairs"} <= set(names), names
+        assert {"Twin orbits", "Tide hall", "Garden", "Sorting hall", "Aquarium", "Wave room", "Upstairs",
+                "AeroGlobe", "Digital Mailroom", "Wave Laboratory", "Langton’s Ant"} <= set(names), names
         for name, (left, right, top, bottom) in names.items():
             assert left >= 2 and right <= width - 2 and top >= tools and bottom <= placard, (name, left, right, top, bottom, tools, placard)
     finally:
