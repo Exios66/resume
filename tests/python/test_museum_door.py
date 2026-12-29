@@ -63,9 +63,10 @@ def test_each_window_is_named_as_the_museum_names_the_room():
 
 
 def test_the_whole_card_stays_the_way_in_under_the_pointer():
-    """The button's area is stretched over the card, and a filter or a transform on the button would shrink it back."""
+    """The button's area is stretched over the card. A filter or a transform on the button would shrink it back, and the
+    windows' own filter would lift them over it."""
     styles = (checks.DOCS.parent / "styles.css").read_text(encoding="utf-8")
-    assert re.search(r"\.museum-door \.btn::after \{[^}]*position: absolute; inset: 0;", styles)
+    assert re.search(r"\.museum-door \.btn::after \{[^}]*position: absolute; inset: 0; z-index: 1;", styles)
     assert ".museum-door:is(:hover, :focus-within) { border-color:" in styles
     rule = re.search(r"\.museum-door \.btn\.primary:hover \{([^}]*)\}", styles)
     assert rule and "filter: none" in rule.group(1) and "transform: none" in rule.group(1)

@@ -922,7 +922,7 @@ a.chip:focus-visible{transform: translateY(-1px);}
 .explore a.explore-card{border: none;padding: 0 0 .4rem;}
 }
 .museum-door{
-position: relative;display: grid;grid-template-columns: minmax(min-content, 1fr) minmax(0, 1fr);column-gap: 40px;
+position: relative;isolation: isolate;display: grid;grid-template-columns: minmax(min-content, 1fr) minmax(0, 1fr);column-gap: 40px;
 margin: 56px 0 8px;padding: 28px 28px 20px;overflow: hidden;
 border: 1px solid var(--rule);border-radius: 14px;
 background: var(--paper);box-shadow: var(--shadow);
@@ -932,7 +932,7 @@ background: var(--paper);box-shadow: var(--shadow);
 .museum-door p:last-child{margin: 0;}
 .museum-door .btn{position: static;}
 .museum-door .btn.primary:hover{filter: none;transform: none;}
-.museum-door .btn::after{content: "";position: absolute;inset: 0;border-radius: 13px;}
+.museum-door .btn::after{content: "";position: absolute;inset: 0;z-index: 1;border-radius: 13px;}
 .museum-door:is(:hover, :focus-within){border-color: color-mix(in srgb, var(--brand) 55%, var(--rule));}
 .museum-door-note{display: block;color: var(--muted);font-size: .875rem;line-height: 1.5;}
 .museum-door-plan dl{margin: .4rem 0 0;}
