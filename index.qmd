@@ -70,7 +70,7 @@ I build data pipelines and machine learning systems. My research starts with a q
 ::: {.rail}
 ## Now
 
-I earned my M.S. in Psychology: Data Science in Human Behavior at UW–Madison in December 2026. For my capstone with American Family Insurance, I built **Digital Mailroom** to sort incoming documents and measure the cost of each routing decision.
+I earned my M.S. in Psychology: Data Science in Human Behavior at UW–Madison in December 2026. For my capstone, I built **Digital Mailroom** to sort incoming documents and measure the cost of each routing decision.
 :::
 
 ## Featured projects
@@ -78,7 +78,7 @@ I earned my M.S. in Psychology: Data Science in Human Behavior at UW–Madison i
 ::: {.cards}
 ::: {.card cover="digital-mailroom"}
 ### [Digital Mailroom](projects/digital-mailroom.qmd)
-[Capstone · American Family Insurance]{.kicker}
+[Industry capstone · document routing]{.kicker}
 
 My capstone is five Python packages, including a LangGraph pipeline that sorts insurance mail. On 1,000 Mailroom Dataset documents, qwen3.7-flash was 99.8% accurate for $0.83. Two errors still passed unreviewed.
 
