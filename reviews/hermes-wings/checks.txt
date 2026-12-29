@@ -1,0 +1,16 @@
+Hermes's wings and the signed plaque, PR 272 at cb6a8925
+
+Largest step of a wing between two frames at 60 fps, whole 20 s loop (Hermes's own units; his body is 28 wide)
+  before 12.9   after 2.7   test limit 3
+Frames where Hermes changes far more than in the frames around them
+  before 8      after 1 (2.95 s: his eyes change, not a wing)
+Flicker: largest share of any 341 x 256 px area with more than three flashes in a second (limit 25%)
+  dark 5.8%   light 23.4%
+Loop seam: largest change of a cell from the last frame to the first: 15 of 255 dark, 12 light
+
+node --test tests/node/*.test.cjs        170 pass, 0 fail
+python3 -m pytest -q tests/python        754 passed, 18 skipped
+The wing test fails on the scene as it was at 58ac05c2.
+
+Stills and clip: the shipped player drawn with Skia in Node, not a browser. The red stills show Hermes and his cups alone.
+Not checked: the browser suite, real phones, Safari.
