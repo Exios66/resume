@@ -38,50 +38,75 @@ function oval(tone, x, y, rx, ry) {
   }
 }
 
-function face(x,y,turn,blink) {
-  const cream = light ? 0 : 4, pupil = light ? 4 : 0;
+// Hermes has a single, squat silhouette. Each row describes half the plumage
+// from the outer edge to the centre, mirrored around the beak.
+const plumage = [
+  "..33.........",
+  "..3333.......",
+  "..33333333333",
+  ".333333333333",
+  ".333344443333",
+  ".334444444433",
+  ".344444444443",
+  ".344444444444",
+  ".344444444444",
+  ".344444444444",
+  ".344444444444",
+  ".334444444444",
+  ".333444444444",
+  ".333334444444",
+  "..33334444444",
+  "..23334444444",
+  "...2233444344",
+  "...2333444434",
+  "....233344444",
+  ".....22233333",
+  ".......222222"
+].map(row => row + row.slice(0,-1).split("").reverse().join(""));
+const daylightPlumage = plumage.map(row => row.replaceAll("4","0"));
+
+function face(x,y,blink) {
+  const ink = light ? 4 : 0;
   for (const side of [-1,1]) {
-    const cheek = x+side*5;
-    oval(cream,cheek,y,6,7);
-    const eye = cheek+turn;
+    const eye = x+side*5;
     if (blink) {
-      rect(pupil,eye-1,y,3,1);
-      rect(pupil,eye-2,y+1,1,1);
-      rect(pupil,eye+2,y+1,1,1);
+      rect(ink,eye-1,y,3,1);
+      rect(ink,eye-2,y+1,1,1);
+      rect(ink,eye+2,y+1,1,1);
     } else {
-      rect(pupil,eye-2,y-3,5,5);
-      rect(pupil,eye-1,y-4,3,7);
-      rect(cream,eye-1,y-3,2,2);
-      rect(cream,eye+1,y,1,1);
+      rect(ink,eye-1,y-2,3,5);
+      rect(light ? 0 : 4,eye-1,y-2,1,1);
     }
-    rect(2,cheek+side*2-1,y+4,3,1);
+    rect(2,eye+side*2-1,y+3,3,1);
   }
-  rect(pupil,x-1,y+2,3,1);
-  rect(pupil,x,y+3,1,1);
+  rect(ink,x-1,y+1,3,1);
+  rect(ink,x,y+2,1,1);
 }
 
 function owl(x, jump, direction, time, sip, carrying) {
-  const y = 49-jump;
-  const blink = sip || [640,3150,8640].some(at => time>=at && time<170+at);
-  oval(0,x,y+1,15,14);
+  const blink = sip || [640,3150,8640,11200].some(at => time>=at && time<150+at);
+  const landing = [depart,returnHome].some(start => time>=start && time<start+hopTime);
+  const bob = (landing && jump<3) || (time<submitted && time%400<130) ? 1 : 0;
+  const y = 50-jump+bob;
   rect(1,x-10,65,21,1);
+  oval(0,x,y+1,14,12);
   for (const side of [-1,1]) {
     const step = jump && side===direction ? 2 : 0;
-    oval(3,x+side*5,y+14-step,2,1);
+    rect(3,x+side*5-2,62-jump-step,4,3);
+    rect(3,x+side*5-2+direction,64-jump-step,4,1);
   }
-  oval(3,x,y+6,11,8);
-  oval(light ? 0 : 4,x,y+7,8,6);
+  sprite(light ? daylightPlumage : plumage,x-12,y-9);
+  wings(x,y,jump,carrying);
+  face(x+direction,y,blink);
+}
+
+function wings(x,y,jump,carrying) {
   for (const side of [-1,1]) {
-    const wing = carrying ? 6 : 10;
-    oval(2,x+side*wing,y+8,3,4);
+    const flap = carrying ? 0 : Math.floor(jump/2);
+    const wing = x+side*(carrying ? 7 : 10+flap);
+    oval(2,wing,y+5-flap,3,3);
+    rect(3,wing-2,y+3-flap,5,3);
   }
-  const centre = x+direction;
-  oval(3,centre,y-1,13,10);
-  for (const side of [-1,1]) {
-    const tuft = centre+side*10;
-    sprite(["3....","333..","33333","33333","33333"],tuft-(side>0 ? 4 : 0),y-11,side>0);
-  }
-  face(centre,y,direction,blink);
 }
 
 function terminal(x, time) {
