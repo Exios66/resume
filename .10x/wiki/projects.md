@@ -76,7 +76,9 @@ Every case study keeps its URL.
   `--extract`; `tests/python/test_telematics_numbers.py` runs it in the gate.
 - Résumé PDF: after changing `resume.qmd`, render, run `scripts/build/make-resume-pdf.py`, then render again.
 - Release tags: `scripts/build/check_versions.py` runs in the gate and fails on a stale tag; update
-  the `[Version X.Y.Z]{.tag .status}` on the case study and the card.
+  the `[Version X.Y.Z]{.tag .status}` on the case study and the cards.
+  The release tag wins over the package file: on 28 December 2026 AeroGlobe's `package.json` said 2.0.0 against release 1.0.0, and
+  Claims Desk MCP's and bubble-tracker's `pyproject.toml` said 0.1.0 against 1.0.0.
 
 ## Adding a project
 

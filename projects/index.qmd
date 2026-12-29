@@ -55,7 +55,7 @@ Push one neuron in a small language model and watch its story change, live in yo
 
 Can an AI assistant be given real tools without being trusted? At a fictional insurance claims desk, an MCP server offers it eight role-checked tools, and a person confirms every status change. Over 3,060 held-out episodes, GPT-6 Luna matched Haiku 5.5 within a pre-set margin (97.1% against 99.0%) at 8.5× lower cost per task ($0.00012 against $0.00102).
 
-[MCP]{.tag} [OAuth]{.tag} [Evaluation]{.tag} [OpenTelemetry]{.tag}
+[Version 1.0.0]{.tag .status} [MCP]{.tag} [OAuth]{.tag} [Evaluation]{.tag} [OpenTelemetry]{.tag}
 :::
 :::
 
@@ -142,7 +142,7 @@ Can the last few seconds of trading predict the next five? Yes, but not for a pr
 
 How far has the AI trade run? I record the daily share prices of 20 AI companies, picked with hindsight, in a ledger that is never edited. From ChatGPT's launch to 23 December 2026 the group returned 770%, against 90% for the S&P 500. A statistical test for bubbles does not clearly show one: 20% of comparable random paths score as high.
 
-[Python]{.tag} [DuckDB]{.tag} [Monte Carlo]{.tag} [Data visualization]{.tag}
+[Version 1.0.0]{.tag .status} [Python]{.tag} [DuckDB]{.tag} [Monte Carlo]{.tag} [Data visualization]{.tag}
 :::
 :::
 
@@ -153,9 +153,9 @@ How far has the AI trade run? I record the daily share prices of 20 AI companies
 ### [MapReduce Reloaded](mapreduce-reloaded.qmd)
 [Distributed systems · Go & Python]{.kicker}
 
-The system Google described in 2004 for running one job across many machines, rebuilt in Go with a test for every feature in the paper. When I stopped workers in the middle of a job, the remaining workers still returned the right word count. On 1 GiB of text, four workers sharing one 4-CPU virtual machine ran 3.7× faster than one (sort 3.1×, grep 2.0×). Python workers are planned.
+The system Google described in 2004 for running one job across many machines, rebuilt in Go with a test for every feature in the paper. When I stopped workers in the middle of a job, the remaining workers still returned the right word count. On 1 GiB of text, four workers sharing one 4-CPU virtual machine ran 3.7× faster than one (sort 3.1×, grep 2.0×). Workers written in Go and Python can now share a cluster.
 
-[Core complete]{.tag .status} [Version 0.5.0]{.tag .status} [Go]{.tag} [Python]{.tag} [gRPC]{.tag} [Docker Compose]{.tag} [Fault tolerance]{.tag}
+[Core complete]{.tag .status} [Version 0.6.0]{.tag .status} [Go]{.tag} [Python]{.tag} [gRPC]{.tag} [Docker Compose]{.tag} [Fault tolerance]{.tag}
 :::
 
 ::: {.card cover="psychometric-digital-twin"}
@@ -186,7 +186,7 @@ Set the wind and sea state, then place any of 11 hulls, from a lifeboat to an ai
 
 What did a day of the world's air traffic look like? AeroGlobe replays 22 December 2026, with 54,860 recorded aircraft on a 3D Earth lit by the Sun as it was then, and lets you fly behind any of them. Where the recording ends, a motion model carries them forward for up to an hour, labeled as projected. It is not a live feed. More days are planned.
 
-[In active development]{.tag .status} [TypeScript]{.tag} [CesiumJS]{.tag} [WebGL]{.tag} [React]{.tag} [Data pipeline]{.tag}
+[In active development]{.tag .status} [Version 1.0.0]{.tag .status} [TypeScript]{.tag} [CesiumJS]{.tag} [WebGL]{.tag} [React]{.tag} [Data pipeline]{.tag}
 :::
 :::
 
