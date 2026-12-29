@@ -164,7 +164,7 @@ test('Hermes leaves the cup on the sill throughout the pivot', () => {
   }
 });
 
-/** The dots of each sharp word in a frame: [plaque, title], drawn on the wall's own grid. */
+/** The dots of each sharp word in a frame: [alumni, signature, title], drawn on the wall's own grid. */
 function words(calls) {
   const found = [];
   calls.forEach(([name, ...transform], i) => {
@@ -181,9 +181,9 @@ test('the Morningstar title lands on whole dots inside the monitor, on a phone a
   for (const [width, columns] of [[184, 45], [192, 45], [224, 55], [280, 55]]) {
     for (const ms of [0, 900, 1700, 1900, 2300, 18600, 19000, 19300, 19700]) {
       const { calls } = record(ms, true, width);
-      const [plaque, title] = words(calls);
-      assert.ok(plaque && title, `both words at ${width} dots, ${ms} ms`);
-      assert.ok([...plaque, ...title].flat().every(Number.isInteger), 'whole dots');
+      const [alumni, signature, title] = words(calls);
+      assert.ok(alumni && signature && title, `every word at ${width} dots, ${ms} ms`);
+      assert.ok([...alumni, ...signature, ...title].flat().every(Number.isInteger), 'whole dots');
       const [left, right] = span(title, 0), [top, bottom] = span(title, 1);
       assert.equal(right - left, columns);
       assert.equal(bottom - top, 7);
@@ -214,5 +214,60 @@ test('the chart shares the screen with the title and climbs as he types', () => 
     [72.3, 32.9].forEach((value, axis) => assert.ok(Math.abs(line.at(-1)[axis] - value) < 1e-6, 'it ends at the top right'));
     assert.equal(Math.max(...heights), heights.at(-1), 'its highest point');
     assert.ok(heights.some((height, i) => i && height < heights[i - 1]), 'with dips on the way');
+  }
+});
+
+test('his signature sits under ALUMNI inside the plaque, at every width', () => {
+  for (const [width, columns] of [[184, 36], [218, 36], [219, 41], [280, 41]]) {
+    for (const ms of [0, 1700, 19300, 19700]) {
+      const { calls } = record(ms, true, width);
+      const [alumni, signature] = words(calls);
+      const [left, right] = span(signature, 0), [top, bottom] = span(signature, 1);
+      assert.equal(right - left, columns);
+      assert.ok(top > span(alumni, 1)[1], `clear of ALUMNI at ${width} dots, ${ms} ms`);
+      const board = calls.findIndex(([name, x, y, w, h]) => name === 'fillRect' && [x, y, w, h].join() === '-8,-49,33,30');
+      const [, zoom, , , , dx, dy] = calls.slice(0, board).findLast(([name, scale]) => name === 'setTransform' && scale !== 1);
+      assert.ok(left > -8*zoom + dx && right < 25*zoom + dx && bottom < -19*zoom + dy, `inside at ${width} dots, ${ms} ms`);
+    }
+  }
+});
+
+/** From each shoulder to the middle of its wing. The far wing is drawn first. */
+function wings(calls) {
+  let matrix = [1, 0, 0, 1, 0, 0];
+  const kept = [], found = [];
+  const times = ([a, b, c, d, e, f]) => {
+    const [p, q, r, s, x, y] = matrix;
+    matrix = [p*a + r*b, q*a + s*b, p*c + r*d, q*c + s*d, p*e + r*f + x, q*e + s*f + y];
+  };
+  const place = (x, y) => [matrix[0]*x + matrix[2]*y + matrix[4], matrix[1]*x + matrix[3]*y + matrix[5]];
+  calls.forEach(([name, ...n], i) => {
+    if (name === 'save') kept.push(matrix);
+    else if (name === 'restore') matrix = kept.pop() || matrix;
+    else if (name === 'setTransform') matrix = [1, 0, 0, 1, 0, 0];
+    else if (name === 'translate') times([1, 0, 0, 1, ...n]);
+    else if (name === 'rotate') times([Math.cos(n[0]), Math.sin(n[0]), -Math.sin(n[0]), Math.cos(n[0]), 0, 0]);
+    else if (name === 'scale') times([n[0], 0, 0, n[1], 0, 0]);
+    // Only a wing starts with one point and seven or more curves.
+    else if (name === 'moveTo' && calls.slice(i + 1, i + 8).every(([curve]) => curve === 'quadraticCurveTo')) {
+      const ends = calls.slice(i + 1).slice(0, 7).map((curve) => curve.slice(-2));
+      const [x, y] = [0, 1].map((axis) => ends.reduce((sum, end) => sum + end[axis], 0)/ends.length);
+      const shoulder = place(0, 0), middle = place(x, y);
+      found.push([middle[0] - shoulder[0], middle[1] - shoulder[1]]);
+    }
+  });
+  return found;
+}
+
+test('his wings never jump between frames, from one loop into the next', () => {
+  let before = wings(record(0).calls);
+  for (let frame = 1; frame <= 1200; frame += 1) {
+    const now = wings(record((frame % 1200)*1000/60).calls);
+    assert.equal(now.length, 2, `both wings at frame ${frame}`);
+    now.forEach(([x, y], i) => {
+      const moved = Math.hypot(x - before[i][0], y - before[i][1]);
+      assert.ok(moved < 3, `wing ${i} jumps ${moved.toFixed(1)} at ${(frame/60).toFixed(2)} s`);
+    });
+    before = now;
   }
 });

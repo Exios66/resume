@@ -345,24 +345,56 @@ const varsity = [
   "..##...##..",
   "..##...##.."
 ];
+// Jack's own signature from the About page, shrunk to wall dots in three shades: one size for phones, one for wider walls.
+const SIGNED_SMALL = [
+  "...................12331............",
+  "...12........222..221221....13......",
+  "..213....12.2112.122333.....32......",
+  ".1112....311213..1213121113233223221",
+  ".2121..12312122....23233323333333332",
+  "1223232333112332..1322122111111.....",
+  ".132332221.132.....11.11111222221...",
+  "122........22.112233332221111.......",
+  "22........23332211..................",
+  "31......111........................."
+];
+const SIGNED = [
+  "......................12332..............",
+  "....11.........123...22.312......3.......",
+  "...223.....11.1213..212323......23.......",
+  "..2122....13.12.21..3323231..112321211...",
+  ".21.3.....31.2.23.....2212122333332333332",
+  ".2132.2.2233.3222.....3223333333333331221",
+  "132333333332.123321..2322.111............",
+  ".1322222211..231......1..111122222222....",
+  ".33.........122..1122333332221111........",
+  "221.........3333332211...................",
+  "32........2221...........................",
+  "1........................................"
+];
+const SHADE = {"#": 1, 1: .45, 2: .8, 3: 1};
 function lettering(rows, x, y, ink) {
   rows.forEach((row, j) => {
-    for (let i=0; i<row.length; i++) if (row[i]==="#") box(x+i, y+j, 1, 1, ink);
+    for (let i=0; i<row.length; i++) if (row[i]!==".") box(x+i, y+j, 1, 1, ink, SHADE[row[i]]);
   });
 }
 
-function plaque() {
-  g.save(); g.translate(-6, 0);
-  shape([5,-43], [17,-50], [29,-43]); stroke(EDGE, 1);
-  box(16,-51,2,2,BRIGHT);
-  box(3,-43,29,23,EDGE);
-  box(4,-42,27,21,PAPER);
-  box(10,-41,15,10,EDGE);
-  box(12,-31,11,1,EDGE);
-  box(15,-30,5,1,EDGE);
-  lettering(varsity, 12, -40, PAPER);
-  g.restore();
-  sharp(alumni, 11.5, -27, night ? 1 : 0);
+// By day the plaque and the screen wash out as the camera sweeps off, so their fine lines do not flicker past.
+const sweep = t => .6*pulse(t, 1.95, 2.2, 3, 3.4);
+
+function plaque(t) {
+  const ink = night ? 1 : 0;
+  shape([-6,-50], [8.5,-57], [23,-50]); stroke(EDGE, 1);
+  box(7.5,-58,2,2,BRIGHT);
+  box(-9,-50,35,32,EDGE);
+  box(-8,-49,33,30,PAPER);
+  box(1,-48,15,10,EDGE);
+  box(3,-38,11,1,EDGE);
+  box(6,-37,5,1,EDGE);
+  lettering(varsity, 3, -47, PAPER);
+  sharp(alumni, 8.5, -34.6, ink);
+  sharp(lens.width<219 ? SIGNED_SMALL : SIGNED, 8.5, -28.8, ink);
+  if (!night) box(-9, -50, 35, 32, 1, 1.4*sweep(t));
 }
 
 function desk(t) {
@@ -375,8 +407,7 @@ function desk(t) {
   g.save(); g.clip();
   if (t>=T.enter && t<T.clear) results(t); else prompt(t<T.enter ? t : 0, t);
   sharp(lens.width<219 ? NARROW : WIDE, 53.5, -43.9, INK);
-  // By day the screen washes out as the camera sweeps off, so its bright line does not flicker past.
-  box(28, -47, 51, 29.4, 1, night ? .45*flash : .6*pulse(t, 1.95, 2.2, 3, 3.4));
+  box(28, -47, 51, 29.4, 1, night ? .45*flash : sweep(t));
   g.restore();
   glow(53.5, -33, 44, .3+(night ? .25 : 0)*flash);
   // Keyboard
@@ -490,17 +521,27 @@ function bar(t) {
 }
 
 // ---------------------------------------------------------------- Hermes
-function wing(side, angle, reach, grip, pivot) {
-  at(side*12.6*(1-pivot), -15.5+3*grip, 0, side, 1, () => {
-    g.rotate(-angle);
-    const long = 13.5*reach;
-    g.beginPath(); g.moveTo(-2, -3); g.quadraticCurveTo(5, -3.5, 4.6, 4);
-    // Three broad feathers
-    g.quadraticCurveTo(6.4, long*.62, 3.8, long); g.quadraticCurveTo(2.4, long*.92, 1.9, long*.8);
-    g.quadraticCurveTo(1.4, long*.98, -.6, long*.92); g.quadraticCurveTo(-1.2, long*.8, -1.2, long*.68);
-    g.quadraticCurveTo(-2.6, long*.8, -3.4, long*.62); g.quadraticCurveTo(-3.4, 3, -2, -3); g.closePath();
-    stroke(PAPER, 1.5); fill([.36, .4]); stroke([.74, .1], .8);
-    for (const k of [0, 1, 2]) { g.beginPath(); g.moveTo(2.6-k*2.3, long*.42); g.lineTo(3-k*2.3, long*(.8-k*.06)); stroke([.72, .25], .7, .8); }
+// One outline serves both wings: [across, down, down per unit of length], from the shoulder round the three feathers.
+const WING = [[-2, -3, 0], [5, -3.5, 0], [4.6, 4, 0], [6.4, 0, .62], [3.8, 0, 1], [2.4, 0, .92], [1.9, 0, .8], [1.4, 0, .98], [-.6, 0, .92],
+  [-1.2, 0, .8], [-1.2, 0, .68], [-2.6, 0, .8], [-3.4, 0, .62], [-3.4, 1.5, .31], [-3.05, .75, .155], [-2.7, 0, 0]];
+const VANES = [[2.6, .42, 3, .8], [.3, .42, .7, .74], [-2, .42, -1.6, .68]];
+// facing runs from -1, a left wing, to 1, a right one. The outline reshapes on the way, so it never flips or folds flat.
+// trail is how far the tips lag behind the shoulder.
+function wing(x, y, facing, angle, reach, trail) {
+  const long = 13.5*reach, right = (1+facing)/2;
+  const point = (across, down) => [across+facing*trail*down*Math.max(0, down)/long, down];
+  const edge = i => {
+    const [ax, ay, al] = WING[i%16], [bx, by, bl] = WING[(16-i)%16];
+    return point(mix(-bx, ax, right), mix(by+bl*long, ay+al*long, right));
+  };
+  at(x, y, -facing*angle, 1, 1, () => {
+    g.beginPath(); g.moveTo(...edge(0));
+    for (let i = 1; i<16; i += 2) g.quadraticCurveTo(...edge(i), ...edge(i+1));
+    g.closePath(); stroke(PAPER, 1.5); fill([.36, .4]); stroke([.74, .1], .8);
+    VANES.forEach((vane, i) => {
+      const other = VANES[2-i], [x0, y0, x1, y1] = vane.map((v, n) => mix(n%2 ? other[n] : -other[n], v, right));
+      g.beginPath(); g.moveTo(...point(x0, y0*long)); g.lineTo(...point(x1, y1*long)); stroke([.72, .25], .7, .8);
+    });
   });
 }
 
@@ -583,19 +624,18 @@ function profile(head) {
 }
 
 function drawWings(pose) {
-  const {wings: [left, right], reach = 1, mug, torso = 0, grip = 0} = pose;
-  // The near wing sweeps across the flank while the far wing goes out of sight.
-  const pivot = Math.sin(torso)**2;
-  if (pivot) {
-    at(12.6*pivot, 0, 0, 1-pivot, 1, () => wing(1, right, reach, 0, 0));
-  } else wing(1, right, reach, grip, 0);
-  wing(-1, left, reach, grip, pivot);
+  const {wings: [left, right], trail = [0, 0], reach = 1, mug, torso = 0, grip = 0} = pose;
+  // As he turns, the near wing rides across his flank to the other side. The far one narrows out of sight at the edge and comes back opposite.
+  const round = Math.cos(torso), far = Math.sign(round) || 1, y = -15.5+3*grip;
+  at(far*12.6, 0, 0, Math.abs(round), 1, () => wing(0, y, far, right, reach, trail[1]));
+  wing(-12.6*round, y, -round, left, reach, trail[0]);
   if (mug) {
     cup(mug.x, mug.y, mug.turn, mug.full);
     // Feather tips curl around the porcelain, moving with the cup.
-    for (const side of [-1,1]) {
-      oval(mug.x+side*4.6, mug.y-2.1, 1.9*grip, 1.6*grip, side*.45);
-      fill([.4,.45]); stroke(EDGE,.55);
+    const {hold = grip} = mug;
+    if (hold) for (const side of [-1,1]) {
+      oval(mug.x+side*4.6, mug.y-2.1, 1.9*hold, 1.6*hold, side*.45);
+      fill([.4,.45]); stroke(EDGE,.55*hold);
     }
   }
 }
@@ -623,36 +663,40 @@ function owl(pose) {
   });
 }
 
-// He crosses the room in three beats: crouch, fly, land.
-function crouching(pose, u, side) {
-  const dip = Math.sin(Math.min(1, u*1.25)*Math.PI*.5)*(1-ramp(u, .82, 1)), lift = mix(.25, 2.5, ramp(u, .1, .75));
-  pose.squash = .24*dip-.16*ramp(u, .85, 1);
-  pose.wings = [lift, lift];
-  pose.look = [side*1.6, -.6]; pose.eyes = "wide";
+// He crosses the room in three beats: crouch, fly, land. Each beat starts from the pose the last one ends in.
+const RAISED = 2;
+function crouching(pose, u, side, from) {
+  const dip = Math.sin(Math.min(1, u*1.25)*Math.PI*.5)*(1-ramp(u, .6, 1)), glance = ramp(u, 0, .4);
+  pose.squash = .24*dip-.16*ramp(u, .6, 1);
+  pose.wings = [0, 0].fill(mix(.25, RAISED, ramp(u, .1, 1)));
+  pose.look = [mix(from===HOME ? 1.8 : 0, side*1.6, glance), -.6*glance]; pose.eyes = "wide";
 }
 function flying(pose, u, side, high) {
-  const beat = Math.sin(u*TAU*(high>20 ? 4.5 : 1.5)+.8), glide = pulse(u, .36, .46, .7, .82);
-  const flap = mix(1.35+1.05*beat, 1.62+.1*Math.sin(u*40), glide);
-  pose.y = -high*Math.sin(Math.PI*u**.82)**.85-1.6*beat*(1-glide);
-  pose.wings = [flap+side*.12, flap-side*.12]; pose.reach = 1.35;
-  pose.turn = side*mix(.42, -.34, ramp(u, .25, .95));
-  pose.squash = -.12*pulse(u, 0, .1, .3, .6);
-  pose.feet = pulse(u, .02, .16, .78, .95);
+  // Whole beats, so the wings leave and arrive raised. A long flight glides in the middle.
+  const long = high>20, phase = u*TAU*(long ? 4 : 1), glide = long ? pulse(u, .38, .5, .62, .76) : 0;
+  const flap = mix(RAISED-.78*(1-Math.cos(phase)), 1.55, glide), lean = .12*side*pulse(u, 0, .25, .75, 1);
+  pose.y = -high*Math.sin(Math.PI*u**.82)**.85-1.6*Math.sin(phase)*(1-glide);
+  pose.wings = [flap+lean, flap-lean];
+  pose.squash = -.16*(1-ramp(u, 0, .3));
+  pose.feet = pulse(u, 0, .3, .7, 1);
   pose.look = [side*1.7, .2]; pose.eyes = glide>.5 ? "happy" : "open";
 }
 function crossing(pose, t, [crouch, leap, land, from, to, high]) {
-  const side = Math.sign(to-from);
+  const side = Math.sign(to-from), u = seg(t, leap, land);
   if (t<crouch || t>=land+1) return;
-  if (t<leap) { pose.x = from; crouching(pose, seg(t, crouch, leap), side); return; }
-  if (t<land) { const u = seg(t, leap, land); pose.x = mix(from, to, mix(u, ease(u), .72)); flying(pose, u, side, high); return; }
-  const settle = mix(.25, 2.1, Math.exp((land-t)*7));
-  pose.x = to; pose.squash = spring(t, land, .34, 13, 6.5); pose.wings = [settle, settle];
+  pose.reach = 1+.3*pulse(t, crouch+.1, leap+.1, land-.05, land+.5);
+  pose.turn = side*mix(.42, -.34, ramp(u, .25, .95))*pulse(t, leap-.12, leap+.14, land-.1, land+.18);
+  if (t<leap) { pose.x = from; crouching(pose, seg(t, crouch, leap), side, from); return; }
+  if (t<land) { pose.x = mix(from, to, mix(u, ease(u), .72)); flying(pose, u, side, high); return; }
+  pose.x = to; pose.squash = spring(t, land, .34, 13, 6.5);
+  pose.wings = [0, 0].fill(mix(RAISED, .25, ramp(t, land, land+.5)));
+  pose.look = [side*1.7*(1-ramp(t, land, land+.3)), 0];
 }
 
 function atTheKeys(pose, t) {
-  const typing = pulse(t, .08, .2, 1.72, 1.8), windUp = pulse(t, 1.7, 1.92, 1.96, T.enter), tap = Math.sin(t*TAU*2.8);
+  const typing = pulse(t, .08, .2, 1.72, 1.8), windUp = pulse(t, 1.62, 1.88, 1.91, T.enter), tap = Math.sin(t*TAU*2.8);
   pose.turn = -.05*typing; pose.look = [-1.7, .9];
-  pose.wings = [.85+typing*.22*tap+windUp*1.5, .28+typing*.05*tap+windUp*.4];
+  pose.wings = [.85+typing*.22*tap+windUp*1.15, .28+typing*.05*tap+windUp*.4];
   pose.squash = .025*typing*tap-.09*windUp+spring(t, T.enter, .17, 15, 7);
   if (t<=T.enter || t>T.crouch) return;
   const u = ramp(t, T.enter, T.enter+.5);
@@ -686,11 +730,16 @@ function drink(pose, t, start, end, up, remaining) {
 
 function atTheBar(pose, t) {
   const reach = ramp(t, T.swap, T.swapped);
-  pose.look = [1.5*(1-reach), .65*reach];
+  pose.look = [1.7*(1-reach), .65*reach];
   pose.grip = reach;
   pose.wings = pose.wings.map(angle => mix(angle, -.73, reach));
+  if (t>=T.swapped-.2) pose.mug = grasp(pose, lifted(TRAY, t, T.swap, T.swapped, 7), 1, ramp(t, T.swapped-.2, T.swapped));
   if (t>=T.swapped) drink(pose, t, T.sip, T.lower, pulse(t,T.raise, T.sip, T.lower, 10.22), 1);
 }
+
+// A cup on its way into his wings, and the last stretch of it as he sees it, where his feather tips close round it.
+const lifted = (from, t, start, end, arc, x = BAR) => carry(from, {x, y: -1.6}, ramp(t, start, end), arc);
+const grasp = (pose, cup, full, hold) => ({...cup, x: cup.x-pose.x, full, hold});
 
 // The head leads each pivot by a fraction of a beat. Step onto the planted foot.
 function atTheGlass(pose, t) {
@@ -701,12 +750,13 @@ function atTheGlass(pose, t) {
   pose.step = 2*Math.sin(pivot*TAU);
   pose.turn += .085*weight;
   pose.squash += .07*weight;
-  pose.look = [1.3*Math.max(weight, ramp(t,14.23,T.reach)), .75*weight];
+  pose.look = [pose.look[0]+1.3*Math.max(weight, ramp(t,14.23,T.reach)), .75*weight];
   if (t<T.reach) return;
   const reach = ramp(t, T.reach, T.lifted);
   pose.look = [1.3*(1-reach),.65];
   pose.grip = reach;
   pose.wings = [.25-.98*reach, .25-.98*reach+.35*Math.sin(reach*Math.PI)];
+  if (t>=T.lifted-.12) pose.mug = grasp(pose, lifted(SILL, t, T.reach, T.lifted, 3, LOOK), .8, ramp(t, T.lifted-.12, T.lifted));
   if (t>=T.lifted) {
     drink(pose, t, T.taste, T.tasted, pulse(t, T.lifted, T.taste, T.tasted, T.peek), .8);
     if (t>T.peek+.2) pose.eyes = "happy";
@@ -715,22 +765,22 @@ function atTheGlass(pose, t) {
 
 // A stretch, then back to the keys
 function settling(pose, t) {
-  const turn = ramp(t, 18.6, 18.95), stretch = pulse(t, 18.85, 19.1, 19.25, 19.6);
-  pose.look = [-1.7*turn, .9*turn];
-  pose.wings = [mix(.25, .85, ramp(t, 19.4, 19.95))+stretch, .28+stretch]; pose.squash = -.05*stretch;
+  const turn = ramp(t, 18.6, 18.95), stretch = pulse(t, 18.8, 19.1, 19.25, 19.6), type = ramp(t, 19.4, 19.95), rest = pose.wings[0];
+  pose.look = [mix(pose.look[0], -1.7, turn), .9*turn];
+  pose.wings = [rest+.6*type+stretch, rest+.03*type+stretch]; pose.squash += -.05*stretch;
 }
 
 function groundPose(pose, t) {
-  if (t<T.enter+.9 || t>T.end-.4) atTheKeys(pose, t);
+  if (t<T.enter+.9) atTheKeys(pose, t);
   else if (t<T.crouch) dancing(pose, t);
   if (t>=T.land && t<T.crouchBack) atTheBar(pose, t);
   if (t>=T.landBack && t<T.crouchHome) atTheGlass(pose, t);
-  if (t>T.landHome+.4) settling(pose, t);
+  if (t>18.6) settling(pose, t);
 }
 
 const blinkAt = [1.2, 3.6, 4.7, 7.6, 12.55, 18.75];
 const FLIGHTS = [[T.crouch, T.leap, T.land, HOME, BAR, 33], [T.crouchBack, T.leapBack, T.landBack, BAR, LOOK, 33], [T.crouchHome, T.leapHome, T.landHome, LOOK, HOME, 13]];
-function hermes(t) {
+function posed(t) {
   const x = t<T.leap || t>=T.leapHome ? HOME : t<T.leapBack ? BAR : LOOK;
   const pose = {x, y: 0, turn: 0, squash: 0, wings: [.25, .25], look: [0, 0], feet: 0, eyes: "open"};
   for (const flight of FLIGHTS) crossing(pose, t, flight);
@@ -738,6 +788,13 @@ function hermes(t) {
   if (pose.eyes==="open" && blinkAt.some(b => t>b && t<b+.13)) pose.eyes = "shut";
   // Light comes from whatever he faces.
   pose.rim = pose.x<150 ? -.9 : pose.x<300 ? .5 : .9;
+  return pose;
+}
+
+// The tips follow the shoulder a moment late, so a beat rolls out along the wing.
+function hermes(t) {
+  const pose = posed(t), before = posed((t+T.end-.045)%T.end).wings;
+  pose.trail = pose.wings.map((angle, i) => clamp(before[i]-angle, -.5, .5));
   return pose;
 }
 
@@ -759,12 +816,12 @@ function fullCup(t, pose) {
   if (pose.mug) return null;
   const held = {x: pose.x, y: pose.y-1.6};
   if (t<T.swap) return {...TRAY, full: ramp(t, T.pour+.15, T.poured)};
-  if (t<T.swapped) return {...carry(TRAY, held, ramp(t, T.swap, T.swapped), 7), full: 1, front: true};
+  if (t<T.swapped) return {...lifted(TRAY, t, T.swap, T.swapped, 7), full: 1, front: true};
   if (t<T.leapBack) return {...held, full: .8, front: true};
   if (t<T.landBack) return {...flown(t, pose, held, SILL, T.leapBack, T.landBack), full: .8, front: true};
   if (t<T.lifted) {
     const lift = ramp(t, T.reach, T.lifted);
-    return {...carry(SILL, held, lift, 3), full:.8, front:true, steams:.6*(1-lift)};
+    return {...lifted(SILL, t, T.reach, T.lifted, 3, LOOK), full:.8, front:true, steams:.6*(1-lift)};
   }
   if (t<T.leapHome) return {...held, full: .6, front: true};
   if (t<T.landHome) return {...flown(t, pose, held, GRAB, T.leapHome, T.landHome), full: .6, front: true};
@@ -845,9 +902,9 @@ function finish(width, height, floor) {
   veil.addColorStop(0, tone(PAPER, 1)); veil.addColorStop(.45, tone(PAPER, .8)); veil.addColorStop(1, tone(PAPER, 0));
   g.fillStyle = veil; g.fillRect(0, 0, width, height*.27);
   for (const side of [0, 1]) {
-    const edge = g.createLinearGradient(side ? width : 0, 0, side ? width*.88 : width*.12, 0);
+    const edge = g.createLinearGradient(side ? width : 0, 0, side ? width*.88 : width*.06, 0);
     edge.addColorStop(0, tone(PAPER, .8)); edge.addColorStop(1, tone(PAPER, 0));
-    g.fillStyle = edge; g.fillRect(side ? width*.88 : 0, 0, width*.12, height);
+    g.fillStyle = edge; g.fillRect(side ? width*.88 : 0, 0, side ? width*.12 : width*.06, height);
   }
 }
 
@@ -868,7 +925,7 @@ export function paint(context, width, height, ms, isNight) {
   city(t, cx, z, view);
   // The city dims while the racks draw their power. That also keeps the quick pan from flickering.
   if (haste) { g.setTransform(1, 0, 0, 1, 0, 0); box(0, 0, width, height, [.12, .93], haste*1.2); }
-  view(cx, 1); wall(1-haste); cable(t); plaque(); desk(t); racks(t, haste); bar(t);
+  view(cx, 1); wall(1-haste); cable(t); plaque(t); desk(t); racks(t, haste); bar(t);
   const pose = hermes(t), cups = mugs(t, pose);
   for (const m of cups) if (!m.front) cup(m.x, m.y, m.turn, m.full);
   steam(SPOUT[0], -23, t, pulse(t, T.pour+.4, 5.6, T.swap, T.swap+.3));
