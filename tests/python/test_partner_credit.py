@@ -7,12 +7,9 @@ summary and in the project's entry. Every other page calls the project a capston
 import re
 import unittest
 
-import test_links as checks
+import pypdf
 
-try:
-    import pypdf
-except ImportError:  # pragma: no cover - optional dependency
-    pypdf = None
+import test_links as checks
 
 PARTNER = re.compile(r"american\s*family|am\W?fam\b", re.I)
 CREDITS = {"projects/digital-mailroom.html": 1, "resume.html": 2}
@@ -37,7 +34,6 @@ class PartnerCreditTests(unittest.TestCase):
         kicker = re.search(r"\[([^\]]+)\]\{\.kicker\}", source).group(1)
         self.assertNotRegex(kicker, PARTNER)
 
-    @unittest.skipIf(pypdf is None, "pypdf not installed")
     def test_the_resume_pdf_matches_the_page(self):
         reader = pypdf.PdfReader(str(checks.DOCS / "assets" / "Jack_Burleson_Resume.pdf"))
         text = re.sub(r"\s+", "", "".join(page.extract_text() for page in reader.pages))
