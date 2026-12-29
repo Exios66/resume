@@ -126,9 +126,8 @@ function steam(x,y,time) {
   }
 }
 
-function draw(time) {
-  const mid = width/2, left = 9, right = width-47;
-  const home = left+52, counter = right-10;
+function workshop(left, right, time) {
+  const mid = width/2;
   rect(0,0,0,width,76);
   rect(2,0,65,width,1);
   for (let x=3;x<width;x+=7) rect(1,x,69,3,1);
@@ -147,7 +146,10 @@ function draw(time) {
   }
   terminal(left,time);
   machine(right,time);
+}
 
+function coffeeBreak(left, right, time) {
+  const home = left+52, counter = right-10;
   // Four little hops each way. The owl pauses to watch the pour and carries the cup home.
   const going = time<6200;
   const leg = Math.min(1,Math.max(0,(time-(going ? 1100 : 6200))/1920));
@@ -158,6 +160,11 @@ function draw(time) {
   const carrying = (time>=850 && time<3130) || (time>=4900 && time<8380);
   const turn = time<850 || time>=8120 ? -1 : time<5000 ? 1 : time<6150 ? 0 : -1;
   owl(x,jump,turn,time,sip,carrying);
+  moveCup(left, right, time, x, jump, sip);
+  if (time>=5500 && time<6300) sprite(heart,counter-2,29-Math.floor((time-5500)/95));
+}
+
+function moveCup(left, right, time, x, jump, sip) {
   // Ease the cup into the wings, onto the drip tray and back to the desk.
   const ramp = (start, end) => Math.max(0,Math.min(1,(time-start)/(end-start)));
   const atDesk = 1-ramp(700,1050)+ramp(8120,8500);
@@ -168,7 +175,12 @@ function draw(time) {
   const cupY = Math.round(52+held*(3-jump-5*lift));
   sprite(cup,cupX,cupY);
   if (time>=4300 && time<8500 && !sip) steam(cupX+2,cupY-2,time);
-  if (time>=5500 && time<6300) sprite(heart,counter-2,29-Math.floor((time-5500)/95));
+}
+
+function draw(time) {
+  const left = 9, right = width-47;
+  workshop(left, right, time);
+  coffeeBreak(left, right, time);
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(grid,0,0,canvas.width,canvas.height);
   ctx.fillStyle = dots;
