@@ -8918,6 +8918,8 @@ def test_the_museum_button_leads_from_the_page_into_the_museum(site, name, motio
             card, button = door.bounding_box(), door.get_by_role("link", name="Enter the museum").bounding_box()
             shown = door.locator(".arcade figure:visible")
             assert shown.count() == (3 if width == 375 else 5), width
+            # A phone leaves out the plan of the floors, to keep the card short.
+            assert door.locator(".museum-door-plan").is_visible() == (width != 375), width
             windows = [shown.nth(i).locator("img").bounding_box() for i in range(shown.count())]
             floors = [shown.nth(i).locator("figcaption").bounding_box() for i in range(shown.count())]
             # The windows stand side by side on one floor, and nothing spills out of the card.
