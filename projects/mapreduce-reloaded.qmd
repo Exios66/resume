@@ -64,7 +64,7 @@ The diagram shows the core task and shuffle path only. It does not attempt to dr
 
 **One contract, two languages.** Go and Python share a gRPC and protobuf message contract, a documented on-disk record format with a checksum on every block, and a fixed FNV-1a partition hash implemented in both languages. Language-specific hash behavior is not the contract: shared test vectors and golden files hold both implementations to the same bytes for uncompressed jobs.
 
-**Small, reviewable steps.** One pull request per change: 231 merged by version 0.6.0, with 29 design records. Six CircleCI checks gate `main`.
+**Small, reviewable steps.** One pull request per change: 231 merged by version 0.6.0, with [29 design records](https://github.com/Exios66/MapReduce-Reloaded/tree/d1063827b96823851c6a1e9e41a3d5ca235950b7/docs/design). The final report still gives the mid-November counts, 223 and 24. Six CircleCI checks gate `main`.
 
 ## What I built
 

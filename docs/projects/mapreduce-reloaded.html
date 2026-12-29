@@ -167,7 +167,7 @@ ul.task-list li input[type="checkbox"] {
 <p>The diagram shows the core task and shuffle path only. It does not attempt to draw the S3 backend, the Python coordinator and workers, or the benchmark harness.</p>
 <p><strong>A single-machine oracle first.</strong> The first working version runs the whole job in one process (<code translate="no">mr run -local</code>). Every later version, distributed or fault tolerant, must produce exactly the same output files. The tests check each version against it.</p>
 <p><strong>One contract, two languages.</strong> Go and Python share a gRPC and protobuf message contract, a documented on-disk record format with a checksum on every block, and a fixed FNV-1a partition hash implemented in both languages. Language-specific hash behavior is not the contract: shared test vectors and golden files hold both implementations to the same bytes for uncompressed jobs.</p>
-<p><strong>Small, reviewable steps.</strong> One pull request per change: 231 merged by version 0.6.0, with 29 design records. Six CircleCI checks gate <code translate="no">main</code>.</p>
+<p><strong>Small, reviewable steps.</strong> One pull request per change: 231 merged by version 0.6.0, with <a href="https://github.com/Exios66/MapReduce-Reloaded/tree/d1063827b96823851c6a1e9e41a3d5ca235950b7/docs/design">29 design records⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>. The final report still gives the mid-November counts, 223 and 24. Six CircleCI checks gate <code translate="no">main</code>.</p>
 <h2 id="what-i-built">What I built</h2>
 <p>Section numbers such as §3.3 refer to the paper.</p>
 <ul>
