@@ -46,24 +46,27 @@ services:
         destination: https://www.linkedin.com/in/jackjburleson
 
     headers:
-      # Cache rules. No file matches two of them, because Render's docs don't say which rule would win.
+      # Cache rules. No file matches two with different times, because Render's docs don't say which would win.
+      # tests/python/test_render_blueprint.py checks that against every published file.
       #
       # One year: scripts, styles and museum data. The pages ask for these with a content hash
-      # (?v=... or in the file name), so a new deploy uses a new address. The one exception is
-      # Quarto's clipboard.min.js, which only changes with a Quarto upgrade.
-      - path: /*.css
+      # (?v=... or in the file name), so a new deploy uses a new address.
+      - path: /styles.css
         name: Cache-Control
         value: public, max-age=31536000, immutable
-      - path: /**/*.css
+      - path: /assets/**/*.css
         name: Cache-Control
         value: public, max-age=31536000, immutable
-      - path: /**/*.js
+      - path: /assets/**/*.js
         name: Cache-Control
         value: public, max-age=31536000, immutable
-      - path: /**/*.json
+      - path: /assets/**/*.json
         name: Cache-Control
         value: public, max-age=31536000, immutable
-      - path: /**/*.bin
+      - path: /assets/**/*.bin
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /site_libs/**/*.css
         name: Cache-Control
         value: public, max-age=31536000, immutable
       # One week: fonts. They have no hash, but rarely change.
@@ -85,6 +88,10 @@ services:
         name: Cache-Control
         value: public, max-age=3600, stale-while-revalidate=604800
       # Ten minutes, as today: pages, the search index, the résumé PDF and the clips, so edits show quickly.
+      # Quarto's own scripts too, because the pages ask for them without a hash.
+      - path: /site_libs/**/*.js
+        name: Cache-Control
+        value: public, max-age=600
       - path: /
         name: Cache-Control
         value: public, max-age=600
@@ -94,7 +101,7 @@ services:
       - path: /**/*.html
         name: Cache-Control
         value: public, max-age=600
-      - path: /*.json
+      - path: /search-index.json
         name: Cache-Control
         value: public, max-age=600
       - path: /**/*.pdf
