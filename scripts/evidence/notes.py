@@ -11,9 +11,12 @@ branch both are gitignored working copies that this script fills and publishes:
     python3 scripts/evidence/notes.py push -m "Say what #270 changed"   # publish your .10x edits
 
 ``pull`` keeps your edits: a file changed on both sides is merged, and lines that clash are left
-between conflict markers for you to settle. ``push`` pulls first, then adds one commit to the branch;
-it never rewrites it. Fetching goes through a small repository of its own inside ``.git``, so your
-checkout, index and branches are untouched and a shallow clone stays small.
+between conflict markers for you to settle. Where markers cannot show it (a file deleted on one side, a
+picture), the other version is put beside yours as ``<name>.theirs``. ``push`` publishes nothing until
+the markers and those files are gone. It pulls first, then adds one commit to the branch;
+it never rewrites it, and it refuses text that looks like a password, key, token or session link.
+Fetching goes through a small repository of its own inside ``.git``, so your checkout, index and
+branches are untouched and a shallow clone stays small.
 The branch is public with the repository, so read your changes before you publish them.
 """
 from __future__ import annotations
@@ -33,6 +36,13 @@ FOLDERS = (".10x", ".autoresearch")
 SCRATCH = ".10x/evidence/"  # captures on their way to reviews/, published by publish.py
 BINARY = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".mp4", ".webm", ".mov", ".log", ".zip", ".pdf"}
 PRIVATE = re.compile(rb"claude\.ai/code/session_[0-9A-Za-z]{6,}")
+TRAILER = re.compile(r"^(Claude-Session|Co-Authored-By):", re.I | re.M)
+# The usual shapes of a credential: a vendor's prefix, a private key, a signed web token, or a long value given to a telling name.
+SECRET = re.compile(rb"""(?<![A-Za-z0-9])(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|glpat-[\w-]{20,}|sk-[\w-]{20,}|[sr]k_live_\w{16,}
+    |hf_[A-Za-z0-9]{20,}|A[KS]IA[0-9A-Z]{16}|AIza[\w-]{30,}|xox[a-z]-[\w-]{10,}|npm_[A-Za-z0-9]{30,}|eyJ[\w-]{15,}\.eyJ[\w-]{10,})
+    |-----BEGIN\ [A-Z ]*PRIVATE\ KEY
+    |(?i:password|passwd|secret|token|api[_-]?key|access[_-]?key)["']?\s*[:=]\s*["']?(?=[\w/+.-]*[0-9])[\w/+-]{16,}""", re.X)
+THEIRS = ".theirs"  # the other side of a clash that markers cannot show; push refuses while it is there
 CONFLICT = re.compile(rb"^(<{7}|>{7}) ", re.M)
 Files = dict[str, str]  # path -> blob id
 
@@ -61,6 +71,10 @@ class Notes:
 
     def git(self, *args: str, **kwargs) -> bytes:
         return self._run("git", f"--git-dir={self.dir}", *args, **kwargs)
+
+    def tracked(self, folders: list[str]) -> str:
+        """A file of the notes that this branch still tracks, if there is one."""
+        return self._run("git", "ls-files", "--", *folders).decode().split("\n")[0]
 
     def fetch(self) -> None:
         self.git("fetch", "--quiet", "--depth=1", "--filter=blob:none", self.url, f"+refs/heads/{BRANCH}:refs/heads/{BRANCH}")
@@ -105,10 +119,17 @@ class Notes:
             env["GIT_INDEX_FILE"] = str(Path(scratch) / "checkout")
             self.git(f"--work-tree={self.root}", "-c", "core.autocrlf=false", "read-tree", "--reset", "-u", tree, env=env)
 
+    def settle(self, name: str, mine: str | None, base: str | None, theirs: str | None) -> bool:
+        """Merge a file both sides changed. False when a person must decide; the working copy then shows both sides,
+        so that a later pull or push cannot mistake an open clash for a decision."""
+        if mine and base and theirs and Path(name).suffix.lower() not in BINARY:
+            return self.merge(name, mine, base, theirs)
+        beside = self.root / f"{name}{THEIRS}"
+        beside.parent.mkdir(parents=True, exist_ok=True)
+        beside.write_bytes(self.read(theirs) if theirs else f"{name} was deleted on the {BRANCH} branch.\n".encode())
+        return False
+
     def merge(self, name: str, mine: str, base: str, theirs: str) -> bool:
-        """Merge a file both sides changed into the working copy. False when lines clash or it is not text."""
-        if Path(name).suffix.lower() in BINARY:
-            return False
         with tempfile.TemporaryDirectory() as scratch:
             paths = [Path(scratch) / part for part in ("mine", "base", "theirs")]
             for path, blob in zip(paths, (mine, base, theirs)):
@@ -140,8 +161,7 @@ class Notes:
             if name not in theirs:
                 (self.root / name).unlink()
         both = [name for name in news if name not in untouched]
-        clash = [name for name in both if not (name in mine and name in theirs and name in base)
-                 or not self.merge(name, mine[name], base[name], theirs[name])]
+        clash = [name for name in both if not self.settle(name, mine.get(name), base.get(name), theirs.get(name))]
         self.set_base(folder, self.tip)
         return clash
 
@@ -153,23 +173,28 @@ class Notes:
         return {name: mine.get(name) for name in sorted({*mine, *base}) if mine.get(name) != base.get(name)}
 
     def check(self, changes: dict[str, str | None]) -> None:
-        for name, blob in changes.items():
-            if not blob:
-                continue
-            path = self.root / name
-            if REFUSED.search(name):
-                sys.exit(f"refusing {name}: it looks like a secret")
-            if path.stat().st_size > LARGE:
-                sys.exit(f"refusing {name}: over 50 MB")
-            if path.suffix.lower() in BINARY:
-                if name.startswith(".10x/"):
-                    sys.exit(f"refusing {name}: publish captures with scripts/evidence/publish.py")
-                continue
-            text = path.read_bytes()
-            if CONFLICT.search(text):
-                sys.exit(f"refusing {name}: it still has conflict markers")
-            if PRIVATE.search(text):
-                sys.exit(f"refusing {name}: it holds a session link")
+        """Stop before anything goes public that should not. A push cannot be taken back."""
+        for name in (name for name, blob in changes.items() if blob):
+            if why := self.objection(name):
+                sys.exit(f"refusing {name}: {why}")
+
+    def objection(self, name: str) -> str:
+        path = self.root / name
+        if name.endswith(THEIRS):
+            return "it is the other side of a clash. Settle the file it stands beside, then delete this one"
+        if REFUSED.search(name):
+            return "it looks like a secret"
+        if path.stat().st_size > LARGE:
+            return "over 50 MB"
+        if path.suffix.lower() in BINARY:
+            return "publish captures with scripts/evidence/publish.py" if name.startswith(".10x/") else ""
+        text = path.read_bytes()
+        for pattern, why in ((CONFLICT, "still has a conflict marker"), (PRIVATE, "holds a session link"),
+                             (SECRET, "holds what looks like a password, key or token")):
+            if found := pattern.search(text):
+                line = text.count(b"\n", 0, found.start()) + 1
+                return f"line {line} {why}"  # never the value itself
+        return ""
 
     def push(self, changes: dict[str, str | None], message: str) -> str:
         with tempfile.TemporaryDirectory() as scratch:
@@ -189,53 +214,60 @@ class Notes:
         return commit
 
 
-def main(argv: list[str] | None = None) -> int:
+def arguments(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("command", choices=["pull", "push", "status"])
     parser.add_argument("folders", nargs="*", metavar="folder", help=f"{' or '.join(FOLDERS)} (default .10x)")
-    parser.add_argument("-m", "--message", help="push: what changed, for the commit")
+    parser.add_argument("-m", "--message", default="", help="push: what changed, for the commit")
     parser.add_argument("--remote", default="origin")
     parser.add_argument("--timeout", type=int, default=600, help="seconds one git command may take")
     args = parser.parse_args(argv)
-    folders = [folder.strip("/") for folder in args.folders] or [FOLDERS[0]]
-    if unknown := [folder for folder in folders if folder not in FOLDERS]:
+    args.folders = [folder.strip("/") for folder in args.folders] or [FOLDERS[0]]
+    if unknown := [folder for folder in args.folders if folder not in FOLDERS]:
         parser.error(f"{unknown[0]} is not one of {', '.join(FOLDERS)}")
-    if args.command == "push" and not (args.message or "").strip():
-        parser.error("push needs -m \"what changed\"")
-    if args.command == "push" and (PRIVATE.search(args.message.encode()) or re.search(r"^(Claude-Session|Co-Authored-By):", args.message, re.I | re.M)):
-        sys.exit("refusing the message: no session links or co-author trailers")
+    if args.command == "push" and not args.message.strip():
+        parser.error('push needs -m "what changed"')
+    if PRIVATE.search(args.message.encode()) or TRAILER.search(args.message):
+        parser.error("no session links or co-author trailers in the message")
+    return args
 
-    notes = Notes(args.remote, args.timeout)
-    tracked = notes._run("git", "ls-files", "--", *folders).decode().split("\n")[0]
-    if tracked:
-        sys.exit(f"{tracked} is tracked on this branch, which is older than the move of the notes to {BRANCH}. "
-                 "Merge main first; until then the notes here are plain files of the branch.")
-    if args.command == "status":
-        for folder in folders:
-            for name, blob in notes.changes(folder).items():
-                print(f"{'changed' if blob else 'deleted'}  {name}")
-        return 0
 
-    notes.fetch()
-    clash = [name for folder in folders for name in notes.pull(folder)]
-    for name in clash:
-        print(f"CONFLICT {name}: changed here and on {BRANCH}; settle it, then push")
-    if clash:
-        return 1
-    if args.command == "pull":
-        print(f"{', '.join(folders)}: up to date with {BRANCH} at {notes.tip[:12]}.")
-        return 0
+def publish_changes(notes: Notes, folders: list[str], message: str) -> None:
     changes = {name: blob for folder in folders for name, blob in notes.changes(folder).items()}
     if not changes:
         print("Nothing to publish.")
-        return 0
+        return
     notes.check(changes)
-    commit = notes.push(changes, args.message)
+    commit = notes.push(changes, message)
     for folder in folders:
         notes.set_base(folder, commit)
     for name, blob in changes.items():
         print(f"{'published' if blob else 'deleted'}  {name}")
     print(f"Pushed {commit[:12]} to {BRANCH}.")
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = arguments(argv)
+    notes = Notes(args.remote, args.timeout)
+    tracked = notes.tracked(args.folders)
+    if tracked:
+        sys.exit(f"{tracked} is tracked on this branch, which is older than the move of the notes to {BRANCH}. "
+                 "Merge main first; until then the notes here are plain files of the branch.")
+    if args.command == "status":
+        for name, blob in ((name, blob) for folder in args.folders for name, blob in notes.changes(folder).items()):
+            print(f"{'changed' if blob else 'deleted'}  {name}")
+        return 0
+
+    notes.fetch()
+    clash = [name for folder in args.folders for name in notes.pull(folder)]
+    for name in clash:
+        print(f"CONFLICT {name}: changed here and on {BRANCH}; settle it, then push")
+    if clash:
+        return 1
+    if args.command == "push":
+        publish_changes(notes, args.folders, args.message)
+    else:
+        print(f"{', '.join(args.folders)}: up to date with {BRANCH} at {notes.tip[:12]}.")
     return 0
 
 

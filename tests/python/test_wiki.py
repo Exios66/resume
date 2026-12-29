@@ -231,7 +231,7 @@ def test_notes_edited_in_two_places_are_merged_and_clashes_are_never_published(s
     tip = git(remote, "rev-parse", "evidence")
     clash = notes(b, "push", "-m", "b")
     assert clash.returncode == 1 and f"CONFLICT {now}" in clash.stdout
-    assert "conflict markers" in notes(b, "push", "-m", "b").stderr
+    assert "conflict marker" in notes(b, "push", "-m", "b").stderr
     assert git(remote, "rev-parse", "evidence") == tip
     (b / now).write_text("settled\n")
     assert notes(b, "push", "-m", "b").returncode == 0 and git(remote, "show", f"evidence:{now}") == "settled"
@@ -240,7 +240,38 @@ def test_notes_edited_in_two_places_are_merged_and_clashes_are_never_published(s
     (a / now).unlink()
     (b / now).write_text("newer\n")
     assert notes(b, "push", "-m", "b").returncode == 0
-    assert f"CONFLICT {now}" in notes(a, "push", "-m", "a").stdout and git(remote, "show", f"evidence:{now}") == "newer"
+    assert f"CONFLICT {now}" in notes(a, "push", "-m", "a").stdout
+    # Saying it once is not enough: a session start may have been the one that heard it.
+    assert notes(a, "pull").returncode == 0
+    refused = notes(a, "push", "-m", "a")
+    assert refused.returncode == 1 and "other side of a clash" in refused.stderr
+    assert git(remote, "show", f"evidence:{now}") == "newer" == (a / f"{now}.theirs").read_text().strip()
+    (a / f"{now}.theirs").rename(a / now)
+    assert "Nothing to publish" in notes(a, "push", "-m", "a").stdout
+
+
+def test_clashes_that_markers_cannot_show_wait_for_a_person(shared):
+    """The same new file on both sides, a changed picture, and an edit to a file that was deleted meanwhile."""
+    remote, a, b = shared
+    new, shot, old = ".10x/new.md", ".autoresearch/shot.png", ".10x/old.md"
+    for checkout in (a, b):
+        assert notes(checkout, "pull", ".10x", ".autoresearch").returncode == 0
+        (checkout / new).write_text(f"from {checkout.name}\n")
+        (checkout / shot).write_bytes(checkout.name.encode())
+    (a / old).unlink()
+    (b / old).write_text("edited\n")
+    assert notes(a, "push", ".10x", ".autoresearch", "-m", "a").returncode == 0
+    tip = git(remote, "rev-parse", "evidence")
+    clash = notes(b, "push", ".10x", ".autoresearch", "-m", "b")
+    assert clash.returncode == 1 and clash.stdout.count("CONFLICT") == 3
+    assert (b / new).read_text() == "from b\n" and (b / f"{new}.theirs").read_text() == "from a\n"
+    assert (b / shot).read_bytes() == b"b" and (b / f"{shot}.theirs").read_bytes() == b"a"
+    assert (b / old).read_text() == "edited\n" and "deleted" in (b / f"{old}.theirs").read_text()
+    assert notes(b, "push", ".10x", ".autoresearch", "-m", "b").returncode == 1 and git(remote, "rev-parse", "evidence") == tip
+    for name in (new, shot, old):
+        (b / f"{name}.theirs").unlink()
+    assert notes(b, "push", ".10x", ".autoresearch", "-m", "b").returncode == 0
+    assert git(remote, "show", f"evidence:{new}") == "from b" and git(remote, "show", f"evidence:{old}") == "edited"
 
 
 def test_a_removed_copy_is_fetched_again_and_never_published_as_a_deletion(shared):
@@ -266,6 +297,11 @@ def test_a_copy_of_unknown_age_is_not_overwritten(shared):
     (".10x/shot.png", b"png", "publish.py"),
     (".10x/.env", b"TOKEN=x", "looks like a secret"),
     (".10x/log.md", b"see https://claude.ai/code/session_" + b"0123456789abc", "session link"),
+    # Put together here, so that no scanner takes this file for the leak.
+    (".10x/log.md", b"ok\n$ GH_TOKEN=" + b"ghp_" + b"a1" * 18 + b" gh api user", "line 2 holds what looks like a password, key or token"),
+    (".10x/log.md", b"x-" + b"sk-" + b"ant-" + b"b2" * 20, "password, key or token"),
+    (".10x/log.md", b"{\"api_key\": \"" + b"c3" * 12 + b"\"}", "password, key or token"),
+    (".10x/log.md", b"-----BEGIN " + b"OPENSSH PRIVATE KEY-----", "password, key or token"),
 ])
 def test_notes_that_must_not_be_public_are_refused(shared, name, content, why):
     remote, a, _ = shared
@@ -274,7 +310,18 @@ def test_notes_that_must_not_be_public_are_refused(shared, name, content, why):
     (a / name).write_bytes(content)
     result = notes(a, "push", "-m", "x")
     assert result.returncode == 1 and why in result.stderr
+    assert content.split()[-1].decode(errors="replace") not in result.stderr or name.endswith((".png", ".env"))
     assert git(remote, "rev-parse", "evidence") == tip
+
+
+def test_ordinary_notes_are_not_taken_for_secrets(shared):
+    """Names such as risk-model-…, commit ids and hashes fill these notes."""
+    remote, a, _ = shared
+    assert notes(a, "pull").returncode == 0
+    (a / ".10x/log.md").write_text("`shots/run-214-telematics-risk-model-1280-dark-focus-p30.png` sha256 " + "ab12" * 16
+                                   + "\nThe token budget: 120000. Set GH_TOKEN=<your token>, or token = os.environ\n")
+    assert notes(a, "push", "-m", "x").returncode == 0
+    assert "risk-model" in git(remote, "show", "evidence:.10x/log.md")
 
 
 def test_a_branch_that_still_tracks_the_notes_is_left_alone(shared):

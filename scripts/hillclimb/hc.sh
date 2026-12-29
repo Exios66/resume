@@ -44,6 +44,7 @@ HERE="scripts/hillclimb"
 SNAP=.autoresearch   # gitignored working copy; it lives on the evidence branch (scripts/evidence/notes.py)
 EVID=.hillclimb-evidence
 SHOTS=.hillclimb-shots
+LIVING="autoresearch.md:session-notes.md autoresearch.ideas.md:ideas-backlog.md autoresearch.jsonl:session-log.jsonl autoresearch.probes.jsonl:probe-log.jsonl"   # living file:its name in the snapshot
 QUARTO_BIN="${QUARTO:-$(command -v quarto || echo /opt/quarto/quarto-1.10.19/bin/quarto)}"
 # Use the same explicit override or Playwright default cache as setup-agent.sh.
 
@@ -67,6 +68,27 @@ archive_shots() {
     fi
   done
   echo "archived $(ls "$SHOTS"/run-"$run"-* | wc -l | tr -d ' ') screenshot(s) to $SNAP/screenshots/ (publish them after hc.sh snapshot)"
+}
+
+# Copy the living files into the snapshot. $EVID/restored/ keeps what each one was last in step with: when the
+# snapshot has moved on since (another checkout published), its news is merged in first instead of overwritten.
+living_to_snapshot() {
+  local pair living snap origin union
+  mkdir -p "$SNAP" "$EVID/restored"
+  for pair in $LIVING; do
+    living=${pair%%:*}; snap="$SNAP/${pair##*:}"; origin="$EVID/restored/${pair##*:}"
+    [ -f "$living" ] || continue
+    if [ -f "$origin" ] && [ -f "$snap" ] && ! cmp -s "$origin" "$snap"; then
+      union=''; case "$living" in *.jsonl) union=--union ;; esac   # logs only grow: keep the lines of both
+      if ! git merge-file $union -L yours -L "last in step" -L evidence "$living" "$origin" "$snap"; then
+        cp "$snap" "$origin"
+        echo "REFUSED: $living clashes with what another checkout published. Settle the marked lines, then run hc.sh snapshot again."; return 1
+      fi
+    elif [ ! -f "$origin" ] && [ -f "$snap" ] && ! cmp -s "$living" "$snap"; then
+      echo "NOTE: $living did not come from the snapshot and replaces the published $snap (the evidence branch keeps the old one)."
+    fi
+    cp "$living" "$snap"; cp "$living" "$origin"
+  done
 }
 
 # Quarto rewrites every <lastmod> on each render. Keep docs/sitemap.xml unless its pages changed.
@@ -302,10 +324,8 @@ for line in open(sys.argv[1]):
   next) shift; python3 "$HERE/priorities.py" "$@" ;;
   snapshot)
     python3 scripts/evidence/notes.py pull "$SNAP"
+    living_to_snapshot
     mkdir -p "$SNAP/evidence"
-    for pair in autoresearch.md:session-notes.md autoresearch.ideas.md:ideas-backlog.md autoresearch.jsonl:session-log.jsonl autoresearch.probes.jsonl:probe-log.jsonl; do
-      [ -f "${pair%%:*}" ] && cp "${pair%%:*}" "$SNAP/${pair##*:}"
-    done
     cp "$EVID"/*.md "$SNAP/evidence/" 2>/dev/null || true
     cp "$EVID"/*.attest.jsonl "$SNAP/evidence/" 2>/dev/null || true
     # Verify records for logged runs (small JSON) travel with the evidence; ad hoc records stay local.
@@ -314,8 +334,11 @@ for line in open(sys.argv[1]):
     echo "Read those files, then publish them: python3 scripts/evidence/notes.py push $SNAP -m \"<what this snapshot adds>\"" ;;
   restore)
     python3 scripts/evidence/notes.py pull "$SNAP"
-    for pair in autoresearch.md:session-notes.md autoresearch.ideas.md:ideas-backlog.md autoresearch.jsonl:session-log.jsonl autoresearch.probes.jsonl:probe-log.jsonl; do
-      if [ -f "$SNAP/${pair##*:}" ] && [ ! -f "${pair%%:*}" ]; then cp "$SNAP/${pair##*:}" "${pair%%:*}"; echo "restored ${pair%%:*}"; fi
+    mkdir -p "$EVID/restored"
+    for pair in $LIVING; do
+      if [ -f "$SNAP/${pair##*:}" ] && [ ! -f "${pair%%:*}" ]; then
+        cp "$SNAP/${pair##*:}" "${pair%%:*}"; cp "$SNAP/${pair##*:}" "$EVID/restored/${pair##*:}"; echo "restored ${pair%%:*}"
+      fi
     done ;;
   *) sed -n '2,39p' "$0"; exit 2 ;;
 esac
