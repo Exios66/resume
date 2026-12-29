@@ -15,7 +15,7 @@ const engines = (process.env.ENGINES || "chromium").split(",");
         await page.goto("http://127.0.0.1:8729/emergence.html");
         await page.locator(".login").click();
         await page.locator(".museum-entry").click();
-        await page.waitForFunction(() => document.querySelector(".caption").textContent.startsWith("Drag"));
+        await page.waitForFunction(() => document.querySelector(".caption").textContent.includes("Drag to turn"));
         await page.locator(".aquarium").click();
         await page.locator('[data-space="6"]').waitFor();
         await page.evaluate(() => {

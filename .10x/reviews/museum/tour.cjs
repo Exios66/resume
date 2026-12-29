@@ -90,7 +90,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await command("neuron", 3800);
   chapter("Enter the Museum of Emergence");
   await command("museum", 300);
-  await page.waitForFunction(() => document.querySelector(".rotunda .caption").textContent.startsWith("Drag"));
+  await page.waitForFunction(() => document.querySelector(".rotunda .caption").textContent.includes("Drag to turn"));
   await wait(2500);
   chapter("Ambient sound, generated in the browser");
   await click(".sound");

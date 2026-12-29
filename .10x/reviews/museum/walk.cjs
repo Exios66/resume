@@ -12,7 +12,7 @@ const assert=require('node:assert/strict');
  await page.goto('http://127.0.0.1:8729/emergence.html');
  await page.locator('.login').click();
  await page.locator('.museum-entry').click();
- await page.waitForFunction(()=>document.querySelector('.caption').textContent.startsWith('Drag'));
+ await page.waitForFunction(()=>document.querySelector('.caption').textContent.includes('Drag to turn'));
  const shot=async name=>{if(engine==='chromium')await page.screenshot({path:'.10x/reviews/museum/'+width+'-'+colorScheme+'-'+name+'.png'})};
  await shot('tour');
  await page.locator('.walk').click();
