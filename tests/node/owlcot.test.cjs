@@ -164,7 +164,7 @@ test('Hermes leaves the cup on the sill throughout the pivot', () => {
   }
 });
 
-/** The dots of each sharp word in a frame, drawn on the wall's own grid. The sign outside says MADISON. */
+/** The dots of each sharp word in a frame, drawn on the wall's own grid. */
 function words(calls) {
   const found = [];
   calls.forEach(([name, ...transform], i) => {
@@ -174,13 +174,13 @@ function words(calls) {
     if (dots.length) found.push(dots);
   });
   const word = (columns, rows) => found.find((dots) => { const size = [0, 1].map((axis) => span(dots, axis)).map(([from, to]) => to - from); return size[0] === columns && size[1] === rows; });
-  return { madison: word(28, 5), alumni: word(25, 5), title: word(45, 7) || word(55, 7) };
+  return { alumni: word(25, 5), title: word(45, 7) || word(55, 7), count: found.length };
 }
 const span = (dots, axis) => [Math.min(...dots.map((dot) => dot[axis])), Math.max(...dots.map((dot) => dot[axis])) + 1];
 
 test('the Morningstar title lands on whole dots inside the monitor, on a phone and on a desktop', () => {
   for (const [width, columns] of [[184, 45], [192, 45], [224, 55], [280, 55]]) {
-    for (const ms of [0, 900, 1700, 1900, 2300, 25600, 26000, 26300, 26700]) {
+    for (const ms of [900, 1300, 1700, 1900, 2300]) {
       const { calls } = record(ms, true, width);
       const { alumni, title } = words(calls);
       assert.ok(alumni && title, `both words at ${width} dots, ${ms} ms`);
@@ -207,9 +207,9 @@ function chartLine(calls) {
 }
 
 test('the chart shares the screen with the title and climbs as he types', () => {
-  const lengths = [0, 900, 1700].map((ms) => chartLine(record(ms).calls).length);
+  const lengths = [300, 900, 1700].map((ms) => chartLine(record(ms).calls).length);
   assert.ok(lengths[0] < lengths[1] && lengths[1] < lengths[2] && lengths[2] < 64, `it grows as he types: ${lengths}`);
-  for (const ms of [1900, 2300, 25600, 26300]) {
+  for (const ms of [1900, 2300]) {
     const line = chartLine(record(ms).calls), heights = line.map(([, height]) => height);
     assert.equal(line.length, 64, `whole line at ${ms} ms`);
     [72.3, 32.9].forEach((value, axis) => assert.ok(Math.abs(line.at(-1)[axis] - value) < 1e-6, 'it ends at the top right'));
@@ -233,25 +233,10 @@ test('his signature sits under ALUMNI inside the plaque, at every width', () => 
   assert.equal(record(9000).signature, null, 'nothing to engrave at the bar');
 });
 
-test('he looks out at the city for a good while, and the sign outside stays whole', () => {
+test('he looks out at the city for a good while', () => {
   // The collar across his back shows only while he faces the glass.
   for (let ms = 13600; ms <= 17200; ms += 100) {
     assert.ok(record(ms).calls.some(([name, x, y]) => name === 'moveTo' && x === -9 && y === -17.4), `he faces the glass at ${ms} ms`);
-  }
-  for (const width of [184, 224, 280]) {
-    for (let ms = 13600; ms <= 23900; ms += 300) {
-      const { calls } = record(ms, true, width);
-      const { madison } = words(calls);
-      assert.ok(madison, `MADISON at ${width} dots, ${ms} ms`);
-      const [left, right] = span(madison, 0);
-      assert.ok(left > 0 && right < width);
-      // No window post crosses it.
-      calls.forEach(([name, x, y, w, h], i) => {
-        if (name !== 'fillRect' || y !== -190 || w !== 1.4 || h !== 190) return;
-        const [, zoom, , , , dx] = calls.slice(0, i).findLast(([set, scale]) => set === 'setTransform' && scale !== 1);
-        assert.ok((x + w)*zoom + dx < left || x*zoom + dx > right, `post at ${width} dots, ${ms} ms`);
-      });
-    }
   }
 });
 
@@ -313,5 +298,19 @@ test('the landmarks stay while any of them is in the frame', () => {
       seen += at >= 0;
     }
     assert.ok(seen > 40);
+  }
+});
+
+test('Morningstar writes itself in as he types, and is off the screen long before he comes back', () => {
+  const chart = (calls) => calls.some(([name, x, y]) => name === 'moveTo' && Math.abs(x - 48.9) < 1e-6 && Math.abs(y + 22.1) < 1e-6);
+  for (const width of [184, 224]) {
+    for (let ms = 800; ms <= 2900; ms += 100) assert.ok(words(record(ms, true, width).calls).title, `written at ${ms} ms`);
+    for (let ms = 3500; ms <= scene.cycle + 100; ms += 100) {
+      const { calls } = record(ms, true, width);
+      assert.equal(words(calls).title, undefined, `gone at ${ms} ms`);
+      assert.ok(!chart(calls), `no chart at ${ms} ms`);
+      // Only the plaque's own lettering is left, so no half-written title either.
+      assert.equal(words(calls).count, 1, `an empty prompt at ${ms} ms`);
+    }
   }
 });

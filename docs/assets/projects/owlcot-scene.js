@@ -6,11 +6,11 @@ export const poster = 9600;
 
 const TAU = Math.PI*2;
 const HOME = 104, LOOK = 160, RACKS = 218, BAR = 334;
-const T = {enter: 2.05, racks: 3.1, pour: 4.55, poured: 6.5, crouch: 4.95, leap: 5.35, land: 7.05,
+const T = {enter: 2.05, dark: 3.5, racks: 3.1, pour: 4.55, poured: 6.5, crouch: 4.95, leap: 5.35, land: 7.05,
            swap: 7.25, swapped: 7.85, raise: 8.0, sip: 8.45, lower: 9.75, crouchBack: 10.35, leapBack: 10.7,
            landBack: 12.4, done: 12.2, away: 12.86, gaze: 13.56, turnBack: 17.2, reach: 17.73, lifted: 18.18,
            taste: 18.54, tasted: 19.46, peek: 19.84, admire: 20.05, again: 22.3, drained: 23.3, sated: 23.7, release: 24.06,
-           crouchHome: 24.35, leapHome: 24.65, landHome: 25.3, setDown: 25.4, down: 25.8, clear: 26.35, end: 27};
+           crouchHome: 24.35, leapHome: 24.65, landHome: 25.3, setDown: 25.4, down: 25.8, end: 27};
 
 // The dots across a frame of a given CSS width. On wide frames one canvas pixel covers a whole
 // number of screen pixels, because scaling by a fraction makes the dots uneven.
@@ -204,26 +204,6 @@ function pyramid(t) {
   glow(x, top, 13, .5);
 }
 
-// The marquee on the shore, in the shape of a certain desert welcome sign
-const MADISON = [
-  "#...#..#..##..#..##..#..#..#",
-  "##.##.#.#.#.#.#.#...#.#.##.#",
-  "#.#.#.###.#.#.#..#..#.#.#.##",
-  "#...#.#.#.#.#.#...#.#.#.#..#",
-  "#...#.#.#.##..#.##...#..#..#"
-];
-function marquee(t, zoom, middle) {
-  const x = 113, y = -43;
-  box(x-15, y+4, 1.4, 40, [.4, .4]); box(x+13.6, y+4, 1.4, 40, [.4, .4]);
-  glow(x, y, 30, .3, .75);
-  shape([x-20, y], [x-15, y-8], [x+15, y-8], [x+20, y], [x+15, y+8], [x-15, y+8]); fill([.05, .95]); stroke([.95, .3], 1.1, 1, .85);
-  for (let i = 0; i<9; i++) for (const side of [-1, 1]) box(x-13.6+i*3.2, y+side*8-.8, 1.6, 1.6, [1, .1], chase(t, side*i, 20));
-  // An eight-pointed star rocks on top.
-  at(x, y-15, .8*Math.sin(t*TAU/T.end*3), 1, 1, () => { for (let i = 0; i<4; i++) at(0, 0, i*TAU/8, 1, 1, () => { shape([-1.1, 0], [0, -6.5+i%2*2], [1.1, 0], [0, 6.5-i%2*2]); fill([1, .3], 1, .6); }); });
-  const room = lens; lens = {...room, zoom, x: room.width/2-middle*zoom};
-  sharp(MADISON, x, y-2.4, [1, .1]); lens = room;
-}
-
 // The lake at their feet doubles the lights, and its fountains dance hardest while Hermes watches.
 function lake(t, [left, right]) {
   const deep = g.createLinearGradient(0, -8, 0, 0);
@@ -333,7 +313,8 @@ function city(t, cx, z, view, zoom) {
   layer(.26, .6); heavens(t);
   layer(.32, .52); towers(t, edges, {seed: 3, from: 10, step: 13, count: 26, low: 22, high: 66, face: [.13, .8], lamps: [.42, .62], neon: .3, gap: [196, 256], hidden: 2}); haze([.5, .6]);
   spectacle(t);
-  layer(.42, .45); for (const [from, to, draw] of LANDMARKS) if (to>edges[0] && from<edges[1]) draw(t);
+  layer(.42, .45); towers(t, edges, {seed: 57, from: 96, step: 17, count: 3, low: 44, high: 68, face: [.1, .72], lamps: [.55, .5], neon: .5});
+  for (const [from, to, draw] of LANDMARKS) if (to>edges[0] && from<edges[1]) draw(t);
   traffic(t, LANES.slice(1, 3));
   towers(t, edges, {seed: 41, from: -10, step: 21, count: 4, low: 26, high: 62, face: [.08, .66], lamps: [.7, .46], neon: .8});
   towers(t, edges, {seed: 73, from: 300, step: 21, count: 6, low: 30, high: 78, face: [.08, .66], lamps: [.7, .46], neon: .8}); if (edges[0]<143 && edges[1]>89) sphere(t);
@@ -341,7 +322,6 @@ function city(t, cx, z, view, zoom) {
   layer(.52, .38); billboard(t); traffic(t, LANES.slice(0, 1));
   sign(306, -62, 7, 5, 0, t); sign(262, -54, 6, 4, .85, t); sign(58, -52, 6, 9, .85, t);
   towers(t, edges, {seed: 11, from: 0, step: 17, count: 22, low: 5, high: 13, face: [.03, .5], lamps: [.85, .9], neon: .9});
-  const size = mix(1, 1/z, .38); if (edges[0]<144) marquee(t, zoom*size, mix(176, cx, .52));
   traffic(t, LANES.slice(3)); lake(t, edges);
 }
 
@@ -406,9 +386,10 @@ const NARROW = [
   "#...#.###.#.#.#..#.#.#..#.###.###..#..#.#.#.#"
 ];
 // One dot of the wall for each dot of a letter, wherever the camera stands, so the strokes stay even.
-function sharp(rows, x, y, ink) {
+function sharp(rows, x, y, ink, written = 1) {
+  const columns = rows[0].length;
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
-  lettering(rows, Math.round(lens.x+x*lens.zoom-rows[0].length/2), Math.round(lens.y+y*lens.zoom), ink);
+  lettering(rows.map(row => row.slice(0, Math.round(columns*written))), Math.round(lens.x+x*lens.zoom-columns/2), Math.round(lens.y+y*lens.zoom), ink);
   g.restore();
 }
 
@@ -432,7 +413,7 @@ function chart(drawn, t) {
 
 // He types, and the chart follows the keys.
 function prompt(typed, t) {
-  chart(seg(typed, .3, 1.84), t);
+  if (typed>.14) chart(seg(typed, .3, 1.84), t);
   shape([31.5, -36.4], [34.1, -34.8], [31.5, -33.2]); fill(INK);
   const keys = clamp(Math.floor((typed-.14)/.18), 0, 9), place = i => i<4 ? [35.5+i*2.6, -35.7] : [32+(i-4)*2.6, -31.7];
   for (let i = 0; i<9; i++) {
@@ -442,15 +423,14 @@ function prompt(typed, t) {
   if (Math.floor(t*2+.5)%2===0 || typed>.2) { const [x, y] = place(keys); box(x, y-.9, 1.3, 3.4, INK); }
 }
 
-// A log scrolls beside the finished chart, and a tick marks the end of the run.
+// A log scrolls beside the finished chart.
 function results(t) {
-  const age = t-T.enter, scroll = Math.min(age, T.done-T.enter)*5.5;
+  const scroll = (t-T.enter)*5.5;
   for (let i = 0; i<18; i++) {
     const y = -39-Math.max(0, scroll-15)+i*3.1;
     if (i*3.1<scroll && y>-38) box(31.5, y, 4+rand(i)*8, 1.4, i%4===0 ? INK : SOFT);
   }
   chart(1, t);
-  if (t>T.done) { const p = ramp(t, T.done, T.done+.25); g.beginPath(); g.moveTo(51.2, -31.4); g.lineTo(53.3, -29.2); g.lineTo(57, -34); stroke(INK, 1.7, p); }
 }
 
 // Hand-lettered Wisconsin keepsake, drawn on the same dot grid as the terminal.
@@ -532,11 +512,14 @@ function desk(t) {
   round(28, -47, 51, 29.4, 2); fill([.17, .3]); stroke(EDGE, .9);
   round(29.8, -45.2, 47.4, 25.8, 1); fill([.05, .1]);
   g.save(); g.clip();
-  if (t>=T.enter && t<T.clear) results(t); else prompt(t<T.enter ? t : 0, t);
-  sharp(lens.width<219 ? NARROW : WIDE, 53.5, -43.9, INK);
+  // Morningstar has the screen from his first keys until the camera leaves. Then the terminal waits at an empty prompt.
+  const word = lens.width<219 ? NARROW : WIDE, lit = pulse(t, .14, .6, 3, T.dark);
+  if (t<T.enter || t>=T.dark) prompt(t<T.enter ? t : 0, t); else results(t);
+  if (t>.14 && t<T.dark) sharp(word, 53.5, -43.9, INK, seg(t, .14, .8));
+  if (t>=3 && t<T.dark) box(28, -47, 51, 29.4, [.05, .1], 1-lit);
   box(28, -47, 51, 29.4, 1, night ? .45*flash : sweep(t));
   g.restore();
-  glow(53.5, -33, 44, .3+(night ? .25 : 0)*flash);
+  glow(53.5, -33, 44, .14+.16*lit+(night ? .25 : 0)*flash);
   // Keyboard
   round(74, -17.2, 19, 2.2, .8); fill([.55, .25]);
   for (let i = 0; i<6; i++) box(75.6+i*2.8, -17, 1.7, .8, [.9, .8], .8);
