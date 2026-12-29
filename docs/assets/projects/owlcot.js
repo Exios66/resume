@@ -1,14 +1,18 @@
 // Owlcot's coffee break. Draw on a small logical grid, then light each cell as a dot.
 const scene = document.querySelector(".projects-owlcot");
 const canvas = scene.querySelector("canvas");
+const brewDots = scene.querySelector(".brew-dots");
 const button = scene.querySelector("button");
 const ctx = canvas.getContext("2d");
 const grid = document.createElement("canvas");
 const pen = grid.getContext("2d");
 const still = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active), print");
 const systemDark = matchMedia("(prefers-color-scheme: dark)");
-const cycle = 9600;
-let palette, dots, width, elapsed = 0, last, timer;
+const cycle = 12000;
+const submitted = 1600, brewStart = 3000, ready = 4600, depart = 4900;
+const hopTime = 1920, returnHome = 8500;
+const sipStart = 7580, sipEnd = 8280;
+let light, palette, dots, width, elapsed = 0, last, timer;
 let paused = false, visible = false;
 
 function rect(tone, x, y, w, h) {
@@ -24,51 +28,60 @@ function sprite(rows, x, y, mirror = false) {
   });
 }
 
-const heart = [".44.44.", "4444444", "4444444", ".44444.", "..444..", "...4..."];
+const heart = [".55.55.", "5555555", "5555555", ".55555.", "..555..", "...5..."];
 const cup = ["44444444..", "411111144.", "3333333034", "2333333034", "233333344.", ".233332...", "..2222...."];
-const head = [
-  ".44...............44.", ".4344...........4434.", ".4333444444444443334.",
-  ".4333333333333333334.", ".4332222333332222334.", "443444444333444444344",
-  "434444444434444444434", "434444444444444444434", "434444444444444444434",
-  "434444444444444444434", "434444444444444444434", ".4344444411144444434.",
-  ".4322244441444422234.", "..43344444444443334..", "...433333333333334...",
-  ".....44444444444....."
-];
-const body = [
-  "...33333333333...", "..3344444444433..", ".334444444444433.",
-  "33344424442444333", "33344444444444333", "23344244244244332",
-  ".234444444444432.", "..2344444444432..", "...22333333322..."
-];
+// Pixel ovals with a stepped outline keep the face round even at phone size.
+function oval(tone, x, y, rx, ry) {
+  for (let row=-ry;row<=ry;row++) {
+    const span = Math.floor(rx*Math.sqrt(1-(row/(ry+.35))**2));
+    rect(tone,x-span,y+row,2*span+1,1);
+  }
+}
+
+function face(x,y,turn,blink) {
+  const cream = light ? 0 : 4, pupil = light ? 4 : 0;
+  for (const side of [-1,1]) {
+    const cheek = x+side*5;
+    oval(cream,cheek,y,6,7);
+    const eye = cheek+turn;
+    if (blink) {
+      rect(pupil,eye-1,y,3,1);
+      rect(pupil,eye-2,y+1,1,1);
+      rect(pupil,eye+2,y+1,1,1);
+    } else {
+      rect(pupil,eye-2,y-3,5,5);
+      rect(pupil,eye-1,y-4,3,7);
+      rect(cream,eye-1,y-3,2,2);
+      rect(cream,eye+1,y,1,1);
+    }
+    rect(2,cheek+side*2-1,y+4,3,1);
+  }
+  rect(pupil,x-1,y+2,3,1);
+  rect(pupil,x,y+3,1,1);
+}
 
 function owl(x, jump, direction, time, sip, carrying) {
-  const y = 39-jump;
-  const blink = sip || [640, 3150, 8640].some(at => time>=at && time<at+170);
-  rect(1,x-9,65,19,1);
+  const y = 49-jump;
+  const blink = sip || [640,3150,8640].some(at => time>=at && time<170+at);
+  oval(0,x,y+1,15,14);
+  rect(1,x-10,65,21,1);
   for (const side of [-1,1]) {
     const step = jump && side===direction ? 2 : 0;
-    rect(3,x+side*5-2,y+24-step,5,2);
-    rect(4,x+side*5-1,y+23-step,3,1);
+    oval(3,x+side*5,y+14-step,2,1);
   }
-  sprite(body,x-8,y+15);
-  const turn = direction;
-  sprite(head,x-10+turn,y);
-  // Keep the eyes dark and the cheeks luminous in both polarities of the display.
-  const light = palette[0] === "#eef7f5";
-  const eyeMask = light ? [".00000.", "0000000", "0000000", "0000000", "0000000", "0000000", ".00000."] : [];
-  const pupil = light ? [".444.", "40444", "44444", "44444", ".444."] : [".000.", "04000", "00000", "00000", ".000."];
+  oval(3,x,y+6,11,8);
+  oval(light ? 0 : 4,x,y+7,8,6);
   for (const side of [-1,1]) {
-    const eye = x+side*5+turn;
-    sprite(eyeMask,eye-3,y+5);
-    if (blink) sprite(light ? [".444.", "4...4"] : [".111.", "1...1"],eye-2,y+9);
-    else sprite(pupil,eye-2+turn,y+6);
-    if (jump && !carrying) {
-      sprite(["2223", ".233", "..33"], x+(side<0 ? -11 : 8),y+16,side>0);
-    }
+    const wing = carrying ? 6 : 10;
+    oval(2,x+side*wing,y+8,3,4);
   }
-  if (carrying) {
-    rect(2,x-7,y+17,4,3);
-    rect(2,x+3,y+17,4,3);
+  const centre = x+direction;
+  oval(3,centre,y-1,13,10);
+  for (const side of [-1,1]) {
+    const tuft = centre+side*10;
+    sprite(["3....","333..","33333","33333","33333"],tuft-(side>0 ? 4 : 0),y-11,side>0);
   }
+  face(centre,y,direction,blink);
 }
 
 function terminal(x, time) {
@@ -80,13 +93,46 @@ function terminal(x, time) {
   rect(3,x+15,58,6,2);
   rect(3,x+11,60,14,1);
   rect(4,x+28,56,2,1);
-  const lines = [10,16,7,12];
-  lines.forEach((length,i) => {
-    const progress = time>=8600 ? Math.floor((time-8600)/36) : 28;
-    rect(i===0 ? 4 : 2,x+8+(i%2)*2,42+i*3,Math.min(length,Math.max(0,progress-i*5)),1);
-  });
-  if (time%900<500) rect(4,x+24,51,2,2);
-  rect(3,x+28,59,10,2);
+  // The prompt fills in as the owl taps the keys. Enter starts the job.
+  const typed = Math.min(15,Math.floor(time/100));
+  sprite(["3..",".3.","3.."],x+7,41);
+  rect(4,x+11,42,typed,1);
+  if (time<submitted) rect(3,x+12+typed,41,1,3);
+  else {
+    rect(2,x+8,46,13,1);
+    rect(2,x+8,49,7,1);
+    rect(3,x+8,52,Math.min(18,Math.floor((time-submitted)/500)),1);
+  }
+  rect(3,x+28,59,15,2);
+}
+
+function fan(x,y,angle) {
+  oval(2,x,y,5,5);
+  oval(0,x,y,4,4);
+  for (let blade=0;blade<3;blade++) {
+    const a = angle+blade*2*Math.PI/3;
+    oval(3,x+Math.round(2.8*Math.cos(a)),y+Math.round(2.8*Math.sin(a)),1,1);
+    rect(3,x+1.4*Math.cos(a),y+1.4*Math.sin(a),1,1);
+  }
+  rect(4,x,y,1,1);
+}
+
+function rack(mid,time) {
+  const x = mid-17;
+  rect(2,x,23,34,42);
+  rect(3,x+1,23,32,1);
+  for (let row=0;row<3;row++) {
+    const y = 25+row*13;
+    rect(0,x+2,y,30,12);
+    rect(1,x+3,y+1,28,10);
+    const age = Math.max(0,time-submitted-row*260);
+    const speedUp = Math.min(1,age/1000);
+    const angle = 2.6*speedUp*speedUp+Math.max(0,age-1000)*.0052;
+    fan(x+8,y+6,angle);
+    fan(x+20,y+6,angle);
+    rect(age>0 ? 4 : 2,x+27,y+3,2,2);
+    for (let k=0;k<3;k++) rect(age>0 && (Math.floor(age/300)+k)%3 ? 3 : 2,x+27,y+6+k,3,1);
+  }
 }
 
 function machine(x,time) {
@@ -98,9 +144,9 @@ function machine(x,time) {
   rect(4,x+5,33,28,1);
   rect(1,x+6,35,26,8);
   sprite([".333.", "30003", "30103", "30003", ".333."],x+9,36);
-  rect(4,x+11+(time>=3100 && time<4700 ? 1 : -1),37,1,2);
+  rect(4,x+11+(time>=brewStart && time<ready ? 1 : -1),37,1,2);
   rect(3,x+22,38,3,2);
-  rect(time>=3100 && time<4700 ? 4 : 2,x+27,38,3,2);
+  rect(time>=brewStart && time<ready ? 4 : 2,x+27,38,3,2);
   rect(3,x+10,44,9,3);
   rect(4,x+3,45,9,1);
   rect(3,x+13,47,3,2);
@@ -112,8 +158,8 @@ function machine(x,time) {
     rect(3,x+9+i*11,29,7,4);
     rect(2,x+8+i*11,28,9,1);
   }
-  if (time>=3350 && time<4550) {
-    for (const dx of [13,15]) rect(3,x+dx,49,1,Math.min(5,1+Math.floor((time-3350)/65)));
+  if (time>=brewStart && time<ready) {
+    for (const dx of [13,15]) rect(3,x+dx,49,1,Math.min(5,1+Math.floor((time-brewStart)/65)));
   }
 }
 
@@ -139,45 +185,60 @@ function workshop(left, right, time) {
     rect(4,x-2,18,5,1);
     for (let i=0;i<3;i++) rect(1,x-5+i*5,21+(i%2)*2,1,2);
   }
-  for (const [x,y] of [[-34,26],[35,21],[13,33],[-9,20]]) {
+  for (const [x,y] of [[-34,26],[35,23],[-48,18],[46,31]]) {
     const tone = Math.sin(time*Math.PI/1200+x)>.2 ? 3 : 1;
     rect(tone,mid+x,y,1,3);
     rect(tone,mid+x-1,y+1,3,1);
   }
+  rack(mid,time);
   terminal(left,time);
   machine(right,time);
 }
 
 function coffeeBreak(left, right, time) {
-  const home = left+52, counter = right-10;
-  // Four little hops each way. The owl pauses to watch the pour and carries the cup home.
-  const going = time<6200;
-  const leg = Math.min(1,Math.max(0,(time-(going ? 1100 : 6200))/1920));
+  const home = left+53, counter = right-13;
+  const going = time<returnHome;
+  const leg = Math.min(1,Math.max(0,(time-(going ? depart : returnHome))/hopTime));
   const hop = (leg*4)%1;
-  const jump = Math.round(6*4*hop*(1-hop));
+  const jump = Math.round(24*hop*(1-hop));
   const x = Math.round(home+(counter-home)*(going ? leg : 1-leg));
-  const sip = time>=5300 && time<5980;
-  const carrying = (time>=850 && time<3130) || (time>=4900 && time<8380);
-  const turn = time<850 || time>=8120 ? -1 : time<5000 ? 1 : time<6150 ? 0 : -1;
+  const sip = time>=sipStart && time<sipEnd;
+  const carrying = time>=7190 && time<10700;
+  const turn = time<submitted || time>=returnHome ? -1 : time<7200 ? 1 : 0;
   owl(x,jump,turn,time,sip,carrying);
+  if (time<submitted) {
+    const tap = Math.floor(time/100)%2;
+    rect(3,x-13,55+tap,6,3);
+    rect(4,x-14,57+tap,3,1);
+  }
   moveCup(left, right, time, x, jump, sip);
-  if (time>=5500 && time<6300) sprite(heart,counter-2,29-Math.floor((time-5500)/95));
+  if (time>=sipStart && time<8550) {
+    sprite(heart,counter-3,29-Math.floor((time-sipStart)/120));
+    if (time>7930) sprite(["5.5","555",".5."],counter+6,32-Math.floor((time-7930)/95));
+  }
 }
 
 function moveCup(left, right, time, x, jump, sip) {
-  // Ease the cup into the wings, onto the drip tray and back to the desk.
   const ramp = (start, end) => Math.max(0,Math.min(1,(time-start)/(end-start)));
-  const atDesk = 1-ramp(700,1050)+ramp(8120,8500);
-  const onTray = ramp(3020,3330)-ramp(4600,5050);
+  const onTray = 1-ramp(depart+hopTime,7300);
+  const atDesk = ramp(returnHome+hopTime,10800);
   const held = 1-atDesk-onTray;
-  const lift = ramp(5070,5350)-ramp(5840,6120);
-  const cupX = Math.round(atDesk*(left+35)+onTray*(right+11)+held*(x-4));
-  const cupY = Math.round(52+held*(3-jump-5*lift));
+  const lift = ramp(7330,sipStart)-ramp(sipEnd,returnHome);
+  const cupX = Math.round(atDesk*(left+30)+onTray*(right+11)+held*(x-4));
+  const cupY = Math.round(52+held*(4-jump-4*lift));
   sprite(cup,cupX,cupY);
-  if (time>=4300 && time<8500 && !sip) steam(cupX+2,cupY-2,time);
+  if (held===1) {
+    oval(2,x-5,cupY+3,2,2);
+    oval(2,x+5,cupY+3,2,2);
+  }
+  if (time>=ready && !sip) steam(cupX+2,cupY-2,time);
+  // The next demitasse is waiting by the end of the job.
+  if (time>10800) sprite(cup,right+11,52);
 }
 
 function draw(time) {
+  const count = still.matches ? 3 : 1 + Math.floor(time / 500) % 3;
+  if (brewDots.textContent.length !== count) brewDots.textContent = ".".repeat(count);
   const left = 9, right = width-47;
   workshop(left, right, time);
   coffeeBreak(left, right, time);
@@ -189,9 +250,11 @@ function draw(time) {
 
 function refresh() {
   const dark = getComputedStyle(scene).colorScheme === "dark";
+  light = !dark;
   palette = dark
     ? ["#06191f","#133740","#27616b","#52a4ad","#a5e8e5"]
     : ["#eef7f5","#c9e3e0","#84bbb9","#357d81","#08464f"];
+  palette.push(getComputedStyle(scene).getPropertyValue("--pop").trim());
   width = scene.clientWidth<600 ? 184 : 260;
   grid.width = width;
   grid.height = 76;
@@ -206,7 +269,7 @@ function refresh() {
   mask.fillRect(0,0,5,1);
   mask.fillRect(0,1,1,4);
   dots = ctx.createPattern(tile,"repeat");
-  draw(still.matches ? 5750 : elapsed);
+  draw(still.matches ? 8110 : elapsed);
 }
 
 function sync() {

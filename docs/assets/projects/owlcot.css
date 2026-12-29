@@ -9,13 +9,20 @@
 .projects-owlcot figcaption {
   position: absolute;
   inset: 0 0 auto;
+  margin: 0;
   display: grid;
   place-items: center;
-  height: 48px;
+  height: clamp(44px, 5.6vw, 72px);
   color: var(--accent);
-  font: 400 .875rem/1 var(--mono);
-  letter-spacing: .13em;
+  font: 400 clamp(1.125rem, 2.1vw, 1.625rem)/1.15 var(--mono);
+  letter-spacing: .1em;
   text-transform: uppercase;
+}
+.projects-owlcot .brew-dots {
+  display: inline-block;
+  width: 3ch;
+  letter-spacing: 0;
+  text-align: left;
 }
 .projects-owlcot canvas { display: block; width: 100%; height: auto; }
 .projects-owlcot button {
@@ -48,7 +55,7 @@
 .projects-owlcot button:hover { color: var(--brand); }
 .projects-owlcot button:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
 @media (max-width: 620px) {
-  .projects-owlcot figcaption { height: 36px; font-size: .75rem; letter-spacing: .06em; }
+  .projects-owlcot figcaption { height: 40px; letter-spacing: .04em; }
   .projects-owlcot button { padding-left: 7px; }
 }
 @media (prefers-reduced-motion: reduce), (forced-colors: active) {

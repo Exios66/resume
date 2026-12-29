@@ -9932,6 +9932,8 @@ def test_projects_owlcot_pauses_and_respects_motion_preferences(site, engines, e
         canvas = scene.locator("canvas")
         button = scene.locator("button")
         expect(canvas).to_be_visible()
+        caption = scene.locator("figcaption")
+        assert caption.evaluate("el => parseFloat(getComputedStyle(el).fontSize)") >= 18
         snapshot = "el => el.toDataURL()"
         changed = "(before) => document.querySelector('.projects-owlcot canvas').toDataURL() !== before"
         initial = canvas.evaluate(snapshot)
@@ -9939,17 +9941,37 @@ def test_projects_owlcot_pauses_and_respects_motion_preferences(site, engines, e
         assert canvas.evaluate(snapshot) == initial
         scene.scroll_into_view_if_needed()
         page.wait_for_function(changed, arg=initial)
+        dots = caption.locator(".brew-dots")
+        expect(dots).to_have_text(".")
+        left = dots.bounding_box()["x"]
+        expect(dots).to_have_text("..")
+        expect(dots).to_have_text("...")
+        assert dots.bounding_box()["x"] == left
         button.click()
         expect(button).to_have_accessible_name("Play Owlcot animation")
         paused = canvas.evaluate(snapshot)
-        page.wait_for_timeout(350)
+        frozen = dots.text_content()
+        page.wait_for_timeout(600)
+        assert dots.text_content() == frozen
         assert canvas.evaluate(snapshot) == paused
         button.press("Enter")
         expect(button).to_have_accessible_name("Pause Owlcot animation")
         page.wait_for_function(changed, arg=paused)
         page.emulate_media(reduced_motion="reduce")
         expect(button).to_be_hidden()
+        expect(dots).to_have_text("...")
         page.wait_for_function(changed, arg=paused)
+        # Wait for the reduced-motion frame to show both signature pink hearts.
+        page.wait_for_function("""() => {
+          const c = document.querySelector('.projects-owlcot canvas');
+          const pixels = c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+          const pink = new Set();
+          for (let i=0; i<pixels.length; i+=4) {
+            if (pixels[i]===254 && pixels[i+1]===1 && pixels[i+2]===177)
+              pink.add(Math.floor((i/4%c.width)/5));
+          }
+          return pink.size >= 10;
+        }""")
         still = canvas.evaluate(snapshot)
         page.wait_for_timeout(350)
         assert canvas.evaluate(snapshot) == still
