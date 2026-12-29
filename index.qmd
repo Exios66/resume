@@ -108,6 +108,8 @@ Steer a story in your browser. Of 8,192 neurons in TinyStories-8M, only 41 beat 
 [AI agents · permissions & evaluation]{.kicker}
 
 Can an AI claims assistant bypass a rule? Two models reached a blocked status through individually approved steps. I tightened the server’s rules.
+
+[Version 1.0.0]{.tag .status}
 :::
 
 ::: {.card cover="loss-ledger"}
@@ -134,7 +136,7 @@ Driving data improved risk ranking in a synthetic portfolio scored on 15,000 hel
 
 AeroGlobe replays 22 December 2026 with 54,860 recorded aircraft. Follow a flight in 3D and see where recorded positions give way to projections.
 
-[In active development]{.tag .status}
+[In active development]{.tag .status} [Version 1.0.0]{.tag .status}
 :::
 
 :::
