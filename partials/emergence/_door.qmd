@@ -1,7 +1,10 @@
 <!-- The way into the Museum of Emergence, at the end of About and Research. The address ends in #museum, so the
-     terminal logs in by itself and opens the museum (assets/emergence/scope.js). The pictures are cut from the
-     captures in reviews/rooms-255 on the evidence branch, 330 by 470 pixels from (475, 80): the lattice, Axon grove,
-     Tide hall, Flight deck and Sorting hall, in the order the words name what is in them. -->
+     terminal logs in by itself and opens the museum (assets/emergence/scope.js). The covers are drawn by the
+     museum's own renderer (renderer() in walk.js, the one that bakes the hall) at 2575 by 3219 pixels and cut to 4 by 5.
+     Each camera is x, y, heading, look, height, seconds since the exhibit was set going, then the cut's middle and width:
+     Axon grove  0, -3, 0, .3, 5.6, 4.12, then .508, .29, .42
+     Tide hall  .12, 2.75, .03, -.33, 1.8, at rest at 3 seconds, then .476, .499, .828
+     Sorting hall  0, -2.05, 0, -.24, 1.8, 6.6, then .5, .475, .9 -->
 
 ::: {.museum-door}
 ::: {.museum-door-intro}
@@ -31,11 +34,9 @@ Places to rest
 
 ```{=html}
 <div class="arcade">
-  <figure><img src="assets/emergence/door-ant.webp" width="330" height="470" loading="lazy" decoding="async" alt="A teal cloud of tiles the ant has turned, with its straight golden road rising out of the top"><figcaption>The ant</figcaption></figure>
-  <figure><img src="assets/emergence/door-axon.webp" width="330" height="470" loading="lazy" decoding="async" alt="A neuron hanging over the looping trace of its own bursts, in a magenta grove"><figcaption>A neuron</figcaption></figure>
-  <figure><img src="assets/emergence/door-tide.webp" width="330" height="470" loading="lazy" decoding="async" alt="A sailing boat among tall waves at the end of a pier, with a lighthouse under the moon"><figcaption>The sea</figcaption></figure>
-  <figure><img src="assets/emergence/door-flight.webp" width="330" height="470" loading="lazy" decoding="async" alt="A wire globe ringed by flight paths on an airport terrace at night"><figcaption>Air traffic</figcaption></figure>
-  <figure><img src="assets/emergence/door-sorting.webp" width="330" height="470" loading="lazy" decoding="async" alt="A brass sorting machine in front of a curved wall of lit pigeonholes"><figcaption>The mailroom</figcaption></figure>
+  <figure><img src="assets/emergence/door-neuron.webp" srcset="assets/emergence/door-neuron-360w.webp 360w, assets/emergence/door-neuron.webp 640w" sizes="(max-width: 640px) 30vw, 214px" width="640" height="800" loading="lazy" decoding="async" alt="A neuron mid-burst, with pink light running out along its branches against a magenta sky"><figcaption>A neuron</figcaption></figure>
+  <figure><img src="assets/emergence/door-sea.webp" srcset="assets/emergence/door-sea-360w.webp 360w, assets/emergence/door-sea.webp 640w" sizes="(max-width: 640px) 30vw, 214px" width="640" height="800" loading="lazy" decoding="async" alt="A red-sailed boat riding tall waves under a full moon, with a lighthouse behind it"><figcaption>The sea</figcaption></figure>
+  <figure><img src="assets/emergence/door-mailroom.webp" srcset="assets/emergence/door-mailroom-360w.webp 360w, assets/emergence/door-mailroom.webp 640w" sizes="(max-width: 640px) 30vw, 214px" width="640" height="800" loading="lazy" decoding="async" alt="Letters flying through brass tubes round a pink crystal, before a curved wall of glowing pigeonholes"><figcaption>The mailroom</figcaption></figure>
 </div>
 ```
 :::

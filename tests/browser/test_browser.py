@@ -8917,7 +8917,7 @@ def test_the_museum_button_leads_from_the_page_into_the_museum(site, name, motio
             door.locator(".arcade").scroll_into_view_if_needed()
             card, button = door.bounding_box(), door.get_by_role("link", name="Enter the museum").bounding_box()
             shown = door.locator(".arcade figure:visible")
-            assert shown.count() == (3 if width == 375 else 5), width
+            assert shown.count() == 3, width
             # A phone leaves out the plan of the floors, to keep the card short.
             assert door.locator(".museum-door-plan").is_visible() == (width != 375), width
             windows = [shown.nth(i).locator("img").bounding_box() for i in range(shown.count())]
@@ -8926,6 +8926,8 @@ def test_the_museum_button_leads_from_the_page_into_the_museum(site, name, motio
             for box in [*windows, *floors, button]:
                 assert box["x"] >= card["x"] and box["x"] + box["width"] <= card["x"] + card["width"] + .5, (width, box, card)
             assert all(abs(w["y"] + w["height"] - floors[0]["y"]) < 1.5 for w in windows), (width, windows, floors)
+            # The floor is one line: rounding once set a stretch of it a pixel lower.
+            assert len({floor["y"] for floor in floors}) == 1, (width, floors)
             assert all(a["x"] + a["width"] < b["x"] for a, b in zip(windows, windows[1:])), windows
             assert all(a["x"] + a["width"] >= b["x"] - .1 for a, b in zip(floors, floors[1:])), ("a gap in the floor", floors)
             # The whole card is the way in, and stays so while the pointer is on it.
@@ -8939,7 +8941,7 @@ def test_the_museum_button_leads_from_the_page_into_the_museum(site, name, motio
             assert door.evaluate("card => { const h = card.querySelector('h2'), words = document.createRange(); words.selectNodeContents(h); return words.getClientRects().length === 1 && h.scrollWidth <= h.parentElement.clientWidth; }"), width
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.set_viewport_size({"width": 1280, "height": 800})
-        page.wait_for_function("[...document.querySelectorAll('.arcade img')].every(image => image.complete && image.naturalWidth === 330)")
+        page.wait_for_function("[...document.querySelectorAll('.arcade img')].every(image => image.complete && image.naturalWidth > 0 && image.currentSrc.includes('door-'))")
         door.get_by_role("link", name="Enter the museum").click()
         museum = page.get_by_role("dialog", name="Museum of Emergence")
         if motion != "reduce":
