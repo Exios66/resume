@@ -31,8 +31,8 @@ function record(ms, night = true, width = 224) {
       return true;
     },
   });
-  scene.paint(context, width, 90, ms, night);
-  return { calls, depth, deepest };
+  const signature = scene.paint(context, width, 90, ms, night);
+  return { calls, depth, deepest, signature };
 }
 
 const colours = (value) => (typeof value === 'string' && value.startsWith('rgba(') ? value.slice(5, -1).split(',').map(Number) : [value]);
@@ -142,7 +142,7 @@ function tiltedCup(ms) {
 }
 
 test('both sips tilt around the beak and level the cup before lowering', () => {
-  for (const [start, end] of [[8450, 9750], [15360, 16040]]) {
+  for (const [start, end] of [[8450, 9750], [18540, 19460], [22300, 23300]]) {
     assert.equal(tiltedCup(start), undefined);
     for (let ms = start+150; ms < end-100; ms += 50) {
       const cup = tiltedCup(ms);
@@ -154,7 +154,7 @@ test('both sips tilt around the beak and level the cup before lowering', () => {
 });
 
 test('Hermes leaves the cup on the sill throughout the pivot', () => {
-  for (let ms = 12700; ms <= 14500; ms += 50) {
+  for (let ms = 12700; ms <= 17650; ms += 50) {
     const { calls } = record(ms);
     const onSill = calls.findIndex(([op, x, y]) => op === 'translate' && x === 179 && y === 0);
     assert.ok(onSill >= 0, `cup moved at ${ms} ms`);
@@ -164,7 +164,7 @@ test('Hermes leaves the cup on the sill throughout the pivot', () => {
   }
 });
 
-/** The dots of each sharp word in a frame: [alumni, signature, title], drawn on the wall's own grid. */
+/** The dots of each sharp word in a frame, drawn on the wall's own grid. The sign outside says MADISON. */
 function words(calls) {
   const found = [];
   calls.forEach(([name, ...transform], i) => {
@@ -173,17 +173,18 @@ function words(calls) {
     for (let n = i + 2; calls[n]?.[0] === 'fillRect' && calls[n][3] === 1 && calls[n][4] === 1; n += 2) dots.push(calls[n].slice(1, 3));
     if (dots.length) found.push(dots);
   });
-  return found;
+  const word = (columns, rows) => found.find((dots) => { const size = [0, 1].map((axis) => span(dots, axis)).map(([from, to]) => to - from); return size[0] === columns && size[1] === rows; });
+  return { madison: word(28, 5), alumni: word(25, 5), title: word(45, 7) || word(55, 7) };
 }
 const span = (dots, axis) => [Math.min(...dots.map((dot) => dot[axis])), Math.max(...dots.map((dot) => dot[axis])) + 1];
 
 test('the Morningstar title lands on whole dots inside the monitor, on a phone and on a desktop', () => {
   for (const [width, columns] of [[184, 45], [192, 45], [224, 55], [280, 55]]) {
-    for (const ms of [0, 900, 1700, 1900, 2300, 18600, 19000, 19300, 19700]) {
+    for (const ms of [0, 900, 1700, 1900, 2300, 25600, 26000, 26300, 26700]) {
       const { calls } = record(ms, true, width);
-      const [alumni, signature, title] = words(calls);
-      assert.ok(alumni && signature && title, `every word at ${width} dots, ${ms} ms`);
-      assert.ok([...alumni, ...signature, ...title].flat().every(Number.isInteger), 'whole dots');
+      const { alumni, title } = words(calls);
+      assert.ok(alumni && title, `both words at ${width} dots, ${ms} ms`);
+      assert.ok([...alumni, ...title].flat().every(Number.isInteger), 'whole dots');
       const [left, right] = span(title, 0), [top, bottom] = span(title, 1);
       assert.equal(right - left, columns);
       assert.equal(bottom - top, 7);
@@ -208,7 +209,7 @@ function chartLine(calls) {
 test('the chart shares the screen with the title and climbs as he types', () => {
   const lengths = [0, 900, 1700].map((ms) => chartLine(record(ms).calls).length);
   assert.ok(lengths[0] < lengths[1] && lengths[1] < lengths[2] && lengths[2] < 64, `it grows as he types: ${lengths}`);
-  for (const ms of [1900, 2300, 18600, 19300]) {
+  for (const ms of [1900, 2300, 25600, 26300]) {
     const line = chartLine(record(ms).calls), heights = line.map(([, height]) => height);
     assert.equal(line.length, 64, `whole line at ${ms} ms`);
     [72.3, 32.9].forEach((value, axis) => assert.ok(Math.abs(line.at(-1)[axis] - value) < 1e-6, 'it ends at the top right'));
@@ -218,16 +219,38 @@ test('the chart shares the screen with the title and climbs as he types', () => 
 });
 
 test('his signature sits under ALUMNI inside the plaque, at every width', () => {
-  for (const [width, columns] of [[184, 36], [218, 36], [219, 41], [280, 41]]) {
-    for (const ms of [0, 1700, 19300, 19700]) {
-      const { calls } = record(ms, true, width);
-      const [alumni, signature] = words(calls);
-      const [left, right] = span(signature, 0), [top, bottom] = span(signature, 1);
-      assert.equal(right - left, columns);
-      assert.ok(top > span(alumni, 1)[1], `clear of ALUMNI at ${width} dots, ${ms} ms`);
+  for (const width of [184, 200, 224, 280]) {
+    for (const ms of [0, 1700, 26300, 26700]) {
+      const { calls, signature: { rows, left, top, across } } = record(ms, true, width);
+      assert.ok(rows.every((row) => row.length === rows[0].length && /^[.123]+$/.test(row)));
+      const bottom = top + rows.length*across/rows[0].length;
+      assert.ok(top > span(words(calls).alumni, 1)[1], `clear of ALUMNI at ${width} dots, ${ms} ms`);
       const board = calls.findIndex(([name, x, y, w, h]) => name === 'fillRect' && [x, y, w, h].join() === '-8,-49,33,30');
       const [, zoom, , , , dx, dy] = calls.slice(0, board).findLast(([name, scale]) => name === 'setTransform' && scale !== 1);
-      assert.ok(left > -8*zoom + dx && right < 25*zoom + dx && bottom < -19*zoom + dy, `inside at ${width} dots, ${ms} ms`);
+      assert.ok(left > -8*zoom + dx && left + across < 25*zoom + dx && bottom < -19*zoom + dy, `inside at ${width} dots, ${ms} ms`);
+    }
+  }
+  assert.equal(record(9000).signature, null, 'nothing to engrave at the bar');
+});
+
+test('he looks out at the city for a good while, and the sign outside stays whole', () => {
+  // The collar across his back shows only while he faces the glass.
+  for (let ms = 13600; ms <= 17200; ms += 100) {
+    assert.ok(record(ms).calls.some(([name, x, y]) => name === 'moveTo' && x === -9 && y === -17.4), `he faces the glass at ${ms} ms`);
+  }
+  for (const width of [184, 224, 280]) {
+    for (let ms = 13600; ms <= 23900; ms += 300) {
+      const { calls } = record(ms, true, width);
+      const { madison } = words(calls);
+      assert.ok(madison, `MADISON at ${width} dots, ${ms} ms`);
+      const [left, right] = span(madison, 0);
+      assert.ok(left > 0 && right < width);
+      // No window post crosses it.
+      calls.forEach(([name, x, y, w, h], i) => {
+        if (name !== 'fillRect' || y !== -190 || w !== 1.4 || h !== 190) return;
+        const [, zoom, , , , dx] = calls.slice(0, i).findLast(([set, scale]) => set === 'setTransform' && scale !== 1);
+        assert.ok((x + w)*zoom + dx < left || x*zoom + dx > right, `post at ${width} dots, ${ms} ms`);
+      });
     }
   }
 });
@@ -261,8 +284,8 @@ function wings(calls) {
 
 test('his wings never jump between frames, from one loop into the next', () => {
   let before = wings(record(0).calls);
-  for (let frame = 1; frame <= 1200; frame += 1) {
-    const now = wings(record((frame % 1200)*1000/60).calls);
+  for (let frame = 1; frame <= 1620; frame += 1) {
+    const now = wings(record((frame % 1620)*1000/60).calls);
     assert.equal(now.length, 2, `both wings at frame ${frame}`);
     now.forEach(([x, y], i) => {
       const moved = Math.hypot(x - before[i][0], y - before[i][1]);

@@ -15,7 +15,7 @@ const surface = (width, height, options) => {
   c.width = width; c.height = height;
   return c.getContext("2d", options);
 };
-let film, night, tiles, wall, small, light, blur, elapsed = 0, last, timer;
+let film, night, ink, tiles, wall, small, light, blur, elapsed = 0, last, timer;
 let paused = false, visible = false, cost = 0;
 const rgb = colour => {
   const [r, g, b] = colour[0]==="#" ? [1,3,5].map(i => parseInt(colour.slice(i,i+2),16)) : colour.match(/[\d.]+/g).map(Number);
@@ -49,6 +49,7 @@ function dotStyles() {
 }
 function drawTiles() {
   const {back, dot} = dotStyles();
+  ink = dot(night ? 1 : 0, 0)[0].map(Math.round);
   tiles = [];
   for (let p = 0; p<=PINKS; p++) {
     for (let l = 0; l<TONES; l++) {
@@ -94,13 +95,34 @@ function bloom(data) {
   ctx.globalAlpha = .16; ctx.drawImage(light.ctx.canvas, 0, 0, canvas.width, canvas.height);
   ctx.restore();
 }
+const CUT = {1: [.36, .5], 2: [.5, .85], 3: [.58, 1]};
+function engrave({rows, left, top, across, fade, alpha}) {
+  const pitch = across*CELL/rows[0].length, x = left*CELL, y = top*CELL;
+  const edge = ctx.createLinearGradient(0, 0, fade*CELL, 0);
+  edge.addColorStop(0, `rgba(${ink},.2)`); edge.addColorStop(1, `rgb(${ink})`);
+  ctx.save();
+  ctx.fillStyle = edge;
+  for (const [shade, [radius, strength]] of Object.entries(CUT)) {
+    ctx.globalAlpha = alpha*strength;
+    ctx.beginPath();
+    rows.forEach((row, j) => {
+      for (let i = 0; i<row.length; i++) if (row[i]===shade) {
+        const cx = x+(i+.5)*pitch, cy = y+(j+.5)*pitch;
+        ctx.moveTo(cx+radius*pitch, cy); ctx.arc(cx, cy, radius*pitch, 0, Math.PI*2);
+      }
+    });
+    ctx.fill();
+  }
+  ctx.restore();
+}
 function draw(time) {
   const dots = ".".repeat(still.matches ? 3 : 1+Math.floor(time/500)%3);
   if (brewDots.textContent!==dots) brewDots.textContent = dots;
-  film.paint(small, wall.count, ROWS, time, night);
+  const signature = film.paint(small, wall.count, ROWS, time, night);
   const {data} = small.getImageData(0, 0, wall.count, ROWS);
   stamp(data);
   if (night && !forced.matches) bloom(data);
+  if (signature) engrave(signature);
 }
 function refresh() {
   if (!film) return;
@@ -131,7 +153,7 @@ function tick(now) {
   if (paused || !visible || document.hidden) return;
   timer = requestAnimationFrame(tick);
   const since = last===undefined ? 1000/60 : now-last;
-  if (last!==undefined && since<(cost>7 ? 30 : 15)) return;
+  if (last!==undefined && since<(cost>10 ? 30 : 15)) return;
   elapsed = (elapsed+Math.min(since,150))%film.cycle;
   last = now;
   const start = performance.now();
@@ -140,7 +162,7 @@ function tick(now) {
 }
 async function load() {
   try {
-    film = await import("./owlcot-scene.js?v=70430dbc52");
+    film = await import("./owlcot-scene.js?v=1444ddbf6b");
   } catch {
     scene.hidden = true;
     return;
