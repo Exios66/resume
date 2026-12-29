@@ -1,0 +1,9 @@
+Commit 80fd216bd (film/chatbot-monitor)
+
+node --test tests/node/*.test.cjs                                   192 pass, 0 fail
+python -m pytest -q tests/python                                    751 passed, 21 skipped, 3921 subtests passed in 38.73s
+pytest -n 4 -k "not seeded_chaos_run" tests/browser                 551 passed in 1139.68s (0:18:59)
+
+Worst share of any 341 by 256 px area over three flashes a second, each pair of wall dots counted by itself, Chromium at 1120 px:
+dark   22.9% before today's last commit, 23.1% after
+light  75.1% before, 45.2% after
