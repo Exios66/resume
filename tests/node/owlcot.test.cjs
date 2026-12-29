@@ -31,8 +31,8 @@ function record(ms, night = true, width = 224) {
       return true;
     },
   });
-  scene.paint(context, width, 90, ms, night);
-  return { calls, depth, deepest };
+  const signature = scene.paint(context, width, 90, ms, night);
+  return { calls, depth, deepest, signature };
 }
 
 const colours = (value) => (typeof value === 'string' && value.startsWith('rgba(') ? value.slice(5, -1).split(',').map(Number) : [value]);
@@ -84,12 +84,15 @@ test('on wide pages one canvas pixel covers a whole number of screen pixels', ()
   assert.deepEqual(scene.columns(333, 3, cell), { count: 184, css: 0 });
 });
 
-/** Run the player against a stand-in page. step(ms) moves the clock on and runs the waiting frames. */
-async function play(paint) {
+/** Run the player against a stand-in page. step(ms) moves the clock on and runs the waiting frames. arcs holds the dots it draws one by one. */
+async function play(paint, signature = null) {
+  const arcs = [];
   const context = new Proxy({}, { get: (target, name) => {
     if (name in target) return target[name];
     if (name === 'getImageData') return (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) });
     if (name === 'createImageData') return (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) });
+    if (name === 'createLinearGradient') return () => ({ addColorStop() {} });
+    if (name === 'arc') return (...dot) => { arcs.push(dot); };
     return () => {};
   } });
   const element = () => ({ style: {}, textContent: '', classList: { toggle() {} }, setAttribute() {}, append() {}, remove() {},
@@ -105,12 +108,12 @@ async function play(paint) {
     ResizeObserver: class { observe() {} }, MutationObserver: class { observe() {} },
     requestAnimationFrame: (run) => { waiting.set(++id, run); return id; }, cancelAnimationFrame: (old) => waiting.delete(old),
     devicePixelRatio: 1, performance: { now: () => now },
-    loaded: Promise.resolve({ ...scene, paint: (...args) => { now += paint(args[3]); } }),
+    loaded: Promise.resolve({ ...scene, paint: (...args) => { now += paint(args[3]); return signature; } }),
   };
   const source = fs.readFileSync(path.join(__dirname, '../../assets/projects/owlcot.js'), 'utf8').replace('import("./owlcot-scene.js")', 'loaded');
   new Function(...Object.keys(page), source)(...Object.values(page));
   await new Promise((done) => setTimeout(done, 20));
-  return { button, step(ms) { now += ms; const due = [...waiting.values()]; waiting.clear(); due.forEach((run) => run(now)); } };
+  return { button, arcs, step(ms) { now += ms; const due = [...waiting.values()]; waiting.clear(); due.forEach((run) => run(now)); } };
 }
 
 test('a slow machine drops to 30 frames a second and still resumes after a pause', async () => {
@@ -124,6 +127,19 @@ test('a slow machine drops to 30 frames a second and still resumes after a pause
   const paused = times.at(-1);
   for (let i = 0; i < 10; i++) player.step(17);
   assert.ok(times.at(-1) > paused, 'the clock moves again');
+});
+
+test('the player engraves the signature where the scene puts it, one fine dot for each mark', async () => {
+  const signature = { rows: ['1.2.', '.3.1'], left: 10, top: 20, across: 2, fade: 8, alpha: 1 };
+  const signed = await play(() => 1, signature), plain = await play(() => 1);
+  signed.arcs.length = plain.arcs.length = 0;
+  signed.step(17); plain.step(17);
+  assert.equal(plain.arcs.length, 0, 'nothing to engrave');
+  assert.equal(signed.arcs.length, 4, 'a dot for each mark');
+  // Five pixels to a wall dot, and here two marks to a wall dot.
+  const middles = signed.arcs.map(([x, y]) => [x, y]).sort(([a, b], [c, d]) => b - d || a - c);
+  assert.deepEqual(middles, [[51.25, 101.25], [56.25, 101.25], [53.75, 103.75], [58.75, 103.75]]);
+  assert.ok(signed.arcs.every(([, , radius]) => radius < 2.5), 'finer than the wall');
 });
 
 // Find the cup by its rim and read the transform applied to the porcelain.
@@ -141,8 +157,8 @@ function tiltedCup(ms) {
   }
 }
 
-test('both sips tilt around the beak and level the cup before lowering', () => {
-  for (const [start, end] of [[8450, 9750], [15360, 16040]]) {
+test('all three sips tilt around the beak and level the cup before lowering', () => {
+  for (const [start, end] of [[8450, 9750], [18540, 19460], [22300, 23300]]) {
     assert.equal(tiltedCup(start), undefined);
     for (let ms = start+150; ms < end-100; ms += 50) {
       const cup = tiltedCup(ms);
@@ -154,7 +170,7 @@ test('both sips tilt around the beak and level the cup before lowering', () => {
 });
 
 test('Hermes leaves the cup on the sill throughout the pivot', () => {
-  for (let ms = 12700; ms <= 14500; ms += 50) {
+  for (let ms = 12700; ms <= 17650; ms += 50) {
     const { calls } = record(ms);
     const onSill = calls.findIndex(([op, x, y]) => op === 'translate' && x === 179 && y === 0);
     assert.ok(onSill >= 0, `cup moved at ${ms} ms`);
@@ -164,7 +180,7 @@ test('Hermes leaves the cup on the sill throughout the pivot', () => {
   }
 });
 
-/** The dots of each sharp word in a frame: [plaque, title], drawn on the wall's own grid. */
+/** The dots of each sharp word in a frame, drawn on the wall's own grid. */
 function words(calls) {
   const found = [];
   calls.forEach(([name, ...transform], i) => {
@@ -173,17 +189,18 @@ function words(calls) {
     for (let n = i + 2; calls[n]?.[0] === 'fillRect' && calls[n][3] === 1 && calls[n][4] === 1; n += 2) dots.push(calls[n].slice(1, 3));
     if (dots.length) found.push(dots);
   });
-  return found;
+  const word = (columns, rows) => found.find((dots) => { const size = [0, 1].map((axis) => span(dots, axis)).map(([from, to]) => to - from); return size[0] === columns && size[1] === rows; });
+  return { alumni: word(25, 5), title: word(45, 7) || word(55, 7), count: found.length };
 }
 const span = (dots, axis) => [Math.min(...dots.map((dot) => dot[axis])), Math.max(...dots.map((dot) => dot[axis])) + 1];
 
 test('the Morningstar title lands on whole dots inside the monitor, on a phone and on a desktop', () => {
   for (const [width, columns] of [[184, 45], [192, 45], [224, 55], [280, 55]]) {
-    for (const ms of [0, 900, 1700, 18600, 19000, 19300, 19700]) {
+    for (const ms of [900, 1300, 1700, 1900, 2300]) {
       const { calls } = record(ms, true, width);
-      const [plaque, title] = words(calls);
-      assert.ok(plaque && title, `both words at ${width} dots, ${ms} ms`);
-      assert.ok([...plaque, ...title].flat().every(Number.isInteger), 'whole dots');
+      const { alumni, title } = words(calls);
+      assert.ok(alumni && title, `both words at ${width} dots, ${ms} ms`);
+      assert.ok([...alumni, ...title].flat().every(Number.isInteger), 'whole dots');
       const [left, right] = span(title, 0), [top, bottom] = span(title, 1);
       assert.equal(right - left, columns);
       assert.equal(bottom - top, 7);
@@ -197,12 +214,117 @@ test('the Morningstar title lands on whole dots inside the monitor, on a phone a
   }
 });
 
-test('the chart shares the screen with the title and follows the typing', () => {
-  // The curve is the longest line drawn in the chart's corner of the monitor.
-  const points = (ms) => record(ms).calls.filter(([name, x, y]) => name === 'lineTo' && x > 48.4 && x < 73 && y > -37 && y < -21).length;
-  assert.ok(points(0) < points(900) && points(900) < points(1700), 'it grows as he types');
-  for (const ms of [1900, 18600, 19300]) {
-    assert.ok(points(ms) >= 60, `whole curve at ${ms} ms`);
-    assert.equal(words(record(ms).calls).length, 2, `title at ${ms} ms`);
+/** The chart's line, from its first point to its stroke, and nothing drawn after it. */
+function chartLine(calls) {
+  const start = calls.findIndex(([name, x, y]) => name === 'moveTo' && Math.abs(x - 48.9) < 1e-6 && Math.abs(y + 22.1) < 1e-6);
+  assert.ok(start >= 0, 'the line starts at the bottom left');
+  const end = calls.findIndex(([name], i) => i > start && name === 'stroke');
+  return calls.slice(start, end).filter(([name]) => name === 'moveTo' || name === 'lineTo').map(([, x, y]) => [x, -y]);
+}
+
+test('the chart shares the screen with the title and climbs as he types', () => {
+  const lengths = [300, 900, 1700].map((ms) => chartLine(record(ms).calls).length);
+  assert.ok(lengths[0] < lengths[1] && lengths[1] < lengths[2] && lengths[2] < 64, `it grows as he types: ${lengths}`);
+  for (const ms of [1900, 2300]) {
+    const line = chartLine(record(ms).calls), heights = line.map(([, height]) => height);
+    assert.equal(line.length, 64, `whole line at ${ms} ms`);
+    [72.3, 32.9].forEach((value, axis) => assert.ok(Math.abs(line.at(-1)[axis] - value) < 1e-6, 'it ends at the top right'));
+    assert.equal(Math.max(...heights), heights.at(-1), 'its highest point');
+    assert.ok(heights.some((height, i) => i && height < heights[i - 1]), 'with dips on the way');
+  }
+});
+
+test('his signature sits under ALUMNI inside the plaque, at every width', () => {
+  for (const width of [184, 200, 224, 280]) {
+    for (const ms of [0, 1700, 26300, 26700]) {
+      const { calls, signature: { rows, left, top, across } } = record(ms, true, width);
+      assert.ok(rows.every((row) => row.length === rows[0].length && /^[.123]+$/.test(row)));
+      const bottom = top + rows.length*across/rows[0].length;
+      assert.ok(top > span(words(calls).alumni, 1)[1], `clear of ALUMNI at ${width} dots, ${ms} ms`);
+      const board = calls.findIndex(([name, x, y, w, h]) => name === 'fillRect' && [x, y, w, h].join() === '-8,-49,33,30');
+      const [, zoom, , , , dx, dy] = calls.slice(0, board).findLast(([name, scale]) => name === 'setTransform' && scale !== 1);
+      assert.ok(left > -8*zoom + dx && left + across < 25*zoom + dx && bottom < -19*zoom + dy, `inside at ${width} dots, ${ms} ms`);
+    }
+  }
+  assert.equal(record(9000).signature, null, 'nothing to engrave at the bar');
+});
+
+test('he looks out at the city for a good while', () => {
+  // The collar across his back shows only while he faces the glass.
+  for (let ms = 13600; ms <= 17200; ms += 100) {
+    assert.ok(record(ms).calls.some(([name, x, y]) => name === 'moveTo' && x === -9 && y === -17.4), `he faces the glass at ${ms} ms`);
+  }
+});
+
+/** Seven points along each wing's edge, measured from its shoulder, then the shoulder and how much of the wing shows. The far wing is drawn first. */
+function wings(calls) {
+  let matrix = [1, 0, 0, 1, 0, 0];
+  const kept = [], found = [];
+  const times = ([a, b, c, d, e, f]) => {
+    const [p, q, r, s, x, y] = matrix;
+    matrix = [p*a + r*b, q*a + s*b, p*c + r*d, q*c + s*d, p*e + r*f + x, q*e + s*f + y];
+  };
+  const place = (x, y) => [matrix[0]*x + matrix[2]*y + matrix[4], matrix[1]*x + matrix[3]*y + matrix[5]];
+  calls.forEach(([name, ...n], i) => {
+    if (name === 'save') kept.push(matrix);
+    else if (name === 'restore') matrix = kept.pop() || matrix;
+    else if (name === 'setTransform') matrix = [1, 0, 0, 1, 0, 0];
+    else if (name === 'translate') times([1, 0, 0, 1, ...n]);
+    else if (name === 'rotate') times([Math.cos(n[0]), Math.sin(n[0]), -Math.sin(n[0]), Math.cos(n[0]), 0, 0]);
+    else if (name === 'scale') times([n[0], 0, 0, n[1], 0, 0]);
+    // Only a wing starts with one point and seven or more curves.
+    else if (name === 'moveTo' && calls.slice(i + 1, i + 8).every(([curve]) => curve === 'quadraticCurveTo')) {
+      const shoulder = place(0, 0);
+      const points = calls.slice(i + 1, i + 8).map((curve) => place(...curve.slice(-2)).map((value, axis) => value - shoulder[axis]));
+      found.push({ points, shoulder, shown: Math.abs(matrix[0]*matrix[3] - matrix[1]*matrix[2]) });
+    }
+  });
+  return found;
+}
+
+test('his wings never jump between frames, from one loop into the next', () => {
+  let before = wings(record(0).calls);
+  for (let frame = 1; frame <= 1620; frame += 1) {
+    const now = wings(record((frame % 1620)*1000/60).calls);
+    assert.equal(now.length, 2, `both wings at frame ${frame}`);
+    now.forEach(({ points, shoulder, shown }, i) => {
+      const old = before[i], steps = points.map(([x, y], n) => Math.hypot(x - old.points[n][0], y - old.points[n][1]));
+      assert.ok(Math.max(...steps) < 6, `wing ${i} jumps ${Math.max(...steps).toFixed(1)} at ${(frame/60).toFixed(2)} s`);
+      // A shoulder rides with him, and changes sides only while its wing is out of sight.
+      if (shown && old.shown) assert.ok(Math.hypot(shoulder[0] - old.shoulder[0], shoulder[1] - old.shoulder[1]) < 7, `shoulder ${i} jumps at ${(frame/60).toFixed(2)} s`);
+    });
+    before = now;
+  }
+});
+
+test('the landmarks stay while any of them is in the frame', () => {
+  // The needle tower's own body, at its place in the city.
+  const tower = (calls) => calls.findIndex(([name, x, y, w, h]) => name === 'fillRect' && [x, y, w, h].join() === '76,-68.2,16,1.5');
+  for (const width of [184, 224, 280]) {
+    let seen = 0;
+    for (let ms = 0; ms < scene.cycle; ms += 100) {
+      const { calls } = record(ms, true, width), at = tower(calls);
+      // The sky and the far towers have the first two cameras of a frame, the landmarks the third.
+      const layers = calls.filter(([name, scale]) => name === 'setTransform' && scale !== 1);
+      const [, zoom, , , , dx] = layers[2];
+      const inside = 92*zoom + dx > 0 && 76*zoom + dx < width;
+      assert.ok(at >= 0 || !inside, `the tower is missing at ${width} dots, ${ms} ms`);
+      seen += at >= 0;
+    }
+    assert.ok(seen > 40);
+  }
+});
+
+test('Morningstar writes itself in as he types, and is off the screen long before he comes back', () => {
+  const chart = (calls) => calls.some(([name, x, y]) => name === 'moveTo' && Math.abs(x - 48.9) < 1e-6 && Math.abs(y + 22.1) < 1e-6);
+  for (const width of [184, 224]) {
+    for (let ms = 800; ms <= 2900; ms += 100) assert.ok(words(record(ms, true, width).calls).title, `written at ${ms} ms`);
+    for (let ms = 3500; ms <= scene.cycle + 100; ms += 100) {
+      const { calls } = record(ms, true, width);
+      assert.equal(words(calls).title, undefined, `gone at ${ms} ms`);
+      assert.ok(!chart(calls), `no chart at ${ms} ms`);
+      // Only the plaque's own lettering is left, so no half-written title either.
+      assert.equal(words(calls).count, 1, `an empty prompt at ${ms} ms`);
+    }
   }
 });
