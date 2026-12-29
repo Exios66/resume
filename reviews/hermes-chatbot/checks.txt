@@ -1,0 +1,5 @@
+node --test tests/node/*.test.cjs                  178 pass, 0 fail
+python3 -m pytest -q tests/python                  754 passed, 18 skipped
+Share of any 341 x 256 px area with more than three flashes in a second (limit 25%): 10.4% dark (was 9.7%), 17.5% light (was 18.2%)
+Difference between the last frame and the first, largest dot: 15 of 255 dark, 12 light
+Median time to draw a frame at 224 x 90 in Node: 6.9 ms, worst 9.1 ms
