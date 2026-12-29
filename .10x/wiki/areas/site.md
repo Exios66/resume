@@ -58,7 +58,7 @@ night in the dark theme and by day in the light one; camera shots, cues and draw
 for the coffee's hearts; the city's signs stay a shade under it. `owlcot.js` turns that brightness into dots, adds the
 glow, and plays it in view with a pause button, a still for reduced motion and system colours when they are forced. It
 loads the scene as the reader comes near. `tests/node/owlcot.test.cjs` checks the loop, the still and the dot grid
-without a browser.
+without a browser. Both sips use the same rim pivot in `drink`. The window turn leaves the cup on the sill until Hermes faces it again.
 
 - A case study without an opening screenshot starts with `::: {.page-cover cover="<slug>"}`: its card's drawing as a 3:1 band, which the
   card grows into on browsers with cross-page view transitions. Then one primary button.

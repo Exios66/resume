@@ -125,3 +125,41 @@ test('a slow machine drops to 30 frames a second and still resumes after a pause
   for (let i = 0; i < 10; i++) player.step(17);
   assert.ok(times.at(-1) > paused, 'the clock moves again');
 });
+
+// Find the cup by its rim and read the transform applied to the porcelain.
+function tiltedCup(ms) {
+  const { calls } = record(ms);
+  const rims = calls.flatMap(([name, x, y, rx], i) =>
+    name === 'ellipse' && x === 0 && y === -6.4 && rx === 5 ? [i] : []);
+  assert.equal(rims.length, 2, `both cups at ${ms} ms`);
+  for (const i of rims) {
+    const prior = calls.slice(0, i);
+    const [, angle] = prior.findLast(([name]) => name === 'rotate');
+    if (Math.abs(angle) < .01) continue;
+    const [, x, y] = prior.findLast(([name]) => name === 'translate');
+    return { angle, rimX: x + 6.4*Math.sin(angle), rimY: y - 6.4*Math.cos(angle) };
+  }
+}
+
+test('both sips tilt around the beak and level the cup before lowering', () => {
+  for (const [start, end] of [[8450, 9750], [15360, 16040]]) {
+    assert.equal(tiltedCup(start), undefined);
+    for (let ms = start+150; ms < end-100; ms += 50) {
+      const cup = tiltedCup(ms);
+      assert.ok(cup && cup.angle < -.05, `tilted at ${ms} ms`);
+      assert.ok(Math.abs(cup.rimX) < .1 && Math.abs(cup.rimY + 11.2) < .4, `rim at beak at ${ms} ms`);
+    }
+    assert.equal(tiltedCup(end), undefined);
+  }
+});
+
+test('Hermes leaves the cup on the sill throughout the pivot', () => {
+  for (let ms = 12700; ms <= 14500; ms += 50) {
+    const { calls } = record(ms);
+    const onSill = calls.findIndex(([op, x, y]) => op === 'translate' && x === 179 && y === 0);
+    assert.ok(onSill >= 0, `cup moved at ${ms} ms`);
+    assert.deepEqual(calls[onSill + 1], ['rotate', 0]);
+    assert.ok(calls.slice(onSill + 2, onSill + 20).some(([op, x, y]) =>
+      op === 'ellipse' && x === 5.2 && y === -3.6), 'cup handle');
+  }
+});
