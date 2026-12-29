@@ -179,7 +179,7 @@ const span = (dots, axis) => [Math.min(...dots.map((dot) => dot[axis])), Math.ma
 
 test('the Morningstar title lands on whole dots inside the monitor, on a phone and on a desktop', () => {
   for (const [width, columns] of [[184, 45], [192, 45], [224, 55], [280, 55]]) {
-    for (const ms of [0, 900, 1700, 18600, 19000, 19300, 19700]) {
+    for (const ms of [0, 900, 1700, 1900, 2300, 18600, 19000, 19300, 19700]) {
       const { calls } = record(ms, true, width);
       const [plaque, title] = words(calls);
       assert.ok(plaque && title, `both words at ${width} dots, ${ms} ms`);
@@ -197,17 +197,22 @@ test('the Morningstar title lands on whole dots inside the monitor, on a phone a
   }
 });
 
+/** The chart's line, from its first point to its stroke, and nothing drawn after it. */
+function chartLine(calls) {
+  const start = calls.findIndex(([name, x, y]) => name === 'moveTo' && Math.abs(x - 48.9) < 1e-6 && Math.abs(y + 22.1) < 1e-6);
+  assert.ok(start >= 0, 'the line starts at the bottom left');
+  const end = calls.findIndex(([name], i) => i > start && name === 'stroke');
+  return calls.slice(start, end).filter(([name]) => name === 'moveTo' || name === 'lineTo').map(([, x, y]) => [x, -y]);
+}
+
 test('the chart shares the screen with the title and climbs as he types', () => {
-  // The line through the chart's corner of the monitor. Its star is a closed shape of shorter strokes.
-  const line = (ms) => record(ms).calls.filter(([name, x, y]) => name === 'lineTo' && x > 48.9 && x < 73 && y > -34 && y < -21);
-  assert.ok(line(0).length < line(900).length && line(900).length < line(1700).length, 'it grows as he types');
+  const lengths = [0, 900, 1700].map((ms) => chartLine(record(ms).calls).length);
+  assert.ok(lengths[0] < lengths[1] && lengths[1] < lengths[2] && lengths[2] < 64, `it grows as he types: ${lengths}`);
   for (const ms of [1900, 2300, 18600, 19300]) {
-    const points = line(ms).slice(0, 63);
-    assert.equal(points.length, 63, `whole line at ${ms} ms`);
-    const heights = points.map(([, , y]) => -y);
-    assert.equal(Math.max(...heights), heights.at(-1), 'it ends at its highest');
-    assert.ok(heights.at(-1) - heights[0] > 9, 'it climbs most of the chart');
-    assert.ok(heights.some((y, i) => i && y < heights[i - 1]), 'with dips on the way');
-    assert.equal(words(record(ms).calls).length, 2, `title at ${ms} ms`);
+    const line = chartLine(record(ms).calls), heights = line.map(([, height]) => height);
+    assert.equal(line.length, 64, `whole line at ${ms} ms`);
+    [72.3, 32.9].forEach((value, axis) => assert.ok(Math.abs(line.at(-1)[axis] - value) < 1e-6, 'it ends at the top right'));
+    assert.equal(Math.max(...heights), heights.at(-1), 'its highest point');
+    assert.ok(heights.some((height, i) => i && height < heights[i - 1]), 'with dips on the way');
   }
 });
