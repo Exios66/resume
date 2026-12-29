@@ -1,14 +1,15 @@
 // Hermes's coffee break, as a pure function of time: paint(g, width, height, time, night).
 // The player turns the picture into dots, so only two channels matter here. Red is brightness and
 // green is how pink a spot is. World units are cells at zoom 1, with the floor at y = 0 and up negative.
-export const cycle = 15000;
+export const cycle = 20000;
 export const poster = 9600;
 
 const TAU = Math.PI*2;
-const HOME = 104, BAR = 268;
+const HOME = 104, LOOK = 160, RACKS = 218, BAR = 334;
 const T = {enter: 2.05, racks: 3.1, pour: 4.55, poured: 6.5, crouch: 4.95, leap: 5.35, land: 7.05,
            swap: 7.25, swapped: 7.85, raise: 8.0, sip: 8.45, lower: 9.75, crouchBack: 10.35, leapBack: 10.7,
-           landBack: 12.4, setDown: 12.6, down: 13.05, done: 12.2, clear: 14.35, end: 15};
+           landBack: 12.4, done: 12.2, away: 12.7, gaze: 13.4, taste: 14.5, tasted: 15.6, peek: 16.05, back: 17,
+           crouchHome: 17.35, leapHome: 17.6, landHome: 18.2, setDown: 18.3, down: 18.7, clear: 19.35, end: 20};
 
 // The dots across a frame of a given CSS width. On wide frames one canvas pixel covers a whole
 // number of screen pixels, because scaling by a fraction makes the dots uneven.
@@ -58,10 +59,10 @@ const PAPER = [0, 1], WALL = [.05, .8], EDGE = [.62, .1], STEEL = [.2, .5], BRIG
 // ---------------------------------------------------------------- camera
 // time, world x, zoom, screen height of the floor (as a share of the frame)
 const SHOTS = [
-  [0, 78, 1.34, .93], [1.7, 82, 1.5, .95], [2.15, 88, 1.44, .94], [3.25, 184, 1.22, .92], [3.9, 194, 1.26, .92],
-  [4.95, 180, .68, .84], [5.4, 174, .7, .84], [6.2, 202, .92, .95], [7.0, 272, 1.2, .92], [7.9, 281, 1.36, .93],
-  [8.6, 281, 1.6, .945], [9.8, 278, 1.7, .95], [10.45, 260, 1.24, .93], [11.4, 186, .84, .92], [12.4, 110, 1.1, .92],
-  [13.4, 86, 1.3, .92], [15, 78, 1.34, .93]
+  [0, 78, 1.34, .93], [1.7, 82, 1.5, .95], [2.1, 88, 1.44, .94], [3.5, 238, 1.12, .92], [4.1, 254, 1.16, .92],
+  [4.95, 214, .6, .84], [5.4, 208, .62, .84], [6.2, 246, .9, .95], [7.0, 338, 1.2, .92], [7.9, 347, 1.36, .93],
+  [8.6, 347, 1.6, .945], [9.8, 344, 1.7, .95], [10.45, 326, 1.24, .93], [11.4, 236, .84, .92], [12.4, 162, 1.2, .93],
+  [13.3, 158, 1.42, .94], [16.1, 160, .95, .92], [17.1, 158, 1.12, .93], [18.3, 108, 1.26, .92], [20, 78, 1.34, .93]
 ];
 function camera(t) {
   let i = 0;
@@ -80,65 +81,147 @@ function camera(t) {
   });
 }
 
-// ---------------------------------------------------------------- outside the window
+// ---------------------------------------------------------------- outside the glass
+// Madison after dark, some decades on. Each layer slides and scales less the farther away it is.
 function heavens(t) {
-  const sky = g.createLinearGradient(0, -110, 0, -14);
-  sky.addColorStop(0, tone([.03, .62])); sky.addColorStop(1, tone([.27, .97]));
+  const sky = g.createLinearGradient(0, -120, 0, 0);
+  sky.addColorStop(0, tone([.04, .7])); sky.addColorStop(.5, tone([.24, .9])); sky.addColorStop(1, tone([.46, 1]));
   g.fillStyle = sky;
-  g.fillRect(-300, -160, 1000, 160);
-  for (let i = 0; i<70; i++) {
-    const x = -60+i*7.3+rand(i)*6, y = -112+rand(i+90)*84;
-    if (night) box(x, y, .8, .8, 1, .25+.55*(.5+.5*Math.sin(t*TAU/T.end*(2+i%5)+i)));
-  }
+  g.fillRect(-400, -260, 1300, 262);
+  if (night) for (let i = 0; i<46; i++) box(-60+i*11+rand(i)*9, -128+rand(i+90)*66, .8, .8, 1, .2+.4*(.5+.5*Math.sin(t*TAU/T.end*(2+i%5)+i)));
   // The moon by night and the sun by day hang where the flight passes.
-  const mx = 222, my = -58;
-  glow(mx, my, 44, .34);
-  for (const r of night ? [] : [26, 19]) { oval(mx, my, r, r); fill(1, .3); }
-  oval(mx, my, 11, 11); fill([.9, 1]);
-  if (night) { for (const [x, y, r] of [[-4, -2, 2.6], [3, 3.4, 2], [3.6, -4.4, 1.5], [-1, 5, 1.2]]) { oval(mx+x, my+y, r, r); fill(.72); } }
-  if (!night) for (const [x, y, s] of [[70, -78, 1.2], [150, -92, .8], [286, -84, 1.1], [360, -70, .9]]) {
-    const drift = 8*Math.sin(t*TAU/T.end+x);
-    for (const [dx, dy, r] of [[-9, 0, 5], [0, -3, 7], [9, 0, 5.5]]) { oval(x+drift+dx*s, y+dy*s, r*s*1.5, r*s*.8); fill(1); }
-  }
-  // A meteor crosses during the flight.
-  const m = seg(t, 5.5, 6.25);
-  if (night && m>0 && m<1) {
-    g.beginPath(); g.moveTo(262-90*m, -104+36*m); g.lineTo(262-90*m+18, -104+36*m-7.2); stroke(1, 1, Math.sin(m*Math.PI));
-  }
+  const mx = 226, my = -60;
+  glow(mx, my, 50, .34);
+  for (const r of night ? [] : [30, 23]) { oval(mx, my, r, r); fill(1, .3); }
+  oval(mx, my, 14, 14); fill([.9, 1]);
+  if (night) for (const [x, y, r] of [[-5, -2, 3.2], [4, 4, 2.5], [4.6, -5.4, 1.9], [-1, 7, 1.5]]) { oval(mx+x, my+y, r, r); fill(.72); }
+  // Searchlights sweep the haze.
+  if (night) for (const [x, phase] of [[128, 0], [196, 2], [292, 4]]) at(x, 0, .34*Math.sin(t*TAU/T.end*2+phase), 1, 1, () => {
+    const beam = g.createLinearGradient(0, 0, 0, -120);
+    beam.addColorStop(0, tone(1, .16)); beam.addColorStop(1, tone(1, 0));
+    shape([-1, 0], [1, 0], [9, -120], [-9, -120]); g.fillStyle = beam; g.fill();
+  });
 }
 
-// Madison: low roofs and the Capitol dome.
-function roofs(t) {
-  for (let i = 0; i<34; i++) {
-    const x = -40+i*12, h = 9+rand(i+7)*17*(Math.abs(x-146)<32 ? .35 : 1);
-    box(x, -15-h, 12.5, h+4, [.1, .72]);
-    for (let k = 0; k<5; k++) if (rand(i*9+k)>.5) {
-      const lit = rand(i*9+k+Math.floor(t/3+rand(k+i)*5)%5*31)>.25;
-      box(x+2+(k%3)*3.4, -12-h+3+Math.floor(k/3)*5, 1.3, 1.7, [lit ? .66 : .2, .94]);
+// A block of towers. Lit windows are gathered into one path, so a whole skyline costs a few fills.
+function towers(t, [left, right], {seed, from, step, count, low, high, face, lamps, neon, gap = [0, 0], hidden = 0}) {
+  const lit = [], dim = [];
+  for (let i = 0; i<count; i++) {
+    const r = k => rand(seed+i*7+k), w = step*(.62+.5*r(0)), x = from+i*step+(step-w)*r(1);
+    if (x>right+2 || x+w<left-2) continue;
+    const h = (low+(high-low)*r(2)**1.4)*(x+w>gap[0] && x<gap[1] ? .5 : 1), top = -h, kind = Math.floor(r(3)*4);
+    box(x, top, w, h+2, face);
+    if (kind===0) { box(x+w*.22, top-6, w*.56, 7, face); box(x+w*.48, top-15, .9, 10, face); }
+    if (kind===1) { shape([x, top+.2], [x+w, top+.2], [x+w, top-w*.55]); fill(face); }
+    if (kind===2) { box(x+w*.14, top-4, w*.2, 5, face); box(x+w*.6, top-11, 1, 12, face); box(x+w*.76, top-7, 1, 8, face); }
+    if (kind===3) { box(x-1.4, top+h*.18, w+2.8, 3, face); box(x+w*.3, top-3, w*.4, 4, face); }
+    const cols = Math.max(2, Math.floor((w-2)/2.7)), rows = Math.floor(h/3.6-hidden);
+    for (let k = 0; k<cols*rows; k++) {
+      if (rand(seed+i*31+k)<.6) continue;
+      const shift = Math.floor(t/4+rand(k+i)*5)%5, on = rand(seed+i*9+k+shift*31)>.22;
+      (on ? lit : dim).push(x+1.4+k%cols*2.7, top+2.6+Math.floor(k/cols)*3.6);
     }
+    // A strip of light runs up one edge.
+    if (r(4)>.45) box(r(5)>.5 ? x : x+w-.9, top+1, .9, h, [.72, .35], neon, r(6)>.5 ? .75 : 0);
+  }
+  for (const [spots, v] of [[lit, lamps], [dim, [pick(face)+.06, pick(face)-.07]]]) {
+    g.beginPath();
+    for (let i = 0; i<spots.length; i += 2) g.rect(spots[i], spots[i+1], 1.3, 1.7);
+    fill(v);
   }
 }
 
+// The Capitol keeps its place among the towers, traced in light.
 function capitol() {
-  const c = 146, stone = [.55, .6], line = [.75, .2];
-  glow(c, -34, 34, .2);
+  const c = 139, stone = [.5, .55], line = [.95, .15];
+  glow(c, -34, 40, .3);
+  box(c-28, -14, 56, 16, [.3, .66]);
   box(c-26, -24, 52, 12, stone); box(c-15, -29, 30, 6, stone);
   for (let i = -5; i<=5; i++) box(c+i*4.6-.5, -22, 1, 9, [.2, .9]);
   box(c-9, -38, 18, 10, stone);
   for (let i = -3; i<=3; i++) box(c+i*2.6-.4, -37, .8, 8, [.2, .9]);
-  g.beginPath(); g.ellipse(c, -38, 9, 12, 0, Math.PI, 0); fill([.62, .54]); stroke(line, .8);
-  box(c-2.2, -54, 4.4, 5, stone); box(c-.5, -59, 1, 6, line);
+  g.beginPath(); g.ellipse(c, -38, 9, 12, 0, Math.PI, 0); fill([.62, .54]); stroke(line, .9);
+  box(c-26, -24.6, 52, .9, line); box(c-2.2, -54, 4.4, 5, stone); box(c-.5, -59, 1, 6, line);
 }
 
-function wall(t) {
-  // A loft wall below a steel-framed window.
-  box(-200, -14, 800, 14, WALL);
-  box(-200, -15, 800, 1.6, [.26, .4]);
-  for (let x = -20; x<420; x += 46) box(x-.9, -150, 1.8, 136, [.13, .35]);
-  for (const y of [-52, -94]) box(-200, y, 800, 1.3, [.12, .4]);
-  if (night) glow(222, -30, 95, .1);
-  // Moonlight or sunlight falls across the wall in slanted panes.
-  for (let x = 20; x<400; x += 46) { shape([x, 0], [x+22, 0], [x+34, -14], [x+12, -14]); fill([.5, 1], [.08, .75]); }
+// Signs hang down the nearer towers, in letters nobody here can read.
+function sign(x, y, glyphs, seed, p, t) {
+  const h = glyphs*5.4+1.6, hum = .86+.14*Math.sin(t*TAU/T.end*(5+seed%4)+seed);
+  glow(x+3, y+h/2, h*.62, .2*hum, p);
+  round(x, y, 6, h, .8); fill([.05, .92]); stroke([.75, .4], .7, hum, p);
+  for (let i = 0; i<glyphs; i++) {
+    const r = k => rand(seed*17+i*5+k), top = y+1.5+i*5.4;
+    box(x+1.3, top+(r(0)>.5 ? 0 : 3), 3.4, .9, [.95, .3], hum, p);
+    box(x+(r(1)>.5 ? 1.3 : 3.8), top, .9, 3.9, [.95, .3], hum, p);
+    if (r(2)>.35) box(x+1.6, top+1.6, 3, .9, [.95, .3], hum, p);
+  }
+}
+
+// A screen across a tower sells coffee until Hermes looks round. Then it shows a heart.
+function billboard(t) {
+  const x = 188, y = -53, love = pulse(t, T.peek+.1, T.peek+.4, 17.3, 17.8);
+  box(x-4, y-7, 34, 64, [.09, .7]);
+  glow(x+13, y+11, 32, .28, .8);
+  round(x, y, 26, 22, 1); fill([.12, .97]); stroke([.8, .3], .9, 1, .75);
+  g.save(); g.clip();
+  if (love<1) {
+    g.save(); g.globalAlpha = 1-love;
+    round(x+7, y+10, 10, 8, [.6, .6, 3.4, 3.4]); fill([.9, .3], 1, .8);
+    oval(x+18, y+13, 2.2, 2.4); stroke([.9, .3], 1.2, 1, .8);
+    for (const k of [0, 1, 2]) {
+      const sway = 1.1*Math.sin(t*TAU/T.end*8+k);
+      g.beginPath(); g.moveTo(x+9+k*3, y+8.4); g.quadraticCurveTo(x+9+k*3+sway, y+6, x+9+k*3-sway*.6, y+3.4); stroke([.95, .3], .9, 1, .8);
+    }
+    g.restore();
+  }
+  if (love) at(x+13, y+11.4, 0, love*(1.7+.2*Math.sin(t*9)), love*(1.7+.2*Math.sin(t*9)), () => { HEART(); fill(.62, 1, 1); });
+  // A scan line slides down the screen.
+  box(x, y+(t*6/T.end+.5)%1*26-2, 26, 1.4, 1, .16);
+  g.restore();
+}
+
+// Traffic flies in lanes: white lights one way, pink the other. Each car laps a whole number of times.
+const LANES = [[-31, 1, 3, 7, .06], [-39, -1, 2, 6, -.05], [-70, 1, 2, 4, -.08], [-17, -1, 3, 6, .03]];
+function traffic(t, lanes) {
+  for (const [y, way, laps, cars, slope] of lanes) for (let i = 0; i<cars; i++) {
+    const u = (t/T.end*laps+i/cars+.6*rand(i+y*y)/cars)%1, x = way>0 ? mix(20, 330, u) : mix(330, 20, u);
+    const h = y+(x-175)*slope+1.2*Math.sin(u*TAU*2+i), p = way>0 ? 0 : .85, a = Math.sin(u*Math.PI)**.3;
+    for (let k = 1; k<6; k++) box(x-way*k*1.9-.9, h+.1, 1.9, .9, [.8, .4], a*(1-k/6)*.6, p);
+    box(x-1.5, h-.7, 3, 1.7, [1, .1], a, p);
+  }
+}
+
+// Haze between the layers, thickest at street level
+function haze(a) {
+  const mist = g.createLinearGradient(0, -64, 0, 0);
+  mist.addColorStop(0, tone([.4, 1], 0)); mist.addColorStop(1, tone([.4, 1], a));
+  g.fillStyle = mist; g.fillRect(-400, -64, 1300, 66);
+}
+
+function city(t, cx, z, view) {
+  let edges;
+  const layer = (slide, scale) => {
+    const middle = mix(176, cx, slide), size = mix(1, 1/z, scale), reach = 114/z/size;
+    view(middle, size); edges = [middle-reach, middle+reach];
+  };
+  layer(.26, .6); heavens(t);
+  layer(.32, .52); towers(t, edges, {seed: 3, from: 10, step: 13, count: 26, low: 26, high: 80, face: [.13, .8], lamps: [.42, .62], neon: .3, gap: [196, 256], hidden: 2}); haze([.5, .6]);
+  layer(.42, .45); capitol(); traffic(t, LANES.slice(1, 3));
+  towers(t, edges, {seed: 41, from: -10, step: 21, count: 7, low: 26, high: 74, face: [.08, .66], lamps: [.7, .46], neon: .8});
+  towers(t, edges, {seed: 73, from: 252, step: 21, count: 8, low: 30, high: 78, face: [.08, .66], lamps: [.7, .46], neon: .8}); haze([.4, .5]);
+  layer(.52, .38); billboard(t); traffic(t, LANES.slice(0, 1));
+  sign(116, -60, 6, 2, .85, t); sign(306, -62, 7, 5, 0, t); sign(92, -48, 5, 9, 0, t); sign(262, -52, 6, 4, .85, t);
+  towers(t, edges, {seed: 11, from: 0, step: 17, count: 22, low: 6, high: 22, face: [.03, .5], lamps: [.85, .9], neon: .9});
+  traffic(t, LANES.slice(3));
+}
+
+// One sheet of glass from floor to ceiling, in thin steel.
+function wall(a) {
+  for (let x = -58; x<520; x += 59) box(x-.7, -190, 1.4, 190, [.05, .3], a);
+  box(-300, -98, 1000, 1.2, [.05, .35]);
+  box(-300, -2.2, 1000, 2.2, [.2, .45]);
+  // The room lies faintly on the glass.
+  for (let x = -58; x<520; x += 59) { shape([x+8, 0], [x+16, 0], [x+44, -98], [x+36, -98]); fill(1, [.035*a, .16*a]); }
 }
 
 function lamp(x, y, t, kick) {
@@ -160,10 +243,10 @@ function lamp(x, y, t, kick) {
 
 // ---------------------------------------------------------------- machines
 // Energy runs from the keyboard to the racks, then on to the espresso machine.
-const CABLE = [[86, -1.5], [128, -1.5], [150, -1.5], [234, -1.5], [282, -1.5]];
+const CABLE = [[86, -1.5], [128, -1.5], [RACKS-2, -1.5], [RACKS+82, -1.5], [BAR+14, -1.5]];
 function cable(t) {
   g.beginPath(); CABLE.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); stroke([.24, .55], 1.2);
-  for (const [start, end, from, to] of [[T.enter, T.racks-.1, 86, 152], [3.95, T.pour, 234, 286]]) {
+  for (const [start, end, from, to] of [[T.enter, T.racks-.1, 86, RACKS], [3.95, T.pour, RACKS+82, BAR+18]]) {
     const u = seg(t, start, end);
     if (u<=0 || u>=1) continue;
     const x = mix(from, to, ease(u));
@@ -233,7 +316,7 @@ function fan(x, y, r, angle, speed) {
 
 function racks(t, haste) {
   for (let column = 0; column<3; column++) {
-    const x = 152+column*28;
+    const x = RACKS+column*28;
     round(x, -52, 26, 52, 1.4); fill([.1, .5]); stroke([.36, .1], .9);
     box(x+1.4, -51, 23.2, 1, [.55, .85]);
     for (let row = 0; row<4; row++) {
@@ -259,19 +342,19 @@ function racks(t, haste) {
     }
   }
   // In the whip pan the fans blur into their cases, which also keeps the picture from flickering.
-  if (haste) for (let column = 0; column<3; column++) box(153+column*28, -51, 24, 50, [.16, .52], haste);
+  if (haste) for (let column = 0; column<3; column++) box(RACKS+1+column*28, -51, 24, 50, [.16, .52], haste);
   // Warm air rises off the racks.
   for (let i = 0; i<9; i++) {
     const on = pulse(t, T.racks+.8, T.racks+2, T.done, T.done+1);
-    const u = ((t/T.end)*9+i/9)%1;
-    if (on) box(156+i*9+2*Math.sin(u*7+i), -54-u*20, .9, 3, [1, .4], on*.35*Math.sin(u*Math.PI));
+    const u = ((t/T.end)*12+i/9)%1;
+    if (on) box(RACKS+4+i*9+2*Math.sin(u*7+i), -54-u*20, .9, 3, [1, .4], on*.35*Math.sin(u*Math.PI));
   }
 }
 
 function steam(x, y, t, amount, size = 1) {
   if (amount<=0) return;
   for (let i = 0; i<9; i++) {
-    const u = (t*8/T.end*1.5+i/9)%1, a = Math.sin(u*Math.PI)*amount;
+    const u = (t*16/T.end+i/9)%1, a = Math.sin(u*Math.PI)*amount;
     const drift = (2.4*Math.sin(u*5+i*2.1)+(i%3-1)*1.7)*size*(0.3+u);
     oval(x+drift, y-u*17*size, (1+u*2.2)*size, (1.5+u*2)*size); fill([.95, .55], a*(night ? .3 : .28));
   }
@@ -288,9 +371,9 @@ function cup(x, y, turn = 0, full = 0, scale = 1) {
   });
 }
 
-const SPOUT = [300, -16.6];
+const SPOUT = [BAR+32, -16.6];
 function bar(t) {
-  const x = 282, pouring = pulse(t, T.pour, T.pour+.12, T.poured-.1, T.poured), hum = pouring*.25*Math.sin(t*90);
+  const x = BAR+14, pouring = pulse(t, T.pour, T.pour+.12, T.poured-.1, T.poured), hum = pouring*.25*Math.sin(t*90);
   box(x-6, -15, 58, 2.6, [.45, .2]); box(x-3, -12.4, 52, 12.4, [.1, .62]);
   for (let i = 0; i<5; i++) box(x+1+i*10, -10, 7, 8, [.16, .52]);
   g.save(); g.translate(hum, 0);
@@ -375,25 +458,53 @@ function eye(ex, ey, mood) {
   }
 }
 
+// He turns like a globe: what faces us slides round the edge and out of sight.
+function turned(angle, draw) {
+  const near = Math.cos(angle);
+  if (near<.04) return;
+  if (!angle) { draw(); return; }
+  g.save(); body(); g.clip(); g.translate(-13*Math.sin(angle), 0); g.scale(near, 1); draw(); g.restore();
+}
+
+function plumage() {
+  oval(0, -6, 10.4, 7.4); fill([.74, .94]);
+  for (const [fx, fy] of [[-3.6, -5.6], [0, -4], [3.6, -5.6], [-1.8, -2.4], [1.8, -2.4]]) { g.beginPath(); g.moveTo(fx-1, fy-.6); g.lineTo(fx, fy+.5); g.lineTo(fx+1, fy-.6); stroke([.45, .4], .6); }
+}
+function mantle() {
+  // His back: rows of feathers under a pale collar.
+  for (let row = 0; row<4; row++) for (let i = 0; i<4-row%2; i++) {
+    const fx = (i-(3-row%2)/2)*4.6, fy = -12.4+row*3;
+    g.beginPath(); g.arc(fx, fy, 1.9, .15*Math.PI, .85*Math.PI); stroke([.68, .16], .8);
+  }
+  g.beginPath(); g.moveTo(-9, -17.4); g.quadraticCurveTo(0, -12.6, 9, -17.4); stroke([.78, .14], 1);
+}
+function mask([lx, ly]) {
+  for (const side of [-1, 1]) { oval(side*5.7+lx*.35, -16.2+ly*.3, 7.5, 6.9); fill([.86, .99]); }
+  shape([-4.6, -25.5], [4.6, -25.5], [0, -15.6]); fill([.4, .45]);
+}
+function features([lx, ly], eyes) {
+  for (const side of [-1, 1]) eye(side*5.4+lx, -16.4+ly, eyes);
+  shape([-1.7+lx*.6, -13.4+ly], [1.7+lx*.6, -13.4+ly], [lx*.7, -10.4+ly]); fill([.12, .1]);
+}
+
+// torso and head are how far each has turned from us, in radians.
 function owl(pose) {
-  const {x, y, turn = 0, squash = 0, wings: [left, right], reach = 1, eyes = "open", look = [0, 0], feet = 0, blush = 0, rim = 0, mug = null} = pose;
+  const {x, y, turn = 0, squash = 0, wings: [left, right], reach = 1, eyes = "open", look = [0, 0], feet = 0, blush = 0, rim = 0, mug = null, torso = 0, head = 0} = pose;
   // Contact shadow
-  const height = Math.max(0, -y);
+  const height = Math.max(0, -y), away = clamp(-Math.cos(torso));
   oval(x, .6, 14*(1-height/75), 1.8*(1-height/75)); fill([0, .35], [.75, .45*(1-height/60)]);
   at(x, y, turn, 1+squash*.55, 1-squash, () => {
     stance(feet);
-    body(); stroke(PAPER, 2); fill([.4, .45]);
+    body(); stroke(PAPER, 2); fill([mix(.4, .33, away), mix(.45, .36, away)]);
     g.save(); body(); g.clip();
-    oval(0, -6, 10.4, 7.4); fill([.74, .94]);
-    for (const [fx, fy] of [[-3.6, -5.6], [0, -4], [3.6, -5.6], [-1.8, -2.4], [1.8, -2.4]]) { g.beginPath(); g.moveTo(fx-1, fy-.6); g.lineTo(fx, fy+.5); g.lineTo(fx+1, fy-.6); stroke([.45, .4], .6); }
-    for (const side of [-1, 1]) { oval(side*5.7+look[0]*.35, -16.2+look[1]*.3, 7.5, 6.9); fill([.86, .99]); }
-    shape([-4.6, -25.5], [4.6, -25.5], [0, -15.6]); fill([.4, .45]);
-    if (rim) sideLight(rim);
+    turned(torso, plumage); if (torso) turned(torso-Math.PI, mantle);
+    turned(head, () => mask(look));
+    if (rim) sideLight(rim*(1-away));
     if (blush) for (const side of [-1, 1]) { oval(side*9.2, -11.6, 2.8, 1.7); fill(.6, blush*.9, 1); }
     g.restore();
-    body(); stroke(EDGE, .9);
-    for (const side of [-1, 1]) eye(side*5.4+look[0], -16.4+look[1], eyes);
-    shape([-1.7+look[0]*.6, -13.4+look[1]], [1.7+look[0]*.6, -13.4+look[1]], [look[0]*.7, -10.4+look[1]]); fill([.12, .1]);
+    // The city lights his edge when he faces it.
+    body(); stroke(EDGE, .9); if (away) stroke([.95, .05], 1.05, away);
+    turned(head, () => features(look, eyes));
     wing(-1, left, reach, mug && mug.held); wing(1, right, reach, mug && mug.held);
     if (mug && mug.held) cup(mug.x-.6, mug.y, mug.turn, mug.full, 1.12);
   });
@@ -406,21 +517,21 @@ function crouching(pose, u, side) {
   pose.wings = [lift, lift];
   pose.look = [side*1.6, -.6]; pose.eyes = "wide";
 }
-function flying(pose, u, side) {
-  const beat = Math.sin(u*TAU*4.5+.8), glide = pulse(u, .36, .46, .7, .82);
+function flying(pose, u, side, high) {
+  const beat = Math.sin(u*TAU*(high>20 ? 4.5 : 2)+.8), glide = pulse(u, .36, .46, .7, .82);
   const flap = mix(1.35+1.05*beat, 1.62+.1*Math.sin(u*40), glide);
-  pose.y = -33*Math.sin(Math.PI*u**.82)**.85-1.6*beat*(1-glide);
+  pose.y = -high*Math.sin(Math.PI*u**.82)**.85-1.6*beat*(1-glide);
   pose.wings = [flap+side*.12, flap-side*.12]; pose.reach = 1.35;
   pose.turn = side*mix(.42, -.34, ramp(u, .25, .95));
   pose.squash = -.12*pulse(u, 0, .1, .3, .6);
   pose.feet = pulse(u, .02, .16, .78, .95);
   pose.look = [side*1.7, .2]; pose.eyes = glide>.5 ? "happy" : "open";
 }
-function crossing(pose, t, [crouch, leap, land, from, to]) {
+function crossing(pose, t, [crouch, leap, land, from, to, high]) {
   const side = Math.sign(to-from);
   if (t<crouch || t>=land+1) return;
   if (t<leap) { pose.x = from; crouching(pose, seg(t, crouch, leap), side); return; }
-  if (t<land) { const u = seg(t, leap, land); pose.x = mix(from, to, mix(u, ease(u), .72)); flying(pose, u, side); return; }
+  if (t<land) { const u = seg(t, leap, land); pose.x = mix(from, to, mix(u, ease(u), .72)); flying(pose, u, side, high); return; }
   const settle = mix(.25, 2.1, Math.exp((land-t)*7));
   pose.x = to; pose.squash = spring(t, land, .34, 13, 6.5); pose.wings = [settle, settle];
 }
@@ -449,30 +560,43 @@ function atTheBar(pose, t) {
   pose.squash += -.03*up+.018*Math.sin((t-T.sip)*9.2)*taste;
   if (t>T.sip-.05 && t<10.2) pose.eyes = "happy";
 }
+// Back at his desk he takes the coffee to the glass, watches the city, then looks round at us.
+function atTheGlass(pose, t) {
+  const sip = pulse(t, T.taste, T.taste+.4, T.tasted-.4, T.tasted), peek = pulse(t, T.peek, T.peek+.35, T.back+.3, T.back+.31);
+  pose.torso = Math.PI*(ramp(t, T.away, T.gaze)-ramp(t, T.back-.1, T.back+.3));
+  pose.head = Math.PI*(ramp(t, T.away-.1, T.gaze-.15)-ramp(t, T.peek, T.peek+.4));
+  if (t<T.away-.1) return;
+  const hold = pulse(t, T.away+.1, T.gaze, T.back-.1, T.back+.2);
+  pose.wings = [.25, mix(.25, 1.18+.5*sip, hold)];
+  pose.turn += -.05*sip+.02*Math.sin(t*TAU/2.5)*hold; pose.squash += -.035*sip;
+  if (peek) { pose.eyes = "happy"; pose.blush = .5*peek; }
+}
 // A stretch, then back to the keys
 function settling(pose, t) {
-  const turn = ramp(t, 13.1, 13.5), stretch = pulse(t, 13.5, 13.8, 14, 14.4);
+  const turn = ramp(t, 18.6, 18.95), stretch = pulse(t, 18.85, 19.1, 19.25, 19.6);
   pose.look = [-1.7*turn, .9*turn];
-  pose.wings = [mix(.25, .85, ramp(t, 14.3, 14.9))+stretch, .28+stretch]; pose.squash = -.05*stretch;
+  pose.wings = [mix(.25, .85, ramp(t, 19.4, 19.95))+stretch, .28+stretch]; pose.squash = -.05*stretch;
 }
 
-const blinkAt = [1.2, 3.6, 4.7, 7.6, 11.6, 13.6];
-const FLIGHTS = [[T.crouch, T.leap, T.land, HOME, BAR], [T.crouchBack, T.leapBack, T.landBack, BAR, HOME]];
+const blinkAt = [1.2, 3.6, 4.7, 7.6, 12.55, 18.7];
+const FLIGHTS = [[T.crouch, T.leap, T.land, HOME, BAR, 33], [T.crouchBack, T.leapBack, T.landBack, BAR, LOOK, 33], [T.crouchHome, T.leapHome, T.landHome, LOOK, HOME, 13]];
 function hermes(t) {
-  const pose = {x: t>=T.leap && t<T.leapBack ? BAR : HOME, y: 0, turn: 0, squash: 0, wings: [.25, .25], look: [0, 0], feet: 0, eyes: "open"};
+  const x = t<T.leap || t>=T.leapHome ? HOME : t<T.leapBack ? BAR : LOOK;
+  const pose = {x, y: 0, turn: 0, squash: 0, wings: [.25, .25], look: [0, 0], feet: 0, eyes: "open"};
   for (const flight of FLIGHTS) crossing(pose, t, flight);
   if (t<T.enter+.9 || t>T.end-.4) atTheKeys(pose, t);
   else if (t<T.crouch) dancing(pose, t);
   if (t>=T.land && t<T.crouchBack) atTheBar(pose, t);
-  if (t>T.landBack+.75) settling(pose, t);
+  if (t>=T.landBack && t<T.crouchHome) atTheGlass(pose, t);
+  if (t>T.landHome+.4) settling(pose, t);
   if (pose.eyes==="open" && blinkAt.some(b => t>b && t<b+.13)) pose.eyes = "shut";
   // Light comes from whatever he faces.
-  pose.rim = pose.x<150 ? -.9 : pose.x<235 ? .5 : .9;
+  pose.rim = pose.x<150 ? -.9 : pose.x<300 ? .5 : .9;
   return pose;
 }
 
 // The empty cup goes out and the full one comes back, so each loop starts with one cup on each side.
-const DESK = {x: 84, y: -17.2}, TRAY = {x: SPOUT[0], y: SPOUT[1]}, GRAB = {x: HOME-16, y: -3}, DROP = {x: BAR+12, y: -4};
+const DESK = {x: 84, y: -17.2}, TRAY = {x: SPOUT[0], y: SPOUT[1]}, GRAB = {x: HOME-16, y: -3}, DROP = {x: BAR+12, y: -4}, SILL = {x: LOOK+14, y: -3};
 const carry = (a, b, u, arc) => ({x: mix(a.x, b.x, u), y: mix(a.y, b.y, u)-arc*4*u*(1-u), turn: mix(a.turn || 0, b.turn || 0, u)});
 // In flight a cup hangs from his talons.
 function flown(t, pose, from, to, leap, land) {
@@ -491,8 +615,16 @@ function fullCup(t, pose) {
   if (t<T.swap) return {...TRAY, full: ramp(t, T.pour+.15, T.poured)};
   if (t<T.swapped) return {...carry(TRAY, held, ramp(t, T.swap, T.swapped), 15), full: 1, front: true};
   if (t<T.leapBack) { pose.mug = {held: true, ...chest, full: t<T.sip+.4 ? 1 : .8}; return null; }
-  if (t<T.landBack) return {...flown(t, pose, held, GRAB, T.leapBack, T.landBack), full: .8, front: true};
-  return {...carry(GRAB, DESK, ramp(t, T.setDown, T.down), 9), full: .8*(1-ramp(t, 13.9, 14.7)), front: t<T.down};
+  if (t<T.landBack) return {...flown(t, pose, held, SILL, T.leapBack, T.landBack), full: .8, front: true};
+  if (t<T.leapHome) {
+    // At the glass he holds it out to one side, and it goes behind him when he drinks.
+    const sip = pulse(t, T.taste, T.taste+.4, T.tasted-.4, T.tasted);
+    const out = {x: LOOK+mix(25.5, 10, sip), y: mix(-10.5, -17, sip), turn: -.35*sip};
+    const u = ramp(t, T.landBack+.15, T.away+.35)-ramp(t, T.back, T.crouchHome+.1);
+    return {...carry(SILL, out, u, 0), full: .7, steams: .9*u*(1-sip), front: sip<.3};
+  }
+  if (t<T.landHome) return {...flown(t, pose, SILL, GRAB, T.leapHome, T.landHome), full: .6, front: true};
+  return {...carry(GRAB, DESK, ramp(t, T.setDown, T.down), 9), full: .6*(1-ramp(t, 19, 19.7)), front: t<T.down};
 }
 // Drawn left to right, whichever cup is which.
 const mugs = (t, pose) => [emptyCup(t, pose), fullCup(t, pose)].filter(Boolean).sort((a, b) => a.x-b.x);
@@ -526,7 +658,7 @@ function burst(t) {
 
 function dust(t) {
   // Dust on each take-off and landing
-  for (const [when, x] of [[T.leap, HOME], [T.land, BAR], [T.leapBack, BAR], [T.landBack, HOME]]) {
+  for (const [when, x] of [[T.leap, HOME], [T.land, BAR], [T.leapBack, BAR], [T.landBack, LOOK], [T.landHome, HOME]]) {
     const u = seg(t, when, when+.6);
     if (u<=0 || u>=1) continue;
     for (let i = 0; i<10; i++) { const side = i%2 ? 1 : -1, far = (5+rand(i)*16)*(1-(1-u)**3); oval(x+side*(8+far), -1.2-rand(i+4)*6*u, 1.5*(1-u)+.4, 1.2*(1-u)+.3); fill([.8, .4], (1-u)*.7); }
@@ -580,26 +712,28 @@ export function paint(context, width, height, ms, isNight) {
   const t = ((ms/1000)%T.end+T.end)%T.end;
   const [cx, z, fy] = camera(t);
   const zoom = z*Math.min(1, width/224)**.75;
-  const haste = .72*pulse(t, 2.2, 2.5, 2.95, 3.2);
-  const jolt = spring(t, T.enter, 1.1, 34, 9)+spring(t, T.land, 1.6, 30, 8)+spring(t, T.landBack, 1.3, 30, 8);
+  const haste = .72*pulse(t, 2.05, 2.35, 3.05, 3.4);
+  const jolt = spring(t, T.enter, 1.1, 34, 9)+spring(t, T.land, 1.6, 30, 8)+spring(t, T.landBack, 1.3, 30, 8)+spring(t, T.landHome, .8, 30, 9);
   const floor = fy*height+jolt;
   const view = (px, pz) => g.setTransform(zoom*pz, 0, 0, zoom*pz, width/2-px*zoom*pz, floor);
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.lineJoin = g.lineCap = "round";
   box(0, 0, width, height, PAPER);
   // Far to near: city, wall, machines, Hermes, lamps
-  const far = mix(1, 1/z, .45);
-  view(mix(184, cx, .42), far); heavens(t); roofs(t); capitol();
-  view(cx, 1); wall(t); cable(t); desk(t); racks(t, haste); bar(t);
+  city(t, cx, z, view);
+  // The city dims while the racks draw their power. That also keeps the quick pan from flickering.
+  if (haste) { g.setTransform(1, 0, 0, 1, 0, 0); box(0, 0, width, height, [.12, .93], haste*1.2); }
+  view(cx, 1); wall(1-haste); cable(t); desk(t); racks(t, haste); bar(t);
   const pose = hermes(t), cups = mugs(t, pose);
   for (const m of cups) if (!m.front) cup(m.x, m.y, m.turn, m.full);
   steam(SPOUT[0], -23, t, pulse(t, T.pour+.4, 5.6, T.swap, T.swap+.3));
-  steam(84, -24, t, pulse(t, T.down, T.down+.3, 13.9, 14.6));
+  steam(84, -24, t, pulse(t, T.down, T.down+.2, 19.1, 19.6));
+  for (const m of cups) if (m.steams) steam(m.x, m.y-6, t, m.steams, .8);
   dust(t); streaks(t, pose); sparks(t); burst(t); owl(pose);
   for (const m of cups) if (m.front) cup(m.x, m.y, m.turn, m.full);
   if (pose.mug) steam(pose.x, pose.y-12, t, .9*pulse(t, T.swapped-.1, T.raise-.05, T.sip-.15, T.sip+.1)+.8*pulse(t, T.lower, T.lower+.3, 10.3, 10.6), .8);
   hearts(t, pose);
   const kick = spring(t, T.land-.6, .12, 4, 1.1)*(1-ramp(t, 9.5, 10.5));
-  lamp(118, -72, t, 0); lamp(262, -72, t, kick);
+  lamp(58, -72, t, 0); lamp(BAR+10, -72, t, kick);
   finish(width, height, floor);
 }
