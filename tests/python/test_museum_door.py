@@ -63,7 +63,7 @@ def test_each_window_shows_what_its_name_says():
         assert (checks.DOCS / source.split("?")[0]).is_file(), source
         assert SEEN[caption] in described, (caption, described)
     words = text(card("about"))
-    named = [words.index(subject) for subject in ("ant with two rules", "neurons", "ocean waves", "air traffic", "language models")]
+    named = [words.index(subject) for subject in ("ant with two rules", "neurons", "ocean waves", "air traffic", "Digital Mailroom")]
     assert named == sorted(named)
 
 
@@ -71,6 +71,10 @@ def test_the_whole_card_stays_the_way_in_under_the_pointer():
     """The button's area is stretched over the card. A filter or a transform on the button would shrink it back, and the
     windows' own filter would lift them over it."""
     styles = (checks.DOCS.parent / "styles.css").read_text(encoding="utf-8")
+    # The area is measured from the card, which is positioned, and not from the button, which must not be.
+    assert re.search(r"^\.museum-door \{\s*position: relative;", styles, re.M)
+    assert ".museum-door .btn { position: static; }" in styles
+    assert ".museum-door:has(.btn:is(:hover, :focus-visible)) .arcade img { filter: brightness(" in styles
     assert re.search(r"\.museum-door \.btn::after \{[^}]*position: absolute; inset: 0; z-index: 1;", styles)
     assert ".museum-door:is(:hover, :focus-within) { border-color:" in styles
     rule = re.search(r"\.museum-door \.btn\.primary:hover \{([^}]*)\}", styles)
