@@ -18,7 +18,7 @@ image-alt: "MORNINGSTAR project motif"
 
 ## Summary
 
-MORNINGSTAR is a deliberative persona framework in the repository LLM_Personas. It runs decisions about architecture, implementation and debugging as courtroom proceedings: a triage step, a cast with fixed roles, arguments, a rule-bound vote and a written ruling. It is mostly prompt and persona markdown, about 20,000 lines outside the archive at 7ac992f, plus a Python layer of about 7,300 lines (about 5,700 at c5e0164). Earlier counts of about 54,000 markdown lines included a generated copy of the documentation, which the repository no longer commits. The version is 0.0.4. The repository has been MIT-licensed since 11 December 2026 (07e0851).
+MORNINGSTAR is a deliberative persona framework in the repository LLM_Personas. It runs decisions about architecture, implementation and debugging as courtroom proceedings: a triage step, a cast with fixed roles, arguments, a rule-bound vote and a written ruling. It is mostly prompt and persona markdown, about 20,000 lines outside the archive at 5849fc9, plus a Python layer of about 7,400 lines (about 5,700 at c5e0164). Earlier counts of about 54,000 markdown lines included a generated copy of the documentation, which the repository no longer commits. The version is 0.0.4. The repository has been MIT-licensed since 11 December 2026 (07e0851).
 
 One point matters more than the rest. The runner makes one model call that plays every seat. It is not a multi-model system. There is also no evaluation: no baseline and no comparison with a single prompt. This report describes the design and the evidence that it runs, and it publishes no quality claim.
 
@@ -38,7 +38,7 @@ One point matters more than the rest. The runner makes one model call that plays
 
 A valid deliberation needs the judge, at least 3 voting members including the Prophet, and the scribe. There are 27 expert domains in `courtroom/domains/experts.yaml` (25 can be called as witnesses or seated as specialists; 2 are advisory only), each with a scope, heuristics, signature questions and a stated failure mode.
 
-**Feasibility triage.** Matters are rated F0 to F5. F3 and above must be deliberated, F4 requires a transcript and F5 a full record. There are four proceeding types: standard, expedited, special-interest hearing (testimony and findings, no final vote) and contempt hearing. At c5e0164, `courtroom/RULES.md` named F0 "Trivial", while `core/MFAF.md` named it "Infrastructural", a currently impossible idea that reveals a missing capability. At b731f9b both call it "Trivial", and a test checks every document that defines the scale.
+**Feasibility triage.** Matters are rated F0 to F5. F3 and above must be deliberated, F4 requires a transcript and F5 a full record. There are four proceeding types: standard, expedited, special-interest hearing (testimony and findings, no final vote) and contempt hearing. At c5e0164, `courtroom/RULES.md` named F0 "Trivial", while `core/MFAF.md` named it "Infrastructural", a currently impossible idea that reveals a missing capability. Since 228d0d7 both call it "Trivial", and a test checks every document that defines the scale.
 
 **Voting.** A yes vote counts +1, no counts -1, abstain 0, and a recused member is excluded. A motion passes if yes votes exceed no votes. Votes are cast in a canonical order, and the tally must match the individual votes. When votes are tied, the rules say the Prophet loses first, then specialists lose by recency of seating (most recent first), and the judge breaks any remaining tie. The ruling has five parts: Decision, Vote, Rationale, Risk and Dissent.
 
@@ -48,7 +48,7 @@ A valid deliberation needs the judge, at least 3 voting members including the Pr
 
 First, a court agent for Cursor, `agents/morningstar.md` (linked into `.cursor/agents/` beside a court-reporter agent), where the model reads the persona files and follows the procedure over a conversation.
 
-Second, `litigation/run.py`. It loads a summary of session state, builds a system prompt and a user prompt from the framework files, and calls `provider.complete` once (around lines 277 to 297). The response is the whole transcript: arguments, vote and ruling, all written by one model. This is a design choice. It keeps cost low and works with small local models. The limitation is that the personas are not independent. A vote among them is one model agreeing or disagreeing with itself.
+Second, `litigation/run.py`. It loads a summary of session state, builds a system prompt and a user prompt from the framework files, and calls `provider.complete` once (at line 356 of 5849fc9). The response is the whole transcript: arguments, vote and ruling, all written by one model. This is a design choice. It keeps cost low and works with small local models. The limitation is that the personas are not independent. A vote among them is one model agreeing or disagreeing with itself.
 
 The prompt assembler has nine `include_*` toggles (best practices, checklists, domain experts, MFAF, personalities, procedures, rules, spectators and templates) to cut context size. The runner caps `max_tokens` at 32,768. Providers sit behind a base class and a factory: Ollama, LM Studio or any OpenAI-compatible server, and OpenRouter. The CLI offers the four proceeding types as `standard`, `expedited`, `special_inquiry` and `contempt`.
 
@@ -92,7 +92,7 @@ The changelog runs from 2026-02-15 to 2026-12-18. The entries through July come 
 - **2026-02-17** — The expert registry grew by 15 domains, to 27, after a bench trial on the question.
 - **2026-02-19** — A case naming and numbering format, and an executive branch with a log, override proofs, a watchdog and a consensus protocol.
 - **2026-07-25** — A docket of four proceedings: agentic production mutation controls, open-weight model export controls, agent-authored legal filings and agentic cyber attribution. The last was a special-interest hearing, so it produced findings and no vote.
-- **2026-12-11 to 2026-12-18** — On 11 December the repository took the MIT license (07e0851), and a hardening pass that fixed latent bugs was merged (228d0d7, below). That merge also brought in the court-record export; this report reads the export at b731f9b, a commit on the hardening branch. A restructure for publication then moved framework files under `framework/`, the web UI under `web/`, and one manual into `docs/`. The companion personas and nine records outside the court's purpose moved to `archive/`. No ruling changed.
+- **2026-12-11 to 2026-12-18** — On 11 December the repository took the MIT license (07e0851), and a hardening pass that fixed latent bugs was merged (228d0d7, below). That merge also brought in the court-record export. A restructure for publication, merged as 5849fc9, then moved framework files under `framework/`, the web UI under `web/`, and one manual into `docs/`. The companion personas and nine records outside the court's purpose moved to `archive/`. No ruling changed.
 :::
 
 ## Results
@@ -103,7 +103,7 @@ There are no benchmark or quality results. The evidence is the record the system
 
 `state/metrics.md` says 13 deliberations, 12 decisions, 8 unanimous and 3 split, with 0 tie-breakers and 0 deadlocks. Its vote categories add up to 11 rather than 12, so the file is not consistent with itself.
 
-A later export, [`portfolio/data/morningstar.json`](https://github.com/Exios66/LLM_Personas/blob/b731f9b/portfolio/data/morningstar.json) at b731f9b, recounts the record from the transcripts. The script `scripts/build_portfolio_data.py` joins each entry in the precedent index to the transcript with the same case number and keeps the vote table that reproduces the recorded tally. All 12 voted rulings pass that check. I ran the script's `--check` mode at b731f9b, and it reported the committed export as current.
+A later export, [`portfolio/data/morningstar.json`](https://github.com/Exios66/LLM_Personas/blob/5849fc9/portfolio/data/morningstar.json) at 5849fc9, recounts the record from the transcripts. The script `scripts/build_portfolio_data.py` joins each entry in the precedent index to the transcript with the same case number and keeps the vote table that reproduces the recorded tally. All 12 voted rulings pass that check. I ran the script's `--check` mode at 5849fc9, and it reported the committed export as current.
 
 | Measure | Metrics file | Export |
 | --- | ---: | ---: |
@@ -121,12 +121,12 @@ The fourth split vote is the 6-0-1 ruling on open-weight model export controls, 
 | Commit | pytest | Test functions by grep | Run |
 | --- | --- | --- | --- |
 | c5e0164 | 62 collected | 59 `def test_` in 13 files | Collection only |
-| b731f9b | 90 collected, 90 passed | 85 `def test_` in 17 files | Full suite, Python 3.13 with pytest and PyYAML |
-| 7ac992f | 123 collected, 123 passed | 115 `def test_` in 19 files | Full suite, Python 3.14 with pytest and PyYAML |
+| 228d0d7 | 107 collected, 107 passed | 102 `def test_` in 17 files | Full suite, Python 3.9, 3.12 and 3.13 with pytest and PyYAML |
+| 5849fc9 | 125 collected, 125 passed | 117 `def test_` in 19 files | Full suite, Python 3.9, 3.12 and 3.13 with pytest and PyYAML |
 
-The counts differ because parametrised tests expand at collection. At b731f9b I ran the whole suite once on Linux and at 7ac992f once on macOS, so each pass rate is from one local run, not CI. The files cover the judicial log, override proof, watchdog, consensus, prompt assembler, runner, transcript viewers, court reporter, the portfolio export, and the repository's own presentation: links, file paths and the boundary of the archive.
+The counts differ because parametrised tests expand at collection. At 228d0d7 and 5849fc9 I ran the whole suite once per Python version on Linux, so each pass rate is from local runs, not CI. The files cover the judicial log, override proof, watchdog, consensus, prompt assembler, runner, transcript viewers, court reporter, the portfolio export, and the repository's own presentation: links, file paths and the boundary of the archive.
 
-### Hardening pass at b731f9b
+### Hardening pass at 228d0d7
 
 Before publishing the export, the repository was audited for latent bugs on a branch, merged into `main` on 11 December 2026 (228d0d7). Each fix has a regression test. The fixes relevant to this report:
 
@@ -158,7 +158,7 @@ A run needs a provider: a local Ollama or LM Studio server, or an OpenRouter key
 - **One model, one vote.** The runner's court is a single model. Unanimity is a weak signal, and the stated disagreements are performed.
 - **No evaluation.** There is no baseline and no comparison with a plain prompt.
 - **Self-reported metrics.** The dashboard is maintained by the system it measures.
-- **Overdue review.** The F4+ specialist pilot review was due 2026-05-18. At b731f9b, `state/current.md` says it has not been held and moves it to 2026-12-18.
+- **Overdue review.** The F4+ specialist pilot review was due 2026-05-18. At 5849fc9, `state/current.md` says it has not been held and moves it to 2026-12-18.
 - **Executive layer not wired in.** The runner does not write to the judicial log.
 - **Prompt compliance is unchecked.** The runner does not parse the transcript to confirm the vote matches the tally or that all five ruling parts are present.
 
