@@ -772,7 +772,7 @@ function owl(pose) {
   // Contact shadow
   const height = Math.max(0, -y), away = clamp(-Math.cos(torso));
   oval(x, .6, 14*(1-height/75), 1.8*(1-height/75)); fill([0, .35], [.75, .45*(1-height/60)]);
-  at(x, y, turn, 1+squash*.55-.14*Math.sin(torso)**2, 1-squash, () => {
+  at(x, y, turn, ...stretch(pose), () => {
     drawWings(pose, false);
     stance(feet, pose.step || 0);
     body(); stroke(PAPER, 2); fill([mix(.4, .33, away), mix(.45, .36, away)]);
@@ -853,6 +853,12 @@ function drink(pose, t, start, end, up, remaining) {
   if (t>start-.07 && t<end+.18) pose.eyes = "happy";
 }
 
+// How a squash or a turn stretches him, and a point in the room as it sits on his own body.
+const stretch = ({squash = 0, torso = 0}) => [1+squash*.55-.14*Math.sin(torso)**2, 1-squash];
+function onHim(pose, x, y) {
+  const dx = x-pose.x, dy = y-pose.y, c = Math.cos(pose.turn), s = Math.sin(pose.turn), [wide, tall] = stretch(pose);
+  return [(c*dx+s*dy)/wide, (c*dy-s*dx)/tall];
+}
 // A wing bends to put its tip on a point beside him. The elbow points out, and swings under when he reaches up.
 function toward(side, x, y) {
   const out = side*x-SHOULDER.x, down = y-SHOULDER.y, chord = Math.max(4, Math.hypot(out, down)), aim = Math.atan2(out, down);
@@ -866,12 +872,17 @@ function atTheBar(pose, t) {
   pose.look = [1.7*(1-reach), .65*reach];
   // One wing brings the cup from the tray, and the other meets it.
   pose.grip = ramp(t, T.swapped-.2, T.swapped);
-  if (t>=T.swapped-.2) pose.mug = grasp(pose, lifted(TRAY, t, T.swap, T.swapped, -2), 1, ramp(t, T.swapped-.2, T.swapped));
+  if (t>=T.swapped-.2) pose.mug = grasp(pose, pickedUp(t), 1, ramp(t, T.swapped-.2, T.swapped));
   if (t>=T.swapped) drink(pose, t, T.sip, T.lower, pulse(t,T.raise, T.sip, T.lower, 10.22), 1);
 }
 
 // A cup on its way into his wings, and the last stretch of it as he sees it, where his feather tips close round it.
-const lifted = (from, t, start, end, arc, x = BAR) => carry(from, {x, y: -1.6}, ramp(t, start, end), arc);
+// Off the tray it goes up first, over the empty cup and the edge of the bar.
+function pickedUp(t) {
+  const u = ramp(t, T.swap, T.swapped), cup = carry(TRAY, {x: BAR, y: -1.6}, u, 0);
+  return {...cup, y: cup.y-22*u*(1-u)**2};
+}
+const offTheSill = t => carry(SILL, {x: LOOK, y: -1.6}, ramp(t, T.reach, T.lifted), 3);
 const grasp = (pose, cup, full, hold) => ({...cup, x: cup.x-pose.x, full, hold});
 
 // The head leads each pivot by a fraction of a beat. Step onto the planted foot.
@@ -891,7 +902,7 @@ function atTheGlass(pose, t) {
   const reach = ramp(t, T.reach, T.lifted);
   pose.look = [1.3*(1-reach),.65];
   pose.grip = ramp(t, T.lifted-.2, T.lifted);
-  if (t>=T.lifted-.12) pose.mug = grasp(pose, lifted(SILL, t, T.reach, T.lifted, 3, LOOK), .8, ramp(t, T.lifted-.12, T.lifted));
+  if (t>=T.lifted-.12) pose.mug = grasp(pose, offTheSill(t), .8, ramp(t, T.lifted-.12, T.lifted));
   if (t>=T.lifted) {
     if (t<T.peek) drink(pose, t, T.taste, T.tasted, pulse(t, T.lifted, T.taste, T.tasted, T.peek), .8);
     else drink(pose, t, T.again, T.drained, pulse(t, T.again-.4, T.again, T.drained, T.sated), .6);
@@ -944,7 +955,7 @@ function hermes(t) {
       const hold = hand===side ? pulse(t, out, touch, off, back) : 0;
       if (!hold) continue;
       const {x, y} = mug(t, {...pose, mug: null});
-      arm = mixed(arm, toward(side, x-pose.x, y-pose.y-1), hold);
+      arm = mixed(arm, toward(side, ...onHim(pose, x, y-1)), hold);
     }
     if (pose.mug && pose.grip) arm = mixed(arm, toward(side, pose.mug.x+side*5, pose.mug.y-2.4), pose.grip);
     return arm;
@@ -971,12 +982,12 @@ function fullCup(t, pose) {
   if (pose.mug) return null;
   const held = {x: pose.x, y: pose.y-1.6};
   if (t<T.swap) return {...TRAY, full: ramp(t, T.pour+.15, T.poured)};
-  if (t<T.swapped) return {...lifted(TRAY, t, T.swap, T.swapped, -2), full: 1, front: true};
+  if (t<T.swapped) return {...pickedUp(t), full: 1, front: true};
   if (t<T.leapBack) return {...held, full: .8, front: true};
   if (t<T.landBack) return {...flown(t, pose, held, SILL, T.leapBack, T.landBack), full: .8, front: true};
   if (t<T.lifted) {
     const lift = ramp(t, T.reach, T.lifted);
-    return {...lifted(SILL, t, T.reach, T.lifted, 3, LOOK), full:.8, front:true, steams:.6*(1-lift)};
+    return {...offTheSill(t), full:.8, front:true, steams:.6*(1-lift)};
   }
   if (t<T.leapHome) return {...held, full: .4, front: true};
   if (t<T.landHome) return {...flown(t, pose, held, GRAB, T.leapHome, T.landHome), full: .4, front: true};
