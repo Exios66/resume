@@ -95,7 +95,7 @@ rules and gets a mark; the owner must then paste the new `Code.gs`.
 A visitor can sit in the aquarium: `seatBy()` in `aquarium.js` gives the place, and `eyes` in `walk.js` the height of the camera,
 which every shader reads as `stature`. A shader must not write 1.8 for the eye. The eye button and the H key hide the museum's controls (`bare()` in `rotunda.js`); a new control must go away with
 them. A Node test finds two garden floors in one place, or a gap between them. The metal in the aquarium is dark steel or pewter, never gold: the owner found that gold drew the eye from the fish. `hallPath()` in `bays.js` is where the hall can be walked.
-`BUILDING.md` lists every module. The guided hall is baked from the walk's renderer by
+The hall opens with a line that says what emergence is (`welcome` in `exhibits.js`), then shows each exhibit's own line (`captions`): the simple rule and what comes of it. "Drag to turn" stays in the caption for screen readers, so a test looks for it with `includes`. The Axon grove's `spikes` are times from the study's own run, and the AeroGlobe figure is its case study's; Node tests hold both. The map names a project under its room, and `drafting()` in `floor-plan.js` leaves it room above a phone's placard. `BUILDING.md` lists every module. The guided hall is baked from the walk's renderer by
 `scripts/build/make-hall.cjs`; rerun it after changing the hall's look.
 `dispose()` in `walk.js` and `retireWorker()` in `rotunda.js` run a minute after the museum closes.
 More in [Pitfalls](../pitfalls.md).

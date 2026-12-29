@@ -5,7 +5,7 @@
 ::: {.museum-door-text}
 ## Museum of Emergence {.unnumbered}
 
-Walk through seven of my studies and projects in your browser. Past them are an aquarium, a garden and a pool hall, and a lift goes up to a planetarium.
+Emergence is a pattern that simple rules make together and none of them describes. Walk through seven of my studies and projects in your browser. Past them are an aquarium, a garden and a pool hall, and a lift goes up to a planetarium.
 
 [Enter the museum](emergence.qmd#museum){.btn .primary}
 :::

@@ -26,7 +26,7 @@ const assert = require("node:assert/strict");
     };
     await click('.login');
     await click('.museum-entry');
-    await page.waitForFunction(()=>document.querySelector('.caption').textContent.startsWith('Drag'));
+    await page.waitForFunction(()=>document.querySelector('.caption').textContent.includes('Drag to turn'));
     await shot('tour');
     await click('.walk');
     await page.locator('.walking').waitFor();

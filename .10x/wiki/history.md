@@ -7,6 +7,7 @@ updated: 2026-12-28
 
 # History
 
+- The museum says what emergence is, gives each exhibit a line of its own and names the projects on its map.
 - #256 brings the museum's music back promptly on a return visit.
 - #257 corrects the GPAs on the résumé, About, Research and the PDF.
 - #255 sped up the browser suite and fixed Wave Lab and Flight Deck visibility.
