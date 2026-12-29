@@ -1,0 +1,66 @@
+.projects-owlcot {
+  margin: clamp(2rem, 5vw, 4rem) 0 0;
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--rule);
+  background: var(--accent-soft);
+}
+.projects-owlcot figcaption {
+  position: absolute;
+  inset: 0 0 auto;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  height: clamp(44px, 5.6vw, 72px);
+  color: var(--accent);
+  font: 400 clamp(1.125rem, 2.1vw, 1.625rem)/1.15 var(--mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.projects-owlcot .brew-dots {
+  display: inline-block;
+  width: 3ch;
+  letter-spacing: 0;
+  text-align: left;
+}
+/* The scene loads as the reader comes near; the ratio holds its place until then. */
+.projects-owlcot canvas { display: block; width: 100%; height: auto; aspect-ratio: 224 / 90; }
+.projects-owlcot button {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  color: var(--accent);
+  background: transparent;
+  cursor: pointer;
+}
+.projects-owlcot button::before {
+  content: "";
+  width: 11px;
+  height: 13px;
+  border-inline: 3px solid currentColor;
+}
+.projects-owlcot button.paused::before {
+  width: 0;
+  height: 0;
+  border: 7px solid transparent;
+  border-right: 0;
+  border-left: 11px solid currentColor;
+}
+.projects-owlcot button:hover { color: var(--brand); }
+.projects-owlcot button:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+@media (max-width: 620px) {
+  .projects-owlcot canvas { aspect-ratio: 184 / 90; }
+  .projects-owlcot figcaption { height: 40px; letter-spacing: .04em; }
+  .projects-owlcot button { padding-left: 7px; }
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .projects-owlcot button { display: none; }
+}
+@media print { .projects-owlcot { display: none; } }
