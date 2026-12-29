@@ -363,9 +363,13 @@ bottom: 0;gap: 24px;justify-content: space-between;align-items: flex-end;
 padding-block: 88px max(28px,env(safe-area-inset-bottom));
 background: linear-gradient(transparent, #050a18c9 50%, #050a18f2);
 }
-@media (min-height: 511px){
-.rotunda:not(.walking):has(.plan[aria-pressed="true"]) .gallery-base{background: linear-gradient(transparent 72px, #050a18c9 60%, #050a18f2);}
+@media (orientation: portrait), (min-width: 1021px), (max-height: 510px){
+.rotunda:not(.walking):has(.plan[aria-pressed="true"]) .gallery-base{
+--reach: min(22dvh,100%);
+background: linear-gradient(to top, #050a18f2, #050a18c9 calc(var(--reach)/2), transparent var(--reach));
 }
+}
+@media (orientation: portrait){.rotunda:not(.walking):has(.plan[aria-pressed="true"]) .gallery-base{--reach: calc(100% - 72px);}}
 .ways{display: flex;gap: 8px;}
 .museum-name{
 margin-inline: 8px auto;font: 500 22px/1.2 var(--serif);letter-spacing: -.02em;text-shadow: 0 1px 5px #000;

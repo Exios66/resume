@@ -1382,9 +1382,17 @@ test("the map names each project beside its room, on the page and clear of the o
   Object.assign(globalThis,{ getComputedStyle:() => ({ fontFamily:"Inter" }), document:{ createElement:() => paper(76,76) } });
   const projects = [undefined,"AeroGlobe",undefined,"Wave Laboratory",undefined,"Langton’s Ant","Digital Mailroom"];
   // On a tall screen the names also keep between the toolbar and the placard, however little is left between them.
-  for (const [w,h,free=[0,h]] of [[1440,813],[844,390],[750,1600,[184,1150]],[750,1334,[184,860]],[640,1136,[184,700]]]) {
+  // The dark shade behind the placard's text starts below every name. A wide screen's shade reaches up a share of its height;
+  // a tall screen's starts at the text, and the names already keep above that.
+  const css = readFileSync(path.join(ROOT,"assets/emergence/scope.css"),"utf8");
+  const reach = [...css.matchAll(/--reach: ([^;]+);/g)].map(([,value]) => value);
+  const [,tall] = css.match(/@media \(max-width: 1020px\) \{\s*\.gallery-base \{[^}]*padding-block: (\d+)px/);
+  assert.deepEqual(reach,["min(22dvh,100%)","calc(100% - "+tall+"px)"]);
+  assert.match(css,/@media \(orientation: portrait\) \{ \.rotunda:not\(\.walking\):has\(\.plan\[aria-pressed="true"\]\) \.gallery-base \{ --reach:/);
+  for (const [w,h,free=[0,h]] of [[1440,813],[1280,600],[1280,515],[812,375],[844,390],[750,1600,[184,1150]],[750,1334,[184,860]],[640,1136,[184,700]]]) {
     const canvas = paper(w,h);
     floorPlan(canvas.getContext("2d"),Array(7).fill(paper(76,76)),projects,0,true,free);
+    if (w>h) for (const { text, y, h:size } of canvas.words) assert(y+size*.22<=h*(1-.22),`the shade covers ${text} at ${w} by ${h}`);
     const seen = canvas.words.filter(({ text }) => projects.includes(text));
     assert.deepEqual(seen.map(({ text }) => text).sort(),projects.filter(Boolean).sort());
     for (const a of seen) {
@@ -1393,17 +1401,6 @@ test("the map names each project beside its room, on the page and clear of the o
         assert(a.x+a.w<=b.x || b.x+b.w<=a.x || a.y<=b.y-b.h*.75 || b.y<=a.y-a.h*.75,`${a.text} covers ${b.text} at ${w} by ${h}`);
     }
   }
-});
-
-test("the shade behind the placard starts below the map's lowest names", async () => {
-  const css = readFileSync(path.join(ROOT,"assets/emergence/scope.css"),"utf8");
-  const [,clear] = css.match(/\.plan\[aria-pressed="true"\]\) \.gallery-base \{ background: linear-gradient\(transparent (\d+)px/);
-  // The names keep above the placard's text, which the tall layout sets 72px into the shade and the wide one 88px. Any
-  // sooner and the shade covers a name in the tall layout; any later and that layout's text begins without it.
-  const over = [...css.matchAll(/^ *\.gallery-base \{[^}]*padding-block: (\d+)px/gm)].map(([,px]) => +px);
-  assert.deepEqual(over,[88,72]);
-  assert.equal(+clear,Math.min(...over));
-  assert.match(readFileSync(path.join(ROOT,"assets/emergence/rotunda.js"),"utf8"),/plan\.setAttribute\("aria-pressed", String\(map\)\)/);
 });
 
 test("a short screen hides how to look round from the eye only", () => {
