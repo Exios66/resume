@@ -27,7 +27,7 @@ Ground floor
 
 Upstairs
 : **Planetarium**[: Neuron Atlas, a language model’s 8,192 neurons as stars]{.museum-door-detail}
-: **Hall of Mirrors**[ (new): Psychometric Digital Twin, where AI and statistics guess how nervous 241 people feel when they speak]{.museum-door-detail}
+: **Hall of Mirrors** [(new): Psychometric Digital Twin, where AI and statistics guess how nervous 241 people feel when they speak]{.museum-door-detail}
 
 Somewhere to rest
 : **Grand Aquarium**[: whale sharks and a ship’s-wheel chandelier overhead]{.museum-door-detail}
