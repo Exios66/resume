@@ -8933,6 +8933,9 @@ def test_the_museum_button_leads_from_the_page_into_the_museum(site, name, motio
             # Research is a wider page. Its windows stand beside the words there, so that they do not grow past the screen.
             if name == "research" and width == 1280:
                 assert card["height"] <= 600 and windows[0]["x"] > button["x"] + button["width"], (card, windows, button)
+            # On About the button stands beside the words, so that the card fits a laptop's screen.
+            if name == "about" and width == 1280:
+                assert card["height"] <= 720 and windows[0]["y"] > button["y"] + button["height"], (card, windows, button)
             # The whole card is the way in, and stays so while the pointer is on it.
             for window in (windows[0], windows[-1]):
                 x, y = window["x"] + window["width"]/2, window["y"] + window["height"]/2

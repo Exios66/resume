@@ -10,11 +10,11 @@
 ::: {.museum-door-intro}
 ## Museum of Emergence {.unnumbered}
 
-[A virtual ant with two rules wanders for about ten thousand steps, then builds an endless road that neither rule mentions. That’s emergence: order that no rule asked for.]{.museum-door-lede}
+[Emergence is when many simple parts create something none of them could alone.]{.museum-door-lede}
 :::
 
 ::: {.museum-door-way}
-I’ve looked for it in neurons, ocean waves, air traffic and language models. Here’s what I found.
+I’ve found it in neurons, in ocean waves and in my capstone, an AI mailroom. Come and see.
 
 [Enter the museum](emergence.qmd#museum){.btn .primary}
 
@@ -23,7 +23,7 @@ I’ve looked for it in neurons, ocean waves, air traffic and language models. H
 
 ::: {.museum-door-plan}
 Ground floor
-: Seven exhibits, from that ant to Digital Mailroom, my capstone with American Family Insurance
+: Seven exhibits, including Digital Mailroom with American Family Insurance
 
 Upstairs
 : A planetarium of a language model’s 8,192 neurons, and a hall of mirrors where AI and statistics guess how 241 people feel

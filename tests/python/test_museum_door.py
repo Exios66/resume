@@ -41,10 +41,8 @@ def test_the_card_counts_what_the_museum_holds(name):
     assert f"{WORDS[exhibits].capitalize()} exhibits" in words
     # Four bytes a star, one star a neuron (scripts/build/make-atlas.py).
     assert f"{(MUSEUM / 'atlas/sky.bin').stat().st_size // 4:,} neurons" in words
-    # The hall of mirrors counts the people it guesses at, and the ant's caption tells the story the card opens with.
+    # The hall of mirrors counts the people it guesses at.
     assert "241 people" in words and "241 people" in module("rooms.js")
-    assert "Two rules move an ant. After about ten thousand steps" in captions
-    assert "ant with two rules" in words and "about ten thousand steps" in words
     assert "Digital Mailroom" in words and 'title: "Digital Mailroom"' in module("rotunda.js")
     # The pool is for swimming: a pool hall is for billiards.
     assert "an indoor pool" in words and "pool hall" not in words.lower()
@@ -53,9 +51,9 @@ def test_the_card_counts_what_the_museum_holds(name):
 # The windows in order: each name's picture, a phrase only its description has, and the words on the card that name what is
 # in it, so that no picture, description or window can change places with another.
 WINDOWS = {
-    "A neuron": ("door-neuron", "light running out along its branches", "neurons, ocean waves"),
-    "The sea": ("door-sea", "red-sailed boat riding tall waves", "ocean waves, air traffic"),
-    "The mailroom": ("door-mailroom", "wall of glowing pigeonholes", "Digital Mailroom"),
+    "A neuron": ("door-neuron", "light running out along its branches", "found it in neurons"),
+    "The sea": ("door-sea", "red-sailed boat riding tall waves", "in ocean waves"),
+    "The mailroom": ("door-mailroom", "wall of glowing pigeonholes", "an AI mailroom"),
 }
 
 
