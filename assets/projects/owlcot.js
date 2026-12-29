@@ -256,7 +256,7 @@ function coffeeBreak(left, right, time) {
     rect(3,x-13,55+tap,6,3);
     rect(4,x-14,57+tap,3,1);
   }
-  moveCup(left, right, time, x, jump-bob);
+  moveCups(left, right, time, x, jump-bob);
   // Each heart starts and ends small, so neither pops in or out at full size.
   const float = (start, end, x, y, pace, big) => {
     if (time<start || time>=end) return;
@@ -280,28 +280,37 @@ function demitasse(x,y,held) {
   sprite(held && !light ? heldCup : cup,x,y);
 }
 
-function moveCup(left, right, time, x, rise) {
-  const ramp = (start, end) => {
-    const t = Math.max(0,Math.min(1,(time-start)/(end-start)));
-    return t*t*(3-2*t);
-  };
-  const slide = (from, to, t, arc, held) => demitasse(
-    Math.round(from[0]+(to[0]-from[0])*t),
-    Math.round(from[1]+(to[1]-from[1])*t-arc*4*t*(1-t)), held
-  );
-  const desk = [left+30,52], tray = [right+11,52], wing = [x+8,53-rise];
-  const chest = [x-4,56-rise-3*(ramp(7330,sipStart)-ramp(sipEnd,returnHome))];
-  const change = ramp(swap,swapped);
-  if (time<swap) slide(desk,wing,ramp(pickUp,depart),3);
-  else slide(wing,tray,change,0);
-  if (time<swapped) slide(tray,chest,change,7);
-  else slide(chest,desk,ramp(returnHome+hopTime,setDown),3,time<setDown);
-  if (time>=swapped && time<returnHome+hopTime) {
-    oval(2,x-7,chest[1]+4,2,2);
-    oval(2,x+7,chest[1]+4,2,2);
+function ramp(time, start, end) {
+  const t = Math.max(0,Math.min(1,(time-start)/(end-start)));
+  return t*t*(3-2*t);
+}
+
+function slide(from, to, t, arc, held) {
+  demitasse(Math.round(from[0]+(to[0]-from[0])*t),
+            Math.round(from[1]+(to[1]-from[1])*t-arc*4*t*(1-t)), held);
+}
+
+function emptyCup(time, desk, wing, tray) {
+  if (time<swap) slide(desk,wing,ramp(time,pickUp,depart),3);
+  else slide(wing,tray,ramp(time,swap,swapped),0);
+}
+
+function fullCup(time, tray, chest, desk) {
+  const home = returnHome+hopTime;
+  if (time<swapped) slide(tray,chest,ramp(time,swap,swapped),7);
+  else slide(chest,desk,ramp(time,home,setDown),3,time<setDown);
+  if (time>=swapped && time<home) {
+    for (const side of [-1,1]) oval(2,chest[0]+4+side*7,chest[1]+4,2,2);
   }
-  if (time>=ready && time<swap) steam(tray[0]+2,50,time,ramp(ready,depart));
-  if (time>=setDown) steam(desk[0]+2,50,time,1-ramp(11100,11800));
+  if (time>=ready && time<swap) steam(tray[0]+2,50,time,ramp(time,ready,depart));
+  if (time>=setDown) steam(desk[0]+2,50,time,1-ramp(time,11100,11800));
+}
+
+function moveCups(left, right, time, x, rise) {
+  const desk = [left+30,52], tray = [right+11,52], wing = [x+8,53-rise];
+  const sipping = ramp(time,7330,sipStart)-ramp(time,sipEnd,returnHome);
+  emptyCup(time,desk,wing,tray);
+  fullCup(time,tray,[x-4,56-rise-3*sipping],desk);
 }
 
 function draw(time) {
