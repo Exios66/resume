@@ -947,6 +947,16 @@ transition: filter var(--motion-med) var(--motion-ease);
 .arcade img{height: auto;min-height: 0;aspect-ratio: 330 / 470;}
 }
 @media print{.museum-door{display: none;}}
+.about-signoff{
+margin: 48px auto 0;
+max-width: 38rem;
+text-align: center;
+break-inside: avoid;
+}
+.about-signoff p{margin: 0 0 1em;text-wrap: balance;}
+.about-signature{display: block;max-width: 100%;height: auto;margin: 0 auto;}
+.signature-swash{fill: var(--pop);}
+@media (forced-colors: active), print{.signature-swash{fill: currentColor;}}
 @media (forced-colors: active){
 body::before, .site-title::before,
 .nav-link[aria-current="page"]::before,

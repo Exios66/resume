@@ -83,6 +83,33 @@ def site(engines):
     thread.join()
 
 
+@pytest.mark.parametrize("width", [375, 1280])
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_about_signoff_fits_and_follows_site_theme(site, width, theme):
+    browser, base = site
+    context = browser.new_context(viewport={"width": width, "height": 900},
+                                  color_scheme=theme, reduced_motion="reduce")
+    page = context.new_page()
+    try:
+        page.goto(base + "about.html")
+        signoff = page.locator(".page > .about-signoff:last-child")
+        signature = signoff.get_by_role("img", name="Signature of Jack J. Burleson")
+        expect(signature).to_be_visible()
+        reach_out = signoff.get_by_role("link", name="reach out", exact=True)
+        expect(reach_out).to_have_attribute("href", "mailto:jackjburleson@proton.me")
+        reach_out.focus()
+        expect(reach_out).to_be_focused()
+        assert signature.bounding_box()["width"] <= signoff.bounding_box()["width"]
+        name_path = signature.locator("path").first
+        initial_fill = name_path.evaluate("(path) => getComputedStyle(path).fill")
+        opposite = "dark" if theme == "light" else "light"
+        page.get_by_role("button", name=f"Switch to {opposite} theme").click()
+        expect(page.locator("html")).to_have_attribute("data-theme", opposite)
+        expect(name_path).not_to_have_css("fill", initial_fill)
+    finally:
+        context.close()
+
+
 @pytest.mark.parametrize("width", [375, 768, 1280])
 @pytest.mark.parametrize("theme", ["light", "dark"])
 def test_research_coursework_keeps_body_text_prominence(site, width, theme):
