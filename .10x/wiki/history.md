@@ -7,6 +7,8 @@ updated: 2026-12-29
 
 # History
 
+- #269: the MORNINGSTAR pages cite only commits on LLM_Personas `main`, after its restructure merged as `5849fc9`; the 125 tests
+  were run again there (issue #265).
 - #270 moves `.10x/` and `.autoresearch/` from `main` to the `evidence` branch; `scripts/evidence/notes.py` fetches and publishes them.
 - The museum says what emergence is, gives each exhibit a line of its own and names the projects on its map.
 - Issue #262: release tags for Claims Desk MCP, AeroGlobe and AI Build-out Ledger (1.0.0) and MapReduce Reloaded (0.6.0), whose
