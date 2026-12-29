@@ -1,16 +1,16 @@
 // Hermes's coffee break, as a pure function of time: paint(g, width, height, time, night).
 // The player turns the picture into dots, so only two channels matter here. Red is brightness and
 // green is how pink a spot is. World units are cells at zoom 1, with the floor at y = 0 and up negative.
-export const cycle = 20000;
+export const cycle = 27000;
 export const poster = 9600;
 
 const TAU = Math.PI*2;
 const HOME = 104, LOOK = 160, RACKS = 218, BAR = 334;
-const T = {enter: 2.05, racks: 3.1, pour: 4.55, poured: 6.5, crouch: 4.95, leap: 5.35, land: 7.05,
+const T = {enter: 2.05, dark: 3.5, racks: 3.1, pour: 4.55, poured: 6.5, crouch: 4.95, leap: 5.35, land: 7.05,
            swap: 7.25, swapped: 7.85, raise: 8.0, sip: 8.45, lower: 9.75, crouchBack: 10.35, leapBack: 10.7,
-           landBack: 12.4, done: 12.2, away: 12.86, gaze: 13.56, reach: 14.55, lifted: 15,
-           taste: 15.36, tasted: 16.04, peek: 16.42,
-           crouchHome: 17.35, leapHome: 17.65, landHome: 18.3, setDown: 18.4, down: 18.8, clear: 19.35, end: 20};
+           landBack: 12.4, done: 12.2, away: 12.86, gaze: 13.56, turnBack: 17.2, reach: 17.73, lifted: 18.18,
+           taste: 18.54, tasted: 19.46, peek: 19.84, admire: 20.05, again: 22.3, drained: 23.3, sated: 23.7, release: 24.06,
+           crouchHome: 24.35, leapHome: 24.65, landHome: 25.3, setDown: 25.4, down: 25.8, end: 27};
 
 // The dots across a frame of a given CSS width. On wide frames one canvas pixel covers a whole
 // number of screen pixels, because scaling by a fraction makes the dots uneven.
@@ -63,7 +63,8 @@ const SHOTS = [
   [0, 65, 1.34, .93], [1.7, 66, 1.45, .95], [2.1, 72, 1.4, .94], [3.5, 238, 1.12, .92], [4.1, 254, 1.16, .92],
   [4.95, 214, .6, .84], [5.4, 208, .62, .84], [6.2, 246, .9, .95], [7.0, 338, 1.2, .92], [7.9, 347, 1.36, .93],
   [8.6, 347, 1.6, .945], [9.8, 344, 1.7, .95], [10.45, 326, 1.24, .93], [11.4, 236, .84, .92], [12.4, 162, 1.2, .93],
-  [13.3, 158, 1.42, .94], [16.1, 160, .95, .92], [17.1, 158, 1.12, .93], [18.3, 108, 1.26, .92], [20, 65, 1.34, .93]
+  [13.4, 159, 1.36, .94], [14.5, 152, .97, .92], [16.9, 149, .91, .915], [18.2, 162, 1.28, .94], [19.4, 160, 1.42, .94],
+  [20.5, 152, .98, .92], [22, 153, 1.02, .925], [22.9, 160, 1.34, .94], [24.1, 158, 1.12, .93], [25.3, 108, 1.26, .92], [27, 65, 1.34, .93]
 ];
 function camera(t) {
   let i = 0;
@@ -123,7 +124,7 @@ function towers(t, [left, right], {seed, from, step, count, low, high, face, lam
     const cols = Math.max(2, Math.floor((w-2)/2.7)), rows = Math.floor(h/3.6-hidden);
     for (let k = 0; k<cols*rows; k++) {
       if (rand(seed+i*31+k)<.6) continue;
-      const shift = Math.floor(t/4+rand(k+i)*5)%5, on = rand(seed+i*9+k+shift*31)>.22;
+      const shift = Math.floor(t*5/T.end+rand(k+i)*5)%5, on = rand(seed+i*9+k+shift*31)>.22;
       (on ? lit : dim).push(x+1.4+k%cols*2.7, top+2.6+Math.floor(k/cols)*3.6);
     }
     // A strip of light runs up one edge.
@@ -136,9 +137,15 @@ function towers(t, [left, right], {seed, from, step, count, low, high, face, lam
   }
 }
 
-// The Capitol keeps its place among the towers, traced in light.
-function capitol() {
-  const c = 139, stone = [.5, .55], line = [.95, .15];
+// Madison plays Las Vegas: the Capitol headlines, ringed in marquee lamps, with rays swaying behind the dome.
+const chase = (t, i, laps) => .35+.65*Math.max(0, Math.sin(t*TAU/T.end*laps-i*.9));
+function capitol(t) {
+  const c = 157, stone = [.5, .55], line = [.95, .15];
+  for (let i = 0; i<9; i++) at(c, -40, i*TAU/9+.6*Math.sin(t*TAU/T.end*2), 1, 1, () => {
+    const ray = g.createLinearGradient(0, 0, 0, -46);
+    ray.addColorStop(0, tone([.9, .5], .26, i%3 ? 0 : .8)); ray.addColorStop(1, tone([.9, .5], 0, i%3 ? 0 : .8));
+    shape([0, 0], [4.5, -46], [-4.5, -46]); g.fillStyle = ray; g.fill();
+  });
   glow(c, -34, 40, .3);
   box(c-28, -14, 56, 16, [.3, .66]);
   box(c-26, -24, 52, 12, stone); box(c-15, -29, 30, 6, stone);
@@ -146,7 +153,99 @@ function capitol() {
   box(c-9, -38, 18, 10, stone);
   for (let i = -3; i<=3; i++) box(c+i*2.6-.4, -37, .8, 8, [.2, .9]);
   g.beginPath(); g.ellipse(c, -38, 9, 12, 0, Math.PI, 0); fill([.62, .54]); stroke(line, .9);
-  box(c-26, -24.6, 52, .9, line); box(c-2.2, -54, 4.4, 5, stone); box(c-.5, -59, 1, 6, line);
+  for (let i = 0; i<14; i++) box(c-26+i*3.9, -25.6, 1.7, 1.7, [1, .3], chase(t, i, 24), .8);
+  box(c-9.6, -38.4, 19.2, .9, [.95, .3], 1, .8); box(c-2.2, -54, 4.4, 5, stone); box(c-.5, -59, 1, 6, line);
+  glow(c, -59, 9, .3+.1*Math.sin(t*TAU/T.end*9));
+}
+
+// A tower on three legs, with a lit pod and a needle
+function needle(t) {
+  const x = 84;
+  shape([x-5, 0], [x-1.6, -30], [x-1.2, -62], [x+1.2, -62], [x+1.6, -30], [x+5, 0]); fill([.16, .6]); stroke([.6, .3], .5);
+  shape([x-4, -61], [x+4, -61], [x+7.5, -67], [x-7.5, -67]); fill([.2, .55]); shape([x-7.5, -68], [x+7.5, -68], [x+4, -73], [x-4, -73]); fill([.3, .5]);
+  box(x-8, -68.2, 16, 1.5, [.95, .3], .8+.2*Math.sin(t*TAU/T.end*7), .85); box(x-4, -73.6, 8, .8, [.9, .3]);
+  box(x-.6, -88, 1.2, 15, [.7, .3]); glow(x, -88, 7, .3+.2*Math.sin(t*TAU/T.end*11), .8);
+}
+
+// The great sphere shows bands of light. When Hermes comes to the glass it opens as an owl's eye and looks at him.
+function sphere(t) {
+  const x = 116, y = -15, r = 13, open = pulse(t, T.gaze-.3, T.gaze+.4, T.crouchHome-.4, T.crouchHome+.1);
+  const blink = 1-Math.max(pulse(t, 15.6, 15.72, 15.76, 15.9), pulse(t, 21.2, 21.32, 21.36, 21.5));
+  glow(x, y, 26, .34, .6);
+  g.save(); oval(x, y, r, r); fill([.13, .85]); g.clip();
+  for (let i = 0; i<6; i++) {
+    const v = (i+.5+t*12/T.end)%6/6, h = y-r+2*r*v;
+    g.beginPath(); g.ellipse(x, h, r, 3, 0, 0, Math.PI); stroke([.8, .4], 1.1, .85*Math.sin(v*Math.PI)*(1-open), i%2 ? .85 : 0);
+  }
+  if (open) {
+    oval(x, y, 11*open, 11*open*blink); fill([.8, .75], 1, .55);
+    oval(x+1.6, y-.4, 6*open, 6.2*open*blink); fill([.03, .05]); oval(x-.4, y-2.8, 1.9*open, 2*open*blink); fill(1);
+  }
+  g.restore(); oval(x, y, r, r); stroke([.85, .3], .7, 1, .6);
+}
+
+function wheel(t) {
+  const x = 236, y = -52, r = 21, turn = (10*ramp(t, 2.5, 26.6)+1e-6)%2*TAU/14;
+  glow(x, y, 32, .2, .85);
+  g.beginPath(); g.moveTo(x-12, 0); g.lineTo(x, y); g.lineTo(x+12, 0); stroke([.55, .4], 1.4);
+  for (let i = 0; i<7; i++) { const a = turn+i*TAU/14; g.beginPath(); g.moveTo(x-Math.cos(a)*r, y-Math.sin(a)*r); g.lineTo(x+Math.cos(a)*r, y+Math.sin(a)*r); stroke([.45, .5], .45, .8); }
+  oval(x, y, r, r); stroke([.9, .3], 1.3, 1, .85); oval(x, y, r-3.4, r-3.4); stroke([.6, .4], .5, .9);
+  for (let i = 0; i<14; i++) { const a = turn+i*TAU/14; oval(x+Math.cos(a)*(r+1.4), y+Math.sin(a)*(r+1.4), 1.5, 1.5); fill([1, .15], 1, i%2 ? .5 : 0); }
+  oval(x, y, 2.2, 2.2); fill([1, .2]);
+}
+
+function pyramid(t) {
+  const x = 268, top = -62, half = 34, beam = g.createLinearGradient(0, top, 0, top-90);
+  beam.addColorStop(0, tone([1, .35], .75)); beam.addColorStop(1, tone([1, .5], 0));
+  shape([x-.9, top], [x+.9, top], [x+3.4, top-90], [x-3.4, top-90]); g.fillStyle = beam; g.fill();
+  shape([x-half, 0], [x+half, 0], [x, top]); fill([.07, .72]);
+  for (let i = 1; i<11; i++) { const w = half*i/11; box(x-w+.6, top-top*i/11, 2*w-1.2, .7, [.55, .45], chase(t, i, 14)); }
+  shape([x-half, 0], [x, top], [x+half, 0]); stroke([.95, .3], .9, 1, .7);
+  glow(x, top, 13, .5);
+}
+
+// The lake at their feet doubles the lights, and its fountains dance hardest while Hermes watches.
+function lake(t, [left, right]) {
+  const deep = g.createLinearGradient(0, -8, 0, 0);
+  deep.addColorStop(0, tone([.26, .74])); deep.addColorStop(1, tone([.07, .86]));
+  g.fillStyle = deep; g.fillRect(-400, -8, 1300, 10);
+  for (let i = Math.max(0, Math.floor((left+16)/6)); i<62 && i*6-20<right; i++) {
+    const x = -20+i*6+rand(i)*5, long = 2+4*rand(i+7), glint = .5+.5*Math.sin(t*TAU/T.end*(8+i%5)+i*2);
+    box(x-long/2, -7.2+6.4*rand(i+3), long, .8, [.85, .4], .25+.5*glint, rand(i+11)>.6 ? .8 : 0);
+  }
+  const dance = .3+.7*pulse(t, T.landBack, T.gaze+.6, T.crouchHome-.3, T.crouchHome+.5);
+  for (let i = 0; i<23; i++) {
+    const x = 74+i*9;
+    if (x<left-4 || x>right+4) continue;
+    const wave = .5+.5*Math.sin(t*TAU/T.end*16-Math.abs(i-11)*.6), h = dance*(6+22*wave*wave*(i%2 ? .6 : 1)), lean = 3*Math.sin(t*TAU/T.end*7+i*.4);
+    // Each jet goes up as one stem and falls to both sides.
+    g.beginPath(); g.moveTo(x, -4); g.lineTo(x+lean*.5, -4-h); stroke([1, .3], 1.3, .8);
+    g.beginPath(); for (const side of [-1, 1]) { g.moveTo(x+lean*.5, -4-h); g.quadraticCurveTo(x+lean*.5+side*3.2, -5-h, x+lean*.5+side*4, -4-h*.35); } stroke([.95, .4], 1, .5);
+    box(x-2.4, -4.6, 4.8, 1, [1, .3], .5, i%3 ? 0 : .8);
+  }
+}
+
+// Fireworks open over the isthmus while he looks out. By day, balloons drift there instead.
+const SHOWS = [[14, 186, -66, .85], [14.5, 100, -62, 0], [15, 146, -70, .7], [15.4, 240, -72, 0], [15.8, 92, -70, .85], [16.2, 182, -72, 0], [16.6, 136, -66, .85],
+  [20.4, 236, -72, .85], [20.9, 98, -66, 0], [21.4, 184, -70, .7]];
+function spectacle(t) {
+  if (!night) {
+    for (const [x, y, p, k] of [[112, -80, .8, 1], [246, -88, 0, 2], [186, -96, .5, 3]]) at(x+5*Math.sin(t*TAU/T.end+k), y+2*Math.sin(t*TAU/T.end*2+k), 0, 1, 1, () => {
+      oval(0, 0, 6, 6.6); fill([.5, .4], .8, p); oval(0, 0, 2.4, 6.6); fill([.5, .75], .7, p); box(-1.3, 8.6, 2.6, 2, [.5, .3], .9);
+    });
+    return;
+  }
+  for (const [born, x, y, p] of SHOWS) {
+    const u = seg(t, born, born+1.7), up = seg(t, born-.45, born);
+    if (up>0 && up<1) box(x-.6, mix(-30, y, 1-(1-up)**2), 1.2, 4*(1-up)+1, [1, .3], up*.8, p);
+    if (u<=0 || u>=1) continue;
+    const far = 17*(1-(1-u)**3), fade = ramp(u, 0, .08)*(1-ramp(u, .45, 1));
+    glow(x, y, 24, .4*fade, p);
+    for (let i = 0; i<16; i++) for (const ring of [1, .55]) {
+      const a = i*TAU/16+ring, fx = x+Math.cos(a)*far*ring, fy = y+Math.sin(a)*far*ring+7*u*u;
+      g.beginPath(); g.moveTo(fx-Math.cos(a)*3*(1-u), fy-Math.sin(a)*3*(1-u)); g.lineTo(fx, fy); stroke([1, .3], 1.2, fade, ring<1 ? 0 : p);
+    }
+  }
 }
 
 // Signs hang down the nearer towers, in letters nobody here can read.
@@ -164,7 +263,7 @@ function sign(x, y, glyphs, seed, p, t) {
 
 // A screen across a tower sells coffee until Hermes looks round. Then it shows a heart.
 function billboard(t) {
-  const x = 188, y = -53, love = pulse(t, T.peek+.1, T.peek+.4, 17.3, 17.8);
+  const x = 188, y = -53, love = pulse(t, T.peek+.1, T.peek+.4, T.crouchHome-.05, T.crouchHome+.45);
   box(x-4, y-7, 34, 64, [.09, .7]);
   glow(x+13, y+11, 32, .28, .8);
   round(x, y, 26, 22, 1); fill([.12, .97]); stroke([.8, .3], .9, 1, .75);
@@ -186,7 +285,7 @@ function billboard(t) {
 }
 
 // Traffic flies in lanes: white lights one way, pink the other. Each car laps a whole number of times.
-const LANES = [[-31, 1, 3, 7, .06], [-39, -1, 2, 6, -.05], [-70, 1, 2, 4, -.08], [-17, -1, 3, 6, .03]];
+const LANES = [[-31, 1, 4, 7, .06], [-39, -1, 3, 6, -.05], [-70, 1, 3, 4, -.08], [-21, -1, 4, 6, .03]];
 function traffic(t, lanes) {
   for (const [y, way, laps, cars, slope] of lanes) for (let i = 0; i<cars; i++) {
     const u = (t/T.end*laps+i/cars+.6*rand(i+y*y)/cars)%1, x = way>0 ? mix(20, 330, u) : mix(330, 20, u);
@@ -203,30 +302,36 @@ function haze(a) {
   g.fillStyle = mist; g.fillRect(-400, -64, 1300, 66);
 }
 
-function city(t, cx, z, view) {
+// Where each landmark stands, back to front
+const LANDMARKS = [[74, 94, needle], [232, 304, pyramid], [203, 269, wheel], [108, 206, capitol]];
+function city(t, cx, z, view, zoom) {
   let edges;
   const layer = (slide, scale) => {
-    const middle = mix(176, cx, slide), size = mix(1, 1/z, scale), reach = 114/z/size;
+    const middle = mix(176, cx, slide), size = mix(1, 1/z, scale), reach = lens.width/2/zoom/size;
     view(middle, size); edges = [middle-reach, middle+reach];
   };
   layer(.26, .6); heavens(t);
-  layer(.32, .52); towers(t, edges, {seed: 3, from: 10, step: 13, count: 26, low: 26, high: 80, face: [.13, .8], lamps: [.42, .62], neon: .3, gap: [196, 256], hidden: 2}); haze([.5, .6]);
-  layer(.42, .45); capitol(); traffic(t, LANES.slice(1, 3));
-  towers(t, edges, {seed: 41, from: -10, step: 21, count: 7, low: 26, high: 74, face: [.08, .66], lamps: [.7, .46], neon: .8});
-  towers(t, edges, {seed: 73, from: 252, step: 21, count: 8, low: 30, high: 78, face: [.08, .66], lamps: [.7, .46], neon: .8}); haze([.4, .5]);
+  layer(.32, .52); towers(t, edges, {seed: 3, from: 10, step: 13, count: 26, low: 22, high: 66, face: [.13, .8], lamps: [.42, .62], neon: .3, gap: [196, 256], hidden: 2}); haze([.5, .6]);
+  spectacle(t);
+  layer(.42, .45); towers(t, edges, {seed: 57, from: 96, step: 17, count: 3, low: 44, high: 68, face: [.1, .72], lamps: [.55, .5], neon: .5});
+  for (const [from, to, draw] of LANDMARKS) if (to>edges[0] && from<edges[1]) draw(t);
+  traffic(t, LANES.slice(1, 3));
+  towers(t, edges, {seed: 41, from: -10, step: 21, count: 4, low: 26, high: 62, face: [.08, .66], lamps: [.7, .46], neon: .8});
+  towers(t, edges, {seed: 73, from: 300, step: 21, count: 6, low: 30, high: 78, face: [.08, .66], lamps: [.7, .46], neon: .8}); if (edges[0]<143 && edges[1]>89) sphere(t);
+  haze([.4, .5]);
   layer(.52, .38); billboard(t); traffic(t, LANES.slice(0, 1));
-  sign(116, -60, 6, 2, .85, t); sign(306, -62, 7, 5, 0, t); sign(92, -48, 5, 9, 0, t); sign(262, -52, 6, 4, .85, t);
-  towers(t, edges, {seed: 11, from: 0, step: 17, count: 22, low: 6, high: 22, face: [.03, .5], lamps: [.85, .9], neon: .9});
-  traffic(t, LANES.slice(3));
+  sign(306, -62, 7, 5, 0, t); sign(262, -54, 6, 4, .85, t); sign(58, -52, 6, 9, .85, t);
+  towers(t, edges, {seed: 11, from: 0, step: 17, count: 22, low: 5, high: 13, face: [.03, .5], lamps: [.85, .9], neon: .9});
+  traffic(t, LANES.slice(3)); lake(t, edges);
 }
 
 // One sheet of glass from floor to ceiling, in thin steel.
 function wall(a) {
-  for (let x = -58; x<520; x += 59) box(x-.7, -190, 1.4, 190, [.05, .3], a);
+  for (let x = -70; x<520; x += 142) box(x-.7, -190, 1.4, 190, [.05, .3], a);
   box(-300, -98, 1000, 1.2, [.05, .35]);
   box(-300, -2.2, 1000, 2.2, [.2, .45]);
   // The room lies faintly on the glass.
-  for (let x = -58; x<520; x += 59) { shape([x+8, 0], [x+16, 0], [x+44, -98], [x+36, -98]); fill(1, [.035*a, .16*a]); }
+  for (let x = -70; x<520; x += 142) { shape([x+16, 0], [x+30, 0], [x+66, -98], [x+52, -98]); fill(1, [.035*a, .16*a]); }
 }
 
 function lamp(x, y, t, kick) {
@@ -281,29 +386,34 @@ const NARROW = [
   "#...#.###.#.#.#..#.#.#..#.###.###..#..#.#.#.#"
 ];
 // One dot of the wall for each dot of a letter, wherever the camera stands, so the strokes stay even.
-function sharp(rows, x, y, ink) {
+function sharp(rows, x, y, ink, written = 1) {
+  const columns = rows[0].length;
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
-  lettering(rows, Math.round(lens.x+x*lens.zoom-rows[0].length/2), Math.round(lens.y+y*lens.zoom), ink);
+  lettering(rows.map(row => row.slice(0, Math.round(columns*written))), Math.round(lens.x+x*lens.zoom-columns/2), Math.round(lens.y+y*lens.zoom), ink);
   g.restore();
 }
 
-// The curve settles from the left, led by a morning star.
-const CHART = {x: 47.5, y: -20.5, w: 27, h: 14.4};
-const curve = u => [CHART.x+1+u*(CHART.w-3), CHART.y-1.2-(CHART.h-2)*Math.exp(-3.6*u)-1.1*Math.sin(u*31)*(1-u)];
+// The line climbs through a few dips. The morning star leads it, and shines once it is up.
+const CHART = {x: 47.5, y: -20.5, w: 27, h: 14.4}, CLIMB = [0, .2, .11, .38, .27, .56, .45, .77, .67, 1], STEPS = 63;
+function climb(u) {
+  const i = Math.min(CLIMB.length-2, Math.floor(u*(CLIMB.length-1)+1e-6));
+  return [CHART.x+1.4+u*(CHART.w-3.6), CHART.y-1.6-(CHART.h-3.6)*mix(CLIMB[i], CLIMB[i+1], u*(CLIMB.length-1)-i)];
+}
 function chart(drawn, t) {
   const {x, y, w, h} = CHART;
   box(x, y-h, .8, h, SOFT); box(x, y, w, .8, SOFT);
   g.beginPath();
-  for (let i = 0; i<=60*drawn; i++) i ? g.lineTo(...curve(i/60)) : g.moveTo(...curve(0));
+  for (let i = 0; i<=STEPS*drawn; i++) i ? g.lineTo(...climb(i/STEPS)) : g.moveTo(...climb(0));
   stroke(INK, 1.1);
-  const [sx, sy] = curve(Math.floor(60*drawn)/60), r = 2.3+.5*Math.sin(t*TAU*.75);
-  glow(sx, sy, 6, .4);
-  shape([sx, sy-r], [sx+.6, sy-.6], [sx+r, sy], [sx+.6, sy+.6], [sx, sy+r], [sx-.6, sy+.6], [sx-r, sy], [sx-.6, sy-.6]); fill(1);
+  const [sx, sy] = climb(Math.floor(STEPS*drawn)/STEPS), risen = ramp(drawn, .85, 1);
+  const r = 1.9+1.1*risen+.3*Math.sin(t*TAU*.75), waist = .5+.15*risen;
+  glow(sx, sy, 5+2*risen, .35+.3*risen);
+  shape([sx, sy-r], [sx+waist, sy-waist], [sx+r, sy], [sx+waist, sy+waist], [sx, sy+r], [sx-waist, sy+waist], [sx-r, sy], [sx-waist, sy-waist]); fill(1);
 }
 
 // He types, and the chart follows the keys.
 function prompt(typed, t) {
-  chart(seg(typed, .3, 1.84), t);
+  if (typed>.14) chart(seg(typed, .3, 1.84), t);
   shape([31.5, -36.4], [34.1, -34.8], [31.5, -33.2]); fill(INK);
   const keys = clamp(Math.floor((typed-.14)/.18), 0, 9), place = i => i<4 ? [35.5+i*2.6, -35.7] : [32+(i-4)*2.6, -31.7];
   for (let i = 0; i<9; i++) {
@@ -313,15 +423,14 @@ function prompt(typed, t) {
   if (Math.floor(t*2+.5)%2===0 || typed>.2) { const [x, y] = place(keys); box(x, y-.9, 1.3, 3.4, INK); }
 }
 
-// A log scrolls on the left while a curve settles on the right.
+// A log scrolls beside the finished chart.
 function results(t) {
-  const age = t-T.enter, scroll = Math.min(age, T.done-T.enter)*5.5;
+  const scroll = (t-T.enter)*5.5;
   for (let i = 0; i<18; i++) {
     const y = -39-Math.max(0, scroll-15)+i*3.1;
     if (i*3.1<scroll && y>-38) box(31.5, y, 4+rand(i)*8, 1.4, i%4===0 ? INK : SOFT);
   }
-  chart(seg(t, T.enter+.2, T.done), t);
-  if (t>T.done) { const p = ramp(t, T.done, T.done+.25); g.beginPath(); g.moveTo(60.5, -30.8); g.lineTo(63, -28.2); g.lineTo(67.5, -33.8); stroke(INK, 1.7, p); }
+  chart(1, t);
 }
 
 // Hand-lettered Wisconsin keepsake, drawn on the same dot grid as the terminal.
@@ -341,24 +450,58 @@ const varsity = [
   "..##...##..",
   "..##...##.."
 ];
+// Jack's own signature from the About page, without its underline, in three shades. Its letters are too fine
+// for the wall's dots, so paint only says where it goes, and the player engraves it in smaller ones.
+const SIGNED = [
+  "................................................233333..............................",
+  "..................................11.........133211..32.............................",
+  "................................13331.......231..13..31.............23..............",
+  "........233....................23..31......31....32.23.............323..............",
+  ".......32131............1.....22..13......31..1323.13.............2221..............",
+  ".....131..31...........33....23...23.....22..13132131............1313...............",
+  ".....31..23...........322...13....31.....32133.1323332...........313................",
+  "....31...32..........133....3....13......2331..321...3......132.22312331321331.1....",
+  "...22...13...........331...22..2.32...........13.....3..1.21332.332321123.33213323.1",
+  "..13....23..........232....3..1313............31.12333.2313.233132133.13313333333222",
+  "..31..3.31..........3333..13.13.32...........13333123323231233133133123333331131331.",
+  "..3..2223...231.23323232..1333.1322..........232..13.23333312332332331233.21........",
+  ".13.22.31.1313.2321332111..21.1332312.......33..132...1112...1......................",
+  ".1331.2333323223.1333132.....333.13.3.......333331..................................",
+  "....1331.3333323323122......3131.............11.....................................",
+  "...1332.111................3113.....................................................",
+  "..1313....................22.3......................................................",
+  ".13.31....................3.31......................................................",
+  ".3113....................3112.......................................................",
+  "13.3.....................313........................................................",
+  "3131.....................33.........................................................",
+  "332.................................................................................",
+  "21.................................................................................."
+];
+function signature(t) {
+  const {width, zoom, x, y} = lens, across = Math.floor(33*zoom-3), left = Math.round(x+8.5*zoom-across/2);
+  return left+across<0 ? null : {rows: SIGNED, left, top: Math.round(y-28.4*zoom), across, fade: width*.06, alpha: night ? 1 : 1-1.6*sweep(t)};
+}
+
 function lettering(rows, x, y, ink) {
   rows.forEach((row, j) => {
     for (let i=0; i<row.length; i++) if (row[i]==="#") box(x+i, y+j, 1, 1, ink);
   });
 }
 
-function plaque() {
-  g.save(); g.translate(-6, 0);
-  shape([5,-43], [17,-50], [29,-43]); stroke(EDGE, 1);
-  box(16,-51,2,2,BRIGHT);
-  box(3,-43,29,23,EDGE);
-  box(4,-42,27,21,PAPER);
-  box(10,-41,15,10,EDGE);
-  box(12,-31,11,1,EDGE);
-  box(15,-30,5,1,EDGE);
-  lettering(varsity, 12, -40, PAPER);
-  g.restore();
-  sharp(alumni, 11.5, -27, night ? 1 : 0);
+// By day the plaque and the screen wash out as the camera sweeps off, so their fine lines do not flicker past.
+const sweep = t => .6*pulse(t, 1.95, 2.2, 3, 3.4);
+
+function plaque(t) {
+  shape([-6,-50], [8.5,-57], [23,-50]); stroke(EDGE, 1);
+  box(7.5,-58,2,2,BRIGHT);
+  box(-9,-50,35,32,EDGE);
+  box(-8,-49,33,30,PAPER);
+  box(1,-48,15,10,EDGE);
+  box(3,-38,11,1,EDGE);
+  box(6,-37,5,1,EDGE);
+  lettering(varsity, 3, -47, PAPER);
+  sharp(alumni, 8.5, -34.6, night ? 1 : 0);
+  if (!night) box(-9, -50, 35, 32, 1, 1.4*sweep(t));
 }
 
 function desk(t) {
@@ -369,11 +512,14 @@ function desk(t) {
   round(28, -47, 51, 29.4, 2); fill([.17, .3]); stroke(EDGE, .9);
   round(29.8, -45.2, 47.4, 25.8, 1); fill([.05, .1]);
   g.save(); g.clip();
-  if (t>=T.enter && t<T.clear) results(t); else prompt(t<T.enter ? t : 0, t);
-  sharp(lens.width<219 ? NARROW : WIDE, 53.5, -43.9, INK);
-  box(28, -47, 51, 29.4, 1, flash*(night ? .45 : .07));
+  // Morningstar has the screen from his first keys until the camera leaves. Then the terminal waits at an empty prompt.
+  const word = lens.width<219 ? NARROW : WIDE, lit = pulse(t, .14, .6, 3, T.dark);
+  if (t<T.enter || t>=T.dark) prompt(t<T.enter ? t : 0, t); else results(t);
+  if (t>.14 && t<T.dark) sharp(word, 53.5, -43.9, INK, seg(t, .14, .8));
+  if (t>=3 && t<T.dark) box(28, -47, 51, 29.4, [.05, .1], 1-lit);
+  box(28, -47, 51, 29.4, 1, night ? .45*flash : sweep(t));
   g.restore();
-  glow(53.5, -33, 44, .3+(night ? .25 : 0)*flash);
+  glow(53.5, -33, 44, .14+.16*lit+(night ? .25 : 0)*flash);
   // Keyboard
   round(74, -17.2, 19, 2.2, .8); fill([.55, .25]);
   for (let i = 0; i<6; i++) box(75.6+i*2.8, -17, 1.7, .8, [.9, .8], .8);
@@ -424,7 +570,7 @@ function racks(t, haste) {
   // Warm air rises off the racks.
   for (let i = 0; i<9; i++) {
     const on = pulse(t, T.racks+.8, T.racks+2, T.done, T.done+1);
-    const u = ((t/T.end)*12+i/9)%1;
+    const u = ((t/T.end)*16+i/9)%1;
     if (on) box(RACKS+4+i*9+2*Math.sin(u*7+i), -54-u*20, .9, 3, [1, .4], on*.35*Math.sin(u*Math.PI));
   }
 }
@@ -432,7 +578,7 @@ function racks(t, haste) {
 function steam(x, y, t, amount, size = 1) {
   if (amount<=0) return;
   for (let i = 0; i<9; i++) {
-    const u = (t*16/T.end+i/9)%1, a = Math.sin(u*Math.PI)*amount;
+    const u = (t*22/T.end+i/9)%1, a = Math.sin(u*Math.PI)*amount;
     const drift = (2.4*Math.sin(u*5+i*2.1)+(i%3-1)*1.7)*size*(0.3+u);
     oval(x+drift, y-u*17*size, (1+u*2.2)*size, (1.5+u*2)*size); fill([.95, .55], a*(night ? .3 : .28));
   }
@@ -485,17 +631,27 @@ function bar(t) {
 }
 
 // ---------------------------------------------------------------- Hermes
-function wing(side, angle, reach, grip, pivot) {
-  at(side*12.6*(1-pivot), -15.5+3*grip, 0, side, 1, () => {
-    g.rotate(-angle);
-    const long = 13.5*reach;
-    g.beginPath(); g.moveTo(-2, -3); g.quadraticCurveTo(5, -3.5, 4.6, 4);
-    // Three broad feathers
-    g.quadraticCurveTo(6.4, long*.62, 3.8, long); g.quadraticCurveTo(2.4, long*.92, 1.9, long*.8);
-    g.quadraticCurveTo(1.4, long*.98, -.6, long*.92); g.quadraticCurveTo(-1.2, long*.8, -1.2, long*.68);
-    g.quadraticCurveTo(-2.6, long*.8, -3.4, long*.62); g.quadraticCurveTo(-3.4, 3, -2, -3); g.closePath();
-    stroke(PAPER, 1.5); fill([.36, .4]); stroke([.74, .1], .8);
-    for (const k of [0, 1, 2]) { g.beginPath(); g.moveTo(2.6-k*2.3, long*.42); g.lineTo(3-k*2.3, long*(.8-k*.06)); stroke([.72, .25], .7, .8); }
+// One outline serves both wings: [across, down, down per unit of length], from the shoulder round the three feathers.
+const WING = [[-2, -3, 0], [5, -3.5, 0], [4.6, 4, 0], [6.4, 0, .62], [3.8, 0, 1], [2.4, 0, .92], [1.9, 0, .8], [1.4, 0, .98], [-.6, 0, .92],
+  [-1.2, 0, .8], [-1.2, 0, .68], [-2.6, 0, .8], [-3.4, 0, .62], [-3.4, 1.5, .31], [-3.05, .75, .155], [-2.7, 0, 0]];
+const VANES = [[2.6, .42, 3, .8], [.3, .42, .7, .74], [-2, .42, -1.6, .68]];
+// facing runs from -1, a left wing, to 1, a right one. The outline reshapes on the way, so it never flips or folds flat.
+// trail is how far the tips lag behind the shoulder.
+function wing(x, y, facing, angle, reach, trail) {
+  const long = 13.5*reach, right = (1+facing)/2;
+  const point = (across, down) => [across+facing*trail*down*Math.max(0, down)/long, down];
+  const edge = i => {
+    const [ax, ay, al] = WING[i%16], [bx, by, bl] = WING[(16-i)%16];
+    return point(mix(-bx, ax, right), mix(by+bl*long, ay+al*long, right));
+  };
+  at(x, y, -facing*angle, 1, 1, () => {
+    g.beginPath(); g.moveTo(...edge(0));
+    for (let i = 1; i<16; i += 2) g.quadraticCurveTo(...edge(i), ...edge(i+1));
+    g.closePath(); stroke(PAPER, 1.5); fill([.36, .4]); stroke([.74, .1], .8);
+    VANES.forEach((vane, i) => {
+      const other = VANES[2-i], [x0, y0, x1, y1] = vane.map((v, n) => mix(n%2 ? other[n] : -other[n], v, right));
+      g.beginPath(); g.moveTo(...point(x0, y0*long)); g.lineTo(...point(x1, y1*long)); stroke([.72, .25], .7, .8);
+    });
   });
 }
 
@@ -578,19 +734,18 @@ function profile(head) {
 }
 
 function drawWings(pose) {
-  const {wings: [left, right], reach = 1, mug, torso = 0, grip = 0} = pose;
-  // The near wing sweeps across the flank while the far wing goes out of sight.
-  const pivot = Math.sin(torso)**2;
-  if (pivot) {
-    at(12.6*pivot, 0, 0, 1-pivot, 1, () => wing(1, right, reach, 0, 0));
-  } else wing(1, right, reach, grip, 0);
-  wing(-1, left, reach, grip, pivot);
+  const {wings: [left, right], trail = [0, 0], reach = 1, mug, torso = 0, grip = 0} = pose;
+  // As he turns, the near wing rides across his flank to the other side. The far one narrows away at the edge, and only changes sides once it is out of sight behind him.
+  const round = Math.cos(torso), far = Math.sign(round) || 1, shown = Math.max(0, Math.abs(round)-.15)/.85, y = -15.5+3*grip;
+  at(far*12.6, 0, 0, shown, 1, () => wing(0, y, far, right, reach, trail[1]));
+  wing(-12.6*round, y, -round, left, reach, trail[0]);
   if (mug) {
     cup(mug.x, mug.y, mug.turn, mug.full);
     // Feather tips curl around the porcelain, moving with the cup.
-    for (const side of [-1,1]) {
-      oval(mug.x+side*4.6, mug.y-2.1, 1.9*grip, 1.6*grip, side*.45);
-      fill([.4,.45]); stroke(EDGE,.55);
+    const {hold = grip} = mug;
+    if (hold) for (const side of [-1,1]) {
+      oval(mug.x+side*4.6, mug.y-2.1, 1.9*hold, 1.6*hold, side*.45);
+      fill([.4,.45]); stroke(EDGE,.55*hold);
     }
   }
 }
@@ -618,36 +773,40 @@ function owl(pose) {
   });
 }
 
-// He crosses the room in three beats: crouch, fly, land.
-function crouching(pose, u, side) {
-  const dip = Math.sin(Math.min(1, u*1.25)*Math.PI*.5)*(1-ramp(u, .82, 1)), lift = mix(.25, 2.5, ramp(u, .1, .75));
-  pose.squash = .24*dip-.16*ramp(u, .85, 1);
-  pose.wings = [lift, lift];
-  pose.look = [side*1.6, -.6]; pose.eyes = "wide";
+// He crosses the room in three beats: crouch, fly, land. Each beat starts from the pose the last one ends in.
+const RAISED = 2;
+function crouching(pose, u, side, from) {
+  const dip = Math.sin(Math.min(1, u*1.25)*Math.PI*.5)*(1-ramp(u, .6, 1)), glance = ramp(u, 0, .4);
+  pose.squash = .24*dip-.16*ramp(u, .6, 1);
+  pose.wings = [0, 0].fill(mix(.25, RAISED, ramp(u, .1, 1)));
+  pose.look = [mix(from===HOME ? 1.8 : 0, side*1.6, glance), -.6*glance]; pose.eyes = "wide";
 }
 function flying(pose, u, side, high) {
-  const beat = Math.sin(u*TAU*(high>20 ? 4.5 : 1.5)+.8), glide = pulse(u, .36, .46, .7, .82);
-  const flap = mix(1.35+1.05*beat, 1.62+.1*Math.sin(u*40), glide);
-  pose.y = -high*Math.sin(Math.PI*u**.82)**.85-1.6*beat*(1-glide);
-  pose.wings = [flap+side*.12, flap-side*.12]; pose.reach = 1.35;
-  pose.turn = side*mix(.42, -.34, ramp(u, .25, .95));
-  pose.squash = -.12*pulse(u, 0, .1, .3, .6);
-  pose.feet = pulse(u, .02, .16, .78, .95);
+  // Whole beats, so the wings leave and arrive raised. A long flight glides in the middle.
+  const long = high>20, phase = u*TAU*(long ? 4 : 1), glide = long ? pulse(u, .38, .5, .62, .76) : 0;
+  const flap = mix(RAISED-.78*(1-Math.cos(phase)), 1.55, glide), lean = .12*side*pulse(u, 0, .25, .75, 1);
+  pose.y = -high*Math.sin(Math.PI*u**.82)**.85-1.6*Math.sin(phase)*(1-glide);
+  pose.wings = [flap+lean, flap-lean];
+  pose.squash = -.16*(1-ramp(u, 0, .3));
+  pose.feet = pulse(u, 0, .3, .7, 1);
   pose.look = [side*1.7, .2]; pose.eyes = glide>.5 ? "happy" : "open";
 }
 function crossing(pose, t, [crouch, leap, land, from, to, high]) {
-  const side = Math.sign(to-from);
+  const side = Math.sign(to-from), u = seg(t, leap, land);
   if (t<crouch || t>=land+1) return;
-  if (t<leap) { pose.x = from; crouching(pose, seg(t, crouch, leap), side); return; }
-  if (t<land) { const u = seg(t, leap, land); pose.x = mix(from, to, mix(u, ease(u), .72)); flying(pose, u, side, high); return; }
-  const settle = mix(.25, 2.1, Math.exp((land-t)*7));
-  pose.x = to; pose.squash = spring(t, land, .34, 13, 6.5); pose.wings = [settle, settle];
+  pose.reach = 1+.3*pulse(t, crouch+.1, leap+.1, land-.05, land+.5);
+  pose.turn = side*mix(.42, -.34, ramp(u, .25, .95))*pulse(t, leap-.12, leap+.14, land-.1, land+.18);
+  if (t<leap) { pose.x = from; crouching(pose, seg(t, crouch, leap), side, from); return; }
+  if (t<land) { pose.x = mix(from, to, mix(u, ease(u), .72)); flying(pose, u, side, high); return; }
+  pose.x = to; pose.squash = spring(t, land, .34, 13, 6.5);
+  pose.wings = [0, 0].fill(mix(RAISED, .25, ramp(t, land, land+.5)));
+  pose.look = [side*1.7*(1-ramp(t, land, land+.3)), 0];
 }
 
 function atTheKeys(pose, t) {
-  const typing = pulse(t, .08, .2, 1.72, 1.8), windUp = pulse(t, 1.7, 1.92, 1.96, T.enter), tap = Math.sin(t*TAU*2.8);
+  const typing = pulse(t, .08, .2, 1.72, 1.8), windUp = pulse(t, 1.62, 1.88, 1.91, T.enter), tap = Math.sin(t*TAU*2.8);
   pose.turn = -.05*typing; pose.look = [-1.7, .9];
-  pose.wings = [.85+typing*.22*tap+windUp*1.5, .28+typing*.05*tap+windUp*.4];
+  pose.wings = [.85+typing*.22*tap+windUp*1.15, .28+typing*.05*tap+windUp*.4];
   pose.squash = .025*typing*tap-.09*windUp+spring(t, T.enter, .17, 15, 7);
   if (t<=T.enter || t>T.crouch) return;
   const u = ramp(t, T.enter, T.enter+.5);
@@ -668,7 +827,7 @@ function drink(pose, t, start, end, up, remaining) {
   const y = rim+6.4*Math.cos(turn);
   pose.mug = {x: -6.4*Math.sin(turn), y, turn, full: remaining-.2*ramp(t, start+.12, end)};
   const hold = Math.atan2(-8, y+10.4);
-  const release = start===T.sip ? ramp(t,10.16,T.crouchBack) : ramp(t,17.06,T.crouchHome);
+  const release = t<T.away ? ramp(t,10.16,T.crouchBack) : ramp(t,T.release,T.crouchHome);
   pose.grip = 1-release;
   const angle = mix(hold, .25, release);
   pose.wings = [angle, angle];
@@ -681,51 +840,65 @@ function drink(pose, t, start, end, up, remaining) {
 
 function atTheBar(pose, t) {
   const reach = ramp(t, T.swap, T.swapped);
-  pose.look = [1.5*(1-reach), .65*reach];
+  pose.look = [1.7*(1-reach), .65*reach];
   pose.grip = reach;
   pose.wings = pose.wings.map(angle => mix(angle, -.73, reach));
+  if (t>=T.swapped-.2) pose.mug = grasp(pose, lifted(TRAY, t, T.swap, T.swapped, 7), 1, ramp(t, T.swapped-.2, T.swapped));
   if (t>=T.swapped) drink(pose, t, T.sip, T.lower, pulse(t,T.raise, T.sip, T.lower, 10.22), 1);
 }
 
+// A cup on its way into his wings, and the last stretch of it as he sees it, where his feather tips close round it.
+const lifted = (from, t, start, end, arc, x = BAR) => carry(from, {x, y: -1.6}, ramp(t, start, end), arc);
+const grasp = (pose, cup, full, hold) => ({...cup, x: cup.x-pose.x, full, hold});
+
 // The head leads each pivot by a fraction of a beat. Step onto the planted foot.
 function atTheGlass(pose, t) {
-  const pivot = pulse(t, T.away, T.gaze, 14.02, 14.8);
+  const pivot = pulse(t, T.away, T.gaze, T.turnBack, T.turnBack+.78);
+  // He takes in the view, and turns his head along the shore once.
+  const along = pulse(t, 14.9, 15.5, 16.2, 16.8);
   pose.torso = -Math.PI*pivot;
-  pose.head = -Math.PI*pulse(t, T.away-.14, T.gaze-.11, 13.91, 14.68);
+  pose.head = -Math.PI*pulse(t, T.away-.14, T.gaze-.11, T.turnBack-.11, T.turnBack+.66)+1.62*along;
+  pose.wings = pose.wings.map(angle => angle+.34*pulse(t, 14.1, 14.4, 14.5, 14.9));
   const weight = Math.sin(pivot*Math.PI);
   pose.step = 2*Math.sin(pivot*TAU);
   pose.turn += .085*weight;
   pose.squash += .07*weight;
-  pose.look = [1.3*Math.max(weight, ramp(t,14.23,T.reach)), .75*weight];
+  pose.look = [pose.look[0]+1.3*Math.max(weight, ramp(t,T.turnBack+.21,T.reach)), .75*weight];
   if (t<T.reach) return;
   const reach = ramp(t, T.reach, T.lifted);
   pose.look = [1.3*(1-reach),.65];
   pose.grip = reach;
   pose.wings = [.25-.98*reach, .25-.98*reach+.35*Math.sin(reach*Math.PI)];
+  if (t>=T.lifted-.12) pose.mug = grasp(pose, lifted(SILL, t, T.reach, T.lifted, 3, LOOK), .8, ramp(t, T.lifted-.12, T.lifted));
   if (t>=T.lifted) {
-    drink(pose, t, T.taste, T.tasted, pulse(t, T.lifted, T.taste, T.tasted, T.peek), .8);
-    if (t>T.peek+.2) pose.eyes = "happy";
+    if (t<T.peek) drink(pose, t, T.taste, T.tasted, pulse(t, T.lifted, T.taste, T.tasted, T.peek), .8);
+    else drink(pose, t, T.again, T.drained, pulse(t, T.again-.4, T.again, T.drained, T.sated), .6);
+    // Between sips he leans back round to the lights, cup in his wings.
+    const lean = pulse(t, T.admire, T.admire+.6, T.again-.85, T.again-.35);
+    pose.torso = -.3*lean; pose.head = -.52*lean; pose.mug.x += 3.7*lean;
+    pose.look = [pose.look[0]+1.1*lean, mix(pose.look[1], -1, lean)];
+    if (t>T.peek+.2 && (t<T.admire+.2 || t>T.drained)) pose.eyes = "happy";
   }
 }
 
 // A stretch, then back to the keys
 function settling(pose, t) {
-  const turn = ramp(t, 18.6, 18.95), stretch = pulse(t, 18.85, 19.1, 19.25, 19.6);
-  pose.look = [-1.7*turn, .9*turn];
-  pose.wings = [mix(.25, .85, ramp(t, 19.4, 19.95))+stretch, .28+stretch]; pose.squash = -.05*stretch;
+  const u = t-T.landHome, turn = ramp(u, .3, .65), stretch = pulse(u, .5, .8, .95, 1.3), type = ramp(u, 1.1, 1.65), rest = pose.wings[0];
+  pose.look = [mix(pose.look[0], -1.7, turn), .9*turn];
+  pose.wings = [rest+.6*type+stretch, rest+.03*type+stretch]; pose.squash += -.05*stretch;
 }
 
 function groundPose(pose, t) {
-  if (t<T.enter+.9 || t>T.end-.4) atTheKeys(pose, t);
+  if (t<T.enter+.9) atTheKeys(pose, t);
   else if (t<T.crouch) dancing(pose, t);
   if (t>=T.land && t<T.crouchBack) atTheBar(pose, t);
   if (t>=T.landBack && t<T.crouchHome) atTheGlass(pose, t);
-  if (t>T.landHome+.4) settling(pose, t);
+  if (t>T.landHome+.3) settling(pose, t);
 }
 
-const blinkAt = [1.2, 3.6, 4.7, 7.6, 12.55, 18.75];
+const blinkAt = [1.2, 3.6, 4.7, 7.6, 12.55, 20.9, 21.7, 25.75];
 const FLIGHTS = [[T.crouch, T.leap, T.land, HOME, BAR, 33], [T.crouchBack, T.leapBack, T.landBack, BAR, LOOK, 33], [T.crouchHome, T.leapHome, T.landHome, LOOK, HOME, 13]];
-function hermes(t) {
+function posed(t) {
   const x = t<T.leap || t>=T.leapHome ? HOME : t<T.leapBack ? BAR : LOOK;
   const pose = {x, y: 0, turn: 0, squash: 0, wings: [.25, .25], look: [0, 0], feet: 0, eyes: "open"};
   for (const flight of FLIGHTS) crossing(pose, t, flight);
@@ -733,6 +906,13 @@ function hermes(t) {
   if (pose.eyes==="open" && blinkAt.some(b => t>b && t<b+.13)) pose.eyes = "shut";
   // Light comes from whatever he faces.
   pose.rim = pose.x<150 ? -.9 : pose.x<300 ? .5 : .9;
+  return pose;
+}
+
+// The tips follow the shoulder a moment late, so a beat rolls out along the wing.
+function hermes(t) {
+  const pose = posed(t), before = posed((t+T.end-.045)%T.end).wings;
+  pose.trail = pose.wings.map((angle, i) => clamp(before[i]-angle, -.5, .5));
   return pose;
 }
 
@@ -754,16 +934,16 @@ function fullCup(t, pose) {
   if (pose.mug) return null;
   const held = {x: pose.x, y: pose.y-1.6};
   if (t<T.swap) return {...TRAY, full: ramp(t, T.pour+.15, T.poured)};
-  if (t<T.swapped) return {...carry(TRAY, held, ramp(t, T.swap, T.swapped), 7), full: 1, front: true};
+  if (t<T.swapped) return {...lifted(TRAY, t, T.swap, T.swapped, 7), full: 1, front: true};
   if (t<T.leapBack) return {...held, full: .8, front: true};
   if (t<T.landBack) return {...flown(t, pose, held, SILL, T.leapBack, T.landBack), full: .8, front: true};
   if (t<T.lifted) {
     const lift = ramp(t, T.reach, T.lifted);
-    return {...carry(SILL, held, lift, 3), full:.8, front:true, steams:.6*(1-lift)};
+    return {...lifted(SILL, t, T.reach, T.lifted, 3, LOOK), full:.8, front:true, steams:.6*(1-lift)};
   }
-  if (t<T.leapHome) return {...held, full: .6, front: true};
-  if (t<T.landHome) return {...flown(t, pose, held, GRAB, T.leapHome, T.landHome), full: .6, front: true};
-  return {...carry(GRAB, DESK, ramp(t, T.setDown, T.down), 9), full: .6*(1-ramp(t, 19, 19.7)), front: t<T.down};
+  if (t<T.leapHome) return {...held, full: .4, front: true};
+  if (t<T.landHome) return {...flown(t, pose, held, GRAB, T.leapHome, T.landHome), full: .4, front: true};
+  return {...carry(GRAB, DESK, ramp(t, T.setDown, T.down), 9), full: .4*(1-ramp(t, T.down+.2, T.down+.9)), front: t<T.down};
 }
 // Drawn left to right, whichever cup is which.
 const mugs = (t, pose) => [emptyCup(t, pose), fullCup(t, pose)].filter(Boolean).sort((a, b) => a.x-b.x);
@@ -782,6 +962,14 @@ function hearts(t, pose) {
     if (u<=0 || u>=1) continue;
     const from = hermes(born);
     at(from.x+4, from.y-12+u*7+3*Math.sin(i*2), .3*Math.sin(i), 1, 1, () => { const s = .5*(1-u); g.scale(s, s); HEART(); fill(.62, 1, 1); });
+  }
+}
+
+// Three small ones rise from the last sip at the window.
+function afterglow(t) {
+  for (let i = 0; i<3; i++) {
+    const u = seg(t, T.drained-.3+i*.24, T.drained+.8+i*.24);
+    if (u>0 && u<1) at(LOOK-7+i*7+2*Math.sin(u*5+i), -29-u*13, .2*Math.sin(u*4+i), 1, 1, () => { const s = .62*Math.sin(u*Math.PI)**.6; g.scale(s, s); HEART(); fill(.62, 1, 1); });
   }
 }
 
@@ -840,12 +1028,13 @@ function finish(width, height, floor) {
   veil.addColorStop(0, tone(PAPER, 1)); veil.addColorStop(.45, tone(PAPER, .8)); veil.addColorStop(1, tone(PAPER, 0));
   g.fillStyle = veil; g.fillRect(0, 0, width, height*.27);
   for (const side of [0, 1]) {
-    const edge = g.createLinearGradient(side ? width : 0, 0, side ? width*.88 : width*.12, 0);
+    const edge = g.createLinearGradient(side ? width : 0, 0, side ? width*.88 : width*.06, 0);
     edge.addColorStop(0, tone(PAPER, .8)); edge.addColorStop(1, tone(PAPER, 0));
-    g.fillStyle = edge; g.fillRect(side ? width*.88 : 0, 0, width*.12, height);
+    g.fillStyle = edge; g.fillRect(side ? width*.88 : 0, 0, side ? width*.12 : width*.06, height);
   }
 }
 
+// Paints one frame, and returns the signature to engrave on it, if the plaque is in view.
 export function paint(context, width, height, ms, isNight) {
   g = context; night = isNight;
   const t = ((ms/1000)%T.end+T.end)%T.end;
@@ -860,20 +1049,21 @@ export function paint(context, width, height, ms, isNight) {
   g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.lineJoin = g.lineCap = "round";
   box(0, 0, width, height, PAPER);
   // Far to near: city, wall, machines, Hermes, lamps
-  city(t, cx, z, view);
+  city(t, cx, z, view, zoom);
   // The city dims while the racks draw their power. That also keeps the quick pan from flickering.
   if (haste) { g.setTransform(1, 0, 0, 1, 0, 0); box(0, 0, width, height, [.12, .93], haste*1.2); }
-  view(cx, 1); wall(1-haste); cable(t); plaque(); desk(t); racks(t, haste); bar(t);
+  view(cx, 1); wall(1-haste); cable(t); plaque(t); desk(t); racks(t, haste); bar(t);
   const pose = hermes(t), cups = mugs(t, pose);
   for (const m of cups) if (!m.front) cup(m.x, m.y, m.turn, m.full);
   steam(SPOUT[0], -23, t, pulse(t, T.pour+.4, 5.6, T.swap, T.swap+.3));
-  steam(84, -24, t, pulse(t, T.down, T.down+.2, 19.1, 19.6));
+  steam(84, -24, t, pulse(t, T.down, T.down+.2, T.down+.3, T.down+.8));
   for (const m of cups) if (m.steams) steam(m.x, m.y-6, t, m.steams, .8);
   dust(t); streaks(t, pose); sparks(t); burst(t); owl(pose);
   for (const m of cups) if (m.front) cup(m.x, m.y, m.turn, m.full);
   if (pose.mug) steam(pose.x, pose.y+pose.mug.y-7, t, .55*ramp(pose.mug.y,-4.8,-1.6), .8);
-  hearts(t, pose);
+  hearts(t, pose); afterglow(t);
   const kick = spring(t, T.land-.6, .12, 4, 1.1)*(1-ramp(t, 9.5, 10.5));
   lamp(58, -72, t, 0); lamp(BAR+10, -72, t, kick);
   finish(width, height, floor);
+  return signature(t);
 }
