@@ -124,5 +124,8 @@ def test_a_snapshot_keeps_what_another_checkout_published_meanwhile(tmp_path):
     refused = snapshot()
     assert refused.returncode == 1 and 'REFUSED' in refused.stdout
     assert (snap / 'session-notes.md').read_text() == 'theirs\n' and '<<<<<<<' in notes.read_text()
+    again = snapshot()
+    assert again.returncode == 1 and 'still has conflict markers' in again.stdout, 'trying again settles nothing'
+    assert (snap / 'session-notes.md').read_text() == 'theirs\n'
     notes.write_text('settled\n')
     assert snapshot().returncode == 0 and (snap / 'session-notes.md').read_text() == 'settled\n'

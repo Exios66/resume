@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Query and check the agent wiki in .10x/wiki/ as a knowledge graph.
 
-The wiki lives on the evidence branch: scripts/evidence/notes.py pull fetches it, push publishes edits.
+The wiki lives on the evidence branch: python3 scripts/evidence/notes.py pull fetches it, and
+python3 scripts/evidence/notes.py push -m "<what changed>" publishes edits.
 
 The wiki is a set of short Markdown pages with front matter (title, summary, tags, updated).
 Nodes are pages, the repository files they link to, the pull requests and issues they cite

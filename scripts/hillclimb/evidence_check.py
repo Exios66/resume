@@ -4,7 +4,7 @@
     python3 scripts/hillclimb/evidence_check.py [N ...|all] [--strict]      (hc.sh verify-evidence wraps this)
 
 For each record .hillclimb-evidence/run-N.md (or its snapshot in .autoresearch/evidence/, which
-scripts/evidence/notes.py pull .autoresearch fetches from the evidence branch) it checks that
+python3 scripts/evidence/notes.py pull .autoresearch fetches from the evidence branch) it checks that
 - the commit it names exists in this repository, and the correctness checks were stamped on that same commit;
 - every artefact listed with a SHA-256 (screenshots, verify records, attested device captures) still hashes the same;
 - every browser verification record for the run passed, was taken on the commit the record names with no uncommitted
@@ -185,7 +185,7 @@ def check_run(run: str, strict: bool) -> list[tuple[str, str]]:
     """Return (status, message) rows; status is ok, unavailable or FAIL."""
     path = record_path(run)
     if path is None:
-        return [("FAIL", f"run {run}: no evidence record (published ones: scripts/evidence/notes.py pull .autoresearch)")]
+        return [("FAIL", f"run {run}: no evidence record (published ones: python3 scripts/evidence/notes.py pull .autoresearch)")]
     text = path.read_text()
     match = COMMIT.search(text)
     commit = match.group(1) if match else None

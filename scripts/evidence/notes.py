@@ -15,7 +15,7 @@ Everything else on the branch (``reviews/``, ``specs/``) is review evidence. Rea
     python3 scripts/evidence/notes.py list reviews                      # what is there; also list reviews/<folder>
     python3 scripts/evidence/notes.py get reviews/<folder>              # download it into .10x/evidence/reviews/<folder>
 
-and add or replace a folder of it with ``scripts/evidence/publish.py``. None of these fetches the whole
+and add or replace a folder of it with ``python3 scripts/evidence/publish.py <folder> --push``. None of these fetches the whole
 branch, which is over a gigabyte.
 
 ``pull`` keeps your edits: a file changed on both sides is merged, and lines that clash are left
@@ -42,7 +42,7 @@ from publish import BRANCH, LARGE, REFUSED  # noqa: E402
 
 FOLDERS = (".10x", ".autoresearch")
 SCRATCH = ".10x/evidence/"  # captures on their way to reviews/, published by publish.py
-BINARY = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".mp4", ".webm", ".mov", ".log", ".zip", ".pdf"}
+BINARY = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".mp4", ".webm", ".mov", ".zip", ".pdf"}
 PRIVATE = re.compile(rb"claude\.ai/code/session_[0-9A-Za-z]{6,}")
 TRAILER = re.compile(r"^(Claude-Session|Co-Authored-By):", re.I | re.M)
 # The usual shapes of a credential: a vendor's prefix, a private key, a signed web token, or a long value given to a telling name.
@@ -50,6 +50,7 @@ SECRET = re.compile(rb"""(?<![A-Za-z0-9])(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pa
     |hf_[A-Za-z0-9]{20,}|A[KS]IA[0-9A-Z]{16}|AIza[\w-]{30,}|xox[a-z]-[\w-]{10,}|npm_[A-Za-z0-9]{30,}|eyJ[\w-]{15,}\.eyJ[\w-]{10,})
     |-----BEGIN\ [A-Z ]*PRIVATE\ KEY
     |(?i:password|passwd|secret|token|api[_-]?key|access[_-]?key)["']?\s*[:=]\s*["']?(?=[\w/+.-]*[0-9])[\w/+-]{16,}""", re.X)
+LOGIN = re.compile(r"://[^/\s]*@")  # the user name and token that a remote's address may hold
 THEIRS = ".theirs"  # the other side of a clash that markers cannot show; push refuses while it is there
 CONFLICT = re.compile(rb"^(<{7}|>{7}) ", re.M)
 Files = dict[str, str]  # path -> blob id
@@ -76,7 +77,8 @@ class Notes:
         except subprocess.TimeoutExpired:
             sys.exit(f"{' '.join(args[:4])} took longer than {self.timeout} seconds")
         if done.returncode not in codes:
-            sys.exit(f"{' '.join(args)} failed:\n{done.stderr.decode(errors='replace').strip()}\n{hint}".rstrip())
+            text = f"{' '.join(args)} failed:\n{done.stderr.decode(errors='replace').strip()}\n{hint}".rstrip()
+            sys.exit(LOGIN.sub("://", text))
         return done.stdout
 
     def git(self, *args: str, **kwargs) -> bytes:
@@ -193,7 +195,7 @@ class Notes:
             here = folders.get(name) or next((p.as_posix() for p in Path(name).parents if p.as_posix() in staying), None)
             if here:
                 sys.exit(f"{name} on {BRANCH} takes the place of your {here}: one is a file where the other is a folder. "
-                         "Nothing was changed. Move yours out of the way, pull, and put your edits back.")
+                         "Nothing was changed. Move yours out of the way, run this again, and put your edits back.")
 
     def remove(self, name: str) -> None:
         """Delete a file and the folders that it leaves empty."""
@@ -225,8 +227,11 @@ class Notes:
             return "it looks like a secret"
         if path.stat().st_size > LARGE:
             return "over 50 MB"
-        if path.suffix.lower() in BINARY:
-            return "publish captures with scripts/evidence/publish.py" if name.startswith(".10x/") else ""
+        suffix = path.suffix.lower()
+        if name.startswith(".10x/") and suffix in {*BINARY, ".log"}:
+            return "publish captures with python3 scripts/evidence/publish.py <folder> --push"
+        if suffix in BINARY:
+            return ""
         text = path.read_bytes()
         for pattern, why in ((CONFLICT, "still has a conflict marker"), (PRIVATE, "holds a session link"),
                              (SECRET, "holds what looks like a password, key or token")):
@@ -266,7 +271,7 @@ def arguments(argv: list[str] | None) -> argparse.Namespace:
     args.folders = [folder.strip("/") for folder in args.folders]
     if args.command in ("list", "get"):
         if args.command == "get" and not args.folders:
-            parser.error("get needs a path; notes.py list shows what there is")
+            parser.error("get needs a path; python3 scripts/evidence/notes.py list shows what there is")
         return args
     args.folders = args.folders or [FOLDERS[0]]
     if unknown := [folder for folder in args.folders if folder not in FOLDERS]:
@@ -304,7 +309,10 @@ def download(notes: Notes, paths: list[str]) -> int:
             print(f"{SCRATCH}{odd[0]} is edited here or no longer on {BRANCH} ({len(odd)} such files). "
                   f"Publish {SCRATCH}{path}, or move it away or delete it, then get it again.")
             return 1
-        notes.write({f"{SCRATCH}{name}": blob for name, blob in files.items()})
+        come = {f"{SCRATCH}{name}": blob for name, blob in files.items()}
+        above = [parent for parent in there.parents if notes.root in parent.parents]
+        notes.stop_at_file_and_folder({p.relative_to(notes.root).as_posix() for p in above if p.is_symlink() or p.is_file()}, come)
+        notes.write(come)
         print(f"{len(files)} files in {SCRATCH}{path}")
     return 0
 

@@ -31,7 +31,7 @@
 #   hc.sh next [--json]                       rank improvement areas from outcomes, probes and weight (Bayesian)
 #   hc.sh verify-evidence [N|all] [--strict]  re-check evidence: commits, check stamps, hashes, verify records
 #   hc.sh snapshot                            copy session files and evidence records into .autoresearch/, to publish
-#                                             with scripts/evidence/notes.py push .autoresearch
+#                                             with python3 scripts/evidence/notes.py push .autoresearch -m "<what it adds>"
 #   hc.sh restore                             fetch .autoresearch/ from the evidence branch and copy it back to the living
 #                                             files (fresh clone)
 #
@@ -78,6 +78,10 @@ living_to_snapshot() {
   for pair in $LIVING; do
     living=${pair%%:*}; snap="$SNAP/${pair##*:}"; origin="$EVID/restored/${pair##*:}"
     [ -f "$living" ] || continue
+    if grep -qE '^(<{7}|>{7}) ' "$living"; then
+      echo "REFUSED: $living still has conflict markers. Settle the marked lines, then run hc.sh snapshot again."
+      return 1
+    fi
     if [ -f "$origin" ] && [ -f "$snap" ] && ! cmp -s "$origin" "$snap"; then
       if ! git merge-file -L yours -L "last in step" -L evidence "$living" "$origin" "$snap"; then
         cp "$snap" "$origin"

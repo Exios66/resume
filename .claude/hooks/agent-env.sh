@@ -26,7 +26,7 @@ else
 fi
 # The agent notes live on the evidence branch; refresh the working copy in .10x/ (your edits are kept).
 if [ -f scripts/evidence/notes.py ]; then
-  echo "Agent notes (.10x/, .autoresearch/) and review evidence live on the evidence branch, not on main. .10x/ here is a copy: publish edits with 'python3 scripts/evidence/notes.py push'. See 'Notes and evidence' in AGENTS.md."
+  echo "Agent notes (.10x/, .autoresearch/) and review evidence live on the evidence branch, not on main. .10x/ here is a copy: publish edits with: python3 scripts/evidence/notes.py push -m '<what changed>'. See 'Notes and evidence' in AGENTS.md."
   python3 scripts/evidence/notes.py pull --timeout 40 2>&1 ||
     echo "The agent notes in .10x/ were not refreshed. Run 'python3 scripts/evidence/notes.py pull' before relying on them."
 fi

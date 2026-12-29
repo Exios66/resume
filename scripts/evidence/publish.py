@@ -13,7 +13,7 @@ prints permalinks pinned to that commit for the pull request body.
 By default the folder lands at ``reviews/<folder name>/`` on the branch; ``--dest`` changes that.
 Publishing to the same destination again replaces its files. Capture into ``.10x/evidence/``,
 which is gitignored like the rest of ``.10x/`` (see notes.py), so nothing there is committed to a source branch by accident.
-Read or list what is already there with ``scripts/evidence/notes.py list`` and ``get``.
+Read or list what is already there with ``python3 scripts/evidence/notes.py list`` and ``get``.
 Read the files before publishing: the evidence branch is public with the repository.
 """
 from __future__ import annotations

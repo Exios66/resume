@@ -65,7 +65,7 @@ _experience_gaps=…  pages_over_budget=…_
 - [ ] No page is over its weight budget; if a page type got heavier, its gz size is in the table below
 - [ ] Anything that moves or changes colour stays still under reduced motion, forced colours and print
 - [ ] New controls work from the keyboard, show focus, and have accessible names; the audit's axe pass is clean
-- [ ] Hill-climb keeps: each run has `hc.sh evidence`, passes `hc.sh verify-evidence <N> --strict`, and is logged and snapshotted (`hc.sh snapshot`), and its records and screenshots are published under `.autoresearch/` on the `evidence` branch (`scripts/evidence/notes.py push .autoresearch`)
+- [ ] Hill-climb keeps: each run has `hc.sh evidence`, passes `hc.sh verify-evidence <N> --strict`, and is logged and snapshotted (`hc.sh snapshot`), and its records and screenshots are published under `.autoresearch/` on the `evidence` branch (`python3 scripts/evidence/notes.py push .autoresearch -m "<what it adds>"`)
 
 Engines actually exercised: _e.g. Chromium for the full gate; Firefox and WebKit for translated pages, charts and recordings_ <!-- Name only engines that ran tests, not those that are merely installed. -->
 
@@ -90,4 +90,4 @@ _None._
 
 - Start with: _the file or behaviour that carries the most risk_
 - Generated, no line-by-line review needed: _`docs/`, `partials/covers/*.svg`, `assets/og/*.png`_
-- Hand-off docs: [ ] wiki edits ready to publish after the merge (`now.md` rewritten, a `history.md` line, `kg.py check` passes, then `scripts/evidence/notes.py push`)  [ ] `README.md` or `.github/BUILDING.md` updated if commands or layout changed  [ ] not needed
+- Hand-off docs: [ ] wiki edits ready to publish after the merge (`now.md` rewritten, a `history.md` line, `kg.py check` passes, then `python3 scripts/evidence/notes.py push -m "<what changed>"`)  [ ] `README.md` or `.github/BUILDING.md` updated if commands or layout changed  [ ] not needed

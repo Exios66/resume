@@ -96,6 +96,16 @@ def test_no_link_looks_for_the_notes_on_main():
     assert not wrong, f"link to github.com/Exios66/resume/blob/evidence/… instead: {wrong}"
 
 
+def test_every_command_for_the_notes_can_be_pasted_as_it_stands():
+    """The script is not executable and not on the PATH, and push does nothing without -m."""
+    listed = subprocess.run(["git", "grep", "-n", "-I", "-E", r"notes\.py (pull|push|status|list|get)", "--", ".", ":!docs", ":!tests/python"],
+                            cwd=ROOT, capture_output=True, text=True).stdout.splitlines()
+    assert len(listed) > 15
+    wrong = [line for line in listed for command in re.finditer(r"(\S+ )?(\S*)notes\.py (\w+)( \.autoresearch| \$SNAP)?( -m)?", line)
+             if not (command[1] or "").endswith("python3 ") or not command[2].endswith("scripts/evidence/") or (command[3] == "push" and not command[5])]
+    assert not wrong
+
+
 @needs_wiki
 def test_every_note_that_main_points_to_exists():
     gone = {f"{file}:{line} {name}" for file, line, text in pointers() if "/blob/36c63804" not in text and "/tree/36c63804" not in text
@@ -324,16 +334,18 @@ def test_a_copy_of_unknown_age_is_not_overwritten(shared):
     (".10x/log.md", b"ok\n$ GH_TOKEN=" + b"ghp_" + b"a1" * 18 + b" gh api user", "line 2 holds what looks like a password, key or token"),
     (".10x/log.md", b"x-" + b"sk-" + b"ant-" + b"b2" * 20, "password, key or token"),
     (".10x/log.md", b"{\"api_key\": \"" + b"c3" * 12 + b"\"}", "password, key or token"),
+    (".10x/run.log", b"fine", "publish.py"),
+    (".autoresearch/run.log", b"password=" + b"d4" * 12, "line 1 holds what looks like a password, key or token"),
     (".10x/log.md", b"-----BEGIN " + b"OPENSSH PRIVATE KEY-----", "password, key or token"),
 ])
 def test_notes_that_must_not_be_public_are_refused(shared, name, content, why):
     remote, a, _ = shared
-    tip = git(remote, "rev-parse", "evidence")
-    assert notes(a, "pull").returncode == 0
+    tip, folder = git(remote, "rev-parse", "evidence"), name.split("/")[0]
+    assert notes(a, "pull", folder).returncode == 0
     (a / name).write_bytes(content)
-    result = notes(a, "push", "-m", "x")
+    result = notes(a, "push", folder, "-m", "x")
     assert result.returncode == 1 and why in result.stderr
-    assert content.split()[-1].decode(errors="replace") not in result.stderr or name.endswith((".png", ".env"))
+    assert content.split()[-1].decode(errors="replace") not in result.stderr or name.endswith((".png", ".env", ".10x/run.log"))
     assert git(remote, "rev-parse", "evidence") == tip
 
 
@@ -398,6 +410,11 @@ def test_a_download_of_evidence_is_never_mixed_with_an_older_or_edited_one(share
     assert notes(b, "get", "reviews/task").returncode == 0 and [p.name for p in copy.iterdir()] == ["better.png"]
     (copy / "better.png").write_bytes(b"mine")
     assert notes(b, "get", "reviews/task").returncode == 1 and (copy / "better.png").read_bytes() == b"mine"
+    # A file of yours where the branch has a folder.
+    shutil.rmtree(copy)
+    copy.write_text("mine")
+    for path in ("reviews/task", "reviews/task/better.png"):
+        assert notes(b, "get", path).returncode == 1 and copy.read_text() == "mine"
 
 
 def test_a_folder_that_became_a_file_never_erases_an_edit_inside_it(shared):
@@ -439,3 +456,12 @@ def test_publishing_uses_the_push_address_of_the_remote(shared):
     (a / ".10x/new.md").write_text("new\n")
     assert notes(a, "push", "-m", "x").returncode == 0
     assert git(remote, "show", "evidence:.10x/new.md") == "new" and git(readable, "rev-parse", "evidence") == before
+
+
+def test_a_failure_never_shows_the_login_in_the_address_of_the_remote(shared):
+    """The session hook prints what this script says, and the address may hold a token."""
+    _, a, _ = shared
+    git(a, "remote", "set-url", "origin", "nosuch://somebody:dummy-p@ss@example.invalid/x.git")  # git has no such transport, so it fails at once
+    result = notes(a, "pull")
+    assert result.returncode == 1 and "example.invalid" in result.stderr
+    assert "somebody" not in result.stderr and "ss@" not in result.stderr and "dummy" not in result.stderr

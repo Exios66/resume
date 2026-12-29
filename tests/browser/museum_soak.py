@@ -9,7 +9,8 @@
     .venv/bin/python tests/browser/museum_soak.py --base https://exios66.github.io/resume/ --seeds 1-4
 
 A failure prints its seed, engine and the last actions; rerun that one seed to replay it. The method,
-the invariants and the planted bugs each seed set catches are in .10x/reviews/museum/chaos.md on the evidence branch (scripts/evidence/notes.py pull).
+the invariants and the planted bugs each seed set catches are in .10x/reviews/museum/chaos.md on the evidence branch
+(python3 scripts/evidence/notes.py pull).
 """
 
 import argparse
