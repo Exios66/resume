@@ -52,7 +52,8 @@ Featured UTM link is in BUILDING.md, "Visitor analytics".
 
 ## Openings and small drawings
 
-The Projects footer scene lives in `assets/projects/`. It loops in view with a pause button and a still for reduced motion and forced colours.
+The Projects footer scene lives in `assets/projects/`. It loops in view with a pause button and a still for reduced motion and forced colours. Hermes takes his empty cup along and swaps it for the full one, so the last
+frame leads into the first. On wide pages the dot grid follows the screen's pixels. `tests/node/owlcot.test.cjs` draws it without a browser and guards both.
 
 - A case study without an opening screenshot starts with `::: {.page-cover cover="<slug>"}`: its card's drawing as a 3:1 band, which the
   card grows into on browsers with cross-page view transitions. Then one primary button.
