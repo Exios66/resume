@@ -31,7 +31,7 @@ const pulse = (t, a, b, c, d) => ramp(t, a, b)*(1-ramp(t, c, d));
 const spring = (t, at, size, pace = 15, fade = 6) => t<at ? 0 : size*Math.sin((t-at)*pace)*Math.exp((at-t)*fade);
 const rand = n => { const s = Math.sin(n*127.1+311.7)*43758.5453; return s-Math.floor(s); };
 
-let g, night, lens, spot, prints, fine, grid;
+let g, night, lens, spot, prints, fine;
 // Every value is a pair: by night, by day.
 const pick = v => Array.isArray(v) ? v[night ? 0 : 1] : v;
 const tone = (v, a = 1, p = 0) => fine ? fine(pick(v), pick(a), p) : `rgba(${Math.round(255*pick(v))},${Math.round(255*p)},0,${pick(a)})`;
@@ -67,7 +67,7 @@ function print(name, [x, y, w, h], draw) {
   g.restore();
   prints.push({name, left, top: here.y+y*here.zoom, width: wide, height: h*here.zoom, draw(context, shade, size) {
     const wall = g;
-    g = context; fine = shade; grid = {scale: size*here.zoom, x: size*here.x, y: size*here.y};
+    g = context; fine = shade;
     g.save(); g.setTransform(size*here.zoom, 0, 0, size*here.zoom, size*here.x, size*here.y); g.lineJoin = g.lineCap = "round";
     // A screen hides the signs behind it.
     g.clearRect(x, y, w, h);
@@ -594,71 +594,37 @@ const CHAT = {x: 281, y: -49.5, w: 36, h: 27}, WAKE = T.racks+.42, PRESS = {x: C
 const FEED = [[301, -6], [306, -6], [306, -23]];
 // The words of the answer: how long each one is, line by line.
 const ANSWER = [[4, 2, 5, 3, 4], [3, 5, 2, 4, 4], [5, 3, 4]], WORDS = ANSWER.flat().length;
-// A tiny Hermes in clay and cream dances on the screen while the chatbot loads. He is pixel art: every pose is drawn square by
-// square, and he steps from one to the next without blending.
-const CLAY = "#de7d52", INKS = {c: CLAY, d: "#b5532f", w: "#f9ead7", k: "#2c140c", o: [.24, .4]};
-const OWL = [
-  "cc..........cc",
-  "cccc......cccc",
-  "cccccccccccccc",
-  "ccwwwwccwwwwcc",
-  "cwwwwwccwwwwwc",
-  "cwwkkwccwkkwwc",
-  "cwwkkwddwkkwwc",
-  "cwwwwwddwwwwwc",
-  "ccwwwwccwwwwcc",
-  "cccccccccccccc",
-  "cccwwwwwwwwccc",
-  "cccwwwwwwwwccc",
-  "cccwwwwwwwwccc",
-  "cccwwwwwwwwccc",
-  ".cccwwwwwwccc."];
-// Eyes squeezed shut in delight, in place of the open ones
-const GLAD = ["cwwkkwccwkkwwc", "cwkwwkddkwwkwc"];
-// The left wing beside his body: the column nearest him is on the right.
-const WINGS = {
-  down: [9, "..d", ".dd", ".dd", ".dd", ".d."],
-  out: [8, ".ddd", "dddd", "d.d."],
-  up: [3, "dd..", "ddd.", ".ddd", ".ddd", "..dd", "...d"]};
-const SMALL = [
-  "c.......c",
-  "ccccccccc",
-  "cwwwcwwwc",
-  "cwkwcwkwc",
-  "cwwwdwwwc",
-  "ccccccccc",
-  "dcwwwwwcd",
-  "dccwwwccd",
-  "..d...d.."];
-// One pose as rows of squares, 24 wide and 18 high, with his feet on the last row
-function pose({squat = 0, hop = 0, lean = 0, wings = ["down", "down"], glad = 0}) {
-  const rows = Array.from({length: 18}, () => Array(24).fill(".")), top = 2+squat-hop;
-  const put = (x, y, row) => [...row].forEach((ink, i) => { if (ink!==".") rows[y][x+i] = ink; });
-  // One leg stretches down as he tips to the other side.
-  for (const [x, side] of [[7, -1], [15, 1]]) for (let y = 17-hop; y<=17-hop+(side===-lean ? 1 : 0); y++) put(x, y, "dd");
-  wings.forEach((name, k) => { const [from, ...feathers] = WINGS[name]; feathers.forEach((row, i) => k ? put(19, top+from+i, [...row].reverse().join("")) : put(5-row.length, top+from+i, row)); });
-  OWL.filter((_, i) => !squat || i!==12).forEach((row, i) => put(5+(i<9 ? lean : 0), top+i, glad && (i===5 || i===6) ? GLAD[i-5] : row));
-  return rows.map(row => row.join(""));
-}
-// Eight beats of four steps each: a dip, then a hop with one wing up, left and right in turn, and both wings for the last two
-const DANCE = Array.from({length: 32}, (_, i) => {
-  const both = i>=24, left = (i>>2)%2===0, step = i%4, high = ["down", "out", "up", "out"][step];
-  return pose({squat: step ? 0 : 1, hop: [0, 1, 2, 1][step], lean: both || step!==2 ? 0 : left ? 1 : -1, glad: both, wings: both ? [high, high] : left ? [high, "down"] : ["down", high]});
-});
-const LEAP = pose({wings: ["up", "up"], glad: 1});
-// Paint a pose with its feet on y. Its squares lie on the reader's own pixels, so they stay hard while the camera moves.
-function sprite(rows, x, y, size) {
-  const snap = (v, from) => (Math.round(v*grid.scale+from)-from)/grid.scale;
-  rows.forEach((row, i) => {
-    const from = snap(y+(i-rows.length)*size, grid.y), to = snap(y+(i+1-rows.length)*size, grid.y);
-    for (const run of row.matchAll(/c+|d+|w+|k+|o+/g)) {
-      const left = snap(x+(run.index-row.length/2)*size, grid.x), right = snap(x+(run.index+run[0].length-row.length/2)*size, grid.x);
-      box(left, from, right-left, to-from, INKS[run[0][0]]);
-    }
+// A tiny Hermes in clay and cream dances on the screen while the chatbot loads. b counts the beats, and calm stills him.
+const CLAY = "#de7d52", DEEP = "#b5532f", CREAM = "#f9ead7", DARK = "#2c140c";
+const WING = "M0 0C4.6 .6 6.6 5.6 5.2 11.4Q4.4 13.6 3 12.2Q1.8 14.2 .3 12.4Q-1.4 13 -2 10.6C-3.4 6 -3 1.4 0 0Z";
+function littleHermes(x, y, size, b, calm = 0) {
+  const lively = 1-calm, side = Math.sin(Math.PI*b), hop = Math.abs(side)**.8, both = pulse(b%8, 3.9, 4.2, 7.7, 8), wave = Math.max(0, side);
+  const lift = (1.6+3.4*both)*hop*lively, squash = (.13*(1-hop)**2-.05*hop)*lively, sway = .15*side*(1-.6*both)*lively;
+  const raised = k => .22+(mix(1.9*(k<0 ? wave : Math.max(0, -side)), .5+1.8*hop, both))*lively;
+  at(x, y, 0, size, size, () => {
+    oval(0, 0, 11-lift*.7, 1.3); fill(DARK, .5);
+    for (const k of [-1, 1]) at(k*5, -1.2-2.4*Math.max(0, k*side)*(1-both)*lively-lift, 0, 1, 1, () => { oval(0, 0, 3.3, 1.9); fill(DEEP); });
+    at(0, -lift, sway, 1+squash*.6, 1-squash, () => {
+      for (const k of [-1, 1]) at(k*11.6, -15, -k*raised(k), k, 1, () => { g.fillStyle = tone(DEEP); g.fill(curve(WING)); });
+      body(); fill(CLAY);
+      g.save(); body(); g.clip();
+      oval(0, -5.6, 9.6, 7.2); fill(CREAM);
+      for (const [fx, fy] of [[-3.4, -5.4], [0, -4], [3.4, -5.4]]) { shape([fx-1, fy-.6], [fx, fy+.6], [fx+1, fy-.6]); fill(CLAY); }
+      for (const k of [-1, 1]) { oval(k*5.8, -16.2, 7.4, 6.8); fill(CREAM); }
+      shape([-4.6, -25.5], [4.6, -25.5], [0, -15.4]); fill(CLAY);
+      for (const k of [-1, 1]) { oval(k*9.4, -11.9, 2.4, 1.4); fill(CLAY, .55); }
+      g.restore();
+      const glad = both>.5 && !calm, shut = !glad && b%3.5<.22;
+      for (const k of [-1, 1]) {
+        if (glad || shut) { g.beginPath(); g.arc(k*5.4, -16.4+(glad ? 1.4 : -.8), 2.6, glad ? Math.PI*1.1 : .2, glad ? Math.PI*1.9 : Math.PI-.2); stroke(DARK, 1.5); }
+        else { oval(k*5.4+.6*side*lively, -16.4, 2.5, 3.2); fill(DARK); oval(k*5.4+.6*side*lively-.8, -17.7, 1, 1.1); fill("#ffffff"); }
+      }
+      shape([-1.8, -13.4], [1.8, -13.4], [0, -10.2]); fill(DEEP);
+    });
   });
 }
 
-const BEAT = 2;
+const BEAT = 2.1;
 function chatbot(t) {
   const {x, y, w, h} = CHAT, on = pulse(t, WAKE, WAKE+.12, T.done+.9, T.done+1.5);
   // It hooks over the last rack, and one pulse up its cable starts it.
@@ -674,25 +640,19 @@ function chatbot(t) {
   glow(x+w/2, y+h/2, 30, on*(.13+.3*flash+.08*pulse(t, T.ping, T.ping+.1, T.ping+.15, T.ping+.6)));
 }
 function screen(t, on) {
-  const {x, y, w, h} = CHAT, open = ramp(t, T.open+.2, T.open+.55), floor = y+20;
-  // He pops up from behind the bar as the screen starts, dances, and leaps out over the top once the chat opens.
-  const rise = Math.round(18*(1-ramp(t, WAKE+.08, WAKE+.32))), leap = Math.round(24*seg(t, T.open, T.open+.24)**1.5);
-  if (t<T.open+.24) {
-    g.globalAlpha = on;
-    g.save(); g.beginPath(); g.rect(x, y, w, floor-y); g.clip();
-    sprite(leap ? LEAP : DANCE[Math.floor(Math.max(0, t-WAKE-.3)*BEAT*4)%32], x+w/2, floor+rise-leap, 1);
-    g.restore();
-    // Loading, a block at a time
-    const full = Math.ceil(7*seg(t, WAKE+.2, T.open-.3));
-    g.globalAlpha = on*(1-ramp(t, T.open, T.open+.2));
-    for (let i = 0; i<7; i++) sprite([i<full ? "cc" : "oo"], x+w/2+(i-3)*3, floor+2.5, 1);
+  const {x, y, w, h} = CHAT, mx = x+w/2, open = ramp(t, T.open+.2, T.open+.55);
+  if (open<1) {
+    // Loading
+    const track = 1-ramp(t, T.open, T.open+.2), full = seg(t, WAKE+.2, T.open-.1);
+    g.globalAlpha = on*track;
+    round(x+8, y+22, 20, 1.3, .65); fill([.2, .3]); round(x+8, y+22, Math.max(1.3, 20*mix(full, ease(full), .5)), 1.3, .65); fill(CLAY);
   }
   g.globalAlpha = on*open;
   if (open) conversation(t);
-  // A smaller one drops into the corner of the chat, and gives a little hop when a question comes in and when the answer is done.
+  // He springs up as the screen starts, and hops into the corner of the chat once it opens.
   g.globalAlpha = on;
-  const drop = seg(t, T.open+.36, T.open+.56), hop = [T.ping+.2, T.told+.1].some(at => t>=at && t<at+.14) ? 1 : 0;
-  if (drop) sprite(SMALL, x+5.6, y+7.2-.55*(Math.round(14*(1-drop**2))+hop), .55);
+  const u = ramp(t, T.open, T.open+.5), up = clamp(ramp(t, WAKE+.08, WAKE+.3)+spring(t, WAKE+.3, .12, 16, 7), 0, 2), nod = pulse(t, T.ping+.3, T.ping+.45, T.reply, T.reply+.3);
+  littleHermes(mix(mx, x+5.7, u), mix(y+20.6, y+7.2, u), mix(.56, .165, u)*up, Math.max(0, t-WAKE-.2)*BEAT, u*(1-.4*nod));
 }
 function conversation(t) {
   const {x, y, w, h} = CHAT;
