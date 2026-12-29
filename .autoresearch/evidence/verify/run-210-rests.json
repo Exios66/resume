@@ -1,0 +1,140 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-210-rests",
+ "created": "2026-12-09T23:36:04.694Z",
+ "commit": "2468b6014fff37f00136b081e9480c9b58925afc",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1478",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-210-rests",
+  "--motion",
+  "--pages",
+  "projects/index.html",
+  "--widths",
+  "1280",
+  "--themes",
+  "light",
+  "--steps",
+  "/tmp/claude-0/s/748971434146/scratchpad/steps-rest.json",
+  "--expect",
+  "js:[...document.querySelectorAll('#wave-laboratory .cv-ship')].map(g=>g.getAnimations().length).reduce((a,b)=>a+b,0) max == 0"
+ ],
+ "options": {
+  "pages": [
+   "projects/index.html"
+  ],
+  "widths": [
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": false,
+  "steps": [
+   {
+    "action": "scroll",
+    "selector": "#wave-laboratory"
+   },
+   {
+    "action": "hover",
+    "selector": "#wave-laboratory h3 a"
+   },
+   {
+    "action": "wait",
+    "ms": 6200
+   }
+  ]
+ },
+ "sources": [
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/index.html": "25719a8764b4a2fd31be150081344fed60c6310f53089072b31b64828870146e",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=fb0635deda": "fb0635deda0852fba1bca3a1e87a35956d26828371fd4223d5ee032883224238",
+    "/resume/assets/js/site.js?v=b982735464": "b982735464ad12686e35566b8173061929be2ce8a898f570a3f574e62b18343d"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:34427/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('#wave-laboratory .cv-ship')].map(g=>g.getAnimations().length).reduce((a,b)=>a+b,0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('#wave-laboratory .cv-ship')].map(g=>g.getAnimations().length).reduce((a,b)=>a+b,0) max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 1,
+  "expectations": 1,
+  "failed": 0,
+  "ok": true
+ }
+}

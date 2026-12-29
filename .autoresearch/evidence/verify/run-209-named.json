@@ -1,0 +1,2480 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-209-named",
+ "created": "2026-12-09T23:16:53.112Z",
+ "commit": "8eb88416a9624e8d8fd63a1614cd8a56694f7a48",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1422",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-209-named",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--motion",
+  "--pages",
+  "projects/neuron-atlas.html,about.html,projects/index.html,writing/index.html",
+  "--widths",
+  "375,1280",
+  "--expect",
+  "style:h1.page-title@view-transition-name all == page-title",
+  "--expect",
+  "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+  "--expect",
+  "errors count == 0"
+ ],
+ "options": {
+  "pages": [
+   "projects/neuron-atlas.html",
+   "about.html",
+   "projects/index.html",
+   "writing/index.html"
+  ],
+  "widths": [
+   375,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": false,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/1a87c457f514d64795a985f2362deca30954aca6/docs",
+   "url": null,
+   "rev": "1a87c457f514d64795a985f2362deca30954aca6",
+   "documents": {
+    "/resume/projects/neuron-atlas.html": "f92124db6771e8a6a47f627a5a41849d219601b4a3b8e64367db7c6caa08e6b8",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=dae4c3e713": "dae4c3e7139855b1934e94db0cca99b5c16478d29311d63422c9d03f1d2e515d",
+    "/resume/assets/js/site.js?v=2339674494": "2339674494ab4dc619b8a4206d5e6e4c6803924ea15fcab6a1f6c9e13cd914ca",
+    "/resume/about.html": "ae14312ddff08b83f53c73c3e942a6895a4223cae511160984daf20131933122",
+    "/resume/projects/index.html": "1c4df5aaeb53d4c4dd9c2146cbfbe8962a6848ebd3a4e8a395e1511ed77e476a",
+    "/resume/writing/index.html": "4e36d87ec045365e784e70a9db982d2768768466a118ac1295985228655fb3d9"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/neuron-atlas.html": "ecfc1048c15e43e2ca88edb7c4a15f4e6ebd4d98dd1eeaba4b1a7e88651e3160",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=91f7f3f9c4": "91f7f3f9c49cc23d847b5f05adf808d03109cce3bd22cf0f23f4e165f4bb36e0",
+    "/resume/assets/js/site.js?v=b982735464": "b982735464ad12686e35566b8173061929be2ce8a898f570a3f574e62b18343d",
+    "/resume/about.html": "8e1372b49775e4480e65bbf51872fdc3c8ad51a3c391ae1807366bdd221bd15f",
+    "/resume/projects/index.html": "93b3686038f67442bd0a069a872955a6d92f73f75458df97b1748417c5ed97ac",
+    "/resume/writing/index.html": "0883e6526d9d3f5abae0b0d693e695af4d16ad91843d9b982e60dc25e191c008"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:33371/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "none"
+     ],
+     "items": [
+      "h1#neuron-atlas.page-title \"Neuron Atlas\""
+     ]
+    },
+    "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}})": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == page-title",
+     "actual": [
+      "none"
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "about.html",
+   "url": "http://127.0.0.1:33371/resume/about.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "none"
+     ],
+     "items": [
+      "h1.page-title \"About\""
+     ]
+    },
+    "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}})": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == page-title",
+     "actual": [
+      "none"
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:33371/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "none"
+     ],
+     "items": [
+      "h1.page-title \"Projects\""
+     ]
+    },
+    "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}})": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == page-title",
+     "actual": [
+      "none"
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "writing/index.html",
+   "url": "http://127.0.0.1:33371/resume/writing/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "none"
+     ],
+     "items": [
+      "h1.page-title \"Writing\""
+     ]
+    },
+    "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}})": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == page-title",
+     "actual": [
+      "none"
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:33371/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "none"
+     ],
+     "items": [
+      "h1#neuron-atlas.page-title \"Neuron Atlas\""
+     ]
+    },
+    "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}})": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == page-title",
+     "actual": [
+      "none"
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "about.html",
+   "url": "http://127.0.0.1:33371/resume/about.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "none"
+     ],
+     "items": [
+      "h1.page-title \"About\""
+     ]
+    },
+    "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}})": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == page-title",
+     "actual": [
+      "none"
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:33371/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "none"
+     ],
+     "items": [
+      "h1.page-title \"Projects\""
+     ]
+    },
+    "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}})": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == page-title",
+     "actual": [
+      "none"
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "writing/index.html",
+   "url": "http://127.0.0.1:33371/resume/writing/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "none"
+     ],
+     "items": [
+      "h1.page-title \"Writing\""
+     ]
+    },
+    "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}})": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == page-title",
+     "actual": [
+      "none"
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:33371/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "none"
+     ],
+     "items": [
+      "h1#neuron-atlas.page-title \"Neuron Atlas\""
+     ]
+    },
+    "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}})": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == page-title",
+     "actual": [
+      "none"
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "about.html",
+   "url": "http://127.0.0.1:33371/resume/about.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "none"
+     ],
+     "items": [
+      "h1.page-title \"About\""
+     ]
+    },
+    "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}})": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == page-title",
+     "actual": [
+      "none"
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:33371/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "none"
+     ],
+     "items": [
+      "h1.page-title \"Projects\""
+     ]
+    },
+    "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}})": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == page-title",
+     "actual": [
+      "none"
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "writing/index.html",
+   "url": "http://127.0.0.1:33371/resume/writing/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "none"
+     ],
+     "items": [
+      "h1.page-title \"Writing\""
+     ]
+    },
+    "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}})": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == page-title",
+     "actual": [
+      "none"
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:33371/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "none"
+     ],
+     "items": [
+      "h1#neuron-atlas.page-title \"Neuron Atlas\""
+     ]
+    },
+    "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}})": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == page-title",
+     "actual": [
+      "none"
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "about.html",
+   "url": "http://127.0.0.1:33371/resume/about.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "none"
+     ],
+     "items": [
+      "h1.page-title \"About\""
+     ]
+    },
+    "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}})": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == page-title",
+     "actual": [
+      "none"
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:33371/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "none"
+     ],
+     "items": [
+      "h1.page-title \"Projects\""
+     ]
+    },
+    "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}})": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == page-title",
+     "actual": [
+      "none"
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "writing/index.html",
+   "url": "http://127.0.0.1:33371/resume/writing/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "none"
+     ],
+     "items": [
+      "h1.page-title \"Writing\""
+     ]
+    },
+    "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}})": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == page-title",
+     "actual": [
+      "none"
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:33803/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "page-title"
+     ],
+     "items": [
+      "h1#neuron-atlas.page-title \"Neuron Atlas\""
+     ]
+    },
+    "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}})": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == page-title",
+     "actual": [
+      "page-title"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "about.html",
+   "url": "http://127.0.0.1:33803/resume/about.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "page-title"
+     ],
+     "items": [
+      "h1.page-title \"About\""
+     ]
+    },
+    "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}})": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == page-title",
+     "actual": [
+      "page-title"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:33803/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "page-title"
+     ],
+     "items": [
+      "h1.page-title \"Projects\""
+     ]
+    },
+    "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}})": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == page-title",
+     "actual": [
+      "page-title"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "writing/index.html",
+   "url": "http://127.0.0.1:33803/resume/writing/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "page-title"
+     ],
+     "items": [
+      "h1.page-title \"Writing\""
+     ]
+    },
+    "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}})": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == page-title",
+     "actual": [
+      "page-title"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:33803/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "page-title"
+     ],
+     "items": [
+      "h1#neuron-atlas.page-title \"Neuron Atlas\""
+     ]
+    },
+    "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}})": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == page-title",
+     "actual": [
+      "page-title"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "about.html",
+   "url": "http://127.0.0.1:33803/resume/about.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "page-title"
+     ],
+     "items": [
+      "h1.page-title \"About\""
+     ]
+    },
+    "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}})": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == page-title",
+     "actual": [
+      "page-title"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:33803/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "page-title"
+     ],
+     "items": [
+      "h1.page-title \"Projects\""
+     ]
+    },
+    "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}})": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == page-title",
+     "actual": [
+      "page-title"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "writing/index.html",
+   "url": "http://127.0.0.1:33803/resume/writing/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "page-title"
+     ],
+     "items": [
+      "h1.page-title \"Writing\""
+     ]
+    },
+    "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}})": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == page-title",
+     "actual": [
+      "page-title"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:33803/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "page-title"
+     ],
+     "items": [
+      "h1#neuron-atlas.page-title \"Neuron Atlas\""
+     ]
+    },
+    "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}})": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == page-title",
+     "actual": [
+      "page-title"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "about.html",
+   "url": "http://127.0.0.1:33803/resume/about.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "page-title"
+     ],
+     "items": [
+      "h1.page-title \"About\""
+     ]
+    },
+    "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}})": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == page-title",
+     "actual": [
+      "page-title"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:33803/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "page-title"
+     ],
+     "items": [
+      "h1.page-title \"Projects\""
+     ]
+    },
+    "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}})": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == page-title",
+     "actual": [
+      "page-title"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "writing/index.html",
+   "url": "http://127.0.0.1:33803/resume/writing/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "page-title"
+     ],
+     "items": [
+      "h1.page-title \"Writing\""
+     ]
+    },
+    "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}})": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == page-title",
+     "actual": [
+      "page-title"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:33803/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "page-title"
+     ],
+     "items": [
+      "h1#neuron-atlas.page-title \"Neuron Atlas\""
+     ]
+    },
+    "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}})": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == page-title",
+     "actual": [
+      "page-title"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "about.html",
+   "url": "http://127.0.0.1:33803/resume/about.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "page-title"
+     ],
+     "items": [
+      "h1.page-title \"About\""
+     ]
+    },
+    "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}})": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == page-title",
+     "actual": [
+      "page-title"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:33803/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "page-title"
+     ],
+     "items": [
+      "h1.page-title \"Projects\""
+     ]
+    },
+    "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}})": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == page-title",
+     "actual": [
+      "page-title"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "writing/index.html",
+   "url": "http://127.0.0.1:33803/resume/writing/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "page-title"
+     ],
+     "items": [
+      "h1.page-title \"Writing\""
+     ]
+    },
+    "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}})": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == page-title",
+     "actual": [
+      "page-title"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.cssRules&&[...r.cssRules].some(x=>x.constructor.name==='CSSViewTransitionRule'))}catch(e){return false}}) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 16,
+  "expectations": 48,
+  "failed": 0,
+  "before_failed": 32,
+  "before_crashed": 0,
+  "ok": true
+ }
+}

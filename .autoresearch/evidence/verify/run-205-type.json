@@ -1,0 +1,1272 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-205-type",
+ "created": "2026-12-01T10:36:19.370Z",
+ "commit": "330ad9ab1c22e22692f980c01194a71926b9ba0e",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1045",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-205-type",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--pages",
+  "index.html,projects/index.html,projects/telematics-risk.html,projects/rvl-cdip-classifier/report.html",
+  "--widths",
+  "320,375",
+  "--themes",
+  "light",
+  "--expect",
+  "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length max == 0",
+  "--expect",
+  "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size max == 1",
+  "--expect",
+  "overflow max <= 0",
+  "--expect",
+  "errors count == 0"
+ ],
+ "options": {
+  "pages": [
+   "index.html",
+   "projects/index.html",
+   "projects/telematics-risk.html",
+   "projects/rvl-cdip-classifier/report.html"
+  ],
+  "widths": [
+   320,
+   375
+  ],
+  "devices": [],
+  "themes": [
+   "light"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/e2049c555e85579c8e3d62ade7b27892d9ae6e51/docs",
+   "url": null,
+   "rev": "e2049c555e85579c8e3d62ade7b27892d9ae6e51",
+   "documents": {
+    "/resume/index.html": "6945c192fdd16bcd7592772c0fa21d53406d18900ea7c268c92ecf24cbb77701",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/styles.css?v=8672dc42fa": "8672dc42fa8c7303f429fb690fe4bfbc38da91d91efbae3295d759d95a3251ba",
+    "/resume/assets/js/site.js?v=2418c550bf": "2418c550bf3b6a1b93f0cd980bcb34ecc00806a285ce9d12887b3c9ebbe54b25",
+    "/resume/projects/index.html": "2f5c51f2e5c96a512c51ad0b1b5fd3841a9de1c37c23317fc7021105f3b8adc4",
+    "/resume/projects/telematics-risk.html": "511554abfc07fcba88592f3b8f06fe71473ed11e64bf452c9aef31b94b85efd6",
+    "/resume/projects/rvl-cdip-classifier/report.html": "364caaf83d6c312cf1e754af7a956d0b963483f8dbd61a92e5f1ffaee4850911",
+    "/resume/site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css": "4f1caad22eab038f629a888dbbaf4d66994efe2553d77902dce5f8caf7e19ff5"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/index.html": "e78b859f61de177b16a9af29a92058872167fb48ffd33b64aaf5274f6b6852b5",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=2c9a7fdf71": "2c9a7fdf71642a3484363c0840a5af3c388435dafa8bf789c032b5c7adbd9bb2",
+    "/resume/assets/js/site.js?v=2418c550bf": "2418c550bf3b6a1b93f0cd980bcb34ecc00806a285ce9d12887b3c9ebbe54b25",
+    "/resume/projects/index.html": "f52aee7c870dcfcb60a3bb14665eb199babec91cea65c12c86a86e3444b9c50d",
+    "/resume/projects/telematics-risk.html": "8011636d4b379b9298862af03b6536e5c59151b6fd08371beee061876d37ceb5",
+    "/resume/projects/rvl-cdip-classifier/report.html": "2e3e9fddb9f7f16fac304ad4577385b63db893f89afc3b4ce4650de9894d0960",
+    "/resume/site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css": "4f1caad22eab038f629a888dbbaf4d66994efe2553d77902dce5f8caf7e19ff5"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "320",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:33025/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length": {
+     "values": [
+      11
+     ]
+    },
+    "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length max == 0",
+     "actual": 11,
+     "pass": false
+    },
+    {
+     "expect": "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size max == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "320",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:33025/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length": {
+     "values": [
+      82
+     ]
+    },
+    "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length max == 0",
+     "actual": 82,
+     "pass": false
+    },
+    {
+     "expect": "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size max == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "320",
+   "theme": "light",
+   "page": "projects/telematics-risk.html",
+   "url": "http://127.0.0.1:33025/resume/projects/telematics-risk.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length": {
+     "values": [
+      43
+     ]
+    },
+    "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length max == 0",
+     "actual": 43,
+     "pass": false
+    },
+    {
+     "expect": "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size max == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "320",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:33025/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length": {
+     "values": [
+      16
+     ]
+    },
+    "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length max == 0",
+     "actual": 16,
+     "pass": false
+    },
+    {
+     "expect": "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size max == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:33025/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length": {
+     "values": [
+      11
+     ]
+    },
+    "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length max == 0",
+     "actual": 11,
+     "pass": false
+    },
+    {
+     "expect": "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size max == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:33025/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length": {
+     "values": [
+      82
+     ]
+    },
+    "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length max == 0",
+     "actual": 82,
+     "pass": false
+    },
+    {
+     "expect": "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size max == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/telematics-risk.html",
+   "url": "http://127.0.0.1:33025/resume/projects/telematics-risk.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length": {
+     "values": [
+      43
+     ]
+    },
+    "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length max == 0",
+     "actual": 43,
+     "pass": false
+    },
+    {
+     "expect": "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size max == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:33025/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length": {
+     "values": [
+      16
+     ]
+    },
+    "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length max == 0",
+     "actual": 16,
+     "pass": false
+    },
+    {
+     "expect": "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size max == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "320",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:33995/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length": {
+     "values": [
+      0
+     ]
+    },
+    "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size max == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "320",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:33995/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length": {
+     "values": [
+      0
+     ]
+    },
+    "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size max == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "320",
+   "theme": "light",
+   "page": "projects/telematics-risk.html",
+   "url": "http://127.0.0.1:33995/resume/projects/telematics-risk.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length": {
+     "values": [
+      0
+     ]
+    },
+    "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size max == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "320",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:33995/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length": {
+     "values": [
+      0
+     ]
+    },
+    "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size max == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:33995/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length": {
+     "values": [
+      0
+     ]
+    },
+    "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size max == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:33995/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length": {
+     "values": [
+      0
+     ]
+    },
+    "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size max == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/telematics-risk.html",
+   "url": "http://127.0.0.1:33995/resume/projects/telematics-risk.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length": {
+     "values": [
+      0
+     ]
+    },
+    "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size max == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:33995/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length": {
+     "values": [
+      0
+     ]
+    },
+    "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.date,figcaption,.page td,.pager-label,.toc-label\")].filter(e=>e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<13.95).length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:new Set([...document.querySelectorAll(\".nav-list li:not(:first-child):not(:nth-last-child(2)):not(:last-child) .nav-link\")].map(a=>Math.round(a.getBoundingClientRect().top))).size max == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 8,
+  "expectations": 32,
+  "failed": 0,
+  "before_failed": 8,
+  "before_crashed": 0,
+  "ok": true
+ }
+}

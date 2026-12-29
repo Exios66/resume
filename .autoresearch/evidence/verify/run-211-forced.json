@@ -1,0 +1,1191 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-211-forced",
+ "created": "2026-12-09T23:48:26.841Z",
+ "commit": "65ffa57438e92794d0b1d1248a4a0acfd36fde25",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1478",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-211-forced",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--motion",
+  "--forced-colors",
+  "--pages",
+  "projects/index.html,index.html",
+  "--widths",
+  "375,1280",
+  "--themes",
+  "light,dark",
+  "--steps",
+  "/tmp/claude-0/s/748971434146/scratchpad/steps-fc.json",
+  "--shots",
+  "--expect",
+  "js:document.getAnimations().filter(a=>a.playState==='running').length max == 0",
+  "--expect",
+  "errors count == 0"
+ ],
+ "options": {
+  "pages": [
+   "projects/index.html",
+   "index.html"
+  ],
+  "widths": [
+   375,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": true,
+  "reducedMotion": false,
+  "steps": [
+   {
+    "action": "hover",
+    "selector": ".theme-toggle"
+   },
+   {
+    "action": "wait",
+    "ms": 40
+   },
+   {
+    "action": "shot",
+    "name": "toggle-hover"
+   },
+   {
+    "action": "scroll",
+    "selector": "#wave-laboratory"
+   },
+   {
+    "action": "hover",
+    "selector": "#wave-laboratory h3 a"
+   },
+   {
+    "action": "wait",
+    "ms": 40
+   }
+  ]
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/2468b6014fff37f00136b081e9480c9b58925afc/docs",
+   "url": null,
+   "rev": "2468b6014fff37f00136b081e9480c9b58925afc",
+   "documents": {
+    "/resume/projects/index.html": "25719a8764b4a2fd31be150081344fed60c6310f53089072b31b64828870146e",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=fb0635deda": "fb0635deda0852fba1bca3a1e87a35956d26828371fd4223d5ee032883224238",
+    "/resume/assets/js/site.js?v=b982735464": "b982735464ad12686e35566b8173061929be2ce8a898f570a3f574e62b18343d",
+    "/resume/index.html": "eecfb9ed4c010e29870ecf6ede87c731ee52ebf5bbcd256b9e5c70f197582cc8"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/index.html": "b56236fc1c0bbfcf9159920085c42001cd640330e9dea3a714b9f3edb3c7f8e3",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=015771b39f": "015771b39fe6a255c395189fa2ab2dc235090c4745c5d25f5ba8a88f7a2fbc7d",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/assets/js/site.js?v=b982735464": "b982735464ad12686e35566b8173061929be2ce8a898f570a3f574e62b18343d",
+    "/resume/index.html": "06b241f0a582e9e44df9e1e0b6f061a67a26f72c3b4fa10bbbc3c4a3b662f236"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:34887/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": true,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().filter(a=>a.playState==='running').length": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running').length max == 0",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-211-forced-before-chromium-projects_index-375-light-01-toggle-hover.png",
+     "sha256": "caa87ed8a3825f2dc7053c22af71073e68cd8b0a523f3c2b783707e906311e7f"
+    },
+    {
+     "file": ".hillclimb-shots/run-211-forced-before-chromium-projects_index-375-light-02.png",
+     "sha256": "fcd1d0c3d7afaff54cec57a5c5fa87bfc84dc72699d4dd2bc980382c0a74428d"
+    }
+   ]
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:34887/resume/index.html",
+   "attached": false,
+   "forcedColors": true,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().filter(a=>a.playState==='running').length": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running').length max == 0",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-211-forced-before-chromium-index-375-light-01-toggle-hover.png",
+     "sha256": "710b7948f3b33d1d54fee77ea829434e4432c2a431d763fc91a95664a9653c58"
+    },
+    {
+     "file": ".hillclimb-shots/run-211-forced-before-chromium-index-375-light-02.png",
+     "sha256": "ad0cd029cdcfc24ee320d240388dacbd5173103bfaa60fa4ceebfe0c73c58143"
+    }
+   ]
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:34887/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": true,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().filter(a=>a.playState==='running').length": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running').length max == 0",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-211-forced-before-chromium-projects_index-375-dark-01-toggle-hover.png",
+     "sha256": "79a2ae06b7e73cb5e178925b53bf3da9e57ec4aae98eba161357ff5c56cec3ba"
+    },
+    {
+     "file": ".hillclimb-shots/run-211-forced-before-chromium-projects_index-375-dark-02.png",
+     "sha256": "70e42aa800853e825e1e28c5f2a7c2343e8615aff13ddf7834434b14706b7c9e"
+    }
+   ]
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:34887/resume/index.html",
+   "attached": false,
+   "forcedColors": true,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().filter(a=>a.playState==='running').length": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running').length max == 0",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-211-forced-before-chromium-index-375-dark-01-toggle-hover.png",
+     "sha256": "9df7a5ef0cce7ebc13d3ec2129a6a82045f67608cc022556e76eaa425364ea1b"
+    },
+    {
+     "file": ".hillclimb-shots/run-211-forced-before-chromium-index-375-dark-02.png",
+     "sha256": "4af4a50a5aec616021e282dc3daed6d3073e095d89fbbb37482a6e3aa35769da"
+    }
+   ]
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:34887/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": true,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().filter(a=>a.playState==='running').length": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running').length max == 0",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-211-forced-before-chromium-projects_index-1280-light-01-toggle-hover.png",
+     "sha256": "eb7c73c76176604c02e5a90cd86e223ba2f5fbc3728afd7ba497a8d08121b721"
+    },
+    {
+     "file": ".hillclimb-shots/run-211-forced-before-chromium-projects_index-1280-light-02.png",
+     "sha256": "7d536472db138c68a1472d597556f4b0c251769ffc6876b0f23fb870dfbdc46e"
+    }
+   ]
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:34887/resume/index.html",
+   "attached": false,
+   "forcedColors": true,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().filter(a=>a.playState==='running').length": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running').length max == 0",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-211-forced-before-chromium-index-1280-light-01-toggle-hover.png",
+     "sha256": "66066dc6f97f3eba422a95badb3c6303021391ea91467e76ca362bb748938eab"
+    },
+    {
+     "file": ".hillclimb-shots/run-211-forced-before-chromium-index-1280-light-02.png",
+     "sha256": "398f789a8d3697f5ac904d659b3de127f40c55f9c50f3afd842fc31ec441c203"
+    }
+   ]
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:34887/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": true,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().filter(a=>a.playState==='running').length": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running').length max == 0",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-211-forced-before-chromium-projects_index-1280-dark-01-toggle-hover.png",
+     "sha256": "e9a30725480f747a1bf1670be4d51c3890ca7a6cf518cbccc0ca3bf318b3c380"
+    },
+    {
+     "file": ".hillclimb-shots/run-211-forced-before-chromium-projects_index-1280-dark-02.png",
+     "sha256": "e8b996b4fb3b0b7e5c5cebe695eea77223711bbe1e01d78cceaa3e8b926f0b73"
+    }
+   ]
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:34887/resume/index.html",
+   "attached": false,
+   "forcedColors": true,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().filter(a=>a.playState==='running').length": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running').length max == 0",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-211-forced-before-chromium-index-1280-dark-01-toggle-hover.png",
+     "sha256": "042439429bbdc4f6abff26846182c30c4c9b1f66b3a46d06873583252b54078e"
+    },
+    {
+     "file": ".hillclimb-shots/run-211-forced-before-chromium-index-1280-dark-02.png",
+     "sha256": "c9cfae1ad08c962eb05aed925641bbd11cb376144ddf4ab08b4d2b60b53f552e"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:38287/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": true,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().filter(a=>a.playState==='running').length": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-211-forced-after-chromium-projects_index-375-light-01-toggle-hover.png",
+     "sha256": "ddb26baca4c55df35428e33cf6b4380c36cda8d9a1e43dc13925ea5bf03c06f0"
+    },
+    {
+     "file": ".hillclimb-shots/run-211-forced-after-chromium-projects_index-375-light-02.png",
+     "sha256": "ddc541b97ae8e58e8c63d8816e68f5a518218660c120a486c53e38d0cd09986a"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:38287/resume/index.html",
+   "attached": false,
+   "forcedColors": true,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().filter(a=>a.playState==='running').length": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-211-forced-after-chromium-index-375-light-01-toggle-hover.png",
+     "sha256": "3083fa4fc95cba08178a6243e41ef1309d6ab78dde30f60782a27a3a3a7d916b"
+    },
+    {
+     "file": ".hillclimb-shots/run-211-forced-after-chromium-index-375-light-02.png",
+     "sha256": "cc68909071b01b7bf295ca01bb7dd02095d6c702fa6ded259a0b5220001eb5aa"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:38287/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": true,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().filter(a=>a.playState==='running').length": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-211-forced-after-chromium-projects_index-375-dark-01-toggle-hover.png",
+     "sha256": "249e9b9ae02aa2c145b03635df6042355eea53329b9f314cb5c67d5d6ceb2f7b"
+    },
+    {
+     "file": ".hillclimb-shots/run-211-forced-after-chromium-projects_index-375-dark-02.png",
+     "sha256": "42f79b8b5b8c35930d045ecf2f72d5ce6f5e500e2cd8cf8f8f8fb9e651ae2b23"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:38287/resume/index.html",
+   "attached": false,
+   "forcedColors": true,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().filter(a=>a.playState==='running').length": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-211-forced-after-chromium-index-375-dark-01-toggle-hover.png",
+     "sha256": "9db4911a563b11afa203faf74b22dd59ca4cb7d420e1a3c9cb8aa94c0db81e9b"
+    },
+    {
+     "file": ".hillclimb-shots/run-211-forced-after-chromium-index-375-dark-02.png",
+     "sha256": "07f15f576b49a22f2e721c8c1ba0b089f67498cb7d8096618f6eae0acc5c2860"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:38287/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": true,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().filter(a=>a.playState==='running').length": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-211-forced-after-chromium-projects_index-1280-light-01-toggle-hover.png",
+     "sha256": "aad8b05b26b358dbc5e226d6370983de3f7a6fc1e438e16325d271eddf25643a"
+    },
+    {
+     "file": ".hillclimb-shots/run-211-forced-after-chromium-projects_index-1280-light-02.png",
+     "sha256": "ada0d32f18baae3da5702831ee3911aadc4bb7b9dd485e19126084e282b98065"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:38287/resume/index.html",
+   "attached": false,
+   "forcedColors": true,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().filter(a=>a.playState==='running').length": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-211-forced-after-chromium-index-1280-light-01-toggle-hover.png",
+     "sha256": "6bd0afc9aa5357459fdd8fb6341569451544a50b935408f8bece8a45f033344f"
+    },
+    {
+     "file": ".hillclimb-shots/run-211-forced-after-chromium-index-1280-light-02.png",
+     "sha256": "ad1054c3f8e4331e5b0438244a0b419acbc973172dca17c9c97ae210940c0ec8"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:38287/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": true,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().filter(a=>a.playState==='running').length": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-211-forced-after-chromium-projects_index-1280-dark-01-toggle-hover.png",
+     "sha256": "821d5019e9fd7425b156a7fe0e5ddc864585844a2746beb7877cd0d104338ddd"
+    },
+    {
+     "file": ".hillclimb-shots/run-211-forced-after-chromium-projects_index-1280-dark-02.png",
+     "sha256": "d579ae32825470a8bdd4ae5bc21ceae8a0ebe6636858d6af6f54f55d11ddb1c0"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:38287/resume/index.html",
+   "attached": false,
+   "forcedColors": true,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().filter(a=>a.playState==='running').length": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-211-forced-after-chromium-index-1280-dark-01-toggle-hover.png",
+     "sha256": "7a5dbaa52e5c93d52f68e7580fabc0ae92e3185d546f8921a60d93b7bc14f71b"
+    },
+    {
+     "file": ".hillclimb-shots/run-211-forced-after-chromium-index-1280-dark-02.png",
+     "sha256": "9df7556ac26319c736aa50c0a69b61871a9bace3c8ed84ef05595987ec658f8d"
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "cases": 8,
+  "expectations": 16,
+  "failed": 0,
+  "before_failed": 8,
+  "before_crashed": 0,
+  "ok": true
+ }
+}

@@ -1,0 +1,319 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-210-focus",
+ "created": "2026-12-09T23:35:55.622Z",
+ "commit": "2468b6014fff37f00136b081e9480c9b58925afc",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1478",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-210-focus",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--motion",
+  "--pages",
+  "projects/index.html",
+  "--widths",
+  "375,1280",
+  "--themes",
+  "light",
+  "--steps",
+  "/tmp/claude-0/s/748971434146/scratchpad/steps-focus.json",
+  "--expect",
+  "js:[...document.querySelectorAll('#wave-laboratory .cv-ship')].map(g=>g.getAnimations().length).reduce((a,b)=>a+b,0) min >= 1"
+ ],
+ "options": {
+  "pages": [
+   "projects/index.html"
+  ],
+  "widths": [
+   375,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": false,
+  "steps": [
+   {
+    "action": "scroll",
+    "selector": "#wave-laboratory"
+   },
+   {
+    "action": "focus",
+    "selector": "#wave-laboratory h3 a"
+   },
+   {
+    "action": "wait",
+    "ms": 400
+   }
+  ]
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/8eb88416a9624e8d8fd63a1614cd8a56694f7a48/docs",
+   "url": null,
+   "rev": "8eb88416a9624e8d8fd63a1614cd8a56694f7a48",
+   "documents": {
+    "/resume/projects/index.html": "93b3686038f67442bd0a069a872955a6d92f73f75458df97b1748417c5ed97ac",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=91f7f3f9c4": "91f7f3f9c49cc23d847b5f05adf808d03109cce3bd22cf0f23f4e165f4bb36e0",
+    "/resume/assets/js/site.js?v=b982735464": "b982735464ad12686e35566b8173061929be2ce8a898f570a3f574e62b18343d"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/index.html": "25719a8764b4a2fd31be150081344fed60c6310f53089072b31b64828870146e",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/styles.css?v=fb0635deda": "fb0635deda0852fba1bca3a1e87a35956d26828371fd4223d5ee032883224238",
+    "/resume/assets/js/site.js?v=b982735464": "b982735464ad12686e35566b8173061929be2ce8a898f570a3f574e62b18343d"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:33185/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('#wave-laboratory .cv-ship')].map(g=>g.getAnimations().length).reduce((a,b)=>a+b,0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('#wave-laboratory .cv-ship')].map(g=>g.getAnimations().length).reduce((a,b)=>a+b,0) min >= 1",
+     "actual": 0,
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:33185/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('#wave-laboratory .cv-ship')].map(g=>g.getAnimations().length).reduce((a,b)=>a+b,0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('#wave-laboratory .cv-ship')].map(g=>g.getAnimations().length).reduce((a,b)=>a+b,0) min >= 1",
+     "actual": 0,
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:44657/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('#wave-laboratory .cv-ship')].map(g=>g.getAnimations().length).reduce((a,b)=>a+b,0)": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('#wave-laboratory .cv-ship')].map(g=>g.getAnimations().length).reduce((a,b)=>a+b,0) min >= 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:44657/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('#wave-laboratory .cv-ship')].map(g=>g.getAnimations().length).reduce((a,b)=>a+b,0)": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('#wave-laboratory .cv-ship')].map(g=>g.getAnimations().length).reduce((a,b)=>a+b,0) min >= 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 2,
+  "expectations": 2,
+  "failed": 0,
+  "before_failed": 2,
+  "before_crashed": 0,
+  "ok": true
+ }
+}

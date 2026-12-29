@@ -1,0 +1,209 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-233-tablet-shots",
+ "created": "2026-12-18T11:45:36.837Z",
+ "commit": "5ace401fb0b49d47593eca92c2e391a20954833e",
+ "dirty": false,
+ "host": {
+  "platform": "darwin",
+  "release": "25.3.0",
+  "arch": "arm64",
+  "node": "22.14.0",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-233-tablet-shots",
+  "--pages",
+  "projects/index.html",
+  "--widths",
+  "768",
+  "--engines",
+  "chromium",
+  "--steps",
+  "/tmp/steps233.json",
+  "--expect",
+  "errors count == 0"
+ ],
+ "options": {
+  "pages": [
+   "projects/index.html"
+  ],
+  "widths": [
+   768
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": [
+   {
+    "action": "scroll",
+    "selector": "#quantitative-finance"
+   },
+   {
+    "action": "wait",
+    "ms": 200
+   },
+   {
+    "action": "shot",
+    "name": "lone"
+   },
+   {
+    "action": "scroll",
+    "selector": "#llm-agent-design"
+   },
+   {
+    "action": "wait",
+    "ms": 200
+   },
+   {
+    "action": "shot",
+    "name": "odd-last"
+   }
+  ]
+ },
+ "sources": [
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/index.html": "e27d4cd2464f33cc262d402afdcc998e201f011ba4d24adff024e91fb94049d8",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/styles.css?v=826d768e31": "826d768e319ec3f542e7da666c86d262d7cc808d138fba055ea8dedac62bf915",
+    "/resume/assets/js/site.js?v=7884fb48c0": "7884fb48c0e7522d51bae0a8fac7368ddaa7eb0195a7fe4b0f9c275e047d890c"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "768",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63749/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-233-tablet-shots-after-chromium-projects_index-768-light-01-lone.png",
+     "sha256": "2f21644053b48ae54caa45ed053422339997925521a054e2d498b29d59628641"
+    },
+    {
+     "file": ".hillclimb-shots/run-233-tablet-shots-after-chromium-projects_index-768-light-02-odd-last.png",
+     "sha256": "d32c93ac8df32ea98e8f7a6ea21445c60a1702d9e0a5636b63a48febd38ae79c"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "768",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63749/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-233-tablet-shots-after-chromium-projects_index-768-dark-01-lone.png",
+     "sha256": "7fb0c845cfa7fabaf2317b14610fefe5596ee24fed637bd0fc6bf2a4e118a4fc"
+    },
+    {
+     "file": ".hillclimb-shots/run-233-tablet-shots-after-chromium-projects_index-768-dark-02-odd-last.png",
+     "sha256": "875f4a0a2ff82066fd89e10fc71800a05d34890b61d7e780f2e84eea4045dbe8"
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "cases": 2,
+  "expectations": 2,
+  "failed": 0,
+  "ok": true
+ }
+}

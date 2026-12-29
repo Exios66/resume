@@ -1,0 +1,428 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-231-categories",
+ "created": "2026-12-18T09:25:00.716Z",
+ "commit": "9e055b674ea36ce08961ec4f8f762d29ebef179b",
+ "dirty": false,
+ "host": {
+  "platform": "darwin",
+  "release": "25.3.0",
+  "arch": "arm64",
+  "node": "22.14.0",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-231-categories",
+  "--pages",
+  "projects/index.html",
+  "--widths",
+  "375",
+  "--engines",
+  "chromium,webkit",
+  "--steps",
+  "/tmp/steps.json",
+  "--expect",
+  "js:document.querySelector('.project-jump > button').getAttribute('aria-expanded') all == true",
+  "--expect",
+  "js:Math.round(document.getElementById('insurance-pricing').getBoundingClientRect().top) max <= 120",
+  "--expect",
+  "errors count == 0"
+ ],
+ "options": {
+  "pages": [
+   "projects/index.html"
+  ],
+  "widths": [
+   375
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium",
+   "webkit"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": [
+   {
+    "action": "shot",
+    "name": "closed"
+   },
+   {
+    "action": "click",
+    "selector": ".project-jump > button"
+   },
+   {
+    "action": "shot",
+    "name": "open"
+   },
+   {
+    "action": "click",
+    "selector": ".project-jump a[href=\"#insurance-pricing\"]"
+   },
+   {
+    "action": "wait",
+    "ms": 400
+   },
+   {
+    "action": "shot",
+    "name": "jumped"
+   }
+  ]
+ },
+ "sources": [
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/index.html": "4b7712f6a56a32f427dbcc7fa4bd9836bb77511c0d450d5c81c59dcc137cfa43",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/styles.css?v=733c61c503": "733c61c50399083169ebe033c33f610a01dfa94cdfd91b68d125a415eceeb17f",
+    "/resume/assets/js/site.js?v=94b926b9ae": "94b926b9ae2f938a4c908e5d3750fd20137428f31f1aa04f6bd230bfcf229dcc"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50640/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelector('.project-jump > button').getAttribute('aria-expanded')": {
+     "values": [
+      "true"
+     ]
+    },
+    "js:Math.round(document.getElementById('insurance-pricing').getBoundingClientRect().top)": {
+     "values": [
+      16
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelector('.project-jump > button').getAttribute('aria-expanded') all == true",
+     "actual": [
+      "true"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('insurance-pricing').getBoundingClientRect().top) max <= 120",
+     "actual": 16,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-231-categories-after-chromium-projects_index-375-light-01-closed.png",
+     "sha256": "f6b2b128178956b2b7949fe98cb681df083fab3802ee4221765f0ec311b2e550"
+    },
+    {
+     "file": ".hillclimb-shots/run-231-categories-after-chromium-projects_index-375-light-02-open.png",
+     "sha256": "70f11a545b59680af919cdd81457e1f146fb1f34acd6f6ecfaecbf5a639274bc"
+    },
+    {
+     "file": ".hillclimb-shots/run-231-categories-after-chromium-projects_index-375-light-03-jumped.png",
+     "sha256": "97a3682004140650aa75857d9955927127899d6b61b43d53a596ca58de6185f7"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50640/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelector('.project-jump > button').getAttribute('aria-expanded')": {
+     "values": [
+      "true"
+     ]
+    },
+    "js:Math.round(document.getElementById('insurance-pricing').getBoundingClientRect().top)": {
+     "values": [
+      16
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelector('.project-jump > button').getAttribute('aria-expanded') all == true",
+     "actual": [
+      "true"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('insurance-pricing').getBoundingClientRect().top) max <= 120",
+     "actual": 16,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-231-categories-after-chromium-projects_index-375-dark-01-closed.png",
+     "sha256": "045d51912ba084536036756423c7d78f4799058ea7f10a7f869163418b90d309"
+    },
+    {
+     "file": ".hillclimb-shots/run-231-categories-after-chromium-projects_index-375-dark-02-open.png",
+     "sha256": "5ea3dc0fe181ea88d329aef51e84089b760c1755a11b5df55424654146378956"
+    },
+    {
+     "file": ".hillclimb-shots/run-231-categories-after-chromium-projects_index-375-dark-03-jumped.png",
+     "sha256": "4c027c5b1fcd53a9a7e21a5d29843d1ee40f19c50fcc6d28d9d256067fd8b587"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50640/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelector('.project-jump > button').getAttribute('aria-expanded')": {
+     "values": [
+      "true"
+     ]
+    },
+    "js:Math.round(document.getElementById('insurance-pricing').getBoundingClientRect().top)": {
+     "values": [
+      16
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelector('.project-jump > button').getAttribute('aria-expanded') all == true",
+     "actual": [
+      "true"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('insurance-pricing').getBoundingClientRect().top) max <= 120",
+     "actual": 16,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-231-categories-after-webkit-projects_index-375-light-01-closed.png",
+     "sha256": "e772e9051960f4f39fccd1912058694574c0dc0fe88be9ff6eeba4a7adf12c46"
+    },
+    {
+     "file": ".hillclimb-shots/run-231-categories-after-webkit-projects_index-375-light-02-open.png",
+     "sha256": "2113677f416fd6dfc6302b084eef440fe2cb16911b466e22aa20688d199bdc1c"
+    },
+    {
+     "file": ".hillclimb-shots/run-231-categories-after-webkit-projects_index-375-light-03-jumped.png",
+     "sha256": "40737af835b30d2d0fc02533500dbc0d853b8ef8efdf723096b38e4975b7114e"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50640/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelector('.project-jump > button').getAttribute('aria-expanded')": {
+     "values": [
+      "true"
+     ]
+    },
+    "js:Math.round(document.getElementById('insurance-pricing').getBoundingClientRect().top)": {
+     "values": [
+      16
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelector('.project-jump > button').getAttribute('aria-expanded') all == true",
+     "actual": [
+      "true"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('insurance-pricing').getBoundingClientRect().top) max <= 120",
+     "actual": 16,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-231-categories-after-webkit-projects_index-375-dark-01-closed.png",
+     "sha256": "2d602970db12615cc45d2ab170c718991c5b7781ced9b11b7d16fc3eba38cccc"
+    },
+    {
+     "file": ".hillclimb-shots/run-231-categories-after-webkit-projects_index-375-dark-02-open.png",
+     "sha256": "8187bd5f11633aa5aade2dc44519bc8cdc5dc53f46f640afd36881fe4574bc4c"
+    },
+    {
+     "file": ".hillclimb-shots/run-231-categories-after-webkit-projects_index-375-dark-03-jumped.png",
+     "sha256": "d69a81d112c684e72e0d60c11f54f54dde7415c3b2d0b59a03999a24e0bf558f"
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "cases": 4,
+  "expectations": 12,
+  "failed": 0,
+  "ok": true
+ }
+}

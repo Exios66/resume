@@ -1,0 +1,2431 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-194-errorbars",
+ "created": "2026-11-30T21:40:00.159Z",
+ "commit": "4e6891133a22c2193686e7a23fc8d6f28b2b1706",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v880",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-194-errorbars",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--pages",
+  "projects/rvl-cdip-classifier.html,projects/rvl-cdip-classifier/report.html,projects/natd.html,projects/natd/report.html",
+  "--widths",
+  "375,1280",
+  "--themes",
+  "light,dark",
+  "--engines",
+  "chromium",
+  "--expect",
+  "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+  "--expect",
+  "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+  "--expect",
+  "errors sum == 0",
+  "--expect",
+  "overflow sum == 0"
+ ],
+ "options": {
+  "pages": [
+   "projects/rvl-cdip-classifier.html",
+   "projects/rvl-cdip-classifier/report.html",
+   "projects/natd.html",
+   "projects/natd/report.html"
+  ],
+  "widths": [
+   375,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/de2f18b1386ca3b68786373110d195df3171166b/docs",
+   "url": null,
+   "rev": "de2f18b1386ca3b68786373110d195df3171166b",
+   "documents": {
+    "/resume/projects/rvl-cdip-classifier.html": "ae774ac2a58e2772c2bd6b8b4350eeddba3d3a43e6e34af27b23629d989621f7",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/styles.css?v=70b94ac336": "70b94ac3367f418122827515d6d7055f535ed6290fa3edab31ff334185ce2df5",
+    "/resume/assets/js/site.js?v=2418c550bf": "2418c550bf3b6a1b93f0cd980bcb34ecc00806a285ce9d12887b3c9ebbe54b25",
+    "/resume/projects/rvl-cdip-classifier/report.html": "1e8b0b9721238215b55d156fe69d209fc3751dcd7404bc486797cadae3cf9ef1",
+    "/resume/site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css": "4f1caad22eab038f629a888dbbaf4d66994efe2553d77902dce5f8caf7e19ff5",
+    "/resume/projects/natd.html": "0ad14b9194db03dc2c3a13ed9c4d430a7a4e1f3175d9d68140d8affbc7c53167",
+    "/resume/projects/natd/report.html": "4cdc1c5a519704f3cbbda06fd01c4bfe5c9aed9c65665b91fa53c7f0aa6e1fa2"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/rvl-cdip-classifier.html": "e4d4d9cb2889e59cc85fafa2a7cb264d2ec22b5d73f709e5f2128f837278f9ee",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=a3c1c5f858": "a3c1c5f858875f616045179677490b8e0d5d2ba3a15d68bdba1e161874564de9",
+    "/resume/assets/js/site.js?v=2418c550bf": "2418c550bf3b6a1b93f0cd980bcb34ecc00806a285ce9d12887b3c9ebbe54b25",
+    "/resume/projects/rvl-cdip-classifier/report.html": "10956ec1289ca70b3a04343f93115b8f87580f67cb7171d1a30e8a1560d5f8e6",
+    "/resume/site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css": "4f1caad22eab038f629a888dbbaf4d66994efe2553d77902dce5f8caf7e19ff5",
+    "/resume/projects/natd.html": "307dc32c154b1820046ff43d4b8460d4cd5134d388f258cb68c254737cf53f57",
+    "/resume/projects/natd/report.html": "9a35d9cea454b0c5f95947fbfee9be1e56ef0a3fad45b86e630cd708ad18eb09"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:36731/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length": {
+     "values": [
+      0
+     ]
+    },
+    "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"]": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:36731/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length": {
+     "values": [
+      0
+     ]
+    },
+    "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"]": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/natd.html",
+   "url": "http://127.0.0.1:36731/resume/projects/natd.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length": {
+     "values": [
+      0
+     ]
+    },
+    "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"]": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:36731/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length": {
+     "values": [
+      0
+     ]
+    },
+    "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"]": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:36731/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length": {
+     "values": [
+      0
+     ]
+    },
+    "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"]": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:36731/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length": {
+     "values": [
+      0
+     ]
+    },
+    "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"]": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/natd.html",
+   "url": "http://127.0.0.1:36731/resume/projects/natd.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length": {
+     "values": [
+      0
+     ]
+    },
+    "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"]": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:36731/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length": {
+     "values": [
+      0
+     ]
+    },
+    "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"]": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:36731/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length": {
+     "values": [
+      0
+     ]
+    },
+    "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"]": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:36731/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length": {
+     "values": [
+      0
+     ]
+    },
+    "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"]": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/natd.html",
+   "url": "http://127.0.0.1:36731/resume/projects/natd.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length": {
+     "values": [
+      0
+     ]
+    },
+    "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"]": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:36731/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length": {
+     "values": [
+      0
+     ]
+    },
+    "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"]": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:36731/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length": {
+     "values": [
+      0
+     ]
+    },
+    "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"]": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:36731/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length": {
+     "values": [
+      0
+     ]
+    },
+    "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"]": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/natd.html",
+   "url": "http://127.0.0.1:36731/resume/projects/natd.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length": {
+     "values": [
+      0
+     ]
+    },
+    "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"]": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:36731/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length": {
+     "values": [
+      0
+     ]
+    },
+    "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"]": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:34489/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length": {
+     "values": [
+      33
+     ]
+    },
+    "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"]": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+     "actual": 33,
+     "pass": true
+    },
+    {
+     "expect": "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:34489/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length": {
+     "values": [
+      33
+     ]
+    },
+    "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"]": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+     "actual": 33,
+     "pass": true
+    },
+    {
+     "expect": "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/natd.html",
+   "url": "http://127.0.0.1:34489/resume/projects/natd.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length": {
+     "values": [
+      3
+     ]
+    },
+    "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"]": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+     "actual": 3,
+     "pass": true
+    },
+    {
+     "expect": "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:34489/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length": {
+     "values": [
+      3
+     ]
+    },
+    "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"]": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+     "actual": 3,
+     "pass": true
+    },
+    {
+     "expect": "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:34489/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length": {
+     "values": [
+      33
+     ]
+    },
+    "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"]": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+     "actual": 33,
+     "pass": true
+    },
+    {
+     "expect": "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:34489/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length": {
+     "values": [
+      33
+     ]
+    },
+    "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"]": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+     "actual": 33,
+     "pass": true
+    },
+    {
+     "expect": "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/natd.html",
+   "url": "http://127.0.0.1:34489/resume/projects/natd.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length": {
+     "values": [
+      3
+     ]
+    },
+    "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"]": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+     "actual": 3,
+     "pass": true
+    },
+    {
+     "expect": "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:34489/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length": {
+     "values": [
+      3
+     ]
+    },
+    "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"]": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+     "actual": 3,
+     "pass": true
+    },
+    {
+     "expect": "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:34489/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length": {
+     "values": [
+      33
+     ]
+    },
+    "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"]": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+     "actual": 33,
+     "pass": true
+    },
+    {
+     "expect": "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:34489/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length": {
+     "values": [
+      33
+     ]
+    },
+    "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"]": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+     "actual": 33,
+     "pass": true
+    },
+    {
+     "expect": "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/natd.html",
+   "url": "http://127.0.0.1:34489/resume/projects/natd.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length": {
+     "values": [
+      3
+     ]
+    },
+    "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"]": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+     "actual": 3,
+     "pass": true
+    },
+    {
+     "expect": "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:34489/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length": {
+     "values": [
+      3
+     ]
+    },
+    "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"]": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+     "actual": 3,
+     "pass": true
+    },
+    {
+     "expect": "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:34489/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length": {
+     "values": [
+      33
+     ]
+    },
+    "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"]": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+     "actual": 33,
+     "pass": true
+    },
+    {
+     "expect": "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:34489/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length": {
+     "values": [
+      33
+     ]
+    },
+    "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"]": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+     "actual": 33,
+     "pass": true
+    },
+    {
+     "expect": "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/natd.html",
+   "url": "http://127.0.0.1:34489/resume/projects/natd.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length": {
+     "values": [
+      3
+     ]
+    },
+    "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"]": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+     "actual": 3,
+     "pass": true
+    },
+    {
+     "expect": "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:34489/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length": {
+     "values": [
+      3
+     ]
+    },
+    "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"]": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.chart .whisker, .chart .interval-range').length sum > 0",
+     "actual": 3,
+     "pass": true
+    },
+    {
+     "expect": "count:img[src*=\"f1_accuracy_arc\"],img[src*=\"f2_generalization_falloff\"] sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 16,
+  "expectations": 64,
+  "failed": 0,
+  "before_failed": 24,
+  "before_crashed": 0,
+  "ok": true
+ }
+}

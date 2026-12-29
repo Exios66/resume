@@ -1,0 +1,3376 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-191-lede",
+ "created": "2026-11-30T19:01:34.253Z",
+ "commit": "f743ca8a0352e7e87d2a7fa86cd7eef6e322b9b0",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v880",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-191-lede",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--pages",
+  "projects/aeroglobe.html,projects/degen-llms.html,projects/digital-mailroom.html,projects/langtons-ant.html,projects/llm-personas.html,projects/mailroom-corpus-eda.html,projects/mailroom-ml.html,projects/mailroom-reloaded.html,projects/mapreduce-reloaded.html,projects/natd.html,projects/neuron-atlas.html,projects/psychometric-digital-twin.html,projects/rvl-cdip-classifier.html,projects/wave-laboratory.html",
+  "--engines",
+  "chromium,firefox",
+  "--widths",
+  "375",
+  "--themes",
+  "light",
+  "--expect",
+  "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+  "--expect",
+  "errors count == 0"
+ ],
+ "options": {
+  "pages": [
+   "projects/aeroglobe.html",
+   "projects/degen-llms.html",
+   "projects/digital-mailroom.html",
+   "projects/langtons-ant.html",
+   "projects/llm-personas.html",
+   "projects/mailroom-corpus-eda.html",
+   "projects/mailroom-ml.html",
+   "projects/mailroom-reloaded.html",
+   "projects/mapreduce-reloaded.html",
+   "projects/natd.html",
+   "projects/neuron-atlas.html",
+   "projects/psychometric-digital-twin.html",
+   "projects/rvl-cdip-classifier.html",
+   "projects/wave-laboratory.html"
+  ],
+  "widths": [
+   375
+  ],
+  "devices": [],
+  "themes": [
+   "light"
+  ],
+  "engines": [
+   "chromium",
+   "firefox"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/d84ce5aff0bd98b542f4644a2acd5f8c84695e19/docs",
+   "url": null,
+   "rev": "d84ce5aff0bd98b542f4644a2acd5f8c84695e19",
+   "documents": {
+    "/resume/projects/aeroglobe.html": "4eb71c382264c26962786148416f872baa0aef606acd688b2a9aa35e6d4f5b5f",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/styles.css?v=70b94ac336": "70b94ac3367f418122827515d6d7055f535ed6290fa3edab31ff334185ce2df5",
+    "/resume/assets/js/site.js?v=2418c550bf": "2418c550bf3b6a1b93f0cd980bcb34ecc00806a285ce9d12887b3c9ebbe54b25",
+    "/resume/projects/degen-llms.html": "4ec192798d5127aaabeb5f62a768e8f7a301f4a6af6eb8b8a86d21d8f63520e7",
+    "/resume/projects/digital-mailroom.html": "d88e5ab06232af9d0f0eff031cce952594a6ac80c49abadf82bf5cc4427cab6a",
+    "/resume/projects/langtons-ant.html": "f05d9801a799894f84808b4a5c2945a57ce9a5be83751b2678076bd408c80ed8",
+    "/resume/projects/llm-personas.html": "7c2b5a656da49aea27319caa548ad98b6ba827c1b6227da9036115d65583cc0d",
+    "/resume/projects/mailroom-corpus-eda.html": "98eca77c7fbde53627f8b712c522c1a0986d08a763ddacd19f301aa70049d181",
+    "/resume/projects/mailroom-ml.html": "9fb831183c5a986998a73f9c3aec1a0a57b7f2ad0de1aae3946fce8c9962d19b",
+    "/resume/projects/mailroom-reloaded.html": "6458d9d3ae5ac9eaaf2dcd52f7388b412a0ed2328d5d0c18b76fba68c3d7d3ab",
+    "/resume/projects/mapreduce-reloaded.html": "c0eccfb56d90ffacaf55e81714b69224731bc1573a6b72634bd7cb4c54582857",
+    "/resume/projects/natd.html": "a55722805b920322064beb880fe1ee95e3a3a2e47fc65684a0168871367c1950",
+    "/resume/projects/neuron-atlas.html": "47bc7289fab43d097898d87cea3213de07cb4d483cf8e0971239c5a0c76a8086",
+    "/resume/projects/psychometric-digital-twin.html": "d24f3dbd5b89a5da13d8bd3a6df9889c100832a3239c128a430aea7c634fd5f0",
+    "/resume/projects/rvl-cdip-classifier.html": "668b21ef00d44d78781f4ea09c696f6d3625ddc3c7a9f05ead91c5c069ead8b2",
+    "/resume/projects/wave-laboratory.html": "81a56da3ecc986b01fd4ea0af5d0674386d423cd38fd612284c6cb8f73d46c15"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/aeroglobe.html": "4eb71c382264c26962786148416f872baa0aef606acd688b2a9aa35e6d4f5b5f",
+    "/resume/styles.css?v=70b94ac336": "70b94ac3367f418122827515d6d7055f535ed6290fa3edab31ff334185ce2df5",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/assets/js/site.js?v=2418c550bf": "2418c550bf3b6a1b93f0cd980bcb34ecc00806a285ce9d12887b3c9ebbe54b25",
+    "/resume/projects/degen-llms.html": "4ec192798d5127aaabeb5f62a768e8f7a301f4a6af6eb8b8a86d21d8f63520e7",
+    "/resume/projects/digital-mailroom.html": "582a92ea840bddf86d77b17ce2c966876122e919e817879b229ab6e8c4ef8d4e",
+    "/resume/projects/langtons-ant.html": "f05d9801a799894f84808b4a5c2945a57ce9a5be83751b2678076bd408c80ed8",
+    "/resume/projects/llm-personas.html": "7c2b5a656da49aea27319caa548ad98b6ba827c1b6227da9036115d65583cc0d",
+    "/resume/projects/mailroom-corpus-eda.html": "98eca77c7fbde53627f8b712c522c1a0986d08a763ddacd19f301aa70049d181",
+    "/resume/projects/mailroom-ml.html": "48cf2bc2d7cc65568db38ff060df3d6fa7d2a036f45ffbdb80ce1001cfe588f7",
+    "/resume/projects/mailroom-reloaded.html": "401108c5931eb46297736aa1166d7c3192d330f9495e4a27a1686f98f974c1f7",
+    "/resume/projects/mapreduce-reloaded.html": "c0eccfb56d90ffacaf55e81714b69224731bc1573a6b72634bd7cb4c54582857",
+    "/resume/projects/natd.html": "a55722805b920322064beb880fe1ee95e3a3a2e47fc65684a0168871367c1950",
+    "/resume/projects/neuron-atlas.html": "47bc7289fab43d097898d87cea3213de07cb4d483cf8e0971239c5a0c76a8086",
+    "/resume/projects/psychometric-digital-twin.html": "d24f3dbd5b89a5da13d8bd3a6df9889c100832a3239c128a430aea7c634fd5f0",
+    "/resume/projects/rvl-cdip-classifier.html": "ae774ac2a58e2772c2bd6b8b4350eeddba3d3a43e6e34af27b23629d989621f7",
+    "/resume/projects/wave-laboratory.html": "81a56da3ecc986b01fd4ea0af5d0674386d423cd38fd612284c6cb8f73d46c15"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/aeroglobe.html",
+   "url": "http://127.0.0.1:40579/resume/projects/aeroglobe.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/degen-llms.html",
+   "url": "http://127.0.0.1:40579/resume/projects/degen-llms.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/digital-mailroom.html",
+   "url": "http://127.0.0.1:40579/resume/projects/digital-mailroom.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/langtons-ant.html",
+   "url": "http://127.0.0.1:40579/resume/projects/langtons-ant.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/llm-personas.html",
+   "url": "http://127.0.0.1:40579/resume/projects/llm-personas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mailroom-corpus-eda.html",
+   "url": "http://127.0.0.1:40579/resume/projects/mailroom-corpus-eda.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mailroom-ml.html",
+   "url": "http://127.0.0.1:40579/resume/projects/mailroom-ml.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mailroom-reloaded.html",
+   "url": "http://127.0.0.1:40579/resume/projects/mailroom-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "http://127.0.0.1:40579/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": [
+      "http://127.0.0.1:40579/resume/assets/media/mapreduce-status-light.mp4 (net::ERR_ABORTED)",
+      "http://127.0.0.1:40579/resume/assets/media/mapreduce-status-dark.mp4 (net::ERR_ABORTED)"
+     ]
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/natd.html",
+   "url": "http://127.0.0.1:40579/resume/projects/natd.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:40579/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/psychometric-digital-twin.html",
+   "url": "http://127.0.0.1:40579/resume/projects/psychometric-digital-twin.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:40579/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:40579/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/aeroglobe.html",
+   "url": "http://127.0.0.1:40579/resume/projects/aeroglobe.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/degen-llms.html",
+   "url": "http://127.0.0.1:40579/resume/projects/degen-llms.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/digital-mailroom.html",
+   "url": "http://127.0.0.1:40579/resume/projects/digital-mailroom.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/langtons-ant.html",
+   "url": "http://127.0.0.1:40579/resume/projects/langtons-ant.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/llm-personas.html",
+   "url": "http://127.0.0.1:40579/resume/projects/llm-personas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mailroom-corpus-eda.html",
+   "url": "http://127.0.0.1:40579/resume/projects/mailroom-corpus-eda.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mailroom-ml.html",
+   "url": "http://127.0.0.1:40579/resume/projects/mailroom-ml.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mailroom-reloaded.html",
+   "url": "http://127.0.0.1:40579/resume/projects/mailroom-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "http://127.0.0.1:40579/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/natd.html",
+   "url": "http://127.0.0.1:40579/resume/projects/natd.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:40579/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/psychometric-digital-twin.html",
+   "url": "http://127.0.0.1:40579/resume/projects/psychometric-digital-twin.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:40579/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:40579/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/aeroglobe.html",
+   "url": "http://127.0.0.1:34475/resume/projects/aeroglobe.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/degen-llms.html",
+   "url": "http://127.0.0.1:34475/resume/projects/degen-llms.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/digital-mailroom.html",
+   "url": "http://127.0.0.1:34475/resume/projects/digital-mailroom.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/langtons-ant.html",
+   "url": "http://127.0.0.1:34475/resume/projects/langtons-ant.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/llm-personas.html",
+   "url": "http://127.0.0.1:34475/resume/projects/llm-personas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mailroom-corpus-eda.html",
+   "url": "http://127.0.0.1:34475/resume/projects/mailroom-corpus-eda.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mailroom-ml.html",
+   "url": "http://127.0.0.1:34475/resume/projects/mailroom-ml.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mailroom-reloaded.html",
+   "url": "http://127.0.0.1:34475/resume/projects/mailroom-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "http://127.0.0.1:34475/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": [
+      "http://127.0.0.1:34475/resume/assets/media/mapreduce-status-light.mp4 (net::ERR_ABORTED)",
+      "http://127.0.0.1:34475/resume/assets/media/mapreduce-status-dark.mp4 (net::ERR_ABORTED)"
+     ]
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/natd.html",
+   "url": "http://127.0.0.1:34475/resume/projects/natd.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:34475/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/psychometric-digital-twin.html",
+   "url": "http://127.0.0.1:34475/resume/projects/psychometric-digital-twin.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:34475/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:34475/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/aeroglobe.html",
+   "url": "http://127.0.0.1:34475/resume/projects/aeroglobe.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/degen-llms.html",
+   "url": "http://127.0.0.1:34475/resume/projects/degen-llms.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/digital-mailroom.html",
+   "url": "http://127.0.0.1:34475/resume/projects/digital-mailroom.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/langtons-ant.html",
+   "url": "http://127.0.0.1:34475/resume/projects/langtons-ant.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/llm-personas.html",
+   "url": "http://127.0.0.1:34475/resume/projects/llm-personas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mailroom-corpus-eda.html",
+   "url": "http://127.0.0.1:34475/resume/projects/mailroom-corpus-eda.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mailroom-ml.html",
+   "url": "http://127.0.0.1:34475/resume/projects/mailroom-ml.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mailroom-reloaded.html",
+   "url": "http://127.0.0.1:34475/resume/projects/mailroom-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "http://127.0.0.1:34475/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/natd.html",
+   "url": "http://127.0.0.1:34475/resume/projects/natd.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:34475/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/psychometric-digital-twin.html",
+   "url": "http://127.0.0.1:34475/resume/projects/psychometric-digital-twin.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:34475/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:34475/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const h=document.querySelector('.page h2');let n=0;for(let e=document.querySelector('h1.page-title');e&&e!==h;e=e.nextElementSibling){if(e.tagName==='P'&&!e.querySelector('.kicker,.tag,.btn')&&e.textContent.trim().length>40)n++}return n})() min >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 28,
+  "expectations": 56,
+  "failed": 0,
+  "before_failed": 8,
+  "before_crashed": 0,
+  "ok": true
+ }
+}

@@ -1,0 +1,368 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-209-reduced",
+ "created": "2026-12-09T23:20:47.401Z",
+ "commit": "8eb88416a9624e8d8fd63a1614cd8a56694f7a48",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1422",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-209-reduced",
+  "--pages",
+  "projects/neuron-atlas.html,projects/index.html",
+  "--widths",
+  "375,1280",
+  "--themes",
+  "light",
+  "--expect",
+  "style:h1.page-title@view-transition-name all == none",
+  "--expect",
+  "style:.site-header@view-transition-name all == none"
+ ],
+ "options": {
+  "pages": [
+   "projects/neuron-atlas.html",
+   "projects/index.html"
+  ],
+  "widths": [
+   375,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/neuron-atlas.html": "ecfc1048c15e43e2ca88edb7c4a15f4e6ebd4d98dd1eeaba4b1a7e88651e3160",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=91f7f3f9c4": "91f7f3f9c49cc23d847b5f05adf808d03109cce3bd22cf0f23f4e165f4bb36e0",
+    "/resume/assets/js/site.js?v=b982735464": "b982735464ad12686e35566b8173061929be2ce8a898f570a3f574e62b18343d",
+    "/resume/projects/index.html": "93b3686038f67442bd0a069a872955a6d92f73f75458df97b1748417c5ed97ac"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:38121/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "none"
+     ],
+     "items": [
+      "h1#neuron-atlas.page-title \"Neuron Atlas\""
+     ]
+    },
+    "style:.site-header@view-transition-name": {
+     "values": [
+      "none"
+     ],
+     "items": [
+      "header.site-header \"Jack J. Burleson Home About Proj\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == none",
+     "actual": [
+      "none"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "style:.site-header@view-transition-name all == none",
+     "actual": [
+      "none"
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:38121/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "none"
+     ],
+     "items": [
+      "h1.page-title \"Projects\""
+     ]
+    },
+    "style:.site-header@view-transition-name": {
+     "values": [
+      "none"
+     ],
+     "items": [
+      "header.site-header \"Jack J. Burleson Home About Proj\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == none",
+     "actual": [
+      "none"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "style:.site-header@view-transition-name all == none",
+     "actual": [
+      "none"
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:38121/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "none"
+     ],
+     "items": [
+      "h1#neuron-atlas.page-title \"Neuron Atlas\""
+     ]
+    },
+    "style:.site-header@view-transition-name": {
+     "values": [
+      "none"
+     ],
+     "items": [
+      "header.site-header \"Jack J. Burleson Home About Proj\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == none",
+     "actual": [
+      "none"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "style:.site-header@view-transition-name all == none",
+     "actual": [
+      "none"
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:38121/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "style:h1.page-title@view-transition-name": {
+     "values": [
+      "none"
+     ],
+     "items": [
+      "h1.page-title \"Projects\""
+     ]
+    },
+    "style:.site-header@view-transition-name": {
+     "values": [
+      "none"
+     ],
+     "items": [
+      "header.site-header \"Jack J. Burleson Home About Proj\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "style:h1.page-title@view-transition-name all == none",
+     "actual": [
+      "none"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "style:.site-header@view-transition-name all == none",
+     "actual": [
+      "none"
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 4,
+  "expectations": 8,
+  "failed": 0,
+  "ok": true
+ }
+}

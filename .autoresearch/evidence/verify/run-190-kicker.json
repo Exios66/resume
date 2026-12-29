@@ -1,0 +1,2534 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-190-kicker",
+ "created": "2026-11-30T18:34:24.652Z",
+ "commit": "1fe9a7509c114373e0c0f4230560e0db78a25413",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v880",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-190-kicker",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--widths",
+  "768,1024,1280,1440",
+  "--themes",
+  "light,dark",
+  "--engines",
+  "chromium,firefox",
+  "--measure",
+  "lines:.cards .kicker",
+  "--measure",
+  "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))",
+  "--expect",
+  "lines:.cards .kicker max <= 1",
+  "--expect",
+  "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+  "--expect",
+  "errors count == 0"
+ ],
+ "options": {
+  "pages": [
+   "index.html"
+  ],
+  "widths": [
+   768,
+   1024,
+   1280,
+   1440
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium",
+   "firefox"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/152bba0f5948c8164fd11b4966ac8581c8dc7798/docs",
+   "url": null,
+   "rev": "152bba0f5948c8164fd11b4966ac8581c8dc7798",
+   "documents": {
+    "/resume/index.html": "d95ec3eaaff734e172f1e0174525691b31ae52e5e9280c53dae2b328d3ec2073",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=70b94ac336": "70b94ac3367f418122827515d6d7055f535ed6290fa3edab31ff334185ce2df5",
+    "/resume/assets/js/site.js?v=2418c550bf": "2418c550bf3b6a1b93f0cd980bcb34ecc00806a285ce9d12887b3c9ebbe54b25"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/index.html": "5be01be4a2d964cd7b55a2ae7c49d7eba4180de307f291c8acd4db7814cdfd36",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/styles.css?v=70b94ac336": "70b94ac3367f418122827515d6d7055f535ed6290fa3edab31ff334185ce2df5",
+    "/resume/assets/js/site.js?v=2418c550bf": "2418c550bf3b6a1b93f0cd980bcb34ecc00806a285ce9d12887b3c9ebbe54b25"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "768",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:44347/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:.cards .kicker": {
+     "values": [
+      1,
+      1,
+      2,
+      1
+     ],
+     "items": [
+      "span.kicker.segs \"Capstone · American Family Insur\"",
+      "span.kicker \"Training, evaluation & calibrati\"",
+      "span.kicker.segs \"Mechanistic interpretability · l\"",
+      "span.kicker.segs \"Side project · simulation & grap\""
+     ]
+    },
+    "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))": {
+     "values": [
+      42
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:.cards .kicker max <= 1",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+     "actual": 42,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "768",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:44347/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:.cards .kicker": {
+     "values": [
+      1,
+      1,
+      2,
+      1
+     ],
+     "items": [
+      "span.kicker.segs \"Capstone · American Family Insur\"",
+      "span.kicker \"Training, evaluation & calibrati\"",
+      "span.kicker.segs \"Mechanistic interpretability · l\"",
+      "span.kicker.segs \"Side project · simulation & grap\""
+     ]
+    },
+    "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))": {
+     "values": [
+      42
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:.cards .kicker max <= 1",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+     "actual": 42,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1024",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:44347/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1024,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:.cards .kicker": {
+     "values": [
+      1,
+      1,
+      2,
+      1
+     ],
+     "items": [
+      "span.kicker.segs \"Capstone · American Family Insur\"",
+      "span.kicker \"Training, evaluation & calibrati\"",
+      "span.kicker.segs \"Mechanistic interpretability · l\"",
+      "span.kicker.segs \"Side project · simulation & grap\""
+     ]
+    },
+    "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))": {
+     "values": [
+      42
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:.cards .kicker max <= 1",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+     "actual": 42,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1024",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:44347/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1024,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:.cards .kicker": {
+     "values": [
+      1,
+      1,
+      2,
+      1
+     ],
+     "items": [
+      "span.kicker.segs \"Capstone · American Family Insur\"",
+      "span.kicker \"Training, evaluation & calibrati\"",
+      "span.kicker.segs \"Mechanistic interpretability · l\"",
+      "span.kicker.segs \"Side project · simulation & grap\""
+     ]
+    },
+    "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))": {
+     "values": [
+      42
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:.cards .kicker max <= 1",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+     "actual": 42,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:44347/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:.cards .kicker": {
+     "values": [
+      1,
+      1,
+      2,
+      1
+     ],
+     "items": [
+      "span.kicker.segs \"Capstone · American Family Insur\"",
+      "span.kicker \"Training, evaluation & calibrati\"",
+      "span.kicker.segs \"Mechanistic interpretability · l\"",
+      "span.kicker.segs \"Side project · simulation & grap\""
+     ]
+    },
+    "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))": {
+     "values": [
+      42
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:.cards .kicker max <= 1",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+     "actual": 42,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:44347/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:.cards .kicker": {
+     "values": [
+      1,
+      1,
+      2,
+      1
+     ],
+     "items": [
+      "span.kicker.segs \"Capstone · American Family Insur\"",
+      "span.kicker \"Training, evaluation & calibrati\"",
+      "span.kicker.segs \"Mechanistic interpretability · l\"",
+      "span.kicker.segs \"Side project · simulation & grap\""
+     ]
+    },
+    "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))": {
+     "values": [
+      42
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:.cards .kicker max <= 1",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+     "actual": 42,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1440",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:44347/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1440,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:.cards .kicker": {
+     "values": [
+      1,
+      1,
+      2,
+      1
+     ],
+     "items": [
+      "span.kicker.segs \"Capstone · American Family Insur\"",
+      "span.kicker \"Training, evaluation & calibrati\"",
+      "span.kicker.segs \"Mechanistic interpretability · l\"",
+      "span.kicker.segs \"Side project · simulation & grap\""
+     ]
+    },
+    "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))": {
+     "values": [
+      42
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:.cards .kicker max <= 1",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+     "actual": 42,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1440",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:44347/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1440,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:.cards .kicker": {
+     "values": [
+      1,
+      1,
+      2,
+      1
+     ],
+     "items": [
+      "span.kicker.segs \"Capstone · American Family Insur\"",
+      "span.kicker \"Training, evaluation & calibrati\"",
+      "span.kicker.segs \"Mechanistic interpretability · l\"",
+      "span.kicker.segs \"Side project · simulation & grap\""
+     ]
+    },
+    "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))": {
+     "values": [
+      42
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:.cards .kicker max <= 1",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+     "actual": 42,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "768",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:44347/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:.cards .kicker": {
+     "values": [
+      1,
+      1,
+      2,
+      1
+     ],
+     "items": [
+      "span.kicker.segs \"Capstone · American Family Insur\"",
+      "span.kicker \"Training, evaluation & calibrati\"",
+      "span.kicker.segs \"Mechanistic interpretability · l\"",
+      "span.kicker.segs \"Side project · simulation & grap\""
+     ]
+    },
+    "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))": {
+     "values": [
+      42
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:.cards .kicker max <= 1",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+     "actual": 42,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "768",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:44347/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:.cards .kicker": {
+     "values": [
+      1,
+      1,
+      2,
+      1
+     ],
+     "items": [
+      "span.kicker.segs \"Capstone · American Family Insur\"",
+      "span.kicker \"Training, evaluation & calibrati\"",
+      "span.kicker.segs \"Mechanistic interpretability · l\"",
+      "span.kicker.segs \"Side project · simulation & grap\""
+     ]
+    },
+    "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))": {
+     "values": [
+      42
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:.cards .kicker max <= 1",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+     "actual": 42,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1024",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:44347/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1024,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:.cards .kicker": {
+     "values": [
+      1,
+      1,
+      2,
+      1
+     ],
+     "items": [
+      "span.kicker.segs \"Capstone · American Family Insur\"",
+      "span.kicker \"Training, evaluation & calibrati\"",
+      "span.kicker.segs \"Mechanistic interpretability · l\"",
+      "span.kicker.segs \"Side project · simulation & grap\""
+     ]
+    },
+    "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))": {
+     "values": [
+      42
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:.cards .kicker max <= 1",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+     "actual": 42,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1024",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:44347/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1024,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:.cards .kicker": {
+     "values": [
+      1,
+      1,
+      2,
+      1
+     ],
+     "items": [
+      "span.kicker.segs \"Capstone · American Family Insur\"",
+      "span.kicker \"Training, evaluation & calibrati\"",
+      "span.kicker.segs \"Mechanistic interpretability · l\"",
+      "span.kicker.segs \"Side project · simulation & grap\""
+     ]
+    },
+    "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))": {
+     "values": [
+      42
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:.cards .kicker max <= 1",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+     "actual": 42,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:44347/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:.cards .kicker": {
+     "values": [
+      1,
+      1,
+      2,
+      1
+     ],
+     "items": [
+      "span.kicker.segs \"Capstone · American Family Insur\"",
+      "span.kicker \"Training, evaluation & calibrati\"",
+      "span.kicker.segs \"Mechanistic interpretability · l\"",
+      "span.kicker.segs \"Side project · simulation & grap\""
+     ]
+    },
+    "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))": {
+     "values": [
+      42
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:.cards .kicker max <= 1",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+     "actual": 42,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:44347/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:.cards .kicker": {
+     "values": [
+      1,
+      1,
+      2,
+      1
+     ],
+     "items": [
+      "span.kicker.segs \"Capstone · American Family Insur\"",
+      "span.kicker \"Training, evaluation & calibrati\"",
+      "span.kicker.segs \"Mechanistic interpretability · l\"",
+      "span.kicker.segs \"Side project · simulation & grap\""
+     ]
+    },
+    "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))": {
+     "values": [
+      42
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:.cards .kicker max <= 1",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+     "actual": 42,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1440",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:44347/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1440,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:.cards .kicker": {
+     "values": [
+      1,
+      1,
+      2,
+      1
+     ],
+     "items": [
+      "span.kicker.segs \"Capstone · American Family Insur\"",
+      "span.kicker \"Training, evaluation & calibrati\"",
+      "span.kicker.segs \"Mechanistic interpretability · l\"",
+      "span.kicker.segs \"Side project · simulation & grap\""
+     ]
+    },
+    "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))": {
+     "values": [
+      42
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:.cards .kicker max <= 1",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+     "actual": 42,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1440",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:44347/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1440,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:.cards .kicker": {
+     "values": [
+      1,
+      1,
+      2,
+      1
+     ],
+     "items": [
+      "span.kicker.segs \"Capstone · American Family Insur\"",
+      "span.kicker \"Training, evaluation & calibrati\"",
+      "span.kicker.segs \"Mechanistic interpretability · l\"",
+      "span.kicker.segs \"Side project · simulation & grap\""
+     ]
+    },
+    "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))": {
+     "values": [
+      42
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:.cards .kicker max <= 1",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+     "actual": 42,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "768",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:34769/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:.cards .kicker": {
+     "values": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "items": [
+      "span.kicker.segs \"Capstone · American Family Insur\"",
+      "span.kicker \"Training, evaluation & calibrati\"",
+      "span.kicker.segs \"Interpretability · live browser \"",
+      "span.kicker.segs \"Side project · simulation & grap\""
+     ]
+    },
+    "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))": {
+     "values": [
+      20
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:.cards .kicker max <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+     "actual": 20,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "768",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:34769/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:.cards .kicker": {
+     "values": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "items": [
+      "span.kicker.segs \"Capstone · American Family Insur\"",
+      "span.kicker \"Training, evaluation & calibrati\"",
+      "span.kicker.segs \"Interpretability · live browser \"",
+      "span.kicker.segs \"Side project · simulation & grap\""
+     ]
+    },
+    "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))": {
+     "values": [
+      20
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:.cards .kicker max <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+     "actual": 20,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1024",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:34769/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1024,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:.cards .kicker": {
+     "values": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "items": [
+      "span.kicker.segs \"Capstone · American Family Insur\"",
+      "span.kicker \"Training, evaluation & calibrati\"",
+      "span.kicker.segs \"Interpretability · live browser \"",
+      "span.kicker.segs \"Side project · simulation & grap\""
+     ]
+    },
+    "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))": {
+     "values": [
+      20
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:.cards .kicker max <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+     "actual": 20,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1024",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:34769/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1024,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:.cards .kicker": {
+     "values": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "items": [
+      "span.kicker.segs \"Capstone · American Family Insur\"",
+      "span.kicker \"Training, evaluation & calibrati\"",
+      "span.kicker.segs \"Interpretability · live browser \"",
+      "span.kicker.segs \"Side project · simulation & grap\""
+     ]
+    },
+    "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))": {
+     "values": [
+      20
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:.cards .kicker max <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+     "actual": 20,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:34769/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:.cards .kicker": {
+     "values": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "items": [
+      "span.kicker.segs \"Capstone · American Family Insur\"",
+      "span.kicker \"Training, evaluation & calibrati\"",
+      "span.kicker.segs \"Interpretability · live browser \"",
+      "span.kicker.segs \"Side project · simulation & grap\""
+     ]
+    },
+    "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))": {
+     "values": [
+      20
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:.cards .kicker max <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+     "actual": 20,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:34769/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:.cards .kicker": {
+     "values": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "items": [
+      "span.kicker.segs \"Capstone · American Family Insur\"",
+      "span.kicker \"Training, evaluation & calibrati\"",
+      "span.kicker.segs \"Interpretability · live browser \"",
+      "span.kicker.segs \"Side project · simulation & grap\""
+     ]
+    },
+    "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))": {
+     "values": [
+      20
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:.cards .kicker max <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+     "actual": 20,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1440",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:34769/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1440,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:.cards .kicker": {
+     "values": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "items": [
+      "span.kicker.segs \"Capstone · American Family Insur\"",
+      "span.kicker \"Training, evaluation & calibrati\"",
+      "span.kicker.segs \"Interpretability · live browser \"",
+      "span.kicker.segs \"Side project · simulation & grap\""
+     ]
+    },
+    "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))": {
+     "values": [
+      20
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:.cards .kicker max <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+     "actual": 20,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1440",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:34769/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1440,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:.cards .kicker": {
+     "values": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "items": [
+      "span.kicker.segs \"Capstone · American Family Insur\"",
+      "span.kicker \"Training, evaluation & calibrati\"",
+      "span.kicker.segs \"Interpretability · live browser \"",
+      "span.kicker.segs \"Side project · simulation & grap\""
+     ]
+    },
+    "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))": {
+     "values": [
+      20
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:.cards .kicker max <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+     "actual": 20,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "768",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:34769/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:.cards .kicker": {
+     "values": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "items": [
+      "span.kicker.segs \"Capstone · American Family Insur\"",
+      "span.kicker \"Training, evaluation & calibrati\"",
+      "span.kicker.segs \"Interpretability · live browser \"",
+      "span.kicker.segs \"Side project · simulation & grap\""
+     ]
+    },
+    "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))": {
+     "values": [
+      20
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:.cards .kicker max <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+     "actual": 20,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "768",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:34769/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:.cards .kicker": {
+     "values": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "items": [
+      "span.kicker.segs \"Capstone · American Family Insur\"",
+      "span.kicker \"Training, evaluation & calibrati\"",
+      "span.kicker.segs \"Interpretability · live browser \"",
+      "span.kicker.segs \"Side project · simulation & grap\""
+     ]
+    },
+    "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))": {
+     "values": [
+      20
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:.cards .kicker max <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+     "actual": 20,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1024",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:34769/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1024,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:.cards .kicker": {
+     "values": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "items": [
+      "span.kicker.segs \"Capstone · American Family Insur\"",
+      "span.kicker \"Training, evaluation & calibrati\"",
+      "span.kicker.segs \"Interpretability · live browser \"",
+      "span.kicker.segs \"Side project · simulation & grap\""
+     ]
+    },
+    "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))": {
+     "values": [
+      20
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:.cards .kicker max <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+     "actual": 20,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1024",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:34769/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1024,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:.cards .kicker": {
+     "values": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "items": [
+      "span.kicker.segs \"Capstone · American Family Insur\"",
+      "span.kicker \"Training, evaluation & calibrati\"",
+      "span.kicker.segs \"Interpretability · live browser \"",
+      "span.kicker.segs \"Side project · simulation & grap\""
+     ]
+    },
+    "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))": {
+     "values": [
+      20
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:.cards .kicker max <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+     "actual": 20,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:34769/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:.cards .kicker": {
+     "values": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "items": [
+      "span.kicker.segs \"Capstone · American Family Insur\"",
+      "span.kicker \"Training, evaluation & calibrati\"",
+      "span.kicker.segs \"Interpretability · live browser \"",
+      "span.kicker.segs \"Side project · simulation & grap\""
+     ]
+    },
+    "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))": {
+     "values": [
+      20
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:.cards .kicker max <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+     "actual": 20,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:34769/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:.cards .kicker": {
+     "values": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "items": [
+      "span.kicker.segs \"Capstone · American Family Insur\"",
+      "span.kicker \"Training, evaluation & calibrati\"",
+      "span.kicker.segs \"Interpretability · live browser \"",
+      "span.kicker.segs \"Side project · simulation & grap\""
+     ]
+    },
+    "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))": {
+     "values": [
+      20
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:.cards .kicker max <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+     "actual": 20,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1440",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:34769/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1440,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:.cards .kicker": {
+     "values": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "items": [
+      "span.kicker.segs \"Capstone · American Family Insur\"",
+      "span.kicker \"Training, evaluation & calibrati\"",
+      "span.kicker.segs \"Interpretability · live browser \"",
+      "span.kicker.segs \"Side project · simulation & grap\""
+     ]
+    },
+    "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))": {
+     "values": [
+      20
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:.cards .kicker max <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+     "actual": 20,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1440",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:34769/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1440,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:.cards .kicker": {
+     "values": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "items": [
+      "span.kicker.segs \"Capstone · American Family Insur\"",
+      "span.kicker \"Training, evaluation & calibrati\"",
+      "span.kicker.segs \"Interpretability · live browser \"",
+      "span.kicker.segs \"Side project · simulation & grap\""
+     ]
+    },
+    "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; }))": {
+     "values": [
+      20
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:.cards .kicker max <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.max(...[...document.querySelectorAll(\".cards .card\")].map(c => { const k = c.querySelector(\".kicker\"), p = [...c.querySelectorAll(\"p\")].find(x => !x.querySelector(\".kicker\") && x.textContent.trim().length > 40); return k && p ? Math.round(p.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 0; })) max <= 40",
+     "actual": 20,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 16,
+  "expectations": 48,
+  "failed": 0,
+  "before_failed": 32,
+  "ok": true
+ }
+}
