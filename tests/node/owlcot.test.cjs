@@ -11,9 +11,12 @@ before(async () => {
   scene = await import(pathToFileURL(path.join(__dirname, '../../assets/projects/owlcot-scene.js')));
 });
 
-/** Paint one frame. Returns every call and property set, in order, as [name, ...values]. */
+// Node has no canvas. A path only has to say what it was made of.
+globalThis.Path2D ??= class { constructor(d) { this.d = d; } };
+
+/** Paint one frame. calls holds every call and property set on the wall, in order, as [name, ...values]. fine holds the same for each part of the fine print, by name. */
 function record(ms, night = true, width = 224) {
-  const calls = [];
+  let calls = [];
   let depth = 0, deepest = 0;
   const gradient = (...args) => ({ args, stops: [], addColorStop(...stop) { this.stops.push(stop); } });
   const context = new Proxy({ canvas: 'itself' }, {
@@ -31,19 +34,25 @@ function record(ms, night = true, width = 224) {
       return true;
     },
   });
-  const signature = scene.paint(context, width, 90, ms, night);
-  return { calls, depth, deepest, signature };
+  const prints = scene.paint(context, width, 90, ms, night), wall = calls, fine = {};
+  for (const part of prints) {
+    calls = [];
+    part.draw(context, (value, alpha, pink) => (typeof value === 'string' ? `${value} ${alpha}` : `rgba(${Math.round(255*value)},${Math.round(255*pink)},0,${alpha})`), 1);
+    (fine[part.name] ??= []).push(...calls);
+  }
+  return { calls: wall, fine, prints, depth, deepest };
 }
 
 const colours = (value) => (typeof value === 'string' && value.startsWith('rgba(') ? value.slice(5, -1).split(',').map(Number) : [value]);
-const flat = (frame) => frame.calls.flat().flatMap(colours);
+const all = (frame) => [frame.calls, ...Object.values(frame.fine)].flat();
+const flat = (frame) => all(frame).flat().flatMap(colours).map((value) => value?.d ?? value);
 
 test('every frame is finite and leaves the canvas as it found it', () => {
   for (const night of [true, false]) {
     for (let ms = 0; ms < scene.cycle; ms += 40) {
       const frame = record(ms, night);
       assert.equal(frame.depth, 0, `unbalanced save at ${ms} ms`);
-      const bad = frame.calls.find((call) => call.some((value) => (typeof value === 'number' && !Number.isFinite(value)) || String(value).includes('NaN')));
+      const bad = all(frame).find((call) => call.some((value) => (typeof value === 'number' && !Number.isFinite(value)) || String(value).includes('NaN')));
       assert.equal(bad, undefined, `${ms} ms: ${bad}`);
     }
   }
@@ -61,14 +70,14 @@ test('the loop closes: the last frame draws what the first one draws', () => {
 });
 
 test('a frame depends only on its time', () => {
-  const alone = JSON.stringify(record(6000).calls);
+  const alone = JSON.stringify(record(6000));
   record(9000); record(100, false);
-  assert.equal(JSON.stringify(record(6000).calls), alone);
+  assert.equal(JSON.stringify(record(6000)), alone);
 });
 
 // The city's neon stays a shade under full pink, so the hearts still stand out.
 test('the purest pink belongs to the coffee: it is on the still and on no frame before the sip', () => {
-  const pink = (ms) => record(ms).calls.some(([name, value]) => name === 'fillStyle' && /^rgba\(\d+,255,0,(1|0\.[1-9])/.test(String(value)));
+  const pink = (ms) => all(record(ms)).some(([name, value]) => name === 'fillStyle' && /^rgba\(\d+,255,0,(1|0\.[1-9])/.test(String(value)));
   assert.ok(pink(scene.poster));
   for (let ms = 0; ms < 8400; ms += 100) assert.ok(!pink(ms), `${ms} ms`);
 });
@@ -84,18 +93,17 @@ test('on wide pages one canvas pixel covers a whole number of screen pixels', ()
   assert.deepEqual(scene.columns(333, 3, cell), { count: 184, css: 0 });
 });
 
-/** Run the player against a stand-in page. step(ms) moves the clock on and runs the waiting frames. arcs holds the dots it draws one by one. */
-async function play(paint, signature = null) {
-  const arcs = [];
+/** Run the player against a stand-in page. step(ms) moves the clock on and runs the waiting frames. log holds what it does to its canvases. */
+async function play(paint, prints = []) {
+  const log = [];
   const context = new Proxy({}, { get: (target, name) => {
     if (name in target) return target[name];
     if (name === 'getImageData') return (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) });
     if (name === 'createImageData') return (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) });
     if (name === 'createLinearGradient') return () => ({ addColorStop() {} });
-    if (name === 'arc') return (...dot) => { arcs.push(dot); };
-    return () => {};
-  } });
-  const element = () => ({ style: {}, textContent: '', classList: { toggle() {} }, setAttribute() {}, append() {}, remove() {},
+    return (...args) => { log.push([name, ...args]); };
+  }, set(target, name, value) { target[name] = value; log.push([name, value]); return true; } });
+  const element = () => ({ style: {}, textContent: '', classList: { toggle() {} }, setAttribute() {}, append() {}, after() {}, remove() {},
     addEventListener(name, run) { this[name] = run; }, getContext() { context.canvas = this; return context; } });
   const canvas = element(), dots = element(), button = element();
   const figure = { ...element(), clientWidth: 400, querySelector: (name) => ({ canvas, button })[name] || dots };
@@ -108,12 +116,12 @@ async function play(paint, signature = null) {
     ResizeObserver: class { observe() {} }, MutationObserver: class { observe() {} },
     requestAnimationFrame: (run) => { waiting.set(++id, run); return id; }, cancelAnimationFrame: (old) => waiting.delete(old),
     devicePixelRatio: 1, performance: { now: () => now },
-    loaded: Promise.resolve({ ...scene, paint: (...args) => { now += paint(args[3]); return signature; } }),
+    loaded: Promise.resolve({ ...scene, paint: (...args) => { now += paint(args[3]); return prints; } }),
   };
   const source = fs.readFileSync(path.join(__dirname, '../../assets/projects/owlcot.js'), 'utf8').replace('import("./owlcot-scene.js")', 'loaded');
   new Function(...Object.keys(page), source)(...Object.values(page));
   await new Promise((done) => setTimeout(done, 20));
-  return { button, arcs, step(ms) { now += ms; const due = [...waiting.values()]; waiting.clear(); due.forEach((run) => run(now)); } };
+  return { button, log, step(ms) { now += ms; const due = [...waiting.values()]; waiting.clear(); due.forEach((run) => run(now)); } };
 }
 
 test('a slow machine drops to 30 frames a second and still resumes after a pause', async () => {
@@ -129,17 +137,26 @@ test('a slow machine drops to 30 frames a second and still resumes after a pause
   assert.ok(times.at(-1) > paused, 'the clock moves again');
 });
 
-test('the player engraves the signature where the scene puts it, one fine dot for each mark', async () => {
-  const signature = { rows: ['1.2.', '.3.1'], left: 10, top: 20, across: 2, fade: 8, alpha: 1 };
-  const signed = await play(() => 1, signature), plain = await play(() => 1);
-  signed.arcs.length = plain.arcs.length = 0;
-  signed.step(17); plain.step(17);
-  assert.equal(plain.arcs.length, 0, 'nothing to engrave');
-  assert.equal(signed.arcs.length, 4, 'a dot for each mark');
-  // Five pixels to a wall dot, and here two marks to a wall dot.
-  const middles = signed.arcs.map(([x, y]) => [x, y]).sort(([a, b], [c, d]) => b - d || a - c);
-  assert.deepEqual(middles, [[51.25, 101.25], [56.25, 101.25], [53.75, 103.75], [58.75, 103.75]]);
-  assert.ok(signed.arcs.every(([, , radius]) => radius < 2.5), 'finer than the wall');
+test('the player lays the fine print over the wall, keeps what the wall shows of it, and wipes it for the next frame', async () => {
+  const drawn = [];
+  const part = { name: 'sign', left: 10.4, top: 20.2, width: 8, height: 4, draw(context, shade, size) { drawn.push([shade(1, .5, 0), shade('#de7d52', 1, 0), size]); context.fill('the word'); } };
+  const player = await play(() => 1, [part]);
+  player.log.length = 0;
+  player.step(17);
+  const [ink, clay, size] = drawn.at(-1), names = player.log.map(([name]) => name);
+  // By day the brightest tone is the paper, and a colour of its own stays that colour.
+  assert.equal(ink, 'rgba(238,247,245,0.5)');
+  assert.equal(clay, 'rgba(222,125,82,1)');
+  // From dot 9 to dot 20 across and 19 to 26 down, in the glass's own pixels.
+  const spot = [9, 19, 11, 7].map((value) => value*size);
+  assert.deepEqual(player.log[names.indexOf('clearRect')].slice(1), spot, 'the last frame is wiped');
+  assert.deepEqual(player.log[names.indexOf('rect')].slice(1), spot, 'it stays inside its own frame');
+  const word = names.indexOf('fill'), kept = names.indexOf('drawImage', word);
+  assert.ok(word > names.indexOf('clip') && kept > word);
+  assert.deepEqual(player.log[kept].slice(2), [9, 19, 11, 7, ...spot], 'cut to what the wall shows');
+  assert.deepEqual(player.log[kept - 1], ['globalCompositeOperation', 'destination-in']);
+  player.log.length = 0;
+  (await play(() => 1)).log.forEach(([name]) => assert.notEqual(name, 'clip', 'nothing to print'));
 });
 
 // Find the cup by its rim and read the transform applied to the porcelain.
@@ -180,37 +197,81 @@ test('Hermes leaves the cup on the sill throughout the pivot', () => {
   }
 });
 
-/** The dots of each sharp word in a frame, drawn on the wall's own grid. */
-function words(calls) {
-  const found = [];
-  calls.forEach(([name, ...transform], i) => {
-    if (name !== 'setTransform' || transform.join() !== '1,0,0,1,0,0' || calls[i + 1][0] !== 'fillStyle') return;
-    const dots = [];
-    for (let n = i + 2; calls[n]?.[0] === 'fillRect' && calls[n][3] === 1 && calls[n][4] === 1; n += 2) dots.push(calls[n].slice(1, 3));
-    if (dots.length) found.push(dots);
-  });
-  const word = (columns, rows) => found.find((dots) => { const size = [0, 1].map((axis) => span(dots, axis)).map(([from, to]) => to - from); return size[0] === columns && size[1] === rows; });
-  return { chat: word(15, 5), alumni: word(25, 5), title: word(45, 7) || word(55, 7), count: found.length };
+/** The box round an outline made of absolute commands. */
+function extent(d) {
+  const xs = [], ys = [];
+  for (const [, command, rest] of d.matchAll(/([A-Z])([^A-Z]*)/g)) {
+    const values = (rest.match(/-?(?:\d+\.?\d*|\.\d+)/g) || []).map(Number);
+    if (command === 'H') xs.push(...values);
+    else if (command === 'V') ys.push(...values);
+    else values.forEach((value, i) => (i % 2 ? ys : xs).push(value));
+  }
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
 }
-const span = (dots, axis) => [Math.min(...dots.map((dot) => dot[axis])), Math.max(...dots.map((dot) => dot[axis])) + 1];
 
-test('the Morningstar title lands on whole dots inside the monitor, on a phone and on a desktop', () => {
-  for (const [width, columns] of [[184, 45], [192, 45], [224, 55], [280, 55]]) {
-    for (const ms of [900, 1300, 1700, 1900, 2300]) {
-      const { calls } = record(ms, true, width);
-      const { alumni, title } = words(calls);
-      assert.ok(alumni && title, `both words at ${width} dots, ${ms} ms`);
-      assert.ok([...alumni, ...title].flat().every(Number.isInteger), 'whole dots');
-      const [left, right] = span(title, 0), [top, bottom] = span(title, 1);
-      assert.equal(right - left, columns);
-      assert.equal(bottom - top, 7);
-      // The glass of the monitor, through the camera that was set when it was drawn.
-      const glass = calls.findIndex(([name, x, y, w]) => name === 'roundRect' && x === 29.8 && w === 47.4);
-      const [, zoom, , , , dx, dy] = calls.slice(0, glass).findLast(([name, scale]) => name === 'setTransform' && scale !== 1);
-      const [, x, y, w, h] = calls[glass];
-      assert.ok(left >= x*zoom + dx + 2 && right <= (x + w)*zoom + dx - 2, `margins at ${width} dots, ${ms} ms`);
-      assert.ok(top > y*zoom + dy && bottom < (y + h)*zoom + dy);
+/** Every outline filled in one part of the fine print: where it lands on the wall, and how solid it is. */
+function outlines(calls = []) {
+  let matrix = [1, 0, 0, 1, 0, 0], ink;
+  const kept = [], found = [];
+  const times = ([a, b, c, d, e, f]) => {
+    const [p, q, r, s, x, y] = matrix;
+    matrix = [p*a + r*b, q*a + s*b, p*c + r*d, q*c + s*d, p*e + r*f + x, q*e + s*f + y];
+  };
+  for (const [name, ...n] of calls) {
+    if (name === 'save') kept.push(matrix);
+    else if (name === 'restore') matrix = kept.pop();
+    else if (name === 'setTransform') matrix = n;
+    else if (name === 'translate') times([1, 0, 0, 1, ...n]);
+    else if (name === 'rotate') times([Math.cos(n[0]), Math.sin(n[0]), -Math.sin(n[0]), Math.cos(n[0]), 0, 0]);
+    else if (name === 'scale') times([n[0], 0, 0, n[1], 0, 0]);
+    else if (name === 'fillStyle') [ink] = n;
+    else if (name === 'fill' && n[0]?.d) {
+      const [a, b, c, d, e, f] = matrix, [x0, y0, x1, y1] = extent(n[0].d);
+      const corners = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(([x, y]) => [a*x + c*y + e, b*x + d*y + f]);
+      const [left, right] = [Math.min, Math.max].map((pick) => pick(...corners.map(([x]) => x)));
+      const [top, bottom] = [Math.min, Math.max].map((pick) => pick(...corners.map(([, y]) => y)));
+      found.push({ d: n[0].d, left, right, top, bottom, turn: Math.atan2(b, a), solid: Number(String(ink).split(/[ ,]/).at(-1).replace(')', '')) });
     }
+  }
+  return found;
+}
+
+/** The words of a frame, as outlines. A letter stands on its feet, and a word is the letters in a row. */
+function words({ fine }) {
+  const letters = (part) => outlines(fine[part]);
+  const [shield, block, ...rest] = letters('plaque');
+  return { title: letters('terminal'), chat: letters('chat').filter(({ turn, d }) => turn === 0 && !d.startsWith('M0 0C')), shield, block, alumni: rest.slice(0, 6), signature: rest[6] };
+}
+/** Where a part of the fine print lies on the wall. */
+const frame = ({ prints }, name) => { const { left, top, width, height } = prints.find((part) => part.name === name); return { left, top, right: left + width, bottom: top + height }; };
+
+test('every word is set in smooth outlines, evenly, inside its screen or plaque, and large enough for a phone', () => {
+  for (const width of [184, 192, 224, 280]) {
+    for (const [ms, part, name, count] of [[900, 'terminal', 'title', 11], [1300, 'terminal', 'title', 11], [1900, 'terminal', 'title', 11], [0, 'plaque', 'alumni', 6], [1700, 'plaque', 'alumni', 6],
+      [10800, 'chat', 'chat', 4], [12000, 'chat', 'chat', 4], [13200, 'chat', 'chat', 4]]) {
+      const shot = record(ms, true, width), letters = words(shot)[name], room = frame(shot, part);
+      assert.equal(letters.length, count, `${name} at ${width} dots, ${ms} ms`);
+      const top = Math.min(...letters.map((letter) => letter.top)), bottom = Math.max(...letters.map((letter) => letter.bottom)), height = bottom - top;
+      assert.ok(letters[0].left > room.left + 2 && letters.at(-1).right < room.right - 2 && top > room.top + 2 && bottom < room.bottom - 2, `${name} fits at ${width} dots, ${ms} ms`);
+      letters.slice(1).forEach((letter, i) => {
+        const gap = letter.left - letters[i].right;
+        assert.ok(gap > .02*height && gap < .55*height, `${name}: ${(gap/height).toFixed(2)} between letters ${i} and ${i + 1}`);
+      });
+      // The wall is 333 pixels across on a small phone.
+      if (width === 184) assert.ok(height*333/184 > 6.5, `${name} is ${(height*333/184).toFixed(1)} pixels high on a phone`);
+    }
+  }
+});
+
+test('whatever passes in front of the fine print hides it', () => {
+  for (const ms of [1000, 5900, 9000, 12650, 14300, 23000]) {
+    const { calls, prints } = record(ms);
+    const blue = calls.flatMap(([name, value], i) => (/^(fill|stroke)Style$/.test(name) && /^rgba\(\d+,\d+,[1-9]/.test(String(value)) ? [[i, value]] : []));
+    assert.equal(blue.length, prints.length, 'one mark for each part');
+    assert.ok(blue.every(([, value]) => value === 'rgba(0,0,255,1)'));
+    // Hermes comes after them all, and paints without blue.
+    const body = calls.findIndex(([name, x, y]) => name === 'moveTo' && x === -13 && y === -28.6);
+    assert.ok(body > blue.at(-1)[0], `he covers them at ${ms} ms`);
   }
 });
 
@@ -223,10 +284,10 @@ function chartLine(calls) {
 }
 
 test('the chart shares the screen with the title and climbs as he types', () => {
-  const lengths = [300, 900, 1700].map((ms) => chartLine(record(ms).calls).length);
+  const lengths = [300, 900, 1700].map((ms) => chartLine(record(ms).fine.terminal).length);
   assert.ok(lengths[0] < lengths[1] && lengths[1] < lengths[2] && lengths[2] < 64, `it grows as he types: ${lengths}`);
   for (const ms of [1900, 2300]) {
-    const line = chartLine(record(ms).calls), heights = line.map(([, height]) => height);
+    const line = chartLine(record(ms).fine.terminal), heights = line.map(([, height]) => height);
     assert.equal(line.length, 64, `whole line at ${ms} ms`);
     [72.3, 32.9].forEach((value, axis) => assert.ok(Math.abs(line.at(-1)[axis] - value) < 1e-6, 'it ends at the top right'));
     assert.equal(Math.max(...heights), heights.at(-1), 'its highest point');
@@ -234,19 +295,21 @@ test('the chart shares the screen with the title and climbs as he types', () => 
   }
 });
 
-test('his signature sits under ALUMNI inside the plaque, at every width', () => {
+test('his own signature sits under ALUMNI inside the plaque, at every width', () => {
+  // The outline from the About page, without the line under it.
+  const about = fs.readFileSync(path.join(__dirname, '../../partials/layout/_about-signature.qmd'), 'utf8');
+  const [, name] = about.match(/stroke-linejoin="round" d="([^"]+)"/), [, swash] = about.match(/signature-swash" d="([^"]+)"/);
   for (const width of [184, 200, 224, 280]) {
     for (const ms of [0, 1700, 29300, 29700]) {
-      const { calls, signature: { rows, left, top, across } } = record(ms, true, width);
-      assert.ok(rows.every((row) => row.length === rows[0].length && /^[.123]+$/.test(row)));
-      const bottom = top + rows.length*across/rows[0].length;
-      assert.ok(top > span(words(calls).alumni, 1)[1], `clear of ALUMNI at ${width} dots, ${ms} ms`);
-      const board = calls.findIndex(([name, x, y, w, h]) => name === 'fillRect' && [x, y, w, h].join() === '-8,-49,33,30');
-      const [, zoom, , , , dx, dy] = calls.slice(0, board).findLast(([name, scale]) => name === 'setTransform' && scale !== 1);
-      assert.ok(left > -8*zoom + dx && left + across < 25*zoom + dx && bottom < -19*zoom + dy, `inside at ${width} dots, ${ms} ms`);
+      const shot = record(ms, true, width), { signature, alumni, shield, block } = words(shot), room = frame(shot, 'plaque'), zoom = (room.right - room.left)/35;
+      assert.equal(signature.d, name);
+      assert.ok(outlines(shot.fine.plaque).every(({ d }) => d !== swash), 'no underline');
+      assert.ok(block.left > shield.left && block.right < shield.right && block.bottom < shield.bottom, 'the W sits on its shield');
+      assert.ok(alumni[0].top > shield.bottom && signature.top > alumni[0].bottom - 1.5*zoom, `each under the last at ${width} dots, ${ms} ms`);
+      assert.ok(signature.left > room.left + zoom && signature.right < room.right - zoom && signature.bottom < room.bottom - zoom, `inside at ${width} dots, ${ms} ms`);
     }
   }
-  assert.equal(record(9000).signature, null, 'nothing to engrave at the bar');
+  assert.equal(record(9000).fine.plaque, undefined, 'nothing to print at the bar');
 });
 
 test('he looks out at the city for a good while', () => {
@@ -359,15 +422,15 @@ test('the landmarks stay while any of them is in the frame', () => {
 });
 
 test('Morningstar writes itself in as he types, and is off the screen long before he comes back', () => {
-  const chart = (calls) => calls.some(([name, x, y]) => name === 'moveTo' && Math.abs(x - 48.9) < 1e-6 && Math.abs(y + 22.1) < 1e-6);
+  const chart = (calls = []) => calls.some(([name, x, y]) => name === 'moveTo' && Math.abs(x - 48.9) < 1e-6 && Math.abs(y + 22.1) < 1e-6);
+  const there = [100, 300, 500, 700, 900].map((ms) => words(record(ms)).title.length);
+  assert.ok(there[0] === 0 && there.at(-1) === 11 && there.every((count, i) => !i || count > there[i - 1]), `letter by letter: ${there}`);
   for (const width of [184, 224]) {
-    for (let ms = 800; ms <= 2900; ms += 100) assert.ok(words(record(ms, true, width).calls).title, `written at ${ms} ms`);
+    for (let ms = 800; ms <= 2400; ms += 100) assert.ok(words(record(ms, true, width)).title.every(({ solid }) => solid === 1), `written at ${ms} ms`);
     for (let ms = 3500; ms <= scene.cycle + 100; ms += 100) {
-      const { calls } = record(ms, true, width);
-      assert.equal(words(calls).title, undefined, `gone at ${ms} ms`);
-      assert.ok(!chart(calls), `no chart at ${ms} ms`);
-      // Only the plaque's own lettering and the chat's name are left, so no half-written title either.
-      assert.equal(words(calls).count, words(calls).chat ? 2 : 1, `an empty prompt at ${ms} ms`);
+      const shot = record(ms, true, width);
+      assert.equal(words(shot).title.length, 0, `gone at ${ms} ms`);
+      assert.ok(!chart(shot.fine.terminal), `no chart at ${ms} ms`);
     }
   }
 });
@@ -447,21 +510,40 @@ test('between sips the cup stays out at his side, with one wing on it and its ha
   }
 });
 
-test('the racks wake the chatbot, it answers a few words at a time, and he gives the answer a heart', () => {
-  const named = (calls) => { const { chat } = words(calls); return Boolean(chat); };
-  // The words of the answer are the only boxes this tall that start inside the screen.
-  const said = (calls) => calls.filter(([name, x, , , h]) => name === 'fillRect' && h === 1.1 && x > 281 && x < 317).length;
-  // The fans turn first. The chat opens after the screen has started, and is off again before the loop ends.
-  for (const [ms, open] of [[3100, false], [3500, false], [4500, true], [9000, true], [12000, true], [17500, false], [29900, false]]) {
-    for (const width of [184, 224]) assert.equal(named(record(ms, true, width).calls), open, `${open ? 'open' : 'closed'} at ${ms} ms, ${width} dots`);
+test('the racks wake a small dancing Hermes, he makes way for the chat, and Hermes gives its answer a heart', () => {
+  // The small one has feet of his own to dance on, and two wings.
+  const small = ({ fine }) => outlines(fine.chat).filter(({ d }) => d.startsWith('M0 0C'));
+  const tall = (shot) => { const [one] = small(shot), { left, right } = frame(shot, 'chat'); return Math.hypot(one.bottom - one.top, one.right - one.left)/(right - left); };
+  assert.equal(small(record(3400)).length, 0, 'the screen is off until the fans turn');
+  const poses = new Set();
+  for (let ms = 3900; ms < 9800; ms += 100) {
+    const shot = record(ms), wings = small(shot);
+    if (!shot.fine.chat) continue;
+    assert.equal(wings.length, 2, `he dances at ${ms} ms`);
+    assert.equal(words(shot).chat.length, 0, `no chat yet at ${ms} ms`);
+    // Each wing is down, out or up.
+    poses.add(wings.map(({ turn }) => Math.min(2, Math.floor(Math.min(Math.abs(turn), Math.PI - Math.abs(turn) || 9)/.6))).join());
   }
+  assert.ok(poses.size >= 4, `${poses.size} poses`);
+  // Then he is a small figure beside the name, and stays there while the chat is on.
+  for (const width of [184, 224]) for (const ms of [10500, 12000, 15000]) {
+    const shot = record(ms, true, width);
+    if (!shot.fine.chat) continue;
+    const { chat } = words(shot), [wing] = small(shot);
+    assert.equal(chat.length, 4, `open at ${ms} ms`);
+    assert.ok(tall(shot) < .45*tall(record(8000, true, width)), 'he has shrunk');
+    assert.ok(wing.right < chat[0].left, 'beside the name');
+  }
+  assert.equal(record(29900).fine.chat, undefined);
+  // The words of the answer are the only bars this tall, and each fades in on its turn.
+  const said = ({ fine }) => fine.chat.filter(([name, , , , h]) => name === 'roundRect' && h === 1.1).length;
   let before = 0;
   for (let ms = 10900; ms <= 12700; ms += 50) {
-    const now = said(record(ms).calls);
+    const now = said(record(ms));
     assert.ok(now >= before && now <= before + 2, `${before} then ${now} words at ${ms} ms`);
     before = now;
   }
-  assert.equal(said(record(11000).calls), 0, 'nothing is said before he turns to it');
+  assert.equal(said(record(11000)), 0, 'nothing is said before he turns to it');
   assert.equal(before, 13, 'the whole answer');
   // His left wingtip is on the screen when the heart appears beside the answer.
   const tip = wings(record(12680).calls)[0].edge;

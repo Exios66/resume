@@ -7,7 +7,7 @@ export const poster = 9600;
 const TAU = Math.PI*2;
 const HOME = 104, LOOK = 160, RACKS = 218, BAR = 334;
 const T = {enter: 2.05, dark: 3.5, racks: 3.1, pour: 4.55, poured: 6.5, crouch: 4.95, leap: 5.35, land: 7.05,
-           swap: 7.25, swapped: 7.85, raise: 8.0, sip: 8.45, lower: 9.75, ping: 10.35, reply: 11.1, told: 12.35, tap: 12.62, crouchBack: 13.35, leapBack: 13.7,
+           swap: 7.25, swapped: 7.85, raise: 8.0, sip: 8.45, lower: 9.75, open: 9.85, ping: 10.35, reply: 11.1, told: 12.35, tap: 12.62, crouchBack: 13.35, leapBack: 13.7,
            landBack: 15.4, done: 15.2, away: 15.86, gaze: 16.56, turnBack: 20.2, reach: 20.73, lifted: 21.18,
            taste: 21.54, tasted: 22.46, peek: 22.84, admire: 23.05, again: 25.3, drained: 26.3, sated: 26.7, release: 27.06,
            crouchHome: 27.35, leapHome: 27.65, landHome: 28.3, setDown: 28.4, down: 28.8, end: 30};
@@ -31,10 +31,10 @@ const pulse = (t, a, b, c, d) => ramp(t, a, b)*(1-ramp(t, c, d));
 const spring = (t, at, size, pace = 15, fade = 6) => t<at ? 0 : size*Math.sin((t-at)*pace)*Math.exp((at-t)*fade);
 const rand = n => { const s = Math.sin(n*127.1+311.7)*43758.5453; return s-Math.floor(s); };
 
-let g, night, lens;
+let g, night, lens, spot, prints, fine;
 // Every value is a pair: by night, by day.
 const pick = v => Array.isArray(v) ? v[night ? 0 : 1] : v;
-const tone = (v, a = 1, p = 0) => `rgba(${Math.round(255*pick(v))},${Math.round(255*p)},0,${pick(a)})`;
+const tone = (v, a = 1, p = 0) => fine ? fine(pick(v), pick(a), p) : `rgba(${Math.round(255*pick(v))},${Math.round(255*p)},0,${pick(a)})`;
 const fill = (v, a, p) => { g.fillStyle = tone(v, a, p); g.fill(); };
 const stroke = (v, w, a, p) => { g.strokeStyle = tone(v, a, p); g.lineWidth = w; g.stroke(); };
 const box = (x, y, w, h, v, a, p) => { g.fillStyle = tone(v, a, p); g.fillRect(x, y, w, h); };
@@ -54,6 +54,69 @@ const glow = (x, y, r, a, p = 0) => {
   g.fillRect(x-r, y-r, 2*r, 2*r);
   g.restore();
 };
+
+// Lettering and screens are finer than the wall's dots, so they are drawn as curves on a sheet of glass over it, at the
+// full resolution of the reader's screen. draw runs later, on that sheet. Until then the blue of the wall marks where the
+// print shows: whatever is painted on top of it here also hides it there.
+function print(name, [x, y, w, h], draw) {
+  const here = spot, pad = 1.2/here.zoom, left = here.x+x*here.zoom, wide = w*here.zoom;
+  if (left>lens.width || left+wide<0) return;
+  g.save();
+  g.globalCompositeOperation = "lighter"; g.globalAlpha = 1; g.fillStyle = "rgba(0,0,255,1)";
+  g.fillRect(x-pad, y-pad, w+2*pad, h+2*pad);
+  g.restore();
+  prints.push({name, left, top: here.y+y*here.zoom, width: wide, height: h*here.zoom, draw(context, shade, size) {
+    const wall = g;
+    g = context; fine = shade;
+    g.save(); g.setTransform(size*here.zoom, 0, 0, size*here.zoom, size*here.x, size*here.y); g.lineJoin = g.lineCap = "round";
+    // A screen hides the signs behind it.
+    g.clearRect(x, y, w, h);
+    draw();
+    g.restore(); g = wall; fine = null;
+  }});
+}
+const curves = new Map();
+const curve = d => { if (!curves.has(d)) curves.set(d, new Path2D(d)); return curves.get(d); };
+
+// ---------------------------------------------------------------- lettering
+// Capitals from the site's own typefaces, 100 high: Inter Semibold on the screens, Newsreader Semibold on the plaque.
+// Each is [how far to the next letter, its outline].
+const INTER = {
+  M: [126.8, "M10.1 0V-100H37L56 -48.4Q57 -45.5 58.3 -41Q59.5 -36.4 60.8 -31.2Q62.1 -26 63.3 -21Q64.5 -16 65.3 -12.1H61.7Q62.5 -15.9 63.7 -20.8Q64.8 -25.8 66.1 -31Q67.4 -36.3 68.7 -40.9Q69.9 -45.4 70.9 -48.4L89.7 -100H116.7V0H98.9V-50.5Q98.9 -53.7 98.9 -58.3Q99 -62.8 99.1 -68.1Q99.3 -73.3 99.4 -78.6Q99.5 -84 99.5 -88.8H100.8Q99.5 -83.5 97.9 -78Q96.3 -72.4 94.8 -67.2Q93.2 -62 91.8 -57.7Q90.5 -53.3 89.5 -50.5L71 0H55.8L37 -50.5Q36 -53.3 34.7 -57.6Q33.3 -61.8 31.7 -67Q30.1 -72.1 28.6 -77.8Q27 -83.4 25.4 -88.8H26.9Q27 -84.3 27.1 -79Q27.2 -73.8 27.3 -68.5Q27.4 -63.2 27.6 -58.5Q27.7 -53.8 27.7 -50.5V0Z"],
+  O: [105.6, "M52.9 1.3Q39.7 1.3 29.3 -4.8Q18.9 -10.9 12.9 -22.3Q6.9 -33.8 6.9 -49.9Q6.9 -66.1 12.9 -77.6Q18.9 -89.1 29.3 -95.2Q39.7 -101.3 52.9 -101.3Q66 -101.3 76.3 -95.2Q86.7 -89.1 92.7 -77.6Q98.7 -66.1 98.7 -49.9Q98.7 -33.8 92.7 -22.3Q86.7 -10.8 76.3 -4.7Q66 1.3 52.9 1.3ZM52.9 -14.7Q61 -14.7 67.3 -18.8Q73.6 -22.8 77.1 -30.7Q80.7 -38.6 80.7 -49.9Q80.7 -61.4 77.1 -69.3Q73.6 -77.2 67.3 -81.2Q61 -85.3 52.9 -85.3Q44.7 -85.3 38.4 -81.2Q32.1 -77.1 28.5 -69.2Q24.9 -61.3 24.9 -49.9Q24.9 -38.6 28.5 -30.7Q32.1 -22.9 38.4 -18.8Q44.7 -14.7 52.9 -14.7Z"],
+  R: [89.7, "M10.1 0V-100H47.4Q58.9 -100 66.8 -96Q74.6 -91.9 78.7 -84.7Q82.7 -77.5 82.7 -68Q82.7 -58.5 78.6 -51.4Q74.6 -44.4 66.6 -40.5Q58.7 -36.7 47.2 -36.7H20.5V-51.5H44.8Q51.6 -51.5 55.9 -53.5Q60.2 -55.4 62.3 -59.1Q64.4 -62.8 64.4 -68Q64.4 -73.4 62.3 -77.1Q60.2 -80.9 55.9 -83Q51.5 -85 44.7 -85H28V0ZM66.3 0 42 -45.4H61.6L86.4 0Z"],
+  N: [104.4, "M10.1 0V-100H30.3L64.9 -44.9Q67 -41.5 69.5 -37.1Q71.9 -32.8 74.5 -27.5Q77.1 -22.1 79.7 -15.6H77.7Q77.2 -21.3 76.8 -27.2Q76.4 -33.2 76.3 -38.5Q76.1 -43.8 76.1 -47.5V-100H94.3V0H74L42.8 -49.6Q39.8 -54.4 37.2 -59Q34.6 -63.6 31.5 -69.5Q28.5 -75.3 24.2 -83.6H26.8Q27.2 -76.2 27.5 -69.7Q27.9 -63.2 28.1 -58Q28.3 -52.8 28.3 -49.7V0Z"],
+  I: [38.1, "M28 -100V0H10.1V-100Z"],
+  G: [103.0, "M53.2 1.3Q39.4 1.3 29 -4.9Q18.6 -11.1 12.8 -22.6Q6.9 -34.1 6.9 -49.9Q6.9 -66 12.9 -77.6Q18.9 -89.1 29.3 -95.2Q39.6 -101.3 52.7 -101.3Q60.9 -101.3 68.1 -98.9Q75.2 -96.5 80.8 -92Q86.4 -87.6 90 -81.5Q93.6 -75.4 94.8 -68.1H76.4Q75.2 -72.1 73.1 -75.2Q71 -78.4 68 -80.7Q65 -83 61.2 -84.1Q57.4 -85.3 52.9 -85.3Q44.8 -85.3 38.5 -81.2Q32.1 -77.1 28.5 -69.3Q24.9 -61.4 24.9 -50Q24.9 -38.7 28.5 -30.8Q32.1 -23 38.5 -18.8Q44.9 -14.7 53.3 -14.7Q60.9 -14.7 66.5 -17.7Q72.1 -20.6 75.2 -26Q78.3 -31.5 78.3 -38.9L82.3 -38.2H55.2V-52.3H95.6V-40.3Q95.6 -27.4 90.2 -18.1Q84.7 -8.7 75.1 -3.7Q65.6 1.3 53.2 1.3Z"],
+  S: [89.4, "M45.2 1.5Q33.6 1.5 25 -2.1Q16.4 -5.7 11.6 -12.6Q6.8 -19.5 6.4 -29.4H24Q24.5 -24.2 27.3 -20.7Q30.1 -17.2 34.8 -15.5Q39.4 -13.8 45 -13.8Q50.9 -13.8 55.5 -15.6Q60 -17.4 62.6 -20.6Q65.1 -23.9 65.1 -28.2Q65.1 -32.1 62.9 -34.6Q60.6 -37.2 56.5 -39Q52.5 -40.7 47 -42.1L35.7 -45Q23.2 -48.3 16.1 -54.8Q9.1 -61.3 9.1 -71.9Q9.1 -80.7 13.9 -87.4Q18.7 -94 26.9 -97.7Q35.2 -101.3 45.6 -101.3Q56.3 -101.3 64.4 -97.7Q72.4 -94 76.9 -87.4Q81.5 -80.9 81.7 -72.6H64.3Q63.6 -79.1 58.6 -82.6Q53.5 -86.1 45.4 -86.1Q39.7 -86.1 35.7 -84.4Q31.6 -82.7 29.4 -79.7Q27.2 -76.8 27.2 -73Q27.2 -68.8 29.8 -66.1Q32.4 -63.4 36.3 -61.8Q40.3 -60.2 44.3 -59.2L53.6 -56.8Q59.2 -55.4 64.4 -53.2Q69.7 -51 73.9 -47.6Q78.1 -44.2 80.5 -39.4Q83 -34.6 83 -28.1Q83 -19.3 78.5 -12.6Q74 -5.9 65.6 -2.2Q57.1 1.5 45.2 1.5Z"],
+  T: [90.7, "M5.6 -84.9V-100H85.2V-84.9H54.4V0H36.4V-84.9Z"],
+  A: [100.0, "M3.4 0 38.3 -100H61L96.7 0H77L59.3 -51.9Q56.6 -60 53.8 -70.2Q51 -80.3 47.6 -93.3H51.3Q48 -80.2 45.3 -70Q42.6 -59.7 40.1 -51.9L23 0ZM23.7 -24.8V-39.2H76.4V-24.8Z"],
+  C: [101.3, "M52.7 1.3Q39.5 1.3 29.2 -4.8Q18.9 -10.9 12.9 -22.3Q6.9 -33.8 6.9 -49.9Q6.9 -66.1 12.9 -77.6Q18.9 -89.1 29.3 -95.2Q39.7 -101.3 52.7 -101.3Q60.9 -101.3 68 -99Q75.2 -96.7 80.8 -92.2Q86.4 -87.8 90 -81.3Q93.6 -74.9 94.8 -66.7H76.8Q75.9 -71.2 73.8 -74.6Q71.7 -78.1 68.5 -80.4Q65.4 -82.8 61.4 -84.1Q57.4 -85.3 53 -85.3Q44.8 -85.3 38.4 -81.2Q32.1 -77 28.5 -69.2Q24.9 -61.3 24.9 -49.9Q24.9 -38.5 28.5 -30.6Q32.1 -22.8 38.5 -18.7Q44.8 -14.7 52.9 -14.7Q57.4 -14.7 61.3 -15.9Q65.3 -17.2 68.5 -19.6Q71.7 -21.9 73.8 -25.4Q76 -28.9 76.8 -33.3H94.9Q93.9 -26.1 90.5 -19.8Q87.1 -13.6 81.6 -8.8Q76.1 -4 68.8 -1.3Q61.5 1.3 52.7 1.3Z"],
+  H: [102.5, "M10.1 0V-100H28V-58.7H74.5V-100H92.4V0H74.5V-43.6H28V0Z"]
+};
+const NEWSREADER = {
+  A: [123.3, "M30.6 -30.8V-44.2H82.2V-30.8ZM110.2 -11.1 123 -7.6V0H71.9V-7.6L84.3 -10.6L53.8 -89.6H56.9L28.6 -10.8L40.8 -7.6V0H0.9V-7.6L12.7 -10.6L47.4 -100.9H74.3Z"],
+  L: [102.9, "M92.7 5.9H83.9L78.1 0H31.5L31.8 -14.1H82L74 -7.1L88.9 -37.2L99.6 -37.1ZM43.8 -89V0H7V-7.6L19.7 -11V-89L7 -92.4V-100H56.6V-92.4Z"],
+  U: [123.3, "M92.2 -38.8V-89.1L79.3 -92.4V-100H119.1V-92.4L106.4 -89.1V-38.4Q106.4 -25 101.5 -16Q96.5 -7.1 86.9 -2.7Q77.2 1.7 63.2 1.7Q47.8 1.7 37.4 -2.4Q27.1 -6.6 21.9 -15.3Q16.8 -24.1 16.8 -37.7V-89.1L4.1 -92.4V-100H53.6V-92.4L40.9 -89.1V-38.5Q40.9 -30.6 43.8 -25.5Q46.6 -20.4 52.4 -17.9Q58.2 -15.5 66.8 -15.5Q75.3 -15.5 80.9 -18Q86.5 -20.5 89.3 -25.6Q92.2 -30.7 92.2 -38.8Z"],
+  M: [163.1, "M145.3 -11.2 157.9 -7.6V0H109.5V-7.6L120.9 -10.9L116 -86.2L117 -86.2L88.2 0.1H64.2L35.7 -85.3L36.4 -85.4L32 -11L43.2 -7.6V0H5.8V-7.6L17.6 -11.1L22.6 -87.6L8.8 -92.4V-100H56L82 -19.9H80.7L107 -100H153.1V-92.4L140.4 -88.2Z"],
+  N: [126.3, "M19.8 -10.9V-88.3L6.7 -92.4V-100H49.9L98.4 -17L93.8 -10.8V-89.1L80.6 -92.4V-100H120.5V-92.4L108.1 -89.1V0.1H81.3L28.7 -90.4L34.2 -91.8V-10.9L47.4 -7.6V0H7.4V-7.6Z"],
+  I: [63.6, "M56.6 -7.6V0H7V-7.6L19.7 -11V-89L7 -92.4V-100H56.6V-92.4L43.8 -89V-11Z"]
+};
+const KERN = {TA: -11.9, AT: -11.9, LU: -2.1};
+// Where each letter of a word starts, and how wide the word is
+function spaced(face, word, track) {
+  let x = 0;
+  const starts = [...word].map((letter, i) => { const start = x; x += face[letter][0]+(KERN[letter+word[i+1]] || 0)+track; return start; });
+  return {starts, wide: x-track};
+}
+// Sets a word with its middle at x and its feet at y. written is how much of it is there: each letter fades in on its turn.
+function set(face, word, x, y, height, track, ink, written = 1) {
+  const {starts, wide} = spaced(face, word, track), size = height/100;
+  starts.forEach((start, i) => {
+    const there = clamp(written*word.length-i);
+    if (there) at(x+(start-wide/2)*size, y, 0, size, size, () => { g.fillStyle = tone(ink, there); g.fill(curve(face[word[i]][1])); });
+  });
+}
 
 const PAPER = [0, 1], WALL = [.05, .8], EDGE = [.62, .1], STEEL = [.2, .5], BRIGHT = [.92, .96];
 
@@ -250,16 +313,14 @@ function spectacle(t) {
 }
 
 // Signs hang down the nearer towers, in letters nobody here can read.
+const GLYPHS = ["M0 .2H3.4V2.2M1.7 .2V3.8", "M.2 0V3.6H3.4M1.8 1.6H3.4", "M0 .4H3.4L1 3.8M.4 2.2H1.6", "M.3 3.7V.4H3.3V2.4H1.6", "M0 1.9H3.4M1 0V1.9M2.5 1.9V3.8", "M.2 .2H3.2M.2 1.7Q.2 3 1.7 3H3.2V3.8"];
 function sign(x, y, glyphs, seed, p, t) {
   const h = glyphs*5.4+1.6, hum = .86+.14*Math.sin(t*TAU/T.end*(5+seed%4)+seed);
   glow(x+3, y+h/2, h*.62, .2*hum, p);
   round(x, y, 6, h, .8); fill([.05, .92]); stroke([.75, .4], .7, hum, p);
-  for (let i = 0; i<glyphs; i++) {
-    const r = k => rand(seed*17+i*5+k), top = y+1.5+i*5.4;
-    box(x+1.3, top+(r(0)>.5 ? 0 : 3), 3.4, .9, [.95, .3], hum, p);
-    box(x+(r(1)>.5 ? 1.3 : 3.8), top, .9, 3.9, [.95, .3], hum, p);
-    if (r(2)>.35) box(x+1.6, top+1.6, 3, .9, [.95, .3], hum, p);
-  }
+  print("sign", [x+.6, y+.6, 4.8, h-1.2], () => {
+    for (let i = 0; i<glyphs; i++) at(x+1.3, y+1.6+i*5.4, 0, 1, 1, () => { g.strokeStyle = tone([.95, .3], hum, p); g.lineWidth = .62; g.stroke(curve(GLYPHS[(seed*5+i*(1+seed%5))%GLYPHS.length])); });
+  });
 }
 
 // A screen across a tower sells coffee until Hermes looks round. Then it shows a heart.
@@ -367,33 +428,6 @@ function cable(t) {
 }
 
 const INK = [.95, .98], SOFT = [.42, .55];
-// MORNINGSTAR in two widths. A frame with room takes the wide one, a phone the narrow one.
-const WIDE = [
-  "#...#..##..###..#...#.#.#...#..###..###.#####..##..###.",
-  "##.##.#..#.#..#.##..#.#.##..#.#....#......#...#..#.#..#",
-  "#.#.#.#..#.#..#.##..#.#.##..#.#....#......#...#..#.#..#",
-  "#.#.#.#..#.###..#.#.#.#.#.#.#.#.##..##....#...####.###.",
-  "#...#.#..#.#.#..#..##.#.#..##.#..#....#...#...#..#.#.#.",
-  "#...#.#..#.#..#.#..##.#.#..##.#..#....#...#...#..#.#..#",
-  "#...#..##..#..#.#...#.#.#...#..##..###....#...#..#.#..#"
-];
-const NARROW = [
-  "#...#.###.##..#..#.#.#..#.###.###.###.###.##.",
-  "##.##.#.#.#.#.##.#.#.##.#.#...#....#..#.#.#.#",
-  "#.#.#.#.#.#.#.##.#.#.##.#.#...#....#..#.#.#.#",
-  "#.#.#.#.#.##..#.##.#.#.##.#.#.###..#..###.##.",
-  "#...#.#.#.#.#.#.##.#.#.##.#.#...#..#..#.#.#.#",
-  "#...#.#.#.#.#.#..#.#.#..#.#.#...#..#..#.#.#.#",
-  "#...#.###.#.#.#..#.#.#..#.###.###..#..#.#.#.#"
-];
-// One dot of the wall for each dot of a letter, wherever the camera stands, so the strokes stay even.
-function sharp(rows, x, y, ink, written = 1) {
-  const columns = rows[0].length;
-  g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
-  lettering(rows.map(row => row.slice(0, Math.round(columns*written))), Math.round(lens.x+x*lens.zoom-columns/2), Math.round(lens.y+y*lens.zoom), ink);
-  g.restore();
-}
-
 // The line climbs through a few dips. The morning star leads it, and shines once it is up.
 const CHART = {x: 47.5, y: -20.5, w: 27, h: 14.4}, CLIMB = [0, .2, .11, .38, .27, .56, .45, .77, .67, 1], STEPS = 63;
 function climb(u) {
@@ -419,9 +453,9 @@ function prompt(typed, t) {
   const keys = clamp(Math.floor((typed-.14)/.18), 0, 9), place = i => i<4 ? [35.5+i*2.6, -35.7] : [32+(i-4)*2.6, -31.7];
   for (let i = 0; i<9; i++) {
     const u = seg(typed, .2+i*.18, .32+i*.18);
-    if (u) box(...place(i), 1.8, 1.8, INK, u);
+    if (u) { round(...place(i), 1.8, 1.8, .5); fill(INK, u); }
   }
-  if (Math.floor(t*2+.5)%2===0 || typed>.2) { const [x, y] = place(keys); box(x, y-.9, 1.3, 3.4, INK); }
+  if (Math.floor(t*2+.5)%2===0 || typed>.2) { const [x, y] = place(keys); round(x+2.6*seg(typed, .2+keys*.18, .24+keys*.18)*(keys<9), y-.8, 1.1, 3.4, .3); fill(INK); }
 }
 
 // A log scrolls beside the finished chart.
@@ -429,65 +463,15 @@ function results(t) {
   const scroll = (t-T.enter)*5.5;
   for (let i = 0; i<18; i++) {
     const y = -39-Math.max(0, scroll-15)+i*3.1;
-    if (i*3.1<scroll && y>-38) box(31.5, y, 4+rand(i)*8, 1.4, i%4===0 ? INK : SOFT);
+    if (i*3.1<scroll && y>-38) { round(31.5, y, 4+rand(i)*8, 1.2, .6); fill(i%4===0 ? INK : SOFT); }
   }
   chart(1, t);
 }
 
-// Hand-lettered Wisconsin keepsake, drawn on the same dot grid as the terminal.
-const alumni = [
-  ".#..#...#.#.#.#.#...#.###",
-  "#.#.#...#.#.###.##..#..#.",
-  "###.#...#.#.###.#.#.#..#.",
-  "#.#.#...#.#.#.#.#..##..#.",
-  "#.#.###.###.#.#.#...#.###"
-];
-const varsity = [
-  "##.......##",
-  "##.......##",
-  "##...#...##",
-  ".##.###.##.",
-  ".##.#.#.##.",
-  "..##...##..",
-  "..##...##.."
-];
-// Jack's own signature from the About page, without its underline, in three shades. Its letters are too fine
-// for the wall's dots, so paint only says where it goes, and the player engraves it in smaller ones.
-const SIGNED = [
-  "................................................233333..............................",
-  "..................................11.........133211..32.............................",
-  "................................13331.......231..13..31.............23..............",
-  "........233....................23..31......31....32.23.............323..............",
-  ".......32131............1.....22..13......31..1323.13.............2221..............",
-  ".....131..31...........33....23...23.....22..13132131............1313...............",
-  ".....31..23...........322...13....31.....32133.1323332...........313................",
-  "....31...32..........133....3....13......2331..321...3......132.22312331321331.1....",
-  "...22...13...........331...22..2.32...........13.....3..1.21332.332321123.33213323.1",
-  "..13....23..........232....3..1313............31.12333.2313.233132133.13313333333222",
-  "..31..3.31..........3333..13.13.32...........13333123323231233133133123333331131331.",
-  "..3..2223...231.23323232..1333.1322..........232..13.23333312332332331233.21........",
-  ".13.22.31.1313.2321332111..21.1332312.......33..132...1112...1......................",
-  ".1331.2333323223.1333132.....333.13.3.......333331..................................",
-  "....1331.3333323323122......3131.............11.....................................",
-  "...1332.111................3113.....................................................",
-  "..1313....................22.3......................................................",
-  ".13.31....................3.31......................................................",
-  ".3113....................3112.......................................................",
-  "13.3.....................313........................................................",
-  "3131.....................33.........................................................",
-  "332.................................................................................",
-  "21.................................................................................."
-];
-function signature(t) {
-  const {width, zoom, x, y} = lens, across = Math.floor(33*zoom-3), left = Math.round(x+8.5*zoom-across/2);
-  return left+across<0 ? null : {rows: SIGNED, left, top: Math.round(y-28.4*zoom), across, fade: width*.06, alpha: night ? 1 : 1-1.6*sweep(t)};
-}
-
-function lettering(rows, x, y, ink) {
-  rows.forEach((row, j) => {
-    for (let i=0; i<row.length; i++) if (row[i]==="#") box(x+i, y+j, 1, 1, ink);
-  });
-}
+// A Wisconsin keepsake: a block W, and Jack's own signature from the About page, without its underline.
+const BLOCK_W = "M0 0H34V14H28L36.5 47L48 13H62L73.5 47L82 14H76V0H110V14H102L84 76H68L55 41L42 76H26L8 14H0Z";
+const SHIELD = "M1.6 -47.6H15.4Q16 -47.6 16 -47V-40.6C16 -37.6 11.4 -36.4 8.5 -35.2C5.6 -36.4 1 -37.6 1 -40.6V-47Q1 -47.6 1.6 -47.6Z";
+const SIGNATURE = "M36.9 -6.4Q32.4 -6.4 27.7 -5Q16.8 12 7.1 23.7Q-2.6 35.4 -7 35.4Q-9.9 35.4 -9.9 32.2Q-9.9 29 -7.1 23.6Q-4.2 18.2 0.5 12.6Q5.1 6.9 11.9 1.6Q18.6 -3.6 25.6 -6.2Q34.3 -21 40.5 -34.1Q46.7 -47.2 46.7 -51Q46.7 -55.9 42.9 -55.9Q39.1 -55.9 32.5 -51.3Q26 -46.7 19.8 -40.3Q13.7 -33.9 9.2 -26.6Q4.7 -19.3 4.7 -14.9Q4.7 -10.4 9 -10.4Q13.5 -10.4 19.2 -15.8Q24.9 -21.2 25.8 -24.9Q26 -25.5 26.6 -25.5Q27.2 -25.5 27.2 -24.9Q27.2 -20.5 19.4 -14.2Q11.6 -7.8 6.1 -7.8Q1.8 -7.8 1.8 -13.1Q1.8 -18.5 6.8 -26.5Q11.8 -34.6 18.6 -41.6Q25.5 -48.6 33 -53.5Q40.5 -58.5 45.2 -58.5Q50.8 -58.5 50.8 -51.2Q50.8 -46.8 44.6 -34.4Q38.4 -21.9 29.2 -7.4Q34 -8.7 36.8 -8.7Q39.5 -8.7 41 -7.9Q42.4 -7.1 42.4 -5.8Q42.4 -3.1 40.7 -0.8Q39 1.4 36.7 1.4Q36.4 1.4 36.4 1.2Q36.4 0.3 37.5 -0.3Q39.1 -1.7 39.1 -4Q39.1 -6.4 36.9 -6.4ZM-6.5 29.7Q-6.5 31.7 -5 31.7Q-0.9 31.7 6.9 21.7Q14.8 11.7 24.1 -3.7Q16 -0.4 8.6 6.6Q1.2 13.6 -2.6 20Q-6.5 26.4 -6.5 29.7ZM60 -10Q59.5 -10 59.5 -10.6L59.7 -11.2Q61.2 -12.6 61.2 -13.6Q61.2 -14.9 59.9 -14.9Q57 -14.9 52 -10.8Q47 -6.7 47 -3.5Q47 -2.2 48.7 -2.2Q50.5 -2.2 52.8 -3.7Q55.1 -5.1 56.7 -6.6Q58.4 -8.1 58.5 -8.1Q59.4 -8 59.4 -7.2Q59.4 -6.9 58.1 -5Q56.8 -3.2 56.8 -2.1Q56.8 -1.3 58.2 -1.3Q59.6 -1.3 63.1 -2.9Q66.6 -4.5 69.3 -6.2L72 -7.9Q72.1 -7.7 72.1 -7.2Q72.1 -6.7 71.3 -6.4Q60 1.3 55.5 1.3Q53.3 1.3 53.3 -0.8Q53.3 -1.8 53.7 -2.8Q53.1 -2.1 50.2 -0.7Q47.3 0.7 45 0.7Q42.8 0.7 42.8 -1.4Q42.8 -6.4 49.6 -11.6Q56.5 -16.7 61.2 -16.7Q64 -16.7 64 -14.4Q64 -13 62.3 -11.5Q60.6 -10 60 -10ZM80.7 -2.4Q84.8 -4 89.4 -6.9L91 -7.9Q91.1 -7.7 91.1 -7.2Q91.1 -6.7 90.3 -6.4Q85.8 -3.4 81.4 -1.1Q76.9 1.2 73.2 1.2Q68.4 1.2 68.4 -2.3Q68.4 -6.4 74.1 -11.6Q79.9 -16.7 85.5 -16.7Q87.9 -16.7 87.9 -14.7Q87.9 -13.5 85.8 -11.8Q82.8 -9.3 82.1 -9.3Q81.3 -9.3 81.3 -10Q81.3 -10.2 81.6 -10.5Q82.5 -11 83.5 -12.1Q84.6 -13.1 84.6 -13.9Q84.6 -15 83.5 -15Q81.1 -15 76.6 -10.8Q72.1 -6.6 72.1 -3.9Q72.1 -1 75.3 -1Q77.4 -1 79.9 -2ZM108.5 -3.9 115.4 -7.9Q115.5 -7.7 115.5 -7.2Q115.5 -6.7 114.7 -6.4Q103.3 1.3 98.4 1.3Q94.2 1.3 94.2 -4.3Q94.2 -6.6 95 -8.4Q95.8 -10.3 97.4 -10.3Q103.2 -10.3 106.5 -12.1Q109.7 -13.9 109.7 -15.8Q109.7 -17.6 107 -17.6Q101 -17.6 91.6 -6.7Q88.8 -1.3 87.4 1.5Q86.9 2.3 86.2 2.3Q84.5 2.3 84.5 1.1Q84.5 0.6 84.8 -0.1L92.3 -13.2Q99.5 -25.8 106.9 -35.9Q114.4 -45.9 118.2 -45.9Q119.4 -45.9 120 -44.8Q120.2 -44.4 120.2 -43.8Q120.2 -40.7 115 -34.3Q109.8 -27.8 105.3 -23.4Q100.7 -18.9 96 -14.7L93.7 -10.5Q102.7 -19.7 109.5 -19.7Q113.3 -19.7 113.3 -17.2Q113.3 -14.4 109 -11.7Q104.7 -8.9 98.2 -8.9Q97.3 -7.6 97.3 -5.9Q97.3 -1.2 101 -1.2Q103.7 -1.2 108.3 -3.7Q108.4 -3.9 108.5 -3.9ZM117.4 -42.8Q117.4 -43.7 117 -43.7Q112.4 -43.7 97.8 -18Q105.2 -24.8 111.3 -31.9Q117.4 -39 117.4 -42.8ZM164.6 -6.4Q160.1 -6.4 155.4 -5Q144.5 12 134.8 23.7Q125.1 35.4 120.7 35.4Q117.8 35.4 117.8 32.2Q117.8 29 120.6 23.6Q123.5 18.2 128.1 12.6Q132.8 6.9 139.6 1.6Q146.3 -3.6 153.3 -6.2Q162 -21 168.2 -34.1Q174.4 -47.2 174.4 -51Q174.4 -55.9 170.6 -55.9Q166.7 -55.9 160.2 -51.3Q153.6 -46.7 147.5 -40.3Q141.4 -33.9 136.9 -26.6Q132.4 -19.3 132.4 -14.9Q132.4 -10.4 136.7 -10.4Q141.2 -10.4 146.9 -15.8Q152.5 -21.2 153.5 -24.9Q153.6 -25.5 154.3 -25.5Q154.9 -25.5 154.9 -24.9Q154.9 -20.5 147.1 -14.2Q139.3 -7.8 133.8 -7.8Q129.4 -7.8 129.4 -13.1Q129.4 -18.5 134.4 -26.5Q139.4 -34.6 146.3 -41.6Q153.1 -48.6 160.7 -53.5Q168.2 -58.5 172.9 -58.5Q178.5 -58.5 178.5 -51.2Q178.5 -46.8 172.3 -34.4Q166.1 -21.9 156.9 -7.4Q161.7 -8.7 164.4 -8.7Q167.2 -8.7 168.6 -7.9Q170.1 -7.1 170.1 -5.8Q170.1 -3.1 168.4 -0.8Q166.7 1.4 164.4 1.4Q164.1 1.4 164.1 1.2Q164.1 0.3 165.2 -0.3Q166.8 -1.7 166.8 -4Q166.8 -6.4 164.6 -6.4ZM121.2 29.7Q121.2 31.7 122.7 31.7Q126.8 31.7 134.6 21.7Q142.5 11.7 151.8 -3.7Q143.6 -0.4 136.2 6.6Q128.9 13.6 125 20Q121.2 26.4 121.2 29.7ZM177.9 -2.9Q179.8 -2.9 179.8 -1.3Q179.8 -0.3 179 0.5Q178.2 1.3 177.2 1.3Q176.2 1.3 175.8 0.9Q175.3 0.5 175.3 -0.5Q175.2 -1.5 176.1 -2.2Q177.1 -2.9 177.9 -2.9ZM269.1 -7.1Q269.1 -3.8 264.6 -2.7Q264.3 -2.7 264.3 -3Q264.3 -3.4 264.9 -3.8Q266.6 -5 266.6 -6.6Q266.6 -9.5 261.9 -10.8Q255.7 -3.2 244.7 1.8Q233.6 6.9 225 6.9Q216.5 6.9 216.5 3.4Q216.5 0.4 222.3 -3.7Q228.1 -7.7 237.3 -10.8Q246.5 -13.9 254.7 -13.9Q258.7 -13.9 261.6 -13.3Q264.2 -17.9 264.2 -22.9Q264.2 -25.9 261.6 -27.8Q259 -29.8 254.6 -29.8Q250.2 -29.8 246.3 -28.1Q245.4 -27.5 244.9 -27.5Q244 -27.5 244 -27.9Q244 -28.4 245.3 -29.1Q247.1 -29.7 252.4 -33.6Q257.6 -37.5 262.6 -43.2Q267.6 -48.9 267.6 -52.8Q267.6 -59.1 254 -59.1Q244.4 -59.1 233.6 -55.1Q222.9 -51.2 215.5 -45Q208.1 -38.7 208.1 -32.8Q208.1 -29.6 212 -29.6Q217.6 -29.6 223.1 -32.4Q228.6 -35.2 237.4 -42.6Q238.5 -43.8 238.9 -43.8Q239.8 -43.8 239.8 -43.3Q239.8 -43.1 239.2 -42.1Q237 -39.9 233.1 -36.8Q229.2 -33.7 225.8 -31.6Q222.4 -29.5 218.2 -27.8Q213.9 -26.1 210.5 -26.1Q204.5 -26.1 204.5 -31.4Q204.5 -38.3 213.5 -45.6Q222.5 -52.8 234.7 -57.3Q246.8 -61.8 256.4 -61.8Q271.6 -61.8 271.6 -54.3Q271.6 -48.9 264.3 -41.5Q257 -34 251.2 -31.2Q253.8 -31.8 256.1 -31.8Q261.4 -31.8 264.3 -29.7Q267.1 -27.7 267.1 -24.3Q267.1 -18.4 263.3 -12.8Q269.1 -11.1 269.1 -7.1ZM253.8 -11.8Q247.4 -11.8 239.3 -9.2Q231.3 -6.5 225.8 -3Q220.4 0.4 220.4 2.6Q220.4 4.7 225.6 4.7Q230.7 4.7 236.9 3.1Q243.1 1.4 249.9 -2.4Q256.6 -6.2 260.2 -11.3Q257 -11.8 253.8 -11.8ZM254.7 -53.7Q254.7 -53.4 244.9 -36.5Q235.1 -19.7 230.5 -11.9Q230 -10.8 228.6 -10.2Q227.3 -9.7 226.6 -9.7Q225.9 -9.7 225.9 -10Q225.9 -10.4 232.1 -20.9Q238.3 -31.3 244.5 -41.7Q250.7 -52 250.5 -52.1Q251 -52.9 252.2 -53.3L254.3 -54ZM281.2 -0.8Q281.2 -1.8 282.6 -3.9Q284 -6.1 284.5 -6.7Q284.9 -7.3 285.9 -8.6Q275.9 0.5 272.1 0.5Q270 0.5 270 -1.3Q270 -3.8 278.5 -15.5Q278.9 -16.1 279.6 -16.1Q281.5 -15.5 281.5 -15.3Q281.5 -15 281 -14.3Q273.8 -4.5 273.8 -3.3Q273.8 -2.1 274.6 -2.1Q276.9 -2.1 283 -7.5Q289 -12.9 291.6 -16.5Q292 -17.1 292.7 -17.1Q294.4 -16.7 294.4 -16.4Q293.5 -15 291.9 -12.9Q290.3 -10.7 289.3 -9.3Q288.3 -7.9 287.2 -6.3Q285.1 -3.4 284.7 -2.1Q284.7 -1.3 286.1 -1.3Q287.4 -1.3 291 -2.9Q294.5 -4.5 297.2 -6.2L299.9 -7.9Q300 -7.7 300 -7.2Q300 -6.7 299.2 -6.4Q287.9 1.3 283.4 1.3Q281.2 1.3 281.2 -0.8ZM298 -5.6Q297.7 -5.5 297.4 -5.5Q297.1 -5.5 297.1 -5.8Q297.1 -6.1 297.4 -6.4Q300.8 -8.3 304.9 -12.7Q301.1 -13.9 301.1 -16Q301.1 -18.1 304 -20.8Q306.9 -23.4 309.4 -23.4Q311.1 -23.4 311.1 -21.4Q311.1 -18.3 307.9 -14.8Q312 -14.1 312 -12.9Q312 -11.2 310.5 -10.3Q309 -9.4 307.1 -7.1Q305.2 -4.9 305.2 -2.6Q305.2 -2.1 305.5 -1.7Q305.8 -1.3 306.9 -1.3Q308 -1.3 311.6 -2.9Q315.1 -4.5 317.8 -6.2L320.5 -7.9Q320.5 -7.7 320.5 -7.2Q320.5 -6.7 319.8 -6.4Q308.4 1.3 304 1.3Q301.8 1.3 301.8 -0.8Q301.8 -2.6 303 -4.5Q304.2 -6.5 305.7 -7.7Q307.2 -9 308.4 -10.1Q309.6 -11.3 309.6 -11.6Q309.6 -11.9 308.6 -12Q307.5 -12.1 305.8 -12.4Q301.2 -7.5 298 -5.6ZM303.2 -17.3Q303.2 -15.6 306.9 -15Q309.1 -17.6 309.1 -19.6Q309.1 -21.6 307.9 -21.6Q306.6 -21.6 304.9 -20.1Q303.2 -18.6 303.2 -17.3ZM320.3 1.3Q316.5 1.3 316.5 -2.8Q316.5 -8.2 322.4 -18.4Q328.4 -28.6 336 -36.8Q343.6 -44.9 347.9 -44.9Q349.5 -44.9 349.5 -42.6Q349.5 -39.1 343.6 -31.1Q337.7 -23.1 330.9 -16.1Q324.1 -9.2 320.4 -6.6Q320.2 -5.2 320.2 -4.7Q320.2 -4.3 320.3 -3.7Q320.4 -3.1 321 -2.2Q321.6 -1.3 322.9 -1.3Q324.3 -1.3 327.9 -2.9Q331.4 -4.5 334.1 -6.2L336.8 -7.9Q336.8 -7.7 336.8 -7.2Q336.8 -6.7 336.1 -6.4Q324.7 1.3 320.3 1.3ZM346.5 -40.6Q346.4 -42.4 345.4 -42.4Q342.8 -42.4 337.5 -36.5Q332.2 -30.7 327.3 -22.5Q322.3 -14.3 320.8 -8.4Q324.3 -11.3 329.9 -16.8Q335.4 -22.3 340.8 -29.5Q346.2 -36.6 346.5 -40.6ZM338.9 -8.1Q333.9 -8.1 333.9 -10.3Q333.9 -12.9 339.9 -16.5Q345.8 -20.1 350.6 -20.1Q353.1 -20.1 353.1 -18.6Q353.1 -17.7 351.8 -16.7Q350.5 -15.7 349.4 -15.1Q348.2 -14.5 348 -14.5Q347.5 -14.5 347.3 -15Q347.2 -15.5 348.2 -16.2Q349.3 -16.8 349.3 -17.6Q349.3 -18.3 347.4 -18.3Q345.5 -18.3 341.5 -15.7Q337.4 -13 337.4 -11.3Q337.4 -10.1 340.4 -10.1Q340.9 -10.1 342.2 -10.2Q343.6 -10.2 343.6 -9.8Q343.6 -9.4 339.4 -6.8Q335.2 -4.2 335.2 -2.4Q335.2 -0.3 338 -0.3Q340.7 -0.3 344.1 -1.7Q349.7 -4.1 354.2 -6.9L355.8 -7.9Q355.9 -7.7 355.9 -7.2Q355.9 -6.7 355.2 -6.4Q350.7 -3.4 345.4 -0.6Q340.1 2.1 335.9 2.1Q331.6 2.1 331.6 -0.7Q331.6 -3.5 338.9 -8.1ZM358.5 -9.2Q354.5 -5.5 353.4 -5.5Q353.1 -5.5 353.1 -5.8Q353.1 -6.1 353.3 -6.4Q355.3 -7.5 358 -9.9Q357.6 -10.9 357.6 -12.1Q357.6 -15 360.5 -17.6Q363.5 -20.2 365.5 -20.2Q366.6 -20.2 366.6 -19.1Q366.6 -18.1 363.2 -14Q362.9 -13.6 362.5 -13.2Q362 -12.8 361.6 -12.2Q361.1 -11.7 360.9 -11.4Q361.3 -11 362.4 -10Q363.5 -8.9 364.1 -8.2Q366 -6.4 366 -3.6Q366 -0.8 362.5 1.2Q359.1 3.3 355.4 3.3Q351.6 3.3 351.6 1.1Q351.6 -1.2 355.1 -3Q358.5 -4.9 362.3 -5.5Q361.8 -6.2 360.4 -7.3Q359 -8.4 358.5 -9.2ZM362.9 -4.5Q360 -4.2 357.5 -3Q355 -1.8 355 -0.1Q355 1.5 357.3 1.5Q359.6 1.5 361.4 0.4Q363.2 -0.7 363.2 -2Q363.2 -3.4 362.9 -4.5ZM360.3 -12.1 362.5 -14.4Q364.6 -17.1 364.6 -17.6Q364.6 -18.1 364.1 -18.1Q362.7 -18.1 361.2 -16.8Q359.7 -15.4 359.7 -14.1Q359.7 -12.8 360.3 -12.1ZM388.4 -5.9Q385.8 -4.3 382.4 -4.3H381.4Q379.1 -1.7 376.5 -0Q374 1.6 372.1 1.6Q369.5 1.6 369.5 -1.8Q369.5 -5.1 373.1 -9.6Q372.8 -10.5 372.8 -11.8Q372.8 -14.8 375.4 -16.9Q377.9 -19.1 380.4 -19.1Q385.5 -19.1 385.5 -13.5Q385.5 -9.8 382.3 -5.5H383.3Q386 -5.5 387.9 -6.7Q388.2 -7 388.6 -7Q389 -7 389 -6.7Q389 -6.4 388.4 -5.9ZM380.4 -15.5Q380.8 -15.7 381 -15.7Q381.3 -15.7 381.3 -15.3Q381.3 -15 380.4 -14.3Q377 -11.7 375.3 -9.6Q377.2 -6.6 380.9 -5.7Q384.2 -9.6 384.2 -12.9Q384.2 -14.9 383 -15.9Q381.7 -16.9 379.7 -16.9Q377.7 -16.9 376.1 -15.8Q374.4 -14.6 374.4 -13.3Q374.4 -12 374.6 -11.3Q377.2 -13.9 380.4 -15.5ZM374.1 -7.7Q372.8 -5.5 372.8 -2.7Q372.8 -1.2 374.1 -1.2Q376.4 -1.2 379.8 -4.5Q376 -5.2 374.1 -7.7ZM387.3 -6.4Q388.9 -7.3 391.5 -9.3Q397.9 -14.4 398.3 -14.4Q399.6 -14.4 399.6 -13.3Q399.6 -12.2 398.3 -9.9Q397 -7.6 395.3 -5.2Q393.7 -2.8 393.5 -2.3Q393.5 -2.2 393.8 -2.2Q394.1 -2.2 397.2 -4.4Q400.2 -6.6 403.5 -9.1Q406.7 -11.6 407.3 -12Q407.9 -12.3 408.4 -12.3Q409.4 -12.3 409.4 -11.2Q409.4 -10.8 406.6 -6.9Q403.7 -3.1 403.7 -2Q403.7 -1.3 405.5 -1.3Q407.3 -1.3 410.8 -2.9Q414.4 -4.5 417.1 -6.2L419.7 -7.9Q419.8 -7.7 419.8 -7.2Q419.8 -6.7 419.1 -6.4Q407.7 1.3 403.3 1.3Q400.7 1.3 400.7 -0.7Q400.7 -2.6 401.8 -4.4Q402.9 -6.1 403.8 -7.4Q404.6 -8.6 404.6 -8.7Q400.8 -5.9 395.5 -2Q390.2 1.8 389.5 1.8Q389 1.8 389 0.7Q389 -0.5 392.3 -5.5Q395.6 -10.4 395.6 -10.8Q395.6 -11.1 395.5 -11.1L394.6 -10.7L390.4 -7.3Q390 -7 388.8 -6.2Q387.7 -5.5 387.4 -5.5Q387.1 -5.5 387.1 -5.8Q387.1 -6.2 387.3 -6.4Z";
 
 // By day the plaque and the screen wash out as the camera sweeps off, so their fine lines do not flicker past.
 const sweep = t => .6*pulse(t, 1.95, 2.2, 3, 3.4);
@@ -497,11 +481,15 @@ function plaque(t) {
   box(7.5,-58,2,2,BRIGHT);
   box(-9,-50,35,32,EDGE);
   box(-8,-49,33,30,PAPER);
-  box(1,-48,15,10,EDGE);
-  box(3,-38,11,1,EDGE);
-  box(6,-37,5,1,EDGE);
-  lettering(varsity, 3, -47, PAPER);
-  sharp(alumni, 8.5, -34.6, night ? 1 : 0);
+  print("plaque", [-9, -50, 35, 32], () => {
+    g.fillStyle = tone(EDGE); g.fill(curve(SHIELD));
+    at(3.5, -46, 0, .0909, .0909, () => { g.fillStyle = tone(PAPER); g.fill(curve(BLOCK_W)); });
+    set(NEWSREADER, "ALUMNI", 8.5, -30.3, 3.1, 22, [1, 0]);
+    at(8.5, -23.9, -3.5*Math.PI/180, .0715, .0715, () => {
+      g.translate(-205, 10);
+      g.fillStyle = tone([1, 0]); g.fill(curve(SIGNATURE)); g.strokeStyle = tone([1, 0]); g.lineWidth = 1.8; g.stroke(curve(SIGNATURE));
+    });
+  });
   if (!night) box(-9, -50, 35, 32, 1, 1.4*sweep(t));
 }
 
@@ -514,9 +502,12 @@ function desk(t) {
   round(29.8, -45.2, 47.4, 25.8, 1); fill([.05, .1]);
   g.save(); g.clip();
   // Morningstar has the screen from his first keys until the camera leaves. Then the terminal waits at an empty prompt.
-  const word = lens.width<219 ? NARROW : WIDE, lit = pulse(t, .14, .6, 3, T.dark);
-  if (t<T.enter || t>=T.dark) prompt(t<T.enter ? t : 0, t); else results(t);
-  if (t>.14 && t<T.dark) sharp(word, 53.5, -43.9, INK, seg(t, .14, .8));
+  const lit = pulse(t, .14, .6, 3, T.dark);
+  print("terminal", [28, -47, 51, 29.4], () => {
+    round(29.8, -45.2, 47.4, 25.8, 1); g.clip();
+    if (t<T.enter || t>=T.dark) prompt(t<T.enter ? t : 0, t); else results(t);
+    if (t>.14 && t<T.dark) set(INTER, "MORNINGSTAR", 53.5, -39.3, 3.6, 13, INK, seg(t, .14, .8));
+  });
   if (t>=3 && t<T.dark) box(28, -47, 51, 29.4, [.05, .1], 1-lit);
   box(28, -47, 51, 29.4, 1, night ? .45*flash : sweep(t));
   g.restore();
@@ -600,19 +591,42 @@ function cup(x, y, turn = 0, full = 0, scale = 1) {
 // A second screen hangs off the racks. The job wakes them, they wake it, and it opens a chat. Once Hermes has his coffee
 // a question comes in, and the racks answer it a few words at a time.
 const CHAT = {x: 281, y: -49.5, w: 36, h: 27}, WAKE = T.racks+.42, PRESS = {x: CHAT.x+27, y: CHAT.y+18.4};
-const CHAT_WORD = [
-  "###.#.#.###.###",
-  "#...#.#.#.#..#.",
-  "#...###.###..#.",
-  "#...#.#.#.#..#.",
-  "###.#.#.#.#..#."
-];
 const FEED = [[301, -6], [306, -6], [306, -23]];
 // The words of the answer: how long each one is, line by line.
 const ANSWER = [[4, 2, 5, 3, 4], [3, 5, 2, 4, 4], [5, 3, 4]], WORDS = ANSWER.flat().length;
-const spark = (x, y, r) => { const w = .3*r; shape([x, y-r], [x+w, y-w], [x+r, y], [x+w, y+w], [x, y+r], [x-w, y+w], [x-r, y], [x-w, y-w]); };
+// A tiny Hermes in clay and cream dances on the screen while the chatbot loads. b counts the beats, and calm stills him.
+const CLAY = "#de7d52", DEEP = "#b5532f", CREAM = "#f9ead7", DARK = "#2c140c";
+const WING = "M0 0C4.6 .6 6.6 5.6 5.2 11.4Q4.4 13.6 3 12.2Q1.8 14.2 .3 12.4Q-1.4 13 -2 10.6C-3.4 6 -3 1.4 0 0Z";
+function littleHermes(x, y, size, b, calm = 0) {
+  const lively = 1-calm, side = Math.sin(Math.PI*b), hop = Math.abs(side)**.8, both = pulse(b%8, 3.9, 4.2, 7.7, 8), wave = Math.max(0, side);
+  const lift = (1.6+3.4*both)*hop*lively, squash = (.13*(1-hop)**2-.05*hop)*lively, sway = .15*side*(1-.6*both)*lively;
+  const raised = k => .22+(mix(1.9*(k<0 ? wave : Math.max(0, -side)), .5+1.8*hop, both))*lively;
+  at(x, y, 0, size, size, () => {
+    oval(0, 0, 11-lift*.7, 1.3); fill(DARK, .5);
+    for (const k of [-1, 1]) at(k*5, -1.2-2.4*Math.max(0, k*side)*(1-both)*lively-lift, 0, 1, 1, () => { oval(0, 0, 3.3, 1.9); fill(DEEP); });
+    at(0, -lift, sway, 1+squash*.6, 1-squash, () => {
+      for (const k of [-1, 1]) at(k*11.6, -15, -k*raised(k), k, 1, () => { g.fillStyle = tone(DEEP); g.fill(curve(WING)); });
+      body(); fill(CLAY);
+      g.save(); body(); g.clip();
+      oval(0, -5.6, 9.6, 7.2); fill(CREAM);
+      for (const [fx, fy] of [[-3.4, -5.4], [0, -4], [3.4, -5.4]]) { shape([fx-1, fy-.6], [fx, fy+.6], [fx+1, fy-.6]); fill(CLAY); }
+      for (const k of [-1, 1]) { oval(k*5.8, -16.2, 7.4, 6.8); fill(CREAM); }
+      shape([-4.6, -25.5], [4.6, -25.5], [0, -15.4]); fill(CLAY);
+      for (const k of [-1, 1]) { oval(k*9.4, -11.9, 2.4, 1.4); fill(CLAY, .55); }
+      g.restore();
+      const glad = both>.5 && !calm, shut = !glad && b%3.5<.22;
+      for (const k of [-1, 1]) {
+        if (glad || shut) { g.beginPath(); g.arc(k*5.4, -16.4+(glad ? 1.4 : -.8), 2.6, glad ? Math.PI*1.1 : .2, glad ? Math.PI*1.9 : Math.PI-.2); stroke(DARK, 1.5); }
+        else { oval(k*5.4+.6*side*lively, -16.4, 2.5, 3.2); fill(DARK); oval(k*5.4+.6*side*lively-.8, -17.7, 1, 1.1); fill("#ffffff"); }
+      }
+      shape([-1.8, -13.4], [1.8, -13.4], [0, -10.2]); fill(DEEP);
+    });
+  });
+}
+
+const BEAT = 2.1;
 function chatbot(t) {
-  const {x, y, w, h} = CHAT, on = pulse(t, WAKE, WAKE+.12, T.done+.9, T.done+1.5), open = ramp(t, WAKE+.62, WAKE+.86);
+  const {x, y, w, h} = CHAT, on = pulse(t, WAKE, WAKE+.12, T.done+.9, T.done+1.5);
   // It hooks over the last rack, and one pulse up its cable starts it.
   for (const hook of [286, 296]) { box(hook, -53.6, 2.4, 6, EDGE); box(hook, -53.6, 2.4, 1, BRIGHT); }
   g.beginPath(); FEED.forEach(([fx, fy], i) => i ? g.lineTo(fx, fy) : g.moveTo(fx, fy)); stroke([.24, .55], 1.2);
@@ -621,43 +635,48 @@ function chatbot(t) {
   round(x, y, w, h, 2); fill([.17, .3]); stroke(EDGE, .9);
   round(x+1.5, y+1.5, w-3, h-3, 1); fill([.05, .1]);
   if (!on) { box(x+w-4, y+h-1.2, 1.4, .7, [.5, .8]); return; }
-  g.save(); g.clip(); g.globalAlpha = on;
-  const mx = x+w/2, asked = ramp(t, T.ping, T.ping+.18), thinking = pulse(t, T.ping+.3, T.ping+.45, T.reply-.08, T.reply), loved = ramp(t, T.tap, T.tap+.12);
-  // Starting up: a spark and a bar that fills.
+  print("chat", [x, y, w, h], () => { round(x+1.5, y+1.5, w-3, h-3, 1); g.clip(); screen(t, on); });
+  const flash = pulse(t, WAKE, WAKE+.05, WAKE+.08, WAKE+.5);
+  glow(x+w/2, y+h/2, 30, on*(.13+.3*flash+.08*pulse(t, T.ping, T.ping+.1, T.ping+.15, T.ping+.6)));
+}
+function screen(t, on) {
+  const {x, y, w, h} = CHAT, mx = x+w/2, open = ramp(t, T.open+.2, T.open+.55);
   if (open<1) {
-    g.save(); g.globalAlpha = on*(1-open);
-    spark(mx, y+11, 4.4*ramp(t, WAKE+.05, WAKE+.3)); fill(1);
-    box(x+8, y+19, 18, 1.6, [.2, .3]); box(x+8, y+19, 18*ramp(t, WAKE+.12, WAKE+.6), 1.6, INK);
-    g.restore();
+    // Loading
+    const track = 1-ramp(t, T.open, T.open+.2), full = seg(t, WAKE+.2, T.open-.1);
+    g.globalAlpha = on*track;
+    round(x+8, y+22, 20, 1.3, .65); fill([.2, .3]); round(x+8, y+22, Math.max(1.3, 20*mix(full, ease(full), .5)), 1.3, .65); fill(CLAY);
   }
   g.globalAlpha = on*open;
-  // The window: a name, a line and a box to type in.
-  // From far off there is only room for the name.
-  spark(x+5, y+5, 2.1); fill(.62, ramp(lens.zoom, .8, 1), .8);
-  if (open>.5) sharp(CHAT_WORD, x+16.5, y+2.9, INK);
-  box(x+1.5, y+7.6, w-3, .7, SOFT);
-  round(x+3, y+h-5.4, w-6, 3, 1.4); stroke(SOFT, .7);
-  if (Math.sin(t*TAU*1.1)>0) box(x+4.6, y+h-4.8, .8, 1.8, INK);
-  // Until someone writes, the spark waits.
-  if (asked<1) { spark(mx, y+14, 3+.4*Math.sin(t*TAU*.5)); fill(INK, .75*(1-asked)); }
+  if (open) conversation(t);
+  // He springs up as the screen starts, and hops into the corner of the chat once it opens.
+  g.globalAlpha = on;
+  const u = ramp(t, T.open, T.open+.5), up = clamp(ramp(t, WAKE+.08, WAKE+.3)+spring(t, WAKE+.3, .12, 16, 7), 0, 2), nod = pulse(t, T.ping+.3, T.ping+.45, T.reply, T.reply+.3);
+  littleHermes(mix(mx, x+5.7, u), mix(y+20.6, y+7.2, u), mix(.56, .165, u)*up, Math.max(0, t-WAKE-.2)*BEAT, u*(1-.4*nod));
+}
+function conversation(t) {
+  const {x, y, w, h} = CHAT;
+  // A name, a line and a box to type in
+  set(INTER, "CHAT", x+16, y+6.6, 3.1, 12, INK);
+  box(x+1.5, y+8.6, w-3, .35, SOFT);
+  round(x+3, y+h-5, w-6, 2.9, 1.45); stroke(SOFT, .45);
+  if (Math.sin(t*TAU*1.1)>0) { round(x+4.6, y+h-4.4, .55, 1.7, .25); fill(INK); }
+  const asked = ramp(t, T.ping, T.ping+.18), thinking = pulse(t, T.ping+.3, T.ping+.45, T.reply-.08, T.reply), loved = ramp(t, T.tap, T.tap+.12);
   if (asked) {
     // The question, on the right
     const ax = x+w-3, wide = 14*asked;
-    round(ax-wide, y+9.3, wide, 3.8, 1.4); fill(.62, asked, 1);
-    if (asked===1) { box(ax-12.2, y+10.6, 4, 1.2, [.05, .1]); box(ax-7.2, y+10.6, 5.2, 1.2, [.05, .1]); }
+    round(ax-wide, y+9.8, wide, 3.6, 1.8); fill(.62, asked, 1);
+    if (asked===1) for (const [from, long] of [[12, 4], [7.2, 5.2]]) { round(ax-from, y+11.1, long, 1, .5); fill([.05, .1]); }
   }
-  if (thinking) for (let k = 0; k<3; k++) oval(x+5+k*2.8, y+16.4-1.1*Math.max(0, Math.sin(t*TAU*1.6-k*.9)), .9, .9), fill(INK, thinking);
-  // The answer, on the left
-  const said = Math.floor(WORDS*seg(t, T.reply, T.told)+1e-6);
+  if (thinking) for (let k = 0; k<3; k++) { oval(x+5+k*2.8, y+16.4-1.1*Math.max(0, Math.sin(t*TAU*1.6-k*.9)), .8, .8); fill(INK, thinking); }
+  // The answer, on the left. Each word fades in on its turn.
+  const said = WORDS*seg(t, T.reply, T.told);
   let n = 0;
-  if (t>=T.reply) ANSWER.forEach((words, row) => {
-    let at = x+4;
-    for (const long of words) { if (n++<said) box(at, y+14.9+row*2.2, long, 1.1, INK); at += long+1; }
+  if (said) ANSWER.forEach((words, row) => {
+    let from = x+4;
+    for (const long of words) { const there = clamp(said-n++); if (there) { round(from, y+14.9+row*2.3, long, 1.1, .55); fill(INK, there); } from += long+.95; }
   });
   if (loved) at(PRESS.x+3, PRESS.y-.6, 0, .5*loved*(1+spring(t, T.tap, .6, 18, 6)), .5*loved*(1+spring(t, T.tap, .6, 18, 6)), () => { HEART(); fill(.62, 1, 1); });
-  g.restore();
-  const flash = pulse(t, WAKE, WAKE+.05, WAKE+.08, WAKE+.5);
-  glow(mx, y+h/2, 30, on*(.13+.3*flash+.08*pulse(t, T.ping, T.ping+.1, T.ping+.15, T.ping+.6)));
 }
 
 const SPOUT = [BAR+32, -16.6];
@@ -1213,7 +1232,7 @@ function finish(width, height, floor) {
   }
 }
 
-// Paints one frame, and returns the signature to engrave on it, if the plaque is in view.
+// Paints one frame, and returns the fine print to lay over it.
 export function paint(context, width, height, ms, isNight) {
   g = context; night = isNight;
   const t = ((ms/1000)%T.end+T.end)%T.end;
@@ -1222,8 +1241,8 @@ export function paint(context, width, height, ms, isNight) {
   const haste = .72*pulse(t, 2.05, 2.35, 3.05, 3.4);
   const jolt = spring(t, T.enter, 1.1, 34, 9)+spring(t, T.land, 1.6, 30, 8)+spring(t, T.landBack, 1.3, 30, 8)+spring(t, T.landHome, .8, 30, 9);
   const floor = fy*height+jolt;
-  lens = {width, zoom, x: width/2-cx*zoom, y: floor};
-  const view = (px, pz) => g.setTransform(zoom*pz, 0, 0, zoom*pz, width/2-px*zoom*pz, floor);
+  lens = {width, zoom, x: width/2-cx*zoom, y: floor}; prints = [];
+  const view = (px, pz) => { spot = {x: width/2-px*zoom*pz, y: floor, zoom: zoom*pz}; g.setTransform(spot.zoom, 0, 0, spot.zoom, spot.x, spot.y); };
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.lineJoin = g.lineCap = "round";
   box(0, 0, width, height, PAPER);
@@ -1245,5 +1264,5 @@ export function paint(context, width, height, ms, isNight) {
   const kick = spring(t, T.land-.6, .12, 4, 1.1)*(1-ramp(t, 9.5, 10.5));
   lamp(58, -72, t, 0); lamp(BAR+10, -72, t, kick);
   finish(width, height, floor);
-  return signature(t);
+  return prints;
 }
