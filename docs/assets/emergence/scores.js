@@ -6,7 +6,7 @@
 //   pavilion  a harbour at sunset. A harp's figure opens a little wider each time round, then folds back to its start.
 //   lattice   an even patter of tiles that follows the ant: wandering at first, then the same steps for ever.
 //   waves     a tiled pool hall at rest. Water first: small waves lapping along its walls, swells that
-//             cross it, run up its steps and drain back, drops from the ceiling. Far behind them, the slow chords of the owner's Wave Gen films.
+//             cross it, run up its steps and drain back, drops from the ceiling.
 //   gallery   the hall from above: its open fifth, wider and higher, and the lift's own sounds.
 //   planetarium  a clear, still night under a dome. Glass notes far apart, one pitch to each layer of the sky.
 //   mirrors   a long hall by moonlight. Low, soft pairs: a note, and a little later its reflection from the other side.
@@ -51,7 +51,7 @@ export const widening = turn => {
 // lavender, on its way to sleep, the lowest.
 export const tunings = [.975,.955,.94,.92];
 
-export function scores({ gain, filter, loop, tone, sway, note, puff, wash, breath, chords:slow, strike, swell, noise, aside, hour, where }) {
+export function scores({ poolAudio, touch, gain, filter, loop, tone, sway, note, puff, wash, breath, chords:slow, strike, swell, noise, aside, hour, where }) {
   // The weight of a place, felt more than heard: deep noise that swells and all but dies away. What is higher than that
   // comes and goes in breaths, among the sources.
   const depth = (out, frequency, level, rate = .06) => {
@@ -87,13 +87,7 @@ export function scores({ gain, filter, loop, tone, sway, note, puff, wash, breat
   const sea = [[147,220,330],[131,196,330],[98,147,247],[110,165,262]];
   const strings = [82.4,110,123.5,138.6,165,208,247,277,330,415,494,554,622];
   const tiles = [247,277,311,370,415,494,370,554];
-  // The wave room's chords, open voicings over a slow bass.
-  const major = [[98,146.8,185,246.9,440],[82.4,123.5,196,293.7,370],[130.8,196,246.9,329.6,370],[73.4,110,164.8,185,261.6]];
-  const dusk = [[87.3,130.8,164.8,220,392],[73.4,110,174.6,261.6,329.6],[116.5,174.6,220,293.7,329.6],[130.8,196,233.1,293.7,349.2]];
-  const chords = () => hour()===1 ? dusk : major, tuned = () => tunings[hour()];
-  // Bells that sit with every one of those chords, low to high.
-  const bellsOf = () => hour()===1 ? [261.6,293.7,349.2,392,440,523.3,587.3,698.5] : [293.7,329.6,392,440,493.9,587.3,659.3,784];
-  let wave = 0;
+  let lastTouch = -Infinity;
   const lobby = [[87.3,131,220,330,392],[73.4,147,220,262,349],[98,147,233,349,440],[65.4,131,233,294,392]];
 
   return {
@@ -316,14 +310,10 @@ export function scores({ gain, filter, loop, tone, sway, note, puff, wash, breat
         // Small water, here and there along the pool: bubbles and no hiss.
         const water = this.open = filter("lowpass", 1400, .5);
         water.connect(out);
+        poolAudio(water);
         [-.75,.75].forEach((side, k) => { const near = gain(.030); loop(noise("brook"), near, .62+.13*k).connect(aside(water, side)); });
       },
       sources: [
-        // The slow chords of Wave Gen's films, under the water and always there. One hands over to the next while both sound.
-        { every:[14,14], echo:.6, build(to) { this.lid = filter("lowpass", 620, .5); sway(this.lid.frequency, .043, 240); this.lid.connect(to); }, event(to, at) {
-          const notes = chords()[wave++%4], k = tuned();
-          notes.forEach((f, i) => swell(this.lid, at+i*.55, "pad", f*k, [.008,.007,.006,.0045,.003][i], 5.5, 4, 8.5));
-        } },
         // As one swell reaches the steps, the next is passing the middle of the pool: a long, low push on its way here.
         { cue:"lap", at:[[pool.x[0]+2,6.4],[pool.x[1]-2,5.6]], reach:6, level:.9, build(to) {
           const lid = filter("lowpass", 260, .4);
@@ -353,17 +343,17 @@ export function scores({ gain, filter, loop, tone, sway, note, puff, wash, breat
         ...drips.map((spot, k) => ({ cue:"drip"+k, at:[spot], reach:6, level:.8, echo:1.1, build() {}, event(to, at) {
           note(to, at, 430+40*k, 610+50*k, .13, .011, .022); note(to, at+.16, 590+35*k, 760, .09, .004, .02);
         } })),
-        // Under a fingertip, a bell: low and near at the steps, high at the far end.
-        ...ringing.map((spot, k) => ({ cue:"bell"+k, at:[spot], reach:9, level:1, echo:.9, build() {}, event(to, at) {
-          const f = bellsOf()[k]*tuned();
-          strike(to, at, "glass", f, .022); note(to, at, 180, 260, .20, .010, .04);
+        // Keep a touch audible across the pool. The eight existing zones place it in stereo.
+        ...ringing.map((spot, k) => ({ cue:"bell"+k, at:[spot], reach:24, level:.49, echo:.32, build() {}, event(to, at) {
+          if (at-lastTouch < .085) return;
+          lastTouch = at;
+          const rate = tunings[hour()]*(.93+.044*(k>>1)+.12*random());
+          if (!touch(to, at, rate)) {
+            wash(to, at, .025, .52, .65, rate);
+            note(to, at, 275*rate, 470*rate, .14, .070, .009);
+          }
+          lap(to, at+.085, .85+.3*random());
         } })),
-        // Seldom, one rings by itself, and another may answer.
-        { every:[19,44], echo:.8, build(to) { this.left = aside(to,-.45); this.right = aside(to,.45); }, event(to, at) {
-          const own = bellsOf(), k = random()*4|0;
-          strike(this.left, at, "glass", own[k]*tuned(), .008);
-          if (random() < .6) strike(this.right, at+1.1+random()*.9, "glass", own[k+1+(random()*2|0)]*tuned(), .006);
-        } },
         // The old computer hums to itself.
         { at:[[desk.x,desk.y]], reach:1.1, level:.5, build(to) { tone("sine", 60, gain(.018)).connect(to); tone("sine", 120, gain(.006)).connect(to); } }
       ]
