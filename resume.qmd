@@ -97,7 +97,7 @@ AI engineer and data scientist with a new M.S. (Psychology: Data Science in Huma
 :::
 
 - Gave AI agents controlled access to 4,982 synthetic claims through an MCP server with 8 role-based tools, OAuth, human confirmation of every status change and an audit record of every tool call.
-- Tested whether a cheaper model could do the work in a pre-registered study of 102 held-out cases: GPT-6 Luna was non-inferior to Claude Haiku 5.5 (97.1% vs. 99.0% success, 8-point margin) at one-eighth the cost.
+- Tested whether a cheaper model could do the work in a pre-registered study of 102 held-out cases: GPT-6 Luna was non-inferior to Claude Haiku 5.5 (97.1% vs. 99.0% success, 8-point margin) at 8.5× lower cost per task.
 - Identified an agent failure: 2 models reached a blocked claim status through individually approved steps in 5 of 6 runs; added a server-side control, and in a 3-run re-check the claim never reached it.
 :::
 

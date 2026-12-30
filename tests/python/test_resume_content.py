@@ -244,7 +244,7 @@ class ResumeContentTests(unittest.TestCase):
             "Telematics Risk Model": ("15,000 held-out synthetic drivers", "rose from 0.34 to 0.74",
                                       "Poisson GLM's from 0.28 to 0.56"),
             "Claims Desk MCP": ("8 role-based tools", "non-inferior to Claude Haiku 5.5",
-                                "97.1% vs. 99.0% success", "5 of 6 runs"),
+                                "97.1% vs. 99.0% success", "8.5× lower cost per task", "5 of 6 runs"),
             "Loss Ledger": ("332 real insurer portfolios", "only 76% of the time", "from 316 to 6 seconds"),
             "MapReduce-Reloaded": ("3.7× faster on 4 workers than on 1, all sharing one virtual machine and disk",
                                    "On the same machine, backup tasks", "from 17.9 to 11.4 seconds"),

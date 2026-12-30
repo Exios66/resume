@@ -77,8 +77,9 @@ class ResumePdfLayout(unittest.TestCase):
 
     def test_complete_skills_survive_pdf_export(self):
         first = self.pages[0]
-        for text in ("AI ENGINEERING", "MACHINE LEARNING", "STATISTICS & DATA SCIENCE", "LANGUAGES & DATA SYSTEMS",
-                     "ENGINEERING & CLOUD", "Langfuse, Claude Code", "computer vision, ONNX", "Modal, Google Cloud"):
+        # Each heading with the first skill after it: the line under the name holds the first two headings as well.
+        for text in ("AI ENGINEERING LangGraph", "MACHINE LEARNING PyTorch", "STATISTICS & DATA SCIENCE regression (GLM",
+                     "LANGUAGES & DATA SYSTEMS Python", "ENGINEERING & CLOUD Docker", "Langfuse, Claude Code", "computer vision, ONNX", "Modal, Google Cloud"):
             with self.subTest(text=text):
                 self.assertIn(squash(text), first)
 
