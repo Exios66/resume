@@ -1,20 +1,45 @@
 <!-- The way into the Museum of Emergence, at the end of About and Research. The address ends in #museum, so the
-     terminal logs in by itself and opens the museum (assets/emergence/scope.js). -->
+     terminal logs in by itself and opens the museum (assets/emergence/scope.js). The covers are drawn by the
+     museum's own renderer (renderer() in walk.js, the one that bakes the hall) at 2575 by 3219 pixels and cut to 4 by 5.
+     Each camera is x, y, heading, look, height, seconds since the exhibit was set going, then the cut's middle and width:
+     Planetarium 4.2, -.12, 4.74, -.44, 1.4, .68 after a push toward -.78, .02, .62, then .522, .472, .74
+     Tide hall  .12, 2.75, .03, -.33, 1.8, at rest at 3 seconds, then .476, .499, .828
+     Sorting hall  0, -2.05, 0, -.24, 1.8, 6.6, then .5, .475, .9 -->
 
 ::: {.museum-door}
-::: {.museum-door-text}
+::: {.museum-door-intro}
 ## Museum of Emergence {.unnumbered}
 
-Emergence is a pattern that simple rules make together and none of them describes. Walk through seven of my studies and projects in your browser. Past them are an aquarium, a garden and a pool hall, and a lift goes up to a planetarium.
+[Emergence is when many simple parts create something none of them could alone.]{.museum-door-lede}
+:::
+
+::: {.museum-door-way}
+Push one neuron and watch a story change, or run the mail through the Digital Mailroom I spent 2026 building.
 
 [Enter the museum](emergence.qmd#museum){.btn .primary}
+
+[The whole museum runs in 3D in your browser. An old terminal checks you in at the door.]{.museum-door-note}
+:::
+
+::: {.museum-door-plan}
+Ground floor
+: Seven exhibits, with the Digital Mailroom sorting letters, AeroGlobe over a night airfield and Wave Laboratory at the end of a pier
+
+Upstairs
+: **Planetarium**[: Neuron Atlas, a language model’s 8,192 neurons as stars]{.museum-door-detail}
+: **Hall of Mirrors** [(new): Psychometric Digital Twin, where AI and statistics guess how nervous 241 people feel when they speak]{.museum-door-detail}
+
+Somewhere to rest
+: **Grand Aquarium**[: whale sharks and a ship’s-wheel chandelier overhead]{.museum-door-detail}
+: **Glass Garden**[: 26 koi, a tea pavilion, and fireflies that flash as one]{.museum-door-detail}
+: **Wave Room**[: a tiled pool you can set to noon, dusk, neon or lavender]{.museum-door-detail}
 :::
 
 ```{=html}
 <div class="arcade">
-  <img src="assets/emergence/door-aquarium.webp" width="330" height="470" loading="lazy" decoding="async" alt="A crystal chandelier under a glass dome on the sea floor, with jellyfish beyond it">
-  <img src="assets/emergence/door-flight.webp" width="330" height="470" loading="lazy" decoding="async" alt="A wire globe on an airport terrace at night, with an airliner crossing the moon">
-  <img src="assets/emergence/door-garden.webp" width="330" height="470" loading="lazy" decoding="async" alt="A red-railed bridge to a pavilion among maples, under the moon">
+  <figure><img src="assets/emergence/door-atlas.webp" srcset="assets/emergence/door-atlas-360w.webp 360w, assets/emergence/door-atlas.webp 640w" sizes="(max-width: 640px) 30vw, 214px" width="640" height="800" loading="lazy" decoding="async" alt="A ring of bright stars spreading over a brass star projector in a planetarium with red benches"><figcaption>Neuron Atlas</figcaption></figure>
+  <figure><img src="assets/emergence/door-sea.webp" srcset="assets/emergence/door-sea-360w.webp 360w, assets/emergence/door-sea.webp 640w" sizes="(max-width: 640px) 30vw, 214px" width="640" height="800" loading="lazy" decoding="async" alt="A red-sailed boat riding tall waves under a full moon, with a lighthouse behind it"><figcaption>Wave Laboratory</figcaption></figure>
+  <figure><img src="assets/emergence/door-mailroom.webp" srcset="assets/emergence/door-mailroom-360w.webp 360w, assets/emergence/door-mailroom.webp 640w" sizes="(max-width: 640px) 30vw, 214px" width="640" height="800" loading="lazy" decoding="async" alt="Letters flying through brass tubes round a pink crystal, before a curved wall of glowing pigeonholes"><figcaption>Digital Mailroom</figcaption></figure>
 </div>
 ```
 :::
