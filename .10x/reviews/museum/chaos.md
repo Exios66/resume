@@ -31,7 +31,7 @@ time in 3D whatever the dice chose. Every 25 it lets go of everything and checks
 | The 3D view never draws outside a walk | each frame's space |
 | With every input released, the camera stops (where motion was allowed, once a walk to a tapped spot or in from a doorway has ended, which it must); with the museum closed, nothing draws | 0.45 s with no input |
 | A closed museum is not walking, holds no focus, and plays no sound | DOM, `document.activeElement`, every `AudioContext` |
-| GPU contexts never pile up: a new one only replaces a lost one | contexts made and lost |
+| 3D views never pile up: at most one holds graphics memory, once the last has been emptied or lost | objects made and deleted by each WebGL context |
 
 A failure prints the seed and the last 15 actions. Runs follow the screen, so a replay takes the same
 choices while the page responds the same way; rerun the seed in the same engine and size.
@@ -77,7 +77,7 @@ or login or logout"`). A bug counts as caught when a test that passes on the cle
 | A lost GPU context stays on screen | all four chaos seeds ("frozen 3D view"); `test_museum_rooms_and_living_collections` |
 | A pending Back closes a reopened museum | `test_leaving_and_reopening_at_once_keeps_the_museum_open` (both orders) |
 | Focus stays in the closed museum (Safari) | `test_closing_the_museum_hands_focus_back[Leave-webkit]` and `[Escape-webkit]` |
-| A failed or abandoned 3D start keeps its GPU context | both `test_an_abandoned_or_failed_3d_start_gives_back_its_gpu_context` cases; chaos `webkit-4` ("3 WebGL contexts made with only 1 lost") |
+| A failed or abandoned 3D start keeps its GPU context | both `test_an_abandoned_or_failed_3d_start_gives_back_its_gpu_context` cases; chaos `webkit-4` before #283; `chromium-3-faults` since ("2 3D views hold graphics memory at once") |
 
 Three existing tests (`test_aquarium_kelp_sways_with_the_water`, `test_museum_ambient_sound_is_opt_in_and_follows_the_space[1280]`,
 `test_aquarium_species_guide_and_observing[1280]`) also failed on the clean build while the chaos runs shared the
@@ -89,7 +89,7 @@ phase of their own.
 - **Leave and reopen closed the museum.** Closing pushes an asynchronous Back; reopening before it landed let
   its `popstate` close the new visit. Both orders are handled now (`returning` in `scope.js`).
 - **An abandoned 3D start kept its GPU context.** Closing the museum during the mesh download, or a failed
-  download, left the context alive until garbage collection; `renderer()` releases it at once.
+  download, left the context alive until garbage collection; `renderer()` releases it at once (since #283 by deleting what it made, not by a forced loss).
 - **Safari left focus in the closed museum.** Focus now returns to the opener, else the museum entry.
 - **Deploy skew.** Modules imported each other by bare name, so for up to ten minutes after a deploy a
   returning visitor could pair new and cached modules. The build now stamps each import with its hash.

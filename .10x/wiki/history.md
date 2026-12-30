@@ -7,6 +7,8 @@ updated: 2026-12-30
 
 # History
 
+- #283: search opens from its magnifying glass, interface motion is calm by rule, the shared files are minified, and the museum empties its
+  3D view a little at a time after a guest leaves instead of forcing a context loss.
 - #282: the Hermes film's Node tests are in seven files by what they protect, and checks that could pass empty now prove that they ran.
 - #281: the web résumé and the PDF carry the v21 text on two pages. Each figure says what it was measured on.
 - #279: only the Digital Mailroom case study (once) and the résumé (twice) name the capstone's industry partner. `test_partner_credit.py` keeps it so.

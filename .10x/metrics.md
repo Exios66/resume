@@ -211,7 +211,7 @@ indicators and gates, not with a fake drop in `experience_gaps`.
 Secondary numbers (gzip bytes of the heaviest page of each type, plus shared assets), refreshed 15 Dec 2026 after
 run 228 (`2887fe1`): `gz_home` 11,366; `gz_projects_index` 25,032; `gz_case_study` 19,670; `gz_technical_report` 21,932;
 `gz_appendix` 8,158; `gz_other_page` 8,822; `gz_styles_css` 14,472; `gz_site_js` 7,525.
-Soft limits: CSS 20,000; JavaScript 9,000. `kpi.py` prints an `INFO heaviest_…` line naming the page behind each
+Limits since 30 Dec 2026: CSS 24,000; JavaScript 10,000. `kpi.py` prints an `INFO heaviest_…` line naming the page behind each
 `gz_*` size.
 
 ## Page transfer budgets
@@ -228,8 +228,8 @@ them. `tests/python/test_page_budget.py` and `kpi.py` both import `scripts/hillc
 | Technical report | `projects/rvl-cdip-classifier/report.html` | 21,981 | 24,000 | 8% | yellow (≥90%) |
 | Appendix | `projects/langtons-ant/appendix.html` | 8,158 | 13,000 | 37% | ok |
 | Other page | `resume.html` | 8,822 | 15,000 | 41% | ok |
-| Shared stylesheet | `styles.css` | 14,472 | 20,000 | 28% | ok |
-| Shared script | `assets/js/site.js` | 7,525 | 9,000 | 16% | ok |
+| Shared stylesheet | `styles.css` | 18,303 | 24,000 | 24% | ok |
+| Shared script | `assets/js/site.js` | 6,956 | 10,000 | 30% | ok |
 
 No page type is in the red band. On 15 December 2026 the owner asked that the limits fit the content the pages
 now have to carry, so three budgets were raised by 2,000 bytes each: projects index 26,000 to 28,000, case study
@@ -239,6 +239,11 @@ specialist terms where they are used (`tests/python/test_case_study_narrative.py
 and at 98% to 99.9% of the old budgets the next explanation would have failed the gate. The 150 KB first-load bar
 in `excellence.cjs` still measures first-load transfer against that target (a scored finding, not a failing check), and the 35-word sentence bar is unchanged, because short
 sentences serve the same reader.
+
+On 30 December 2026 (#283) the owner asked for more room in the shared files, used efficiently. The stylesheet went from
+20,000 to 24,000 and the script from 9,000 to 10,000. Both are now minified by the esbuild that Quarto ships, which took
+the script from 8,732 to 6,956. The limits come from the 150 KB first load: the heaviest page outside the museum took
+141 KB, and filling both budgets adds 8.6 KB. The museum page was already over at 151 KB on `main` (152 KB on the branch).
 
 The case-study budget was raised from 19,000 to 19,500 on 19 November 2026 because the Track 2 theme cross-fade
 script lands on every page and MapReduce was already within 20 bytes of the old ceiling. Phone-width chart

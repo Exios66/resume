@@ -33,7 +33,7 @@ cites by section name. This page is the summary.
 ## Page budgets (gzip bytes, heaviest page of each type)
 
 Home 16,000; projects index 28,000; case study 22,000; technical report 24,000; appendix 13,000;
-other pages 15,000; `styles.css` 20,000; `site.js` 9,000. At 90% of a budget a page is yellow,
+other pages 15,000; `styles.css` 24,000; `site.js` 10,000. At 90% of a budget a page is yellow,
 at 95% red: trade weight before adding. Budgets live in `scripts/hillclimb/page_budgets.py`, shared by `kpi.py` and
 `tests/python/test_page_budget.py`. Raise one only on the owner's word, recorded in metrics.md.
 
