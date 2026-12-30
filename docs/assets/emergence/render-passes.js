@@ -47,9 +47,9 @@ export function compile(gl, vertex, fragment) {
 }
 
 // Keeps a list of what is made on this context, and returns the way to hand it all back: a few objects a frame, and
-// only while the page is on screen, since a hidden page has no frames. WEBGL_lose_context is not for this. It stands
-// for a graphics failure, and takes everything from the driver in one instant; a phone restarted at that moment.
-// The emptied context is left to the browser, which collects it with its canvas.
+// only while the page is on screen, since a hidden page has no frames. WEBGL_lose_context takes whatever is left from the
+// driver in one instant, and a phone restarted at that moment, so it is only for a context that is already empty. That
+// one does have to go: browsers keep emptied ones too, and past their limit (16 in Chromium) they shut the oldest.
 export function returnable(gl) {
   // Framebuffers and renderbuffers first: a texture is only let go of once nothing it is attached to is left.
   const made = ["Framebuffer","Renderbuffer","Texture","VertexArray","Buffer","Program","Shader"].map(kind => {
@@ -68,20 +68,21 @@ export function returnable(gl) {
   function some() {
     if (gl.isContextLost()) return;
     let left = 4;
-    for (const { things, drop } of made) for (const thing of things) {
-      if (!left--) {
-        gl.flush();
-        return void requestAnimationFrame(some);
-      }
+    for (const { things, drop } of made) for (const thing of things) if (left) {
+      left--;
       drop(thing);
     }
+    // Only a frame that finds nothing closes it: a room still coming down the line builds its things whenever it lands.
+    if (left===4) return void gl.getExtension("WEBGL_lose_context")?.loseContext();
     gl.flush();
+    requestAnimationFrame(some);
   }
   return () => {
     if (gl.isContextLost()) return;
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);
     gl.bindVertexArray(null);
     gl.useProgram(null);
+    gl.canvas.width = gl.canvas.height = 1;
     requestAnimationFrame(some);
   };
 }
