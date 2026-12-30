@@ -13,6 +13,7 @@ Add a line here when you publish a new folder.
 
 | Folder | Date | PR | What it proves |
 | --- | --- | --- | --- |
+| `resume-v21-review` | 12-30 | #281 | the résumé after its review comments, at 375 and 1280 px in both themes, and both pages of the PDF |
 | `hermes-pixel` | 12-29 | #277 | the film on Projects with a plain small Hermes, screens that boot and power down, the kitchen and the Japanese signs: ten moments at 375 and 1280 px in both themes, before and after, both 30-second films, forced colours, Firefox and WebKit |
 | `about-signoff` | 12-28 | — | GitHub profile sign-off at the bottom of About at 375 and 1280 px in both themes |
 | `museum-release` | 12-24 | #206, #235 | the museum and terminal before and after the CodeFactor refactor: 60 pairs at 375 and 1280 px, 46 pixel-identical, and the changed states |

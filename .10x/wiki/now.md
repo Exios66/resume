@@ -49,15 +49,14 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| #275 | The museum's card on About and Research | reviewed, comments settled; needs the owner's word |
-| #279 | The capstone's partner credited once | reviewed; needs the owner's word. Clashes with #281 and, in `docs/search-index.json`, with #275 |
-| #280 | Cache rules and short links for the Render copy | reviewed, comments settled; not tried on Render; needs the owner's word |
-| #281 | The v21 résumé | nine open review comments, and its full gate has not passed. It edits the same lines as #279 |
+| #281 | The v21 résumé | review comments settled, `main` with #279 merged in, checks pass apart from one load-sensitive museum chaos run; needs the owner's word |
+| #282 | The Hermes film's tests in seven groups | review comments settled, checks pass; needs the owner's word |
+| #283 | Search from its icon, and interface motion | not reviewed; conflicts with `main` |
 | #234 | The Mandalay Bay pages rewritten for the rebuilt game | conflicts with `main`; waits for the game's version 2.0 |
 
 `main` carries the finished Hermes film (#276, #277), merged on 30 December and live. Its flicker in the light theme measures 45.2%
-by a strict per-dot method, over the 25% limit; the pull request says how it was measured. Next: an audit of the film's tests, with
-clear categories, in a pull request of its own. The branch `film/hermes-boot` holds another dancing owl, never opened as a pull request.
+by a strict per-dot method, over the 25% limit; the pull request says how it was measured. #280, #275 and #279 merged the same day,
+and their live pages match `main`; the cache rules of #280 have not been seen on Render itself. The branch `film/hermes-boot` holds another dancing owl, never opened as a pull request.
 
 The guest book stays closed until the owner sends the address of its store ([steps](../../scripts/guestbook/README.md)); it goes in
 `data-guest-book` in `emergence.qmd`. Nothing merges

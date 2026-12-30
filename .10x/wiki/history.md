@@ -7,6 +7,9 @@ updated: 2026-12-30
 
 # History
 
+- #279: only the Digital Mailroom case study (once) and the résumé (twice) name the capstone's industry partner. `test_partner_credit.py` keeps it so.
+- #275: the museum's card on About and Research has pictures of its rooms, clearer wording and a layout for phones and wide screens.
+- #280: the Render copy keeps hashed files for a year by type of file, and has the short links `/cv`, `/museum`, `/github` and `/linkedin`.
 - #277: the racks wake a chatbot in the Hermes film, with a flat pixel Hermes dancing while it loads, screens that boot and power
   down like the museum's terminal, a stone kitchen, and Japanese signs on the skyline. The loop runs 30 seconds. Its live files match `main`.
 - #276: Hermes's wings spread, fold and hold his cup.

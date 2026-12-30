@@ -2,7 +2,7 @@
 title: Pitfalls
 summary: Mistakes earlier sessions made or nearly made, one line each, with the fix.
 tags: [gotchas]
-updated: 2026-12-22
+updated: 2026-12-30
 ---
 
 # Pitfalls
@@ -31,6 +31,8 @@ updated: 2026-12-22
 
 ## Tests and evidence
 
+- `museum_chaos.py` uses fixed waits, so a busy machine can fail a seed. On 30 December seed 3 failed twice ("camera drifted to (4.100, 7.101)",
+  where the lift sets a visitor down) and passed three times on the same files; `main` failed seed 1 under added load. Run the seeds alone first.
 - A scroll test that clicks a control may scroll the page; scroll back before measuring.
 - Revealing controls grows the page at 375 px; scroll to the bottom again after they appear.
 - A zero-size canvas makes `drawImage` throw. Return early when `clientWidth` or `clientHeight` is 0
