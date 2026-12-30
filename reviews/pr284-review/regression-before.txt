@@ -1,0 +1,13 @@
+...F...                                                                  [100%]
+=================================== FAILURES ===================================
+_ test_project_title_and_drawing_carry_over_to_its_live_site[Live site-0-cover-below-None-kept3] _
+tests/browser/test_browser.py:2029: in test_project_title_and_drawing_carry_over_to_its_live_site
+    assert names == [True, *kept], names
+E   AssertionError: [True, 'page-title', 'page-cover']
+E   assert [True, 'page-... 'page-cover'] == [True, 'page-title', 'none']
+E     
+E     At index 2 diff: 'page-cover' != 'none'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/browser/test_browser.py::test_project_title_and_drawing_carry_over_to_its_live_site[Live site-0-cover-below-None-kept3]
+1 failed, 6 passed, 556 deselected in 6.69s
