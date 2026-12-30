@@ -28,7 +28,7 @@ My capstone was on document routing. I also studied how accurately a language mo
 ::: {.cards .cards-wide}
 ::: {.card cover="digital-mailroom"}
 ### [Digital Mailroom](projects/digital-mailroom.qmd)
-[Industry capstone · February – December 2026]{.kicker}
+[Industry capstone · April – December 2026]{.kicker}
 
 I built Digital Mailroom to sort an insurer’s incoming mail. The [classifier](projects/mailroom-ml.qmd) distinguishes claims, contracts, merger agreements, corporate records and correspondence. My pipeline routes each document to the right extraction step and sends uncertain cases to a person for review.
 
@@ -82,7 +82,7 @@ At UW–Parkside I studied cognitive and computational neuroscience, psychometri
 
 ### Cognitive Neuroscience Lab
 
-[Undergraduate Researcher · Jun 2024 – Aug 2025 · Advisor: Dr. Melissa Gregg]{.kicker}
+[Undergraduate Researcher · Jun 2024 – Jun 2025 · Advisor: Dr. Melissa Gregg]{.kicker}
 
 ::: {.with-figure}
 ::: {}

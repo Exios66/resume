@@ -389,8 +389,8 @@ def test_site_search_contents_list_and_pager(site):
         report = page.locator('#search-results a[href$="projects/mailroom-ml/report.html"]')
         expect(report.locator("..").locator(".result-type")).to_have_text("Technical report")
 
-        # Whole pages are indexed, not an opening excerpt: "shipment" is only deep in the résumé.
-        page.get_by_label("Search this site").fill("shipment")
+        # Whole pages are indexed, not an opening excerpt: "outbound loads" is only deep in the résumé and on About.
+        page.get_by_label("Search this site").fill("outbound loads")
         expect(page.locator('#search-results a[href$="resume.html"]')).to_be_visible()
 
         page.get_by_label("Search this site").fill("M9c")
@@ -2072,6 +2072,7 @@ def test_header_search_opens_from_its_icon_and_closes_again(site, engines, engin
         link.click()
         page.get_by_role("button", name="Close search").click()
         closed()
+        expect(link).to_be_focused()
         link.click()
         page.mouse.click(4, 600)  # the page's margin, where no link can ever be
         closed()
@@ -2220,6 +2221,12 @@ def test_header_search_leaves_new_tab_clicks_and_tabbing_alone(site):
         opened.value.wait_for_url(re.compile(r"search\.html$"))
         field = page.get_by_label("Search this site")
         expect(field).to_be_hidden()
+        # Shift, Alt, Meta and the other buttons stay the browser's too. The page's last word keeps this test on the page.
+        kept = link.evaluate("""a => [{shiftKey: true}, {altKey: true}, {metaKey: true}, {button: 1}].map(how => {
+            let kept; addEventListener('click', e => { kept = !e.defaultPrevented; e.preventDefault(); }, {once: true});
+            a.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, ...how})); return kept; })""")
+        assert kept == [True] * 4
+        expect(field).to_be_hidden()
         link.press("Enter")
         expect(field).to_be_focused()
         page.keyboard.press("Tab")
@@ -2273,15 +2280,21 @@ def test_interface_motion_obeys_the_visitors_preferences(site, condition):
         page.wait_for_function("() => (" + icons + ")() === 1")
 
         menu = page.locator("#project-categories")
-        clip = "p => getComputedStyle(p).clipPath"
         toggle = "() => { document.querySelector('.project-jump button').click(); return document.getAnimations().length; }"
         assert (page.evaluate(toggle) > 0) == moves
         page.wait_for_function(SETTLED)
         expect(menu.locator("a").last).to_be_visible()
         assert menu.evaluate("p => [...p.children].every(a => getComputedStyle(a).opacity === '1')")
-        assert (page.evaluate(toggle) > 0) == moves
-        if moves:  # still drawn while it pours back into the button
-            assert menu.evaluate("p => getComputedStyle(p).display") == "flex" and "polygon" in menu.evaluate(clip)
+        if moves:  # still drawn while it folds back under the button: held at 100 ms, so a slow machine cannot miss it
+            display, fold = page.evaluate("""() => { document.querySelector('.project-jump button').click();
+                const running = document.getAnimations(), menu = document.querySelector('#project-categories');
+                running.forEach(a => { a.pause(); a.currentTime = 100; });
+                const now = getComputedStyle(menu), seen = [now.display, now.clipPath];
+                running.forEach(a => a.play());
+                return seen; }""")
+            assert display == "flex" and 5 < float(re.search(r"([\d.]+)%", fold)[1]) < 95, (display, fold)
+        else:
+            assert page.evaluate(toggle) == 0
         expect(menu).to_be_hidden()
 
         page.goto(base + "index.html")
