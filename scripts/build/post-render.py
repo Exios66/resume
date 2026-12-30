@@ -26,8 +26,10 @@
 import hashlib
 import html
 import json
+import os
 import re
 import shutil
+import subprocess
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
@@ -118,7 +120,7 @@ def add_og_url_pages():
 CACHE_BUSTED = ("styles.css", "assets/js/site.js", "assets/js/emergence.js", "assets/emergence/scope.js", "assets/emergence/scope.css",
                "assets/projects/owlcot.js", "assets/projects/owlcot.css")
 CSS_COMMENT = re.compile(r"/\*.*?\*/", re.S)
-# site.js and emergence.js comments each start their own line (and the file has no template literals), so only whole-line
+# emergence.js comments each start their own line (and the file has no template literals), so only whole-line
 # comments are dropped; a "//" inside a string or regular expression is never at the start of a line.
 JS_COMMENT = re.compile(r"^[ \t]*(?://[^\n]*|/\*.*?\*/[ \t]*)\n", re.S | re.M)
 
@@ -141,15 +143,41 @@ def strip_comments(text, kind):
     return "\n".join(line for line in lines if line) + "\n"
 
 
-def strip_published_comments():
-    """Strip comments from the copies of styles.css and site.js in docs/ (before their hashes are taken)."""
+# Every page pays for these two, so they go through the esbuild that Quarto ships, which makes the script a fifth smaller
+# than taking its comments out does. The stylesheet only loses its spaces: every rule in it stays the source's.
+MINIFIED = {"styles.css": ("--loader=css", "--minify-whitespace"), "assets/js/site.js": ("--loader=js", "--minify")}
+
+
+def find_esbuild():
+    """Return the esbuild beside the Quarto that is rendering, or beside $QUARTO or the quarto on the PATH."""
+    quarto = os.environ.get("QUARTO") or shutil.which("quarto")
+    folders = [os.environ.get("QUARTO_BIN_PATH"), quarto and Path(quarto).resolve().parent]
+    for folder in filter(None, folders):
+        for tool in sorted(Path(folder).glob("tools/**/esbuild*")):
+            if tool.is_file() and os.access(tool, os.X_OK):
+                return tool
+    raise RuntimeError("post-render: Quarto's esbuild was not found; run scripts/setup-agent.sh, or set QUARTO to the quarto command")
+
+
+def minify(text, rel):
+    """Return the text of a MINIFIED file made as small as its options allow. A fault in it stops the render."""
+    run = subprocess.run([str(find_esbuild()), "--charset=utf8", "--log-level=warning", *MINIFIED[rel]],
+                         input=text, capture_output=True, encoding="utf-8")
+    if run.returncode or run.stderr.strip():
+        raise RuntimeError(f"post-render: esbuild could not minify {rel}:\n{run.stderr}")
+    return run.stdout
+
+
+def shrink_published_assets():
+    """Minify the shared files in docs/ and strip comments from the rest (before their hashes are taken)."""
     for rel in CACHE_BUSTED:
         path = DOCS / rel
         if path.is_file():
             text = path.read_text(encoding="utf-8")
-            stripped = strip_comments(text, "css" if rel.endswith(".css") else "js")
-            if stripped != text:
-                path.write_text(stripped, encoding="utf-8")
+            # Always from the source: a render of one page leaves the last copy here, and minifying twice renames again.
+            small = minify((ROOT / rel).read_text(encoding="utf-8"), rel) if rel in MINIFIED else strip_comments(text, "css" if rel.endswith(".css") else "js")
+            if small != text:
+                path.write_text(small, encoding="utf-8")
 
 
 MUSEUM = "assets/emergence"
@@ -747,7 +775,7 @@ def main():
     drop_empty_highlight_pages()
     drop_unused_tooltip_pages()
     prepare_translation_pages()
-    strip_published_comments()
+    shrink_published_assets()
     stamp_museum_modules()
     stamp_museum_modules("assets/projects")
     cache_bust_pages()

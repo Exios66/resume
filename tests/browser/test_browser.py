@@ -2104,6 +2104,132 @@ def test_the_search_links_glass_sits_beside_its_word(site, path):
         page.close()
 
 
+def test_the_header_field_becomes_the_search_pages_field_and_no_other(site):
+    """Submitting the header search hands its box to the search page's; leaving for any other page does not."""
+    browser, base = site
+    context = browser.new_context(viewport={"width": 1280, "height": 800})
+    # Added on load, so it reads the names after the site's own listener has set them.
+    context.add_init_script("""addEventListener('load', () => addEventListener('pageswap', e => {
+        const field = document.querySelector('.nav-search');
+        sessionStorage.named = String(!!e.viewTransition) + ' ' + (field && field.style.viewTransitionName); }));""")
+    page = context.new_page()
+    try:
+        for leave, name in (("search", "search-field"), ("elsewhere", "")):
+            for _ in range(4):  # a busy machine may skip the transition; the names are only set when one runs
+                page.goto(base + "about.html")
+                page.keyboard.press("/")
+                expect(page.get_by_label("Search this site")).to_be_focused()
+                if leave == "search":
+                    page.keyboard.type("EEG")
+                    page.keyboard.press("Enter")
+                    page.wait_for_url("**/search.html?q=EEG")
+                else:
+                    page.evaluate("document.querySelector('.site-nav a[href*=research]').click()")
+                    page.wait_for_url("**/research.html")
+                ran, _, given = page.evaluate("sessionStorage.named").partition(" ")
+                if ran == "true":
+                    break
+            assert ran == "true", "no page transition ran in four tries"
+            assert given == name, (leave, given)
+    finally:
+        context.close()
+
+
+def test_the_forecast_panels_light_follows_the_pointer(site):
+    """The light sits at the pointer's place in the panel, and starts at the stylesheet's own place."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 1000})
+    try:
+        page.goto(base + "index.html")
+        panel = page.locator(".forecast")
+        light = "p => ['--mx', '--my'].map(n => getComputedStyle(p).getPropertyValue(n).trim())"
+        assert panel.evaluate(light) == ["85%", "0px"]
+        panel.scroll_into_view_if_needed()
+        page.wait_for_function(SETTLED)
+        for x, y in ((40, 60), (300, 200)):
+            panel.hover(position={"x": x, "y": y})
+            place = [float(v.removesuffix("px")) for v in panel.evaluate(light)]
+            assert place == pytest.approx([x, y], abs=2), place
+    finally:
+        page.close()
+
+
+def test_the_forecast_panels_light_stays_still_under_reduced_motion(site):
+    """The preference is read as the pointer moves, so turning it on mid-visit stops the light too."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 1000}, reduced_motion="reduce")
+    try:
+        page.goto(base + "index.html")
+        panel = page.locator(".forecast")
+        light = "p => getComputedStyle(p).getPropertyValue('--mx').trim()"
+        panel.hover(position={"x": 40, "y": 60})
+        assert panel.evaluate(light) == "85%"
+        page.emulate_media(reduced_motion="no-preference")
+        panel.hover(position={"x": 200, "y": 60})
+        followed = panel.evaluate(light)
+        assert followed != "85%"
+        page.emulate_media(reduced_motion="reduce")
+        panel.hover(position={"x": 90, "y": 160})
+        assert panel.evaluate(light) == followed
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("change", [{"media": "print"}, {"reduced_motion": "reduce"}, {"forced_colors": "active"}],
+                         ids=["print", "reduced-motion", "forced-colours"])
+def test_the_real_percentage_shows_if_the_page_changes_mid_roll(site, change):
+    """Paper, reduced motion and forced colours show the number itself, never the rolling copy laid over it."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 1000})
+    try:
+        page.goto(base + "index.html")
+        # The roll is held open by never running its clean-up timer, so the check cannot race it.
+        look = """() => { const roll = document.querySelector('.roll'), now = document.querySelector('.is-rolling');
+            return [getComputedStyle(roll).display, getComputedStyle(now).color === 'rgba(0, 0, 0, 0)']; }"""
+        page.evaluate("() => { window.setTimeout = () => 0; document.querySelector('label[for=narrow]').click(); }")
+        assert page.evaluate(look) == ["flex", True]
+        page.emulate_media(**change)
+        assert page.evaluate(look) == ["none", False]
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("engine", ["chromium", "firefox", "webkit"])
+def test_slash_brings_the_search_field_into_view_on_a_scrolled_phone(site, engines, engine):
+    """The header scrolls away on phones, so opening search from the keyboard goes back up to it."""
+    _, base = site
+    page = engines(engine).new_page(viewport={"width": 375, "height": 740})
+    try:
+        page.goto(base + "about.html")
+        page.evaluate("scrollTo(0, 1200)")
+        page.wait_for_function("scrollY > 1000")
+        page.keyboard.press("/")
+        field = page.get_by_label("Search this site")
+        expect(field).to_be_focused()
+        expect(field).to_be_in_viewport(ratio=1)
+    finally:
+        page.close()
+
+
+def test_the_category_menu_closes_from_the_height_it_has_now(site):
+    """The cards follow the menu's edge as it closes, so a menu that rewrapped while open is measured again."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 700, "height": 800}, reduced_motion="reduce")
+    try:
+        page.goto(base + "projects/index.html")
+        button = page.locator(".project-jump button")
+        menu = page.locator("#project-categories")
+        button.click()
+        wide = menu.evaluate("p => p.offsetHeight")
+        page.set_viewport_size({"width": 320, "height": 800})
+        narrow = menu.evaluate("p => p.offsetHeight")
+        assert narrow > wide
+        button.click()
+        assert menu.evaluate("p => p.style.getPropertyValue('--tall')") == str(narrow) + "px"
+    finally:
+        page.close()
+
+
 def test_header_search_leaves_new_tab_clicks_and_tabbing_alone(site):
     """A Ctrl or Command click still opens the search page in a tab, and tabbing out closes the field."""
     browser, base = site

@@ -47,11 +47,14 @@
     doc.addEventListener('click', track);
     doc.addEventListener('auxclick', track);
   })();
-  // Home's forecast panel: the light on its edge follows the pointer (styles.css). Fine pointers only.
+  // Home's forecast panel: the light on its edge follows the pointer (styles.css): a fine pointer,
+  // and never for a visitor who asked for less motion, even if they ask while the page is open.
   try {
     var lit = doc.querySelector(".forecast");
-    if (lit && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    var follows = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    if (lit) {
       lit.addEventListener("pointermove", function (event) {
+        if (!follows.matches) return;
         var box = lit.getBoundingClientRect();
         lit.style.setProperty("--mx", Math.round(event.clientX - box.left) + "px");
         lit.style.setProperty("--my", Math.round(event.clientY - box.top) + "px");
@@ -568,6 +571,9 @@
     function open() {
       if (own) { own.focus(); return; }
       if (bar.classList.contains("is-open")) { input.focus(); return; }
+      // On phones the header scrolls away with the top of the page. Go back up to it at once and before the field
+      // takes focus: WebKit moves to the text cursor by itself, which would cut a smooth scroll short.
+      if (link.getBoundingClientRect().top < 0) window.scrollTo({ top: 0, behavior: "instant" });
       var frame = nav.getBoundingClientRect();
       var from = link.getBoundingClientRect();
       var items = [].filter.call(nav.querySelectorAll(".site-title, .nav-list li"), function (item) {

@@ -39,8 +39,6 @@
   --motion-fast: 150ms;
   --motion-med: 320ms;
   --motion-slow: 420ms;
-  --motion-drift: 24s;
-  --motion-ambient: 16s;
   --motion-theme: 280ms;
   --motion-count: 900ms;
 }
@@ -2010,8 +2008,11 @@ span[translate="no"] { display: contents; }
   /* The move is half done a fifth of the way through its easing, so the swing peaks there; it stays inside a phone's margin. */
   @keyframes vt-arc { 20% { translate: clamp(14px, 3.5vw, 44px) 0; animation-timing-function: cubic-bezier(.3, .2, .3, 1); } }
   #site-search-input { view-transition-name: search-field; }
-
-  /* Forecast figures: a script on the page (index.qmd) lays rolling digits over the real number. */
+}
+/* Forecast figures: a script on the page (index.qmd) lays rolling digits over the real number. On paper, or if the
+   visitor's settings change part-way, the copy goes and the number shows. */
+.roll { display: none; }
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .is-rolling { color: transparent !important; }
   .roll { position: absolute; display: flex; height: 3rem; overflow: hidden; pointer-events: none; font: 450 3rem/1 var(--serif); font-variant-numeric: tabular-nums; color: #83efcf; }
   .roll i { font-style: normal; white-space: pre; animation: digit-roll 520ms var(--motion-ease) both; }

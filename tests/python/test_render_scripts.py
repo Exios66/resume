@@ -545,16 +545,42 @@ class StripCommentsTests(unittest.TestCase):
 
     def test_published_copies_are_stripped_before_hashing(self):
         with tempfile.TemporaryDirectory() as tmp:
-            docs = Path(tmp)
-            (docs / "assets/js").mkdir(parents=True)
-            (docs / "styles.css").write_text("/* c */\nbody{}\n", encoding="utf-8")
-            (docs / "assets/js/site.js").write_text("// c\nrun();\n", encoding="utf-8")
-            with patch.dict(GLOBALS, {"DOCS": docs}):
-                POST["strip_published_comments"]()
+            root = Path(tmp)
+            docs = root / "docs"
+            for folder in (root, docs):
+                (folder / "assets/js").mkdir(parents=True)
+                (folder / "styles.css").write_text("/* c */\nbody{}\n", encoding="utf-8")
+                (folder / "assets/js/site.js").write_text("// c\nrun();\n", encoding="utf-8")
+            (docs / "assets/js/site.js").write_text("stale();\n", encoding="utf-8")  # left by an earlier render
+            (docs / "assets/js/emergence.js").write_text("// c\nconst kept = 1;\n", encoding="utf-8")
+            with patch.dict(GLOBALS, {"DOCS": docs, "ROOT": root}):
+                POST["shrink_published_assets"]()
+            self.assertEqual((docs / "assets/js/emergence.js").read_text(encoding="utf-8"), "const kept = 1;\n")
             self.assertEqual((docs / "styles.css").read_text(encoding="utf-8"), "body{}\n")
             self.assertEqual((docs / "assets/js/site.js").read_text(encoding="utf-8"), "run();\n")
         source = (ROOT / "scripts/build/post-render.py").read_text(encoding="utf-8")
-        self.assertLess(source.index("    strip_published_comments()"), source.index("    cache_bust_pages()"))
+        self.assertLess(source.index("    shrink_published_assets()"), source.index("    cache_bust_pages()"))
+
+    def test_the_shared_files_are_minified_without_changing_what_they_say(self):
+        minify = POST["minify"]
+        css = '/* c */\n.a { color: #ffffff; margin: 0px 0px; }\n.a { width: calc(1px + 2px); }\n.b::after { content: " { x } "; }\n'
+        self.assertEqual(minify(css, "styles.css"),
+                         '.a{color:#ffffff;margin:0px 0px}.a{width:calc(1px + 2px)}.b::after{content:" { x } "}\n')
+        js = '(function () {\n  // a note\n  var longName = "≈ é"; // trailing\n  window.kept = function (word) { return longName + word; };\n})();\n'
+        out = minify(js, "assets/js/site.js")
+        self.assertIn("window.kept", out)
+        self.assertIn('"≈ é"', out)
+        self.assertNotIn("longName", out)
+        self.assertNotIn("a note", out)
+
+    def test_a_script_that_cannot_be_read_stops_the_render(self):
+        with self.assertRaises(RuntimeError):
+            POST["minify"]("function (", "assets/js/site.js")
+
+    def test_a_missing_minifier_stops_the_render(self):
+        with patch.dict("os.environ", {"QUARTO_BIN_PATH": "/nowhere", "QUARTO": "/nowhere/quarto", "PATH": ""}):
+            with self.assertRaises(RuntimeError):
+                POST["minify"]("run();", "assets/js/site.js")
 
 
 class TranslationReadyTests(unittest.TestCase):
