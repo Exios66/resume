@@ -1,5 +1,5 @@
 import { portraitCard } from "./field-guide.js";
-import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js";
+import { returnable, begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js";
 import { compass } from "./compass.js";
 import { hasClock, clockHands } from "./clock.js";
 import { interior, hallAdditions, meshed, gardenPath, roomPath } from "./rooms.js";
@@ -1121,23 +1121,25 @@ void main() { if (undrawn(world,phase,material)) discard; }`;
 export async function renderer(canvas, tiles, portrait, signal) {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
   if (!gl) throw Error("WebGL 2 unavailable");
+  const giveBack = returnable(gl);
   // The wall paintings and aquarium signs need no geometry. Start them alongside the mesh,
   // but wait to decode until the renderer needs the pixels.
   const names = ["murals.webp","moonless.webp","signs.webp"];
   const murals = names.map(() => new Image());
   const release = () => { for (const mural of murals) mural.removeAttribute("src"); };
   // A start that fails or is abandoned at any step (a missing mesh, a museum closed mid-download)
-  // gives its GPU context back at once, so repeated attempts cannot pile up live contexts.
+  // gives back what it made, so repeated attempts cannot pile up on the graphics card.
   try {
     signal.throwIfAborted();
     signal.addEventListener("abort", release, { once:true });
     names.forEach((name,i) => { murals[i].src = new URL(name,import.meta.url); });
     const draw = await build(gl, canvas, tiles, portrait, signal, murals);
     signal.throwIfAborted();
+    draw.close = giveBack;
     return draw;
   } catch (error) {
     release();
-    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    giveBack();
     throw error;
   } finally {
     signal.removeEventListener("abort", release);
@@ -1616,7 +1618,6 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
     waves.release();
     canvas.width=canvas.height=1;
   };
-  draw.close = () => gl.getExtension("WEBGL_lose_context")?.loseContext();
   draw.choose = i => { picked = i; };
   draw.light = () => budget.light;
   draw.poses = () => loaded===7 ? life.poses : swim.poses();
@@ -3076,6 +3077,11 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     pin.remove();
     mark.remove();
     canvas.remove();
+    // The buttons belong to the page and outlive this view. What they still called would keep all of it in memory.
+    for (const button of [pause,feed,play,sail,gaze,rest,identify,...directions]) {
+      button.onclick = button.onpointerdown = button.onpointermove = button.onpointerup = null;
+      button.onpointercancel = button.onlostpointercapture = null;
+    }
     draw.close();
   }
   // The page learns of the failure first, while this view can still leave its room properly.

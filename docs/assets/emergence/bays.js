@@ -2,7 +2,7 @@
 // plinths in their bays; the mailroom's hangs on the west pier, over its letter chute, across from the garden gate.
 import { chute } from "./mailroom.js?v=85c1ba6bd2";
 import { lectern } from "./lectern.js?v=c7a4c69dfb";
-import { lift } from "./lift.js?v=9e132da968";
+import { lift } from "./lift.js?v=8f4bf0d0a8";
 
 // turn: its direction from the centre. r, z and size: the middle of the dial and its breadth, in metres.
 // stand: how far out a visitor steps up to it. clear: how near its foot a visitor may walk. room: what it opens.
