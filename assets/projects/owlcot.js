@@ -1,6 +1,7 @@
 // Plays Hermes's coffee break on a wall of dots. owlcot-scene.js paints each frame small, one
-// pixel to a dot. This file turns brightness into dots, adds the glow and runs the clock. It loads
-// the scene when the reader comes near, so the page opens without it.
+// pixel to a dot. This file turns brightness into dots, adds the glow and runs the clock. Lettering
+// and screens are too fine for dots, so a second canvas over the wall carries them as smooth curves.
+// The scene loads when the reader comes near, so the page opens without it.
 const CELL = 5, ROWS = 90;
 
 const scene = document.querySelector(".projects-owlcot");
@@ -8,6 +9,10 @@ const canvas = scene.querySelector("canvas");
 const brewDots = scene.querySelector(".brew-dots");
 const button = scene.querySelector("button");
 const ctx = canvas.getContext("2d");
+const glass = document.createElement("canvas"), print = glass.getContext("2d");
+glass.className = "owlcot-glass";
+glass.setAttribute("aria-hidden", "true");
+canvas.after(glass);
 const forced = matchMedia("(forced-colors: active)");
 const still = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active), print");
 const systemDark = matchMedia("(prefers-color-scheme: dark)");
@@ -22,7 +27,7 @@ const surface = (width, height, options) => {
   c.width = width; c.height = height;
   return c.getContext("2d", options);
 };
-let film, night, ink, tiles, wall, small, light, blur, elapsed = 0, last, timer;
+let film, night, look, tiles, wall, small, light, blur, mask, printed = [], elapsed = 0, last, timer;
 let paused = false, visible = false, cost = 0;
 
 const rgb = colour => {
@@ -62,8 +67,9 @@ function dotStyles() {
 
 // Every dot is stamped from a tile drawn once: a circle whose size and colour follow its tone.
 function drawTiles() {
-  const {back, dot} = dotStyles();
-  ink = dot(night ? 1 : 0, 0)[0].map(Math.round);
+  look = dotStyles();
+  shades.clear();
+  const {back, dot} = look;
   tiles = [];
   for (let p = 0; p<=PINKS; p++) {
     for (let l = 0; l<TONES; l++) {
@@ -113,36 +119,54 @@ function bloom(data) {
   ctx.restore();
 }
 
-// The signature is too fine for the wall, so it is cut into the plaque in smaller dots. It fades at the wall's left edge.
-const CUT = {1: [.36, .5], 2: [.5, .85], 3: [.58, 1]};
-function engrave({rows, left, top, across, fade, alpha}) {
-  const pitch = across*CELL/rows[0].length, x = left*CELL, y = top*CELL;
-  const edge = ctx.createLinearGradient(0, 0, fade*CELL, 0);
-  edge.addColorStop(0, `rgba(${ink},.2)`); edge.addColorStop(1, `rgb(${ink})`);
-  ctx.save();
-  ctx.fillStyle = edge;
-  for (const [shade, [radius, strength]] of Object.entries(CUT)) {
-    ctx.globalAlpha = alpha*strength;
-    ctx.beginPath();
-    rows.forEach((row, j) => {
-      for (let i = 0; i<row.length; i++) if (row[i]===shade) {
-        const cx = x+(i+.5)*pitch, cy = y+(j+.5)*pitch;
-        ctx.moveTo(cx+radius*pitch, cy); ctx.arc(cx, cy, radius*pitch, 0, Math.PI*2);
-      }
-    });
-    ctx.fill();
+// The colour on the glass for a tone of the wall, or for a colour of its own.
+const shades = new Map();
+function shade(value, alpha, pink) {
+  const key = value+"/"+pink;
+  if (!shades.has(key)) {
+    let [colour, strength] = typeof value==="string" ? [rgb(value), 1] : look.dot(value, pink);
+    // Readers who set their own colours get those: their brightest, their darkest and the grey between.
+    if (typeof value==="string" && forced.matches) {
+      const bright = (colour[0]+colour[1]+colour[2])/765, end = bright>.7 ? 1 : bright<.2 ? 0 : .5;
+      [colour, strength] = look.dot(end, 0);
+    }
+    shades.set(key, blend(look.back, colour, Math.min(1, strength*8)).map(Math.round).join());
   }
-  ctx.restore();
+  return `rgba(${shades.get(key)},${alpha})`;
+}
+
+// Draws the fine print, then keeps only what the wall shows of it: the blue of each dot says how much.
+function press(prints, data) {
+  const {count} = wall, size = glass.width/count, veil = mask.frame.data;
+  for (const spot of printed) print.clearRect(...spot);
+  printed = [];
+  if (!prints.length) return;
+  // It stays legible a little longer than the wall where the corners fall away.
+  for (let i = 0; i<veil.length; i += 4) veil[i+3] = 1.6*data[i+2];
+  mask.ctx.putImageData(mask.frame, 0, 0);
+  for (const part of prints) {
+    const left = Math.max(0, Math.floor(part.left)-1), top = Math.max(0, Math.floor(part.top)-1);
+    const wide = Math.min(count, Math.ceil(part.left+part.width)+1)-left, high = Math.min(ROWS, Math.ceil(part.top+part.height)+1)-top;
+    if (wide<=0 || high<=0) continue;
+    const spot = [left*size, top*size, wide*size, high*size];
+    print.save();
+    print.beginPath(); print.rect(...spot); print.clip();
+    part.draw(print, shade, size, surface);
+    print.globalCompositeOperation = "destination-in";
+    print.drawImage(mask.ctx.canvas, left, top, wide, high, ...spot);
+    print.restore();
+    printed.push(spot);
+  }
 }
 
 function draw(time) {
   const dots = ".".repeat(still.matches ? 3 : 1+Math.floor(time/500)%3);
   if (brewDots.textContent!==dots) brewDots.textContent = dots;
-  const signature = film.paint(small, wall.count, ROWS, time, night);
+  const prints = film.paint(small, wall.count, ROWS, time, night);
   const {data} = small.getImageData(0, 0, wall.count, ROWS);
   stamp(data);
   if (night && !forced.matches) bloom(data);
-  if (signature) engrave(signature);
+  press(prints, data);
 }
 
 function refresh() {
@@ -154,10 +178,19 @@ function refresh() {
   // The last column can run past the frame, which clips it.
   canvas.style.width = css ? css+"px" : "";
   canvas.style.aspectRatio = count+" / "+ROWS;
+  // The glass is as sharp as the reader's screen, up to twice the wall.
+  const sharp = Math.min(2, Math.max(1, (css || scene.clientWidth)*devicePixelRatio/canvas.width));
+  glass.width = Math.round(canvas.width*sharp);
+  glass.height = Math.round(canvas.height*sharp);
+  printed = [];
+  glass.style.width = canvas.style.width;
+  glass.style.aspectRatio = canvas.style.aspectRatio;
   small = surface(count, ROWS, {willReadFrequently: true});
   blur = surface(count>>2, ROWS>>2);
   const glow = surface(count, ROWS);
   light = {ctx: glow, frame: glow.createImageData(count, ROWS)};
+  const veil = surface(count, ROWS);
+  mask = {ctx: veil, frame: veil.createImageData(count, ROWS)};
   const image = ctx.createImageData(canvas.width, canvas.height);
   wall = {count, image, pixels: new Uint32Array(image.data.buffer), seen: new Int16Array(count*ROWS).fill(-1)};
   draw(still.matches ? film.poster : elapsed);
