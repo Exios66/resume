@@ -205,9 +205,14 @@ class PostRenderTests(unittest.TestCase):
         page = drop(tag + button + after + end)
         self.assertEqual(page, tag.replace("<script ", "<script defer ") + button + after + end)
         self.assertEqual(drop(page), page)
-        # A script written some other way is not cut, and keeps its library.
+        # A script written some other way may need the library at once: nothing changes, with or without a button.
         odd = tag + '<script id="quarto-html-after-body">new window.ClipboardJS(".x")</script>'
-        self.assertEqual(drop(odd), odd.replace("<script src", "<script defer src", 1))
+        for page in (odd, button + odd):
+            self.assertEqual(drop(page), page)
+        # The same tag shown as text, in a box or a comment, is the author's. Only the real one goes, or waits.
+        for shown in (f"<textarea>{tag}</textarea>", f"<!-- {tag} -->"):
+            self.assertEqual(drop(shown + tag + after + end), shown)
+            self.assertEqual(drop(shown + tag + button + after + end), shown + tag.replace("<script ", "<script defer ") + button + after + end)
 
     def test_annotation_handler_only_where_code_is_annotated(self):
         drop = POST["drop_unused_annotations"]

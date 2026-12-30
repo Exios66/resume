@@ -404,7 +404,8 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     if (moving && duration && !start) start = now;
     // Ease in and out: the run falls in from its first sample and settles on its last loops.
     const progress = moving && duration ? smooth((now - start) / duration) : 1;
-    if (moving && progress === 1) phase += Math.min(48, now - last) / 1000;
+    // A stall moves the lights on by one long frame. rest never leaves 60 ms between two on a steady screen of 34 Hz or more.
+    if (moving && progress === 1) phase += Math.min(60, now - last) / 1000;
     last = now;
     draw(progress, moving);
     // Reading calm.matches above updates the browser's copy of it, and a change read first sends no change event,

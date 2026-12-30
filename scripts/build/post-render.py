@@ -623,13 +623,13 @@ def clean_quarto_whitespace(text):
     return edit_after_body(text, trim)
 
 
-COPY_ASSET = re.compile(r'([ \t]*<script )(src="[^"]*site_libs/clipboard/clipboard\.min\.js"></script>\n?)')
+COPY_ASSET = re.compile(r'<script (?=src="[^"]*site_libs/clipboard/clipboard\.min\.js"></script>)[^>]*></script>\n?')
 COPY_BUTTON = re.compile(r"""<button\b[^>]*\bcode-copy-button\b""")
 
 # The after-body script's copy code, from its first helper to the handler of the source-code window.
 COPY_SETUP = re.compile(r"[ \t]*const isCodeAnnotation = .*?clipboardModal\.on\('success', onCopySuccess\);\n[ \t]*\}\n", re.S)
 EMPTY_AFTER_BODY = re.compile(
-    r'[ \t]*<script id="quarto-html-after-body"[^>]*>\s*window\.document\.addEventListener\("DOMContentLoaded", '
+    r'<script id="quarto-html-after-body"[^>]*>\s*window\.document\.addEventListener\("DOMContentLoaded", '
     r"function \(event\) \{\s*\}\);\s*</script>\n?")
 
 
@@ -637,13 +637,19 @@ def drop_unused_copy(text):
     """Remove Quarto's copy-to-clipboard library and its setup from a page with no code to copy.
 
     Where there is a button, the library is deferred: it runs before the DOMContentLoaded that sets it up, and no longer
-    holds up the first paint.
+    holds up the first paint. A page that names the library anywhere else may need it at once, and is left as it is.
     """
-    if not COPY_BUTTON.search(text):
-        without = edit_after_body(text, lambda body: COPY_SETUP.sub("", body, count=1))
-        if "ClipboardJS" not in without:
-            return EMPTY_AFTER_BODY.sub("", COPY_ASSET.sub("", without))
-    return COPY_ASSET.sub(r"\1defer \2", text)
+    without = edit_after_body(text, lambda body: COPY_SETUP.sub("", body, count=1))
+    if "ClipboardJS" in without:
+        return text
+    if COPY_BUTTON.search(text):
+        library = element(text, COPY_ASSET)
+        return text[:library.start()] + "<script defer " + text[library.start() + len("<script "):] if library else text
+    for unused in (COPY_ASSET, EMPTY_AFTER_BODY):
+        match = element(without, unused)
+        if match:
+            without = without[:match.start()].rstrip(" \t") + without[match.end():]
+    return without
 
 
 def drop_unused_tooltip_pages():

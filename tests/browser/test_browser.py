@@ -7171,6 +7171,49 @@ def test_the_museum_page_rests_when_nothing_needs_drawing(site):
         page.close()
 
 
+@pytest.mark.parametrize("rate", [36, 60, 90])
+def test_the_settled_sky_keeps_its_speed_at_every_refresh_rate(site, rate):
+    """Drawn at some 30 frames a second, the lights still take 48 seconds to go round on a screen of any refresh rate, while
+    a long stall moves them on by no more than a moment. The frames come from a clock the test turns itself."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 740})
+    try:
+        page.add_init_script("""(() => { let queue = new Map(), id = 0, now = 1000;
+            window.requestAnimationFrame = f => (queue.set(++id, f), id);
+            window.cancelAnimationFrame = n => queue.delete(n);
+            window.turn = ms => { now += ms; const due = queue; queue = new Map(); for (const f of due.values()) f(now); };
+            window.lights = [];
+            const glow = CanvasRenderingContext2D.prototype.createRadialGradient;
+            CanvasRenderingContext2D.prototype.createRadialGradient = function (...a) { if (this.canvas.isConnected) lights.push([a[0], a[1]]); return glow.apply(this, a); };
+        })()""")
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.wait_for_function("() => { turn(16); return document.querySelector('.motion')?.checkVisibility() && !document.querySelector('.departure'); }", timeout=20000, polling=20)
+        seen = page.evaluate("""rate => {
+            const at = () => lights.slice(-8), apart = (a, b) => Math.max(...a.map(([x, y], i) => Math.hypot(x-b[i][0], y-b[i][1])));
+            const run = seconds => { for (let i = 0; i < seconds*rate; i++) turn(1000/rate); };
+            run(20);
+            const from = at(), drawn = lights.length;
+            run(24);
+            const half = at(), frames = (lights.length-drawn)/8/24;
+            run(24);
+            const round = at();
+            turn(60000);
+            // Where the lights are after a minute's stall, found again among the places they pass on the next round.
+            const after = at(), first = lights.length;
+            run(48);
+            const passed = Array.from({ length: (lights.length-first)/8 }, (_, i) => lights.slice(first+8*i, first+8*i+8));
+            const start = passed.map(place => apart(place, round)), stop = passed.map(place => apart(place, after));
+            const when = list => list.indexOf(Math.min(...list))*48/passed.length, jump = (when(stop)-when(start)+48)%48;
+            return { frames, half: apart(from, half), round: apart(from, round), stall: Math.min(jump, 48-jump) };
+        }""", rate)
+        assert seen["frames"] <= 31, seen
+        assert seen["half"] > 20 and seen["round"] < 8, seen
+        assert seen["stall"] < .2, seen
+    finally:
+        page.close()
+
+
 def test_sky_rotation_keeps_its_first_pointer(site):
     """A second finger neither turns the sky nor ends the first finger's drag."""
     browser, base = site
