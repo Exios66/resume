@@ -1,12 +1,13 @@
-Performance pass, 30 December 2026. Chromium on Linux, software graphics, no phone. Before: main at 70f524fe.
+Performance pass, 30 December 2026. Chromium on Linux, software graphics, no phone. Downloads: main at 9c53ef84 against
+d3446b20. Processor time: main at 70f524fe against eabee2dd; the later commits do not change that code.
 
 Downloads, gzip bytes                       before     after
-  Museum scripts and stylesheet            404,651   304,777
+  Museum scripts and stylesheet            404,550   305,013
   Projects scene                            46,357    33,907
   Shared and museum-page scripts (js/)      11,563    10,927
   Home, HTML                                14,209    13,466
   Projects index, HTML                      25,212    24,458
-  Museum page, first load                   152 KB    142 KB   (target 150)
+  Museum page, first load                   149.4 KB  141.8 KB (target 150)
 Pages that load the copy library            50 of 50  11 of 50, deferred
 
 Processor time
@@ -20,3 +21,14 @@ MapReduce used 676 ms because its demo video was playing on screen, as intended.
 
 Kept: Quarto's own stylesheet (3.3 KB). Without it 48 of 100 page views changed.
 Not measured: real phones, a real graphics card, Safari itself.
+
+Wave room sound, six random performances each, measured as test_museum_sound_stays_gentle does (main: three)
+                                         limit     main             now
+  Splash, peak                           < -10 dB  -5.0 to -4.6     -12.5 to -11.8
+  Splash, share at 2 to 5 kHz            < 0.5%    1.6 to 2.1%      0.01% or less
+  At the steps on a phone speaker
+    steady hiss                          < -43 dB  -35.8 to -35.3   -47.6 to -45.1
+    treble noise                         < -48 dB  -34.2 to -33.5   -51.5 to -48.7
+wave-room-before.mp3 and wave-room-after.mp3: 12 seconds at the pool steps, with the water touched at 5 s and 8 s.
+
+Pictures: main on the left (or above), this branch on the right (or below). The lights in the sky move, so they differ.
