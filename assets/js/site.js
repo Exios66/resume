@@ -47,20 +47,6 @@
     doc.addEventListener('click', track);
     doc.addEventListener('auxclick', track);
   })();
-  // Home's forecast panel: the light on its edge follows the pointer (styles.css): a fine pointer,
-  // and never for a visitor who asked for less motion, even if they ask while the page is open.
-  try {
-    var lit = doc.querySelector(".forecast");
-    var follows = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
-    if (lit) {
-      lit.addEventListener("pointermove", function (event) {
-        if (!follows.matches) return;
-        var box = lit.getBoundingClientRect();
-        lit.style.setProperty("--mx", Math.round(event.clientX - box.left) + "px");
-        lit.style.setProperty("--my", Math.round(event.clientY - box.top) + "px");
-      }, { passive: true });
-    }
-  } catch (e) {}
 
   // Charts wider than a phone ship a second, narrow drawing in a <template>. Below
   // the breakpoint it replaces the wide drawing, so the plot fits without sideways
@@ -648,7 +634,7 @@
       void toggle.offsetWidth;
       toggle.classList.add("is-swapping");
       clearTimeout(timer);
-      timer = setTimeout(function () { toggle.classList.remove("is-swapping"); }, 480);
+      timer = setTimeout(function () { toggle.classList.remove("is-swapping"); }, 400);
     });
   })();
 

@@ -75,7 +75,7 @@ Can an AI assistant be given real tools without being trusted? At a fictional in
 My capstone started with 3,302 documents, public records and synthetic insurance claims. I used them to study when a small classifier could sort incoming mail and when a larger model was worth the cost.
 
 - **The data.** [Mailroom Corpus EDA](mailroom-corpus-eda.qmd) builds the 3,302-document corpus behind Digital Mailroom, with a record of where every label came from and labels kept out of the text a model reads. Mailroom ML re-splits it by document for training.
-- **The design.** [Digital Mailroom](digital-mailroom.qmd), my capstone with American Family Insurance, is designed to send each document to the cheapest step that can handle it, and scores the routing by fixed rules.
+- **The design.** [Digital Mailroom](digital-mailroom.qmd), my master's capstone, is designed to send each document to the cheapest step that can handle it, and scores the routing by fixed rules.
 - **The model.** [Mailroom ML](mailroom-ml.qmd) trains a ModernBERT classifier whose calibrated confidence decides which documents can skip the LLM.
 - **The service.** [Mailroom Reloaded](mailroom-reloaded.qmd) rebuilds the design so that code, not a model, owns the control flow. A clean text document costs exactly two LLM calls. It has no accuracy or cost results yet.
 - **The no-training baseline.** [RVL-CDIP Classifier](rvl-cdip-classifier.qmd) asks how far a general vision LLM gets on the standard benchmark with only a prompt, and what each page costs.
@@ -86,7 +86,7 @@ My capstone started with 3,302 documents, public records and synthetic insurance
 ::: {.cards .cards-wide}
 ::: {.card cover="digital-mailroom"}
 ### [Digital Mailroom](digital-mailroom.qmd)
-[Document routing · capstone with American Family Insurance]{.kicker}
+[Document routing · industry capstone]{.kicker}
 
 I built five Python packages to sort claims, contracts, merger agreements, corporate records and correspondence. One of them is a LangGraph pipeline that sends each document to the right extraction step, or to a person when it is unsure. On 1,000 labeled documents from my Mailroom Dataset, the production sorter (qwen3.7-flash) was 99.8% accurate for $0.83 but let 2 errors through unreviewed. Haiku 5.5 was 98.3% accurate for $5.02 and sent 593 documents to review, at confidence cutoffs set for qwen3.7-flash.
 

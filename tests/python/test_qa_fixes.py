@@ -182,5 +182,39 @@ class ThemeToggleTests(unittest.TestCase):
         self.assertIn("<li hidden>", (ROOT / "scripts/filters/site.lua").read_text(encoding="utf-8"))
 
 
+class CalmMotionTests(unittest.TestCase):
+    """The interface's own motion stays quiet: nothing overshoots, loops or lasts longer than 420 ms, delay included."""
+
+    @staticmethod
+    def faults(css):
+        css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+        found = ["infinite"] if "infinite" in css else []
+        for x1, y1, x2, y2 in re.findall(r"cubic-bezier\(([^,]+),([^,]+),([^,]+),([^)]+)\)", css):
+            if not (0 <= float(y1) <= 1 and 0 <= float(y2) <= 1):
+                found.append(f"overshoot {y1},{y2}")
+        for name, size in re.findall(r"(--motion-\w+): (\d+)ms", CSS):
+            css = css.replace(f"var({name})", size + "ms")
+        for value in re.findall(r"(?:transition|animation): ([^;}]+)", css):
+            for part in re.split(r",(?![^(]*\))", value):
+                # A stagger, calc(120ms + var(--i, 0) * 35ms), counts with its fourth item.
+                part = re.sub(r"calc\((?:(\d+)ms \+ )?var\(--i(?:, 0)?\) \* (\d+)ms\)",
+                              lambda m: f"{int(m[1] or 0) + 3 * int(m[2])}ms", part)
+                total = sum(float(n) * (1 if unit == "ms" else 1000)
+                            for n, unit in re.findall(r"(?<![\w.])(\d*\.?\d+)(ms|s)\b", part))
+                if total > 420:
+                    found.append(f"{total:.0f} ms: {part.strip()}")
+        return found
+
+    def test_interface_motion_is_brief_and_never_bounces(self):
+        section = CSS[CSS.index("Interface motion ------"):]
+        self.assertIn("animation:", section)
+        self.assertEqual(self.faults(section[section.index("*/") + 2:]), [])
+
+    def test_the_check_sees_each_fault(self):
+        for css in ("a { animation: x 1s infinite; }", "a { transition: width 100ms cubic-bezier(.3, 1.2, .4, 1); }",
+                    "a { transition: color 100ms, width 400ms ease 40ms; }", "a { animation: x var(--motion-count); }"):
+            self.assertNotEqual(self.faults(css), [], css)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -308,7 +308,7 @@ p { margin: 0 0 12px; }
    tables, charts, figures and headings keep the full 720px column, as do images set in a paragraph and rows
    of tags, chips, buttons and navigation. The home page has its own frame; the résumé keeps its full-width document layout. */
 @media (min-width: 721px) {
-  .page:not(.home, .resume-page) :is(p, ul, ol, dl, blockquote):not(nav *, .sample-doc > p, :has(> .tag, > .chip, > .btn, > img, > a > img)) { max-width: 37em; }
+  .page:not(.home, .resume-page) :is(p, ul, ol, dl, blockquote):not(nav *, .museum-door *, .sample-doc > p, :has(> .tag, > .chip, > .btn, > img, > a > img)) { max-width: 37em; }
   /* A caveat box ends where its prose ends, so no tinted strip runs empty beside the text. */
   .page:not(.home, .resume-page) .caveat { max-width: calc(37em + 36px); }
 }
@@ -1154,34 +1154,75 @@ a.chip:focus-visible {
   .explore a.explore-card { border: none; padding: 0 0 .4rem; }
 }
 
-/* The door to the Museum of Emergence (partials/emergence/_door.qmd): three arched windows, one to a room, standing
-   on the lower edge of the card as an arcade stands on its floor. */
+/* The door to the Museum of Emergence (partials/emergence/_door.qmd): what it is and the way in, then three rooms
+   behind arched windows, then what is on each floor. */
 .museum-door {
-  /* The words' column is never narrower than its heading, which stays on one line. */
-  display: grid; grid-template-columns: minmax(min-content, 1fr) minmax(0, 1.12fr); gap: 32px;
-  margin: 56px 0 8px; padding: 28px 28px 0; overflow: hidden;
-  border: 1px solid var(--rule); border-bottom: 3px solid var(--brand); border-radius: 14px 14px 0 0;
+  position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 12px;
+  margin: 56px 0 8px; padding: 26px 28px 22px; overflow: hidden;
+  border: 1px solid var(--rule); border-radius: 14px;
   background: var(--paper); box-shadow: var(--shadow);
 }
-.museum-door-text { align-self: center; padding-bottom: 28px; }
-.page .museum-door h2 { margin: 0 0 .5rem; border: 0; padding: 0; white-space: nowrap; }
-.museum-door p { margin: 0 0 1.1rem; }
+.page .museum-door h2 { margin: 0 0 .5rem; border: 0; padding: 0; }
+.museum-door p { margin: 0 0 1.1rem; text-wrap: pretty; }
 .museum-door p:last-child { margin: 0; }
-.arcade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; min-height: 236px; }
-.arcade img {
-  /* As tall as the words beside them, whatever their own height. */
-  display: block; width: 100%; height: 0; min-height: 100%; object-fit: cover; margin: 0;
+/* The whole card is the way in, as on the project cards. A filter or a transform on the button would shrink its area
+   back to the button as soon as the pointer arrived, so the windows light up instead. Their own filter lifts them, so the
+   area is lifted over them. */
+.museum-door .btn { position: static; }
+.museum-door .btn.primary:hover { filter: none; transform: none; }
+.museum-door .btn::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 13px; }
+.museum-door:is(:hover, :focus-within) { border-color: color-mix(in srgb, var(--brand) 55%, var(--rule)); }
+.museum-door-lede { display: block; font: 500 1.2rem/1.42 var(--serif); font-optical-sizing: auto; text-wrap: balance; }
+.museum-door-note { display: block; color: var(--muted); font-size: .875rem; line-height: 1.5; }
+@media (min-width: 641px) {
+  /* The button stands beside the words, so that the windows start higher. */
+  .page:not(.gallery) .museum-door-way { display: grid; grid-template-columns: minmax(0, 1fr) max-content; align-items: center; gap: 4px 32px; }
+  .page:not(.gallery) .museum-door-way p { margin: 0; }
+  .museum-door-way p:has(> .btn) { grid-area: 1 / 2 / span 2; }
+}
+/* What is on each floor, like the board beside a museum's stairs. */
+.museum-door-plan { order: 1; border-top: 1px solid var(--rule); margin-top: 6px; padding-top: 14px; }
+.museum-door-plan dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline; gap: 4px 24px; margin: 0; }
+.museum-door-plan dt:not(:first-child), .museum-door-plan dt:not(:first-child) + dd { margin-top: 8px; }
+.museum-door-plan dt { font: 550 1.1rem/1.3 var(--serif); font-optical-sizing: auto; }
+.museum-door-plan dd { grid-column: 2; margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.5; text-wrap: pretty; }
+.museum-door-plan dd p { margin-bottom: 0; }
+.museum-door-plan strong { color: var(--ink); font-weight: 600; }
+/* Three rooms behind an arcade. Its floor is the line over the names, a step wider than the windows at each end. */
+.arcade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 8px -6px 0; }
+/* The windows share their two rows, so that rounding cannot set one stretch of the floor a pixel lower than the next. */
+.page .arcade figure { display: grid; grid-row: span 2; grid-template: subgrid / minmax(0, 1fr); margin: 0; }
+.page .arcade img {
+  display: block; width: calc(100% - 12px); height: auto; aspect-ratio: 4 / 5; object-fit: cover; margin: 0 6px;
   border: 1px solid color-mix(in srgb, var(--brand) 55%, var(--rule)); border-bottom: 0; border-radius: 999px 999px 0 0;
   transition: filter var(--motion-med) var(--motion-ease);
 }
+.page .arcade figcaption { margin: 0 -.5px; border-top: 3px solid var(--brand); padding: 10px 4px 0; line-height: 1.3; text-align: center; }
 .museum-door:has(.btn:is(:hover, :focus-visible)) .arcade img { filter: brightness(1.16); }
+/* Research is a wider page: there the windows stand beside the opening, and the plan of the floors runs under both. */
+@media (min-width: 940px) {
+  .gallery .museum-door { grid-template: auto 1fr auto / minmax(0, 5fr) minmax(0, 6fr); gap: 18px 44px; padding-bottom: 24px; }
+  .gallery .museum-door-intro, .gallery .museum-door-way { grid-column: 1; }
+  .gallery .arcade { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin-top: 0; }
+  .gallery .museum-door-plan { grid-column: 1 / -1; grid-row: 3; margin-top: 0; padding-top: 16px; }
+}
 @media (max-width: 640px) {
-  .museum-door { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 22px 18px 0; }
-  .museum-door-text { padding-bottom: 22px; }
-  .museum-door .btn { display: block; text-align: center; }
-  .page .museum-door h2 { white-space: normal; }
-  .arcade { min-height: 0; }
-  .arcade img { height: auto; min-height: 0; aspect-ratio: 330 / 470; }
+  /* The opening, the way in and the windows, so that a phone shows the card at a glance. Of the plan only the names of
+     the rooms to rest in stay, as one quiet sentence. */
+  .museum-door { row-gap: 14px; padding: 22px 18px 16px; }
+  .museum-door-lede { font-size: 1.16rem; line-height: 1.4; }
+  .museum-door p { margin-bottom: 14px; }
+  .museum-door p:has(> .btn) { margin-bottom: 0; }
+  .museum-door .btn { display: flex; }
+  .museum-door :is(.museum-door-note, .museum-door-detail, .museum-door-plan :is(dt, dd):not(dt:last-of-type, dt:last-of-type ~ dd)) { display: none; }
+  .museum-door-plan { border: 0; margin: 0; padding: 0; text-align: center; text-wrap: balance; }
+  .museum-door-plan dl { display: block; font-size: .85rem; line-height: 1.5; color: var(--muted); }
+  .museum-door-plan :is(dt, dd, dd p) { display: inline; margin: 0; font: inherit; color: inherit; }
+  .museum-door-plan dt::after { content: ": "; }
+  .museum-door-plan strong { color: inherit; font-weight: inherit; white-space: nowrap; }
+  .museum-door-plan dd:not(:last-child) strong::after { content: ","; }
+  .arcade { margin-inline: -5px; }
+  .page .arcade img { width: calc(100% - 10px); margin-inline: 5px; }
 }
 @media print { .museum-door { display: none; } }
 
@@ -1816,7 +1857,7 @@ span[translate="no"] { display: contents; }
 }
 .field-label { letter-spacing: .09em; text-transform: uppercase; }
 .forecast {
-  position: relative; --mx: 85%; --my: 0px; /* the light on its edge (Interface motion) follows the pointer */
+  position: relative;
   background: radial-gradient(ellipse at top right, #12464b, transparent 65%), #09282e;
   color: #fff; padding: clamp(22px, 4vw, 46px); border-radius: 24px;
 }
@@ -1923,8 +1964,9 @@ span[translate="no"] { display: contents; }
 }
 
 /* ---------- Interface motion ----------
-   Search stretches out of its icon, icons swap along arcs, the phone's category menu pours out of its button and
-   buttons follow one another. Each rule below the static ones needs a visitor who has not asked for less motion. */
+   Quiet by rule: a movement answers something the visitor did, is over within 420 ms,
+   never overshoots, never loops and never follows the pointer. Search stretches out of its icon, the theme icons swap
+   along an arc, the phone's category menu opens from its button. Each needs a visitor who has not asked for less motion. */
 .nav-link[data-search-shortcut]::after {
   /* ::before is the current page's pill, so the glass is ::after, ordered first. */
   content: ""; order: -1; width: 1.15em; height: 1.15em; margin-inline-end: 6px; flex: none; background: currentColor;
@@ -1962,7 +2004,7 @@ span[translate="no"] { display: contents; }
   @supports (mask-composite: exclude) {
     .forecast::before {
       content: ""; position: absolute; inset: 0; padding: 1.5px; border-radius: inherit; pointer-events: none;
-      background: radial-gradient(22rem circle at var(--mx) var(--my), #83efcf, transparent 70%);
+      background: radial-gradient(22rem circle at 85% 0, #83efcf, transparent 70%);
       mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
     }
   }
@@ -1971,42 +2013,31 @@ span[translate="no"] { display: contents; }
 @media print { .nav-search { display: none; } }
 
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  :root { --motion-spring: cubic-bezier(.3, 1.2, .4, 1); }
   /* Closing: the field shrinks back to the link, then the link returns with its neighbours, nearest first. */
   .nav-search { transition: width 260ms var(--motion-ease), visibility 0s 260ms, box-shadow 200ms; }
-  .nav-search.is-open { transition: width var(--motion-slow) var(--motion-spring), box-shadow var(--motion-slow); }
+  .nav-search.is-open { transition: width var(--motion-med) var(--motion-ease), box-shadow var(--motion-med); }
   .nav-search :is(circle, path) { transition: stroke-dashoffset var(--motion-med) var(--motion-ease), stroke-dasharray var(--motion-med) var(--motion-ease); }
   .nav-search input { opacity: 0; transition: opacity 90ms; }
-  .nav-search.is-open input { opacity: 1; transition: opacity 200ms 140ms; }
-  /* The icon starts where the link's glass is and hops along an arc to the field's far end. */
+  .nav-search.is-open input { opacity: 1; transition: opacity 160ms 100ms; }
+  /* The icon starts where the link's glass is and slides to the field's far end. */
   .nav-search button { translate: calc(44px - var(--from)); transition: translate 260ms var(--motion-ease), color .15s; }
-  .nav-search.is-open button { translate: 0; transition: translate var(--motion-slow) var(--motion-ease), color .15s; }
-  .nav-search.is-open .icon { animation: icon-hop var(--motion-slow) ease-in-out; }
-  @keyframes icon-hop { 45% { transform: translateY(-6px) rotate(-14deg); } }
-  :is(.site-title, .nav-list li) { transition: opacity 180ms calc(120ms + var(--i, 0) * 35ms), translate 240ms var(--motion-ease) calc(120ms + var(--i, 0) * 35ms); }
-  .is-under { translate: -10px; transition: opacity 90ms calc(var(--i) * 20ms), translate 160ms calc(var(--i) * 20ms), visibility 0s 250ms; }
+  .nav-search.is-open button { translate: 0; transition: translate var(--motion-med) var(--motion-ease), color .15s; }
+  :is(.site-title, .nav-list li) { transition: opacity 180ms calc(100ms + var(--i, 0) * 20ms); }
+  .is-under { transition: opacity 90ms calc(var(--i) * 20ms), visibility 0s 250ms; }
 
-  /* Theme: both icons turn about a point under the button, so one sets as the other rises past its mark and settles. */
+  /* Theme: both icons turn about a point under the button, so one sets as the other rises. */
   .theme-toggle { overflow: hidden; }
-  .theme-toggle.is-swapping > span { display: grid !important; grid-area: 1 / 1; transform-origin: 50% 260%; animation: icon-rise 380ms var(--motion-ease) 90ms both; }
+  .theme-toggle.is-swapping > span { display: grid !important; grid-area: 1 / 1; transform-origin: 50% 260%; animation: icon-rise var(--motion-med) var(--motion-ease) 60ms both; }
   .theme-toggle.is-swapping > span[hidden] { animation: icon-set 240ms ease-in both; }
-  @keyframes icon-set { 25% { transform: rotate(-7deg); } to { transform: rotate(75deg); } }
-  @keyframes icon-rise { from { transform: rotate(-75deg); } 65% { transform: rotate(9deg); } }
+  @keyframes icon-set { to { transform: rotate(75deg); } }
+  @keyframes icon-rise { from { transform: rotate(-75deg); } }
 
   /* The hero's buttons rise in turn behind the page's own entrance (site.js, once per arrival). */
-  .page.is-entered .hero .btn { animation: btn-rise var(--motion-slow) var(--motion-spring) both; }
-  .page.is-entered .hero .btn:nth-of-type(2) { animation-delay: 80ms; }
-  .page.is-entered .hero .btn:nth-of-type(3) { animation-delay: 160ms; }
-  @keyframes btn-rise { from { translate: 0 18px; } }
+  .page.is-entered .hero .btn { animation: btn-rise var(--motion-med) var(--motion-ease) both; }
+  .page.is-entered .hero .btn:nth-of-type(2) { animation-delay: 40ms; }
+  .page.is-entered .hero .btn:nth-of-type(3) { animation-delay: 80ms; }
+  @keyframes btn-rise { from { translate: 0 8px; } }
 
-  /* From a card into its case study, the title and drawing swing out and back while the browser moves them straight. */
-  ::view-transition-old(page-title), ::view-transition-old(page-cover) { animation: vt-out var(--motion-slow) both, vt-arc var(--motion-slow) ease-out; mix-blend-mode: plus-lighter; }
-  ::view-transition-new(page-title), ::view-transition-new(page-cover) { animation: vt-show var(--motion-slow) both, vt-arc var(--motion-slow) ease-out; mix-blend-mode: plus-lighter; }
-  ::view-transition-new(page-title):only-child, ::view-transition-new(page-cover):only-child { animation: vt-show var(--motion-med) both; }
-  ::view-transition-old(page-cover):only-child { animation: vt-out var(--motion-fast) both; }
-  @keyframes vt-show { from { opacity: 0; } }
-  /* The move is half done a fifth of the way through its easing, so the swing peaks there; it stays inside a phone's margin. */
-  @keyframes vt-arc { 20% { translate: clamp(14px, 3.5vw, 44px) 0; animation-timing-function: cubic-bezier(.3, .2, .3, 1); } }
   #site-search-input { view-transition-name: search-field; }
 }
 /* Forecast figures: a script on the page (index.qmd) lays rolling digits over the real number. On paper, or if the
@@ -2015,35 +2046,21 @@ span[translate="no"] { display: contents; }
 @media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .is-rolling { color: transparent !important; }
   .roll { position: absolute; display: flex; height: 3rem; overflow: hidden; pointer-events: none; font: 450 3rem/1 var(--serif); font-variant-numeric: tabular-nums; color: #83efcf; }
-  .roll i { font-style: normal; white-space: pre; animation: digit-roll 520ms var(--motion-ease) both; }
-  .roll i + i { animation-delay: 70ms; }
+  .roll i { font-style: normal; white-space: pre; animation: digit-roll 360ms var(--motion-ease) both; }
+  .roll i + i { animation-delay: 60ms; }
   @keyframes digit-roll { from { translate: 0 var(--y); } }
 }
 @media screen and (max-width: 720px) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  /* The category menu: --top and --low are how wide its upper and lower edges are, --drop how far it has come out.
-     The lower edge leads on the way out and the upper edge, by the arrow, on the way back: a genie and its lamp. */
-  @property --top { syntax: "<number>"; inherits: false; initial-value: 1; }
-  @property --low { syntax: "<number>"; inherits: false; initial-value: 1; }
-  @property --drop { syntax: "<number>"; inherits: false; initial-value: 1; }
-  .project-jump button::after { transition: transform var(--motion-med) var(--motion-spring); }
-  .project-jump p {
-    --a: calc(1 - var(--top)); --b: calc(1 - var(--low)); --x: calc(100% - 24px); --y: calc(var(--drop) * 25%);
-    clip-path: polygon(
-      calc(var(--a) * var(--x)) 0, calc(100% - var(--a) * 14px) 0,
-      calc(100% - (var(--a) * .84 + var(--b) * .16) * 14px) var(--y), calc(100% - (var(--a) + var(--b)) * 7px) calc(2 * var(--y)),
-      calc(100% - (var(--a) * .16 + var(--b) * .84) * 14px) calc(3 * var(--y)), calc(100% - var(--b) * 14px) calc(4 * var(--y)),
-      calc(var(--b) * var(--x)) calc(4 * var(--y)), calc((var(--a) * .16 + var(--b) * .84) * var(--x)) calc(3 * var(--y)),
-      calc((var(--a) + var(--b)) * .5 * var(--x)) calc(2 * var(--y)), calc((var(--a) * .84 + var(--b) * .16) * var(--x)) var(--y));
-    --pour: cubic-bezier(.4, .1, .2, 1);
-    transition: --drop 400ms var(--pour), --low 360ms var(--pour), --top 300ms var(--pour) 130ms, margin-bottom 400ms var(--pour), display 400ms allow-discrete;
-  }
-  .project-jump a { transition: opacity 200ms calc(70ms + var(--i) * 30ms), translate 320ms var(--motion-spring) calc(70ms + var(--i) * 30ms); }
+  /* The category menu unfolds from its button, and the cards below move with its lower edge. */
+  .project-jump button::after { transition: transform 240ms var(--motion-ease); }
+  .project-jump p { clip-path: inset(0 round 10px); transition: clip-path 280ms var(--motion-ease), margin-bottom 280ms var(--motion-ease), display 280ms allow-discrete; }
+  .project-jump a { transition: opacity 160ms calc(60ms + var(--i) * 15ms); }
   .project-jump button[aria-expanded="false"] + p {
-    --top: 0; --low: 0; --drop: 0; margin-bottom: calc(-8px - var(--tall, 0px));
-    transition: --drop 300ms ease-in 40ms, --low 260ms ease-in 80ms, --top 200ms ease-out, margin-bottom 300ms ease-in 40ms, display 340ms allow-discrete;
+    clip-path: inset(0 0 100% round 10px); margin-bottom: calc(-8px - var(--tall, 0px));
+    transition: clip-path 200ms ease-in, margin-bottom 200ms ease-in, display 200ms allow-discrete;
   }
   @starting-style {
-    .project-jump button[aria-expanded="true"] + p { --top: 0; --low: 0; --drop: 0; margin-bottom: calc(-8px - var(--tall, 0px)); }
-    .project-jump button[aria-expanded="true"] + p a { opacity: 0; translate: 14px -12px; }
+    .project-jump button[aria-expanded="true"] + p { clip-path: inset(0 0 100% round 10px); margin-bottom: calc(-8px - var(--tall, 0px)); }
+    .project-jump button[aria-expanded="true"] + p a { opacity: 0; }
   }
 }

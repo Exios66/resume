@@ -2073,7 +2073,7 @@ def test_header_search_opens_from_its_icon_and_closes_again(site, engines, engin
         page.get_by_role("button", name="Close search").click()
         closed()
         link.click()
-        page.mouse.click(width / 2, 600)
+        page.mouse.click(4, 600)  # the page's margin, where no link can ever be
         closed()
         link.click()
         page.set_viewport_size({"width": width + 40, "height": 800})
@@ -2135,42 +2135,19 @@ def test_the_header_field_becomes_the_search_pages_field_and_no_other(site):
         context.close()
 
 
-def test_the_forecast_panels_light_follows_the_pointer(site):
-    """The light sits at the pointer's place in the panel, and starts at the stylesheet's own place."""
+def test_the_forecast_panels_edge_light_never_moves(site):
+    """The edge has a light, and moving the pointer over the panel changes nothing about it."""
     browser, base = site
     page = browser.new_page(viewport={"width": 1280, "height": 1000})
     try:
         page.goto(base + "index.html")
         panel = page.locator(".forecast")
-        light = "p => ['--mx', '--my'].map(n => getComputedStyle(p).getPropertyValue(n).trim())"
-        assert panel.evaluate(light) == ["85%", "0px"]
-        panel.scroll_into_view_if_needed()
-        page.wait_for_function(SETTLED)
+        light = "p => getComputedStyle(p, '::before').backgroundImage"
+        still = panel.evaluate(light)
+        assert "radial-gradient" in still
         for x, y in ((40, 60), (300, 200)):
             panel.hover(position={"x": x, "y": y})
-            place = [float(v.removesuffix("px")) for v in panel.evaluate(light)]
-            assert place == pytest.approx([x, y], abs=2), place
-    finally:
-        page.close()
-
-
-def test_the_forecast_panels_light_stays_still_under_reduced_motion(site):
-    """The preference is read as the pointer moves, so turning it on mid-visit stops the light too."""
-    browser, base = site
-    page = browser.new_page(viewport={"width": 1280, "height": 1000}, reduced_motion="reduce")
-    try:
-        page.goto(base + "index.html")
-        panel = page.locator(".forecast")
-        light = "p => getComputedStyle(p).getPropertyValue('--mx').trim()"
-        panel.hover(position={"x": 40, "y": 60})
-        assert panel.evaluate(light) == "85%"
-        page.emulate_media(reduced_motion="no-preference")
-        panel.hover(position={"x": 200, "y": 60})
-        followed = panel.evaluate(light)
-        assert followed != "85%"
-        page.emulate_media(reduced_motion="reduce")
-        panel.hover(position={"x": 90, "y": 160})
-        assert panel.evaluate(light) == followed
+            assert panel.evaluate(light) == still
     finally:
         page.close()
 
@@ -2320,32 +2297,22 @@ def test_interface_motion_obeys_the_visitors_preferences(site, condition):
         page.close()
 
 
-def test_card_titles_travel_on_an_arc_only_into_a_case_study(site):
-    """A card's title and drawing curve into the case study; plain navigation has nothing to curve."""
-    browser, base = site
-    page = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion="no-preference")
-    page.add_init_script("""addEventListener('pagereveal', e => { window.__arcs = !e.viewTransition ? null :
-        e.viewTransition.ready.then(() => document.getAnimations().filter(a => a.animationName === 'vt-arc')
-          .filter(a => { const p = a.effect.pseudoElement; return p.includes('page-title') || p.includes('page-cover'); }).length,
-          () => null); });""")
+def test_a_script_may_list_the_animations_of_a_page_transition(site, engines):
+    """WebKit's page process crashed when a script listed the animations while a rule of ours faded out the old title
+    and cover. The browser's own fade is safe, so this fails if such a rule comes back."""
+    _, base = site
+    page = engines("webkit").new_page(viewport={"width": 320, "height": 800}, reduced_motion="no-preference")
     try:
-        # A busy machine may skip a page transition altogether (None), which says nothing about its shape.
-        def arcs(start, link, arrival):
-            for _ in range(4):
-                page.goto(base + start)
-                page.wait_for_function(SETTLED)
-                page.locator(link).first.click()
-                page.wait_for_url(re.compile(arrival))
-                found = page.evaluate("window.__arcs")
-                if found is not None:
-                    return found
-            pytest.fail(f"no page transition ran from {start} to {arrival}")
-
-        # Old and new, title and drawing.
-        assert arcs("projects/index.html", "#claims-desk-mcp h3 a", "claims-desk-mcp") == 4
-        assert arcs("projects/claims-desk-mcp.html", '.nav-link[href$="about.html"]', "about") == 0
+        for _ in range(2):
+            page.goto(base + "about.html")
+            page.wait_for_function(SETTLED)
+            page.locator('main a[href*="projects/"]').first.click()
+            page.wait_for_function(SETTLED)
+            page.wait_for_url("**/projects/**")
+            expect(page.locator("h1")).to_be_visible()
     finally:
-        page.close()
+        if not page.is_closed():
+            page.close()
 
 
 def test_home_buttons_arrive_one_after_another(site):
@@ -9275,19 +9242,45 @@ def test_the_museum_button_leads_from_the_page_into_the_museum(site, name, motio
         door.scroll_into_view_if_needed()
         for width in (1280, 641, 375):
             page.set_viewport_size({"width": width, "height": 800})
+            door.locator(".arcade").scroll_into_view_if_needed()
             card, button = door.bounding_box(), door.get_by_role("link", name="Enter the museum").bounding_box()
-            windows = [door.locator(".arcade img").nth(i).bounding_box() for i in range(3)]
-            # The windows stand side by side on the card's lower edge, and nothing spills out of it.
-            for window in [*windows, button]:
-                assert window["x"] >= card["x"] and window["x"] + window["width"] <= card["x"] + card["width"] + .5, (width, window, card)
-            assert all(abs(window["y"] + window["height"] - (card["y"] + card["height"] - 3)) < 1.5 for window in windows), (width, windows, card)
+            shown = door.locator(".arcade figure:visible")
+            assert shown.count() == 3, width
+            # Of the plan of the floors, a phone keeps only the names of the rooms to rest in, to keep the card short.
+            plan = door.locator(".museum-door-plan")
+            assert [plan.locator("dt").nth(i).is_visible() for i in range(3)] == [width != 375, width != 375, True], width
+            assert plan.locator("dd:visible").count() == (3 if width == 375 else 6), width
+            assert plan.locator(".museum-door-detail:visible").count() == (0 if width == 375 else 5), width
+            assert plan.locator("strong:visible").all_inner_texts() == [
+                *([] if width == 375 else ["Planetarium", "Hall of Mirrors"]), "Grand Aquarium", "Glass Garden", "Wave Room"], width
+            windows = [shown.nth(i).locator("img").bounding_box() for i in range(shown.count())]
+            floors = [shown.nth(i).locator("figcaption").bounding_box() for i in range(shown.count())]
+            # The windows stand side by side on one floor, and nothing spills out of the card.
+            for box in [*windows, *floors, button]:
+                assert box["x"] >= card["x"] and box["x"] + box["width"] <= card["x"] + card["width"] + .5, (width, box, card)
+            assert all(abs(w["y"] + w["height"] - floors[0]["y"]) < 1.5 for w in windows), (width, windows, floors)
+            # The floor is one line: rounding once set a stretch of it a pixel lower.
+            assert len({floor["y"] for floor in floors}) == 1, (width, floors)
             assert all(a["x"] + a["width"] < b["x"] for a, b in zip(windows, windows[1:])), windows
+            assert all(a["x"] + a["width"] >= b["x"] - .1 for a, b in zip(floors, floors[1:])), ("a gap in the floor", floors)
+            # Research is a wider page. Its windows stand beside the words there, so that they do not grow past the screen.
+            if name == "research" and width == 1280:
+                assert card["height"] <= 640 and windows[0]["x"] > button["x"] + button["width"], (card, windows, button)
+            # On About the button stands beside the words, so that the windows start high.
+            if name == "about" and width == 1280:
+                assert card["height"] <= 840 and windows[0]["y"] > button["y"] + button["height"], (card, windows, button)
+            # The whole card is the way in, and stays so while the pointer is on it.
+            for window in (windows[0], windows[-1]):
+                x, y = window["x"] + window["width"]/2, window["y"] + window["height"]/2
+                page.mouse.move(x, y)
+                page.wait_for_timeout(350)
+                assert page.evaluate("([x, y]) => document.elementFromPoint(x, y)?.matches('.museum-door .btn')", [x, y]), (width, window)
             assert button["height"] >= 44 or width > 400, button
             # The heading keeps to one line: it once left a single word on a second.
             assert door.evaluate("card => { const h = card.querySelector('h2'), words = document.createRange(); words.selectNodeContents(h); return words.getClientRects().length === 1 && h.scrollWidth <= h.parentElement.clientWidth; }"), width
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.set_viewport_size({"width": 1280, "height": 800})
-        page.wait_for_function("[...document.querySelectorAll('.arcade img')].every(image => image.complete && image.naturalWidth === 330)")
+        page.wait_for_function("[...document.querySelectorAll('.arcade img')].every(image => image.complete && image.naturalWidth > 0 && image.currentSrc.includes('door-'))")
         door.get_by_role("link", name="Enter the museum").click()
         museum = page.get_by_role("dialog", name="Museum of Emergence")
         if motion != "reduce":
