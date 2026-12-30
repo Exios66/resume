@@ -1,0 +1,22 @@
+Performance pass, 30 December 2026. Chromium on Linux, software graphics, no phone. Before: main at 70f524fe.
+
+Downloads, gzip bytes                       before     after
+  Museum scripts and stylesheet            404,651   304,777
+  Projects scene                            46,357    33,907
+  Shared and museum-page scripts (js/)      11,563    10,927
+  Home, HTML                                14,209    13,466
+  Projects index, HTML                      25,212    24,458
+  Museum page, first load                   152 KB    142 KB   (target 150)
+Pages that load the copy library            50 of 50  11 of 50, deferred
+
+Processor time
+  Museum page before login, 3 s             253 ms    19 ms
+  Logged-in sky, settled, per second
+    375 px wide, 2x pixels                  189 ms    113 ms
+    1280 px wide, 2x pixels                 485 ms    299 ms
+
+Eight ordinary pages used 12 to 16 ms of processor time in five idle seconds with the processor slowed four times, before any change.
+MapReduce used 676 ms because its demo video was playing on screen, as intended.
+
+Kept: Quarto's own stylesheet (3.3 KB). Without it 48 of 100 page views changed.
+Not measured: real phones, a real graphics card, Safari itself.
