@@ -389,12 +389,14 @@ class MuseumChaos:
             self.fail("a case study or the guest book or the computer is still open over the closed museum")
         if state["focusInClosed"]:
             self.fail("focus stayed inside the closed museum")
-        # The graphics card: a new view only replaces one that was lost or is being emptied, which takes a second or so.
-        if state["holding"] > 1:
+        # The graphics card: a new view only replaces one that was lost or is being emptied, which takes a second or so. The
+        # emptied one's context then goes as well: browsers keep only so many, and shut the oldest past their limit.
+        if state["holding"] > 1 or state["contexts"] > state["lost"] + 1:
             try:
-                self.page.wait_for_function("() => __chaos.holding() < 2", timeout=10_000)
+                self.page.wait_for_function("() => __chaos.holding() < 2 && __chaos.contexts <= __chaos.lost + 1", timeout=10_000)
             except TimeoutError:
-                self.fail(f"{state['holding']} 3D views hold graphics memory at once")
+                now = self.state()
+                self.fail(f"{now['holding']} 3D views hold graphics memory at once, and of {now['contexts']} made {now['lost']} are gone")
 
     def _check_behind_panel(self, state):
         if state["reading"] and self.reading and state["page"] == self.page_id:
