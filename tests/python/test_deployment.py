@@ -103,7 +103,11 @@ def test_navigation_search_theme_chart_and_pdf_on_deployment(deployment, width, 
             chosen = 'dark' if theme == 'light' else 'light'
             expect(page.locator('html')).to_have_attribute('data-theme', chosen)
             page.get_by_role('link', name='Search', exact=True).click()
-            expect(page).to_have_url(base + 'search.html')
+            field = page.get_by_label('Search this site')
+            expect(field).to_be_focused()
+            field.fill('EEG')
+            field.press('Enter')
+            expect(page).to_have_url(base + 'search.html?q=EEG')
             expect(page.locator('html')).to_have_attribute('data-theme', chosen)
             page.locator('#site-search-input').fill('calibration')
             expect(page.locator('#search-status')).to_contain_text('pages match')

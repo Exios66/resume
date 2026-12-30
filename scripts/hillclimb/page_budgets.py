@@ -16,9 +16,12 @@ PAGE_TYPES = {
     "appendix": (8158, 13000),
     "other page": (8822, 15000),
 }
+# Every page pays for these two. Their budgets are the room left in the 150 KB first load (excellence.cjs): on 30 December
+# 2026 the heaviest page outside the museum took 141 KB, so both files can fill their budgets and it still fits. Raise one
+# only with a new first-load measurement. Both are published minified (scripts/build/post-render.py), so comments are free.
 SHARED = {
-    "styles.css": (14472, 20000),
-    "assets/js/site.js": (7525, 9000),
+    "styles.css": (18394, 24000),
+    "assets/js/site.js": (7044, 10000),
 }
 
 

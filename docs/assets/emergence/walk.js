@@ -1,35 +1,35 @@
 import { portraitCard } from "./field-guide.js?v=afa37efbba";
-import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=f2a6acba74";
-import { compass } from "./compass.js?v=4857202794";
+import { returnable, begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=483444db47";
+import { compass } from "./compass.js?v=4c18adbeb4";
 import { hasClock, clockHands } from "./clock.js?v=5c6d7fb029";
-import { interior, hallAdditions, meshed, gardenPath, roomPath } from "./rooms.js?v=0c446caf18";
-import { shoal, reefSources, species, counts, reach, casters, firsts } from "./reef.js?v=3a8ef2fdd2";
+import { interior, hallAdditions, meshed, gardenPath, roomPath } from "./rooms.js?v=5e6208d1d9";
+import { shoal, reefSources, species, counts, reach, casters, firsts } from "./reef.js?v=f98e208000";
 import { pond, pondField, overWater, residents } from "./garden.js?v=6d4d5ddd22";
 import { bathysphere, dome, lamps, signs, signSize, screenHigh, curtainHigh, arrival, aquariumPath, clearSight, seatBy, onSeat, standing } from "./aquarium.js?v=87ae608a10";
 import { hung } from "./bones.js?v=12e9a3914f";
-import { jellySources } from "./jellies.js?v=c7b003637a";
+import { jellySources } from "./jellies.js?v=be6c1debf2";
 import { skins, skinSize } from "./skins.js?v=7769bb7424";
-import { glassPass, glassSources } from "./glass.js?v=88416472e5";
-import { chandelierPass, chandelierSources, chandelierLight } from "./chandelier.js?v=74a19c09ac";
+import { glassPass, glassSources } from "./glass.js?v=c164a8dcaa";
+import { chandelierPass, chandelierSources, chandelierLight } from "./chandelier.js?v=a3dbffd17e";
 import { creased, surfaces } from "./surfaces.js?v=32916c87bc";
 import { sea, caustics, net } from "./water.js?v=d3fb902d76";
-import { motesPass, motesSources } from "./motes.js?v=27272c8cb7";
+import { motesPass, motesSources } from "./motes.js?v=98797c9843";
 import { paving, spoutBeat } from "./places.js?v=a3bfae7c15";
 import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.js?v=4a9f362771";
 import { crowns } from "./flora.js?v=f131799c29";
-import { wavePass } from "./waveroom.js?v=2f64af19fe";
-import { helm, helmPass, helmSources, helmLight } from "./helm.js?v=4f09cf724a";
-import { lift, liftPass, liftSources, hoisted, cabLight, galleryLight, byLift, journey } from "./lift.js?v=9e132da968";
+import { wavePass } from "./waveroom.js?v=97cd82a73b";
+import { helm, helmPass, helmSources, helmLight } from "./helm.js?v=395b1e833a";
+import { lift, liftPass, liftSources, hoisted, cabLight, galleryLight, byLift, journey } from "./lift.js?v=8f4bf0d0a8";
 import { pool, desk, keyboard as keys, hours, wavePath, waveSeat, waveWay, waterAhead, ontoDesk, seatAhead, onWaveSeat, overlooks, sees, lapsBy, dripsBy, dripAt, drips, bellAt } from "./poolroom.js?v=2bc5cae8ca";
 import { carried, pigeonholes, letters, posted, post, mailroomPath, gate, wall } from "./mailroom.js?v=85c1ba6bd2";
-import { bays, isGallery, hallPath } from "./bays.js?v=05c8c8a9c7";
+import { bays, isGallery, hallPath } from "./bays.js?v=dd9eff7aa2";
 import { lectern, lecternLamp } from "./lectern.js?v=c7a4c69dfb";
 import { vault } from "./ceiling.js?v=7bd400fe61";
 import { door, pivots, throughDoor } from "./landmarks.js?v=1f7e2870e5";
 import { fleet, heard as timetable, tags, masts, mastHigh, runways, taxiway, gates, terminal, level, movers } from "./airport.js?v=1b8f11c4ed";
-import { lightsPass, lightsSources } from "./lights.js?v=b9a56aa4e2";
+import { lightsPass, lightsSources } from "./lights.js?v=fc0b0b8ebc";
 import { croaks, caller } from "./fauna.js?v=bca1ca8f94";
-import { gardenLife, gardenSources, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js?v=f703b62e87";
+import { gardenLife, gardenSources, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js?v=a116b2701a";
 // How far above the middle of the picture the horizon lies while the visitor looks straight ahead.
 const horizon = .07;
 
@@ -1121,23 +1121,25 @@ void main() { if (undrawn(world,phase,material)) discard; }`;
 export async function renderer(canvas, tiles, portrait, signal) {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
   if (!gl) throw Error("WebGL 2 unavailable");
+  const giveBack = returnable(gl);
   // The wall paintings and aquarium signs need no geometry. Start them alongside the mesh,
   // but wait to decode until the renderer needs the pixels.
   const names = ["murals.webp?v=817b200b74","moonless.webp?v=c09d29d0f5","signs.webp?v=865bf177d2"];
   const murals = names.map(() => new Image());
   const release = () => { for (const mural of murals) mural.removeAttribute("src"); };
   // A start that fails or is abandoned at any step (a missing mesh, a museum closed mid-download)
-  // gives its GPU context back at once, so repeated attempts cannot pile up live contexts.
+  // gives back what it made, so repeated attempts cannot pile up on the graphics card.
   try {
     signal.throwIfAborted();
     signal.addEventListener("abort", release, { once:true });
     names.forEach((name,i) => { murals[i].src = new URL(name,import.meta.url); });
     const draw = await build(gl, canvas, tiles, portrait, signal, murals);
     signal.throwIfAborted();
+    draw.close = giveBack;
     return draw;
   } catch (error) {
     release();
-    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    giveBack();
     throw error;
   } finally {
     signal.removeEventListener("abort", release);
@@ -1616,7 +1618,6 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
     waves.release();
     canvas.width=canvas.height=1;
   };
-  draw.close = () => gl.getExtension("WEBGL_lose_context")?.loseContext();
   draw.choose = i => { picked = i; };
   draw.light = () => budget.light;
   draw.poses = () => loaded===7 ? life.poses : swim.poses();
@@ -1916,8 +1917,8 @@ const polish=[.62,.55,.5,.6,.16,.5,.62,.6,.10,.58,0,.62];
 // and gives a visitor all that the walk needs to know of it: title, stop (where one arrives), buttons, path, seats, enter(),
 // tap() and reshaped(). Its picture is a pass that it gives to draw.furnish().
 const chambers={
-  11:async (...given) => (await import("./starroom.js?v=24d76ab8fb")).starroom(...given),
-  12:async (...given) => (await import("./mirrorroom.js?v=809813edd6")).mirrorroom(...given)
+  11:async (...given) => (await import("./starroom.js?v=7d98960c8d")).starroom(...given),
+  12:async (...given) => (await import("./mirrorroom.js?v=f2fa905cd3")).mirrorroom(...given)
 };
 
 export async function createWalk(dialog, tiles, update, unavailable, portrait, signal) {
@@ -2442,7 +2443,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   async function furnished(destination) {
     if (destination>=10 && !upper) await shared("gallery",async () => {
-      const made = await import("./upper.js?v=b27911f61f");
+      const made = await import("./upper.js?v=f942f3eb10");
       if (!life.signal.aborted) { draw.raise(made); upper = made; }
     });
     if (chambers[destination] && !opened[destination]) await shared(destination,async () => {
@@ -3076,6 +3077,11 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     pin.remove();
     mark.remove();
     canvas.remove();
+    // The buttons belong to the page and outlive this view. What they still called would keep all of it in memory.
+    for (const button of [pause,feed,play,sail,gaze,rest,identify,...directions]) {
+      button.onclick = button.onpointerdown = button.onpointermove = button.onpointerup = null;
+      button.onpointercancel = button.onlostpointercapture = null;
+    }
     draw.close();
   }
   // The page learns of the failure first, while this view can still leave its room properly.
