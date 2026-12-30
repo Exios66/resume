@@ -565,7 +565,13 @@ test('the racks wake a small dancing Hermes, he makes way for the chat, and Herm
   }
   assert.equal(said(record(11000)), 0, 'nothing is said before he turns to it');
   assert.equal(before, 13, 'the whole answer');
-  // His left wingtip is on the screen when the heart appears beside the answer.
+  // The answer gets its heart as he taps, not before: that outline, in the purest pink, at that spot on the screen.
+  const heart = ({ fine: { chat } }) => chat.some(([name, x, y], i) => name === 'translate' && Math.hypot(x - 311, y + 31.7) < .5
+    && chat.slice(i, i + 6).some((call) => String(call) === 'moveTo,0,3.6')
+    && chat.slice(i, i + 12).some(([what, value]) => what === 'fillStyle' && /^rgba\(\d+,255,0,1\)/.test(String(value))));
+  for (let ms = 9000; ms <= 12500; ms += 100) assert.ok(!heart(record(ms)), `no heart yet at ${ms} ms`);
+  for (let ms = 13000; ms <= 14300; ms += 100) assert.ok(heart(record(ms)), `the heart is there at ${ms} ms`);
+  // His left wingtip is on the screen when it appears.
   const tip = wings(record(12680).calls)[0].edge;
   assert.ok(Math.min(...tip.map(([x, y]) => Math.hypot(x - 308, y + 31.1))) < 2, 'his wing touches the screen');
 });
