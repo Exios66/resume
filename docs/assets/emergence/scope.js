@@ -578,7 +578,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       function step(now) {
         if (ended) return;
         if (calm.matches || id !== attempt) return finish();
-        const t = Math.min(1, (now - start) / ms);
+        const t = Math.max(0, Math.min(1, (now - start) / ms));
         const p = Math.round(100 * (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2) / 2) * 2;
         const filled = Math.round(cells * p / 100);
         bar.textContent = "█".repeat(filled);
