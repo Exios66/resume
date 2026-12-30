@@ -1,0 +1,205 @@
+F.F.F
+=================================== FAILURES ===================================
+_____________ test_mobile_report_charts_in_other_engines[firefox] ______________
+tests/browser/test_browser.py:569: in test_mobile_report_charts_in_other_engines
+    page.goto(base + "projects/mailroom-ml/report.html")
+.venv/lib/python3.14/site-packages/playwright/sync_api/_generated.py:18528: in goto
+    self._sync(
+.venv/lib/python3.14/site-packages/playwright/_impl/_page.py:564: in goto
+    return await self._main_frame.goto(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/playwright/_impl/_frame.py:157: in goto
+    await self._channel.send(
+.venv/lib/python3.14/site-packages/playwright/_impl/_connection.py:78: in send
+    return await self._connection.wrap_api_call(
+.venv/lib/python3.14/site-packages/playwright/_impl/_connection.py:636: in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E   playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.
+E   Call log:
+E     - navigating to "http://127.0.0.1:64773/docs/projects/mailroom-ml/report.html", waiting until "load"
+________________ test_museum_controls_fit_every_screen[320-640] ________________
+tests/browser/test_browser.py:7366: in test_museum_controls_fit_every_screen
+    dialog = _open_museum(page, base)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/browser/test_browser.py:4958: in _open_museum
+    expect(dialog.locator(".caption")).to_contain_text("Drag to turn")
+E   AssertionError: Locator expected to contain text 'Drag to turn'
+E   Actual value:  
+E   Call log:
+E     - Expect "to_contain_text" locator(".rotunda").locator(".caption") with timeout 5000ms
+E     - waiting for locator(".rotunda").locator(".caption")
+E       14 × locator resolved to <div class="caption"></div>
+E          - unexpected value ""
+E   
+E   Aria snapshot:
+E   - link "Skip to main content":
+E     - /url: "#main"
+E   - main:
+E     - img "The Eternal Return, 3D projection of Fig. II · Lorenz"
+E     - button "← Log out"
+E     - button "Museum"
+E     - button "Previous system": ←
+E     - text: Fig. II · Lorenz
+E     - strong: The Eternal Return
+E     - button "Next system": →
+E     - text: Rotate
+E     - slider "Rotate trajectory": "0"
+E     - text: Each axis is scaled separately.
+E     - link "Explore this study ↓":
+E       - /url: "#emergence-heading"
+E     - text: morningstar@unlimited:~$
+E     - textbox "Terminal command":
+E       - /placeholder: help
+E     - button "Run command": ↵
+E     - status: Type ls for the studies or help for commands.
+E     - button "help"
+E     - button "museum"
+E     - button "ls"
+E     - button "neuron"
+E     - button "lorenz"
+E     - button "rossler"
+E     - button "rotate 45"
+E     - button "math"
+E     - button "logout"
+E     - dialog "Museum of Emergence":
+E       - img "First-person view of a six-bay Roman rotunda. Drag to turn or use the arrow buttons."
+E       - button "← Sky"
+E       - group "Museum tools":
+E         - button "Aquarium"
+E         - button "Garden"
+E         - button "Wave room"
+E         - button "Upstairs"
+E         - button "Map"
+E         - button "Free walk"
+E         - combobox "Render quality":
+E           - option "Auto" [selected]
+E           - option "UHD"
+E         - button "Sound"
+E       - strong
+E       - button "Previous exhibit": ←
+E       - button "Step closer"
+E       - button "Enter room"
+E       - button "Next exhibit": →
+E       - button "Hide the controls"
+E     - region "Studies in Emergence":
+E       - heading "Studies in Emergence" [level=2]
+E       - paragraph: Three small systems of equations whose simple rules produce intricate motion. Scroll to draw them, or take the time control.
+E       - paragraph: Fig. II · Lorenz
+E       - heading "The Eternal Return" [level=3]
+E       - paragraph: If every moment of your life returned exactly as it was, again and again, would you welcome it?
+E       - paragraph: After Friedrich Nietzsche, The Gay Science, §341
+E       - group: Equations and method
+E       - figure "Two paths begin a millionth of a unit apart. They return to familiar places, but the traces below show how their histories diverge.":
+E         - 'img "The Eternal Return, complete: two Lorenz paths that start a millionth of a unit apart trace the same two-lobed shape, while the time strip below shows them falling out of step."'
+E         - text: Two paths begin a millionth of a unit apart. They return to familiar places, but the traces below show how their histories diverge.
+E   - contentinfo:
+E     - paragraph:
+E       - link "GitHub":
+E         - /url: https://github.com/Exios66
+E       - link "LinkedIn":
+E         - /url: https://www.linkedin.com/in/jackjburleson
+E       - link "Email":
+E         - /url: mailto:jackjburleson@proton.me
+E       - link "Writing":
+E         - /url: writing/index.html
+E     - paragraph:
+E       - text: © 2026 Jack J. Burleson · Built with
+E       - link "Quarto":
+E         - /url: https://quarto.org
+________________ test_museum_controls_fit_every_screen[568-320] ________________
+tests/browser/test_browser.py:7366: in test_museum_controls_fit_every_screen
+    dialog = _open_museum(page, base)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/browser/test_browser.py:4958: in _open_museum
+    expect(dialog.locator(".caption")).to_contain_text("Drag to turn")
+E   AssertionError: Locator expected to contain text 'Drag to turn'
+E   Actual value:  
+E   Call log:
+E     - Expect "to_contain_text" locator(".rotunda").locator(".caption") with timeout 5000ms
+E     - waiting for locator(".rotunda").locator(".caption")
+E       14 × locator resolved to <div class="caption"></div>
+E          - unexpected value ""
+E   
+E   Aria snapshot:
+E   - link "Skip to main content":
+E     - /url: "#main"
+E   - main:
+E     - img "The Eternal Return, 3D projection of Fig. II · Lorenz"
+E     - button "← Log out"
+E     - button "Museum"
+E     - button "Previous system": ←
+E     - text: Fig. II · Lorenz
+E     - strong: The Eternal Return
+E     - button "Next system": →
+E     - text: Rotate
+E     - slider "Rotate trajectory": "0"
+E     - text: Each axis is scaled separately.
+E     - link "Explore this study ↓":
+E       - /url: "#emergence-heading"
+E     - text: morningstar@unlimited:~$
+E     - textbox "Terminal command":
+E       - /placeholder: help
+E     - button "Run command": ↵
+E     - status: Type ls for the studies or help for commands.
+E     - button "help"
+E     - button "museum"
+E     - button "ls"
+E     - button "neuron"
+E     - button "lorenz"
+E     - button "rossler"
+E     - button "rotate 45"
+E     - button "math"
+E     - button "logout"
+E     - dialog "Museum of Emergence":
+E       - img "First-person view of a six-bay Roman rotunda. Drag to turn or use the arrow buttons."
+E       - button "← Sky"
+E       - group "Museum tools":
+E         - button "Aquarium"
+E         - button "Garden"
+E         - button "Wave room"
+E         - button "Upstairs"
+E         - button "Map"
+E         - button "Free walk"
+E         - combobox "Render quality":
+E           - option "Auto" [selected]
+E           - option "UHD"
+E         - button "Sound"
+E       - strong
+E       - button "Previous exhibit": ←
+E       - button "Step closer"
+E       - button "Enter room"
+E       - button "Next exhibit": →
+E       - button "Hide the controls"
+E     - region "Studies in Emergence":
+E       - heading "Studies in Emergence" [level=2]
+E       - paragraph: Three small systems of equations whose simple rules produce intricate motion. Scroll to draw them, or take the time control.
+E       - paragraph: Fig. II · Lorenz
+E       - heading "The Eternal Return" [level=3]
+E       - paragraph: If every moment of your life returned exactly as it was, again and again, would you welcome it?
+E       - paragraph: After Friedrich Nietzsche, The Gay Science, §341
+E       - group: Equations and method
+E       - figure "Two paths begin a millionth of a unit apart. They return to familiar places, but the traces below show how their histories diverge.":
+E         - 'img "The Eternal Return, complete: two Lorenz paths that start a millionth of a unit apart trace the same two-lobed shape, while the time strip below shows them falling out of step."'
+E         - text: Two paths begin a millionth of a unit apart. They return to familiar places, but the traces below show how their histories diverge.
+E   - contentinfo:
+E     - paragraph:
+E       - link "GitHub":
+E         - /url: https://github.com/Exios66
+E       - link "LinkedIn":
+E         - /url: https://www.linkedin.com/in/jackjburleson
+E       - link "Email":
+E         - /url: mailto:jackjburleson@proton.me
+E       - link "Writing":
+E         - /url: writing/index.html
+E     - paragraph:
+E       - text: © 2026 Jack J. Burleson · Built with
+E       - link "Quarto":
+E         - /url: https://quarto.org
+=========================== short test summary info ============================
+FAILED tests/browser/test_browser.py::test_mobile_report_charts_in_other_engines[firefox]
+FAILED tests/browser/test_browser.py::test_museum_controls_fit_every_screen[320-640]
+FAILED tests/browser/test_browser.py::test_museum_controls_fit_every_screen[568-320]
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! KeyboardInterrupt !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/selectors.py:548: KeyboardInterrupt
+(to show a full traceback on KeyboardInterrupt use --full-trace)
+3 failed, 2 passed, 555 deselected in 66.98s (0:01:06)

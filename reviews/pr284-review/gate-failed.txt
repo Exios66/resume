@@ -1,0 +1,1064 @@
+Lua filter tests
+Site filter unit tests passed
+comment stripping ok
+Comment filter unit tests passed (62 cases)
+icon decoration ok
+project schema ok
+loss ledger pager and schema ok
+ai build-out ledger pager and schema ok
+llm island pager and schema ok
+content image sizing and loading ok
+note page ranges ok
+chart unit tests passed
+Node tests
+TAP version 13
+# Subtest: the museum clock handles Chicago midnight and the spring daylight saving jump
+ok 1 - the museum clock handles Chicago midnight and the spring daylight saving jump
+  ---
+  duration_ms: 102.103458
+  ...
+# Subtest: each study integrates to finite samples of the documented length
+ok 2 - each study integrates to finite samples of the documented length
+  ---
+  duration_ms: 301.464292
+  ...
+# Subtest: the two Lorenz paths start a millionth apart, stay close early and separate later
+ok 3 - the two Lorenz paths start a millionth apart, stay close early and separate later
+  ---
+  duration_ms: 11.726833
+  ...
+# Subtest: tilting the Rössler view moves the portrait but not the strip's trace
+ok 4 - tilting the Rössler view moves the portrait but not the strip's trace
+  ---
+  duration_ms: 40.206
+  ...
+# Subtest: every sample lands inside the 640 × 405 drawing
+ok 5 - every sample lands inside the 640 × 405 drawing
+  ---
+  duration_ms: 299.763291
+  ...
+# Subtest: the committed still matches the generator
+ok 6 - the committed still matches the generator
+  ---
+  duration_ms: 227.628625
+  ...
+# Subtest: the terminal's sky and the figure share one integration per study
+ok 7 - the terminal's sky and the figure share one integration per study
+  ---
+  duration_ms: 280.8225
+  ...
+# Subtest: nothing of the building stands inside the tunnel, the dome or the walkways
+ok 8 - nothing of the building stands inside the tunnel, the dome or the walkways
+  ---
+  duration_ms: 295.359959
+  ...
+# Subtest: what hangs in the aquarium's halls is complete, and clear of heads, walls, ceilings and glass
+ok 9 - what hangs in the aquarium's halls is complete, and clear of heads, walls, ceilings and glass
+  ---
+  duration_ms: 95.216792
+  ...
+# Subtest: the aquarium's signs face a visitor who can stand and read them, and the seats, screens and curtains keep clear
+ok 10 - the aquarium's signs face a visitor who can stand and read them, and the seats, screens and curtains keep clear
+  ---
+  duration_ms: 1.545792
+  ...
+# Subtest: the way through the aquarium is one loop, from the south hall back to itself
+ok 11 - the way through the aquarium is one loop, from the south hall back to itself
+  ---
+  duration_ms: 97.748375
+  ...
+# Subtest: the species guide lists every inhabitant in draw order
+ok 12 - the species guide lists every inhabitant in draw order
+  ---
+  duration_ms: 84.38125
+  ...
+# Subtest: every animal faces, pitches and leans along the path it actually swims
+ok 13 - every animal faces, pitches and leans along the path it actually swims
+  ---
+  duration_ms: 22.929291
+  ...
+# Subtest: no animal touches the glass, the reef or the walls, and the large ones never touch each other
+ok 14 - no animal touches the glass, the reef or the walls, and the large ones never touch each other
+  ---
+  duration_ms: 9050.91125
+  ...
+# Subtest: the animals of the galleries stay in their own tanks
+ok 15 - the animals of the galleries stay in their own tanks
+  ---
+  duration_ms: 364.301958
+  ...
+# Subtest: the shadow casters follow their animals
+ok 16 - the shadow casters follow their animals
+  ---
+  duration_ms: 4.11775
+  ...
+# Subtest: animal meshes carry smooth unit normals that agree with their surfaces
+ok 17 - animal meshes carry smooth unit normals that agree with their surfaces
+  ---
+  duration_ms: 334.630167
+  ...
+# Subtest: the chandelier hangs inside the dome, over every head and clear of the glass
+ok 18 - the chandelier hangs inside the dome, over every head and clear of the glass
+  ---
+  duration_ms: 186.21325
+  ...
+# Subtest: welded animal meshes draw exactly the original triangles with fewer vertices
+ok 19 - welded animal meshes draw exactly the original triangles with fewer vertices
+  ---
+  duration_ms: 138.517958
+  ...
+# Subtest: the aquarium's kelp is planted as swaying plants, not baked into the reef
+ok 20 - the aquarium's kelp is planted as swaying plants, not baked into the reef
+  ---
+  duration_ms: 712.955458
+  ...
+# Subtest: no large animal ever swims through the swaying kelp
+ok 21 - no large animal ever swims through the swaying kelp
+  ---
+  duration_ms: 20400.209292
+  ...
+# Subtest: ambient events release their nodes: bubbles share one filter, however long the visit
+ok 22 - ambient events release their nodes: bubbles share one filter, however long the visit
+  ---
+  duration_ms: 180.62775
+  ...
+# (node:13897) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: every space has a score of its own, made from its exhibit, and an empty room's costs nothing
+ok 23 - every space has a score of its own, made from its exhibit, and an empty room's costs nothing
+  ---
+  duration_ms: 270.224667
+  ...
+# Subtest: sounds have places: they grow as the visitor nears, cross over as they turn, and steps follow the floor
+ok 24 - sounds have places: they grow as the visitor nears, cross over as they turn, and steps follow the floor
+  ---
+  duration_ms: 46.08225
+  ...
+# Subtest: Sound off suspends the context only after the latest stop's full 700 ms fade
+ok 25 - Sound off suspends the context only after the latest stop's full 700 ms fade
+  ---
+  duration_ms: 58.316959
+  ...
+# Subtest: the whole of the hall's floor is one piece, with room to stand at every exhibit and at the guest book
+ok 26 - the whole of the hall's floor is one piece, with room to stand at every exhibit and at the guest book
+  ---
+  duration_ms: 78.615792
+  ...
+# Subtest: study tubes occupy a clear volume in the three sculpture rooms
+ok 27 - study tubes occupy a clear volume in the three sculpture rooms
+  ---
+  duration_ms: 114.603042
+  ...
+# Subtest: Tide hall resolves both wave fields up to the pier without crossing it, and closes the sea behind it
+ok 28 - Tide hall resolves both wave fields up to the pier without crossing it, and closes the sea behind it
+  ---
+  duration_ms: 67.402042
+  ...
+# Subtest: the boat in the Tide hall lies in the water, clear of the pier's end
+ok 29 - the boat in the Tide hall lies in the water, clear of the pier's end
+  ---
+  duration_ms: 60.348459
+  ...
+# Subtest: the koi keep to their pond, swim smoothly and come when they are fed
+ok 30 - the koi keep to their pond, swim smoothly and come when they are fed
+  ---
+  duration_ms: 945.659291
+  ...
+# Subtest: the garden crossings join all three paths without letting visitors enter the ponds
+ok 31 - the garden crossings join all three paths without letting visitors enter the ponds
+  ---
+  duration_ms: 360.330125
+  ...
+# Subtest: no floor has a gap where the garden shows the sky, and no two floors lie at one height
+ok 32 - no floor has a gap where the garden shows the sky, and no two floors lie at one height
+  ---
+  duration_ms: 4529.671834
+  ...
+# Subtest: every room is built from finite points, and only the garden's pond is set apart
+ok 33 - every room is built from finite points, and only the garden's pond is set apart
+  ---
+  duration_ms: 511.90375
+  ...
+# Subtest: no lantern, beam, post or raceme in the garden is where a visitor's head passes
+ok 34 - no lantern, beam, post or raceme in the garden is where a visitor's head passes
+  ---
+  duration_ms: 304.86525
+  ...
+# Subtest: each room's door is where a visitor sees it, and only from in front
+ok 35 - each room's door is where a visitor sees it, and only from in front
+  ---
+  duration_ms: 0.457333
+  ...
+# Subtest: airliners leave and land on the Flight deck's runways without a jump, and each is seen away into the stars
+ok 36 - airliners leave and land on the Flight deck's runways without a jump, and each is seen away into the stars
+  ---
+  duration_ms: 133.950417
+  ...
+# Subtest: what is heard on the Flight deck is what is seen: engines before a roll, and before the wheels touch
+ok 37 - what is heard on the Flight deck is what is seen: engines before a roll, and before the wheels touch
+  ---
+  duration_ms: 5.106084
+  ...
+# Subtest: the airfield fits under its sky, its aircraft stand clear of each other, and no light of it flashes
+ok 38 - the airfield fits under its sky, its aircraft stand clear of each other, and no light of it flashes
+  ---
+  duration_ms: 52.6645
+  ...
+# Subtest: the sorting hall holds one pigeonhole for each document the case study counts
+ok 39 - the sorting hall holds one pigeonhole for each document the case study counts
+  ---
+  duration_ms: 74.744167
+  ...
+# Subtest: the hall's seven exhibits are met in order, and each is stood before from open floor
+ok 40 - the hall's seven exhibits are met in order, and each is stood before from open floor
+  ---
+  duration_ms: 1.863666
+  ...
+# Subtest: the fireflies fall into step and out again, one frog calls at a time, and nobody stands in a flower bed
+ok 41 - the fireflies fall into step and out again, one frog calls at a time, and nobody stands in a flower bed
+  ---
+  duration_ms: 6.376916
+  ...
+# Subtest: the UHD buffer never exceeds its pixel budget after rounding
+ok 42 - the UHD buffer never exceeds its pixel budget after rounding
+  ---
+  duration_ms: 15.652792
+  ...
+# Subtest: walls hide the animals behind them, and glass does not
+ok 43 - walls hide the animals behind them, and glass does not
+  ---
+  duration_ms: 9.101
+  ...
+# Subtest: Auto holds a steady resolution, sheds sustained load and resets on rotation
+ok 44 - Auto holds a steady resolution, sheds sustained load and resets on rotation
+  ---
+  duration_ms: 0.625791
+  ...
+# Subtest: camera culling keeps every potentially visible triangle in the living rooms
+ok 45 - camera culling keeps every potentially visible triangle in the living rooms
+  ---
+  duration_ms: 300.132
+  ...
+# Subtest: sorting a room into parts and sharing its corners keeps every triangle
+ok 46 - sorting a room into parts and sharing its corners keeps every triangle
+  ---
+  duration_ms: 330.031292
+  ...
+# Subtest: a device that stalls on every short tap drops the glow, and one hitch does not
+ok 47 - a device that stalls on every short tap drops the glow, and one hitch does not
+  ---
+  duration_ms: 0.250917
+  ...
+# Subtest: Auto sharpens on a quick device, steps back once and gives up sharpness before the reflections
+ok 48 - Auto sharpens on a quick device, steps back once and gives up sharpness before the reflections
+  ---
+  duration_ms: 3.023041
+  ...
+# Subtest: a stall at the door or a phone held to 30 frames a second does not leave a room blurred
+ok 49 - a stall at the door or a phone held to 30 frames a second does not leave a room blurred
+  ---
+  duration_ms: 11.087917
+  ...
+# Subtest: what one room taught about a device's pace does not hold in the next
+ok 50 - what one room taught about a device's pace does not hold in the next
+  ---
+  duration_ms: 1.583042
+  ...
+# Subtest: the exhibits perform real runs, and the ant's highway climbs clear of the floor
+ok 51 - the exhibits perform real runs, and the ant's highway climbs clear of the floor
+  ---
+  duration_ms: 43.565959
+  ...
+# Subtest: programs needed together are begun without waiting for one another, and a broken one says why
+ok 52 - programs needed together are begun without waiting for one another, and a broken one says why
+  ---
+  duration_ms: 1.667584
+  ...
+# Subtest: nobody walks through the desk chair, the ant's step or the cascade's stone, and no floor is cut off
+ok 53 - nobody walks through the desk chair, the ant's step or the cascade's stone, and no floor is cut off
+  ---
+  duration_ms: 109.046416
+  ...
+# Subtest: nobody can stand inside the pavilion's columns, and the way in and round stays open
+ok 54 - nobody can stand inside the pavilion's columns, and the way in and round stays open
+  ---
+  duration_ms: 25.476
+  ...
+# Subtest: a seat is offered from the door to the great window, and by the dome bench, but not on the way between
+ok 55 - a seat is offered from the door to the great window, and by the dome bench, but not on the way between
+  ---
+  duration_ms: 1.374
+  ...
+# Subtest: the hall gives each exhibit a line of its own, and the figure in it is the case study's
+ok 56 - the hall gives each exhibit a line of its own, and the figure in it is the case study's
+  ---
+  duration_ms: 2.31475
+  ...
+# Subtest: the Axon grove fires as the study's own run does, and its sound keeps the same time
+ok 57 - the Axon grove fires as the study's own run does, and its sound keeps the same time
+  ---
+  duration_ms: 18.267083
+  ...
+# Subtest: the map names each project beside its room, on the page and clear of the other names
+ok 58 - the map names each project beside its room, on the page and clear of the other names
+  ---
+  duration_ms: 19.591792
+  ...
+# Subtest: a short screen hides how to look round from the eye only
+ok 59 - a short screen hides how to look round from the eye only
+  ---
+  duration_ms: 0.360709
+  ...
+# Subtest: a study's single run is marked in the colour its notes name, and the sky never scrolls sideways
+ok 60 - a study's single run is marked in the colour its notes name, and the sky never scrolls sideways
+  ---
+  duration_ms: 0.488
+  ...
+# Subtest: the page and the store of the guest book go by the same rules
+ok 61 - the page and the store of the guest book go by the same rules
+  ---
+  duration_ms: 4.069041
+  ...
+# Error: Argument too large: value
+#     at Object.put (/Users/morningstar/resume/tests/node/guestbook-store.cjs:40:84)
+#     at Object.doGet (evalmachine.<anonymous>:46:15)
+#     at Object.read (/Users/morningstar/resume/tests/node/guestbook-store.cjs:50:34)
+#     at TestContext.<anonymous> (/Users/morningstar/resume/tests/node/guestbook.test.cjs:72:22)
+#     at Test.runInAsyncScope (node:async_hooks:211:14)
+#     at Test.run (node:internal/test_runner/test:979:25)
+#     at Test.processPendingSubtests (node:internal/test_runner/test:677:18)
+#     at Test.postRun (node:internal/test_runner/test:1090:19)
+#     at Test.run (node:internal/test_runner/test:1018:12)
+#     at async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+# Error: no box today
+#     at Object.insertCheckboxes (/Users/morningstar/resume/tests/node/guestbook-store.cjs:14:46)
+#     at Object.doPost (evalmachine.<anonymous>:76:48)
+#     at Object.post (/Users/morningstar/resume/tests/node/guestbook-store.cjs:51:40)
+#     at TestContext.<anonymous> (/Users/morningstar/resume/tests/node/guestbook.test.cjs:94:26)
+#     at Test.runInAsyncScope (node:async_hooks:211:14)
+#     at Test.run (node:internal/test_runner/test:979:25)
+#     at Test.processPendingSubtests (node:internal/test_runner/test:677:18)
+#     at Test.postRun (node:internal/test_runner/test:1090:19)
+#     at Test.run (node:internal/test_runner/test:1018:12)
+#     at async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+# Subtest: the guest book takes names and messages from anywhere in the world
+ok 62 - the guest book takes names and messages from anywhere in the world
+  ---
+  duration_ms: 51.09725
+  ...
+# Subtest: the guest book refuses links, contact details, markup and unkind words, and says why
+ok 63 - the guest book refuses links, contact details, markup and unkind words, and says why
+  ---
+  duration_ms: 1.318416
+  ...
+# Subtest: a signature waits in the sheet until its box is ticked, then every visitor sees it
+ok 64 - a signature waits in the sheet until its box is ticked, then every visitor sees it
+  ---
+  duration_ms: 17.398542
+  ...
+# Subtest: a book too long for the cache is still read
+ok 65 - a book too long for the cache is still read
+  ---
+  duration_ms: 3.389125
+  ...
+# Subtest: the store checks what it is sent, whatever the page did
+ok 66 - the store checks what it is sent, whatever the page did
+  ---
+  duration_ms: 1.514417
+  ...
+# Subtest: a signature whose box could not be made is still kept, told of and shown once it says TRUE
+ok 67 - a signature whose box could not be made is still kept, told of and shown once it says TRUE
+  ---
+  duration_ms: 3.277125
+  ...
+# Subtest: two visitors who share a name each get a row
+ok 68 - two visitors who share a name each get a row
+  ---
+  duration_ms: 1.208834
+  ...
+# Subtest: the store signs a repeated press once, slows a flood, and writes to its owner once an hour
+ok 69 - the store signs a repeated press once, slows a flood, and writes to its owner once an hour
+  ---
+  duration_ms: 5.450083
+  ...
+# Subtest: a signature that is already on show keeps the marks its owner read
+ok 70 - a signature that is already on show keeps the marks its owner read
+  ---
+  duration_ms: 0.742583
+  ...
+# Subtest: every room of the museum has a mark that the sheet keeps and the book gives back
+ok 71 - every room of the museum has a mark that the sheet keeps and the book gives back
+  ---
+  duration_ms: 108.672125
+  ...
+# Subtest: signing again after seeing more rooms adds their marks to the signature that is there
+ok 72 - signing again after seeing more rooms adds their marks to the signature that is there
+  ---
+  duration_ms: 8.101541
+  ...
+# Subtest: a sheet from before the stamp gets its Rooms heading, and nothing else in it changes
+ok 73 - a sheet from before the stamp gets its Rooms heading, and nothing else in it changes
+  ---
+  duration_ms: 0.355667
+  ...
+# Subtest: the site has been built
+ok 74 - the site has been built
+  ---
+  duration_ms: 0.957417
+  ...
+# Subtest: every icon svg carries its own 1em size
+ok 75 - every icon svg carries its own 1em size
+  ---
+  duration_ms: 3.798833
+  ...
+# Subtest: each page has one sprite, after the footer
+ok 76 - each page has one sprite, after the footer
+  ---
+  duration_ms: 7.52675
+  ...
+# Subtest: only one theme-toggle icon is visible before scripts or styles load
+ok 77 - only one theme-toggle icon is visible before scripts or styles load
+  ---
+  duration_ms: 1.194125
+  ...
+# Subtest: the site stylesheet link is cache-busted
+ok 78 - the site stylesheet link is cache-busted
+  ---
+  duration_ms: 7.222709
+  ...
+# Subtest: the site script is loaded once per page and cache-busted
+ok 79 - the site script is loaded once per page and cache-busted
+  ---
+  duration_ms: 15.120291
+  ...
+# Subtest: arrow icons stay smaller than the card titles they follow
+ok 80 - arrow icons stay smaller than the card titles they follow
+  ---
+  duration_ms: 4.157875
+  ...
+# Subtest: each branch is served at /resume/ from its own commit, beside the dashboard
+ok 81 - each branch is served at /resume/ from its own commit, beside the dashboard
+  ---
+  duration_ms: 1632.004209
+  ...
+# Subtest: refresh swaps a branch's new commit in on the same port; --exact serves committed bytes
+ok 82 - refresh swaps a branch's new commit in on the same port; --exact serves committed bytes
+  ---
+  duration_ms: 1976.36925
+  ...
+# Subtest: a revision without docs/ is refused with a clear message
+ok 83 - a revision without docs/ is refused with a clear message
+  ---
+  duration_ms: 1700.794125
+  ...
+# Subtest: open tabs of the working tree hear about a new render
+ok 84 - open tabs of the working tree hear about a new render
+  ---
+  duration_ms: 1219.649542
+  ...
+# Subtest: hc.sh preview --prs serves main and every open pull request that gh lists
+ok 85 - hc.sh preview --prs serves main and every open pull request that gh lists
+  ---
+  duration_ms: 2219.395584
+  ...
+# Subtest: symlinks cannot reach outside docs/, and folders redirect to their trailing slash as on Pages
+ok 86 - symlinks cannot reach outside docs/, and folders redirect to their trailing slash as on Pages
+  ---
+  duration_ms: 1030.890292
+  ...
+# Subtest: only the machine running the preview can refresh it, and a malformed request is refused, not fatal
+ok 87 - only the machine running the preview can refresh it, and a malformed request is refused, not fatal
+  ---
+  duration_ms: 872.839834
+  ...
+# Subtest: a linked 404 page cannot serve a file from outside docs/
+ok 88 - a linked 404 page cannot serve a file from outside docs/
+  ---
+  duration_ms: 1448.617125
+  ...
+# Subtest: a branch deleted on origin is served from the local branch, not its stale tracking ref
+ok 89 - a branch deleted on origin is served from the local branch, not its stale tracking ref
+  ---
+  duration_ms: 2365.087583
+  ...
+# Subtest: the reload script lands before </body> whatever the page's characters
+ok 90 - the reload script lands before </body> whatever the page's characters
+  ---
+  duration_ms: 744.176417
+  ...
+# Subtest: a failed fetch is an error, not the last commit that was fetched; refresh failures reach the dashboard
+ok 91 - a failed fetch is an error, not the last commit that was fetched; refresh failures reach the dashboard
+  ---
+  duration_ms: 1999.77325
+  ...
+# Subtest: --prs reads every page of open pull requests and keeps dots in the repository name
+ok 92 - --prs reads every page of open pull requests and keeps dots in the repository name
+  ---
+  duration_ms: 980.103667
+  ...
+# Subtest: live reload still works where a folder tree cannot be watched (Node before 20 on Linux)
+ok 93 - live reload still works where a folder tree cannot be watched (Node before 20 on Linux)
+  ---
+  duration_ms: 2014.664917
+  ...
+# Subtest: a refresh that fails after extracting the new commit leaves the old build, label and viewers as they were
+ok 94 - a refresh that fails after extracting the new commit leaves the old build, label and viewers as they were
+  ---
+  duration_ms: 1754.413958
+  ...
+# Subtest: a preview that loses the race to publish a snapshot keeps the winner's copy, which may be serving
+ok 95 - a preview that loses the race to publish a snapshot keeps the winner's copy, which may be serving
+  ---
+  duration_ms: 1125.814167
+  ...
+# Subtest: a file that a render removes while it is being served ends that request, not the preview
+ok 96 - a file that a render removes while it is being served ends that request, not the preview
+  ---
+  duration_ms: 642.353542
+  ...
+# Subtest: a page served before a refresh reloads when it subscribes after it
+ok 97 - a page served before a refresh reloads when it subscribes after it
+  ---
+  duration_ms: 1279.75275
+  ...
+# Subtest: live reload follows docs/ when a render replaces the folder itself
+ok 98 - live reload follows docs/ when a render replaces the folder itself
+  ---
+  duration_ms: 4220.346542
+  ...
+# Subtest: a request under another site's name is refused by the builds and the dashboard
+ok 99 - a request under another site's name is refused by the builds and the dashboard
+  ---
+  duration_ms: 1333.9325
+  ...
+# Subtest: a branch named pr/7 and pull request 7 keep separate refs
+ok 100 - a branch named pr/7 and pull request 7 keep separate refs
+  ---
+  duration_ms: 2248.402666
+  ...
+# Subtest: printed links put an IPv6 address in brackets
+ok 101 - printed links put an IPv6 address in brackets
+  ---
+  duration_ms: 0.741792
+  ...
+# Subtest: saved light theme overrides the opposite system preference before paint
+ok 102 - saved light theme overrides the opposite system preference before paint
+  ---
+  duration_ms: 9.909083
+  ...
+# Subtest: saved dark theme overrides the opposite system preference before paint
+ok 103 - saved dark theme overrides the opposite system preference before paint
+  ---
+  duration_ms: 12.626125
+  ...
+# Subtest: invalid or missing saved theme null, system dark=false
+ok 104 - invalid or missing saved theme null, system dark=false
+  ---
+  duration_ms: 13.911417
+  ...
+# Subtest: invalid or missing saved theme null, system dark=true
+ok 105 - invalid or missing saved theme null, system dark=true
+  ---
+  duration_ms: 8.209667
+  ...
+# Subtest: invalid or missing saved theme "", system dark=false
+ok 106 - invalid or missing saved theme "", system dark=false
+  ---
+  duration_ms: 0.473084
+  ...
+# Subtest: invalid or missing saved theme "", system dark=true
+ok 107 - invalid or missing saved theme "", system dark=true
+  ---
+  duration_ms: 0.294375
+  ...
+# Subtest: invalid or missing saved theme "sepia", system dark=false
+ok 108 - invalid or missing saved theme "sepia", system dark=false
+  ---
+  duration_ms: 11.921333
+  ...
+# Subtest: invalid or missing saved theme "sepia", system dark=true
+ok 109 - invalid or missing saved theme "sepia", system dark=true
+  ---
+  duration_ms: 0.422542
+  ...
+# Subtest: invalid or missing saved theme "DARK", system dark=false
+ok 110 - invalid or missing saved theme "DARK", system dark=false
+  ---
+  duration_ms: 1.334208
+  ...
+# Subtest: invalid or missing saved theme "DARK", system dark=true
+ok 111 - invalid or missing saved theme "DARK", system dark=true
+  ---
+  duration_ms: 1.170708
+  ...
+# Subtest: invalid or missing saved theme " light ", system dark=false
+ok 112 - invalid or missing saved theme " light ", system dark=false
+  ---
+  duration_ms: 10.347583
+  ...
+# Subtest: invalid or missing saved theme " light ", system dark=true
+ok 113 - invalid or missing saved theme " light ", system dark=true
+  ---
+  duration_ms: 0.698375
+  ...
+# Subtest: storage access errors still allow toggling, system dark=false
+ok 114 - storage access errors still allow toggling, system dark=false
+  ---
+  duration_ms: 2.211708
+  ...
+# Subtest: storage access errors still allow toggling, system dark=true
+ok 115 - storage access errors still allow toggling, system dark=true
+  ---
+  duration_ms: 1.308208
+  ...
+# Subtest: print cancels link navigation and opens one dialog, toggle present=false
+ok 116 - print cancels link navigation and opens one dialog, toggle present=false
+  ---
+  duration_ms: 4.515166
+  ...
+# Subtest: print cancels link navigation and opens one dialog, toggle present=true
+ok 117 - print cancels link navigation and opens one dialog, toggle present=true
+  ---
+  duration_ms: 0.49725
+  ...
+# Subtest: theme toggle works on pages without a print button
+ok 118 - theme toggle works on pages without a print button
+  ---
+  duration_ms: 2.7785
+  ...
+# Subtest: pages without either control initialize safely
+ok 119 - pages without either control initialize safely
+  ---
+  duration_ms: 0.395
+  ...
+# Subtest: motion class is set only without a reduced-motion preference, reduced=false
+ok 120 - motion class is set only without a reduced-motion preference, reduced=false
+  ---
+  duration_ms: 3.440709
+  ...
+# Subtest: motion class is set only without a reduced-motion preference, reduced=true
+ok 121 - motion class is set only without a reduced-motion preference, reduced=true
+  ---
+  duration_ms: 0.243583
+  ...
+# Subtest: theme click adds theme-switching then clears it after the queued cleanup
+ok 122 - theme click adds theme-switching then clears it after the queued cleanup
+  ---
+  duration_ms: 0.295083
+  ...
+# Subtest: reduced-motion theme click does not add theme-switching
+ok 123 - reduced-motion theme click does not add theme-switching
+  ---
+  duration_ms: 0.244833
+  ...
+# Subtest: a second theme click cancels the prior cleanup timer
+ok 124 - a second theme click cancels the prior cleanup timer
+  ---
+  duration_ms: 0.240959
+  ...
+# Subtest: a failing media query does not stop the saved theme or the toggle
+ok 125 - a failing media query does not stop the saved theme or the toggle
+  ---
+  duration_ms: 0.252792
+  ...
+# Subtest: the lift rises and sinks smoothly, with a pair of doors shut whenever the cab is away from their floor
+ok 126 - the lift rises and sinks smoothly, with a pair of doors shut whenever the cab is away from their floor
+  ---
+  duration_ms: 130.769334
+  ...
+# Subtest: nobody walks through the lift's cage in the hall, and there is room to wait before its doors
+ok 127 - nobody walks through the lift's cage in the hall, and there is room to wait before its doors
+  ---
+  duration_ms: 17.197541
+  ...
+# Subtest: the gallery can be walked all the way round, clear of its bronzes, benches, wall and rail
+ok 128 - the gallery can be walked all the way round, clear of its bronzes, benches, wall and rail
+  ---
+  duration_ms: 218.147458
+  ...
+# Subtest: each arch over a bench has a line drawing that keeps inside it
+ok 129 - each arch over a bench has a line drawing that keeps inside it
+  ---
+  duration_ms: 57.448541
+  ...
+# Subtest: the planetarium can be walked round its projector, console and couches, which look up at the sky
+ok 130 - the planetarium can be walked round its projector, console and couches, which look up at the sky
+  ---
+  duration_ms: 91.5085
+  ...
+# Subtest: a line of sight to each lever finds that lever, and one to the door or the sky finds none
+ok 131 - a line of sight to each lever finds that lever, and one to the door or the sky finds none
+  ---
+  duration_ms: 0.913583
+  ...
+# Subtest: every star has a place on the dome, and the sky empties to the study's own counts
+ok 132 - every star has a place on the dome, and the sky empties to the study's own counts
+  ---
+  duration_ms: 82.765834
+  ...
+# Subtest: what the console says is what was recorded: the counts, the story and how it did against random pushes
+ok 133 - what the console says is what was recorded: the counts, the story and how it did against random pushes
+  ---
+  duration_ms: 76.2155
+  ...
+# Subtest: every recorded story is set whole, in letters large enough to read, wherever it is read
+ok 134 - every recorded story is set whole, in letters large enough to read, wherever it is read
+  ---
+  duration_ms: 6142.161334
+  ...
+# Subtest: a story is set in even lines that keep every word
+ok 135 - a story is set in even lines that keep every word
+  ---
+  duration_ms: 14.988584
+  ...
+# Subtest: the hall of mirrors can be walked round its figure, plinths and benches, and nothing in it stands in the way
+ok 136 - the hall of mirrors can be walked round its figure, plinths and benches, and nothing in it stands in the way
+  ---
+  duration_ms: 406.016042
+  ...
+# Subtest: each end mirror parts its two images evenly, by the average miss drawn from zero on one scale, and shows them clear of the figure
+ok 137 - each end mirror parts its two images evenly, by the average miss drawn from zero on one scale, and shows them clear of the figure
+  ---
+  duration_ms: 198.149375
+  ...
+# Subtest: the crowd stands in the mirrors as three columns each, from zero on one scale, clear of the frame and the figure
+ok 138 - the crowd stands in the mirrors as three columns each, from zero on one scale, clear of the frame and the figure
+  ---
+  duration_ms: 0.502209
+  ...
+# Subtest: what the hall of mirrors says holds every number it shows, and claims no more than the study does
+ok 139 - what the hall of mirrors says holds every number it shows, and claims no more than the study does
+  ---
+  duration_ms: 67.0645
+  ...
+# Subtest: a line of sight finds the figure and the two end mirrors, and not the floor, the vault or the side walls
+ok 140 - a line of sight finds the figure and the two end mirrors, and not the floor, the vault or the side walls
+  ---
+  duration_ms: 0.57175
+  ...
+# Subtest: the wave room can be walked all round, into every alcove and never into the water
+ok 141 - the wave room can be walked all round, into every alcove and never into the water
+  ---
+  duration_ms: 228.474334
+  ...
+# Subtest: every seat in the wave room looks at the pool from inside the hall
+ok 142 - every seat in the wave room looks at the pool from inside the hall
+  ---
+  duration_ms: 204.614542
+  ...
+# Subtest: water can be touched only where it can be seen
+ok 143 - water can be touched only where it can be seen
+  ---
+  duration_ms: 0.55825
+  ...
+# Subtest: the water stays level, bounded and alive for an hour
+ok 144 - the water stays level, bounded and alive for an hour
+  ---
+  duration_ms: 17135.407042
+  ...
+# Subtest: a touch sends a ring outward at one speed, and two rings pass through each other
+ok 145 - a touch sends a ring outward at one speed, and two rings pass through each other
+  ---
+  duration_ms: 142.279375
+  ...
+# Subtest: a swell reaches the steps when it is heard to
+ok 146 - a swell reaches the steps when it is heard to
+  ---
+  duration_ms: 574.65925
+  ...
+# Subtest: each hour blends into the next and names itself
+ok 147 - each hour blends into the next and names itself
+  ---
+  duration_ms: 2.45075
+  ...
+# Subtest: every bell lies under the water it is touched through
+ok 148 - every bell lies under the water it is touched through
+  ---
+  duration_ms: 2.902125
+  ...
+# Subtest: the computer can be walked up to, and its screen saver stays on the glass and changes at every wall
+ok 149 - the computer can be walked up to, and its screen saver stays on the glass and changes at every wall
+  ---
+  duration_ms: 109.861416
+  ...
+# Subtest: the pier's computer can be walked up to and past, and its screen stays on the glass, asleep and in use
+ok 150 - the pier's computer can be walked up to and past, and its screen stays on the glass, asleep and in use
+  ---
+  duration_ms: 71.589042
+  ...
+# Subtest: a place is found by its number, its name, its exhibit or another name for it
+ok 151 - a place is found by its number, its name, its exhibit or another name for it
+  ---
+  duration_ms: 4.352833
+  ...
+# Subtest: a bench is on offer only where the way to it is clear of the alcove's walls
+ok 152 - a bench is on offer only where the way to it is clear of the alcove's walls
+  ---
+  duration_ms: 100.832
+  ...
+# Subtest: there is a way on foot from every place in the room to every other, and it keeps to the floor
+ok 153 - there is a way on foot from every place in the room to every other, and it keeps to the floor
+  ---
+  duration_ms: 17155.037458
+  ...
+# Subtest: walls and piers hide what is behind them
+ok 154 - walls and piers hide what is behind them
+  ---
+  duration_ms: 0.881792
+  ...
+# Subtest: tap after tap on still water does not dig a hole
+ok 155 - tap after tap on still water does not dig a hole
+  ---
+  duration_ms: 341.986708
+  ...
+# Subtest: the button for the water finds water that can be seen, from every place and whichever way one faces
+ok 156 - the button for the water finds water that can be seen, from every place and whichever way one faces
+  ---
+  duration_ms: 121.351792
+  ...
+# Subtest: every hour has a tuning of its own
+ok 157 - every hour has a tuning of its own
+  ---
+  duration_ms: 7.532833
+  ...
+# Subtest: a line of sight that comes down on the desk is told from one that passes it
+ok 158 - a line of sight that comes down on the desk is told from one that passes it
+  ---
+  duration_ms: 0.206792
+  ...
+1..158
+# tests 158
+# suites 0
+# pass 158
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42024.65225
+Project versions (latest release tags on GitHub; VERSIONS_OFFLINE=1 skips with a SKIPPED line)
+aeroglobe                  release 1.0.0    page 1.0.0    card 1.0.0    home 1.0.0    https://github.com/Exios66/aeroglobe
+ai-build-out-ledger        release 1.0.0    page 1.0.0    card 1.0.0                  https://github.com/Exios66/bubble-tracker
+claims-desk-mcp            release 1.0.0    page 1.0.0    card 1.0.0    home 1.0.0    https://github.com/Exios66/claims-desk-mcp
+crypto-signal-research     release -        page -        card -                      https://github.com/Exios66/crypto-signal-research
+degen-llms                 release -        page -        card -                      https://github.com/Exios66/degen-llms
+digital-mailroom           release 0.10.0   page 0.10.0   card 0.10.0   home 0.10.0   https://github.com/LLM-Mailroom-Services/Digital-Mailroom
+langtons-ant               release -        page 0.1.0    card 0.1.0                  https://github.com/Exios66/langtons-ant
+llm-island                 release -        page 0.1.0    card 0.1.0                  https://github.com/Exios66/llm-island
+llm-personas               release 0.0.4    page 0.0.4    card 0.0.4                  https://github.com/Exios66/LLM_Personas
+loss-ledger                release 0.1.0    page 0.1.0    card 0.1.0    home 0.1.0    https://github.com/Exios66/insurance-sql
+mailroom-corpus-eda        release 9.3.1    page 9.3.1    card -                      https://github.com/Exios66/Mailroom-Corpus-EDA
+mailroom-ml                release 0.3.1    page 0.3.1    card 0.3.1    home 0.3.1    https://github.com/LLM-Mailroom-Services/mailroom-ml
+mailroom-reloaded          release 0.4.2    page 0.4.2    card -                      https://github.com/Exios66/mailroom-reloaded
+mapreduce-reloaded         release 0.6.0    page 0.6.0    card 0.6.0                  https://github.com/Exios66/MapReduce-Reloaded
+natd                       release 0.1.9    page 0.1.9    card -                      https://github.com/Exios66/truth-deception-architecture
+neuron-atlas               release 1.0.0    page 1.0.0    card 1.0.0    home 1.0.0    https://github.com/Exios66/LLM_Viz
+psychometric-digital-twin  release 1.0.1    page 1.0.1    card 1.0.1                  https://github.com/Exios66/psych755-jjb
+rvl-cdip-classifier        release 1.0.1    page 1.0.1    card 1.0.1                  https://github.com/Exios66/RVL-CDIP-Classifier
+telematics-risk            release 1.1.0    page 1.1.0    card 1.1.0    home 1.1.0    https://github.com/Exios66/telematics-risk
+wave-laboratory            release 0.3.0    page 0.3.0    card 0.3.0                  https://github.com/Exios66/wave-laboratory
+project versions current: 20 repositories checked
+Python and browser tests (Chromium, Firefox and WebKit)
+bringing up nodes...
+bringing up nodes...
+
+..........................uu.......................................F.... [  5%]
+..............F...................F
+=================================== FAILURES ===================================
+________________ test_museum_controls_fit_every_screen[640-360] ________________
+[gw1] darwin -- Python 3.14.7 /Users/morningstar/resume/.venv/bin/python
+
+site = (<Browser type=<BrowserType name=chromium executable_path=/Users/morningstar/Library/Caches/ms-playwright/chromium-124...Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing> version=156.0.8078.4>, 'http://127.0.0.1:61445/docs/')
+width = 640, height = 360
+
+    @pytest.mark.parametrize("width,height", [(320, 640), (375, 812), (568, 320), (640, 360), (812, 375), (1280, 800)])
+    def test_museum_controls_fit_every_screen(site, width, height):
+        """The hall, a close-up, the garden with its two extra buttons and the aquarium keep every control on
+        screen, thumb-sized, unclipped and clear of its neighbours."""
+        browser, base = site
+        page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
+        try:
+>           dialog = _open_museum(page, base)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/browser/test_browser.py:7366: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+page = <Page url='http://127.0.0.1:61445/docs/emergence.html'>
+base = 'http://127.0.0.1:61445/docs/'
+
+    def _open_museum(page, base):
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        dialog = page.locator(".rotunda")
+>       expect(dialog.locator(".caption")).to_contain_text("Drag to turn")
+E       AssertionError: Locator expected to contain text 'Drag to turn'
+E       Actual value:  
+E       Call log:
+E         - Expect "to_contain_text" locator(".rotunda").locator(".caption") with timeout 5000ms
+E         - waiting for locator(".rotunda").locator(".caption")
+E           14 × locator resolved to <div class="caption"></div>
+E              - unexpected value ""
+E       
+E       Aria snapshot:
+E       - link "Skip to main content":
+E         - /url: "#main"
+E       - main:
+E         - img "The Eternal Return, 3D projection of Fig. II · Lorenz"
+E         - button "← Log out"
+E         - button "Museum"
+E         - button "Previous system": ←
+E         - text: Fig. II · Lorenz
+E         - strong: The Eternal Return
+E         - button "Next system": →
+E         - text: Rotate
+E         - slider "Rotate trajectory": "0"
+E         - text: Each axis is scaled separately.
+E         - link "Explore this study ↓":
+E           - /url: "#emergence-heading"
+E         - text: morningstar@unlimited:~$
+E         - textbox "Terminal command":
+E           - /placeholder: help
+E         - button "Run command": ↵
+E         - status: Type ls for the studies or help for commands.
+E         - button "help"
+E         - button "museum"
+E         - button "ls"
+E         - button "neuron"
+E         - button "lorenz"
+E         - button "rossler"
+E         - button "rotate 45"
+E         - button "math"
+E         - button "logout"
+E         - dialog "Museum of Emergence":
+E           - img "First-person view of a six-bay Roman rotunda. Drag to turn or use the arrow buttons."
+E           - button "← Sky"
+E           - group "Museum tools":
+E             - button "Aquarium"
+E             - button "Garden"
+E             - button "Wave room"
+E             - button "Upstairs"
+E             - button "Map"
+E             - button "Free walk"
+E             - combobox "Render quality":
+E               - option "Auto" [selected]
+E               - option "UHD"
+E             - button "Sound"
+E           - strong
+E           - button "Previous exhibit": ←
+E           - button "Step closer"
+E           - button "Enter room"
+E           - button "Next exhibit": →
+E           - button "Hide the controls"
+E         - region "Studies in Emergence":
+E           - heading "Studies in Emergence" [level=2]
+E           - paragraph: Three small systems of equations whose simple rules produce intricate motion. Scroll to draw them, or take the time control.
+E           - paragraph: Fig. II · Lorenz
+E           - heading "The Eternal Return" [level=3]
+E           - paragraph: If every moment of your life returned exactly as it was, again and again, would you welcome it?
+E           - paragraph: After Friedrich Nietzsche, The Gay Science, §341
+E           - group: Equations and method
+E           - figure "Two paths begin a millionth of a unit apart. They return to familiar places, but the traces below show how their histories diverge.":
+E             - 'img "The Eternal Return, complete: two Lorenz paths that start a millionth of a unit apart trace the same two-lobed shape, while the time strip below shows them falling out of step."'
+E             - text: Two paths begin a millionth of a unit apart. They return to familiar places, but the traces below show how their histories diverge.
+E       - contentinfo:
+E         - paragraph:
+E           - link "GitHub":
+E             - /url: https://github.com/Exios66
+E           - link "LinkedIn":
+E             - /url: https://www.linkedin.com/in/jackjburleson
+E           - link "Email":
+E             - /url: mailto:jackjburleson@proton.me
+E           - link "Writing":
+E             - /url: writing/index.html
+E         - paragraph:
+E           - text: © 2026 Jack J. Burleson · Built with
+E           - link "Quarto":
+E             - /url: https://quarto.org
+
+tests/browser/test_browser.py:4958: AssertionError
+______________ test_every_file_a_page_asks_for_has_one_cache_time ______________
+[gw2] darwin -- Python 3.14.7 /Users/morningstar/resume/.venv/bin/python
+
+    def test_every_file_a_page_asks_for_has_one_cache_time():
+        assert CACHE and len(FILES) > 200
+        for name in FILES:
+            times = {value for path, value in CACHE if matches(path, name)}
+>           assert len(times) == (0 if UNRULED.search(name) else 1), (name, times)
+E           AssertionError: ('.hillclimb-before/16976102a0e568a7e17cb76c89e251d29c71b70f/docs/assets/js/site.js', set())
+E           assert 0 == 1
+E            +  where 0 = len(set())
+
+tests/python/test_render_blueprint.py:29: AssertionError
+_____________ test_mobile_report_charts_in_other_engines[firefox] ______________
+[gw0] darwin -- Python 3.14.7 /Users/morningstar/resume/.venv/bin/python
+
+site = (<Browser type=<BrowserType name=chromium executable_path=/Users/morningstar/Library/Caches/ms-playwright/chromium-124...Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing> version=156.0.8078.4>, 'http://127.0.0.1:61444/docs/')
+engines = <function engines.<locals>.get at 0x109079fe0>, engine = 'firefox'
+
+    @pytest.mark.parametrize("engine", ["firefox", "webkit"])
+    def test_mobile_report_charts_in_other_engines(site, engines, engine):
+        _, base = site
+        context = engines(engine).new_context(viewport={"width": 375, "height": 812}, reduced_motion="reduce")
+        page = context.new_page()
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        try:
+>           page.goto(base + "projects/mailroom-ml/report.html")
+
+tests/browser/test_browser.py:569: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.14/site-packages/playwright/sync_api/_generated.py:18528: in goto
+    self._sync(
+.venv/lib/python3.14/site-packages/playwright/_impl/_page.py:564: in goto
+    return await self._main_frame.goto(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/playwright/_impl/_frame.py:157: in goto
+    await self._channel.send(
+.venv/lib/python3.14/site-packages/playwright/_impl/_connection.py:78: in send
+    return await self._connection.wrap_api_call(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl._connection.Connection object at 0x10865b8c0>
+cb = <function Channel.send.<locals>.<lambda> at 0x10a6f4510>
+is_internal = False, title = None
+
+    async def wrap_api_call(
+        self, cb: Callable[[], Any], is_internal: bool = False, title: str = None
+    ) -> Any:
+        if self._api_zone.get():
+            return await cb()
+        task = asyncio.current_task(self._loop)
+        parsed_st = _attach_api_call_information(
+            getattr(task, "__pw_stack__", None) or _capture_stack_trace(),
+            is_internal,
+            title,
+        )
+        self._api_zone.set(parsed_st)
+        try:
+            return await cb()
+        except Exception as error:
+>           raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E           playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.
+E           Call log:
+E             - navigating to "http://127.0.0.1:61444/docs/projects/mailroom-ml/report.html", waiting until "load"
+
+.venv/lib/python3.14/site-packages/playwright/_impl/_connection.py:636: TimeoutError
+============================= slowest 10 durations =============================
+33.38s call     tests/browser/test_browser.py::test_mobile_report_charts_in_other_engines[firefox]
+8.15s call     tests/browser/test_browser.py::test_every_page_layout_and_resources[light-375]
+7.76s call     tests/browser/test_browser.py::test_every_page_layout_and_resources[light-1280]
+7.64s call     tests/browser/test_browser.py::test_every_page_layout_and_resources[dark-320]
+7.47s call     tests/browser/test_browser.py::test_every_page_layout_and_resources[light-320]
+7.21s call     tests/browser/test_browser.py::test_every_page_layout_and_resources[light-768]
+7.00s call     tests/browser/test_browser.py::test_every_page_layout_and_resources[dark-375]
+6.98s call     tests/browser/test_browser.py::test_every_page_layout_and_resources[dark-1280]
+6.58s call     tests/browser/test_browser.py::test_museum_controls_fit_every_screen[640-360]
+6.58s call     tests/browser/test_browser.py::test_every_page_layout_and_resources[dark-768]
+=========================== short test summary info ============================
+FAILED tests/browser/test_browser.py::test_museum_controls_fit_every_screen[640-360]
+FAILED tests/python/test_render_blueprint.py::test_every_file_a_page_asks_for_has_one_cache_time
+FAILED tests/browser/test_browser.py::test_mobile_report_charts_in_other_engines[firefox]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 3 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!! xdist.dsession.Interrupted: stopping after 1 failures !!!!!!!!!!!!!
+3 failed, 102 passed, 2 subtests passed in 116.21s (0:01:56)
