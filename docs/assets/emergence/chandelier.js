@@ -2,7 +2,7 @@
 // running wave, scallop shells hold its lights, and strands of cut crystal fall from the crown to the rim and
 // from the rim into a basket below. The crystal is not see-through: each facet works out what it would bend
 // into view, which is mostly the bright sea overhead, so it glitters as the waves move and as a visitor walks.
-import { compile, waterLight } from "./render-passes.js?v=483444db47";
+import { compile, waterLight } from "./render-passes.js?v=e96a7579ad";
 import { sea } from "./water.js?v=d3fb902d76";
 import { dome } from "./aquarium.js?v=87ae608a10";
 import { cross, dot, unit, sub, add, mul } from "./mesh.js?v=e566d5f341";

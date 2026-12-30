@@ -375,9 +375,16 @@ class MuseumChaos:
             self.fail("a case study or the guest book or the computer is still open over the closed museum")
         if state["focusInClosed"]:
             self.fail("focus stayed inside the closed museum")
-        # GPU contexts: a new one only replaces a lost one (the first entry makes the first).
-        if state["contexts"] > state["lost"] + 1:
-            self.fail(f"{state['contexts']} WebGL contexts made with only {state['lost']} lost")
+        # GPU contexts: a new one only replaces one that is gone or on its way (the first entry makes the first). A view the
+        # visitor left is emptied a few objects a frame before its context goes, which takes seconds on a CPU-drawn run.
+        for _ in range(40):
+            if state["contexts"] <= state["lost"] + 1:
+                break
+            self.page.wait_for_timeout(250)
+            now = self.state()
+            state = {**state, "contexts": now["contexts"], "lost": now["lost"]}
+        else:
+            self.fail(f"{state['contexts']} WebGL contexts made with only {state['lost']} lost, ten seconds on")
 
     def _check_behind_panel(self, state):
         if state["reading"] and self.reading and state["page"] == self.page_id:
