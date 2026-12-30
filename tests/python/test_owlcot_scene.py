@@ -1,10 +1,13 @@
-"""Run the Projects footer scene's Node tests with the Python suite, which the gate collects whole."""
+"""Run the Node tests of the film at the foot of Projects with the Python suite, which the gate collects whole."""
 import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_owlcot_scene_loops_and_stays_readable():
-    result = subprocess.run(["node", "--test", "tests/node/owlcot.test.cjs"], cwd=ROOT, capture_output=True, text=True)
+def test_the_owlcot_film_passes_its_node_tests():
+    """One file for each group. The groups are listed in tests/node/owlcot-film.cjs."""
+    files = sorted(str(path.relative_to(ROOT)) for path in (ROOT / "tests/node").glob("owlcot-*.test.cjs"))
+    assert len(files) >= 7, files
+    result = subprocess.run(["node", "--test", *files], cwd=ROOT, capture_output=True, text=True)
     assert result.returncode == 0, result.stdout + result.stderr
