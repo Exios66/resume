@@ -2,10 +2,10 @@
 title: Now
 summary: The current state of main, open pull requests, live numbers and the next steps. Rewritten, never appended.
 tags: [state]
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
-# Now (28 December 2026)
+# Now (30 December 2026)
 
 Trust GitHub over this page for merge state: `gh pr list`, `git log origin/main`. Rewrite this page
 when the state changes; move anything that shipped to one line in [History](history.md).
@@ -49,10 +49,15 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| `museum/say-what-it-shows` | The museum says what emergence is and gives each exhibit its own line; project names on the map; the Axon grove keeps the study's timing | the owner asked for it on 28 December; rebuilt on #263; browser checks still to run |
-| #234 | The Mandalay Bay pages rewritten for the rebuilt game | another session's, base `main`; leave `projects/degen-llms*` to it |
-| #258 | Research names both universities at the top, with links, and Parkside comes before the independent work | the owner has said yes, once every check passes |
-| #238 | An older draft of the GPA correction | replaced by #257, which has merged; the owner can close it |
+| #275 | The museum's card on About and Research | reviewed, comments settled; needs the owner's word |
+| #279 | The capstone's partner credited once | reviewed; needs the owner's word. Clashes with #281 and, in `docs/search-index.json`, with #275 |
+| #280 | Cache rules and short links for the Render copy | reviewed, comments settled; not tried on Render; needs the owner's word |
+| #281 | The v21 résumé | nine open review comments, and its full gate has not passed. It edits the same lines as #279 |
+| #234 | The Mandalay Bay pages rewritten for the rebuilt game | conflicts with `main`; waits for the game's version 2.0 |
+
+`main` carries the finished Hermes film (#276, #277), merged on 30 December and live. Its flicker in the light theme measures 45.2%
+by a strict per-dot method, over the 25% limit; the pull request says how it was measured. Next: an audit of the film's tests, with
+clear categories, in a pull request of its own. The branch `film/hermes-boot` holds another dancing owl, never opened as a pull request.
 
 The guest book stays closed until the owner sends the address of its store ([steps](../../scripts/guestbook/README.md)); it goes in
 `data-guest-book` in `emergence.qmd`. Nothing merges
