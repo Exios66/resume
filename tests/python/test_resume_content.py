@@ -201,7 +201,9 @@ class ResumeContentTests(unittest.TestCase):
             "Engineering & Cloud": ("Docker", "gRPC", "OAuth", "CI/CD (CircleCI, GitHub Actions)", "Google Cloud"),
         }
         about = ContentParser(checks.DOCS / "about.html")
-        about_elements = [(tag, attrs) for tag, attrs, _ in about.elements]
+        # Only the skills: the museum's card at the foot of About is a definition list too.
+        skills = self.one([(tag, attrs) for tag, attrs, _ in about.elements], class_name="skills")
+        about_elements = about.children(skills)
         for page, parser, elements in (("resume", self.parser, self.section("Technical Skills")),
                                        ("about", about, about_elements)):
             labels = [parser.text(attrs) for tag, attrs in elements if tag == "dt"]
