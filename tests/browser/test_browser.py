@@ -2184,8 +2184,8 @@ def test_interface_motion_obeys_the_visitors_preferences(site, condition):
         page.goto(base + "index.html")
         rolling = page.evaluate("""() => { document.querySelector('label[for=narrow]').click();
             const roll = document.querySelector('.roll');
-            return roll && [roll.getAttribute('aria-hidden'), roll.children.length]; }""")
-        assert rolling == (["true", 3] if moves else None)
+            return roll && [roll.getAttribute('aria-hidden'), roll.children.length, getComputedStyle(roll).fontVariantNumeric]; }""")
+        assert rolling == (["true", 3, "tabular-nums"] if moves else None)
         readout = page.locator("div.narrow-readout strong")
         expect(page.locator(".roll")).to_have_count(0)
         assert readout.inner_html() == "31%"
