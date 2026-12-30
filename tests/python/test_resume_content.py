@@ -13,7 +13,7 @@ from test_portfolio_additions import ContentParser
 
 # Alignment-Gym is private, so it stays unlinked; every other project links its public repository.
 PROJECT_REPOS = (
-    ("mailroom-ml", "https://github.com/LLM-Mailroom-Services/mailroom-ml"),
+    ("Mailroom-ML", "https://github.com/LLM-Mailroom-Services/mailroom-ml"),
     ("Telematics Risk Model", "https://github.com/Exios66/telematics-risk"),
     ("Claims Desk MCP", "https://github.com/Exios66/claims-desk-mcp"),
     ("Loss Ledger", "https://github.com/Exios66/insurance-sql"),
@@ -238,7 +238,7 @@ class ResumeContentTests(unittest.TestCase):
 
     def test_project_claims_match_v21_and_the_source_repositories(self):
         claims = {
-            "mailroom-ml": ("42.8% of filenames", "96% document-type accuracy on 323 test documents",
+            "Mailroom-ML": ("42.8% of filenames", "96% document-type accuracy on 323 test documents",
                             "Expected calibration error was 0.019 over 541 text windows",
                             # Confidence only: the case study says the other routing checks could accept fewer.
                             "On confidence alone, before its other checks, 126 of 323 test documents",

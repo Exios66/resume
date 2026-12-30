@@ -22,7 +22,7 @@ This study preceded and sparked the [Digital Mailroom capstone](../digital-mailr
 
 I tested how well a general-purpose vision model can classify scanned pages into the 16 RVL-CDIP classes using only a written prompt, with no training or fine-tuning. The main model was `qwen/qwen3.7-flash` through OpenRouter. I iterated on the prompt across 29 registered versions.
 
-The number to quote is **82.6% (925 of 1,120)** for prompt v11.8 on a balanced slice of 70 images per class. That slice is a seeded, class-balanced sample of the Hugging Face mirror of RVL-CDIP, which holds 100 images per class across its three splits. It shares at least 20 images per class (320 in all) with the 800-image slice, so those two results are not independent. I did not verify its overlap with the 160-image slice I tuned on. On the tuning slice the same prompt reaches 99.4% (157 of 158), which I treat as an optimistic upper bound because I wrote rules for individual misses on that slice. Cost is about $0.0004 per image. Simulations of voting and routing looked promising, but none of the three routing tests I measured reproduced the gain.
+The number to quote is **82.6% (925 of 1,120)** for prompt v11.8 on a balanced slice of 70 images per class. That slice is a seeded, class-balanced sample of a Hugging Face mirror of RVL-CDIP. It shares at least 20 images per class (320 in all) with the 800-image slice, so those two results are not independent. I did not verify its overlap with the 160-image slice I tuned on. On the tuning slice the same prompt reaches 99.4% (157 of 158), an optimistic upper bound because I wrote rules for its individual misses. Cost is about $0.0004 per image. Simulations of voting and routing looked promising, but none of the three routing tests I measured reproduced the gain.
 
 ## System and data
 
@@ -37,9 +37,9 @@ The pipeline has these stages.
 | Evaluation | Exact-match scoring, per-class tables, confusion matrices, near-miss counts, billed cost | `src/evaluation.py`, `scripts/braintrust/` |
 | Simulation | Bootstrap analyses of voting, routing and failure handling over a pooled per-image corpus | `src/monte_carlo.py`, `src/routing.py` |
 
-**OCR and 300 DPI.** The 300-DPI conversion and OCR live in `src/document_processor.py`, which is used by the TIFF batch-processing script. The classifier does not call it. `classify_image` states that it sends only the image to the vision model, with no OCR text, and the message builder attaches the page as a base64 `image_url` part. The evaluated images are 1024×1024 grayscale PNGs. An early comparison on the 160-image slice found that full-size 2550×3300 inputs roughly doubled prompt tokens (1,637 to 3,701) with no accuracy gain (74.4% against 73.8%) under the baseline prompt.
+**OCR and 300 DPI.** The 300-DPI conversion and OCR serve the TIFF batch-processing script. The classifier does not call them: it sends the page as a base64 `image_url` part, with no OCR text. An early comparison on the 160-image slice found that full-size 2550×3300 inputs roughly doubled prompt tokens (1,637 to 3,701) with no accuracy gain (74.4% against 73.8%) under the baseline prompt.
 
-**Data.** The 160-image slice (10 per class) is the tuning slice. Larger slices come from the Hugging Face mirror, which holds exactly 100 images per class. The 1,120-image run used a 70-per-class sample, drawn with a fixed seed, from a 1,600-image dataset built from all three mirror splits (train, test and validation). The 800-image slice is the train split, so the two share at least 20 images per class (at least 320). The 1,120-image dataset was not built with an exclusion set, because only 50 images per class lie outside the train split. Slices are class-balanced and seeded. The dataset is RVL-CDIP (Harley, Ufkes and Derpanis, 2015).
+**Data.** The 160-image slice (10 per class) is the tuning slice. Larger slices come from the Hugging Face mirror, which holds exactly 100 images per class. The 1,120-image run used a 70-per-class sample, drawn with a fixed seed, from a 1,600-image dataset built from all three mirror splits (train, test and validation). The 800-image slice is the train split. Only 50 images per class lie outside it, so the 70-per-class sample had to reuse at least 20, and it was built without an exclusion set. Slices are class-balanced and seeded.
 
 ## Iteration history
 
@@ -67,17 +67,17 @@ Two things stand out. The v10 jump (+6.4 points over v9's 91.1%) came from writi
 | qwen3.7-flash | v11.8 | 320 | No: v10 and v11 failures on this slice informed later rules | 279/320 (87.2%) |
 | qwen3.7-flash | v11.8 | 480 (476 scored) | No: superset containing the 160 | 424/476 (89.1%) |
 | qwen3.7-flash | v11.8 | 800 | Not the tuning slice | 665/800 (83.1%) |
-| qwen3.7-flash | **v11.8** | **1,120 balanced** | **Not the tuning slice; overlap with it not verified. Shares at least 20 images per class (320 in all) with the 800 slice** | **925/1,120 (82.6%)** |
+| qwen3.7-flash | **v11.8** | **1,120 balanced** | **Not the tuning slice; overlap with it not verified** | **925/1,120 (82.6%)** |
 | qwen3.7-flash | v0 | 480 | Control | 332/480 (69.2%) |
 | qwen3.7-flash | v0 | 800 | Control | 529/800 (66.1%) |
 
-The like-for-like comparison is the 800-image slice: v0 scored 66.1% and v11.8 scored 83.1%, a gain of 17.0 points on the 800-image slice. I did not check whether that slice shares images with the 160-image tuning slice, so some of its pages may have been seen during prompt iteration. Because the 1,120-image slice shares at least 320 images with the 800-image slice, those two results are not independent. Why accuracy falls with slice size is not proven. Larger slices contain noisier scans and more layout variety, and the v16 report found the same prompt scoring about 13 to 17 points lower on mirror slices than on the 160-image slice. I did not test whether the mirror images are intrinsically harder, so that stays a hypothesis.
+The like-for-like comparison is the 800-image slice: v0 scored 66.1% and v11.8 scored 83.1%, a gain of 17.0 points. I did not check whether that slice shares images with the tuning slice, so some of its pages may have been seen during prompt iteration. Why accuracy falls with slice size is not proven. Larger slices contain noisier scans and more layout variety, and the v16 report found the same prompt scoring about 13 to 17 points lower on mirror slices than on the 160-image slice. I did not test whether the mirror images are harder.
 
-**Source conflict.** The experiment log gives v11.8 on the 320 slice as 87.2% (279/320). The per-run report gives 87.11% (277/318 scored). I use the log value so the table matches the figures, and the two differ by under 0.1 points.
+**Source conflict.** For v11.8 on the 320 slice the experiment log gives 87.2% (279/320), used here, and the per-run report 87.11% (277/318 scored).
 
 **Error structure on the 1,120 run.** Of the 195 pages it got wrong, 67 come from seven kinds of mistake, charted below. In 72 misses (36.9%) the correct class was the model's runner-up.
 
-**Cost.** The 1,120-image run billed $0.4937 against a list-price projection of $0.6815, because about 61 to 63 percent of prompt tokens were cache hits. That is about $0.00044 per image. The v19 run reports an average of $0.000377 per image. Other models I priced from single-image runs cost $0.0033 to $0.0534 per image.
+**Cost.** The 1,120-image run billed $0.4937 against a list-price projection of $0.6815, because about 61 to 63 percent of prompt tokens were cache hits. That is about $0.00044 per image. The v19 run reports an average of $0.000377 per image.
 
 ## Figures
 
@@ -94,7 +94,7 @@ Accuracy by prompt version on the 160-image tuning slice (not held out), with 95
 | v11.8, last three misses | 157 of 158 | 99.4% | 96.5% | 99.9% |
 :::
 
-v11.8 accuracy by slice size, with 95% Wilson intervals. The 160-image point is the tuning slice; the 800- and 1,120-image slices overlap.
+v11.8 accuracy by slice size, with 95% Wilson intervals. The 800- and 1,120-image slices overlap.
 
 ::: {.chart kind="bars" title="v11.8 exact-match accuracy by slice size, with 95% intervals" label="Slice" value="Accuracy" lower="95% lower" upper="95% upper" unit="%" min="0" max="100" interval-label="Wilson interval" summary="Accuracy of prompt v11.8 by slice: 160 images (tuning slice) 99.4% (95% interval 96.5 to 99.9); 320 images 87.2% (95% interval 83.1 to 90.4); 480 images (476 scored) 89.1% (95% interval 86.0 to 91.6); 800 images 83.1% (95% interval 80.4 to 85.6); 1,120 images 82.6% (95% interval 80.3 to 84.7). The 800- and 1,120-image slices overlap. Full values in the table below."}
 | Slice | Correct | Accuracy | 95% lower | 95% upper |
@@ -118,7 +118,7 @@ The last two models ran with earlier prompts, so this is not a controlled compar
 | kimi-k3 | earlier | 112 of 160 | 70.0% | 62.5% | 76.6% |
 :::
 
-The 98.7% here and the 99.4% in the prompt-version chart come from two runs of the same prompt on the same slice. One ran at temperature 0.3 with 159 scored rows (157 correct), the other at temperature 0.1 with 158 scored rows (157 correct). The gap is one row that returned no usable answer.
+The 98.7% here and the 99.4% in the prompt-version chart come from two runs of the same prompt on the same slice, each with 157 correct. One ran at temperature 0.3 with 159 scored rows, the other at 0.1 with 158. The gap is one row that returned no usable answer.
 
 The temperature 0.3 run missed two pages: a budget it read as an invoice, and a form it read as a presentation. The 1,120-image run shows a pattern: budgets, letters and presentations suffer most, at 67% to 70%; the [appendix](appendix.qmd#accuracy-by-document-class) has all 16 classes.
 
@@ -134,7 +134,7 @@ The temperature 0.3 run missed two pages: a budget it read as an invoice, and a 
 | Scientific report as form | 7 |
 :::
 
-Billed cost per image on a linear scale, from `website/data/cost-models.json` in the classifier repository (commit 6e55c0d): single-image runs of four other models, and the 1,120-image qwen3.7-flash run, which billed $0.4937 in all. The totals multiply the per-image cost by the image count.
+Billed cost per image, from `website/data/cost-models.json` in the classifier repository (commit 6e55c0d). The totals multiply it by the image count.
 
 ::: {.chart kind="bars" title="Billed cost per image, US cents (linear scale)" label="Model" value="Cost per image (¢)" unit="¢" min="0" max="6"}
 | Model | Cost per image (¢) | At 25,000 images | At 320,000 images |
@@ -148,20 +148,15 @@ Billed cost per image on a linear scale, from `website/data/cost-models.json` in
 
 ### Monte Carlo analyses
 
-The simulations bootstrap from a pooled corpus of 5,599 rows covering 1,512 images from 18 experiments. The older manuscript in the repo still cites 4,641 rows and 14 experiments, so I used the corpus summary, which is newer. The corpus mixes prompt versions (1,759 rows are v0, 2,561 are v11.8), so its baseline of 0.821 is a pooled rate and not the best prompt's accuracy.
+The simulations bootstrap from a pooled corpus of 5,599 rows covering 1,512 images from 18 experiments. The older manuscript in the repo still cites 4,641 rows and 14 experiments, so I used the corpus summary, which is newer. The corpus mixes prompt versions (1,759 rows are v0, 2,561 are v11.8), so its baseline of 0.821 is a pooled rate and not the best prompt's accuracy. The [appendix](appendix.qmd#more-from-the-simulations) has the routing sensitivity, the failure model and the largest confusion pairs.
 
-- **Voting.** Majority vote over K reads lifts simulated accuracy from 0.821 at K=1 to 0.863 at K=25, with most of the gain by K=7 (0.850). The [appendix](appendix.qmd#more-votes-per-page) charts every K. This is a mixed-ensemble forecast: the script groups recorded rows by filename only, so each image's answers pool different models and prompt versions, and a committee is drawn from that pool. It is not repeated reads of one fixed classifier. The cost multiplier of K is an assumption, not a measured cost of rerunning one model.
+- **Voting.** Majority vote over K reads lifts simulated accuracy from 0.821 at K=1 to 0.863 at K=25, with most of the gain by K=7 (0.850). Voting has not been tested on a live run. The [appendix](appendix.qmd#more-votes-per-page) charts every K and gives the gain by class. This is a mixed-ensemble forecast: the script groups recorded rows by filename only, so a committee draws on different models and prompt versions, not on repeated reads of one classifier. The cost multiplier of K is an assumption, not a measurement.
 - **Routing, simulated.** Escalating the lowest-confidence 40% to a model assumed to be 90% accurate at 3 times cost gives 0.919 at 1.8 times total cost. The [case study](../rvl-cdip-classifier.qmd#what-the-simulations-showed) charts the full curve.
-- **Routing, measured.** On a 48-image low-confidence slice, re-running at maximum effort moved accuracy from 0.667 (32 correct) to 0.625 (30). Routing to a different stronger model on the tuning slice also failed to help: v18.1 went from 0.962 to 0.943 and v19 from 0.975 to 0.969, at 7.51 and 7.81 times the cost. The routing check scores only the 159 completed rows, so v19's base is 155 of 159 (0.975) there and 154 of 159 (0.969) after merging. The 96.9% in the iteration history is the same 155 correct, divided by 160 rows because one failed call counts as a miss. The simulation's assumption of a genuinely stronger escalator did not hold in practice.
-
-- **Voting, in detail.** Gains differ by class: handwritten rises from 0.841 to 0.908, resume from 0.926 to 0.975 and form from 0.849 to 0.897, while letter moves only from 0.742 to 0.757 and budget from 0.648 to 0.699. Voting helps when errors are random and not when the model is consistently wrong. The method resamples recorded runs, and 945 of the 1,512 images have more than one, so the other images cannot change. Voting has not been tested on a live run.
-- **Routing, sensitivity.** The simulated accuracy at 40% escalation is 0.899, 0.919 or 0.939 if the escalated model is 5 points worse than, equal to, or 5 points better than the assumed 90%. At 50% escalation it falls to 0.909, so the curve peaks near 40%.
-- **Routing, verification.** The paired check on the 48 low-confidence images found a base accuracy of 0.667, against a simulated mean of 0.425 for the same images and a pooled 0.821. So the confidence ranking did pick out harder pages. The routed run on the v19 tuning slice sent 15 pages to `gemini-2.5-pro`. One prediction changed, to a wrong label, and the escalated run got 14 of those 15 pages right. The merged accuracy was 0.969 against 0.975, at 7.81 times the cost.
+- **Routing, measured.** On a 48-image low-confidence slice, re-running at maximum effort moved accuracy from 0.667 (32 correct) to 0.625 (30). Routing to a different stronger model on the tuning slice also failed to help: v18.1 went from 0.962 to 0.943 and v19 from 0.975 to 0.969, at 7.51 and 7.81 times the cost. The routing check scores only the 159 completed rows, so v19's base is 155 of 159 (0.975) there and 154 of 159 (0.969) after merging. The simulation's assumption of a genuinely stronger escalator did not hold in practice.
+- **Routing, verification.** The paired check on the 48 low-confidence images found a base accuracy of 0.667, against a simulated mean of 0.425 for the same images and a pooled 0.821. So the confidence ranking did pick out harder pages. The routed run on the v19 tuning slice sent 15 pages to `gemini-2.5-pro`. One prediction changed, to a wrong label, and the escalated run got 14 of those 15 pages right.
 - **Prompt ablation.** A paired bootstrap of 10,000 resamples compares prompt versions on the images they share. From v0 to v11.8, on 898 shared images, accuracy goes from 0.732 to 0.862, a gain of 13.0 points (95% interval 10.1 to 15.9). From v0 to v17 it goes from 0.677 to 0.961 on 155 images, a gain of 28.4 points, but those are tuning-slice images, so it overstates the gain. Between tuned versions the results are inconclusive. On 319 shared images, v11.8 scores 0.890 against 0.900 for v16 (interval -0.053 to +0.034); on 159, v16 scores 0.969 against 0.962 for v17. The comparison of v11.8 with v17 favors v11.8 (0.987 against 0.962) with an interval that just touches zero. Per-class differences rest on about 10 images each and have wide intervals.
 - **Exemplar mining.** The simulation targeted 12 of the 110 confusion pairs with four few-shot exemplars, and estimated that 32.8 of 767 corpus errors (4.27%) would flip. The measured run on a 48-image slice moved from 0.688 (v17.2) to 0.646 (v18), a drop of 4.2 points with no gain.
-- **Failure model.** First-attempt success was fitted at 0.946, with length truncation at 0.021 and transient, rate-limit and quota errors at zero. The recorded runs failed on 2.716% of rows. Simulating the pipeline with a fallback model gives 0.114%, and without one about 2.86% to 2.94% at any retry count from 1 to 5, so the fallback matters and extra retries do not. Extrapolated, that is about 28 failures per 25,000 images (interval 19 to 39) and 364 per 320,000 (interval 328 to 402). This is a model of the pipeline and I have not confirmed it on a live run.
 - **Reasoning-trace analysis.** Of 1,913 rows with reasoning, 1,832 traces parsed into the prompt's checks and 1,301 stop explicitly. The mean stop is at check 9.4 of 14 and the error rate is 17.1%. Words quoted in the stopping evidence are scored by how much earlier the stop comes and how much the error rate rises, weighted by frequency. "minutes" (11 traces, 82% error), "routing" (10 traces, 90%) and "variance" (10 traces, 100%) score highest. The counts are small, so these are leads and not findings.
-- **Confusion pairs.** In the pooled corpus the largest are budget read as invoice (63), letter as memo (63), specification as form (52), invoice as form (51), budget as form (40) and handwritten as letter (34).
 
 ::: {.chart kind="bars" title="Words associated with an earlier stop and more errors (hastiness score)" label="Word" value="Hastiness score" min="0" max="2" decimals="2"}
 | Word | Hastiness score | Traces | Error rate |
@@ -182,7 +177,7 @@ The score adds how much earlier the check stops to how far the error rate rises 
 
 ### Data exploration and observability tools
 
-These are in the repository and are linked from the case study as well.
+All of these are in the repository.
 
 | Tool | What it does | Where |
 | --- | --- | --- |
@@ -209,11 +204,11 @@ Slices are rebuilt with fixed seeds (default 42, other slices 1738, 2303 and 941
 
 ## Engineering quality
 
-At 6e55c0d the test suite has 318 test functions in 21 files; `main` had 326 on 16 December 2026. They cover the document processor, prompt registry, classifier and message builder, evaluation and report accounting, routing, Monte Carlo code and dataset builders. Evaluation uses exact match. Accuracy divides by the rows that returned an answer. Failed or empty rows are listed apart (2 of 160 for v11.8 on the tuning slice, 4 of 480 on the 480-image slice, none on 800 or 1,120). The v16 report counted its 16 failed rows of 480 (length truncation, provider errors) as misses and proposed a higher token cap. Reports record billed cost per row.
+At 6e55c0d the test suite has 318 test functions in 21 files; `main` had 326 on 16 December 2026. They cover every pipeline stage in the table above. Accuracy divides by the rows that returned an answer. Failed or empty rows are listed apart (2 of 160 for v11.8 on the tuning slice, 4 of 480 on the 480-image slice, none on 800 or 1,120). The v16 report counted its 16 failed rows of 480 (length truncation, provider errors) as misses and proposed a higher token cap. Reports record billed cost per row.
 
 ## Limitations and next steps
 
-- **Tuning contamination.** The 99.4% figure is on the slice I tuned against. I cannot rule out that some mirror images in the larger slices appeared in failure-driven evaluation sets, so 82.6% is a different slice from the tuning slice, not a verified-clean test set. The 1,120-image slice was not built with an exclusion set: it is a 70-per-class sample of the 100-per-class mirror, so it shares at least 20 images per class with the 800-image slice. I did not check it against the 160-image tuning slice.
+- **Tuning contamination.** The 99.4% figure is on the slice I tuned against. I cannot rule out that some mirror images in the larger slices appeared in failure-driven evaluation sets, so 82.6% is a different slice from the tuning slice, not a verified-clean test set.
 - **Mirror, not the full test set.** All numbers are from small balanced slices of a 100-per-class mirror. They are not the 40,000-image RVL-CDIP test set, and they are not comparable to published supervised results.
 - **Bundled edits.** Each prompt version changes several things at once, so I cannot attribute gains to individual rules.
 - **Single main model.** Cross-model results are not controlled, and statistical power on 160 images is low.

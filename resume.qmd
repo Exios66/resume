@@ -76,7 +76,7 @@ AI engineer and data scientist with a new M.S. (Psychology: Data Science in Huma
 
 ::: {.entry}
 ::: {.entry-head}
-**[mailroom-ml](https://github.com/LLM-Mailroom-Services/mailroom-ml)** [Transformer fine-tuning, calibration and evaluation]{.sub}
+**[Mailroom-ML](https://github.com/LLM-Mailroom-Services/mailroom-ml)** [Transformer fine-tuning, calibration and evaluation]{.sub}
 :::
 
 - Caught label leakage (42.8% of filenames gave away the subtype), removed it, and fine-tuned ModernBERT in PyTorch to 96% document-type accuracy on 323 test documents. Expected calibration error was 0.019 over 541 text windows.
