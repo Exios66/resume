@@ -8374,6 +8374,7 @@ def test_each_exhibit_performs_and_comes_back_to_rest(site, room):
     browser, base = site
     page = browser.new_page(viewport={"width": 480, "height": 300})
     try:
+        page.clock.set_fixed_time("2026-12-30T18:00:00Z")   # two of the rooms have a clock on the wall
         page.goto(base + "404.html")
         live = LIVE_ROOM.replace("() => []", "i => window.portrait(i)")
         page.evaluate("""() => { const run = shift => Array.from({ length: 4700 }, (_, k) => [Math.sin(k*.02+shift*k*1e-4)*.45, Math.cos(k*.026)*.45, Math.sin(k*.011)*.45]);
@@ -8400,6 +8401,7 @@ def test_a_trace_shows_nothing_of_what_it_has_yet_to_draw(site, room):
     for later in (1, -1):
         page = browser.new_page(viewport={"width": 480, "height": 300})
         try:
+            page.clock.set_fixed_time("2026-12-30T18:00:00Z")   # the hands of the clock on the wall are in the picture too
             page.goto(base + "404.html")
             live = LIVE_ROOM.replace("() => []", "i => window.portrait(i)")
             page.evaluate("""later => { const run = shift => Array.from({ length: 4700 }, (_, k) => { const s = k < 3200 ? 1 : later;
