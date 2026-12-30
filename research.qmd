@@ -22,13 +22,13 @@ I’ve done research at two universities: data science and language models at UW
 ::: {.split}
 At UW–Madison I studied statistical modeling, trained transformers and built distributed systems as part of my master’s in psychology. In fall 2026 I received the Graduate School’s **Excellence in Data Science Scholarship**.
 
-I worked with American Family Insurance on document routing and studied how accurately a language model could predict a person’s survey responses. I also rebuilt MapReduce to see how it handles a worker failing in the middle of a job.
+My capstone was on document routing. I also studied how accurately a language model could predict a person’s survey responses, and I rebuilt MapReduce to see how it handles a worker failing in the middle of a job.
 :::
 
 ::: {.cards .cards-wide}
 ::: {.card cover="digital-mailroom"}
 ### [Digital Mailroom](projects/digital-mailroom.qmd)
-[Industry capstone · American Family Insurance · April – December 2026]{.kicker}
+[Industry capstone · April – December 2026]{.kicker}
 
 I built Digital Mailroom to sort an insurer’s incoming mail. The [classifier](projects/mailroom-ml.qmd) distinguishes claims, contracts, merger agreements, corporate records and correspondence. My pipeline routes each document to the right extraction step and sends uncertain cases to a person for review.
 

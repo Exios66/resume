@@ -9,7 +9,7 @@ description: "Jack J. Burleson on his work in psychology, machine learning and d
 
 I studied psychology at both UW–Parkside and UW–Madison. At Parkside, I worked in the Cognitive Neuroscience Lab, where I recorded brain activity with EEG and designed a study on how people respond to a chatbot that’s been told to mislead them. I wanted to know whether they’d catch it and what they’d remember afterward.
 
-Most of my graduate work at Madison was in data science and data engineering. I used survey responses from 241 people to see how well a language model could predict an individual’s answers. For my capstone with American Family Insurance, I built [Digital Mailroom](projects/digital-mailroom.qmd) and assembled the [Mailroom Dataset](projects/mailroom-corpus-eda.qmd) from 3,302 publicly sourced documents.
+Most of my graduate work at Madison was in data science and data engineering. I used survey responses from 241 people to see how well a language model could predict an individual’s answers. For my capstone, I built [Digital Mailroom](projects/digital-mailroom.qmd) and assembled the [Mailroom Dataset](projects/mailroom-corpus-eda.qmd) from 3,302 publicly sourced documents.
 
 I worked in distribution at Meijer from July 2020 to January 2026, much of it while I was in school. I moved up from warehouse associate to retail loader to individual contributor, trained new staff and kept errors below 1% on outbound loads. I still think about errors that way. When a model misroutes a document, I want to know what it read, where it went wrong and how many other documents it sent to the same place.
 
@@ -66,7 +66,7 @@ I also enjoy building things you can experiment with in a browser. In [Neuron At
 
 Roughly 95% of my coursework was in data science and data engineering. I studied statistical modeling, trained and evaluated machine learning models, and built distributed systems with Spark, HDFS and gRPC.
 
-My [graduate research](research.qmd) included work on language models and survey responses. I completed [Digital Mailroom](projects/digital-mailroom.qmd) with American Family Insurance and received the Graduate School’s Excellence in Data Science Scholarship in fall 2026.
+My [graduate research](research.qmd) included work on language models and survey responses. I completed [Digital Mailroom](projects/digital-mailroom.qmd) as my capstone and received the Graduate School’s Excellence in Data Science Scholarship in fall 2026.
 :::
 
 ::: {.entry}
