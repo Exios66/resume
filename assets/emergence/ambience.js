@@ -1,18 +1,11 @@
-// Generated ambience for the museum. Nothing is recorded or downloaded, and
-// nothing plays until the visitor presses Sound. Every space has its own bed:
-// its own air, and its own music. Moving between them crossfades over about two seconds.
+// The wave room layers two locally hosted water samples over the generated ambience.
+// Moving between rooms crossfades over about two seconds.
 //   hall:     the rotunda. A slow open-fifth pad and, now and then, a distant chime in a long reverb.
 //   aquarium: muffled deep water that swells and settles, and long, slow chords that rise and sink in it.
 //   garden:   a glasshouse on a moonlit night: slow warm chords, a breath of air in the leaves, now and then
 //             a nightingale, a few plucked strings and, rarely, a bamboo flute.
-//   waves:    a tiled pool hall, and the one place led by its water: waves lap along the walls and run up the steps. Far behind, slow chords.
+//   waves:    a tiled pool hall, and the one place led by its water: waves lap along the walls and run up the steps.
 //   the study rooms: each made from its exhibit's own subject, in scores.js.
-// It is there to be under the pictures, never over them. Music carries each space, as in the owner's Wave Gen films,
-// and air and water come and go in it: no noise may run on without a pause, because that is what a fan does. Water is
-// made of bubbles and drops. The filtered noise in a bed, which is what hiss is, stays far below its notes and under some 350 Hz. A phone
-// plays none of the deep part of a sound, so every space is balanced by what is left on its small speaker. Nothing
-// starts abruptly, nothing rings like metal, and next to nothing lies above 2 kHz, where the ear tires first.
-// test_museum_sound_stays_gentle in tests/browser/test_browser.py holds each of these to a number.
 // Over each bed lie sources with a place of their own: the falls, a stream of
 // bubbles, the wind chime. stand() tells them where the visitor is and which way
 // they face, so each grows as they walk up to it and moves across as they turn.
@@ -26,6 +19,33 @@ const { random, sin, cos, PI, hypot, min, max } = Math;
 const pick = list => list[random()*list.length|0];
 
 export function createAmbience(ctx) {
+  // Keep the procedural water running during download and if decoding fails.
+  let splash;
+  function poolAudio(out) {
+    if (!ctx.decodeAudioData) return;
+    async function sample(file) {
+      const response = await fetch(new URL(file, import.meta.url));
+      if (!response.ok) throw new Error(file);
+      return ctx.decodeAudioData(await response.arrayBuffer());
+    }
+    sample("./pool-touch.mp3").then(buffer => { splash = buffer; }).catch(() => {});
+    sample("./pool-hall.mp3").then(buffer => {
+      const water = gain(0);
+      water.connect(out);
+      loop(buffer, water);
+      water.gain.setTargetAtTime(.26, ctx.currentTime, .65);
+    }).catch(() => {});
+  }
+  function touch(to, at, rate) {
+    if (!splash) return false;
+    const source = ctx.createBufferSource();
+    source.buffer = splash;
+    source.playbackRate.value = rate;
+    source.connect(to);
+    source.start(at);
+    return true;
+  }
+
   const master = ctx.createGain();
   master.gain.value = 0;
   // One soft edge for everything: no rumble below what a speaker can play, and little of what is bright.
@@ -391,7 +411,7 @@ export function createAmbience(ctx) {
         } }
       ]
     },
-    ...scores({ gain, filter, loop, tone, sway, note, puff, wash, breath, chords, strike, swell, noise, aside, hour:() => here.hour ?? 0, where:() => here })
+    ...scores({ poolAudio, touch, gain, filter, loop, tone, sway, note, puff, wash, breath, chords, strike, swell, noise, aside, hour:() => here.hour ?? 0, where:() => here })
   };
   // Where the visitor stands: position, the way they face, the room, and how closely something huge is passing.
   let here = { x:0, y:0, angle:0, room:-1, mass:0 }, walked = 0;
@@ -500,8 +520,8 @@ export function createAmbience(ctx) {
     plug(beds[name]);
     for (const [key, bed] of Object.entries(beds)) if (bed.live) {
       const level = key === name ? bed.level ?? 1 : 0;
-      bed.gain.gain.setTargetAtTime(level, now, .6);
-      bed.echo.gain.setTargetAtTime(level, now, .6);
+      bed.gain.gain.setTargetAtTime(level, now, key === "waves" && level ? .12 : .6);
+      bed.echo.gain.setTargetAtTime(level, now, key === "waves" && level ? .12 : .6);
       if (!level) unplug(bed);
     }
   }
@@ -540,7 +560,7 @@ export function createAmbience(ctx) {
       // A hidden tab stays silent; the visibility handler resumes on return.
       if (document.hidden) ctx.suspend();
       else ctx.resume();
-      master.gain.setTargetAtTime(1, ctx.currentTime, 1.1);
+      master.gain.setTargetAtTime(1, ctx.currentTime, name === "waves" ? .06 : 1.1);
       clearInterval(timer);
       timer = setInterval(tick, 250);
     },

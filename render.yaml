@@ -110,6 +110,9 @@ services:
       - path: /**/*.mp4
         name: Cache-Control
         value: public, max-age=600
+      - path: /**/*.mp3
+        name: Cache-Control
+        value: public, max-age=600
 
       - path: /*
         name: X-Content-Type-Options

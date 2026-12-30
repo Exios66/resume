@@ -2218,7 +2218,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     walkTo({ x:keys.x, y:keys.y, face:angle+turned, arrived:look });
     if (calm.matches) look();
   }
-  // A fingertip on the water: a ring sets out from it, and the bell under it sounds.
+  // A fingertip on the water: a ring sets out from it, and a splash follows.
   function touchWater(px,py,rect) {
     const at = level(px,py,rect,pool.level);
     if (!at || at.x<pool.x[0] || at.x>pool.x[1] || at.y<pool.y[0] || at.y>pool.y[1] || !overlooks(x,y,at.x,at.y)) return false;
@@ -2233,7 +2233,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     draw.waves.touch(u,v,.05,.22);
     const bell = bellAt(u,v);
     sing("bell"+bell);
-    label("Wave room","A ring on the water",(bell<3 ? "A low" : bell<6 ? "A clear" : "A high")+" bell answers under it. The ring runs out to the walls and comes back.");
+    label("Wave room","A ring on the water","The ripple runs out to the walls and comes back.");
   }
   // Which way a point on the picture lies from the visitor's eyes.
   function toward(px,py,rect) {

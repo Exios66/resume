@@ -670,7 +670,8 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
         if (ended) return;
         // Reduced motion switched on mid-beat, or the attempt was retired: settle at once.
         if (calm.matches || id !== attempt) return finish();
-        const t = Math.min(1, (now - start) / ms);
+        // A busy page can hand over a frame stamped before the beat began, so the start is clamped as well as the end.
+        const t = Math.max(0, Math.min(1, (now - start) / ms));
         // The meter steps like a terminal's while the star eases up beneath it.
         const p = Math.round(100 * (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2) / 2) * 2;
         const filled = Math.round(cells * p / 100);

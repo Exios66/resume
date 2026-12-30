@@ -5246,6 +5246,36 @@ def test_dawn_beat_settles_when_motion_preferences_change(site, turned_on):
         page.close()
 
 
+def test_dawn_meter_starts_at_zero_when_its_first_frame_is_stale(site):
+    """On a busy machine an animation frame can carry a time from well before the beat began. The meter then
+    starts empty and fills as usual, rather than asking for a negative number of blocks and stopping."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 812}, reduced_motion="no-preference")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    # Until the meter has drawn once, every frame on it is stamped half a second early.
+    page.add_init_script("""
+      window.readings = [];
+      const frame = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = callback => frame(time => {
+        const sync = document.querySelector('.dawn-sync:not([hidden])'), pct = sync && sync.querySelector('.pct');
+        callback(pct && !pct.textContent ? time - 500 : time);
+        if (pct && pct.isConnected) window.readings.push([pct.textContent, sync.querySelector('.meter b').textContent.length, sync.querySelector('.meter i').textContent.length]);
+      });
+    """)
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".dawn-sync.done").wait_for(state="attached", timeout=8000)
+        assert not errors, errors
+        readings = page.evaluate("window.readings")
+        assert readings[0] == ["0%", 0, 18], readings[0]
+        assert all(filled + rest == 18 for _, filled, rest in readings), readings
+        assert any(50 <= int(shown[:-1]) < 100 for shown, _, _ in readings), "the meter filled frame by frame"
+    finally:
+        page.close()
+
+
 def test_failed_room_image_cannot_unlock_after_logout(site):
     """If the workstation image fails, login opens the session at once; logging out straight away must
     leave Owlcot locked even after the retired unlock's delay would have ended."""
@@ -7346,7 +7376,8 @@ def test_walk_short_steps_and_independent_controls(site, touch):
 # Each canvas is held: one the page has let go of can be freed before its "lost" event is due, and then none comes.
 GL_CONTEXTS = """(() => {
   // alive() counts the views that still hold anything: neither lost nor emptied. gone has the time of every deletion.
-  const gl = window.__gl = { made: 0, lost: 0, held: [], gone: [], things: new Map(),
+  // full has how many things each lost view still held at that moment: 0 when it was emptied first.
+  const gl = window.__gl = { made: 0, lost: 0, full: [], held: [], gone: [], things: new Map(),
     alive: () => [...gl.things].filter(([ctx, own]) => !ctx.isContextLost() && own.size).length };
   const view = WebGL2RenderingContext.prototype;
   for (const kind of ["Texture", "Buffer", "Framebuffer", "Renderbuffer", "VertexArray", "Program", "Shader"]) {
@@ -7362,7 +7393,7 @@ GL_CONTEXTS = """(() => {
       gl.made++;
       gl.things.set(ctx, new Set());
       gl.held.push(this);
-      this.addEventListener("webglcontextlost", () => gl.lost++);
+      this.addEventListener("webglcontextlost", () => { gl.lost++; gl.full.push(gl.things.get(ctx).size); });
     }
     return ctx;
   };
@@ -7371,7 +7402,7 @@ GL_CONTEXTS = """(() => {
 
 @pytest.mark.parametrize("failure", ["closed mid-download", "missing mesh"])
 def test_an_abandoned_or_failed_3d_start_gives_back_its_gpu_context(site, failure):
-    """A walk that never starts hands back all it made on the GPU, so retries cannot pile up, and forces no context loss."""
+    """A walk that never starts hands back all it made on the GPU and then its emptied context, so retries cannot pile up."""
     browser, base = site
     page = browser.new_page(reduced_motion="reduce")
     held = []
@@ -7391,7 +7422,8 @@ def test_an_abandoned_or_failed_3d_start_gives_back_its_gpu_context(site, failur
             expect(page.locator(".rotunda")).to_be_hidden()
         else:
             expect(page.locator(".caption")).to_contain_text("did not load")
-        page.wait_for_function("window.__gl.alive() === 0 && window.__gl.gone.length > 0")
+        page.wait_for_function("window.__gl.alive() === 0 && window.__gl.gone.length > 0 && window.__gl.lost === 1")
+        assert page.evaluate("window.__gl.full") == [0]  # emptied before it went
         if failure == "closed mid-download":
             page.unroute("**/rotunda.bin*")
             for route in held:
@@ -7400,7 +7432,7 @@ def test_an_abandoned_or_failed_3d_start_gives_back_its_gpu_context(site, failur
             page.locator(".museum-entry").click()
             page.locator(".walk").click()
             expect(page.locator(".walk-view")).to_be_visible(timeout=ROOM_OPENS)
-            assert page.evaluate("[window.__gl.made, window.__gl.alive(), window.__gl.lost]") == [2, 1, 0]
+            assert page.evaluate("[window.__gl.made, window.__gl.alive(), window.__gl.lost]") == [2, 1, 1]
     finally:
         page.close()
 
@@ -8096,8 +8128,9 @@ def test_museum_gives_everything_back(site):
         assert page.evaluate("(c => [c.width, c.height])(document.querySelector('.walk-view'))") == [1, 1]
         page.clock.run_for(61000)
         assert page.evaluate("[document.querySelectorAll('.walk-view').length, document.querySelectorAll('.compass').length, workers]") == [0, 0, 0]
-        # Two contexts were taken away above. The last one is emptied, and never forced to be lost.
-        assert page.evaluate("[__gl.made, __gl.lost, __gl.alive()]") == [3, 2, 0]
+        # Two contexts were taken away above, still full. The last one went only once it was empty.
+        page.wait_for_function("__gl.lost === 3", timeout=5000)
+        assert page.evaluate("[__gl.made, __gl.full.length, __gl.full[2], __gl.alive()]") == [3, 3, 0, 0]
         # And it all comes back.
         page.locator(".museum-entry").click()
         expect(dialog.locator(".aquarium")).to_be_enabled(timeout=ROOM_OPENS)
@@ -8110,7 +8143,7 @@ def test_museum_gives_everything_back(site):
 @pytest.mark.parametrize("engine", ["chromium", "webkit"])
 def test_leaving_the_museum_never_shocks_the_graphics_driver(site, engines, engine):
     """A minute after a guest left, the 3D view went in one instant by a forced context loss, and a phone restarted at that
-    moment. Now it is deleted a few objects a frame, and the page asks for no context loss."""
+    moment. Now it is deleted a few objects a frame, and only the emptied context is given up."""
     _, base = site
     page = engines(engine).new_page(viewport={"width": 393, "height": 760}, reduced_motion="reduce")
     page.add_init_script(GL_CONTEXTS)
@@ -8128,14 +8161,40 @@ def test_leaving_the_museum_never_shocks_the_graphics_driver(site, engines, engi
         assert held > 50 and page.evaluate("__gl.alive()") == 1
         page.evaluate("__gl.gone.length = 0")
         page.clock.run_for(10000)
+        page.wait_for_function("__gl.lost === 1", timeout=5000)
         after = page.evaluate("""() => { const frames = {}; for (const t of __gl.gone) frames[t] = (frames[t] || 0) + 1;
-            return { alive: __gl.alive(), lost: __gl.lost, gone: __gl.gone.length, most: Math.max(0, ...Object.values(frames)) }; }""")
-        assert after["alive"] == 0 and after["lost"] == 0 and after["gone"] == held, (held, after)
+            return { alive: __gl.alive(), full: __gl.full, gone: __gl.gone.length, most: Math.max(0, ...Object.values(frames)) }; }""")
+        assert after["alive"] == 0 and after["full"] == [0] and after["gone"] == held, (held, after)
         assert after["most"] <= 4, after
         # The museum's buttons outlive the view. One that still answered to it would keep all of it in memory.
         assert page.evaluate("""() => [...document.querySelectorAll('.pause-reef, .feed, .begin, .sail, .gaze, .rest, .species, [data-walk]')]
             .filter(b => ['onclick', 'onpointerdown', 'onpointermove', 'onpointerup', 'onpointercancel', 'onlostpointercapture'].some(on => b[on]))
             .map(b => b.className || b.dataset.walk)""") == []
+    finally:
+        page.close()
+
+
+def test_a_view_that_is_filled_again_as_it_empties_is_emptied_again_before_it_goes(site):
+    """A room still downloading when the guest leaves builds its things whenever it lands, even just after the last deletion."""
+    browser, base = site
+    page = browser.new_page()
+    try:
+        page.add_init_script(GL_CONTEXTS)
+        page.goto(base + "emergence.html")
+        page.evaluate("""async () => {
+            const { returnable } = await import(new URL("assets/emergence/render-passes.js", document.baseURI));
+            const gl = document.createElement("canvas").getContext("webgl2"), giveBack = returnable(gl), flush = gl.flush;
+            for (let i = 0; i < 6; i++) gl.createBuffer();
+            window.late = 0;
+            gl.flush = () => {
+                flush.call(gl);
+                if (__gl.alive() || late) return;
+                for (; late < 9; late++) gl.createTexture();
+            };
+            giveBack();
+        }""")
+        page.wait_for_function("__gl.lost === 1", timeout=5000)
+        assert page.evaluate("[late, __gl.gone.length, __gl.full]") == [9, 15, [0]]
     finally:
         page.close()
 
@@ -8420,6 +8479,7 @@ def test_each_exhibit_performs_and_comes_back_to_rest(site, room):
     browser, base = site
     page = browser.new_page(viewport={"width": 480, "height": 300})
     try:
+        page.clock.set_fixed_time("2026-12-30T18:00:00Z")   # two of the rooms have a clock on the wall
         page.goto(base + "404.html")
         live = LIVE_ROOM.replace("() => []", "i => window.portrait(i)")
         page.evaluate("""() => { const run = shift => Array.from({ length: 4700 }, (_, k) => [Math.sin(k*.02+shift*k*1e-4)*.45, Math.cos(k*.026)*.45, Math.sin(k*.011)*.45]);
@@ -8446,6 +8506,7 @@ def test_a_trace_shows_nothing_of_what_it_has_yet_to_draw(site, room):
     for later in (1, -1):
         page = browser.new_page(viewport={"width": 480, "height": 300})
         try:
+            page.clock.set_fixed_time("2026-12-30T18:00:00Z")   # the hands of the clock on the wall are in the picture too
             page.goto(base + "404.html")
             live = LIVE_ROOM.replace("() => []", "i => window.portrait(i)")
             page.evaluate("""later => { const run = shift => Array.from({ length: 4700 }, (_, k) => { const s = k < 3200 ? 1 : later;
