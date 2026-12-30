@@ -577,6 +577,37 @@ class StripCommentsTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             POST["minify"]("function (", "assets/js/site.js")
 
+    def test_one_file_that_cannot_be_minified_leaves_both_published_copies_alone(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            docs = root / "docs"
+            for folder in (root, docs):
+                (folder / "assets/js").mkdir(parents=True)
+            (root / "styles.css").write_text("/* c */\nbody { color: red; }\n", encoding="utf-8")
+            (root / "assets/js/site.js").write_text("function (", encoding="utf-8")
+            old = {docs / "styles.css": "old{}\n", docs / "assets/js/site.js": "old();\n"}
+            for path, text in old.items():
+                path.write_text(text, encoding="utf-8")
+            with patch.dict(GLOBALS, {"DOCS": docs, "ROOT": root}), self.assertRaises(RuntimeError):
+                POST["shrink_published_assets"]()
+            self.assertEqual({path: path.read_text(encoding="utf-8") for path in old}, old)
+
+    def test_the_minifier_matches_the_computers_processor(self):
+        """Quarto for macOS ships one for each kind of Mac, and only one of them runs."""
+        with tempfile.TemporaryDirectory() as tmp:
+            for arch in ("aarch64", "x86_64"):
+                tool = Path(tmp, "tools", arch, "esbuild")
+                tool.parent.mkdir(parents=True)
+                tool.touch(mode=0o755)
+            with patch.dict("os.environ", {"QUARTO_BIN_PATH": tmp}):
+                for machine, arch in (("x86_64", "x86_64"), ("AMD64", "x86_64"), ("arm64", "aarch64"), ("aarch64", "aarch64")):
+                    with self.subTest(machine=machine), patch("platform.machine", return_value=machine):
+                        self.assertEqual(POST["find_esbuild"]().parent.name, arch)
+                # A layout that names its folders another way still works.
+                Path(tmp, "tools", "x86_64").rename(Path(tmp, "tools", "any"))
+                Path(tmp, "tools", "aarch64", "esbuild").unlink()
+                self.assertEqual(POST["find_esbuild"]().parent.name, "any")
+
     def test_a_missing_minifier_stops_the_render(self):
         with patch.dict("os.environ", {"QUARTO_BIN_PATH": "/nowhere", "QUARTO": "/nowhere/quarto", "PATH": ""}):
             with self.assertRaises(RuntimeError):

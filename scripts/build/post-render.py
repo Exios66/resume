@@ -27,6 +27,7 @@ import hashlib
 import html
 import json
 import os
+import platform
 import re
 import shutil
 import subprocess
@@ -152,8 +153,11 @@ def find_esbuild():
     """Return the esbuild beside the Quarto that is rendering, or beside $QUARTO or the quarto on the PATH."""
     quarto = os.environ.get("QUARTO") or shutil.which("quarto")
     folders = [os.environ.get("QUARTO_BIN_PATH"), quarto and Path(quarto).resolve().parent]
+    # Quarto for macOS ships one for each kind of Mac, in tools/aarch64 and tools/x86_64.
+    machine = platform.machine().lower()
+    arch = {"arm64": "aarch64", "amd64": "x86_64"}.get(machine, machine)
     for folder in filter(None, folders):
-        for tool in sorted(Path(folder).glob("tools/**/esbuild*")):
+        for tool in sorted(Path(folder).glob("tools/**/esbuild*"), key=lambda tool: (tool.parent.name != arch, tool)):
             if tool.is_file() and os.access(tool, os.X_OK):
                 return tool
     raise RuntimeError("post-render: Quarto's esbuild was not found; run scripts/setup-agent.sh, or set QUARTO to the quarto command")
@@ -169,7 +173,11 @@ def minify(text, rel):
 
 
 def shrink_published_assets():
-    """Minify the shared files in docs/ and strip comments from the rest (before their hashes are taken)."""
+    """Minify the shared files in docs/ and strip comments from the rest (before their hashes are taken).
+
+    Every file is made before the first is replaced, so a fault in one leaves them all as they were.
+    """
+    made = {}
     for rel in CACHE_BUSTED:
         path = DOCS / rel
         if path.is_file():
@@ -177,7 +185,9 @@ def shrink_published_assets():
             # Always from the source: a render of one page leaves the last copy here, and minifying twice renames again.
             small = minify((ROOT / rel).read_text(encoding="utf-8"), rel) if rel in MINIFIED else strip_comments(text, "css" if rel.endswith(".css") else "js")
             if small != text:
-                path.write_text(small, encoding="utf-8")
+                made[path] = small
+    for path, small in made.items():
+        path.write_text(small, encoding="utf-8")
 
 
 MUSEUM = "assets/emergence"
