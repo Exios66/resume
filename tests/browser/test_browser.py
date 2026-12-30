@@ -2088,6 +2088,22 @@ def test_header_search_opens_from_its_icon_and_closes_again(site, engines, engin
         page.close()
 
 
+@pytest.mark.parametrize("path", ["about.html", "search.html"])
+def test_the_search_links_glass_sits_beside_its_word(site, path):
+    """The glass and the current page's pill are separate drawings, so the search page keeps both."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    try:
+        page.goto(base + path)
+        glass = page.locator("[data-search-shortcut]").evaluate("""a => { const s = getComputedStyle(a, '::after');
+            const words = document.createRange(); words.selectNode(a.firstChild);
+            return [s.position, s.maskImage.startsWith('url('), Math.round(words.getBoundingClientRect().left
+              - a.getBoundingClientRect().left - parseFloat(getComputedStyle(a).paddingLeft) - parseFloat(s.width))]; }""")
+        assert glass == ["static", True, 6], glass
+    finally:
+        page.close()
+
+
 def test_header_search_leaves_new_tab_clicks_and_tabbing_alone(site):
     """A Ctrl or Command click still opens the search page in a tab, and tabbing out closes the field."""
     browser, base = site
@@ -2187,14 +2203,21 @@ def test_card_titles_travel_on_an_arc_only_into_a_case_study(site):
           .filter(a => { const p = a.effect.pseudoElement; return p.includes('page-title') || p.includes('page-cover'); }).length,
           () => null); });""")
     try:
-        page.goto(base + "projects/index.html")
-        page.locator("#claims-desk-mcp h3 a").click()
-        page.wait_for_url(re.compile("claims-desk-mcp"))
-        assert page.evaluate("window.__arcs") == 4  # old and new, title and drawing
-        page.wait_for_function(SETTLED)
-        page.get_by_role("link", name="About", exact=True).click()
-        page.wait_for_url(re.compile("about"))
-        assert page.evaluate("window.__arcs") == 0
+        # A busy machine may skip a page transition altogether (None), which says nothing about its shape.
+        def arcs(start, link, arrival):
+            for _ in range(4):
+                page.goto(base + start)
+                page.wait_for_function(SETTLED)
+                page.locator(link).first.click()
+                page.wait_for_url(re.compile(arrival))
+                found = page.evaluate("window.__arcs")
+                if found is not None:
+                    return found
+            pytest.fail(f"no page transition ran from {start} to {arrival}")
+
+        # Old and new, title and drawing.
+        assert arcs("projects/index.html", "#claims-desk-mcp h3 a", "claims-desk-mcp") == 4
+        assert arcs("projects/claims-desk-mcp.html", '.nav-link[href$="about.html"]', "about") == 0
     finally:
         page.close()
 

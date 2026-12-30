@@ -1926,8 +1926,9 @@ span[translate="no"] { display: contents; }
 /* ---------- Interface motion ----------
    Search stretches out of its icon, icons swap along arcs, the phone's category menu pours out of its button and
    buttons follow one another. Each rule below the static ones needs a visitor who has not asked for less motion. */
-.nav-link[data-search-shortcut]::before {
-  content: ""; width: 1.15em; height: 1.15em; margin-inline-end: 6px; flex: none; background: currentColor;
+.nav-link[data-search-shortcut]::after {
+  /* ::before is the current page's pill, so the glass is ::after, ordered first. */
+  content: ""; order: -1; width: 1.15em; height: 1.15em; margin-inline-end: 6px; flex: none; background: currentColor;
   -webkit-mask: var(--glass) center / contain no-repeat; mask: var(--glass) center / contain no-repeat;
   --glass: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E");
 }
@@ -1969,7 +1970,7 @@ span[translate="no"] { display: contents; }
     }
   }
 }
-@media (forced-colors: active) { .nav-link[data-search-shortcut]::before { background: LinkText; } }
+@media (forced-colors: active) { .nav-link[data-search-shortcut]::after { background: LinkText; } }
 @media print { .nav-search { display: none; } }
 
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
@@ -2002,12 +2003,13 @@ span[translate="no"] { display: contents; }
   @keyframes btn-rise { from { translate: 0 18px; } }
 
   /* From a card into its case study, the title and drawing swing out and back while the browser moves them straight. */
-  ::view-transition-old(page-title), ::view-transition-old(page-cover) { animation: vt-out var(--motion-slow) both, vt-arc var(--motion-slow) ease-in-out; mix-blend-mode: plus-lighter; }
-  ::view-transition-new(page-title), ::view-transition-new(page-cover) { animation: vt-show var(--motion-slow) both, vt-arc var(--motion-slow) ease-in-out; mix-blend-mode: plus-lighter; }
+  ::view-transition-old(page-title), ::view-transition-old(page-cover) { animation: vt-out var(--motion-slow) both, vt-arc var(--motion-slow) ease-out; mix-blend-mode: plus-lighter; }
+  ::view-transition-new(page-title), ::view-transition-new(page-cover) { animation: vt-show var(--motion-slow) both, vt-arc var(--motion-slow) ease-out; mix-blend-mode: plus-lighter; }
   ::view-transition-new(page-title):only-child, ::view-transition-new(page-cover):only-child { animation: vt-show var(--motion-med) both; }
   ::view-transition-old(page-cover):only-child { animation: vt-out var(--motion-fast) both; }
   @keyframes vt-show { from { opacity: 0; } }
-  @keyframes vt-arc { 50% { translate: 44px 0; } }
+  /* The move is half done a fifth of the way through its easing, so the swing peaks there; it stays inside a phone's margin. */
+  @keyframes vt-arc { 20% { translate: clamp(14px, 3.5vw, 44px) 0; animation-timing-function: cubic-bezier(.3, .2, .3, 1); } }
   #site-search-input { view-transition-name: search-field; }
 
   /* Forecast figures: a script on the page (index.qmd) lays rolling digits over the real number. */
