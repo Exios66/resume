@@ -68,15 +68,14 @@ export function returnable(gl) {
   function some() {
     if (gl.isContextLost()) return;
     let left = 4;
-    for (const { things, drop } of made) for (const thing of things) {
-      if (!left--) {
-        gl.flush();
-        return void requestAnimationFrame(some);
-      }
+    for (const { things, drop } of made) for (const thing of things) if (left) {
+      left--;
       drop(thing);
     }
+    // Only a frame that finds nothing closes it: a room still coming down the line builds its things whenever it lands.
+    if (left===4) return void gl.getExtension("WEBGL_lose_context")?.loseContext();
     gl.flush();
-    requestAnimationFrame(() => gl.getExtension("WEBGL_lose_context")?.loseContext());
+    requestAnimationFrame(some);
   }
   return () => {
     if (gl.isContextLost()) return;

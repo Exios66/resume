@@ -1,35 +1,35 @@
 import { portraitCard } from "./field-guide.js?v=afa37efbba";
-import { returnable, begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=e96a7579ad";
-import { compass } from "./compass.js?v=5cf9d053d0";
+import { returnable, begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=4d4f516b5a";
+import { compass } from "./compass.js?v=5e41fdbbbd";
 import { hasClock, clockHands } from "./clock.js?v=5c6d7fb029";
-import { interior, hallAdditions, meshed, gardenPath, roomPath } from "./rooms.js?v=6719f626af";
-import { shoal, reefSources, species, counts, reach, casters, firsts } from "./reef.js?v=6f3000a56a";
+import { interior, hallAdditions, meshed, gardenPath, roomPath } from "./rooms.js?v=86beed2f77";
+import { shoal, reefSources, species, counts, reach, casters, firsts } from "./reef.js?v=8aa008fa3d";
 import { pond, pondField, overWater, residents } from "./garden.js?v=6d4d5ddd22";
 import { bathysphere, dome, lamps, signs, signSize, screenHigh, curtainHigh, arrival, aquariumPath, clearSight, seatBy, onSeat, standing } from "./aquarium.js?v=87ae608a10";
 import { hung } from "./bones.js?v=12e9a3914f";
-import { jellySources } from "./jellies.js?v=031597906f";
+import { jellySources } from "./jellies.js?v=dced48187c";
 import { skins, skinSize } from "./skins.js?v=7769bb7424";
-import { glassPass, glassSources } from "./glass.js?v=92e1abfbfa";
-import { chandelierPass, chandelierSources, chandelierLight } from "./chandelier.js?v=f7219ab0ce";
+import { glassPass, glassSources } from "./glass.js?v=141d4e9063";
+import { chandelierPass, chandelierSources, chandelierLight } from "./chandelier.js?v=4dc2d7c50b";
 import { creased, surfaces } from "./surfaces.js?v=32916c87bc";
 import { sea, caustics, net } from "./water.js?v=d3fb902d76";
-import { motesPass, motesSources } from "./motes.js?v=75513a5bef";
+import { motesPass, motesSources } from "./motes.js?v=ee899ebd20";
 import { paving, spoutBeat } from "./places.js?v=a3bfae7c15";
 import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.js?v=4a9f362771";
 import { crowns } from "./flora.js?v=f131799c29";
-import { wavePass } from "./waveroom.js?v=719eb9177b";
-import { helm, helmPass, helmSources, helmLight } from "./helm.js?v=427c0c2262";
-import { lift, liftPass, liftSources, hoisted, cabLight, galleryLight, byLift, journey } from "./lift.js?v=923460db74";
+import { wavePass } from "./waveroom.js?v=2203beff61";
+import { helm, helmPass, helmSources, helmLight } from "./helm.js?v=b29488eb08";
+import { lift, liftPass, liftSources, hoisted, cabLight, galleryLight, byLift, journey } from "./lift.js?v=62ebf910e1";
 import { pool, desk, keyboard as keys, hours, wavePath, waveSeat, waveWay, waterAhead, ontoDesk, seatAhead, onWaveSeat, overlooks, sees, lapsBy, dripsBy, dripAt, drips, bellAt } from "./poolroom.js?v=2bc5cae8ca";
 import { carried, pigeonholes, letters, posted, post, mailroomPath, gate, wall } from "./mailroom.js?v=85c1ba6bd2";
-import { bays, isGallery, hallPath } from "./bays.js?v=4ecbfd920e";
+import { bays, isGallery, hallPath } from "./bays.js?v=2563db9cd2";
 import { lectern, lecternLamp } from "./lectern.js?v=c7a4c69dfb";
 import { vault } from "./ceiling.js?v=7bd400fe61";
 import { door, pivots, throughDoor } from "./landmarks.js?v=1f7e2870e5";
 import { fleet, heard as timetable, tags, masts, mastHigh, runways, taxiway, gates, terminal, level, movers } from "./airport.js?v=1b8f11c4ed";
-import { lightsPass, lightsSources } from "./lights.js?v=0ee4c837ec";
+import { lightsPass, lightsSources } from "./lights.js?v=5dcbe68690";
 import { croaks, caller } from "./fauna.js?v=bca1ca8f94";
-import { gardenLife, gardenSources, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js?v=69fa7903a0";
+import { gardenLife, gardenSources, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js?v=6da59fb365";
 // How far above the middle of the picture the horizon lies while the visitor looks straight ahead.
 const horizon = .07;
 
@@ -1917,8 +1917,8 @@ const polish=[.62,.55,.5,.6,.16,.5,.62,.6,.10,.58,0,.62];
 // and gives a visitor all that the walk needs to know of it: title, stop (where one arrives), buttons, path, seats, enter(),
 // tap() and reshaped(). Its picture is a pass that it gives to draw.furnish().
 const chambers={
-  11:async (...given) => (await import("./starroom.js?v=df4cada45c")).starroom(...given),
-  12:async (...given) => (await import("./mirrorroom.js?v=c46477f860")).mirrorroom(...given)
+  11:async (...given) => (await import("./starroom.js?v=161698e079")).starroom(...given),
+  12:async (...given) => (await import("./mirrorroom.js?v=69a2cafc73")).mirrorroom(...given)
 };
 
 export async function createWalk(dialog, tiles, update, unavailable, portrait, signal) {
@@ -2443,7 +2443,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   async function furnished(destination) {
     if (destination>=10 && !upper) await shared("gallery",async () => {
-      const made = await import("./upper.js?v=ab4cebf90d");
+      const made = await import("./upper.js?v=5297a476a5");
       if (!life.signal.aborted) { draw.raise(made); upper = made; }
     });
     if (chambers[destination] && !opened[destination]) await shared(destination,async () => {

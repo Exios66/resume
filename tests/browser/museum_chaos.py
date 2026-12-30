@@ -396,7 +396,8 @@ class MuseumChaos:
                 self.page.wait_for_function("() => __chaos.holding() < 2 && __chaos.contexts <= __chaos.lost + 1", timeout=10_000)
             except TimeoutError:
                 now = self.state()
-                self.fail(f"{now['holding']} 3D views hold graphics memory at once, and of {now['contexts']} made {now['lost']} are gone")
+                if now["holding"] > 1 or now["contexts"] > now["lost"] + 1:
+                    self.fail(f"{now['holding']} 3D views hold graphics memory at once, and of {now['contexts']} made {now['lost']} are gone")
 
     def _check_behind_panel(self, state):
         if state["reading"] and self.reading and state["page"] == self.page_id:

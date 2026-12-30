@@ -8069,6 +8069,31 @@ def test_leaving_the_museum_never_shocks_the_graphics_driver(site, engines, engi
         page.close()
 
 
+def test_a_view_that_is_filled_again_as_it_empties_is_emptied_again_before_it_goes(site):
+    """A room still downloading when the guest leaves builds its things whenever it lands, even just after the last deletion."""
+    browser, base = site
+    page = browser.new_page()
+    try:
+        page.add_init_script(GL_CONTEXTS)
+        page.goto(base + "emergence.html")
+        page.evaluate("""async () => {
+            const { returnable } = await import(new URL("assets/emergence/render-passes.js", document.baseURI));
+            const gl = document.createElement("canvas").getContext("webgl2"), giveBack = returnable(gl), flush = gl.flush;
+            for (let i = 0; i < 6; i++) gl.createBuffer();
+            window.late = 0;
+            gl.flush = () => {
+                flush.call(gl);
+                if (__gl.alive() || late) return;
+                for (; late < 9; late++) gl.createTexture();
+            };
+            giveBack();
+        }""")
+        page.wait_for_function("__gl.lost === 1", timeout=5000)
+        assert page.evaluate("[late, __gl.gone.length, __gl.full]") == [9, 15, [0]]
+    finally:
+        page.close()
+
+
 def test_museum_lets_go_of_pictures_that_arrive_after_it_closes(site):
     """A close-up that lands after closing is not kept, and a hall whose decoder was put away while it
     was still loading is asked for again, rather than waited for without end."""

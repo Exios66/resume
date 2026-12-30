@@ -1,9 +1,9 @@
 // Draws the planetarium (planetarium.js). Floor, wall and dome are worked out along each line of sight; what stands in
 // the room is a mesh; the stars are points of light laid over both, and again in the polished floor. What is written hangs
 // upright in the air before whoever reads it, so that no line of it bends.
-import { compile } from "./render-passes.js?v=e96a7579ad";
+import { compile } from "./render-passes.js?v=4d4f516b5a";
 import { doorway } from "./landmarks.js?v=1f7e2870e5";
-import { meshed } from "./rooms.js?v=6719f626af";
+import { meshed } from "./rooms.js?v=86beed2f77";
 import { creased } from "./surfaces.js?v=32916c87bc";
 import { room, desk, controls, seats, projector, onDesk, layers, neurons, turning, starAt, laid } from "./planetarium.js?v=1c6785ae5a";
 const { sin, cos, PI, max, min, exp, abs } = Math;

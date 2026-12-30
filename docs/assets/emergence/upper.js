@@ -2,7 +2,7 @@
 // the way round behind the balustrade (lift.js), with benches that look over the hall, three bronzes, and the doorways to
 // the planetarium and the hall of mirrors. It is meshed the first time someone goes up, in the hall's own materials.
 import { drawings } from "./drawings.js?v=143b0dce9b";
-import { lift, ring, galleryPath } from "./lift.js?v=923460db74";
+import { lift, ring, galleryPath } from "./lift.js?v=62ebf910e1";
 const { sin, cos, PI, hypot, abs, max, min, atan2 } = Math;
 const tau = PI*2, step = PI/6, floor = lift.up;
 
