@@ -4,7 +4,7 @@
 export const cycle = 30000;
 export const poster = 9600;
 
-import {BEATEN, BURST, CELLS, INKS, LENGTH, WIDE, corner, dance} from "./owlcot-sprite.js?v=ef65030280";
+import {BEATEN, BURST, CELLS, INKS, LENGTH, WIDE, corner, dance} from "./owlcot-sprite.js?v=0a0c7ef0f7";
 
 const TAU = Math.PI*2;
 const HOME = 104, LOOK = 160, RACKS = 218, BAR = 334;

@@ -89,26 +89,40 @@ const HOP = [0, 1, 2, 2, 1, 0], ROUND = [0, 4, 9, null, null, null, -9, -4, 0, 0
 // One pose for each step: he drops in, steps from side to side, throws both wings up, spins, shimmies low, and cheers. He stays low
 // enough for his ears to clear the film's top edge, which fades.
 export const LENGTH = 78;
+const both = wing => [wing, wing];
+// Each move gives his pose from where the step falls: k steps into its beat, how high that hop is, and the way (1 or -1) he leans.
+function dropIn({k}) {
+  return {lift: [18, 8, 0, 0, 0, 0][k], squash: [0, 0, 2, 1, 0, 0][k], wings: both([3, 3, 2, 1, 0, 0][k]), eyes: k===2 ? "shut" : "open"};
+}
+// Side to side, with a wave on the way up
+function sway({k, hop, way, landed, eyes}) {
+  const wave = [0, 2, 3, 3, 2, 1][k];
+  return {x: way*[0, 1, 2, 2, 2, 1][k], lift: hop, squash: landed, lean: way*[0, 0, 1, 1, 1, 0][k], wings: way<0 ? [0, wave] : [wave, 0], eyes};
+}
+function wingsUp({k, hop, landed}) {
+  return {lift: 2*hop, squash: landed, wings: both([1, 2, 3, 3, 2, 1][k]), eyes: "glad"};
+}
+// Once round, wings out, then a beat to find his feet
+function spin({step}) {
+  const u = step-7*BEATEN, off = u>0 && u<8;
+  return {turn: ROUND[u], lift: off ? 1 : 0, squash: u===8 ? 1 : 0, wings: both(off || u===8 ? 1 : 0), eyes: u>8 ? "shut" : "open"};
+}
+// Down low, one wing and then the other
+function shimmy({k, eyes}) {
+  return k<3 ? {x: 1, squash: 1, lean: 1, wings: [0, 2], feet: [0, 1], eyes} : {x: -1, squash: 1, lean: -1, wings: [2, 0], feet: [1, 0], eyes};
+}
+function cheer({k, hop, way, landed}) {
+  return {x: hop>1 ? way : 0, lift: hop, squash: landed, wings: both([2, 3, 3, 3, 3, 2][k]), eyes: "glad"};
+}
+// The beat each move ends before
+const MOVES = [[1, dropIn], [5, sway], [7, wingsUp], [9, spin], [11, shimmy], [Infinity, cheer]];
 function pose(step) {
-  const beat = Math.floor(step/BEATEN), k = step%BEATEN, hop = HOP[k], way = beat%2 ? 1 : -1, landed = k===0 ? 1 : 0, eyes = [14, 27, 57].includes(step) ? "shut" : "open";
   if (step<0) return {lift: 40};
-  if (beat===0) return {lift: [18, 8, 0, 0, 0, 0][k], squash: [0, 0, 2, 1, 0, 0][k], wings: Array(2).fill([3, 3, 2, 1, 0, 0][k]), eyes: k===2 ? "shut" : "open"};
-  if (step>=LENGTH) return {lift: [6, 14, 24][step-LENGTH] ?? 40, wings: [3, 3], feet: [-1, -1], eyes: "glad"};
-  if (step>=LENGTH-2) return {squash: step-LENGTH+3, wings: [1, 1]};
-  if (beat<5) {
-    // Side to side, with a wave on the way up
-    const wave = [0, 2, 3, 3, 2, 1][k];
-    return {x: way*[0, 1, 2, 2, 2, 1][k], lift: hop, squash: landed, lean: k>1 && k<5 ? way : 0, wings: way<0 ? [0, wave] : [wave, 0], eyes};
-  }
-  if (beat<7) return {lift: 2*hop, squash: landed, wings: Array(2).fill([1, 2, 3, 3, 2, 1][k]), eyes: "glad"};
-  if (beat<9) {
-    // Once round, wings out, then a beat to find his feet
-    const u = step-7*BEATEN;
-    return {turn: ROUND[u], lift: u>0 && u<8 ? 1 : 0, squash: u===8 ? 1 : 0, wings: Array(2).fill(u>0 && u<9 ? 1 : 0), eyes: u>8 ? "shut" : "open"};
-  }
-  // Down low, one wing and then the other
-  if (beat<11) { const s = k<3 ? 1 : -1; return {x: s, squash: 1, lean: s, wings: s<0 ? [2, 0] : [0, 2], feet: s<0 ? [1, 0] : [0, 1], eyes}; }
-  return {x: way*(hop>1 ? 1 : 0), lift: hop, squash: landed, wings: Array(2).fill([2, 3, 3, 3, 3, 2][k]), eyes: "glad"};
+  // He crouches for the last two steps, then leaps out over the top.
+  if (step>=LENGTH) return {lift: [6, 14, 24][step-LENGTH] ?? 40, wings: both(3), feet: both(-1), eyes: "glad"};
+  if (step>=LENGTH-2) return {squash: step-LENGTH+3, wings: both(1)};
+  const beat = Math.floor(step/BEATEN), k = step%BEATEN, [, move] = MOVES.find(([end]) => beat<end);
+  return move({step, k, hop: HOP[k], way: beat%2 ? 1 : -1, landed: k===0 ? 1 : 0, eyes: [14, 27, 57].includes(step) ? "shut" : "open"});
 }
 
 // The loading bar he stands on is the meter of the museum's terminal: a pair of brackets round nine cells, which light one after
