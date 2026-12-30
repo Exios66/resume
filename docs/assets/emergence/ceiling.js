@@ -1,30 +1,6 @@
-// The rotunda's ceiling: a painted night over the hall. The room's mesh ends in a flat lid; a sight line is
-// followed through it to the dome above, so the vault turns and deepens as a visitor walks under it.
-// Over each way out stands its own constellation, and the moon's four faces fill the panels between.
-const { sin, cos, PI } = Math;
-const tau = PI*2, spiral = (n,f) => Array.from({ length:n },(_,i) => f(i/(n-1)));
-
-// Each figure is one or more strokes of [across, up], within about a metre of its middle.
-const figures = {
-  butterfly: [spiral(13,t => { const a = t*tau; return [sin(a)*1.05,.55*sin(2*a)+.12*cos(a)]; })],
-  aircraft: [[[0,.95],[.10,.35],[1.05,-.15],[.12,-.05],[.08,-.62],[.40,-.90],[0,-.78],[-.40,-.90],[-.08,-.62],[-.12,-.05],[-1.05,-.15],[-.10,.35],[0,.95]]],
-  neuron: [[[-1.05,.72],[-.55,.30],[-.12,.10],[.35,-.12],[.80,-.10],[1.12,.30]],[[-.98,-.35],[-.50,-.12],[-.12,.10],[-.30,.85]],[[.80,-.10],[1.10,-.55]]],
-  koi: [[[-1.0,.42],[-.62,.02],[-.18,.34],[.40,.34],[.95,.02],[.42,-.26],[-.16,-.22],[-.62,.02],[-1.0,-.42]],[[.12,.34],[-.08,.72]]],
-  wave: [[[-1.1,-.45],[-.72,-.20],[-.30,.42],[.22,.70],[.62,.42],[.42,.08],[.16,.28]],[[-.42,-.52],[0,-.30],[.42,-.52],[.80,-.30],[1.1,-.45]]],
-  spiral: [spiral(13,t => { const a = t*tau*1.75, r = .10+.92*t; return [r*sin(a),r*cos(a)*.85]; })],
-  letter: [[[-.85,.55],[.85,.55],[.85,-.55],[-.85,-.55],[-.85,.55],[0,-.06],[.85,.55]]],
-  ant: [[[-1.0,.0],[-.55,.24],[-.18,.05],[.18,.05],[.52,.26],[.92,.02]],[[-.30,.62],[-.12,.05],[-.40,-.62]],[[.02,.70],[.0,.05],[.04,-.72]],[[.36,.66],[.14,.05],[.42,-.62]]]
-};
-// Twelve panels, clockwise from north. The four between the bays hold the moon.
-const panels = ["butterfly",0,"aircraft","koi","neuron",0,"wave",0,"spiral","letter","ant",0];
-const strokes = panels.map(name => name ? figures[name].flatMap(line => line.slice(1).map((to,i) => [...line[i],...to])) : []);
-const flat = strokes.flat(), starts = strokes.map((_,k) => strokes.slice(0,k).reduce((n,s) => n+s.length,0));
-export const constellations = panels.map((name,k) => ({ name, turn:k*tau/12, strokes:strokes[k] }));
-
-const number = v => v.toFixed(3);
-export const vault = `
-const vec4 chart[${flat.length}] = vec4[${flat.length}](${flat.map(s => "vec4("+s.map(number).join(",")+")").join(",")});
-const ivec2 charted[12] = ivec2[12](${strokes.map((s,k) => "ivec2("+starts[k]+","+s.length+")").join(",")});
+const{sin:r,cos:i,PI:p}=Math,l=p*2,c=(e,t)=>Array.from({length:e},(o,a)=>t(a/(e-1))),w={butterfly:[c(13,e=>{const t=e*l;return[r(t)*1.05,.55*r(2*t)+.12*i(t)]})],aircraft:[[[0,.95],[.1,.35],[1.05,-.15],[.12,-.05],[.08,-.62],[.4,-.9],[0,-.78],[-.4,-.9],[-.08,-.62],[-.12,-.05],[-1.05,-.15],[-.1,.35],[0,.95]]],neuron:[[[-1.05,.72],[-.55,.3],[-.12,.1],[.35,-.12],[.8,-.1],[1.12,.3]],[[-.98,-.35],[-.5,-.12],[-.12,.1],[-.3,.85]],[[.8,-.1],[1.1,-.55]]],koi:[[[-1,.42],[-.62,.02],[-.18,.34],[.4,.34],[.95,.02],[.42,-.26],[-.16,-.22],[-.62,.02],[-1,-.42]],[[.12,.34],[-.08,.72]]],wave:[[[-1.1,-.45],[-.72,-.2],[-.3,.42],[.22,.7],[.62,.42],[.42,.08],[.16,.28]],[[-.42,-.52],[0,-.3],[.42,-.52],[.8,-.3],[1.1,-.45]]],spiral:[c(13,e=>{const t=e*l*1.75,o=.1+.92*e;return[o*r(t),o*i(t)*.85]})],letter:[[[-.85,.55],[.85,.55],[.85,-.55],[-.85,-.55],[-.85,.55],[0,-.06],[.85,.55]]],ant:[[[-1,0],[-.55,.24],[-.18,.05],[.18,.05],[.52,.26],[.92,.02]],[[-.3,.62],[-.12,.05],[-.4,-.62]],[[.02,.7],[0,.05],[.04,-.72]],[[.36,.66],[.14,.05],[.42,-.62]]]},h=["butterfly",0,"aircraft","koi","neuron",0,"wave",0,"spiral","letter","ant",0],s=h.map(e=>e?w[e].flatMap(t=>t.slice(1).map((o,a)=>[...t[a],...o])):[]),n=s.flat(),d=s.map((e,t)=>s.slice(0,t).reduce((o,a)=>o+a.length,0));export const constellations=h.map((e,t)=>({name:e,turn:t*l/12,strokes:s[t]}));const m=e=>e.toFixed(3);export const vault=`
+const vec4 chart[${n.length}] = vec4[${n.length}](${n.map(e=>"vec4("+e.map(m).join(",")+")").join(",")});
+const ivec2 charted[12] = ivec2[12](${s.map((e,t)=>"ivec2("+d[t]+","+e.length+")").join(",")});
 // A scatter of stars on a grid; each keeps its own size, warmth and slow twinkle.
 vec3 scatter(vec2 p, float dense, float wide) {
   vec2 cell=floor(p), q=fract(p)-.5;

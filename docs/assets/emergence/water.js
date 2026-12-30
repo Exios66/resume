@@ -1,46 +1,5 @@
-// The water of the aquarium. Its colour is not painted on the tank's walls: every sight line gathers the
-// light scattered into it on its way, so the water has depth in every direction and no visible end.
-// Overhead is a real surface, clear within 49 degrees of upright and a mirror of the deep beyond that.
-import { tank, tankShape } from "./aquarium.js?v=87ae608a10";
-const { cos, PI, round, min, max } = Math;
-
-// The net of light on the floor of a pool, traced rather than drawn: sunlight falls through a periodic sea
-// onto a floor, each ray bent by the slope it meets, and the floor counts what lands on it. The sea repeats
-// in space and in time, so the net tiles and loops. One byte a texel, frame after frame.
-export const net = { size:128, frames:16 };
-export function caustics({ size, frames } = net) {
-  // Whole waves across the tile and whole turns in the loop: across, along, turns, slope, phase.
-  const waves = [[2,1,1,1.0,.3],[-1,3,-1,.9,2.1],[3,-2,1,.75,4.4],[4,3,2,.42,1.2],[-5,2,-2,.36,5.6],[1,-5,2,.36,3.3],[6,-5,-3,.17,.8]];
-  // Two rays a texel each way, so every phase is a whole step of one table and no sine is taken twice.
-  const rays = 2*size, mask = rays-1, count = waves.length;
-  const table = Float32Array.from({ length:rays },(_,i) => cos(i*2*PI/rays)), lean = size*.0112;
-  const out = new Uint8Array(size*size*frames), land = new Float32Array(size*size), at = new Int32Array(count);
-  const across = waves.map(w => w[0]), along = waves.map(w => w[1]), du = waves.map(w => w[0]*w[3]*lean), dv = waves.map(w => w[1]*w[3]*lean);
-  for (let f = 0; f < frames; f++) {
-    land.fill(0);
-    for (let j = 0; j < rays; j++) {
-      for (let k = 0; k < count; k++) at[k] = along[k]*j+round((waves[k][2]*f/frames+waves[k][4]/(2*PI))*rays);
-      for (let i = 0; i < rays; i++) {
-        let u = i/2+size, v = j/2+size;
-        for (let k = 0; k < count; k++) {
-          const s = table[at[k]+across[k]*i&mask];
-          u += du[k]*s; v += dv[k]*s;
-        }
-        // Share each ray between the four texels around where it lands.
-        const a = u|0, b = v|0, fx = u-a, fy = v-b, c = a%size, d = (a+1)%size, e = b%size*size, g = (b+1)%size*size;
-        land[e+c] += (1-fx)*(1-fy); land[e+d] += fx*(1-fy); land[g+c] += (1-fx)*fy; land[g+d] += fx*fy;
-      }
-    }
-    // Four rays fall on each texel on average. Bright lines run far above that.
-    for (let k = 0; k < land.length; k++) out[f*size*size+k] = min(255,round(46*max(0,land[k]/4-.32)));
-  }
-  return out;
-}
-
-const n = v => v.toFixed(3);
-// The tank's shape and how far daylight reaches into it. Works in a vertex shader too.
-export const daylight = `
-${tankShape}
+import{tank as n,tankShape as j}from"./aquarium.js?v=0eebe71f5e";const{cos:C,PI:A,round:q,min:L,max:M}=Math;export const net={size:128,frames:16};export function caustics({size:e,frames:f}=net){const r=[[2,1,1,1,.3],[-1,3,-1,.9,2.1],[3,-2,1,.75,4.4],[4,3,2,.42,1.2],[-5,2,-2,.36,5.6],[1,-5,2,.36,3.3],[6,-5,-3,.17,.8]],s=2*e,N=s-1,h=r.length,O=Float32Array.from({length:s},(t,a)=>C(a*2*A/s)),m=e*.0112,u=new Uint8Array(e*e*f),c=new Float32Array(e*e),x=new Int32Array(h),F=r.map(t=>t[0]),I=r.map(t=>t[1]),S=r.map(t=>t[0]*t[3]*m),W=r.map(t=>t[1]*t[3]*m);for(let t=0;t<f;t++){c.fill(0);for(let a=0;a<s;a++){for(let o=0;o<h;o++)x[o]=I[o]*a+q((r[o][2]*t/f+r[o][4]/(2*A))*s);for(let o=0;o<s;o++){let p=o/2+e,w=a/2+e;for(let i=0;i<h;i++){const T=O[x[i]+F[i]*o&N];p+=S[i]*T,w+=W[i]*T}const y=p|0,g=w|0,v=p-y,d=w-g,k=y%e,b=(y+1)%e,z=g%e*e,$=(g+1)%e*e;c[z+k]+=(1-v)*(1-d),c[z+b]+=v*(1-d),c[$+k]+=(1-v)*d,c[$+b]+=v*d}}for(let a=0;a<c.length;a++)u[t*e*e+a]=L(255,q(46*M(0,c[a]/4-.32)))}return u}const l=e=>e.toFixed(3);export const daylight=`
+${j}
 // Inside one of the small tanks set into the passages' walls. They have lamps of their own.
 bool inSmallTank(vec3 p) {
   return abs(p.x-10.25)<2.66 && p.z>.70 && p.z<2.52 && (p.y>-2.96 && p.y<-1.7 || p.y>17.7 && p.y<18.96);
@@ -49,17 +8,15 @@ bool inSmallTank(vec3 p) {
 // The lamps over a tank put back some of the red that a sea would lose.
 const vec3 fade=vec3(.105,.062,.036), dim=vec3(.27,.118,.062), haze=vec3(.115,.078,.070), body=vec3(.17,.80,1.02);
 const vec3 sunward=vec3(.0948,.2845,.9540);
-vec3 daylight(float z) { return exp((min(z,${n(tank.top)})-${n(tank.top)})*fade); }
-`;
-// Light and sight in the tank. Needs waterLight for the net (render-passes.js).
-export const sea = `
+vec3 daylight(float z) { return exp((min(z,${l(n.top)})-${l(n.top)})*fade); }
+`,sea=`
 ${daylight}
 // Light scattered toward the eye along l metres of a ray that enters the water at height z.
 vec3 scattered(vec3 ray, float z, float l) {
   vec3 a=haze-dim*ray.z;
   a+=(1.-step(vec3(1e-3),abs(a)))*2e-3;
   float toward=max(0.,dot(ray,sunward));
-  return body*exp((min(z,${n(tank.top)})-${n(tank.top)})*dim)*haze*(1.-exp(-a*l))/a*(.66+.70*toward*toward*toward);
+  return body*exp((min(z,${l(n.top)})-${l(n.top)})*dim)*haze*(1.-exp(-a*l))/a*(.66+.70*toward*toward*toward);
 }
 // A colour seen through the water between the visitor and it.
 vec3 through(vec3 rgb, vec3 viewer, vec3 world) {
@@ -89,7 +46,7 @@ vec3 ceilingOf(vec3 p, vec3 ray, float away, float t) {
   // The deep, mirrored, with the reef's own colour low in it.
   // Creases in the surface catch the light from any side.
   float lace=lightNet(p.xy*.13+g*.35,t,away*.09);
-  vec3 mirror=scattered(back,${n(tank.top)},14.)*(.62+.9*lace)+vec3(.030,.060,.050)*(1.-smoothstep(-.8,0.,back.z))+vec3(.30,.62,.62)*lace*lace*1.1;
+  vec3 mirror=scattered(back,${l(n.top)},14.)*(.62+.9*lace)+vec3(.030,.060,.050)*(1.-smoothstep(-.8,0.,back.z))+vec3(.30,.62,.62)*lace*lace*1.1;
   if (k<=0.) return mirror;
   float cosT=sqrt(k), graze=.02+.98*pow(1.-min(1.,cosT),5.);
   vec3 out1=normalize(1.333*ray+(1.333*c-cosT)*down);
@@ -110,7 +67,7 @@ vec3 ocean(vec3 viewer, vec3 world, float t, float shade) {
   float d=length(ray);
   ray/=d;
   float dry=d-wet(viewer,world), z=viewer.z+ray.z*dry;
-  float l=min(60.,ray.z>0. ? (${n(tank.top)}-z)/max(ray.z,1e-3) : (${n(tank.floor)}-z)/min(ray.z,-1e-3));
+  float l=min(60.,ray.z>0. ? (${l(n.top)}-z)/max(ray.z,1e-3) : (${l(n.floor)}-z)/min(ray.z,-1e-3));
   vec3 rgb=scattered(ray,z,l);
   if (l<59.) {
     vec3 at=viewer+ray*(dry+l);

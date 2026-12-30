@@ -8,12 +8,14 @@ from contextlib import suppress
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import base64
+import gzip
 import itertools
 import json
 import math
 import os
 from pathlib import Path
 import re
+import runpy
 import subprocess
 import sys
 import time
@@ -7095,6 +7097,123 @@ def test_museum_close_up_clears_while_loading(site):
         page.close()
 
 
+@pytest.mark.parametrize("path", ["index.html", "projects/index.html", "about.html", "research.html", "search.html", "emergence.html",
+                                  "projects/neuron-atlas.html", "projects/rvl-cdip-classifier/report.html"])
+def test_a_page_first_loads_little_and_no_script_holds_up_its_first_paint(site, path):
+    """The first load target is 150 KB, compressed as GitHub Pages does it. Scripts wait until the page is on screen."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 740})
+    try:
+        got = []
+        page.on("requestfinished", lambda request: got.append(request))
+        page.goto(base + path, wait_until="load")
+        page.wait_for_timeout(500)
+        sizes = {}
+        for request in got:
+            response = request.response()
+            body = response.body()
+            text = re.search(r"text|json|svg|javascript", response.headers.get("content-type", ""))
+            sizes[request.url.removeprefix(base)] = len(gzip.compress(body, 9)) if text else len(body)
+        assert "styles.css" in " ".join(sizes) and sum(sizes.values()) <= 150 * 1024, sorted(sizes.items(), key=lambda item: -item[1])
+        blocking = page.evaluate("""() => performance.getEntriesByType('resource')
+            .filter(entry => entry.initiatorType === 'script' && entry.renderBlockingStatus === 'blocking').map(entry => entry.name)""")
+        assert blocking == []
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("engine", ["chromium", "firefox", "webkit"])
+def test_the_copy_button_works_with_its_library_deferred(site, engines, engine):
+    _, base = site
+    page = engines(engine).new_page(viewport={"width": 1280, "height": 800})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.add_init_script("document.addEventListener('copy', () => { window.copied = String(getSelection()) || document.activeElement.value; }, true)")
+        page.goto(base + "projects/aeroglobe/appendix.html")
+        button = page.locator(".code-copy-button").first
+        code = button.evaluate("b => b.parentElement.querySelector('code').innerText")
+        button.click()
+        expect(button).to_have_class(re.compile("code-copy-button-checked"))
+        assert page.evaluate("window.copied").split() == code.split() != []
+        assert errors == []
+    finally:
+        page.close()
+
+
+def test_the_museum_page_rests_when_nothing_needs_drawing(site):
+    """Before the login nothing restyles the page each frame. The logged-in sky draws at most 31 frames a second, since its
+    lights take 48 seconds to go round, and still answers its slider at once."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 740})
+    try:
+        page.add_init_script("""window.drawn = 0; const clear = CanvasRenderingContext2D.prototype.clearRect;
+            CanvasRenderingContext2D.prototype.clearRect = function(...a) { if (this.canvas.isConnected) drawn++; return clear.apply(this, a); };""")
+        cdp = page.context.new_cdp_session(page)
+        cdp.send("Performance.enable")
+        styles = lambda: next(m["value"] for m in cdp.send("Performance.getMetrics")["metrics"] if m["name"] == "RecalcStyleCount")
+        page.goto(base + "emergence.html")
+        page.wait_for_timeout(1000)
+        before = styles()
+        page.wait_for_timeout(2000)
+        assert styles() - before < 30, "an animation restyles the page every frame"
+        page.locator(".login").click()
+        expect(page.get_by_role("button", name="Pause motion")).to_be_visible(timeout=20000)
+        page.wait_for_timeout(4000)      # the orbit has arrived
+        drawn, seconds = page.evaluate("""async () => { const from = drawn, t = performance.now();
+            await new Promise(done => setTimeout(done, 2000)); return [drawn - from, (performance.now() - t) / 1000]; }""")
+        assert 4 < drawn / seconds <= 31
+        slow = page.evaluate("""() => { const slider = document.querySelector('.field-controls input[type=range]'); let late = 0;
+            for (let i = 1; i <= 5; i++) { const from = drawn; slider.value = i * 10; slider.dispatchEvent(new Event('input', { bubbles: true })); if (drawn === from) late++; }
+            return late; }""")
+        assert slow == 0, "turning the sky waits for the next slow frame"
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("rate", [36, 60, 90])
+def test_the_settled_sky_keeps_its_speed_at_every_refresh_rate(site, rate):
+    """Drawn at some 30 frames a second, the lights still take 48 seconds to go round on a screen of any refresh rate, while
+    a long stall moves them on by no more than a moment. The frames come from a clock the test turns itself."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 740})
+    try:
+        page.add_init_script("""(() => { let queue = new Map(), id = 0, now = 1000;
+            window.requestAnimationFrame = f => (queue.set(++id, f), id);
+            window.cancelAnimationFrame = n => queue.delete(n);
+            window.turn = ms => { now += ms; const due = queue; queue = new Map(); for (const f of due.values()) f(now); };
+            window.lights = [];
+            const glow = CanvasRenderingContext2D.prototype.createRadialGradient;
+            CanvasRenderingContext2D.prototype.createRadialGradient = function (...a) { if (this.canvas.isConnected) lights.push([a[0], a[1]]); return glow.apply(this, a); };
+        })()""")
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.wait_for_function("() => { turn(16); return document.querySelector('.motion')?.checkVisibility() && !document.querySelector('.departure'); }", timeout=20000, polling=20)
+        seen = page.evaluate("""rate => {
+            const at = () => lights.slice(-8), apart = (a, b) => Math.max(...a.map(([x, y], i) => Math.hypot(x-b[i][0], y-b[i][1])));
+            const run = seconds => { for (let i = 0; i < seconds*rate; i++) turn(1000/rate); };
+            run(20);
+            const from = at(), drawn = lights.length;
+            run(24);
+            const half = at(), frames = (lights.length-drawn)/8/24;
+            run(24);
+            const round = at();
+            turn(60000);
+            // Where the lights are after a minute's stall, found again among the places they pass on the next round.
+            const after = at(), first = lights.length;
+            run(48);
+            const passed = Array.from({ length: (lights.length-first)/8 }, (_, i) => lights.slice(first+8*i, first+8*i+8));
+            const start = passed.map(place => apart(place, round)), stop = passed.map(place => apart(place, after));
+            const when = list => list.indexOf(Math.min(...list))*48/passed.length, jump = (when(stop)-when(start)+48)%48;
+            return { frames, half: apart(from, half), round: apart(from, round), stall: Math.min(jump, 48-jump) };
+        }""", rate)
+        assert seen["frames"] <= 31, seen
+        assert seen["half"] > 20 and seen["round"] < 8, seen
+        assert seen["stall"] < .2, seen
+    finally:
+        page.close()
+
+
 def test_sky_rotation_keeps_its_first_pointer(site):
     """A second finger neither turns the sky nor ends the first finger's drag."""
     browser, base = site
@@ -8221,6 +8340,18 @@ def test_the_page_docks_into_the_monitor_without_a_jump(site, playwright, scroll
         browser.close()
 
 
+def _published_with(name, old, new):
+    """A published museum module with one change made in its source, then minified and stamped as the build does it. It is
+    made before any page asks for it: a failure inside a route would leave the request, and the test, waiting for good."""
+    rel = f"assets/emergence/{name}"
+    source = (ROOT / rel).read_text(encoding="utf-8")
+    assert source.count(old) == 1, f"{old!r} is in {rel} {source.count(old)} times"
+    stamps = dict(re.findall(r'"(\./[\w-]+\.js)(\?v=[0-9a-f]+)"', (ROOT / "docs" / rel).read_text(encoding="utf-8")))
+    minify = runpy.run_path(str(ROOT / "scripts/build/post-render.py"))["minify"]
+    assert stamps
+    return re.sub(r'"(\./[\w-]+\.js)"', lambda found: f'"{found[1]}{stamps.get(found[1], "")}"', minify(source.replace(old, new), rel))
+
+
 def test_museum_floors_reflect_the_room_and_nothing_else_changes(site):
     """The finishing pass mirrors the room in its floor and shades its corners. No pixel of the sky moves
     by more than 3 levels of 255, and a device that gives the pass up still gets the plain picture."""
@@ -8241,11 +8372,8 @@ def test_museum_floors_reflect_the_room_and_nothing_else_changes(site):
         page = browser.new_page(viewport={"width": 480, "height": 300})
         try:
             if not deep:
-                def plain(route):
-                    body = route.fetch().text()
-                    assert body.count("deep: true") == 1
-                    route.fulfill(body=body.replace("deep: true", "deep: false"), content_type="text/javascript")
-                page.route("**/assets/emergence/walk.js*", plain)
+                plain = _published_with("walk.js", "deep: true", "deep: false")
+                page.route("**/assets/emergence/walk.js*", lambda route: route.fulfill(body=plain, content_type="text/javascript"))
             page.goto(base + "404.html")
             seen[deep] = page.evaluate(render, -1)
             assert seen[deep]["error"] == 0
@@ -8360,17 +8488,13 @@ def test_garden_crowns_carry_clusters_and_their_shadows_sway(site):
     """Blossom covers the crowns in small clusters instead of flat blocks, and the shadow map follows the
     breeze: stopping only the shadows' clock changes the shade on the path."""
     browser, base = site
-    seen, stopped = {}, []
+    seen = {}
     for sway in (True, False):
         page = browser.new_page(viewport={"width": 480, "height": 300})
         try:
             if not sway:
-                def still(route):
-                    body = route.fetch().text()
-                    # Checked below: a failure in here would leave the request, and the test, waiting for good.
-                    stopped.append(body.count("!deep ? 0 : time,"))
-                    route.fulfill(body=body.replace("!deep ? 0 : time,", "!deep ? 0 : 0,"), content_type="text/javascript")
-                page.route("**/assets/emergence/walk.js*", still)
+                still = _published_with("walk.js", "!deep ? 0 : time,", "!deep ? 0 : 0,")
+                page.route("**/assets/emergence/walk.js*", lambda route: route.fulfill(body=still, content_type="text/javascript"))
             page.goto(base + "404.html")
             seen[sway] = page.evaluate("""async () => {""" + LIVE_ROOM + """
               draw(0, -3, 20*Math.PI/180, 7, 2, false, 0, false);
@@ -8383,7 +8507,6 @@ def test_garden_crowns_carry_clusters_and_their_shadows_sway(site):
             }""")
         finally:
             page.close()
-    assert stopped == [1], stopped
     moved = [abs(a - b) for a, b in zip(seen[True]["path"], seen[False]["path"])]
     assert seen[True]["rough"] > 8, seen[True]["rough"]  # 10.3 with clusters, 6.4 with flat blocks
     assert max(moved) > 20, max(moved)

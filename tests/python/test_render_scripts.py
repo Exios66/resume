@@ -182,6 +182,38 @@ class PostRenderTests(unittest.TestCase):
         elsewhere = '<script>\n' + loop + '</script>' + after + rest + '</script>'
         self.assertEqual(drop(elsewhere), elsewhere)
 
+    def test_copy_library_only_where_code_can_be_copied(self):
+        drop = POST["drop_unused_copy"]
+        tag = '<script src="../site_libs/clipboard/clipboard.min.js"></script>\n'
+        after = ('<script id="quarto-html-after-body" type="application/javascript">\n'
+                 '  window.document.addEventListener("DOMContentLoaded", function (event) {\n'
+                 '    const isCodeAnnotation = (el) => {\n      return false;\n    }\n'
+                 "    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {});\n"
+                 "    clipboard.on('success', onCopySuccess);\n"
+                 "    if (window.document.getElementById('quarto-embedded-source-code-modal')) {\n"
+                 "      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {});\n"
+                 "      clipboardModal.on('success', onCopySuccess);\n    }\n")
+        end = '  });\n  </script>\n'
+        self.assertEqual(drop(tag + "<p>Prose.</p>\n" + after + end), "<p>Prose.</p>\n")
+        # Anything else in that script stays, without the copy code.
+        other = "    window.keep = 1;\n"
+        kept = drop(tag + after + other + end)
+        self.assertIn(other, kept)
+        self.assertNotIn("ClipboardJS", kept)
+        # A page with a button keeps all of it. The library no longer holds up the first paint, and still runs in time.
+        button = '<button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button>'
+        page = drop(tag + button + after + end)
+        self.assertEqual(page, tag.replace("<script ", "<script defer ") + button + after + end)
+        self.assertEqual(drop(page), page)
+        # A script written some other way may need the library at once: nothing changes, with or without a button.
+        odd = tag + '<script id="quarto-html-after-body">new window.ClipboardJS(".x")</script>'
+        for page in (odd, button + odd):
+            self.assertEqual(drop(page), page)
+        # The same tag shown as text, in a box or a comment, is the author's. Only the real one goes, or waits.
+        for shown in (f"<textarea>{tag}</textarea>", f"<!-- {tag} -->"):
+            self.assertEqual(drop(shown + tag + after + end), shown)
+            self.assertEqual(drop(shown + tag + button + after + end), shown + tag.replace("<script ", "<script defer ") + button + after + end)
+
     def test_annotation_handler_only_where_code_is_annotated(self):
         drop = POST["drop_unused_annotations"]
         before = ('<script id="quarto-html-after-body" type="application/javascript">\n'
@@ -520,30 +552,8 @@ class MuseumModuleStampTests(unittest.TestCase):
             self.stamp(docs)
 
 
-class StripCommentsTests(unittest.TestCase):
-    strip = staticmethod(POST["strip_comments"])
-
-    def test_css_comments_and_blank_lines_go(self):
-        css = "/* head */\n.a { color: red; } /* why */\n\n/* two\n   lines */\n.b::after { content: \"\"; }\n"
-        self.assertEqual(self.strip(css, "css"), ".a{color: red;}\n.b::after{content: \"\";}\n")
-
-    def test_css_padding_goes_but_quoted_text_and_addresses_stay(self):
-        css = "@media (min-width: 1px) {\n  .a > b , i { content: \" { x ; } \"; background: url( a;b.png ) }\n  .c::after { content: '; \\' }' }\n}\n"
-        self.assertEqual(self.strip(css, "css"),
-                         "@media (min-width: 1px){\n.a > b , i{content: \" { x ; } \";background: url( a;b.png )}\n.c::after{content: '; \\' }'}\n}\n")
-
-    def test_css_padding_leaves_escapes_quoted_addresses_and_long_strings_alone(self):
-        for css in (".a\\ {color:red}\n", ".a{background:url('a) { b')}\n", ".a{background:url(\"data:image/svg+xml,<g transform='rotate(4)'> { ; } </g>\")}\n",
-                    ".a::after{content:'one\\\n    two'}\n"):
-            self.assertEqual(self.strip(css, "css"), css)
-
-    def test_js_keeps_strings_regexes_and_urls(self):
-        js = ('/* Header. */\n(() => {\n  // a note\n  /** Doc. */\n  const u = "https://x.org/a"; // trailing\n'
-              '  const r = /\\/docs\\//;\n})();\n')
-        self.assertEqual(self.strip(js, "js"),
-                         '(() => {\n  const u = "https://x.org/a"; // trailing\n  const r = /\\/docs\\//;\n})();\n')
-
-    def test_published_copies_are_stripped_before_hashing(self):
+class MinifyTests(unittest.TestCase):
+    def test_published_copies_are_minified_before_hashing(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             docs = root / "docs"
@@ -552,10 +562,11 @@ class StripCommentsTests(unittest.TestCase):
                 (folder / "styles.css").write_text("/* c */\nbody{}\n", encoding="utf-8")
                 (folder / "assets/js/site.js").write_text("// c\nrun();\n", encoding="utf-8")
             (docs / "assets/js/site.js").write_text("stale();\n", encoding="utf-8")  # left by an earlier render
-            (docs / "assets/js/emergence.js").write_text("// c\nconst kept = 1;\n", encoding="utf-8")
+            for folder in (root, docs):
+                (folder / "assets/js/emergence.js").write_text("// c\nfunction f() { return 1 }\nf();\n", encoding="utf-8")
             with patch.dict(GLOBALS, {"DOCS": docs, "ROOT": root}):
                 POST["shrink_published_assets"]()
-            self.assertEqual((docs / "assets/js/emergence.js").read_text(encoding="utf-8"), "const kept = 1;\n")
+            self.assertEqual((docs / "assets/js/emergence.js").read_text(encoding="utf-8"), "function f(){return 1}f();\n")
             self.assertEqual((docs / "styles.css").read_text(encoding="utf-8"), "body{}\n")
             self.assertEqual((docs / "assets/js/site.js").read_text(encoding="utf-8"), "run();\n")
         source = (ROOT / "scripts/build/post-render.py").read_text(encoding="utf-8")

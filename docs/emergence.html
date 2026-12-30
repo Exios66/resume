@@ -32,7 +32,6 @@ ul.task-list li input[type="checkbox"] {
 
 
 <link href="./assets/favicon.svg" rel="icon" type="image/svg+xml">
-<script src="site_libs/clipboard/clipboard.min.js"></script>
 <link href="site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css" rel="stylesheet" append-hash="true" data-mode="light">
 <meta name="theme-color" content="#0e6f7a">
 <meta name="author" content="Jack J. Burleson">
@@ -92,7 +91,7 @@ ul.task-list li input[type="checkbox"] {
 
 
 <link rel="stylesheet" href="styles.css?v=93ac23b3d8">
-<link rel="stylesheet" href="assets/emergence/scope.css?v=963d7ba1bc">
+<link rel="stylesheet" href="assets/emergence/scope.css?v=ed67f237ef">
 <meta property="og:title" content="Owlcot Terminal — Jack J. Burleson">
 <meta property="og:description" content="Log in to the Owlcot terminal, a tribute to Hermes, and walk the Museum of Emergence: Jack J. Burleson’s projects as exhibits, an aquarium, a garden and a pool.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og-image.png">
@@ -253,7 +252,7 @@ ul.task-list li input[type="checkbox"] {
   </div>
   <button class="hud" aria-label="Hide the controls" aria-keyshortcuts="H" title="Hide the controls (H)"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle><path class="off" d="M4 20 20 4"></path></svg></button>
 </dialog>
-<script type="module" src="assets/emergence/scope.js?v=decc00ff1d"></script>
+<script type="module" src="assets/emergence/scope.js?v=c4e380cbc2"></script>
 <template id="studies">
 <section class="emergence" aria-labelledby="emergence-heading">
   <h2 id="emergence-heading">Studies in Emergence</h2>
@@ -291,7 +290,7 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </section>
 </template>
-<script src="assets/js/emergence.js?v=5a8bde1a66" defer=""></script>
+<script src="assets/js/emergence.js?v=08af1a29f8" defer=""></script>
 </div>
 
 </main>
@@ -357,72 +356,6 @@ ul.task-list li input[type="checkbox"] {
     }
   })();
 </script>
-<script id="quarto-html-after-body" type="application/javascript">
-  window.document.addEventListener("DOMContentLoaded", function (event) {
-    const isCodeAnnotation = (el) => {
-      for (const clz of el.classList) {
-        if (clz.startsWith('code-annotation-')) {
-          return true;
-        }
-      }
-      return false;
-    }
-    const onCopySuccess = function(e) {
-      // button target
-      const button = e.trigger;
-      // don't keep focus
-      button.blur();
-      // flash "checked"
-      button.classList.add('code-copy-button-checked');
-      var currentTitle = button.getAttribute("title");
-      button.setAttribute("title", "Copied!");
-      let tooltip;
-      if (window.bootstrap) {
-        button.setAttribute("data-bs-toggle", "tooltip");
-        button.setAttribute("data-bs-placement", "left");
-        button.setAttribute("data-bs-title", "Copied!");
-        tooltip = new bootstrap.Tooltip(button,
-          { trigger: "manual",
-            customClass: "code-copy-button-tooltip",
-            offset: [0, -8]});
-        tooltip.show();
-      }
-      setTimeout(function() {
-        if (tooltip) {
-          tooltip.hide();
-          button.removeAttribute("data-bs-title");
-          button.removeAttribute("data-bs-toggle");
-          button.removeAttribute("data-bs-placement");
-        }
-        button.setAttribute("title", currentTitle);
-        button.classList.remove('code-copy-button-checked');
-      }, 1000);
-      // clear code selection
-      e.clearSelection();
-    }
-    const getTextToCopy = function(trigger) {
-      const outerScaffold = trigger.parentElement.cloneNode(true);
-      const codeEl = outerScaffold.querySelector('code');
-      for (const childEl of codeEl.children) {
-        if (isCodeAnnotation(childEl)) {
-          childEl.remove();
-        }
-      }
-      return codeEl.innerText;
-    }
-    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
-      text: getTextToCopy
-    });
-    clipboard.on('success', onCopySuccess);
-    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
-      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
-        text: getTextToCopy,
-        container: window.document.getElementById('quarto-embedded-source-code-modal')
-      });
-      clipboardModal.on('success', onCopySuccess);
-    }
-  });
-  </script>
 
 
 

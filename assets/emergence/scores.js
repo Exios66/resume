@@ -349,8 +349,8 @@ export function scores({ poolAudio, touch, gain, filter, loop, tone, sway, note,
           lastTouch = at;
           const rate = tunings[hour()]*(.93+.044*(k>>1)+.12*random());
           if (!touch(to, at, rate)) {
-            wash(to, at, .025, .52, .65, rate);
-            note(to, at, 275*rate, 470*rate, .14, .070, .009);
+            wash(to, at, .025, .52, .5, rate);
+            note(to, at, 275*rate, 470*rate, .14, .055, .009);
           }
           lap(to, at+.085, .85+.3*random());
         } })),

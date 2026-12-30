@@ -1,9 +1,4 @@
-// The airfield's lights (airport.js), each a point that glows: a hard bright middle and a soft halo in the damp air.
-// They are added over the finished room, so a thousand of them cost one draw and no light in any other shader.
-import { compile } from "./render-passes.js?v=4d4f516b5a";
-import { lamps, carry } from "./airport.js?v=1b8f11c4ed";
-
-const vertex = `#version 300 es
+import{compile as z}from"./render-passes.js?v=fa2a073c27";import{lamps as A,carry as g}from"./airport.js?v=41571452c5";const s=`#version 300 es
 precision highp float;
 layout(location=0) in vec4 lamp;
 layout(location=1) in vec3 hue;
@@ -12,7 +7,7 @@ uniform vec4 eye;
 uniform float stature;
 uniform vec2 scale;
 uniform float lift, clockTime, tall;
-${carry}
+${g}
 out vec3 tint;
 flat out float core;
 void main() {
@@ -50,8 +45,7 @@ void main() {
   gl_PointSize=clamp(wide,2.5,tall*.24);
   core=clamp(px/gl_PointSize,.10,.8);
   tint=hue*bright*min(1.25,(on>=0 ? .95 : .42)+px*.22);
-}`;
-const fragment = `#version 300 es
+}`,f=`#version 300 es
 precision highp float;
 in vec3 tint;
 flat in float core;
@@ -63,31 +57,4 @@ void main() {
   // The middle burns out toward white; the halo keeps the colour.
   vec3 rgb=tint*(air*.62)+mix(tint,vec3(dot(tint,vec3(.34))),.35)*middle*1.15;
   color=vec4(rgb,min(1.,(middle*.9+air*.25)*max(tint.r,max(tint.g,tint.b))));
-}`;
-
-export const lightsSources = [vertex, fragment];
-export function lightsPass(gl, scene) {
-  const program = compile(gl,vertex,fragment), vao = gl.createVertexArray(), buffer = gl.createBuffer(), all = lamps();
-  const [eye,scale,lift,clock,tall,fleet,stature] = ["eye","scale","lift","clockTime","tall","fleet","stature"].map(name => gl.getUniformLocation(program,name));
-  gl.bindVertexArray(vao);
-  gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
-  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(all.flat()),gl.STATIC_DRAW);
-  [[4,0],[3,4],[3,7]].forEach(([size,first],k) => { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k,size,gl.FLOAT,false,40,first*4); });
-  gl.bindVertexArray(null);
-  gl.useProgram(scene.program);
-  // Blending and depth writes are the caller's.
-  return (time,view,zoom,raise,height,planes) => {
-    gl.useProgram(program);
-    gl.uniform4f(eye,...view.slice(0,4));
-    gl.uniform1f(stature,view[4]);
-    gl.uniform2f(scale,...zoom);
-    gl.uniform1f(lift,raise);
-    gl.uniform1f(clock,time);
-    gl.uniform1f(tall,height);
-    gl.uniform4fv(fleet,planes);
-    gl.bindVertexArray(vao);
-    gl.drawArrays(gl.POINTS,0,all.length);
-    gl.bindVertexArray(null);
-    gl.useProgram(scene.program);
-  };
-}
+}`;export const lightsSources=[s,f];export function lightsPass(e,i){const r=z(e,s,f),n=e.createVertexArray(),c=e.createBuffer(),l=A(),[h,m,u,d,p,v,y]=["eye","scale","lift","clockTime","tall","fleet","stature"].map(t=>e.getUniformLocation(r,t));return e.bindVertexArray(n),e.bindBuffer(e.ARRAY_BUFFER,c),e.bufferData(e.ARRAY_BUFFER,new Float32Array(l.flat()),e.STATIC_DRAW),[[4,0],[3,4],[3,7]].forEach(([t,o],a)=>{e.enableVertexAttribArray(a),e.vertexAttribPointer(a,t,e.FLOAT,!1,40,o*4)}),e.bindVertexArray(null),e.useProgram(i.program),(t,o,a,x,b,w)=>{e.useProgram(r),e.uniform4f(h,...o.slice(0,4)),e.uniform1f(y,o[4]),e.uniform2f(m,...a),e.uniform1f(u,x),e.uniform1f(d,t),e.uniform1f(p,b),e.uniform4fv(v,w),e.bindVertexArray(n),e.drawArrays(e.POINTS,0,l.length),e.bindVertexArray(null),e.useProgram(i.program)}}

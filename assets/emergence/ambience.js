@@ -21,6 +21,12 @@ const pick = list => list[random()*list.length|0];
 export function createAmbience(ctx) {
   // Keep the procedural water running during download and if decoding fails.
   let splash;
+  // Both recordings are bright: as they are, they run on as hiss on a phone's small speaker. This takes the treble off.
+  const mellow = (frequency, to) => {
+    const first = filter("lowpass", frequency, -3);
+    first.connect(filter("lowpass", frequency, -3)).connect(to);
+    return first;
+  };
   function poolAudio(out) {
     if (!ctx.decodeAudioData) return;
     async function sample(file) {
@@ -31,7 +37,7 @@ export function createAmbience(ctx) {
     sample("./pool-touch.mp3").then(buffer => { splash = buffer; }).catch(() => {});
     sample("./pool-hall.mp3").then(buffer => {
       const water = gain(0);
-      water.connect(out);
+      water.connect(mellow(500, out));
       loop(buffer, water);
       water.gain.setTargetAtTime(.26, ctx.currentTime, .65);
     }).catch(() => {});
@@ -41,7 +47,9 @@ export function createAmbience(ctx) {
     const source = ctx.createBufferSource();
     source.buffer = splash;
     source.playbackRate.value = rate;
-    source.connect(to);
+    const level = gain(.5);
+    level.connect(to);
+    source.connect(mellow(800, level));
     source.start(at);
     return true;
   }
