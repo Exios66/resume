@@ -1,0 +1,93 @@
+Each fault is one hand-made break in assets/projects/owlcot*.js or resume.qmd, run against a copy of the seven test files.
+old = caught by tests/node/owlcot.test.cjs before the split; ? = that fault was not run against it.
+
+none                       old: NO   now: 0  
+nan-steam                  old: yes  now: 1  every frame is finite and leaves the canvas as it found it
+unbalanced-save            old: yes  now: 1  every frame is finite and leaves the canvas as it found it
+loop-jump-traffic          old: ?    now: 1  the loop closes: the last frame draws what the first one draws
+loop-jump-wheel            old: ?    now: 1  the loop closes: the last frame draws what the first one draws
+impure-random              old: yes  now: 2  the loop closes: the last frame draws what the first one draws; a frame depends only on its time
+state-across-frames        old: yes  now: 1  a frame depends only on its time
+uneven-dots                old: NO   now: 1  on wide pages one canvas pixel covers a whole number of screen pixels
+phone-dots                 old: yes  now: 1  on wide pages one canvas pixel covers a whole number of screen pixels
+always-60fps               old: yes  now: 1  a slow machine drops to 30 frames a second and still resumes after a pause
+no-pause-resume            old: yes  now: 1  a slow machine drops to 30 frames a second and still resumes after a pause
+glass-not-wiped            old: yes  now: 1  the player lays the fine print over the wall, keeps what the wall shows of it, and wipes it for the next frame
+glass-not-masked           old: yes  now: 1  the player lays the fine print over the wall, keeps what the wall shows of it, and wipes it for the next frame
+forced-colours-ignored     old: yes  now: 1  readers who set their own colours see a pale face on a dark screen, on dark pages and light ones
+forced-colours-inverted    old: yes  now: 1  readers who set their own colours see a pale face on a dark screen, on dark pages and light ones
+title-too-small            old: yes  now: 1  every word is set in smooth outlines, evenly, inside its screen or plaque, and large enough for a phone
+title-misspelt             old: yes  now: 2  every word is set in smooth outlines, evenly, inside its screen or plaque, and large enough for a phone; Morningstar writes itself in as he types, and is off the screen long before he comes back
+chat-name-off-screen       old: yes  now: 2  he dances until the chat opens, then a smaller one stands beside its name; every word is set in smooth outlines, evenly, inside its screen or plaque, and large enough for a phone
+letters-touch              old: yes  now: 1  every word is set in smooth outlines, evenly, inside its screen or plaque, and large enough for a phone
+hermes-behind-screen       old: ?    now: 1  whatever passes in front of the fine print hides it
+signature-gone             old: yes  now: 1  his own signature sits under ALUMNI inside the plaque, at every width
+signature-too-big          old: yes  now: 1  his own signature sits under ALUMNI inside the plaque, at every width
+shield-gone                old: yes  now: 2  every word is set in smooth outlines, evenly, inside its screen or plaque, and large enough for a phone; his own signature sits under ALUMNI inside the plaque, at every width
+title-stays                old: yes  now: 1  Morningstar writes itself in as he types, and is off the screen long before he comes back
+chart-stays                old: yes  now: 1  Morningstar writes itself in as he types, and is off the screen long before he comes back
+sip-not-tilted             old: yes  now: 2  a wing is on the cup whenever he carries it on foot; all three sips tilt around the beak and level the cup before lowering
+sill-cup-moves             old: yes  now: 1  Hermes leaves the cup on the sill throughout the pivot
+short-gaze                 old: yes  now: 2  his wings keep clear of his eyes; he looks out at the city for a good while
+empty-cup-jumps            old: yes  now: 1  he leaves the empty cup on the counter as he lands, and it stays there until the camera has gone
+no-answer                  old: yes  now: 1  a question comes in, three dots wait, the answer arrives word by word, and gets a heart as he taps
+no-heart                   old: yes  now: 1  a question comes in, three dots wait, the answer arrives word by word, and gets a heart as he taps
+no-question                old: NO   now: 1  a question comes in, three dots wait, the answer arrives word by word, and gets a heart as he taps
+no-thinking-dots           old: NO   now: 1  a question comes in, three dots wait, the answer arrives word by word, and gets a heart as he taps
+no-big-heart               old: NO   now: 1  a big heart beats over him at the first sip, on the still too, and he blinks now and then
+fans-never-turn            old: NO   now: 1  the racks turn while they work, the coffee steams, and the floor mirrors the room
+no-steam-on-coffee         old: NO   now: 1  the racks turn while they work, the coffee steams, and the floor mirrors the room
+wing-jump                  old: yes  now: 1  his wings never jump between frames, from one loop into the next
+no-hand-on-cup             old: yes  now: 1  a wing is on the cup whenever he carries it on foot
+no-tap                     old: yes  now: 1  a question comes in, three dots wait, the answer arrives word by word, and gets a heart as he taps
+no-blink                   old: NO   now: 1  a big heart beats over him at the first sip, on the still too, and he blinks now and then
+hermes-missing             old: yes  now: 5  his wings never jump between frames, from one loop into the next; his wings keep clear of his eyes; between sips the cup stays out at his side, with one wing on it and its handle in view; whatever passes in front of the fine print hides it; a question comes in, three dots wait, the answer arrives word by word, and gets a heart as he taps
+small-orange               old: yes  now: 1  he wears the colours of the room, by night and by day, and stands clear of the screen in both
+small-day-uses-night       old: yes  now: 1  he wears the colours of the room, by night and by day, and stands clear of the screen in both
+small-uneven               old: yes  now: 3  his squares are enlarged by a whole number and only ever taken down, so they stay even as the camera moves; he is drawn no finer than the film: one of his squares is always larger than a dot of the wall; he dances until the chat opens, then a smaller one stands beside its name
+small-frozen               old: yes  now: 4  the small Hermes is a few flat blocks, as plain as the film round him, and never leaves his screen; he dances until the chat opens, then a smaller one stands beside its name; he spins once: only then does he turn his back, and it lasts three steps; the meter he dances on lights cell by cell, flies apart, and its brackets become the box to type in
+small-out-of-screen        old: yes  now: 1  the small Hermes is a few flat blocks, as plain as the film round him, and never leaves his screen
+corner-never-glad          old: NO   now: 1  he dances until the chat opens, then a smaller one stands beside its name
+corner-missing             old: yes  now: 3  his squares are enlarged by a whole number and only ever taken down, so they stay even as the camera moves; he dances until the chat opens, then a smaller one stands beside its name; the chat screen comes on and goes off as the museum terminal does: a point, a line, and the picture
+spin-removed               old: NO   now: 1  he spins once: only then does he turn his back, and it lasts three steps
+meter-never-fills          old: yes  now: 2  he dances until the chat opens, then a smaller one stands beside its name; the meter he dances on lights cell by cell, flies apart, and its brackets become the box to type in
+burst-stays                old: yes  now: 1  the meter he dances on lights cell by cell, flies apart, and its brackets become the box to type in
+screen-pops-on             old: yes  now: 1  the chat screen comes on and goes off as the museum terminal does: a point, a line, and the picture
+screen-pops-off            old: yes  now: 1  the chat screen comes on and goes off as the museum terminal does: a point, a line, and the picture
+screen-stays-on            old: yes  now: 1  the chat screen comes on and goes off as the museum terminal does: a point, a line, and the picture
+terminal-meter-gone        old: yes  now: 1  a meter fills on the terminal as he types, and is gone soon after he presses the key
+sign-misspelt              old: yes  now: 1  the signs of the city are real katakana, and the band under the big screen loops without a jump
+band-jumps                 old: yes  now: 2  the loop closes: the last frame draws what the first one draws; the signs of the city are real katakana, and the band under the big screen loops without a jump
+no-koi                     old: NO   now: 1  the whole skyline is there while he looks out, by night and by day
+no-kitchen                 old: yes  now: 1  the espresso machine stands in a kitchen, which never covers the window he looks out of
+no-machine                 old: yes  now: 1  the espresso machine stands in a kitchen, which never covers the window he looks out of
+no-needle                  old: yes  now: 2  the whole skyline is there while he looks out, by night and by day; a landmark is only left out while it is off the frame
+no-sphere                  old: NO   now: 1  the whole skyline is there while he looks out, by night and by day
+no-capitol                 old: NO   now: 2  the whole skyline is there while he looks out, by night and by day; a landmark is only left out while it is off the frame
+no-lake                    old: NO   now: 1  the whole skyline is there while he looks out, by night and by day
+no-day-haze                old: yes  now: 1  by day a haze calms the scene while the camera sweeps, and Hermes stays in front of it
+haze-at-night              old: NO   now: 1  by day a haze calms the scene while the camera sweeps, and Hermes stays in front of it
+haze-over-hermes           old: yes  now: 1  by day a haze calms the scene while the camera sweeps, and Hermes stays in front of it
+no-floor-mirror            old: NO   now: 1  the racks turn while they work, the coffee steams, and the floor mirrors the room
+pink-too-early             old: yes  now: 1  the purest pink belongs to the coffee: it is on the still and on no frame before the sip
+collar-gone                old: ?    now: 1  he looks out at the city for a good while
+small-too-fine             old: ?    now: 1  he is drawn no finer than the film: one of his squares is always larger than a dot of the wall
+label-old                  old: ?    now: 1  the label for screen readers tells of the chatbot, on both pages and as built
+no-pyramid                 old: ?    now: 2  the whole skyline is there while he looks out, by night and by day; a landmark is only left out while it is off the frame
+no-wheel                   old: ?    now: 2  the whole skyline is there while he looks out, by night and by day; a landmark is only left out while it is off the frame
+no-coffee-screen           old: ?    now: 2  the signs of the city are real katakana, and the band under the big screen loops without a jump; the whole skyline is there while he looks out, by night and by day
+pyramid-cut-short          old: ?    now: 1  a landmark is only left out while it is off the frame
+capitol-cut-short          old: ?    now: 1  a landmark is only left out while it is off the frame
+camera-lost-after-haze     old: ?    now: 1  by day a haze calms the scene while the camera sweeps, and Hermes stays in front of it
+small-taken-up             old: ?    now: 1  his squares are enlarged by a whole number and only ever taken down, so they stay even as the camera moves
+cup-off-the-sip            old: ?    now: 3  his wings keep clear of his eyes; a wing is on the cup whenever he carries it on foot; between sips the cup stays out at his side, with one wing on it and its handle in view
+chart-falls                old: ?    now: 1  the chart shares the screen with the title and climbs as he types
+chat-opens-early           old: ?    now: 3  he is drawn no finer than the film: one of his squares is always larger than a dot of the wall; he dances until the chat opens, then a smaller one stands beside its name; the meter he dances on lights cell by cell, flies apart, and its brackets become the box to type in
+blush-everywhere           old: ?    now: 1  the small Hermes is a few flat blocks, as plain as the film round him, and never leaves his screen
+wings-in-front-of-face     old: ?    now: 1  his wings keep clear of his eyes
+wing-roots-on-face         old: ?    now: 1  his wings keep clear of his eyes
+cup-under-beak             old: ?    now: 2  a wing is on the cup whenever he carries it on foot; between sips the cup stays out at his side, with one wing on it and its handle in view
+cup-a-little-in            old: ?    now: 1  between sips the cup stays out at his side, with one wing on it and its handle in view
+sip-misses-beak            old: ?    now: 1  all three sips tilt around the beak and level the cup before lowering
+sip-hardly-tilts           old: ?    now: 1  all three sips tilt around the beak and level the cup before lowering
+kitchen-in-the-window      old: ?    now: 1  the espresso machine stands in a kitchen, which never covers the window he looks out of

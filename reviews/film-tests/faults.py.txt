@@ -1,0 +1,138 @@
+import subprocess,sys,os,shutil,json,re
+from concurrent.futures import ThreadPoolExecutor
+S='SCRATCH'; ROOT=S+'/wt/tests'; OUT=S+'/audit/w'
+sc,sp,pl='owlcot-scene.js','owlcot-sprite.js','owlcot.js'
+M=[
+# drawing contract
+('nan-steam',sc,"const drift = (2.4*Math.sin","const drift = (t>5&&t<5.1?NaN:1)*(2.4*Math.sin"),
+('unbalanced-save',sc,"function afterglow(t) {","function afterglow(t) { if (t>26&&t<26.1) g.save();"),
+('loop-jump-traffic',sc,'const LANES = [[-31, 1, 4,','const LANES = [[-31, 1, 4.5,'),
+('loop-jump-wheel',sc,'(10*ramp(t, 2.5, 29.6)+1e-6)%2','(10.7*ramp(t, 2.5, 29.6)+1e-6)%2'),
+('impure-random',sc,"const rand = n => {","const rand = n => { if (n===4) return Math.random();"),
+('state-across-frames',sc,"function dust(t) {","let leak=0; function dust(t) { leak+=.01; box(0,0,leak,1,1);"),
+# player
+('uneven-dots',sc,"const count = Math.ceil(width*ratio/zoom/cell);","const count = Math.round(width*ratio/zoom/cell)+.5;"),
+('phone-dots',sc,"if (width<600) return {count: 184, css: 0};","if (width<600) return {count: 333, css: 0};"),
+('always-60fps',pl,"since<(cost>10 ? 30 : 15)","since<15"),
+('no-pause-resume',pl,"    paused = !paused;","    paused = true;"),
+('glass-not-wiped',pl,"for (const spot of printed) print.clearRect(...spot);",""),
+('glass-not-masked',pl,'print.globalCompositeOperation = "destination-in";',''),
+('forced-colours-ignored',pl,'if (typeof value==="string" && forced.matches) {','if (false) {'),
+('forced-colours-inverted',pl,"bright>.7 ? 1 : bright<.2 ? 0 : .5","bright>.7 ? 0 : bright<.2 ? 1 : .5"),
+# lettering
+('title-too-small',sc,'"MORNINGSTAR", 53.5, -39.3, 3.6,','"MORNINGSTAR", 53.5, -39.3, 2.2,'),
+('title-misspelt',sc,'"MORNINGSTAR"','"MORNINGSTR"'),
+('chat-name-off-screen',sc,'set(INTER, "CHAT", x+16,','set(INTER, "CHAT", x+2,'),
+('letters-touch',sc,'"ALUMNI", 8.5, -30.3, 3.1, 22,','"ALUMNI", 8.5, -30.3, 3.1, -120,'),
+('hermes-behind-screen',sc,'  hearts(t, pose); afterglow(t);\n','  if (t>8.9&&t<9.1) print("late", [330,-10,5,5], () => {}); hearts(t, pose); afterglow(t);\n'),
+('signature-gone',sc,"g.fill(curve(SIGNATURE)); g.strokeStyle = tone([1, 0]); g.lineWidth = 1.8; g.stroke(curve(SIGNATURE));",""),
+('signature-too-big',sc,"at(8.5, -23.9, -3.5*Math.PI/180, .0715, .0715,","at(8.5, -23.9, -3.5*Math.PI/180, .11, .11,"),
+('shield-gone',sc,"g.fillStyle = tone([.5, .16]); g.fill(curve(SHIELD));",""),
+# story
+('title-stays',sc,"if (t>.14 && t<T.dark) set(","if (t>.14 && t<T.dark+2) set("),
+('chart-stays',sc,"if (t<T.enter || t>=T.dark) prompt","if (t<T.enter || t>=T.dark+3) prompt"),
+('sip-not-tilted',sc,"function drink(pose, t, start, end, up, remaining) {","function drink(pose, t, start, end, up, remaining) { if (start===T.taste) return;"),
+('sill-cup-moves',sc,"SILL = {x: LOOK+19, y: 0}","SILL = {x: LOOK+16, y: 0}"),
+('short-gaze',sc,"turnBack: 20.2,","turnBack: 19.2,"),
+('empty-cup-jumps',sc,"(t<T.gaze ? SPARE : TRAY)","(t<T.gaze-3 ? SPARE : TRAY)"),
+('no-answer',sc,"if (there) { round(from, y+14.9+row*2.3, long, 1.1, .55); fill(INK, there); }",""),
+('no-heart',sc,"if (loved) at(PRESS","if (false) at(PRESS"),
+('no-question',sc,"  if (asked) {","  if (false) {"),
+('no-thinking-dots',sc,"if (thinking) for (let k","if (false) for (let k"),
+('no-big-heart',sc,"  if (big) {","  if (false) {"),
+('fans-never-turn',sc,"const angle = (turned+1e-6)%blade;","const angle = 0;"),
+('no-steam-on-coffee',sc,"  if (amount<=0) return;","  return;"),
+# hermes
+('wing-jump',sc,"near *= 1-tap;","near *= 1-tap; if (t>17&&t<17.02) arm = {...arm, angle: arm.angle+1};"),
+('wing-over-eyes',sc,"const shoulderless","const shoulderless"),
+('no-hand-on-cup',sc,"if (!hold) continue;","continue;"),
+('cup-under-beak',sc,"const offTheSill","const offTheSill"),
+('no-tap',sc,"const tap = side<0 ? pulse(t, ...TAPS) : 0;","const tap = 0;"),
+('no-blink',sc,'if (pose.eyes==="open" && blinkAt','if (false && blinkAt'),
+('hermes-missing',sc,"burst(t); owl(pose);","burst(t); if (t<10.5||t>13) owl(pose);"),
+# small hermes
+('small-shaded',sp,"const LETTERS","const LETTERS"),
+('small-orange',sp,'night: ["#4b9ca3"','night: ["#de7d52"'),
+('small-day-uses-night',sc,'INKS[night ? "night" : "day"]','INKS.night'),
+('small-uneven',sc,"g.drawImage(kept.sheet.canvas, x, y, kept.wide*size,","g.drawImage(kept.sheet.canvas, x, y, 1.4*kept.wide*size,"),
+('small-frozen',sp,"  owl(sheet, FLOOR, pose(step));","  owl(sheet, FLOOR, pose(12));"),
+('small-out-of-screen',sp,"x: way*[0, 1, 2, 2, 2, 1][k]","x: way*[0, 4, 9, 13, 9, 4][k]"),
+('corner-never-glad',sc,'t>T.tap && t<T.tap+1.1 ? "glad"','false ? "glad"'),
+('corner-missing',sc,'if (drop) pixels("corner"','if (false) pixels("corner"'),
+('spin-removed',sp,"[9, spin]","[9, sway]"),
+# screens
+('meter-never-fills',sc,"const full = Math.floor(CELLS*ramp(","const full = 0*Math.floor(CELLS*ramp("),
+('burst-stays',sp,"if (age<gone) sheet.dot","if (true) sheet.dot"),
+('screen-pops-on',sc,"[seg(t, WAKE, WAKE+.12), ramp(t, WAKE+.12, WAKE+.38)]","[t>WAKE?1:0, t>WAKE?1:0]"),
+('screen-pops-off',sc,"[1-seg(t, OFF+.2, OFF+.36), 1-ramp(t, OFF, OFF+.2)]","[0,0]"),
+('screen-stays-on',sc,"OFF = T.done-.7","OFF = T.done+9"),
+('terminal-meter-gone',sc,"function meter(full, gone) {","function meter(full, gone) { return;"),
+# set
+('sign-misspelt',sc,"フクロウカフェ","フクロカフェ"),
+('band-jumps',sc,"function billboard(t) {","function billboard(t) { t = t*.97;"),
+('no-koi',sc,"function koi(t) {","function koi(t) { return;"),
+('no-kitchen',sc,"function kitchen(t) {","function kitchen(t) { return;"),
+('kitchen-over-window',sc,'const cycle = 30000;','const cycle = 30000;'),
+('no-machine',sc,"function bar(t) {","function bar(t) { return;"),
+('no-needle',sc,"function needle(t) {","function needle(t) { return;"),
+('no-sphere',sc,"function sphere(t) {","function sphere(t) { return;"),
+('no-capitol',sc,"function capitol(t) {","function capitol(t) { return;"),
+('no-lake',sc,"function lake(t, [left, right]) {","function lake(t, [left, right]) { return;"),
+('no-day-haze',sc,"const rush = night ? 0 :","const rush = 1 ? 0 :"),
+('haze-at-night',sc,"const rush = night ? 0 :","const rush = 0 ? 0 :"),
+('haze-over-hermes',sc,"  hearts(t, pose); afterglow(t);\n","  veil(); hearts(t, pose); afterglow(t);\n"),
+('no-floor-mirror',sc,"    g.drawImage(g.canvas, 0, 0, width, floor, 0, 0, width, floor);\n",""),
+('pink-too-early',sc,"function kitchen(t) {","function kitchen(t) { if (t>5&&t<6) box(BAR,-60,9,9,.62,1,1);"),
+]
+M+=[
+('collar-gone',sc,"function mantle() {","function mantle() { return;"),
+('small-too-fine',sp,"WIDE = 40;","WIDE = 80;"),
+('label-old',"../../resume.qmd","chatbot","screen"),
+('no-pyramid',sc,"function pyramid(t) {","function pyramid(t) { return;"),
+('no-wheel',sc,"function wheel(t) {","function wheel(t) { return;"),
+('no-coffee-screen',sc,"function billboard(t) {","function billboard(t) { return;"),
+('pyramid-cut-short',sc,"[232, 304, pyramid]","[255, 280, pyramid]"),
+('capitol-cut-short',sc,"[108, 206, capitol]","[150, 165, capitol]"),
+('camera-lost-after-haze',sc,"rush*.4); view(cx, 1); };","rush*.4); };"),
+('small-taken-up',sc,"Math.max(1, Math.ceil(size*easel.scale-.01))","1"),
+('cup-off-the-sip',sc,"pose.mug.y-mix(2.6, .2, cradle)","pose.mug.y-9-mix(2.6, .2, cradle)"),
+('chart-falls',sc,"function climb(u) {","function climb(u) { u = 1-u;"),
+('chat-opens-early',sc,"open: 9.85,","open: 8.85,"),
+('blush-everywhere',sp,"WWWWWWGGWWWWWW","WBWBWBGGBWBWBW"),
+('sill-cup-gone',sc,"if (t<T.landBack) return {...flown(t, pose, held, SILL","if (t<T.landBack+2) return {...flown(t, pose, held, SILL"),
+]
+M+=[
+('wings-in-front-of-face',sc,"if (!front) draw(arm);","if (true) draw(arm);"),
+('wing-roots-on-face',sc,"const SHOULDER = {x: 12, y: -14};","const SHOULDER = {x: 7, y: -14};"),
+('cup-under-beak',sc,"const ASIDE = 9.5,","const ASIDE = 2.5,"),
+('cup-a-little-in',sc,"const ASIDE = 9.5,","const ASIDE = 7.5,"),
+('sip-misses-beak',sc,"mix(-8, -11.2, up)","mix(-8, -9.6, up)"),
+('sip-hardly-tilts',sc,"const turn = -.23*tilt;","const turn = -.03*tilt;"),
+('kitchen-in-the-window',sc,"const left = 346, right","const left = 300, right"),
+]
+M=[m for m in M if m[2]!=m[3] and m[0]!='sill-cup-gone']
+EXTRA=os.environ.get('EXTRA')
+if EXTRA: exec(open(EXTRA).read())
+only=sys.argv[1:] 
+if only: M=[m for m in M if m[0] in only]
+import glob
+FILES=[os.path.basename(x) for x in glob.glob(ROOT+'/tests/node/owlcot-*')]
+def run(m):
+    n,f,a,b=m; d=f'{OUT}/{n}'; shutil.rmtree(d,ignore_errors=True); os.makedirs(d+'/tests/node'); os.makedirs(d+'/assets')
+    shutil.copytree(ROOT+'/assets/projects',d+'/assets/projects',ignore=lambda p,ns:[x for x in ns if not x.startswith('owlcot')])
+    for x in ('partials','projects','docs'): os.symlink(f'{ROOT}/{x}',f'{d}/{x}')
+    shutil.copy(ROOT+'/resume.qmd',d+'/resume.qmd')
+    for x in FILES: shutil.copy(f'{ROOT}/tests/node/{x}',d+'/tests/node/')
+    if f:
+        p=os.path.normpath(f'{d}/assets/projects/{f}'); s=open(p).read()
+        if a not in s: return n,None,'ANCHOR MISSING'
+        open(p,'w').write(s.replace(a,b))
+    r=subprocess.run(['node','--test','--test-concurrency=2','--test-reporter=tap']+sorted(f'{d}/tests/node/{x}' for x in FILES if x.endswith('.test.cjs')),capture_output=True,text=True)
+    fails=[x.group(2) for x in re.finditer(r'^( *)not ok \d+ - (.*)$',r.stdout,re.M)]
+    shutil.rmtree(d,ignore_errors=True); return n,fails,''
+if __name__=='__main__':
+    R=[]
+    with ThreadPoolExecutor(3) as ex:
+        for n,f,e in ex.map(run,[('none',None,'','')]+M):
+            R.append((n,f,e)); print(f'{n:26}', e or (len(f), [x[:60] for x in f]),flush=True)
+    json.dump(R,open(S+'/audit/'+('extra' if only else 'res3')+'.json','w'),ensure_ascii=False)
