@@ -115,7 +115,7 @@ class SmallCssFixTests(unittest.TestCase):
         source = (ROOT / "assets/js/site.js").read_text(encoding="utf-8")
         published = (DOCS / "assets/js/site.js").read_text(encoding="utf-8")
         self.assertEqual(published, POST["minify"](source, "assets/js/site.js"))
-        self.assertLess(len(published), len(POST["strip_comments"](source, "js")) * .75)
+        self.assertLess(len(published), len(source) * .6)
 
     def test_resume_action_buttons_stack_primary_on_phones(self):
         # At 375px a single edge-to-edge trio felt cramped; primary takes the first

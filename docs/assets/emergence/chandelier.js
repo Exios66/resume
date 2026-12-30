@@ -1,133 +1,10 @@
-// The chandelier under the aquarium's dome: a ship's wheel in silver, hung on an anchor chain. Its rim is a
-// running wave, scallop shells hold its lights, and strands of cut crystal fall from the crown to the rim and
-// from the rim into a basket below. The crystal is not see-through: each facet works out what it would bend
-// into view, which is mostly the bright sea overhead, so it glitters as the waves move and as a visitor walks.
-import { compile, waterLight } from "./render-passes.js?v=483444db47";
-import { sea } from "./water.js?v=d3fb902d76";
-import { dome } from "./aquarium.js?v=87ae608a10";
-import { cross, dot, unit, sub, add, mul } from "./mesh.js?v=e566d5f341";
-const { cos, sin, PI, hypot } = Math, tau = 2*PI;
-
-// Where it hangs: the middle of the dome, the heights of its crown, rim and lowest drop, and the rim's radius.
-export const chandelier = { x:0, y:dome.y, crown:3.33, rim:2.93, foot:2.55, tip:2.38, radius:.62, lights:8 };
-const metal = 0, crystal = 1, flame = 2, shell = 3;
-const { crown, rim, foot, tip, radius, lights } = chandelier;
-const round = (r,a,z) => [r*cos(a),r*sin(a),z];
-
-// Its triangles: seven numbers a corner, which are a place, what it is made of and which way it faces.
-export function chandelierMesh() {
-  const data = [];
-  const put = (p,m,n) => data.push(p[0]+chandelier.x,p[1]+chandelier.y,p[2],m,...n);
-  // A flat facet, facing away from the middle of its piece.
-  function facet(a,b,c,m,middle) {
-    let n = unit(cross(sub(b,a),sub(c,a)));
-    if (dot(n,sub(mul(add(add(a,b),c),1/3),middle))<0) n = mul(n,-1);
-    for (const p of [a,b,c]) put(p,m,n);
-  }
-  // A cut stone: points above and below a girdle of so many sides. waist says how far down the girdle sits.
-  function stone([x,y,z],r,high,sides=5,waist=.5,turn=0) {
-    const top = [x,y,z+high*waist], end = [x,y,z-high*(1-waist)], belt = j => [x+r*cos(turn+j*tau/sides),y+r*sin(turn+j*tau/sides),z];
-    for (let j=0;j<sides;j++) for (const point of [top,end]) facet(belt(j),belt(j+1),point,crystal,[x,y,z]);
-  }
-  // A ring or a rod: a tube round a path, lit as round. closed joins its ends.
-  function tube(path,r,around,m,closed=false) {
-    const count = path.length, last = closed ? count : count-1;
-    const rings = path.map((p,i) => {
-      const along = unit(sub(path[closed ? (i+1)%count : Math.min(count-1,i+1)],path[closed ? (i+count-1)%count : Math.max(0,i-1)]));
-      const side = unit(cross(along,Math.abs(along[2])>.9 ? [1,0,0] : [0,0,1])), up = cross(side,along), size = typeof r==="function" ? r(i/(count-1)) : r;
-      return Array.from({length:around},(_,j) => { const n = add(mul(side,cos(j*tau/around)),mul(up,sin(j*tau/around))); return [add(p,mul(n,size)),n]; });
-    });
-    for (let i=0;i<last;i++) for (let j=0;j<around;j++) {
-      const k = (j+1)%around, a = rings[i], b = rings[(i+1)%count];
-      for (const [p,n] of [a[j],a[k],b[k],a[j],b[k],b[j]]) put(p,m,n);
-    }
-  }
-  // A turned piece: rings of radius and height about an upright axis.
-  function turned([x,y],profile,around,m) {
-    const slope = profile.map((_,i) => { const [r0,z0] = profile[Math.max(0,i-1)], [r1,z1] = profile[Math.min(profile.length-1,i+1)], l = hypot(r1-r0,z1-z0)||1; return [(z1-z0)/l,(r0-r1)/l]; });
-    const at = (i,j) => { const a = j*tau/around, [r,z] = profile[i], [out,up] = slope[i]; return [[x+r*cos(a),y+r*sin(a),z],[out*cos(a),out*sin(a),up]]; };
-    for (let i=0;i<profile.length-1;i++) for (let j=0;j<around;j++) for (const [p,n] of [at(i,j),at(i,j+1),at(i+1,j+1),at(i,j),at(i+1,j+1),at(i+1,j)]) put(p,m,n);
-  }
-  // Beads along a path, each a little stone with a gap to the next.
-  function strand(path,count,size) {
-    for (let i=0;i<count;i++) { const t = (i+.5)/count, r = size(t); stone(path(t),r,r*2.5,5,.5,i*1.3); }
-  }
-  // The anchor chain: links turned a quarter from one to the next.
-  for (let i=0;i<4;i++) {
-    const z = dome.crown-.075-i*.036, turn = i*PI/2;
-    tube(Array.from({length:12},(_,j) => { const a = j*tau/12, w = .013*cos(a); return [w*cos(turn),w*sin(turn),z+.025*sin(a)]; }),.005,5,metal,true);
-  }
-  // The crown, the hub that runs down from it, and the ring that ends the basket.
-  turned([0,0],[[0,crown+.055],[.03,crown+.04],[.045,crown+.01],[.13,crown],[.145,crown-.018],[.13,crown-.036],[.03,crown-.05],[.018,crown-.10]],20,metal);
-  tube([[0,0,crown-.05],[0,0,rim+.05]],.014,8,metal);
-  turned([0,0],[[.014,rim+.09],[.05,rim+.055],[.075,rim],[.05,rim-.055],[0,rim-.075]],16,metal);
-  tube(Array.from({length:24},(_,j) => round(.105,j*tau/24,foot)),.011,6,metal,true);
-  // The wheel's rim: two hoops, and a crest of waves that runs round on top of them.
-  const hoop = (r,z,size,count=64) => tube(Array.from({length:count},(_,j) => round(r,j*tau/count,z)),size,6,metal,true);
-  hoop(radius,rim+.026,.013); hoop(radius,rim-.026,.013);
-  const crests = 16;
-  for (let k=0;k<crests;k++) {
-    // Each wave climbs, curls over and breaks toward the next.
-    const curl = Array.from({length:15},(_,i) => {
-      const t = i/14, turn = t<.5 ? 0 : (t-.5)*2, wide = tau/crests;
-      const [a,z] = t<.5 ? [wide*(t*1.36),.052*(1-cos(t*tau))/2] : [wide*(.68+.17*sin(turn*4.4)*(1-.5*turn)),.026+.026*cos(turn*4.4)*(1-.45*turn)];
-      return round(radius,k*wide+a,rim+.036+z);
-    });
-    tube(curl,t => .009-.004*t,5,metal);
-  }
-  for (let k=0;k<lights;k++) {
-    const a = (k+.5)*tau/lights, c = cos(a), s = sin(a), out = (r,z) => [r*c,r*s,z];
-    // A spoke, and the turned handle it ends in outside the rim.
-    tube([out(.05,rim),out(radius,rim)],.011,6,metal);
-    const grip = [.012,.020,.012,.014,.021,.024,.021,.013,.018,.010,.002];
-    tube(grip.map((_,i) => out(radius+.012+.15*i/(grip.length-1),rim)),t => grip[Math.round(t*(grip.length-1))],8,metal);
-    // On the rim above it a scallop shell stands open to the room, its ribs spread like a hand, and in it a pearl of light.
-    const at = radius+.045, foot1 = rim+.055, ribs = 10, edge = (j,k1) => {
-      const b = (j/ribs-.5)*2.5, wave = 1+.05*(j%2), l = .092*k1*wave*(1-.10*Math.abs(j/ribs-.5));
-      const cup = .042*(1-k1*k1)-.012, up = foot1+l*cos(b), side = l*sin(b);
-      return [(at-cup)*c-side*s,(at-cup)*s+side*c,up];
-    };
-    for (let j=0;j<ribs;j++) for (const [k0,k1] of [[.12,.55],[.55,1]]) {
-      const p = edge(j,k0), q = edge(j+1,k0), u = edge(j+1,k1), v = edge(j,k1), inside = add(p,[c,s,0]);
-      facet(p,q,u,shell,inside); facet(p,u,v,shell,inside);
-    }
-    tube([out(radius,rim+.03),out(at,foot1+.01)],.010,6,metal);
-    const pearl = Array.from({length:7},(_,i) => [.026*sin(PI*i/6),foot1+.052-.030*cos(PI*i/6)]);
-    turned([(at+.012)*c,(at+.012)*s],pearl,10,flame);
-    // Swags of beads hang between the handles, and a long drop from the end of each.
-    const b = a+tau/lights, r1 = radius+.155;
-    strand(t => { const e = a+(b-a)*t, r = r1*cos(PI/lights)/cos((t-.5)*tau/lights); return round(r,e,rim-.022-.15*(1-(2*t-1)**2)); },15,() => .0145);
-    stone(out(r1,rim-.105),.017,.13,6,.22); stone(out(r1,rim-.034),.012,.026);
-  }
-  // Prisms round the rim, long and short by turns.
-  for (let k=0;k<32;k++) {
-    const p = round(radius,(k+.25)*tau/32,0), long = k%2 ? .085 : .125;
-    stone([p[0],p[1],rim-.060],.010,.024); stone([p[0],p[1],rim-.078-long*.22],.0145,long,6,.22,k);
-  }
-  // Strands sweep from the crown to the rim like a tent, and from the rim into the basket.
-  for (let k=0;k<24;k++) {
-    const a = (k+.5)*tau/24;
-    strand(t => round(.135+(radius-.135)*t**1.55,a,crown-.03-(crown-.03-rim-.04)*(1-(1-t)**1.7)),18,t => .0125+.006*t);
-    strand(t => round(radius-.02-(radius-.125)*(1-cos(t*PI/2)),a+tau/48,rim-.05-(rim-.05-foot)*sin(t*PI/2)),16,t => .0205-.007*t);
-  }
-  // The last drops: a ring of small ones, and a pendant like a drop about to fall.
-  for (let k=0;k<12;k++) { const p = round(.105,(k+.5)*tau/12,0); stone([p[0],p[1],foot-.036],.0125,.07,5,.3,k); }
-  tube([[0,0,rim-.07],[0,0,foot-.02]],.006,6,metal);
-  stone([0,0,tip+.096],.046,.15,8,.36); stone([0,0,foot-.018],.018,.034,6);
-  return new Float32Array(data);
-}
-
-const n = v => v.toFixed(3);
-// Its light on whatever stands round it, for the hall's own shader: what it adds at p on a face that looks along n.
-export const chandelierLight = `
+import{compile as Q,waterLight as X}from"./render-passes.js?v=67b69daba2";import{sea as Z}from"./water.js?v=4099e10017";import{dome as j}from"./aquarium.js?v=0eebe71f5e";import{cross as G,dot as tt,unit as O,sub as q,add as E,mul as L}from"./mesh.js?v=a93bda2098";const{cos:w,sin:b,PI:F,hypot:et}=Math,p=2*F;export const chandelier={x:0,y:j.y,crown:3.33,rim:2.93,foot:2.55,tip:2.38,radius:.62,lights:8};const k=0,ot=1,rt=2,H=3,{crown:z,rim:d,foot:I,tip:nt,radius:x,lights:B}=chandelier,M=(n,N,_)=>[n*w(N),n*b(N),_];export function chandelierMesh(){const n=[],N=(e,o,t)=>n.push(e[0]+chandelier.x,e[1]+chandelier.y,e[2],o,...t);function _(e,o,t,a,i){let r=O(G(q(o,e),q(t,e)));tt(r,q(L(E(E(e,o),t),1/3),i))<0&&(r=L(r,-1));for(const f of[e,o,t])N(f,a,r)}function A([e,o,t],a,i,r=5,f=.5,u=0){const l=[e,o,t+i*f],c=[e,o,t-i*(1-f)],h=m=>[e+a*w(u+m*p/r),o+a*b(u+m*p/r),t];for(let m=0;m<r;m++)for(const g of[l,c])_(h(m),h(m+1),g,ot,[e,o,t])}function y(e,o,t,a,i=!1){const r=e.length,f=i?r:r-1,u=e.map((l,c)=>{const h=O(q(e[i?(c+1)%r:Math.min(r-1,c+1)],e[i?(c+r-1)%r:Math.max(0,c-1)])),m=O(G(h,Math.abs(h[2])>.9?[1,0,0]:[0,0,1])),g=G(m,h),s=typeof o=="function"?o(c/(r-1)):o;return Array.from({length:t},(v,R)=>{const V=E(L(m,w(R*p/t)),L(g,b(R*p/t)));return[E(l,L(V,s)),V]})});for(let l=0;l<f;l++)for(let c=0;c<t;c++){const h=(c+1)%t,m=u[l],g=u[(l+1)%r];for(const[s,v]of[m[c],m[h],g[h],m[c],g[h],g[c]])N(s,a,v)}}function P([e,o],t,a,i){const r=t.map((u,l)=>{const[c,h]=t[Math.max(0,l-1)],[m,g]=t[Math.min(t.length-1,l+1)],s=et(m-c,g-h)||1;return[(g-h)/s,(c-m)/s]}),f=(u,l)=>{const c=l*p/a,[h,m]=t[u],[g,s]=r[u];return[[e+h*w(c),o+h*b(c),m],[g*w(c),g*b(c),s]]};for(let u=0;u<t.length-1;u++)for(let l=0;l<a;l++)for(const[c,h]of[f(u,l),f(u,l+1),f(u+1,l+1),f(u,l),f(u+1,l+1),f(u+1,l)])N(c,i,h)}function T(e,o,t){for(let a=0;a<o;a++){const i=(a+.5)/o,r=t(i);A(e(i),r,r*2.5,5,.5,a*1.3)}}for(let e=0;e<4;e++){const o=j.crown-.075-e*.036,t=e*F/2;y(Array.from({length:12},(a,i)=>{const r=i*p/12,f=.013*w(r);return[f*w(t),f*b(t),o+.025*b(r)]}),.005,5,k,!0)}P([0,0],[[0,z+.055],[.03,z+.04],[.045,z+.01],[.13,z],[.145,z-.018],[.13,z-.036],[.03,z-.05],[.018,z-.1]],20,k),y([[0,0,z-.05],[0,0,d+.05]],.014,8,k),P([0,0],[[.014,d+.09],[.05,d+.055],[.075,d],[.05,d-.055],[0,d-.075]],16,k),y(Array.from({length:24},(e,o)=>M(.105,o*p/24,I)),.011,6,k,!0);const S=(e,o,t,a=64)=>y(Array.from({length:a},(i,r)=>M(e,r*p/a,o)),t,6,k,!0);S(x,d+.026,.013),S(x,d-.026,.013);const U=16;for(let e=0;e<U;e++){const o=Array.from({length:15},(t,a)=>{const i=a/14,r=i<.5?0:(i-.5)*2,f=p/U,[u,l]=i<.5?[f*(i*1.36),.052*(1-w(i*p))/2]:[f*(.68+.17*b(r*4.4)*(1-.5*r)),.026+.026*w(r*4.4)*(1-.45*r)];return M(x,e*f+u,d+.036+l)});y(o,t=>.009-.004*t,5,k)}for(let e=0;e<B;e++){const o=(e+.5)*p/B,t=w(o),a=b(o),i=(s,v)=>[s*t,s*a,v];y([i(.05,d),i(x,d)],.011,6,k);const r=[.012,.02,.012,.014,.021,.024,.021,.013,.018,.01,.002];y(r.map((s,v)=>i(x+.012+.15*v/(r.length-1),d)),s=>r[Math.round(s*(r.length-1))],8,k);const f=x+.045,u=d+.055,l=10,c=(s,v)=>{const R=(s/l-.5)*2.5,V=1+.05*(s%2),Y=.092*v*V*(1-.1*Math.abs(s/l-.5)),$=.042*(1-v*v)-.012,W=u+Y*w(R),C=Y*b(R);return[(f-$)*t-C*a,(f-$)*a+C*t,W]};for(let s=0;s<l;s++)for(const[v,R]of[[.12,.55],[.55,1]]){const V=c(s,v),Y=c(s+1,v),$=c(s+1,R),W=c(s,R),C=E(V,[t,a,0]);_(V,Y,$,H,C),_(V,$,W,H,C)}y([i(x,d+.03),i(f,u+.01)],.01,6,k);const h=Array.from({length:7},(s,v)=>[.026*b(F*v/6),u+.052-.03*w(F*v/6)]);P([(f+.012)*t,(f+.012)*a],h,10,rt);const m=o+p/B,g=x+.155;T(s=>{const v=o+(m-o)*s,R=g*w(F/B)/w((s-.5)*p/B);return M(R,v,d-.022-.15*(1-(2*s-1)**2))},15,()=>.0145),A(i(g,d-.105),.017,.13,6,.22),A(i(g,d-.034),.012,.026)}for(let e=0;e<32;e++){const o=M(x,(e+.25)*p/32,0),t=e%2?.085:.125;A([o[0],o[1],d-.06],.01,.024),A([o[0],o[1],d-.078-t*.22],.0145,t,6,.22,e)}for(let e=0;e<24;e++){const o=(e+.5)*p/24;T(t=>M(.135+(x-.135)*t**1.55,o,z-.03-(z-.03-d-.04)*(1-(1-t)**1.7)),18,t=>.0125+.006*t),T(t=>M(x-.02-(x-.125)*(1-w(t*F/2)),o+p/48,d-.05-(d-.05-I)*b(t*F/2)),16,t=>.0205-.007*t)}for(let e=0;e<12;e++){const o=M(.105,(e+.5)*p/12,0);A([o[0],o[1],I-.036],.0125,.07,5,.3,e)}return y([[0,0,d-.07],[0,0,I-.02]],.006,6,k),A([0,0,nt+.096],.046,.15,8,.36),A([0,0,I-.018],.018,.034,6),new Float32Array(n)}const D=n=>n.toFixed(3);export const chandelierLight=`
 vec3 fromChandelier(vec3 p, vec3 n) {
-  vec3 v=vec3(${n(chandelier.x)},${n(chandelier.y)},${n(rim)})-p;
+  vec3 v=vec3(${D(chandelier.x)},${D(chandelier.y)},${D(d)})-p;
   float d=dot(v,v);
   if (d>20.) return vec3(0.);
   return vec3(1.,.93,.82)*(.16+.84*max(0.,dot(n,v*inversesqrt(d))))*1.15/(.9+d)*(1.-d/20.);
-}`;
-
-const vertex = `#version 300 es
+}`;const J=`#version 300 es
 layout(location=0) in vec4 point;
 layout(location=1) in vec3 facing;
 uniform vec4 eye;
@@ -142,8 +19,7 @@ void main() {
   vec2 delta=world.xy-eye.xy;
   float z=dot(delta,eye.zw);
   gl_Position=vec4(vec2(dot(delta,vec2(eye.w,-eye.z)),world.z-stature)*scale+vec2(0.,lift*z),z*1.002-.1,z);
-}`;
-const fragment = `#version 300 es
+}`,K=`#version 300 es
 precision highp float;
 in vec3 world, turn;
 flat in vec3 cut;
@@ -152,8 +28,8 @@ uniform vec4 eye;
 uniform float stature;
 uniform float clockTime;
 out vec4 color;
-${waterLight}
-${sea}
+${X}
+${Z}
 // What stands in a direction from the middle of the dome: the bright sea overhead with its moving net of light,
 // blue water all round, and the dark floor.
 vec3 round1(vec3 d) {
@@ -161,9 +37,9 @@ vec3 round1(vec3 d) {
   rgb=mix(vec3(.018,.040,.075),rgb,smoothstep(-.55,-.15,d.z));
   return rgb+vec3(.75,1.,1.)*lightNet(d.xy*.8+world.xy*.13,clockTime,1.)*1.1*smoothstep(.05,.6,d.z);
 }
-// Its own lights as a facet catches them: ${lights} of them round the rim.
+// Its own lights as a facet catches them: ${B} of them round the rim.
 float lights(vec3 d) {
-  float a=atan(d.y,d.x)*${n(lights/tau)}, off=abs(fract(a)-.5), up=(d.z-.12)*3.2;
+  float a=atan(d.y,d.x)*${D(B/p)}, off=abs(fract(a)-.5), up=(d.z-.12)*3.2;
   return exp(-off*off*60.-up*up);
 }
 void main() {
@@ -198,29 +74,4 @@ void main() {
     glow=.16;
   }
   color=vec4(pixelate(through(rgb,viewer,world)),glow*exp(-.12*wet(viewer,world)));
-}`;
-
-export const chandelierSources = [vertex, fragment];
-export function chandelierPass(gl, scene) {
-  const program = compile(gl,vertex,fragment), mesh = chandelierMesh(), vao = gl.createVertexArray();
-  const [eye,scale,lift,clock,stature] = ["eye","scale","lift","clockTime","stature"].map(name => gl.getUniformLocation(program,name));
-  gl.bindVertexArray(vao);
-  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.STATIC_DRAW);
-  [[4,0],[3,16]].forEach(([size,from],k) => { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k,size,gl.FLOAT,false,28,from); });
-  gl.bindVertexArray(null);
-  gl.bindBuffer(gl.ARRAY_BUFFER,null);
-  gl.useProgram(scene.program);
-  return (time,camera,zoom,raise) => {
-    gl.useProgram(program);
-    gl.uniform4f(eye,...camera.slice(0,4));
-    gl.uniform1f(stature,camera[4]);
-    gl.uniform2f(scale,...zoom);
-    gl.uniform1f(lift,raise);
-    gl.uniform1f(clock,time);
-    gl.bindVertexArray(vao);
-    gl.drawArrays(gl.TRIANGLES,0,mesh.length/7);
-    gl.bindVertexArray(null);
-    gl.useProgram(scene.program);
-  };
-}
+}`;export const chandelierSources=[J,K];export function chandelierPass(n,N){const _=Q(n,J,K),A=chandelierMesh(),y=n.createVertexArray(),[P,T,S,U,e]=["eye","scale","lift","clockTime","stature"].map(o=>n.getUniformLocation(_,o));return n.bindVertexArray(y),n.bindBuffer(n.ARRAY_BUFFER,n.createBuffer()),n.bufferData(n.ARRAY_BUFFER,A,n.STATIC_DRAW),[[4,0],[3,16]].forEach(([o,t],a)=>{n.enableVertexAttribArray(a),n.vertexAttribPointer(a,o,n.FLOAT,!1,28,t)}),n.bindVertexArray(null),n.bindBuffer(n.ARRAY_BUFFER,null),n.useProgram(N.program),(o,t,a,i)=>{n.useProgram(_),n.uniform4f(P,...t.slice(0,4)),n.uniform1f(e,t[4]),n.uniform2f(T,...a),n.uniform1f(S,i),n.uniform1f(U,o),n.bindVertexArray(y),n.drawArrays(n.TRIANGLES,0,A.length/7),n.bindVertexArray(null),n.useProgram(N.program)}}

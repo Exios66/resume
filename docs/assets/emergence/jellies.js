@@ -1,53 +1,4 @@
-// Jellies are mostly water, so they are drawn after everything solid, with blending on: what shows is
-// their edges, their stomachs and the light that runs through them. Space here is upright, bell on top,
-// with the rim of the bell at z = 0 and its radius at half a unit.
-import { compile, waterLight } from "./render-passes.js?v=483444db47";
-import { tankShape } from "./aquarium.js?v=87ae608a10";
-import { builder } from "./mesh.js?v=e566d5f341";
-const { sin, cos, PI, sqrt } = Math;
-const tau = PI*2;
-
-// Rings of radius and height, closed into a surface of revolution with a scalloped rim.
-function bell(b, outer, inner, lobes, depth, around, materials) {
-  const ring = ([r,z]) => ({ c:[0,0,z], u:[r,0,0], v:[0,r,0] });
-  const scallop = rows => (a,i) => { const k = 1-depth*Math.max(0,rows[i][0]/.5-.75)*4*(.5+.5*cos(lobes*a)); return [cos(a)*k,sin(a)*k]; };
-  b.loft(outer.map(ring),around,materials[0],scallop(outer));
-  b.loft(inner.map(ring),around,materials[1],scallop(inner));
-}
-// A hanging ribbon, thin across and ruffled along its edge.
-function ribbon(b, at, out, length, width, ruffle, material, steps) {
-  const [c,s] = [cos(at),sin(at)], rows = [];
-  for (let i=0;i<=steps;i++) {
-    const t = i/steps, r = out*(1-.45*t)+.03*sin(t*9+at*3), w = width*sqrt(Math.max(.02,1-t))*(1+ruffle*sin(i*2.3+at)), turn = at+ruffle*1.4*sin(i*1.7+at*2);
-    rows.push({ c:[r*c,r*s,.05-length*t], u:[-sin(turn)*w,cos(turn)*w,0], v:[c*.006,s*.006,0] });
-  }
-  b.loft(rows,6,material);
-}
-export function moonJelly() {
-  const b = builder(), arc = n => Array.from({ length:n+1 },(_,i) => { const a = .04+(PI/2-.04)*i/n; return [.5*sin(a),.235*cos(a)]; });
-  bell(b,arc(11),arc(8).map(([r,z]) => [r*.94,z*.62+.005]),8,.05,40,[72,73]);
-  for (let k=0;k<4;k++) ribbon(b,k*PI/2+PI/4,.10,.50,.06,.7,74,18);
-  // A fringe of short, fine tentacles all round the rim.
-  for (let k=0;k<72;k++) {
-    const a = k*tau/72, rows = [];
-    for (let i=0;i<=3;i++) { const t = i/3, w = .0045*(1-.6*t); rows.push({ c:[.492*cos(a),.492*sin(a),.012-(.13+.05*sin(k*2.4))*t], u:[-sin(a)*w,cos(a)*w,0], v:[cos(a)*w,sin(a)*w,0] }); }
-    b.loft(rows,3,75);
-  }
-  return b.mesh();
-}
-export function seaNettle() {
-  const b = builder(), arc = n => Array.from({ length:n+1 },(_,i) => { const a = .04+(PI/2-.04)*i/n; return [.42*sin(a)**.9,.36*cos(a)]; });
-  bell(b,arc(12),arc(8).map(([r,z]) => [r*.93,z*.70+.005]),16,.07,48,[76,77]);
-  for (let k=0;k<4;k++) { ribbon(b,k*PI/2+.3,.09,1.7,.10,.8,78,44); ribbon(b,k*PI/2+.9,.05,1.25,.07,1.0,78,34); }
-  for (let k=0;k<24;k++) {
-    const a = k*tau/24+.1, rows = [];
-    for (let i=0;i<=18;i++) { const t = i/18, w = .0075*(1-.75*t); rows.push({ c:[.40*cos(a),.40*sin(a),.012-(1.75+.5*sin(k*2.4))*t], u:[-sin(a)*w,cos(a)*w,0], v:[cos(a)*w,sin(a)*w,0] }); }
-    b.loft(rows,3,79);
-  }
-  return b.mesh();
-}
-
-const vertex = `#version 300 es
+import{compile as P,waterLight as E}from"./render-passes.js?v=67b69daba2";import{tankShape as L}from"./aquarium.js?v=0eebe71f5e";import{builder as g}from"./mesh.js?v=a93bda2098";const{sin:l,cos:i,PI:u,sqrt:V}=Math,z=u*2;function x(e,a,o,t,c,r,s){const n=([m,f])=>({c:[0,0,f],u:[m,0,0],v:[0,m,0]}),h=m=>(f,v)=>{const p=1-c*Math.max(0,m[v][0]/.5-.75)*4*(.5+.5*i(t*f));return[i(f)*p,l(f)*p]};e.loft(a.map(n),r,s[0],h(a)),e.loft(o.map(n),r,s[1],h(o))}function b(e,a,o,t,c,r,s,n){const[h,m]=[i(a),l(a)],f=[];for(let v=0;v<=n;v++){const p=v/n,d=o*(1-.45*p)+.03*l(p*9+a*3),w=c*V(Math.max(.02,1-p))*(1+r*l(v*2.3+a)),y=a+r*1.4*l(v*1.7+a*2);f.push({c:[d*h,d*m,.05-t*p],u:[-l(y)*w,i(y)*w,0],v:[h*.006,m*.006,0]})}e.loft(f,6,s)}export function moonJelly(){const e=g(),a=o=>Array.from({length:o+1},(t,c)=>{const r=.04+(u/2-.04)*c/o;return[.5*l(r),.235*i(r)]});x(e,a(11),a(8).map(([o,t])=>[o*.94,t*.62+.005]),8,.05,40,[72,73]);for(let o=0;o<4;o++)b(e,o*u/2+u/4,.1,.5,.06,.7,74,18);for(let o=0;o<72;o++){const t=o*z/72,c=[];for(let r=0;r<=3;r++){const s=r/3,n=.0045*(1-.6*s);c.push({c:[.492*i(t),.492*l(t),.012-(.13+.05*l(o*2.4))*s],u:[-l(t)*n,i(t)*n,0],v:[i(t)*n,l(t)*n,0]})}e.loft(c,3,75)}return e.mesh()}export function seaNettle(){const e=g(),a=o=>Array.from({length:o+1},(t,c)=>{const r=.04+(u/2-.04)*c/o;return[.42*l(r)**.9,.36*i(r)]});x(e,a(12),a(8).map(([o,t])=>[o*.93,t*.7+.005]),16,.07,48,[76,77]);for(let o=0;o<4;o++)b(e,o*u/2+.3,.09,1.7,.1,.8,78,44),b(e,o*u/2+.9,.05,1.25,.07,1,78,34);for(let o=0;o<24;o++){const t=o*z/24+.1,c=[];for(let r=0;r<=18;r++){const s=r/18,n=.0075*(1-.75*s);c.push({c:[.4*i(t),.4*l(t),.012-(1.75+.5*l(o*2.4))*s],u:[-l(t)*n,i(t)*n,0],v:[i(t)*n,l(t)*n,0]})}e.loft(c,3,79)}return e.mesh()}const k=`#version 300 es
 layout(location=0) in vec4 point;
 layout(location=1) in vec4 pose;
 layout(location=2) in vec4 motion;
@@ -86,8 +37,7 @@ void main() {
   vec2 delta=world.xy-eye.xy;
   float z=dot(delta,eye.zw);
   gl_Position=vec4(vec2(dot(delta,vec2(eye.w,-eye.z)),world.z-stature)*scale+vec2(0.,lift*z),z*1.002-.1,z);
-}`;
-const fragment = `#version 300 es
+}`,q=`#version 300 es
 precision highp float;
 in vec3 world, local, turn;
 flat in int material, picked;
@@ -95,8 +45,8 @@ uniform vec4 eye;
 uniform float stature;
 uniform float clockTime;
 out vec4 color;
-${waterLight}
-${tankShape}
+${E}
+${L}
 void main() {
   vec3 viewer=vec3(eye.xy,stature), V=normalize(viewer-world), n=normalize(turn);
   float graze=1.-min(1.,abs(dot(n,V))), r=length(local.xy), a=atan(local.y,local.x);
@@ -147,27 +97,4 @@ void main() {
   if (picked==1) rgb=rgb*1.35+vec3(.95,.75,.30)*pow(graze,2.)*.8;
   float clear=exp(-wet(viewer,world)*.075);
   color=vec4(rgb*clear,cover*clear);
-}`;
-
-export const jellySources = [vertex, fragment];
-// Draws the clear animals. Blending and depth writes are the caller's, as for the glass.
-export function jellyPass(gl, scene) {
-  const program = compile(gl,vertex,fragment);
-  const [eye,scale,chosen,clock,raise,stature] = ["eye","scale","chosen","clockTime","lift","stature"].map(name => gl.getUniformLocation(program,name));
-  gl.useProgram(scene.program);
-  return (time,view,zoom,lift,batches) => {
-    gl.useProgram(program);
-    gl.uniform4f(eye,...view.slice(0,4));
-    gl.uniform1f(stature,view[4]);
-    gl.uniform2f(scale,...zoom);
-    gl.uniform1f(clock,time);
-    gl.uniform1f(raise,lift);
-    for (const { vao, count, type, n, picked } of batches) {
-      gl.uniform1i(chosen,picked);
-      gl.bindVertexArray(vao);
-      gl.drawElementsInstanced(gl.TRIANGLES,count,type,0,n);
-    }
-    gl.bindVertexArray(null);
-    gl.useProgram(scene.program);
-  };
-}
+}`;export const jellySources=[k,q];export function jellyPass(e,a){const o=P(e,k,q),[t,c,r,s,n,h]=["eye","scale","chosen","clockTime","lift","stature"].map(m=>e.getUniformLocation(o,m));return e.useProgram(a.program),(m,f,v,p,d)=>{e.useProgram(o),e.uniform4f(t,...f.slice(0,4)),e.uniform1f(h,f[4]),e.uniform2f(c,...v),e.uniform1f(s,m),e.uniform1f(n,p);for(const{vao:w,count:y,type:T,n:A,picked:I}of d)e.uniform1i(r,I),e.bindVertexArray(w),e.drawElementsInstanced(e.TRIANGLES,y,T,0,A);e.bindVertexArray(null),e.useProgram(a.program)}}

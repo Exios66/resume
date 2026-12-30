@@ -32,7 +32,6 @@ ul.task-list li input[type="checkbox"] {
 
 
 <link href="../assets/favicon.svg" rel="icon" type="image/svg+xml">
-<script src="../site_libs/clipboard/clipboard.min.js"></script>
 <link href="../site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css" rel="stylesheet" append-hash="true" data-mode="light">
 <meta name="theme-color" content="#0e6f7a">
 <meta name="author" content="Jack J. Burleson">
@@ -368,13 +367,13 @@ ul.task-list li input[type="checkbox"] {
 <p><span class="tag">Python</span> <span class="tag">JavaScript</span> <span class="tag">Phaser</span> <span class="tag">Testing</span></p>
 </section>
 </div>
-<link rel="stylesheet" href="../assets/projects/owlcot.css?v=ea67fdceee">
+<link rel="stylesheet" href="../assets/projects/owlcot.css?v=8232a49903">
 <figure class="projects-owlcot" hidden="">
   <figcaption><span>More brewing<span class="brew-dots" aria-hidden="true">...</span></span></figcaption>
   <canvas width="1300" height="380" role="img" aria-label="Hermes the owl types a command, the GPU fans spin up, and a tiny Hermes dances on a screen while a chatbot loads. When the espresso is ready, the owl fetches it, takes a sip, and reads the chatbot's answer. Then the owl carries the cup to a tall window. Outside is a neon city that is part Madison and part Las Vegas. The owl watches the fountains and the lights between two more sips, then goes back to work."></canvas>
   <button type="button" aria-label="Pause Owlcot animation"></button>
 </figure>
-<script type="module" src="../assets/projects/owlcot.js?v=0647957c25"></script>
+<script type="module" src="../assets/projects/owlcot.js?v=9bedfbf58a"></script>
 </section>
 
 </main>
@@ -440,72 +439,6 @@ ul.task-list li input[type="checkbox"] {
     }
   })();
 </script>
-<script id="quarto-html-after-body" type="application/javascript">
-  window.document.addEventListener("DOMContentLoaded", function (event) {
-    const isCodeAnnotation = (el) => {
-      for (const clz of el.classList) {
-        if (clz.startsWith('code-annotation-')) {
-          return true;
-        }
-      }
-      return false;
-    }
-    const onCopySuccess = function(e) {
-      // button target
-      const button = e.trigger;
-      // don't keep focus
-      button.blur();
-      // flash "checked"
-      button.classList.add('code-copy-button-checked');
-      var currentTitle = button.getAttribute("title");
-      button.setAttribute("title", "Copied!");
-      let tooltip;
-      if (window.bootstrap) {
-        button.setAttribute("data-bs-toggle", "tooltip");
-        button.setAttribute("data-bs-placement", "left");
-        button.setAttribute("data-bs-title", "Copied!");
-        tooltip = new bootstrap.Tooltip(button,
-          { trigger: "manual",
-            customClass: "code-copy-button-tooltip",
-            offset: [0, -8]});
-        tooltip.show();
-      }
-      setTimeout(function() {
-        if (tooltip) {
-          tooltip.hide();
-          button.removeAttribute("data-bs-title");
-          button.removeAttribute("data-bs-toggle");
-          button.removeAttribute("data-bs-placement");
-        }
-        button.setAttribute("title", currentTitle);
-        button.classList.remove('code-copy-button-checked');
-      }, 1000);
-      // clear code selection
-      e.clearSelection();
-    }
-    const getTextToCopy = function(trigger) {
-      const outerScaffold = trigger.parentElement.cloneNode(true);
-      const codeEl = outerScaffold.querySelector('code');
-      for (const childEl of codeEl.children) {
-        if (isCodeAnnotation(childEl)) {
-          childEl.remove();
-        }
-      }
-      return codeEl.innerText;
-    }
-    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
-      text: getTextToCopy
-    });
-    clipboard.on('success', onCopySuccess);
-    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
-      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
-        text: getTextToCopy,
-        container: window.document.getElementById('quarto-embedded-source-code-modal')
-      });
-      clipboardModal.on('success', onCopySuccess);
-    }
-  });
-  </script>
 
 
 

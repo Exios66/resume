@@ -164,7 +164,7 @@
   @keyframes owl-banner { from { opacity: 0; filter: brightness(3); } }
   @keyframes owl-line { from { opacity: 0; transform: translateY(3px); } }
   @keyframes owl-bar { from { clip-path: inset(0 100% 0 0); } }
-  @keyframes owl-pulse { 50% { opacity: .45; transform: scale(.82); box-shadow: 0 0 3px var(--ok); } }
+  @keyframes owl-pulse { 50% { opacity: .45; transform: scale(.82); } }
   @keyframes owl-blink { 0%, 44%, 48%, 100% { transform: scaleY(1); } 46% { transform: scaleY(.1); } }
   @keyframes owl-flicker { 0%, 94%, 96%, 98%, 100% { opacity: 1; } 95% { opacity: .5; } 97% { opacity: .8; } }
   /* Unlock: the Owlcot card glitches out, a rose scan sweeps the tube, the colours fade across to dawn

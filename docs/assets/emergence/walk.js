@@ -1,39 +1,4 @@
-import { portraitCard } from "./field-guide.js?v=afa37efbba";
-import { returnable, begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=483444db47";
-import { compass } from "./compass.js?v=4c18adbeb4";
-import { hasClock, clockHands } from "./clock.js?v=5c6d7fb029";
-import { interior, hallAdditions, meshed, gardenPath, roomPath } from "./rooms.js?v=5e6208d1d9";
-import { shoal, reefSources, species, counts, reach, casters, firsts } from "./reef.js?v=f98e208000";
-import { pond, pondField, overWater, residents } from "./garden.js?v=6d4d5ddd22";
-import { bathysphere, dome, lamps, signs, signSize, screenHigh, curtainHigh, arrival, aquariumPath, clearSight, seatBy, onSeat, standing } from "./aquarium.js?v=87ae608a10";
-import { hung } from "./bones.js?v=12e9a3914f";
-import { jellySources } from "./jellies.js?v=be6c1debf2";
-import { skins, skinSize } from "./skins.js?v=7769bb7424";
-import { glassPass, glassSources } from "./glass.js?v=c164a8dcaa";
-import { chandelierPass, chandelierSources, chandelierLight } from "./chandelier.js?v=a3dbffd17e";
-import { creased, surfaces } from "./surfaces.js?v=32916c87bc";
-import { sea, caustics, net } from "./water.js?v=d3fb902d76";
-import { motesPass, motesSources } from "./motes.js?v=98797c9843";
-import { paving, spoutBeat } from "./places.js?v=a3bfae7c15";
-import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.js?v=4a9f362771";
-import { crowns } from "./flora.js?v=f131799c29";
-import { wavePass } from "./waveroom.js?v=97cd82a73b";
-import { helm, helmPass, helmSources, helmLight } from "./helm.js?v=395b1e833a";
-import { lift, liftPass, liftSources, hoisted, cabLight, galleryLight, byLift, journey } from "./lift.js?v=8f4bf0d0a8";
-import { pool, desk, keyboard as keys, hours, wavePath, waveSeat, waveWay, waterAhead, ontoDesk, seatAhead, onWaveSeat, overlooks, sees, lapsBy, dripsBy, dripAt, drips, bellAt } from "./poolroom.js?v=2bc5cae8ca";
-import { carried, pigeonholes, letters, posted, post, mailroomPath, gate, wall } from "./mailroom.js?v=85c1ba6bd2";
-import { bays, isGallery, hallPath } from "./bays.js?v=dd9eff7aa2";
-import { lectern, lecternLamp } from "./lectern.js?v=c7a4c69dfb";
-import { vault } from "./ceiling.js?v=7bd400fe61";
-import { door, pivots, throughDoor } from "./landmarks.js?v=1f7e2870e5";
-import { fleet, heard as timetable, tags, masts, mastHigh, runways, taxiway, gates, terminal, level, movers } from "./airport.js?v=1b8f11c4ed";
-import { lightsPass, lightsSources } from "./lights.js?v=fc0b0b8ebc";
-import { croaks, caller } from "./fauna.js?v=bca1ca8f94";
-import { gardenLife, gardenSources, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js?v=a116b2701a";
-// How far above the middle of the picture the horizon lies while the visitor looks straight ahead.
-const horizon = .07;
-
-const vertex = `#version 300 es
+import{portraitCard as Do}from"./field-guide.js?v=2f44c2ed67";import{returnable as Co,begin as Rt,compile as Ca,sunlight as Go,waterLight as Oo,swell as Xo,movement as jo,frames as Xt,shadowPass as Yo,reefPass as Wo,finishPass as Ho,netUnit as Ko}from"./render-passes.js?v=67b69daba2";import{compass as Vo}from"./compass.js?v=342756d033";import{hasClock as ha,clockHands as ma}from"./clock.js?v=7834006b44";import{interior as Zo,hallAdditions as Qo,meshed as Jo,gardenPath as ei,roomPath as ti}from"./rooms.js?v=7c32de278b";import{shoal as ai,reefSources as oi,species as Ft,counts as St,reach as ii,casters as ni,firsts as Ga}from"./reef.js?v=a04068d5b8";import{pond as ri,pondField as Oa,overWater as si,residents as li}from"./garden.js?v=333b90ebd8";import{bathysphere as Xa,dome as ci,lamps as jt,signs as Xe,signSize as ja,screenHigh as Ya,curtainHigh as Wa,arrival as fi,aquariumPath as di,clearSight as hi,seatBy as mi,onSeat as ui,standing as it}from"./aquarium.js?v=0eebe71f5e";import{hung as mt}from"./bones.js?v=da2c8a875d";import{jellySources as pi}from"./jellies.js?v=da19e6fd57";import{skins as wi,skinSize as Ha}from"./skins.js?v=53ffe94bb7";import{glassPass as vi,glassSources as xi}from"./glass.js?v=d4039d689c";import{chandelierPass as yi,chandelierSources as bi,chandelierLight as gi}from"./chandelier.js?v=6b7bd04bda";import{creased as ki,surfaces as Mi}from"./surfaces.js?v=76a735b4b6";import{sea as Ei,caustics as zi,net as ua}from"./water.js?v=4099e10017";import{motesPass as Ti,motesSources as Ai}from"./motes.js?v=0bccf51893";import{paving as Ri,spoutBeat as Fi}from"./places.js?v=2b56a22585";import{acts as Ie,begun as Ka,glowing as Si,lasts as Yt,heads as Ii,runsOf as Va,parting as Li}from"./exhibits.js?v=17ba77bcad";import{crowns as qi}from"./flora.js?v=ea2b18a64e";import{wavePass as _i}from"./waveroom.js?v=38de04ec7b";import{helm as It,helmPass as Ui,helmSources as $i,helmLight as Ni}from"./helm.js?v=553c8f6b69";import{lift as Q,liftPass as Pi,liftSources as Bi,hoisted as Di,cabLight as Ci,galleryLight as Gi,byLift as pa,journey as wa}from"./lift.js?v=44910ccdfa";import{pool as Lt,desk as gt,keyboard as Oi,hours as Xi,wavePath as ji,waveSeat as Yi,waveWay as Wi,waterAhead as Hi,ontoDesk as Ki,seatAhead as Vi,onWaveSeat as Zi,overlooks as Qi,sees as va,lapsBy as Ji,dripsBy as en,dripAt as tn,drips as an,bellAt as Za}from"./poolroom.js?v=3c6c03a27e";import{carried as on,pigeonholes as nn,letters as rn,posted as sn,post as Qa,mailroomPath as ln,gate as Ja,wall as kt}from"./mailroom.js?v=3ef7cf515a";import{bays as ut,isGallery as xa,hallPath as cn}from"./bays.js?v=fc861d01f6";import{lectern as Ze,lecternLamp as fn}from"./lectern.js?v=a0c78a6a78";import{vault as dn}from"./ceiling.js?v=a13c97d990";import{door as ya,pivots as hn,throughDoor as mn}from"./landmarks.js?v=8dc741919d";import{fleet as un,heard as pn,tags as Mt,masts as Wt,mastHigh as wn,runways as ce,taxiway as ge,gates as eo,terminal as nt,level as ba,movers as vn}from"./airport.js?v=41571452c5";import{lightsPass as xn,lightsSources as yn}from"./lights.js?v=e4e5f01f29";import{croaks as to,caller as bn}from"./fauna.js?v=3ee9893613";import{gardenLife as gn,gardenSources as kn,visitors as qt,feeding as Mn,feedingLasts as En,pondLight as zn,poolLight as Tn}from"./pond.js?v=aba546ff33";const ao=.07,An=`#version 300 es
 layout(location=0) in vec4 point;
 layout(location=1) in vec4 smoothed;
 uniform vec4 eye;
@@ -48,12 +13,12 @@ flat out int material;
 out float phase;
 // The depth pass must land every triangle exactly where the shaded pass does.
 invariant gl_Position;
-${movement}
+${jo}
 #if hall==8
-${carried}
+${on}
 #endif
 #if hall<0
-${hoisted}
+${Di}
 #endif
 void main() {
   uv = vec2(0.);
@@ -86,23 +51,20 @@ void main() {
     if (distance(world,point.xyz*.001)<1e-4) soft = smoothed.xyz;
 #if hall==1
     // An airliner is stiff: its normals turn with it.
-    if (phase==${tags[0]}) soft = turned(0,smoothed.xyz);
-    if (phase==${tags[1]}) soft = turned(1,smoothed.xyz);
-    if (phase==${tags[2]}) soft = turned(2,smoothed.xyz);
+    if (phase==${Mt[0]}) soft = turned(0,smoothed.xyz);
+    if (phase==${Mt[1]}) soft = turned(1,smoothed.xyz);
+    if (phase==${Mt[2]}) soft = turned(2,smoothed.xyz);
 #endif
   }
   vec2 delta = world.xy-eye.xy;
   float z = dot(delta, eye.zw);
   vec2 view = vec2(dot(delta,vec2(eye.w,-eye.z)), world.z-stature);
   gl_Position = vec4(view*scale + vec2(0.,lift*z), z*1.002-.1, z);
-}`;
-// Each room is drawn in up to three parts (partOf below), and each part's program holds only its own code. The hall
-// is one part, and its painted ceiling another.
-const fragment = `#version 300 es
+}`,Rn=`#version 300 es
 #define PLAIN (part<=0)
 #define GROUND (part==1)
 #define SKY (part==2 || part<0)
-#define LAMPS ${lamps.length}
+#define LAMPS ${jt.length}
 precision highp float;
 in vec3 world, soft;
 in vec2 uv;
@@ -111,33 +73,33 @@ flat in int material;
 uniform sampler2D medal, paintings, grains;
 uniform highp sampler2DShadow shade;
 #if hall==1
-uniform vec4 fleet[${2*movers}];
+uniform vec4 fleet[${2*vn}];
 #endif
-${sunlight}
-${waterLight}
+${Go}
+${Oo}
 uniform vec4 eye;
 uniform float stature;
 #if hall<0
 uniform vec3 hoist;
 #endif
-${swell}
-${begun}
-${glowing}
-${pondLight}
+${Xo}
+${Ka}
+${Si}
+${zn}
 #if hall==7 && PLAIN
-${crowns}
+${qi}
 #endif
 #if part==3
-${vault}
+${dn}
 #endif
 #if hall==8
-${pigeonholes}
+${nn}
 // The sorting hall by lamplight: a warm glow under the cornice, the gate over the tree and the lamp on the desk.
 vec3 lamplight(vec3 p, vec3 n) {
   vec3 sum=vec3(.40,.31,.28)+vec3(.16,.15,.20)*max(0.,n.z);
   // What the round wall throws back into the room.
-  sum+=vec3(.62,.36,.18)*(1.-smoothstep(2.,9.,abs(length(p.xy-vec2(0.,${wall.y.toFixed(2)}))-6.)))*(1.-smoothstep(0.,5.,p.z))*.55;
-  vec3 to=vec3(${gate.map(v => v.toFixed(2)).join(",")})-p;
+  sum+=vec3(.62,.36,.18)*(1.-smoothstep(2.,9.,abs(length(p.xy-vec2(0.,${kt.y.toFixed(2)}))-6.)))*(1.-smoothstep(0.,5.,p.z))*.55;
+  vec3 to=vec3(${Ja.map(t=>t.toFixed(2)).join(",")})-p;
   float far=dot(to,to);
   sum+=vec3(1.,.70,.56)*(.35+.65*max(0.,dot(n,to*inversesqrt(far))))*8.5/(5.+far);
   to=lampAt-p; far=dot(to,to);
@@ -148,8 +110,8 @@ vec3 lamplight(vec3 p, vec3 n) {
 #endif
 #if hall==6
 uniform sampler2D grown, lettering;
-${sea}
-${chandelierLight}
+${Ei}
+${gi}
 // The halls are lit by the sea: whatever window a surface can see, and the sconces between them.
 vec3 indoors(vec3 p, vec3 n, float up) {
   vec3 sum=vec3(.105,.125,.195)+vec3(.03,.06,.08)*up;
@@ -179,7 +141,7 @@ vec3 indoors(vec3 p, vec3 n, float up) {
     float d=dot(v,v);
     sum+=vec3(1.,.74,.50)*max(0.,dot(n,v*inversesqrt(d)))*3.6/(1.6+d);
   }
-  const vec3 lamps[LAMPS]=vec3[LAMPS](${lamps.map(l => "vec3("+l.map(v => v.toFixed(2)).join()+")").join()});
+  const vec3 lamps[LAMPS]=vec3[LAMPS](${jt.map(t=>"vec3("+t.map(v=>v.toFixed(2)).join()+")").join()});
   for (int i=0;i<LAMPS;i++) {
     // The light stands a hand's breadth off its wall, so the wall itself glows round it.
     vec3 v=lamps[i]-p+n*.22;
@@ -208,7 +170,7 @@ vec3 indoorsSeen(vec3 p, vec3 d) {
   }
   sea=mix(vec3(.02,.16,.26),vec3(.30,.88,1.),smoothstep(-.5,7.5,high));
   vec3 sum=mix(dark,sea,open);
-  const vec3 lamps[LAMPS]=vec3[LAMPS](${lamps.map(l => "vec3("+l.map(v => v.toFixed(2)).join()+")").join()});
+  const vec3 lamps[LAMPS]=vec3[LAMPS](${jt.map(t=>"vec3("+t.map(v=>v.toFixed(2)).join()+")").join()});
   for (int i=0;i<LAMPS;i++) {
     vec3 v=lamps[i]-p;
     sum+=vec3(1.,.66,.30)*smoothstep(.955,.998,dot(d,normalize(v)))/(1.+.08*dot(v,v));
@@ -245,7 +207,7 @@ float noise3(vec3 p) {
   vec2 w=mix(v.xz,v.yw,f.x);
   return mix(w.x,w.y,f.y);
 }
-${surfaces}
+${Mi}
 float cloud(vec3 p) {
   return .53*noise3(p)+.27*noise3(p*2.03+7.1)+.13*noise3(p*4.1+3.7)+.07*noise3(p*8.3+1.9);
 }
@@ -333,7 +295,7 @@ vec4 paintedSky(vec3 d) {
   return vec4(rgb,.5*smoothstep(.84,.97,min(rgb.r,rgb.g)));
 }
 #if hall==7 && SKY
-${poolLight}
+${Tn}
 #endif
 // Joints between paving slabs in running bond, one pixel wide at any distance, and each slab's shade.
 vec2 paving(vec2 p, vec2 size) {
@@ -634,40 +596,40 @@ void main() {
 #if hall==8 && GROUND
   if (material==36) {
     // Light pours down the wall from under its cornice and fades toward the counter.
-    float wash=1.05*smoothstep(${(wall.low-1.2).toFixed(2)},${(wall.low+wall.rows*wall.step).toFixed(2)},world.z);
-    vec3 inward=normalize(vec3(-world.x,${wall.y.toFixed(2)}-world.y,0.));
+    float wash=1.05*smoothstep(${(kt.low-1.2).toFixed(2)},${(kt.low+kt.rows*kt.step).toFixed(2)},world.z);
+    vec3 inward=normalize(vec3(-world.x,${kt.y.toFixed(2)}-world.y,0.));
     vec4 held=pigeonhole(world,-view,lamplight(world,inward)*.82+vec3(1.,.72,.42)*wash*wash*.62);
     color=vec4(pixelate(held.rgb),held.a);
     return;
   }
 #endif
 #if hall==1
-  bool craft=abs(phase-${tags[0]})<.002 || abs(phase-${tags[1]})<.002 || abs(phase-${tags[2]})<.002, tarmac=world.z<${(level+.02).toFixed(2)} && side.z>.9;
+  bool craft=abs(phase-${Mt[0]})<.002 || abs(phase-${Mt[1]})<.002 || abs(phase-${Mt[2]})<.002, tarmac=world.z<${(ba+.02).toFixed(2)} && side.z>.9;
   if (tarmac) {
     vec2 q=world.xy, e=fwidth(q)+.004;
     float ax=abs(q.x), aw=fwidth(ax)+.004;
     // Concrete round the gates, asphalt where aircraft roll, and dark grass between.
-    float apron=step(ax,${(taxiway.x-taxiway.half-.25).toFixed(2)})*step(q.y,${(terminal.y).toFixed(2)}), way=(1.-smoothstep(${taxiway.half.toFixed(2)}+.25,${taxiway.half.toFixed(2)}+.25+aw,abs(ax-(${taxiway.x.toFixed(2)}))));
-    float strip=(1.-smoothstep(${(runways.east.half+.3).toFixed(2)},${(runways.east.half+.3).toFixed(2)}+aw,abs(ax-(${runways.east.x.toFixed(2)}))));
-    float yard=step(q.y,-10.2)*step(${taxiway.x.toFixed(2)},ax);
+    float apron=step(ax,${(ge.x-ge.half-.25).toFixed(2)})*step(q.y,${nt.y.toFixed(2)}), way=(1.-smoothstep(${ge.half.toFixed(2)}+.25,${ge.half.toFixed(2)}+.25+aw,abs(ax-(${ge.x.toFixed(2)}))));
+    float strip=(1.-smoothstep(${(ce.east.half+.3).toFixed(2)},${(ce.east.half+.3).toFixed(2)}+aw,abs(ax-(${ce.east.x.toFixed(2)}))));
+    float yard=step(q.y,-10.2)*step(${ge.x.toFixed(2)},ax);
     vec2 slab=paving(q,vec2(1.9,1.9));
     float worn=cloud(vec3(q*.55,1.)), wetness=smoothstep(.42,.66,cloud(vec3(q*vec2(.8,.35),7.)));
     vec3 grass=vec3(.018,.044,.034)*(.6+.9*noise(q*vec2(9.,5.))), asphalt=vec3(.050,.056,.074)*(.75+.55*worn), concrete=vec3(.120,.124,.140)*(.82+.26*slab.y)*(1.-.45*slab.x)*(.85+.3*worn);
     base=mix(grass,asphalt,max(way,max(strip,yard)));
     base=mix(base,concrete,apron);
     // Rubber, where the wheels come down.
-    if (q.x>0.) base*=1.-.45*strip*smoothstep(${(runways.east.to-14).toFixed(1)},${(runways.east.to-7).toFixed(1)},q.y)*(1.-smoothstep(${(runways.east.to-5).toFixed(1)},${(runways.east.to-1).toFixed(1)},q.y))*(1.-smoothstep(.35,.75,abs(abs(ax-(${runways.east.x.toFixed(2)}))-.45)));
+    if (q.x>0.) base*=1.-.45*strip*smoothstep(${(ce.east.to-14).toFixed(1)},${(ce.east.to-7).toFixed(1)},q.y)*(1.-smoothstep(${(ce.east.to-5).toFixed(1)},${(ce.east.to-1).toFixed(1)},q.y))*(1.-smoothstep(.35,.75,abs(abs(ax-(${ce.east.x.toFixed(2)}))-.45)));
     // Paint: white on the runways, yellow for the way to a gate.
-    float r=abs(ax-(${runways.east.x.toFixed(2)})), white=0., yellow=0., top=q.x>0. ? ${runways.east.to.toFixed(2)} : ${runways.west.to.toFixed(2)};
-    float within=step(${runways.east.from.toFixed(2)},q.y)*step(q.y,top);
+    float r=abs(ax-(${ce.east.x.toFixed(2)})), white=0., yellow=0., top=q.x>0. ? ${ce.east.to.toFixed(2)} : ${ce.west.to.toFixed(2)};
+    float within=step(${ce.east.from.toFixed(2)},q.y)*step(q.y,top);
     white=within*(1.-smoothstep(.045,.045+aw,abs(r-2.12)));
     white=max(white,within*(1.-smoothstep(.055,.055+aw,r))*(1.-smoothstep(.30,.30+e.y,abs(fract(q.y/2.4)-.5)*1.)));
     float keys=(1.-smoothstep(.27,.27+aw/.52,abs(fract(r/.52)-.5)))*step(r,1.95)*step(.16,r);
-    white=max(white,keys*max(step(top-2.1,q.y)*step(q.y,top-.35),step(${runways.east.from.toFixed(2)}+.35,q.y)*step(q.y,${runways.east.from.toFixed(2)}+2.1)));
+    white=max(white,keys*max(step(top-2.1,q.y)*step(q.y,top-.35),step(${ce.east.from.toFixed(2)}+.35,q.y)*step(q.y,${ce.east.from.toFixed(2)}+2.1)));
     white=max(white,within*(1.-smoothstep(.30,.30+aw,abs(r-1.0)))*(1.-smoothstep(.75,.75+e.y,abs(q.y-top+6.))));
-    yellow=(1.-smoothstep(.035,.035+aw,abs(ax-(${taxiway.x.toFixed(2)}))))*step(${taxiway.from.toFixed(2)},q.y)*step(q.y,${taxiway.to.toFixed(2)});
-    ${gates.slice(0,4).map(g => `if (q.x*${Math.sign(g.x)}.>4.6) yellow=max(yellow,(1.-smoothstep(.035,.035+e.y,abs(q.y-(${g.y.toFixed(2)}))))*step(ax,${taxiway.x.toFixed(2)}));`).join(" ")}
-    ${gates.slice(4).map(g => `yellow=max(yellow,(1.-smoothstep(.035,.035+e.x,abs(q.x-(${g.x.toFixed(2)}))))*step(6.4,q.y)*step(q.y,${(g.y+2.6).toFixed(2)}));`).join(" ")}
+    yellow=(1.-smoothstep(.035,.035+aw,abs(ax-(${ge.x.toFixed(2)}))))*step(${ge.from.toFixed(2)},q.y)*step(q.y,${ge.to.toFixed(2)});
+    ${eo.slice(0,4).map(t=>`if (q.x*${Math.sign(t.x)}.>4.6) yellow=max(yellow,(1.-smoothstep(.035,.035+e.y,abs(q.y-(${t.y.toFixed(2)}))))*step(ax,${ge.x.toFixed(2)}));`).join(" ")}
+    ${eo.slice(4).map(t=>`yellow=max(yellow,(1.-smoothstep(.035,.035+e.x,abs(q.x-(${t.x.toFixed(2)}))))*step(6.4,q.y)*step(q.y,${(t.y+2.6).toFixed(2)}));`).join(" ")}
     float scuff=.55+.45*smoothstep(.30,.55,noise(q*7.));
     base=mix(base,vec3(.62,.64,.66),white*scuff);
     base=mix(base,vec3(.72,.50,.10),yellow*scuff*.85*(1.-white));
@@ -718,7 +680,7 @@ void main() {
 #if hall>=0
   // The hall's light comes through the door behind the visitor and falls along the floor.
   {
-    const float front=hall==6 ? ${door.at(6).toFixed(2)} : ${door.at(0).toFixed(2)};
+    const float front=hall==6 ? ${ya.at(6).toFixed(2)} : ${ya.at(0).toFixed(2)};
     vec3 to=vec3(0.,front-.6,1.5)-world;
     float far=dot(to,to), spread=abs(world.x)/max(.4,world.y-front+2.);
     rgb+=base*vec3(1.,.62,.30)*(.25+.75*max(0.,dot(n,to*inversesqrt(far))))*(world.y>front ? 2.6*(1.-smoothstep(.25,.75,spread)) : 3.2)/(1.6+far);
@@ -730,7 +692,7 @@ void main() {
   rgb=material==0 ? rgb*.80+vec3(.80,.56,.30)*min(lamps_,vec3(1.1))*.20 : mix(rgb,base*lamps_*ease,.62);
   if (material==34 || material==35) {
     // A letter is lit from both sides, so it reads whichever way it lies; its seal has the colour of its kind.
-    int k=int(phase*${post.length}.);
+    int k=int(phase*${Qa.length}.);
     vec4 how=mail[2*k+1];
     vec3 ink=inks[kindOf[k]];
     rgb=material==35 ? ink*(.62+.5*how.w) : base*(.62+.30*abs(n.z)+.12*n.x)+ink*how.w*.55;
@@ -741,7 +703,7 @@ void main() {
 #if hall==0
   // The orrery's lamp lights its worlds on the side that faces it.
   {
-    vec3 to=vec3(${pivots[0].map(v => v.toFixed(2)).join(",")},5.35)-world;
+    vec3 to=vec3(${hn[0].map(t=>t.toFixed(2)).join(",")},5.35)-world;
     float far=dot(to,to);
     rgb+=base*vec3(1.,.78,.48)*max(0.,dot(n,to*inversesqrt(far)))*2.4/(.5+far);
   }
@@ -749,7 +711,7 @@ void main() {
 #if hall==2
   // A spike lights the bark itself as it passes, and the stand goes dark between bursts.
   spike=world.z>.05 ? burst(world.z+.30*(world.y+5.)) : 0.;
-  rest-=.8*acting(${lasts(2)});
+  rest-=.8*acting(${Yt(2)});
   if (material==3 && world.z>.05) { rgb+=spike*vec3(1.05,.42,.36); glow=.75*spike; }
   // The nucleus of the great cell lights the cell from inside.
   {
@@ -763,9 +725,9 @@ void main() {
     glow=material==8 ? .15 : .55;
 #if hall==8
     // The gate brightens as each letter passes through it.
-    if (material==8 && abs(world.x)<.5 && abs(world.y-${gate[1].toFixed(2)})<.5) {
+    if (material==8 && abs(world.x)<.5 && abs(world.y-${Ja[1].toFixed(2)})<.5) {
       float reading=0.;
-      for (int k=0;k<${post.length};k++) reading+=mail[2*k+1].z*exp(-14.*dot(mail[2*k].xyz-world,mail[2*k].xyz-world));
+      for (int k=0;k<${Qa.length};k++) reading+=mail[2*k+1].z*exp(-14.*dot(mail[2*k].xyz-world,mail[2*k].xyz-world));
       reading=min(1.,reading);
       rgb=base*(.55+.35*n.z+.25*n.x)+vec3(.10,.12,.16)*fresnel+vec3(1.,.82,.80)*reading*.7;
       glow=.22+.7*reading;
@@ -785,7 +747,7 @@ void main() {
       glow=.16+.84*min(1.,head);
 #if hall==0 || hall==4
       // Set going, the trace is drawn again: brightest behind its bead, dimmer the longer ago.
-      float on=acting(hall==0 ? ${lasts(0)} : ${lasts(4)}), at=drawing();
+      float on=acting(hall==0 ? ${Yt(0)} : ${Yt(4)}), at=drawing();
       float fresh=wake(phase,at,hall==0 ? 13. : 11.), hot=wake(phase,at,420.);
       vec3 tint=material==5 ? vec3(1.,.70,.28) : vec3(.36,.88,1.);
 #if hall==4
@@ -815,7 +777,7 @@ void main() {
       // Each cell keeps the order the ant last turned it, so the highway is always written last.
       float head=comet(phase,.06,1.);
       // Started again, the newest tiles burn white where the ant has just been.
-      if (since>=0.) head=1.6*acting(${lasts(5)})*wake(phase,since/${(acts[5].lasts-1).toFixed(1)},70.);
+      if (since>=0.) head=1.6*acting(${Yt(5)})*wake(phase,since/${(Ie[5].lasts-1).toFixed(1)},70.);
       rgb=mix(vec3(.30,.70,.78),vec3(1.,.74,.36),smoothstep(.86,.91,phase))*(.72+.2*n.z-.12*n.x)+vec3(.8,.9,.8)*min(1.,head)*.5;
       glow=.22+.7*min(1.,head);
     } else if (hall==4 && phase>0.) {
@@ -890,7 +852,7 @@ void main() {
     if (material==29) { base=vec3(.20,.23,.27); shine=.30; }
     if (material==21) {
       // Indigo cloth, and one white crest across the three leaves: waves inside a ring.
-      vec2 q=vec2(world.y-(world.y<8. ? ${((-6.14-3.06)/2).toFixed(2)} : ${((19.06+21.94)/2).toFixed(2)}),world.z-${((curtainHigh[0]+curtainHigh[1])/2-.02).toFixed(3)});
+      vec2 q=vec2(world.y-(world.y<8. ? ${((-6.14-3.06)/2).toFixed(2)} : ${((19.06+21.94)/2).toFixed(2)}),world.z-${((Wa[0]+Wa[1])/2-.02).toFixed(3)});
       float d=length(q), e=fwidth(d)+.002, weave=.86+.14*sin(world.y*900.)*sin(world.z*900.);
       vec2 cell=vec2(fract(q.x/.17+.5*mod(floor(q.y/.055),2.))-.5,fract(q.y/.055)*.32);
       float ring=abs(fract(length(cell)*4.6)-.5), mark=(1.-smoothstep(.235,.235+e,d))*smoothstep(.16,.26,ring)*(1.-smoothstep(.02,.05,e));
@@ -901,19 +863,19 @@ void main() {
     if (material==28) {
       // Each sign shows its own cell of the sheet they were drawn on.
       int which=int(phase*8.);
-      const vec3 middle[${signs.length}]=vec3[${signs.length}](${signs.map(([c]) => "vec3("+c.map(v => v.toFixed(3)).join()+")").join()});
-      const vec3 right[${signs.length}]=vec3[${signs.length}](${signs.map(([,u]) => "vec3("+u.map(v => v.toFixed(3)).join()+")").join()});
-      const vec3 upward[${signs.length}]=vec3[${signs.length}](${signs.map(([,,v]) => "vec3("+v.map(v => v.toFixed(3)).join()+")").join()});
-      which=clamp(which,0,${signs.length-1});
+      const vec3 middle[${Xe.length}]=vec3[${Xe.length}](${Xe.map(([t])=>"vec3("+t.map(v=>v.toFixed(3)).join()+")").join()});
+      const vec3 right[${Xe.length}]=vec3[${Xe.length}](${Xe.map(([,t])=>"vec3("+t.map(v=>v.toFixed(3)).join()+")").join()});
+      const vec3 upward[${Xe.length}]=vec3[${Xe.length}](${Xe.map(([,,t])=>"vec3("+t.map(v=>v.toFixed(3)).join()+")").join()});
+      which=clamp(which,0,${Xe.length-1});
       vec3 from=world-middle[which];
-      vec2 q=vec2(dot(from,right[which])/${signSize[0].toFixed(4)},-dot(from,upward[which])/${signSize[1].toFixed(4)})+.5;
+      vec2 q=vec2(dot(from,right[which])/${ja[0].toFixed(4)},-dot(from,upward[which])/${ja[1].toFixed(4)})+.5;
       base=texture(lettering,(vec2(which&1,which>>1)+clamp(q,.004,.996))*vec2(.5,.25)).rgb;
       base*=base;
       shine=.04;
     }
     if (material==10) {
       // The bathysphere's hull: riveted plates under old cream paint, with rust weeping from the seams.
-      vec3 q=world-vec3(${bathysphere[0].toFixed(3)},${bathysphere[1].toFixed(3)},1.12);
+      vec3 q=world-vec3(${Xa[0].toFixed(3)},${Xa[1].toFixed(3)},1.12);
       float round1=atan(q.y,q.x)*8./6.28318, seam=abs(fract(round1)-.5), belt=abs(q.z);
       float edge=min((.5-seam)*.68,abs(belt-.55));
       vec2 stud=vec2(edge-.045,fract((abs(belt-.55)<.08 ? round1*9. : q.z*13.))-.5)*vec2(1.,.075);
@@ -947,7 +909,7 @@ void main() {
     if (material==0) {
       // The frame of the tunnel and the dome is dark sea-blue steel, so that the eye goes past it to the water. The
       // fittings everywhere else are pewter: they give the light back with most of its colour gone.
-      float from=distance(world.xy,vec2(0.,${dome.y.toFixed(1)}));
+      float from=distance(world.xy,vec2(0.,${ci.y.toFixed(1)}));
       // The lines along the tunnel's floor belong to the frame; the nautilus in the dome's floor does not.
       bool frame=world.y>-.1 && world.y<16.1 && (from<3.15 ? world.z>.03 || abs(world.x)>1. && from>2.6 : abs(world.x)<1.5);
       base=(frame ? vec3(.20,.29,.40) : vec3(.80,.84,.88))*(.84+.24*grain.r);
@@ -961,7 +923,7 @@ void main() {
     // Lantern paper: brightest round the flame, with the fibres of the sheet showing through.
     float near=4.;
     vec3 flame=vec3(0.);
-    const vec3 lamps[LAMPS]=vec3[LAMPS](${lamps.map(l => "vec3("+l.map(v => v.toFixed(2)).join()+")").join()});
+    const vec3 lamps[LAMPS]=vec3[LAMPS](${jt.map(t=>"vec3("+t.map(v=>v.toFixed(2)).join()+")").join()});
     for (int i=0;i<LAMPS;i++) if (distance(lamps[i],world)<near) { near=distance(lamps[i],world); flame=lamps[i]; }
     rgb=mix(vec3(.62,.35,.16),vec3(1.,.86,.62),exp(-7.*pow(abs(world.z-flame.z),2.)))*(.80+.24*noise(vec2(dot(world.xy,vec2(1.))*60.,world.z*9.)));
   }
@@ -976,7 +938,7 @@ void main() {
     float second=b.x+b.y+b.z-w-max(b.x,max(b.y,b.z));
     float spoke=abs(second-w), wood=max((1.-smoothstep(.040,.040+e,w)),(1.-smoothstep(.050,.050+e,spoke)));
     wood=mix(wood,.30,smoothstep(.28,.8,e));
-    float even=.70+.30*(1.-smoothstep(0.,1.2,abs(world.z-${((screenHigh[0]+screenHigh[1])/2).toFixed(2)})))+.10*noise(q*9.);
+    float even=.70+.30*(1.-smoothstep(0.,1.2,abs(world.z-${((Ya[0]+Ya[1])/2).toFixed(2)})))+.10*noise(q*9.);
     rgb=mix(vec3(.98,.80,.56)*even*.80,vec3(.070,.045,.034),wood);
   }
   // Pale bone faces the sea's light. Seen across the tank it would shine like a lamp, so it dims and greys with the water.
@@ -1038,11 +1000,11 @@ void main() {
     float d=dot(pier,pier);
     rgb+=vec3(1.,.56,.22)*(.18/(.06+d+pow(abs(world.z-3.66),2.))+.075/(.55+d))*(material==5 ? 0. : 1.);
     // The reading lamp over the guest book lights what lies below its shade.
-    vec3 to=vec3(${lecternLamp.map(v => v.toFixed(3)).join(",")})-world;
+    vec3 to=vec3(${fn.map(t=>t.toFixed(3)).join(",")})-world;
     float far=dot(to,to);
     rgb+=base*vec3(1.,.66,.32)*(.2+.8*max(0.,dot(n,to*inversesqrt(far))))*.20/(.10+far)*smoothstep(-.01,.08,to.z);
-    ${cabLight}
-    ${galleryLight}
+    ${Ci}
+    ${Gi}
     if (material==5) { rgb=vec3(1.,.88,.62); glow=.85; }
   }
 #endif
@@ -1050,34 +1012,34 @@ void main() {
   if (world.z<2.6 && (abs(world.x)>4.05 || world.y>7.1) && !(material==5 || material==26)) {
     // Floodlights warm the aprons and the flanks of what stands there, and leave what rises above them to the night.
     float below=(1.-smoothstep(1.1,2.6,world.z));
-    const vec2 masts[${masts.length}]=vec2[${masts.length}](${masts.map(m => "vec2("+m.map(v => v.toFixed(2)).join()+")").join()});
-    for (int i=0;i<${masts.length};i++) {
-      vec3 to=vec3(masts[i],${mastHigh.toFixed(2)})-world;
+    const vec2 masts[${Wt.length}]=vec2[${Wt.length}](${Wt.map(t=>"vec2("+t.map(v=>v.toFixed(2)).join()+")").join()});
+    for (int i=0;i<${Wt.length};i++) {
+      vec3 to=vec3(masts[i],${wn.toFixed(2)})-world;
       float far=dot(to,to);
       rgb+=base*vec3(1.,.84,.60)*(.14+.86*max(0.,dot(n,to*inversesqrt(far))))*below*7.5/(1.6+far);
     }
     // The hall of the terminal shines out over the ground before it, and the pier's windows light its foot.
-    rgb+=base*vec3(1.,.70,.36)*below*(1.1*exp(-.55*max(0.,${(terminal.y-terminal.deep).toFixed(2)}-world.y))*step(abs(world.x),${terminal.half.toFixed(1)})*step(world.y,${terminal.y.toFixed(1)})+.8*exp(-2.2*max(0.,abs(world.x)-4.15))*step(world.y,6.8));
+    rgb+=base*vec3(1.,.70,.36)*below*(1.1*exp(-.55*max(0.,${(nt.y-nt.deep).toFixed(2)}-world.y))*step(abs(world.x),${nt.half.toFixed(1)})*step(world.y,${nt.y.toFixed(1)})+.8*exp(-2.2*max(0.,abs(world.x)-4.15))*step(world.y,6.8));
     if (tarmac) {
       // Each lamp along a runway or a taxiway sits in its own pool of light.
-      float ax=abs(world.x), a=abs(abs(ax-(${runways.east.x.toFixed(2)}))-(${runways.east.half.toFixed(2)})), b=(fract((world.y-(${runways.east.from.toFixed(2)}))/2.3+.5)-.5)*2.3;
-      rgb+=vec3(1.,.86,.60)*.0045/(.016+a*a+b*b)*step(world.y,world.x>0. ? ${(runways.east.to+1).toFixed(1)} : ${(runways.west.to+1).toFixed(1)})*step(${(runways.east.from-1).toFixed(1)},world.y);
-      a=abs(abs(ax-(${taxiway.x.toFixed(2)}))-(${taxiway.half.toFixed(2)})); b=(fract((world.y-(${(taxiway.from+.6).toFixed(2)}))/2.+.5)-.5)*2.;
-      rgb+=vec3(.16,.32,1.)*.0026/(.012+a*a+b*b)*step(world.y,${(taxiway.to+1).toFixed(1)});
+      float ax=abs(world.x), a=abs(abs(ax-(${ce.east.x.toFixed(2)}))-(${ce.east.half.toFixed(2)})), b=(fract((world.y-(${ce.east.from.toFixed(2)}))/2.3+.5)-.5)*2.3;
+      rgb+=vec3(1.,.86,.60)*.0045/(.016+a*a+b*b)*step(world.y,world.x>0. ? ${(ce.east.to+1).toFixed(1)} : ${(ce.west.to+1).toFixed(1)})*step(${(ce.east.from-1).toFixed(1)},world.y);
+      a=abs(abs(ax-(${ge.x.toFixed(2)}))-(${ge.half.toFixed(2)})); b=(fract((world.y-(${(ge.from+.6).toFixed(2)}))/2.+.5)-.5)*2.;
+      rgb+=vec3(.16,.32,1.)*.0026/(.012+a*a+b*b)*step(world.y,${(ge.to+1).toFixed(1)});
       // An aircraft's own lights run along the ground ahead of it.
       for (int k=0;k<2;k++) {
         vec4 where=fleet[2*k], how=fleet[2*k+1];
         vec2 to=world.xy-where.xy, nose=vec2(sin(how.x),cos(how.x));
         float ahead=dot(to,nose)-1.2, beside=dot(to,vec2(nose.y,-nose.x));
-        if (ahead>0.) rgb+=(base*2.6+.035)*vec3(.95,.97,1.)*how.w*exp(-beside*beside/(.10+.10*ahead*ahead)-ahead*.24)*smoothstep(0.,1.2,ahead)*exp(-1.1*max(0.,where.z-(${level.toFixed(2)})))*1.5;
+        if (ahead>0.) rgb+=(base*2.6+.035)*vec3(.95,.97,1.)*how.w*exp(-beside*beside/(.10+.10*ahead*ahead)-ahead*.24)*smoothstep(0.,1.2,ahead)*exp(-1.1*max(0.,where.z-(${ba.toFixed(2)})))*1.5;
       }
     }
   }
   if (material==26) {
     // Walls of light: tall panes between dark mullions, brighter toward the lamps overhead, and people waiting.
     bool side1=abs(flatFace.x)>.7;
-    float u=side1 ? world.y : world.x, v=world.z-(${level.toFixed(2)}), wide=fwidth(u)+.002, high=fwidth(v)+.002;
-    bool hall1=world.y>${(terminal.y-terminal.deep-.1).toFixed(2)} && world.y<${terminal.y.toFixed(1)} && !side1;
+    float u=side1 ? world.y : world.x, v=world.z-(${ba.toFixed(2)}), wide=fwidth(u)+.002, high=fwidth(v)+.002;
+    bool hall1=world.y>${(nt.y-nt.deep-.1).toFixed(2)} && world.y<${nt.y.toFixed(1)} && !side1;
     rgb=vec3(1.,.66,.33)*(.52+.22*noise(vec2(u*3.1,4.)));
     if (hall1) {
       rgb*=.74+.42*smoothstep(0.,1.9,v)+.25*exp(-pow(abs(v-1.05)*7.,2.));
@@ -1092,7 +1054,7 @@ void main() {
   if (material==34) { rgb=vec3(1.,.64,.34)*.50; glow=.10; }
 #endif
 #if hall==3
-  ${helmLight}
+  ${Ni}
 #endif
 #if hall!=6 && hall!=8
   vec3 mist=hall==4?vec3(.58,.28,.22):hall==2?vec3(.16,.05,.18):hall==1?vec3(.055,.095,.175):vec3(.10,.17,.29);
@@ -1105,2095 +1067,17 @@ void main() {
   color=vec4(pixelate(rgb),glow);
 #endif
 #endif
-}`;
-// The depth pass draws nothing but depth. While a trace is being drawn it also leaves out the part yet to come,
-// in a program of its own: a pass that can drop a pixel costs more, and a room at rest has no need of it.
-const outlined = "#version 300 es\nprecision lowp float;\nvoid main() {}";
-const drawingOut = room => `#version 300 es
-#define hall (${room})
+}`,oo=`#version 300 es
+precision lowp float;
+void main() {}`,io=t=>`#version 300 es
+#define hall (${t})
 precision highp float;
 in vec3 world;
 in float phase;
 flat in int material;
-${begun}
-void main() { if (undrawn(world,phase,material)) discard; }`;
-// The hall's bake (scripts/build/make-hall.cjs) draws through this same renderer.
-export async function renderer(canvas, tiles, portrait, signal) {
-  const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
-  if (!gl) throw Error("WebGL 2 unavailable");
-  const giveBack = returnable(gl);
-  // The wall paintings and aquarium signs need no geometry. Start them alongside the mesh,
-  // but wait to decode until the renderer needs the pixels.
-  const names = ["murals.webp?v=817b200b74","moonless.webp?v=c09d29d0f5","signs.webp?v=865bf177d2"];
-  const murals = names.map(() => new Image());
-  const release = () => { for (const mural of murals) mural.removeAttribute("src"); };
-  // A start that fails or is abandoned at any step (a missing mesh, a museum closed mid-download)
-  // gives back what it made, so repeated attempts cannot pile up on the graphics card.
-  try {
-    signal.throwIfAborted();
-    signal.addEventListener("abort", release, { once:true });
-    names.forEach((name,i) => { murals[i].src = new URL(name,import.meta.url); });
-    const draw = await build(gl, canvas, tiles, portrait, signal, murals);
-    signal.throwIfAborted();
-    draw.close = giveBack;
-    return draw;
-  } catch (error) {
-    release();
-    giveBack();
-    throw error;
-  } finally {
-    signal.removeEventListener("abort", release);
-  }
-}
-async function build(gl, canvas, tiles, portrait, signal, murals) {
-  // Programs are compiled at a room's door with its number and part as constants, so a room never
-  // carries the skies, water and materials of the other eight.
-  const written = (room, part) => [vertex,fragment].map(source => source.replace("\n","\n#define hall ("+room+")\n#define part ("+part+")\n"));
-  // The hall's and the animals' are begun here, so the driver has the downloads' time to work on them.
-  for (const pair of [written(-1,-1),written(-1,3),reefSources,jellySources,gardenSources,glassSources,chandelierSources,motesSources,lightsSources,helmSources,liftSources]) begin(gl,...pair);
-  const bytes = await fetch(new URL("rotunda.bin?v=55d413daa3", import.meta.url), { signal }).then(response => {
-    if (!response.ok) throw Error("Missing room geometry");
-    return response.arrayBuffer();
-    // again: worth another try, unlike a device that cannot draw it.
-  }).catch(error => { throw Object.assign(Error("The rooms did not download",{ cause:error }),{ again:true }); });
-  const offset = 4 + 8*new DataView(bytes).getUint32(0,true);
-  if (offset >= bytes.byteLength || (bytes.byteLength-offset)%6) throw Error("Invalid mesh");
-  const programs = new Map(), scene = { program: null };
-  function stage(room, part, frame) {
-    let set = programs.get(room+"/"+part);
-    if (!set) {
-      const [vert,frag] = written(room,part);
-      const program = compile(gl,vert,frag);
-      set = { program };
-      for (const name of ["eye","stature","scale","dial","wallClock","clockTime","lift","koi","fed","since","heads","mail","posted","fleet","hoist"]) set[name] = gl.getUniformLocation(program,name);
-      gl.useProgram(program);
-      for (const [name,unit] of [["medal",0],["paintings",1],["shade",2],["grains",5],["grown",12],["lettering",15]]) gl.uniform1i(gl.getUniformLocation(program,name),unit);
-      gl.uniform4f(gl.getUniformLocation(program,"sunFrame"),...frame);
-      if (part===0) {
-        const depthOnly = source => {
-          const outline = { program:compile(gl,vert,source) };
-          for (const name of ["eye","stature","scale","wallClock","clockTime","lift","since","heads","mail","fleet"]) outline[name] = gl.getUniformLocation(outline.program,name);
-          return outline;
-        };
-        set.outline = depthOnly(outlined);
-        if (room===0 || room===4) set.drawing = depthOnly(drawingOut(room));
-        gl.useProgram(program);
-      }
-      programs.set(room+"/"+part,set);
-    }
-    scene.program = set.program;
-    gl.useProgram(set.program);
-    return set;
-  }
-  gl.enable(gl.DEPTH_TEST);
-  gl.clearColor(.045,.06,.13,1);
-  const gallery = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER,gallery);
-  // The hall's own mesh, and after it the letter chute, the lectern and the lift, which have no inside to hide.
-  const hallMesh=new Int16Array(bytes,4,(offset-4)/2), added=hallAdditions(), extra=welded(added);
-  const vertices=new Int16Array(hallMesh.length+extra.vertices.length);
-  vertices.set(hallMesh); vertices.set(extra.vertices,hallMesh.length);
-  gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
-  gl.vertexAttribPointer(0,4,gl.SHORT,false,0,0);
-  gl.enableVertexAttribArray(0);
-  const galleryIndex = gl.createBuffer();
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,galleryIndex);
-  const hallIndex=new Uint16Array(bytes,offset), indices=new Uint16Array(hallIndex.length+extra.index.length);
-  // The ceiling's triangles go last, so a program that knows only the painted vault can draw them.
-  const lid=i => [0,1,2].every(k => hallMesh[4*hallIndex[i+k]+2]>8600) && flat(i)>.5;
-  const flat=i => {
-    const [a,b,c]=[0,1,2].map(k => [...hallMesh.subarray(4*hallIndex[i+k],4*hallIndex[i+k]+3)]), [u,v]=[b,c].map(p => p.map((q,k) => q-a[k]));
-    const face=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
-    return Math.abs(face[2])/(Math.hypot(...face) || 1);
-  };
-  // Just below them come the lamps in the cove. Upstairs the gallery's floor lies over those.
-  const [below,over,cove]=[[],[],[]], high=i => [0,1,2].some(k => hallMesh[4*hallIndex[i+k]+2]>8560);
-  for (let i=0;i<hallIndex.length;i+=3) (lid(i) ? over : high(i) ? cove : below).push(...hallIndex.subarray(i,i+3));
-  const open=below.length;
-  below.push(...cove);
-  hallIndex.set(below); hallIndex.set(over,below.length);
-  indices.set(hallIndex); indices.set(extra.index.map(i => i+hallMesh.length/4),hallIndex.length);
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);
-  // Blender exports adjacent prisms together. Bound each run once, then
-  // coalesce visible runs without rebuilding the index buffer on turns.
-  const runs=[];
-  for (let start=0,end;start<below.length;start=end) {
-    let left=Infinity, right=-Infinity, near=Infinity, far=-Infinity;
-    end=Math.min(start+384,start<open ? open : below.length);
-    for (let i=start;i<end;i++) {
-      const j=4*indices[i], x=vertices[j]*.001, y=vertices[j+1]*.001;
-      left=Math.min(left,x); right=Math.max(right,x);
-      near=Math.min(near,y); far=Math.max(far,y);
-    }
-    runs.push({start,end,x:(left+right)/2,y:(near+far)/2,r:Math.hypot(right-left,far-near)/2});
-  }
-  function drawHall(x,y,angle,scaleX,whole) {
-    const s=Math.sin(angle), c=Math.cos(angle), margin=Math.hypot(1,scaleX), last=whole ? below.length : open;
-    let start=0;
-    gl.enable(gl.CULL_FACE);
-    for (const run of runs) {
-      if (run.start>=last) break;
-      const dx=run.x-x, dy=run.y-y;
-      if (dx*s+dy*c+run.r*margin >= Math.abs(dx*c-dy*s)*scaleX) continue;
-      if (run.start>start) gl.drawElements(gl.TRIANGLES,run.start-start,gl.UNSIGNED_SHORT,2*start);
-      start=run.end;
-    }
-    if (start<last) gl.drawElements(gl.TRIANGLES,last-start,gl.UNSIGNED_SHORT,2*start);
-    gl.disable(gl.CULL_FACE);
-    gl.drawElements(gl.TRIANGLES,extra.index.length,gl.UNSIGNED_SHORT,2*hallIndex.length);
-  }
-  function medallion(tile) {
-    const texture = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, texture);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
-    // Premultiplied, so filtering the round edge never pulls in black from outside it.
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,tile);
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    return texture;
-  }
-  const medals = tiles.map(medallion);
-  // Closing the museum while the murals load drops the request at once (renderer then releases
-  // this half-built context), so a reopened museum never waits behind an abandoned start.
-  await new Promise((resolve, reject) => {
-    const stop = () => reject(signal.reason);
-    if (signal.aborted) return stop();
-    signal.addEventListener("abort", stop, { once: true });
-    Promise.all(murals.map(mural => mural.decode())).then(resolve, reject).finally(() => signal.removeEventListener("abort", stop));
-  });
-  const atlas = document.createElement("canvas"), {width,height} = murals[0], paint = atlas.getContext("2d");
-  atlas.width = width;
-  atlas.height = 2*height;
-  for (const [mural,y] of [[murals[0],0],[murals[0],height],[murals[1],height]]) paint.drawImage(mural,0,y);
-  gl.activeTexture(gl.TEXTURE1);
-  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);
-  gl.activeTexture(gl.TEXTURE15);
-  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,murals[2]);
-  gl.generateMipmap(gl.TEXTURE_2D);
-  gl.activeTexture(gl.TEXTURE0);
-  // A mipmapped tile replaces repeated multi-octave noise at every fragment.
-  const pattern = stone();
-  gl.activeTexture(gl.TEXTURE5);
-  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,256,0,gl.RGBA,gl.UNSIGNED_BYTE,pattern);
-  gl.generateMipmap(gl.TEXTURE_2D);
-  // The skins of the reef, grown once (skins.js) and shared by the corals and the animals.
-  gl.activeTexture(gl.TEXTURE12);
-  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,skinSize,skinSize,0,gl.RGBA,gl.UNSIGNED_BYTE,skins());
-  gl.generateMipmap(gl.TEXTURE_2D);
-  // The net of light under waves (water.js): a tile that repeats in space and in time.
-  gl.activeTexture(gl.TEXTURE0+netUnit);
-  gl.bindTexture(gl.TEXTURE_3D,gl.createTexture());
-  gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
-  gl.texImage3D(gl.TEXTURE_3D,0,gl.R8,net.size,net.size,net.frames,0,gl.RED,gl.UNSIGNED_BYTE,caustics());
-  gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);
-  gl.texParameteri(gl.TEXTURE_3D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
-  gl.generateMipmap(gl.TEXTURE_3D);
-  gl.activeTexture(gl.TEXTURE0);
-  const shadows=shadowPass(gl,scene);
-  const reef=reefPass(gl,scene);
-  const finish=finishPass(gl,scene);
-  const swim=shoal(gl,scene), life=gardenLife(gl,scene), glaze=glassPass(gl,scene), crystal=chandelierPass(gl,scene), drift=motesPass(gl,scene), glows=lightsPass(gl,scene), waves=wavePass(gl), tube=helmPass(gl,scene), cage=liftPass(gl,scene);
-  // How the lift stands: its cab's height, and how far its doors are open, below and above. It waits downstairs, open.
-  const hoist=[0,1,0];
-  let upstairs=null;
-  let meal, started=null;
-  let picked=-1;
-  const wing = gl.createBuffer(), wingIndex = gl.createBuffer(), wingNormals = gl.createBuffer();
-  let loaded = -1, count = 0, surface = 0, parts, traced;
-  const quality = document.querySelector(".rotunda .quality");
-  const budget = frameBudget();
-  const maxSide = Math.min(4096,gl.getParameter(gl.MAX_TEXTURE_SIZE),gl.getParameter(gl.MAX_RENDERBUFFER_SIZE));
-  // The drawing buffer for this frame: as sharp as the screen, the quality chosen and the budget allow.
-  function sizeBuffer(room,auto,continuous,elapsed) {
-    const cw=canvas.clientWidth, ch=canvas.clientHeight, densityLimit=Math.min(2,devicePixelRatio);
-    const cap=budget.sample(room,cw,ch,densityLimit,auto,continuous,elapsed);
-    const density=auto ? densityLimit : 3840/Math.max(cw,ch);
-    const factor=Math.min(density,cap/Math.max(cw,ch),Math.sqrt(8294400/(cw*ch)),maxSide/Math.max(cw,ch));
-    const [w,h]=bufferSize(cw,ch,factor);
-    if (w!==canvas.width || h!==canvas.height) {
-      canvas.width=w;
-      canvas.height=h;
-      budget.resetSamples();
-    }
-    return [w,h];
-  }
-  // The focal length in pixels, and how a space is framed.
-  function lens(room,w,h) {
-    if (room<0) return [Math.min(w*1.65,h*1.22),frames.gallery];
-    return [Math.min(w*(room===6?1.64:1.24),h*1.16),room===6 ? frames.tank : room===7 ? frames.garden : frames.gallery];
-  }
-  // Everything one frame is drawn from: where the eye is, the lens, the clock, and what moves in this room.
-  // look shifts the lens: below 0 the view rises, above it sinks. Upright lines stay upright either way.
-  function compose(x,y,angle,room,time,look,w,h,height) {
-    const [f,frame]=lens(room,w,h);
-    const lift=Math.max(-.9,Math.min(1.05,horizon+(room===7 ? .27*overWater(x,y) : 0)+look));
-    // How long the exhibit has been going, or -1 at rest.
-    const since=started!==null && time-started<acts[room]?.lasts ? time-started : -1, drawing=room===0 || room===4;
-    if (room!==loaded && drawing) traced=runsOf(room,portrait);
-    const mail=room===8 && letters(time,since);
-    return { x,y,angle,room,time,w,h,frame,lift,since,mail,
-      hands:hasClock(room) && clockHands(),
-      camera:[x,y,Math.sin(angle),Math.cos(angle),height], zoom:[f/w,f/h],
-      lead:since>=0 && drawing && heads(room,traced,since), filled:mail && posted(time,since),
-      planes:room===1 && fleet(time), fish:room===7 && life.at(time,meal,frame) };
-  }
-  // Take up a part's program with everything this frame needs.
-  function ready(part,shot,place=shot.room) {
-    const { time,frame,lift,since,camera,zoom,lead,mail,filled,planes,fish }=shot, at=stage(place,part,frame);
-    gl.uniform2f(at.scale,...zoom);
-    gl.uniform1f(at.lift,lift);
-    gl.uniform4f(at.eye,...camera.slice(0,4));
-    gl.uniform1f(at.stature,camera[4]);
-    gl.uniform4f(at.dial,0,0,0,0);
-    gl.uniform1f(at.clockTime,time);
-    if (shot.hands) gl.uniform2f(at.wallClock,...shot.hands);
-    gl.uniform1f(at.since,since);
-    if (at.hoist) gl.uniform3f(at.hoist,...hoist);
-    if (lead) gl.uniform3fv(at.heads,lead);
-    if (mail) { gl.uniform4fv(at.mail,mail); gl.uniform4fv(at.posted,filled); }
-    if (planes) gl.uniform4fv(at.fleet,planes);
-    if (fish) {
-      const eaten=meal && time-meal.at<feedingLasts;
-      gl.uniform4fv(at.koi,fish);
-      gl.uniform4f(at.fed,...(eaten ? [meal.x,meal.y,time-meal.at,1] : [0,0,0,0]));
-    }
-    return at;
-  }
-  // Meshes a wing, sorts and welds it, and starts its programs. The buffers of the wing are bound.
-  function load(room) {
-    const kelp=[];
-    let mesh=interior(room,portrait,kelp);
-    surface=mesh.length/4-mesh.solid;
-    if (kelp.length) {
-      mesh=joined(mesh,swim.plant(kelp));
-      gl.bindBuffer(gl.ARRAY_BUFFER,wing);
-    }
-    // Corners that several faces share are shaded once.
-    const sorted=inParts(mesh.subarray(0,mesh.length-4*surface),room);
-    const whole=surface ? joined(sorted.mesh,mesh.subarray(-4*surface)) : sorted.mesh;
-    const {vertices,normals,index}=welded(whole,creased(whole));
-    gl.bindBuffer(gl.ARRAY_BUFFER,wingNormals);
-    gl.bufferData(gl.ARRAY_BUFFER,normals,gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER,wing);
-    gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,index,gl.STATIC_DRAW);
-    // The koi pond's surface comes last and is drawn apart, over the fish.
-    count=mesh.length/4-surface;
-    parts=sorted.ends.map((end,k) => {
-      const start=k ? sorted.ends[k-1] : 0;
-      return { start, count:end-start, chunks:isGallery(room) ? roomChunks(sorted.mesh.subarray(4*start,4*end)) : null };
-    });
-    if (!programs.has(room+"/0")) {
-      begin(gl,written(room,0)[0],outlined);
-      if (room===0 || room===4) begin(gl,written(room,0)[0],drawingOut(room));
-      parts.forEach((part,k) => { if (part.count || !k) begin(gl,...written(room,k)); });
-    }
-    loaded=room;
-  }
-  function bindSpace(room) {
-    if (room>=0) {
-      gl.bindBuffer(gl.ARRAY_BUFFER,wing);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,wingIndex);
-      if (room!==loaded) load(room);
-      gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
-      gl.bindBuffer(gl.ARRAY_BUFFER,wingNormals);
-      gl.enableVertexAttribArray(1);
-      gl.vertexAttribPointer(1,4,gl.BYTE,true,0,0);
-    } else {
-      gl.disableVertexAttribArray(1);
-      gl.vertexAttrib4f(1,0,0,0,0);
-      gl.bindBuffer(gl.ARRAY_BUFFER,gallery);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,galleryIndex);
-      gl.vertexAttribPointer(0,4,gl.SHORT,false,0,0);
-    }
-  }
-  const drawSpace = room => {
-    if (room>=0) gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,0);
-    else gl.drawElements(gl.TRIANGLES,hallIndex.length+added.solid,gl.UNSIGNED_SHORT,0);
-  };
-  // Depth first, then colour only where a surface is the nearest: leaves and columns stand many deep.
-  // Cull only the camera pass. Trees and reef outside the view still cast shadows.
-  function visibleRoom(shot) {
-    const { x,y,angle,room,time,frame,lift,since,camera,zoom,lead,mail,planes }=shot;
-    const set=stage(room,0,frame), outline=lead ? set.drawing : set.outline;
-    function submit({start,count,chunks}) {
-      if (!chunks) gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,4*start);
-      else visibleRanges(chunks,x,y,angle,zoom[0],(first,n)=>gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_INT,4*(start+first)));
-    }
-    gl.useProgram(outline.program);
-    gl.uniform4f(outline.eye,...camera.slice(0,4));
-    gl.uniform1f(outline.stature,camera[4]);
-    gl.uniform2f(outline.scale,...zoom);
-    gl.uniform1f(outline.clockTime,time);
-    if (shot.hands) gl.uniform2f(outline.wallClock,...shot.hands);
-    gl.uniform1f(outline.lift,lift);
-    gl.uniform1f(outline.since,since);
-    if (lead) gl.uniform3fv(outline.heads,lead);
-    if (mail) gl.uniform4fv(outline.mail,mail);
-    if (planes) gl.uniform4fv(outline.fleet,planes);
-    gl.colorMask(false,false,false,false);
-    parts.forEach(submit);
-    gl.colorMask(true,true,true,true);
-    gl.depthMask(false);
-    gl.depthFunc(gl.LEQUAL);
-    parts.forEach((part,k) => {
-      if (!part.count) return;
-      ready(k,shot);
-      submit(part);
-    });
-    gl.depthFunc(gl.LESS);
-    gl.depthMask(true);
-  }
-  // Draws something clear over what is already there: its colour blends, its depth is not kept.
-  function veiled(blend, paint) {
-    gl.enable(gl.BLEND);
-    blend();
-    gl.depthMask(false);
-    paint();
-    gl.depthMask(true);
-    gl.disable(gl.BLEND);
-  }
-  // Colour is premultiplied; alpha keeps the glow of what stands behind.
-  const premultiplied = () => gl.blendFuncSeparate(gl.ONE,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
-  function drawTank(shot, target, auto) {
-    const { x,y,angle,time,w,h,lift,camera,zoom }=shot, light=auto && budget.light;
-    const shade=casters(swim.at(time));
-    reef(w,h,[x,y,angle,lift,camera[4]].join(","),() => visibleRoom(shot),camera,zoom,lift,time,shade,target);
-    swim(time,camera,zoom,lift,picked,shade,light);
-    crystal(time,camera,zoom,lift);
-    veiled(premultiplied,() => {
-      drift(time,camera,zoom,lift,h,light);
-      swim.film(time,camera,zoom,lift,picked);
-      glaze(time,camera,zoom,lift);
-    });
-  }
-  function drawGarden(shot) {
-    visibleRoom(shot);
-    life.draw(shot.time,shot.camera,shot.zoom,shot.frame,picked,meal,shot.lift);
-    ready(2,shot);
-    // Blend the colour; keep the glow of what lies below.
-    veiled(() => gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE),() => {
-      gl.drawElements(gl.TRIANGLES,surface,gl.UNSIGNED_INT,4*count);
-      life.film(picked);
-    });
-  }
-  function drawWing(shot) {
-    visibleRoom(shot);
-    if (shot.room===3) tube.draw(shot.time,shot.camera,shot.zoom,shot.lift);
-    // Light adds to light, and to the glow the finishing pass spreads.
-    if (shot.planes) veiled(() => gl.blendFunc(gl.ONE,gl.ONE),() => glows(shot.time,shot.camera,shot.zoom,shot.lift,shot.h,shot.planes));
-  }
-  function drawHallScene(shot) {
-    ready(3,shot);
-    // The vault is painted first and keeps no depth, so that the lift's crown can stand against it. Its lid goes into the
-    // depth last, for the pass that finishes the picture.
-    const vaulted=() => {
-      gl.enable(gl.CULL_FACE);
-      gl.drawElements(gl.TRIANGLES,over.length,gl.UNSIGNED_SHORT,2*below.length);
-      gl.disable(gl.CULL_FACE);
-    };
-    gl.depthMask(false);
-    vaulted();
-    gl.depthMask(true);
-    drawRotunda(shot.x,shot.y,shot.angle,shot.zoom[0],ready(-1,shot).dial,true);
-    gl.colorMask(false,false,false,false);
-    vaulted();
-    gl.colorMask(true,true,true,true);
-    veiled(premultiplied,() => cage(shot.camera,shot.zoom,shot.lift,hoist));
-  }
-  // Upstairs the same hall lies below, under the gallery's own floor, wall and vault (upper.js).
-  function drawUpstairs(shot) {
-    upstairs.bind();
-    ready(3,shot,10);
-    gl.depthMask(false);
-    upstairs.vault();
-    gl.depthMask(true);
-    bindSpace(-1);
-    const { dial }=ready(-1,shot);
-    drawRotunda(shot.x,shot.y,shot.angle,shot.zoom[0],dial,false);
-    upstairs.bind();
-    upstairs.draw();
-    veiled(premultiplied,() => upstairs.signs(dial));
-    gl.uniform4f(dial,0,0,0,0);
-    bindSpace(-1);
-    veiled(premultiplied,() => cage(shot.camera,shot.zoom,shot.lift,hoist));
-  }
-  // The wave room is worked out along each line of sight and has no mesh, no shadow map and no depth.
-  function drawWaves(shot, target) {
-    waves.draw(shot,target);
-    if (target) finish.end({scale:shot.zoom,lift:shot.lift,eye:shot.camera,time:shot.time,pools:false,polish:0,floor:0,deep:false,sea:false});
-  }
-  // A room off the gallery upstairs keeps its own mesh and light. sheen: how much of it the finishing pass mirrors in its floor.
-  const passes={};
-  function drawChamber(shot, target, deep) {
-    const pass=passes[shot.room], sheen=pass.sheen ?? 0;
-    pass.draw(shot,target,deep);
-    if (target) finish.end({scale:shot.zoom,lift:shot.lift,eye:shot.camera,time:shot.time,pools:false,polish:sheen,floor:0,deep:deep && sheen>0,sea:false});
-  }
-  function drawScene(room, shot, target, auto) {
-    if (room===6) drawTank(shot,target,auto);
-    else if (room===7) drawGarden(shot);
-    else if (room>=0) drawWing(shot);
-    else if (shot.above) drawUpstairs(shot);
-    else drawHallScene(shot);
-  }
-  // The room itself, and the glow and smooth edges over it: the first things a slow device gives up.
-  function finished(room,shot,{w,h,auto,deep,time}) {
-    const target=finish.begin(w,h,!auto || budget.effects);
-    gl.bindFramebuffer(gl.FRAMEBUFFER,target);
-    gl.viewport(0,0,w,h);
-    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    drawScene(room,shot,target,auto);
-    if (target) finish.end({scale:shot.zoom,lift:shot.lift,eye:shot.camera,time,pools:room===7,polish:polish[room+1],floor:room===5 ? .02 : 0,deep,sea:room===6 && deep});
-  }
-  const draw = (x,y,angle,place,time,moving,elapsed,swimming,look=0,height=standing) => {
-    if (!canvas.clientWidth || !canvas.clientHeight) return;
-    // The gallery upstairs is a part of the hall, seen from higher up.
-    const above=place===10, room=above ? -1 : place;
-    const auto=quality.value==="auto", [w,h]=sizeBuffer(room,auto,moving || swimming,elapsed);
-    const shot=Object.assign(compose(x,y,angle,room,time,look,w,h,height),{ above }), { frame,lift,zoom }=shot, main=room<0 ? -1 : 0, deep=!auto || budget.deep;
-    draw.view={x,y,angle,sx:zoom[0],sy:zoom[1],time,lift,eye:height};
-    if (room===9) return drawWaves(shot,finish.begin(w,h,!auto || budget.effects));
-    if (passes[room]) return drawChamber(shot,finish.begin(w,h,!auto || budget.effects),deep);
-    bindSpace(room);
-    ready(main,shot);
-    shadows(room,() => drawSpace(room),frame,room===7 && !deep ? 0 : time,shot.since);
-    finished(room,shot,{w,h,auto,deep,time});
-    // Every frame ends in the room's main program.
-    stage(room,main,frame);
-  };
-  function drawRotunda(x,y,angle,scaleX,dial,whole) {
-    drawHall(x,y,angle,scaleX,whole);
-    veiled(premultiplied,() => medals.forEach((texture,i) => {
-      gl.uniform4f(dial,bays[i].x,bays[i].y,bays[i].z,bays[i].size);
-      gl.bindTexture(gl.TEXTURE_2D,texture);
-      gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-    }));
-    gl.uniform4f(dial,0,0,0,0);
-  }
-  // Builds the gallery upstairs, once, given its module.
-  draw.raise = ({ upperModel, lidCorners, plaques }) => {
-    if (upstairs) return;
-    const mesh=welded(meshed(upperModel)), [points,index]=[gl.createBuffer(),gl.createBuffer()], solid=mesh.index.length-lidCorners;
-    begin(gl,...written(10,3));
-    const signs=plaques.map(sign => {
-      const sheet=Object.assign(document.createElement("canvas"),{ width:1024, height:1024 });
-      sign.draw(sheet.getContext("2d"),1024);
-      return { ...sign, texture:medallion(sheet) };
-    });
-    const bind=() => {
-      gl.bindBuffer(gl.ARRAY_BUFFER,points);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,index);
-      gl.vertexAttribPointer(0,4,gl.SHORT,false,0,0);
-    };
-    bind();
-    gl.bufferData(gl.ARRAY_BUFFER,new Int16Array(mesh.vertices),gl.STATIC_DRAW);
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,mesh.index,gl.STATIC_DRAW);
-    upstairs={ bind, draw:() => gl.drawElements(gl.TRIANGLES,solid,gl.UNSIGNED_INT,0), vault:() => gl.drawElements(gl.TRIANGLES,lidCorners,gl.UNSIGNED_INT,4*solid),
-      signs(dial) {
-        for (const { x,y,z,size,texture } of signs) {
-          gl.uniform4f(dial,x,y,z,size);
-          gl.bindTexture(gl.TEXTURE_2D,texture);
-          gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-        }
-      } };
-    bindSpace(loaded>=0 ? loaded : -1);
-  };
-  // Builds a room off the gallery, once, given what draws it.
-  draw.furnish = (place,pass) => passes[place] ??= pass(gl);
-  draw.hoist = hoist;
-  // Out of sight, hold only the meshes, shaders and small textures that make coming back
-  // instant; every buffer the size of the screen goes back to the device.
-  draw.rest = () => {
-    finish.release();
-    reef.release();
-    waves.release();
-    canvas.width=canvas.height=1;
-  };
-  draw.choose = i => { picked = i; };
-  draw.light = () => budget.light;
-  draw.poses = () => loaded===7 ? life.poses : swim.poses();
-  // Set the room's exhibit going at this moment of its clock; null puts it back at rest.
-  draw.begin = at => { started = at; };
-  draw.waves = waves;
-  draw.helm = tube;
-  draw.feed = (x,y,time) => { meal = feeding(x,y,time,meal); };
-  return draw;
-}
-
-// Tiling stone: R and G are smooth waves for water and leaves, B a fine speckle and A veins,
-// ridges of warped noise that swell, thin out and break as they do in marble.
-function stone() {
-  const n=256, pattern=new Uint8Array(n*n*4);
-  let seed=1741;
-  const random=()=>(seed=seed*16807%2147483647)/2147483647;
-  const fields=[4,8,16,32,64].map(cells=>({cells,at:Float32Array.from({length:cells*cells},random)}));
-  function value(k,u,v) {
-    const {cells,at}=fields[k];
-    const x=(u*cells%cells+cells)%cells, y=(v*cells%cells+cells)%cells, i=x|0, j=y|0;
-    let s=x-i, t=y-j;
-    s*=s*(3-2*s); t*=t*(3-2*t);
-    const a=j*cells, b=(j+1)%cells*cells, r=(i+1)%cells;
-    const top=at[a+i]+(at[a+r]-at[a+i])*s, low=at[b+i]+(at[b+r]-at[b+i])*s;
-    return top+(low-top)*t;
-  }
-  for (let y=0;y<n;y++) for (let x=0;x<n;x++) {
-    const i=4*(y*n+x), u=x/n, v=y/n, a=u*2*Math.PI, b=v*2*Math.PI;
-    const wave=Math.sin(4*a+3*b+1.4*Math.sin(3*b-a)+.57*Math.sin(9*a+7*b));
-    pattern[i]=128+80*wave+25*Math.cos(11*b+4*a);
-    pattern[i+1]=128+76*Math.cos(12*a-9*b+3*wave)+44*Math.sin(9*b);
-    pattern[i+2]=255*(.55*random()+.45*value(4,u,v));
-    const s=u+.17*(value(1,u,v)-.5)+.06*(value(3,u,v)-.5), t=v+.17*(value(1,u+.37,v+.61)-.5)+.06*(value(3,v,u)-.5);
-    const main=1-Math.abs(2*(.62*value(0,s,t)+.38*value(2,s,t))-1), side=1-Math.abs(2*value(2,t,s)-1);
-    const whole=Math.max(0,value(1,u+.13,v+.71)*1.7-.45);
-    pattern[i+3]=255*Math.min(1,main**22*whole+.4*side**30*whole);
-  }
-  return pattern;
-}
-
-// Whether the visitor can see a point of the aquarium past its walls, through a window or along the tunnel.
-export const throughGlass = (view,u,w,z) => clearSight(view.x,view.y,u,w,z,view.eye);
-
-function joined(a,b) {
-  const both=new Float32Array(a.length+b.length);
-  both.set(a);
-  both.set(b,a.length);
-  return both;
-}
-
-// 0 for plain surfaces, 1 for the garden's ground and stone and the mailroom's wall, 2 for sky and water, which light themselves.
-export function partOf(material,room) {
-  const m=Math.floor(material);
-  if (m===6 || m===9 || m===11 && (room===3 || room===7)) return 2;
-  return room===8 && m===36 || room===7 && (m>=22 && m<=24 || m===29 || m===30) ? 1 : 0;
-}
-// Sort a triangle list into its parts, each in its first order. ends[k] is the corner after part k.
-export function inParts(mesh,room) {
-  const lists=[0,1,2].map(part => {
-    const list=new Float32Array(mesh.length);
-    let n=0;
-    for (let i=0;i<mesh.length;i+=12) if (partOf(mesh[i+3],room)===part) { list.set(mesh.subarray(i,i+12),n); n+=12; }
-    return list.subarray(0,n);
-  });
-  let end=0;
-  return { mesh:joined(joined(lists[0],lists[1]),lists[2]), ends:lists.map(list => end+=list.length/4) };
-}
-// Share the corners of a triangle list. index keeps the list's order, so a run of its corners is the
-// same run of the index. A corner is four floats: millimetres, then its material.
-export function welded(mesh, normals) {
-  const corners=mesh.length/4, bits=new Uint32Array(mesh.buffer,mesh.byteOffset,mesh.length);
-  // Corners that share a place and a material but not a normal stay apart.
-  const facing=normals ? new Uint32Array(normals.buffer) : new Uint32Array(corners);
-  let size=1024;
-  while (size<corners*1.5) size*=2;
-  const slots=new Int32Array(size).fill(-1), index=new Uint32Array(corners), vertices=new Float32Array(mesh.length);
-  const same=new Uint32Array(vertices.buffer), kept=new Uint32Array(corners);
-  let count=0;
-  for (let i=0;i<mesh.length;i+=4) {
-    const a=bits[i], b=bits[i+1], c=bits[i+2], d=bits[i+3], e=facing[i/4];
-    let h=Math.imul(a,73856093)^Math.imul(b,19349663)^Math.imul(c,83492791)^Math.imul(d,2654435761)^Math.imul(e,1597334677);
-    h=Math.imul(h^h>>>15,2246822519);
-    let slot=(h^h>>>13)&size-1;
-    for (;;) {
-      const k=slots[slot];
-      if (k<0) {
-        slots[slot]=count;
-        vertices.set(mesh.subarray(i,i+4),4*count);
-        kept[count]=e;
-        index[i/4]=count++;
-        break;
-      }
-      if (same[4*k]===a && same[4*k+1]===b && same[4*k+2]===c && same[4*k+3]===d && kept[k]===e) { index[i/4]=k; break; }
-      slot=slot+1&size-1;
-    }
-  }
-  return { vertices:vertices.subarray(0,4*count), normals:new Int8Array(kept.buffer,0,4*count), index };
-}
-
-// The procedural mesh emits nearby leaves, branches and corals together.
-// Bound complete triangles in metres once on entry, preserving draw order.
-export function roomChunks(mesh) {
-  const chunks=[];
-  for (let start=0; start<mesh.length; start+=12*128) {
-    const end=Math.min(mesh.length,start+12*128);
-    let l=Infinity,r=-Infinity,b=Infinity,t=-Infinity;
-    for (let i=start;i<end;i+=4) {
-      l=Math.min(l,mesh[i]); r=Math.max(r,mesh[i]);
-      b=Math.min(b,mesh[i+1]); t=Math.max(t,mesh[i+1]);
-    }
-    chunks.push({start:start/4,end:end/4,x:(l+r)/2000,y:(b+t)/2000,
-      // Leaves lean and falling petals drift up to 0.34 m from where they are meshed.
-      radius:Math.hypot(r-l,t-b)/2000+.35});
-  }
-  return chunks;
-}
-
-// Reject only bounds wholly beyond a horizontal clip plane. Adjacent visible
-// chunks share one call so a busy view does not issue a draw per plant.
-export function visibleRanges(chunks,x,y,angle,scale,submit) {
-  const s=Math.sin(angle), c=Math.cos(angle), margin=Math.hypot(1,scale);
-  let first=0,end=0;
-  for (const chunk of chunks) {
-    const dx=chunk.x-x, dy=chunk.y-y;
-    if (dx*s+dy*c+chunk.radius*margin < Math.abs(dx*c-dy*s)*scale) {
-      if (first<chunk.start) submit(first,chunk.start-first);
-      first=chunk.end;
-    }
-    end=chunk.end;
-  }
-  if (first<end) submit(first,end-first);
-}
-
-// Keep one Auto budget across starts, stops and turns. Reallocating the
-// drawing buffer also invalidates the aquarium's cached depth and colour.
-export function frameBudget() {
-  let last = [], limit, native, plain, stalls = 0, open = 0;
-  let proven = 0, ceiling = 3840, steady = 0, trial = 0;
-  // What the picture was before anything was given up here, where it stood when giving up last helped, where to go back
-  // to if asking for it all again was too much, whether it was, and a pace that no smaller picture changes.
-  let lost = null, mark = null, retreat = null, refused = false, paced = 0;
-  const times = [];
-  // Another room or another size of picture: start again from 1920 pixels, or what this device has proven,
-  // and sharpen from there. More than five million would cost the smooth edges.
-  function begin(room,w,h,dpr,auto) {
-    last = [room,w,h,dpr,auto];
-    native=Math.min(Math.max(w,h)*dpr,3840,Math.max(w,h)*Math.sqrt(5e6/(w*h)));
-    limit=Math.min(Math.max(1920,proven),native);
-    plain=Math.min(limit,Math.max(w,h),1000);
-    steady=trial=open=stalls=paced=0;
-    budget.light=false;
-    if (lost) lost={ ...lost, limit, light:false };
-    mark=retreat=null;
-    refused=false;
-    budget.resetSamples();
-  }
-  const state = () => ({ limit, deep:budget.deep, effects:budget.effects, light:budget.light });
-  const restore = was => { limit=was.limit; budget.deep=was.deep; budget.effects=was.effects; budget.light=was.light; };
-  // One thing less, and everything at once where that would not be enough. While frames take .05 s or less, the picture
-  // keeps a pixel for each point of a phone's page, or 1000 on a wider one, where a smooth walk is worth a softer
-  // picture. Slower than that it goes down to 352, so that a device without a graphics chip still moves.
-  function giveUp(room,median) {
-    const mild = median<=.05;
-    if (mild && budget.deep) budget.deep=false;
-    else if (mild && budget.effects) budget.effects=false;
-    else {
-      budget.effects=budget.deep=false;
-      if (room===6 && (limit<=480 || !mild)) budget.light=true;
-      const ratio=Math.max(.5,Math.min(.74,Math.sqrt(.018/median)));
-      limit=Math.max(Math.min(limit,mild ? plain : 352),Math.round(limit*ratio));
-      proven=0;
-    }
-  }
-  // After asking for everything back: whether the picture is no slower for it, and so keeps it.
-  function kept(median) {
-    if (!retreat || median>=retreat.median*1.15) return false;
-    paced=median;
-    lost=mark=retreat=null;
-    return true;
-  }
-  // As small as it gets, and even so not quick: the pixels may not be to blame, so after a while ask for them back.
-  function smallest(median) {
-    if (!lost || trial || retreat || budget.effects || median>.05 || limit>plain) return false;
-    if (++steady>=8 && !refused) comeBack(median);
-    return true;
-  }
-  // Whether half the pixels turned out no quicker to draw. Then they are given back, and this pace is let be.
-  function fruitless(median) {
-    if (!mark || median<mark.median*.88) mark={ ...state(), median };
-    if (median>=.1 || limit>mark.limit*.742) return false;
-    restore(mark);
-    paced=median;
-    lost=mark=null;
-    return true;
-  }
-  // Too slow. Not every slow frame is the picture's fault: a phone may hold the page to 30 frames a second, or be busy
-  // with something else.
-  function relent(room,median) {
-    if (kept(median) || smallest(median)) return;
-    steady=0;
-    if (trial) {
-      // The last step up was one too many. Go back, and do not ask again.
-      limit=ceiling=trial;
-      trial=0;
-    }
-    else if (retreat) {
-      ceiling=Math.max(retreat.limit,lost.limit*.8);
-      restore(retreat);
-      lost=mark=retreat=null;
-      refused=true;
-    }
-    else if (median<paced*1.3) return;
-    else if (median<=.05 && limit>1920) {
-      limit=ceiling=1920;
-      proven=0;
-    }
-    else if (!fruitless(median)) {
-      lost ??= state();
-      giveUp(room,median);
-    }
-  }
-  function comeBack(median) {
-    steady=0;
-    retreat={ ...state(), median };
-    restore(lost);
-  }
-  // About a second and a half without a slow window earns a sharper picture, up to the screen's own. What a passing stall
-  // took away comes back in one step.
-  function sharpen(median) {
-    mark=null;
-    paced=0;
-    if (++steady<8) return;
-    steady=0;
-    if (trial) { proven=limit; trial=0; return; }
-    if (retreat) { lost=retreat=null; return; }
-    if (lost && !refused) return comeBack(median);
-    if (!budget.deep && limit>=1920) return;
-    const next=Math.min(limit*1.25,native,ceiling);
-    if (next>limit*1.02) { trial=limit; limit=Math.round(next); }
-  }
-  // React quickly to sustained stalls. Ignore isolated hitches, including
-  // the first frame after a shader compile or a resolution change.
-  const enough = () => times.length===12 || times.length===4 && Math.min(...times)>.05 || times.length===2 && Math.min(...times)>=.15;
-  const budget = {
-    light: false,
-    // Glow and multisampling. A device that could not keep up with them once keeps them off,
-    // rather than stalling again at the door of every room.
-    effects: true,
-    // Reflections, contact shading and the garden's moving shadows, which are given up before the glow.
-    deep: true,
-    resetSamples() { times.length = 0; },
-    sample(room,w,h,dpr,auto,continuous,dt) {
-      if ([room,w,h,dpr,auto].some((v,i) => v!==last[i])) begin(room,w,h,dpr,auto);
-      if (!auto || !continuous) {
-        this.resetSamples();
-        return 3840;
-      }
-      if (dt>0) {
-        times.push(dt);
-        open += dt;
-        // Short taps never gather a run of samples, so three stalled frames in a row count across them.
-        stalls = dt>=.15 ? stalls+1 : 0;
-      }
-      if (stalls>=3 && (this.effects || this.deep)) {
-        lost ??= state();
-        this.effects=this.deep=false;
-      }
-      if (enough()) {
-        times.sort((a,b)=>a-b);
-        const median=times[times.length>>1];
-        // Things are still being set up in the first half second in a room, and that says nothing about the picture.
-        // Frames of .15 s and more are not waited for: a device that needs so long has to be helped at once.
-        if (median<=.021) sharpen(median);
-        else if (median<=.05 || median>=.15 || open>=.6) relent(room,median);
-        this.resetSamples();
-      }
-      return limit;
-    }
-  };
-  return budget;
-}
-
-// Drawing-buffer size for a CSS size and scale factor, never above the UHD
-// pixel budget: rounding both sides up can exceed it, so round down then.
-export function bufferSize(cw,ch,factor) {
-  let w=Math.max(1,Math.round(cw*factor)), h=Math.max(1,Math.round(ch*factor));
-  if (w*h>8294400) {
-    w=Math.max(1,Math.floor(cw*factor));
-    h=Math.max(1,Math.floor(ch*factor));
-  }
-  return [w,h];
-}
-// How much a floor mirrors when seen at a glancing angle: the rotunda first, then each space in order.
-const polish=[.62,.55,.5,.6,.16,.5,.62,.6,.10,.58,0,.62];
-// The rooms that open off the gallery upstairs. Each comes from files of its own, fetched the first time its door is used,
-// and gives a visitor all that the walk needs to know of it: title, stop (where one arrives), buttons, path, seats, enter(),
-// tap() and reshaped(). Its picture is a pass that it gives to draw.furnish().
-const chambers={
-  11:async (...given) => (await import("./starroom.js?v=7d98960c8d")).starroom(...given),
-  12:async (...given) => (await import("./mirrorroom.js?v=f2fa905cd3")).mirrorroom(...given)
-};
-
-export async function createWalk(dialog, tiles, update, unavailable, portrait, signal) {
-  const canvas = document.createElement("canvas");
-  canvas.setAttribute("role","img");
-  canvas.setAttribute("aria-label","Walk through the rotunda. Drag to look around.");
-  canvas.className = "walk-view";
-  const draw = await renderer(canvas,tiles,portrait,signal);
-  // Everything this view adds to the page goes with it: a lost GPU context, a failed draw or a
-  // long-closed museum retires the view, and the next room builds a fresh one.
-  const life = new AbortController(), own = { signal: life.signal };
-  let x, y, angle, frame, last, drag, active = false, room = -1, time = 0;
-  // Eased motion: forward, sideways and turning speeds as a share of full, and a drag's leftover spin.
-  let ahead = 0, aside = 0, turning = 0, spin = 0;
-  // How far the view is raised (below 0) or lowered, how fast it is moving there, and where it is easing to.
-  let look = 0, nodding = 0, aim = null;
-  // Where a tap on the floor or a doorway is taking the visitor, if anywhere.
-  let goal = null;
-  // How high the visitor's eyes are, the seat they are on, and where they stood before they took it.
-  let eyes = standing, seat = null, stood;
-  // How high the floor under the visitor is, the trip in the lift they are on, and what the rooms upstairs are made with.
-  let ground = 0, trip = null, upper = null;
-  const opened = {};
-  // The lift that has been called and is not there yet. Whoever goes somewhere else meanwhile no longer waits for it.
-  let expected = null;
-  function callOff() {
-    const told = expected?.told;
-    expected = null;
-    if (told) reread();
-  }
-  // In the hall the placard goes back to what the visitor stands before now, which may not be what it was before it spoke.
-  function reread() {
-    asked = undefined;
-    if (active && room<0 && dialog.dataset.space === "-1") update(within(),true);
-  }
-  const calm = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
-  const pause = dialog.querySelector(".pause-reef"), feed = dialog.querySelector(".feed"), play = dialog.querySelector(".begin"), sail = dialog.querySelector(".sail");
-  const gaze = dialog.querySelector(".gaze");
-  // Hidden while the book has nowhere to keep its signatures; then the lectern is only furniture.
-  const guests = dialog.querySelector(".guest-book"), rest = dialog.querySelector(".rest");
-  let paused = calm.matches;
-  // Every room but the hall keeps moving until it is paused.
-  const living = () => room>=0 && !paused;
-  function syncMotion() {
-    // In the guided hall there is nothing to pause, feed or begin.
-    if (!active) return;
-    pause.textContent = paused ? "Play" : "Pause";
-    pause.setAttribute("aria-label",pause.textContent+" "+(room===6 ? "aquarium" : room===7 ? "garden" : "room"));
-    // Food falls and fish come only while time runs.
-    const own = opened[room]?.buttons;
-    feed.hidden = own ? !own.feed : room!==7 && room!==9 || paused;
-    play.hidden = own ? !own.play : room!==9 && (!acts[room] || paused);
-    sail.hidden = own ? !own.sail : room!==3;
-    if (active && living()) start();
-  }
-  // Stops the clock or lets it run on. A room finishes at once what the clock's stop would leave half done.
-  function halt(on) {
-    paused = on;
-    syncMotion();
-    if (active && on) opened[room]?.halt?.();
-  }
-  pause.onclick = () => halt(!paused);
-  calm.addEventListener("change", () => {
-    halt(calm.matches);
-    if (active && calm.matches) hurry();
-  }, own);
-  // Track each physical source independently (W and Up can overlap).
-  // Count simulated time so a tap between animation frames still takes a step.
-  const inputs = new Map();
-  function press(id,action) {
-    if (!active || inputs.get(id)?.down) return;
-    // Turning on the spot is still waiting for the lift.
-    if (["up","down","a","d"].includes(action)) callOff();
-    inputs.set(id,{action,down:true,remaining:.1});
-    start();
-  }
-  function release(id) {
-    const input=inputs.get(id);
-    if (!input) return;
-    input.down=false;
-    if (input.remaining<=0) inputs.delete(id);
-  }
-  // Set the room's exhibit going from its first moment. The caption follows what it does.
-  let performed = null, told = 0;
-  const lines = i => i===0 ? [...acts[0].said, [parting(runsOf(0,portrait))*acts[0].lasts/1.06,
-    "Now the gap shows. From here each path takes its own turns."]] : acts[i].said;
-  function perform() {
-    if (!acts[room] || paused) return;
-    performed = { at:time, said:lines(room) };
-    told = 0;
-    draw.begin(time);
-    narrate();
-    dialog.dispatchEvent(new CustomEvent("exhibit",{ detail:room }));
-    start();
-  }
-  function narrate() {
-    if (!performed) return;
-    const next = performed.said[told];
-    if (next && time-performed.at >= next[0]) { dialog.querySelector(".caption").textContent = next[1]; told++; }
-    if (time-performed.at >= acts[room].lasts) performed = null;
-  }
-  // A button that a room upstairs has given a use of its own. Says whether it has.
-  function ownUse(name) {
-    const use = opened[room]?.buttons[name];
-    use?.[1]();
-    return !!use;
-  }
-  play.onclick = () => ownUse("play") || (room===9 ? useComputer() : perform());
-  sail.onclick = () => ownUse("sail") || useLab();
-  // The species guide. Tap an animal, or step through the species with Identify;
-  // the chosen animal keeps a warm rim light as it swims.
-  const locator=compass(dialog,draw.poses), card=portraitCard(dialog);
-  let selected=-1;
-  const identify = dialog.querySelector(".species");
-  // The placard: what it says of the room itself, and where the visitor stood when it was last given to something else.
-  const placard = [".collection","strong",".caption"].map(part => dialog.querySelector(part));
-  let sign, asked;
-  function label(...words) {
-    placard.forEach((part,i) => { part.textContent = words[i]; });
-    asked = { x, y };
-  }
-  let guide = -1, idle;
-  const groupOf = i => { let k = 0; while (i >= counts[k]) i -= counts[k++]; return k; };
-  function project(i, poses, rect) {
-    const v = draw.view, o = i*8;
-    const dx = poses[o]-v.x, dy = poses[o+1]-v.y;
-    const z = dx*Math.sin(v.angle)+dy*Math.cos(v.angle);
-    if (z < .6) return null;
-    const nx = (dx*Math.cos(v.angle)-dy*Math.sin(v.angle))*v.sx/z;
-    const ny = (poses[o+2]-v.eye)*v.sy/z+v.lift;
-    if (Math.abs(nx) > 1 || Math.abs(ny) > 1 || !throughGlass(v,poses[o],poses[o+1],poses[o+2])) return null;
-    return { z, x:rect.left+(nx+1)/2*rect.width, y:rect.top+(1-ny)/2*rect.height,
-      r:Math.max(16,reach[groupOf(i)]*poses[o+3]*v.sx/z*rect.width/2) };
-  }
-  function choose(i) {
-    selected=i;
-    chosen=undefined;
-    draw.choose(i);
-    if (i < 0) return;
-    const [name, latin, , note] = species[guide = groupOf(i)];
-    label("Species guide",name,latin + " · " + note);
-    if (paused) paint();
-  }
-  // The skeletons that hang in the halls follow the animals in the guide. Of the points along one, the nearest to a
-  // tap, or to the middle of the view, wears the pin.
-  function hanging(k, rect, px = rect.width/2, py = rect.height/2) {
-    const [,,points,size] = hung[k];
-    let best;
-    for (const [u,w,z] of points) {
-      const at = throughGlass(draw.view,u,w,z) && sight([u,w,z],size,rect), gap = at && Math.hypot(at.x-px,at.y-py);
-      if (at && (!best || gap<best.gap)) best = { ...at, gap, spot:[u,w,z] };
-    }
-    return best;
-  }
-  function chooseBones(k, { spot }) {
-    choose(-1);
-    guide = species.length+k;
-    chosen = { bones:k, at:() => spot };
-    label("Species guide",hung[k][0],hung[k][1]+" · "+hung[k][4]);
-    if (paused) paint();
-  }
-  function pick(e) {
-    const poses = draw.poses(), rect = canvas.getBoundingClientRect();
-    // Of the animals under the finger, the nearest one is the one you see.
-    let best = -1, depth = Infinity;
-    for (let i=0;i<poses.length/8;i++) {
-      const at = project(i,poses,rect);
-      if (at && at.z < depth && Math.hypot(at.x-e.clientX, at.y-e.clientY) < at.r) { depth = at.z; best = i; }
-    }
-    for (let k=0;k<hung.length;k++) {
-      const at = hanging(k,rect,e.clientX-rect.left,e.clientY-rect.top);
-      if (at && at.gap<at.r && at.z<depth) { chooseBones(k,at); return true; }
-    }
-    if (best >= 0) choose(best);
-    return best >= 0;
-  }
-  // The garden guide names what stands or flies in view, nearest first, and pins the chosen one.
-  const pin = document.createElement("i");
-  pin.className = "pin";
-  pin.hidden = true;
-  dialog.append(pin);
-  let chosen, named = new Set();
-  function sight(at, reach, rect) {
-    const v = draw.view, dx = at[0]-v.x, dy = at[1]-v.y;
-    const z = dx*Math.sin(v.angle)+dy*Math.cos(v.angle);
-    if (z < .7 || z > 13) return null;
-    const nx = (dx*Math.cos(v.angle)-dy*Math.sin(v.angle))*v.sx/z, ny = (at[2]-v.eye)*v.sy/z+v.lift;
-    if (Math.abs(nx) > .96 || Math.abs(ny) > .92) return null;
-    return { z, x:(nx+1)/2*rect.width, y:(1-ny)/2*rect.height, r:Math.max(18,reach*v.sx/z*rect.width/2) };
-  }
-  // Everything with a name that the visitor can see now, nearest first.
-  function around(rect) {
-    const found = [];
-    residents.forEach(([x,y,z,reach,...text],k) => {
-      const seen = sight([x,y,z],reach,rect);
-      if (seen) found.push({ ...seen, key:"r"+k, text, at:() => [x,y,z] });
-    });
-    let i = 0;
-    visitors.forEach(([name,latin,n,note,reach,above=0],k) => {
-      for (const end=i+n;i<end;i++) {
-        const o = i*8, at = () => { const p = draw.poses(); return [p[o],p[o+1],p[o+2]+above]; }, seen = sight(at(),reach,rect);
-        if (seen) found.push({ ...seen, key:"v"+k, moving:i, text:[name,latin,note], at });
-      }
-    });
-    return found.sort((a,b) => a.z-b.z);
-  }
-  function introduce(item) {
-    chosen = item;
-    draw.choose(item?.moving ?? -1);
-    const [name,latin,note] = item?.text ?? ["Nothing to name here","","Turn toward the pond or the beds, then press Identify again."];
-    label("Garden guide",name,latin ? latin+" · "+note : note);
-    if (item) named.add(item.key);
-    if (paused) paint();
-  }
-  // Where a tap meets a level surface, if it does.
-  function level(px,py,rect,height) {
-    const v = draw.view, down = 1-2*py/rect.height-v.lift;
-    if (down >= 0) return null;
-    const z = (height-v.eye)*v.sy/down, side = (2*px/rect.width-1)*z/v.sx;
-    return { z, x:v.x+side*Math.cos(v.angle)+z*Math.sin(v.angle), y:v.y-side*Math.sin(v.angle)+z*Math.cos(v.angle) };
-  }
-  // Where a tap meets the pond. Planks hide the water under them.
-  function water(px,py,rect) {
-    const at = level(px,py,rect,pond.level);
-    if (!at) return null;
-    const { x, y, z } = at;
-    return z<14 && pondField(x,y)<.95 && Math.abs(x)>(Math.abs(y-14.4)<1.8 ? 2.25 : 1.05) ? { x, y } : null;
-  }
-  let fedAt = -9;
-  function scatter({x,y}) {
-    if (paused || time-fedAt < 1.2) return;
-    fedAt = time;
-    draw.feed(x,y,time);
-    introduce({ key:"v0", text:[visitors[0][0],visitors[0][1],visitors[0][3]], at:() => null });
-  }
-  feed.onclick = () => {
-    if (ownUse("feed")) return;
-    if (room===9) return reachOut();
-    // A handful lands ahead of the visitor, or by the near bank from farther off.
-    const ahead = { x:x+3.3*Math.sin(angle), y:y+3.3*Math.cos(angle) };
-    const side = Math.abs(ahead.x)>.3 ? Math.sign(ahead.x) : 1;
-    const clear = pondField(ahead.x,ahead.y)<.8 && Math.abs(ahead.x)>2.4;
-    scatter(clear ? ahead : { x:side*3, y:Math.max(12,Math.min(16.8,ahead.y)) });
-    if (y<8.4 || y>20.6) dialog.querySelector(".caption").textContent = "The koi are gathering beside the bridge. Walk out to watch them.";
-  };
-  function touch(e) {
-    const rect = canvas.getBoundingClientRect(), px = e.clientX-rect.left, py = e.clientY-rect.top;
-    const near = around(rect).filter(item => item.key!=="v0" && (item.gap = Math.hypot(item.x-px,item.y-py)) < item.r);
-    const hit = near.find(item => item.moving!==undefined || item.gap < item.r*.5), pool = water(px,py,rect);
-    if (hit) introduce(hit);
-    else if (pool && !paused) scatter(pool);
-    else if (near.length) introduce(near[0]);
-    else return false;
-    return true;
-  }
-  // The wave room's old computer changes the hour: the light, the water and the music go over to it together.
-  function turnHour(to) {
-    const { name, said } = draw.waves.turn(time,to,paused);
-    label("Wave room",name,said);
-    if (paused) paint();
-    else tell();
-    return said;
-  }
-  // The old computer in the wave room opens Morningstar (terminal.js).
-  const useComputer = () => stepUp([desk.x,desk.y,desk.top+.34],keys,on => draw.waves.wake(on),
-    { name:"Wave room", hours:{ names:hours.map(({ name }) => name), now:() => draw.waves.hour, turn:turnHour } });
-  // The one on the pier opens the same terminal, which runs the Wave Laboratory from there (wavelab.js).
-  const useLab = () => stepUp(helm.screen,helm.keys,on => draw.helm.wake(on),{ name:"Tide hall", lab:true });
-  // Up to a computer, and into what runs on it, which the museum's page opens. With the pool or a pier in between, it
-  // answers from where the visitor is.
-  function stepUp(screen, keys, rouse, computer) {
-    const home = room;
-    const use = () => {
-      const spot = sight(screen,.17,canvas.getBoundingClientRect()), box = canvas.getBoundingClientRect();
-      clear();
-      dialog.dispatchEvent(new CustomEvent("computer",{ detail:{
-        computer,
-        spot:spot && { x:box.left+spot.x, y:box.top+spot.y, r:2*spot.r },
-        wake(on) {
-          rouse(on);
-          if (!active || room!==home) return;
-          // Whatever was held down while it was on its way is let go. Afterwards the visitor looks up again.
-          clear();
-          if (!on) aim = 0;
-          if (!paused && !calm.matches) return start();
-          if (aim !== null) tilt(aim);
-          aim = null;
-          paint();
-        }
-      } }));
-    };
-    const from = seat || goal?.between ? stood : { x, y };
-    let clearWay = true;
-    for (let k=0;k<=20;k++) clearWay &&= inside(from.x+(keys.x-from.x)*k/20,from.y+(keys.y-from.y)*k/20);
-    if (!clearWay) return use();
-    const turned = Math.atan2(Math.sin(keys.face-angle),Math.cos(keys.face-angle)), look = () => { tilt(.30); use(); };
-    walkTo({ x:keys.x, y:keys.y, face:angle+turned, arrived:look });
-    if (calm.matches) look();
-  }
-  // A fingertip on the water: a ring sets out from it, and the bell under it sounds.
-  function touchWater(px,py,rect) {
-    const at = level(px,py,rect,pool.level);
-    if (!at || at.x<pool.x[0] || at.x>pool.x[1] || at.y<pool.y[0] || at.y>pool.y[1] || !overlooks(x,y,at.x,at.y)) return false;
-    draw.waves.touch(at.x,at.y,.05,.22);
-    sing("bell"+bellAt(at.x,at.y));
-    if (paused) paint();
-    return true;
-  }
-  // The same for someone with no pointer: the water a little way ahead, or the nearest of it.
-  function reachOut() {
-    const [u,v] = waterAhead(x,y,angle);
-    draw.waves.touch(u,v,.05,.22);
-    const bell = bellAt(u,v);
-    sing("bell"+bell);
-    label("Wave room","A ring on the water",(bell<3 ? "A low" : bell<6 ? "A clear" : "A high")+" bell answers under it. The ring runs out to the walls and comes back.");
-  }
-  // Which way a point on the picture lies from the visitor's eyes.
-  function toward(px,py,rect) {
-    const v = draw.view, side = (2*px/rect.width-1)/v.sx, c = Math.cos(v.angle), s = Math.sin(v.angle);
-    return [s+side*c,c-side*s,(1-2*py/rect.height-v.lift)/v.sy];
-  }
-  // On the laboratory's computer, or its stand.
-  function onHelm(px,py,rect) {
-    return [[helm.z,.40],[.6,.30]].some(([z,reach]) => {
-      const seen = sight([helm.x,helm.y,z],reach,rect);
-      return seen && Math.hypot(seen.x-px,seen.y-py) < seen.r;
-    });
-  }
-  // On the computer, or on the desk under it, which is meant for the same.
-  function onMachine(px,py,rect) {
-    const v = draw.view, [dx,dy,dz] = toward(px,py,rect), machine = sight([desk.x,desk.y,desk.top+.3],.36,rect);
-    // A pier can hide a part of it. What counts is the part that was tapped.
-    return !!machine && Math.hypot(machine.x-px,machine.y-py) < machine.r && sees(v.x,v.y,v.x+dx*machine.z,v.y+dy*machine.z) ||
-      ontoDesk(v.x,v.y,dx,dy,dz,v.eye);
-  }
-  function touchRoom(px,py,rect) {
-    if (!onMachine(px,py,rect)) return touchWater(px,py,rect);
-    useComputer();
-    return true;
-  }
-  const sing = name => dialog.dispatchEvent(new CustomEvent("cue",{ detail:name }));
-  // What the water does by itself, heard as it is seen: a swell laps at the steps, and drops fall from the ceiling.
-  let lapped, dripped;
-  function surface() {
-    if (room!==9) { lapped = dripped = undefined; return; }
-    const now = draw.waves.time, laps = lapsBy(now), fallen = dripsBy(now);
-    if (laps-lapped===1) sing("lap");
-    if (fallen-dripped===1) {
-      const k = dripAt(fallen);
-      draw.waves.touch(...drips[k],.03,.13);
-      sing("drip"+k);
-    }
-    [lapped,dripped] = [laps,fallen];
-  }
-  // A tap on the floor walks there. The ring marks the spot until the visitor arrives.
-  const mark = document.createElement("i");
-  mark.className = "footing";
-  mark.hidden = true;
-  function walkTo(to) {
-    // Half way into the lift there is no floor to turn round on. The ride comes first.
-    if (goal?.aboard) return;
-    callOff();
-    // Up from the seat first, then on to where they were going.
-    if (seat || goal?.between) return rise(() => walkTo(to));
-    ahead = aside = turning = spin = 0;
-    // A key let go just before still has a moment to run. It came first, so it does not call this walk off.
-    for (const [id,input] of inputs) if (!input.down) inputs.delete(id);
-    // Someone who asked for less motion arrives at once; the way there is the motion.
-    if (calm.matches) {
-      if (inside(to.x,to.y)) {
-        x = to.x; y = to.y; angle = to.face ?? angle;
-        if (to.face !== undefined) { aim = null; tilt(0); }
-      }
-      return paint();
-    }
-    // Walking up to an exhibit, the view comes level to meet it.
-    if (to.face !== undefined) aim = 0;
-    goal = { ...to, from:Math.hypot(to.x-x,to.y-y), stuck:0 };
-    start();
-  }
-  // Sitting down and getting up go over the seats, where nobody walks, so nothing stops them half way.
-  function between(to, arrived) {
-    goal = { ...to, between:true, from:Math.hypot(to.x-x,to.y-y), low:eyes, stuck:0, arrived };
-    if (calm.matches) settle();
-    else start();
-    offerSeat();
-  }
-  function settle() {
-    if (!goal?.between) return;
-    const { x:u, y:v, eye, face, arrived } = goal;
-    [x,y,eyes,angle] = [u,v,eye,face ?? angle];
-    goal = null;
-    // Said before the next picture is drawn, so the page and the picture agree on whether the visitor sits.
-    offerSeat();
-    arrived?.();
-    paint();
-  }
-  function sitDown(place) {
-    ahead = aside = turning = spin = 0;
-    // Someone still on the way up from a seat goes back to where they stood before it; under them now is no floor.
-    if (!goal?.between) stood = { x, y };
-    seat = place;
-    aim = place.aim;
-    const turned = Math.atan2(Math.sin(place.face-angle),Math.cos(place.face-angle));
-    between({ ...place, face:angle+turned });
-    label(opened[room]?.title ?? { 9:"Wave room", 10:"Upstairs" }[room] ?? "Living collections","Take your time","Drag to look round. Walk on, or press Stand up, when you are ready.");
-  }
-  function rise(arrived) {
-    if (!seat) { if (goal) goal.arrived = arrived; return; }
-    seat = null;
-    between({ ...stood, eye:standing },arrived);
-    placard.forEach((part,i) => { part.textContent = sign[i]; });
-    asked = undefined;
-  }
-  // Where there are seats: the nearest one from here, whether a point is on one, and how high their tops are.
-  const seating = { 10:{ by:(u,v,within) => upper.benchBy(u,v,within), on:(u,v) => upper.onBench(u,v), way:(...ends) => upper.upperWay(...ends), tops:[.46] },
-    6:{ by:seatBy, on:onSeat, tops:[.84,.42] }, 9:{ by:waveSeat, ahead:seatAhead, on:(u,v) => onWaveSeat(u,v) && sees(x,y,u,v), way:waveWay, tops:[.45,0] } };
-  // A button about to go may still have the focus; without one inside the museum the keys would stop working.
-  function keepKeys(button) {
-    if (document.activeElement===button) dialog.querySelector(".walk").focus({ preventScroll:true });
-  }
-  const offered = () => seating[room]?.by(x,y) ?? seating[room]?.ahead?.(x,y);
-  // The button by the seats: it offers the nearest one, and the way up again.
-  function offerSeat() {
-    // On the way down or up counts as seated too: there is no floor under the visitor either way.
-    dialog.classList.toggle("seated",!!(seat || goal?.between));
-    const offer = !seat && (goal?.between || !offered()) ? "" : seat ? "Stand up" : "Sit down";
-    if (rest.hidden ? !offer : rest.textContent===offer) return;
-    if (!offer) keepKeys(rest);
-    rest.hidden = !offer;
-    if (offer) rest.textContent = offer;
-  }
-  rest.onclick = () => {
-    if (seat) return rise();
-    const place = !goal?.between && offered();
-    if (place?.eye) sitDown(place);
-    else if (place) walkToSeat(place);
-  };
-  // A tap on a seat walks over and sits down on it.
-  function takeSeat(px,py,rect) {
-    if (seat) return false;
-    const { by, on, tops } = seating[room], spot = tops.map(z => level(px,py,rect,ground+z)).find(at => at && at.z<16 && on(at.x,at.y));
-    if (!spot) return false;
-    const near = by(x,y);
-    if (near && Math.hypot(near.x-spot.x,near.y-spot.y) < 1.2) { sitDown(near); return true; }
-    return walkToSeat(spot);
-  }
-  // Goes to the nearest place to stand beside a seat, on the visitor's own side of it, and sits down there.
-  function walkToSeat(spot) {
-    const { by, way } = seating[room];
-    const floor = [];
-    for (let a=0; a<6.28; a+=.2) for (const r of [.7,.95,1.2]) {
-      const to = { x:spot.x+r*Math.sin(a), y:spot.y+r*Math.cos(a) };
-      if (inside(to.x,to.y)) floor.push({ ...to, off:Math.hypot(to.x-x,to.y-y) });
-    }
-    if (!floor.length) return false;
-    const to = floor.reduce((a,b) => b.off < a.off ? b : a);
-    // Only on the seat that was meant. Something in between may have stopped them beside another.
-    const sit = () => { const place = by(x,y,2); if (place && Math.hypot(place.x-spot.x,place.y-spot.y) < 2) sitDown(place); };
-    const from = goal?.between ? stood : { x, y }, stops = !calm.matches && way?.(from.x,from.y,to.x,to.y) || [[to.x,to.y]];
-    // Through each turning point in one go, without coming to a stand there.
-    walkBy(stops,sit);
-    if (calm.matches) sit();
-    return true;
-  }
-  // Along a way of several places, and then on to what waits at its end. last: more about that end, such as which way to face.
-  function walkBy(stops, arrived, last = {}) {
-    if (calm.matches) return walkTo({ ...last, x:stops.at(-1)[0], y:stops.at(-1)[1] });
-    const on = speed => {
-      // Somebody who asked for less motion on the way goes to its end at once.
-      if (calm.matches) {
-        walkBy(stops,undefined,last);
-        return arrived?.();
-      }
-      const [u,v] = stops.shift();
-      walkTo({ ...(stops.length ? {} : last), led:last.led, x:u, y:v, speed, passing:stops.length > 0, arrived:stops.length ? on : arrived });
-    };
-    on(0);
-  }
-  // Whether a point on the picture lies in the doorway back to the hall.
-  function onDoor(px,py,rect) {
-    if (room < 0 || room===10) return false;
-    const v = draw.view, [dx,dy,dz] = toward(px,py,rect);
-    if (!throughDoor(room,v.x,v.y,dx,dy,dz,v.eye)) return false;
-    // In the wave room a wall, a pier or the computer can stand in front of the door.
-    const at = door.at(room);
-    return room !== 9 || sees(v.x,v.y,v.x+dx*(at-v.y)/dy,at) && !onMachine(px,py,rect);
-  }
-  // Out through the door: walk up to it, then the page goes back to the hall.
-  function depart() {
-    const leave = () => dialog.dispatchEvent(new CustomEvent("leave")), v = draw.view;
-    if (calm.matches) return leave();
-    walkTo({ x:0, y:-5.8, face:v.angle+Math.atan2(Math.sin(Math.PI-v.angle),Math.cos(Math.PI-v.angle)), arrived:leave });
-  }
-  // What a tap in the rotunda is on, the nearest first: an exhibit, or the guest book on its lectern.
-  function exhibitAt(px,py,rect) {
-    const on = (at,wide) => { const seen = sight(at,wide,rect); return seen && Math.hypot(seen.x-px,seen.y-py) < seen.r ? seen.z : Infinity; };
-    const all = bays.map(bay => ({ ...bay, far:on([bay.x,bay.y,bay.z],bay.size*.51) }));
-    // The lift can be tapped anywhere on its cage, up to where the arches begin.
-    all.push({ far:Math.min(...[.6,1.5,2.4].map(z => on([lift.x,lift.y,z],.72))), lift:true });
-    if (!guests.hidden) all.push({ ...lectern, far:on([lectern.x,lectern.y,lectern.z],lectern.reach), arrived:() => guests.click() });
-    const best = all.reduce((a,b) => b.far < a.far ? b : a);
-    return best.far < Infinity ? best : null;
-  }
-  // Walk up to an exhibit and face it, or to the lectern and open the book.
-  function approach({ turn:face, stand, arrived, lift:rides }) {
-    if (rides) return takeLift();
-    const now = draw.view.angle, near = now+Math.atan2(Math.sin(face-now),Math.cos(face-now));
-    walkTo({ x:stand*Math.sin(face), y:stand*Math.cos(face), face:near, arrived });
-    if (calm.matches) arrived?.();
-  }
-  // --- The lift, and the rooms upstairs ---
-  const landing = 1.5, opener = dialog.querySelector(".enter-room");
-  // Everything a trip needs comes down the line the first time: the gallery, and for the planetarium its sky and stories.
-  // Two calls share one download. One that never ends is given up after half a minute, so the visitor can go on and try again.
-  const coming = {};
-  const shared = (what, made) => coming[what] ??= made().finally(() => { delete coming[what]; });
-  function prepare(destination) {
-    let late;
-    const tooLate = new Promise((_,fail) => { late = setTimeout(() => fail(Error("The rooms upstairs did not come in time")),30000); });
-    return Promise.race([furnished(destination),tooLate]).finally(() => clearTimeout(late));
-  }
-  async function furnished(destination) {
-    if (destination>=10 && !upper) await shared("gallery",async () => {
-      const made = await import("./upper.js?v=f942f3eb10");
-      if (!life.signal.aborted) { draw.raise(made); upper = made; }
-    });
-    if (chambers[destination] && !opened[destination]) await shared(destination,async () => {
-      const made = await chambers[destination](draw,{ time:() => time, still:() => paused, here:() => active && room===destination, sing, paint:() => { if (paused) paint(); else start(); },
-        lookUp(to) { if (paused) tilt(to); else aim = to; }, horizon, space, go,
-        rename(button,words) { ({ play, feed, sail, identify })[button].textContent = words; },
-        say(name,note,story) {
-          label(opened[destination].title,name,note);
-          // The story hangs in the room for the eye. It is said here for whoever listens instead.
-          if (!story) return;
-          placard[2].append(Object.assign(document.createElement("span"),{ className:"spoken", textContent:" "+story }));
-          // On a short screen the map steps aside for it.
-          if (!locator.shown()) keepKeys(dialog.querySelector(".compass"));
-        } });
-      if (!life.signal.aborted) { opened[destination] = made; seating[destination] = made.seats; }
-    });
-  }
-  // Takes a visitor on foot to where they see something well, and turns them to it. What was just said stays with them on the
-  // way. Someone on a seat stays there.
-  function go({ x:u, y:v, face }, way) {
-    if (seat || goal?.between || trip) return;
-    if (asked) asked = { x:u, y:v };
-    walkBy(way(x,y,u,v),undefined,{ face:nearer(face), led:true });
-  }
-  // The part of the picture that the buttons and the placard leave free about its middle, in the page's pixels.
-  // Controls that have faded are woken first and an enlarged map is folded, so what is hung there is clear of them later too.
-  function space() {
-    wake();
-    locator.reset();
-    const { left, top, width, height } = canvas.getBoundingClientRect(), w = Math.min(720,width-(width>height ? 184 : 32)), x = (width-w)/2;
-    let from = 12, to = height-12;
-    for (const part of dialog.querySelectorAll(".ways,.tools,.compass,.hud,.placard,.gallery-nav")) {
-      const box = part.getBoundingClientRect();
-      if (!box.width || box.right-left < x || box.left-left > x+w) continue;
-      if (box.top+box.bottom < 2*top+height) from = Math.max(from,box.bottom-top);
-      else to = Math.min(to,box.top-top);
-    }
-    const gap = Math.max(8,Math.min(30,(to-from)*.1-8)), y = from+gap, h = Math.max(120,to-gap-y);
-    return { y, w, h, width, height };
-  }
-  const nearer = face => angle+Math.atan2(Math.sin(face-angle),Math.cos(face-angle));
-  // The page's own part of a change of floor: the placard, the buttons and the sound.
-  function nowIn(place) {
-    keepKeys(opener);
-    room = place;
-    dialog.dispatchEvent(new CustomEvent("floor",{ detail:place }));
-    furnish();
-  }
-  // Sounds made on the way belong upstairs, whose air is let in as the page takes the new floor in.
-  const chime = name => queueMicrotask(() => sing(name));
-  // To the lift from wherever the visitor is on this floor, and into it.
-  function takeLift() {
-    if (trip || goal?.aboard) return;
-    const up = room<0, call = expected = { told:!upper }, wait = up ? lift.stand : 8.45, [u,v] = byLift(0,wait), face = up ? lift.turn : lift.turn+Math.PI;
-    if (call.told) label("The lift","On its way","It will be here in a moment.");
-    else if (up && asked) reread();
-    prepare(10).then(() => {
-      if (!active || trip || expected!==call) return;
-      callOff();
-      // Up from the seat first, or they would still be on it when they arrive.
-      if (calm.matches) return seat ? rise(() => land(up)) : land(up);
-      const boarded = () => { stood = { x:u, y:v }; between({ x:lift.x, y:lift.y, eye:standing, face:nearer(face), aboard:true },() => setOff(up)); };
-      if (up) walkTo({ x:u, y:v, face:nearer(face), arrived:boarded });
-      else walkBy(upper.upperWay(x,y,u,v),boarded,{ face:nearer(face) });
-    }).catch(() => {
-      if (!active || expected!==call) return;
-      expected = null;
-      label("The lift","It is not running","The gallery did not load. Check the connection, then try again.");
-    });
-  }
-  // The doors shut and the cab sets off.
-  function setOff(up) {
-    trip = { up, t:0, rate:1, rung:false };
-    if (up) nowIn(10);
-    // There is nothing to open on the way.
-    keepKeys(opener);
-    opener.hidden = true;
-    chime("lift");
-    label("The lift",up ? "Going up" : "Going down",up ? "To minds and machines. Tap to go faster." : "To the hall. Tap to go faster.");
-    start();
-  }
-  function travel(dt) {
-    trip.t += dt*trip.rate;
-    const { hoist, ground:high, inward, done } = journey(trip.up,trip.t);
-    draw.hoist.splice(0,3,...hoist);
-    ground = high;
-    if (!trip.turned) { const face = nearer(lift.turn+(inward ? Math.PI : 0)); angle += (face-angle)*(1-Math.exp(-dt*trip.rate/.75)); }
-    if (!trip.rung && trip.t>1.1+8.5) { trip.rung = true; chime("arrive"); }
-    if (done) alight();
-  }
-  // Out of the cab at the far end.
-  function alight() {
-    const { up } = trip, [u,v] = byLift(0,up ? 8.2 : lift.stand-.3);
-    land(up,true);
-    [x,y] = [lift.x,lift.y];
-    // Upstairs the visitor steps out and turns toward the planetarium's door.
-    between({ x:u, y:v, eye:standing, face:up ? nearer(lift.turn+landing) : angle, slow:.6 },() => {});
-  }
-  // Where a trip ends. riding: the visitor is still in the cab and will step out by themselves.
-  function land(up, riding) {
-    trip = null;
-    if (up) dialog.dispatchEvent(new CustomEvent("landed",{ detail:10 }));
-    draw.hoist.splice(0,3,...journey(up,99).hoist);
-    ground = up ? lift.up : 0;
-    if (up !== (room===10)) nowIn(up ? 10 : -1);
-    else placard.forEach((part,i) => { part.textContent = sign[i]; });
-    asked = undefined;
-    if (riding) return;
-    [x,y] = byLift(0,up ? 8.2 : lift.stand-.3);
-    angle = up ? lift.turn+landing : lift.turn+Math.PI;
-    paint();
-  }
-  // The door upstairs that a tap is on, and in through it. The page opens the room.
-  const portalAt = (px,py,rect) => upper.portals.find(({ turn, r }) => {
-    const seen = [.7,1.5,2.2].map(z => sight([r*Math.sin(turn),r*Math.cos(turn),ground+z],.85,rect));
-    return seen.some(at => at && Math.hypot(at.x-px,at.y-py) < at.r);
-  });
-  function toPortal({ turn, stand, room:beyond }) {
-    const enter = () => dialog.dispatchEvent(new CustomEvent("through",{ detail:beyond }));
-    if (calm.matches) return enter();
-    walkBy(upper.upperWay(x,y,stand*Math.sin(turn),stand*Math.cos(turn)),enter,{ face:nearer(turn) });
-  }
-  // Whether a tap is on the lift's cage, from upstairs.
-  const onLift = (px,py,rect) => [.6,1.5,2.3].some(z => { const at = sight([lift.x,lift.y,ground+z],.72,rect); return at && Math.hypot(at.x-px,at.y-py) < at.r; });
-  function tapUpstairs(px,py,rect) {
-    const portal = portalAt(px,py,rect);
-    if (portal) toPortal(portal);
-    else if (onLift(px,py,rect)) takeLift();
-    else if (!takeSeat(px,py,rect)) return walkRound(px,py,rect);
-    return true;
-  }
-  // A tap on the gallery's floor: round behind the rail, not across the well.
-  function walkRound(px,py,rect) {
-    const spot = level(px,py,rect,ground);
-    if (!spot || spot.z>24) return true;
-    const far = Math.hypot(spot.x,spot.y), out = Math.max(7.6,Math.min(9.6,far));
-    if (far<6 || far>11.5 || !inside(spot.x*out/far,spot.y*out/far)) return true;
-    walkBy(upper.upperWay(x,y,spot.x*out/far,spot.y*out/far),undefined,{ marked:true });
-    return true;
-  }
-  const tapChamber = (px,py,rect) => opened[room].tap(px,py,[draw.view.x,draw.view.y,draw.view.eye],toward(px,py,rect),at => onPicture(at,rect));
-  // Where a place is on the picture, however far off it is.
-  function onPicture(at, rect) {
-    const v = draw.view, dx = at[0]-v.x, dy = at[1]-v.y, z = dx*Math.sin(v.angle)+dy*Math.cos(v.angle);
-    if (z < .2) return null;
-    const nx = (dx*Math.cos(v.angle)-dy*Math.sin(v.angle))*v.sx/z, ny = (at[2]-v.eye)*v.sy/z+v.lift;
-    return Math.abs(nx) > 1 || Math.abs(ny) > 1 ? null : { x:(nx+1)/2*rect.width, y:(1-ny)/2*rect.height };
-  }
-  function tapFloor(px,py,rect) {
-    const spot = level(px,py,rect,0);
-    if (!spot || spot.z > 16) return;
-    // Past the edge of the floor, go as far toward the spot as the floor does.
-    for (let t=1; t>.1; t-=.03) {
-      const to = { x:x+(spot.x-x)*t, y:y+(spot.y-y)*t, marked:true };
-      if (inside(to.x,to.y)) return walkTo(to);
-    }
-  }
-  // What a tap can be on in one room only. Each says whether it was.
-  const tappedIn = {
-    3:(_,px,py,rect) => { const on = onHelm(px,py,rect); if (on) useLab(); return on; },
-    6:(e,px,py,rect) => pick(e) || takeSeat(px,py,rect),
-    7:e => touch(e),
-    9:(_,px,py,rect) => touchRoom(px,py,rect) || takeSeat(px,py,rect),
-    10:(_,px,py,rect) => tapUpstairs(px,py,rect)
-  };
-  function tapped(e) {
-    const rect = canvas.getBoundingClientRect(), px = e.clientX-rect.left, py = e.clientY-rect.top;
-    if (trip) { trip.rate = 4; return; }
-    if (onDoor(px,py,rect)) return depart();
-    if (opened[room] ? tapChamber(px,py,rect) || takeSeat(px,py,rect) : tappedIn[room]?.(e,px,py,rect)) return;
-    if (acts[room] && !paused) {
-      const { at, reach:wide } = acts[room], seen = sight(at,wide,rect);
-      if (seen && Math.hypot(seen.x-px,seen.y-py) < seen.r) return perform();
-    }
-    const exhibit = room < 0 && exhibitAt(px,py,rect);
-    if (exhibit) approach(exhibit);
-    else tapFloor(px,py,rect);
-  }
-  // The plant nearest the middle of the view that has not been named yet.
-  function nextPlant() {
-    const list = around(canvas.getBoundingClientRect());
-    if (list.length && list.every(item => named.has(item.key))) named = new Set(chosen ? [chosen.key] : []);
-    introduce(list.find(item => !named.has(item.key)) ?? list[0]);
-  }
-  identify.onclick = () => {
-    if (ownUse("identify")) return;
-    if (room === 7) return nextPlant();
-    const poses = draw.poses(), rect = canvas.getBoundingClientRect();
-    for (let step=1;step<=species.length+hung.length;step++) {
-      const k = (guide+step)%(species.length+hung.length), bones = k-species.length, held = bones>=0 && hanging(bones,rect);
-      if (held) return chooseBones(bones,held);
-      if (bones>=0) continue;
-      const first = counts.slice(0,k).reduce((a,b)=>a+b,0);
-      let best = -1, near = Infinity;
-      for (let i=first;i<first+counts[k];i++) {
-        const at = project(i,poses,rect);
-        const d = at && Math.hypot(at.x-rect.left-rect.width/2, at.y-rect.top-rect.height/2);
-        if (at && d < near) { near = d; best = i; }
-      }
-      if (best >= 0) return choose(best);
-    }
-    // Nothing swims in front of the camera, for example when facing the lobby.
-    choose(-1);
-    guide = -1;
-    label("Species guide","No animals in view","Turn toward the glass, then press Identify again.");
-    if (paused) paint();
-  };
-  // A name stays up while the visitor is near, or can still see what it names. Once they have walked on, the
-  // room's own title comes back. Identify carries on from where it was.
-  function moveOn() {
-    if (!asked || goal?.led || Math.hypot(x-asked.x,y-asked.y) < 3) return;
-    const poses = draw.poses(), rect = canvas.getBoundingClientRect();
-    const koi = () => { for (let o=0;o<visitors[0][2]*8;o+=8) if (sight([poses[o],poses[o+1],poses[o+2]],.3,rect)) return true; };
-    if (room===6 ? chosen ? hanging(chosen.bones,rect) : selected>=0 && project(selected,poses,rect) : chosen && (chosen.key==="v0" ? koi() : sight(chosen.at(),.3,rect))) return;
-    if (room<0) return reread();
-    placard.forEach((part,i) => { part.textContent = sign[i]; });
-    asked = chosen = undefined;
-    selected = -1;
-    draw.choose(-1);
-  }
-  // Standing still in the aquarium, the garden or the wave room fades the controls; any input brings them back.
-  // They stay for someone going through them with the keyboard. Walking by the keys is not that, though a
-  // browser then marks whichever button has the focus just the same, so say which of the two it is.
-  function wake(e) {
-    dialog.classList.remove("observing");
-    if (e?.type==="keydown") dialog.classList.toggle("by-foot",active && e.target.tagName!=="SELECT" && Object.hasOwn(controls,e.code));
-    clearTimeout(idle);
-    if (active && isGallery(room)) idle = setTimeout(function rest() {
-      // Only a key or a finger still down keeps them. A step a slow device has yet to draw does not.
-      if (drag || [...inputs.values()].some(input => input.down)) idle = setTimeout(rest, 1000);
-      else dialog.classList.add("observing");
-    }, 5000);
-  }
-  for (const type of ["pointerdown","pointermove","pointerup","lostpointercapture","keydown","keyup","focusin","wheel"]) dialog.addEventListener(type, wake, {passive:true, ...own});
-  // Tell the page where the visitor stands, so what they hear can follow; at most eight times a second.
-  let heard = 0, telling, knocked, called, flights;
-  function tell() {
-    clearTimeout(telling);
-    const now = performance.now(), wait = 120-(now-heard);
-    // The last step of a move can fall inside the pause and be the last picture drawn, so it is told a moment later.
-    if (wait > 0) {
-      telling = setTimeout(() => { if (active) tell(); },wait);
-      return;
-    }
-    heard = now;
-    // How closely the largest animals are passing, from 0 to 1.
-    let mass = 0;
-    if (room === 6) {
-      const poses = draw.poses();
-      for (const k of [0,2]) for (let o=firsts[k]*8;o<(firsts[k]+counts[k])*8;o+=8)
-        mass = Math.max(mass,1-(Math.hypot(poses[o]-x,poses[o+1]-y,poses[o+2]-eyes)-1.4)/3.6);
-      mass = Math.min(1,Math.max(0,mass))**2;
-    }
-    dialog.dispatchEvent(new CustomEvent("stand",{ detail:[x,y,angle,room,mass,room===7 ? paving(x,y) : "stone",draw.waves.hour] }));
-    // What knocks or calls in the garden does so by the garden's clock. Nothing is made up for after a pause.
-    const cue = (count, before, name) => { if (count-before>0 && count-before<3) dialog.dispatchEvent(new CustomEvent("cue",{ detail:name })); return count; };
-    if (room===7) {
-      knocked = cue(Math.floor(time/spoutBeat),knocked,"spout");
-      called = cue(croaks(time),called,"frog"+caller(croaks(time)));
-    } else knocked = called = undefined;
-    // An airliner opening up for its roll, and one coming down over the threshold.
-    if (room===1) flights = timetable(time).map(([name,count],k) => cue(count,flights?.[k],name));
-    else flights = undefined;
-  }
-  // The pin over what was chosen, and the ring on the floor where a tap sent the visitor.
-  function point() {
-    const spot = chosen?.at(), seen = spot && sight(spot,.3,canvas.getBoundingClientRect());
-    pin.hidden = !seen;
-    if (seen) pin.style.transform = "translate("+seen.x.toFixed(1)+"px,"+seen.y.toFixed(1)+"px)";
-    const foot = goal?.marked && sight([goal.x,goal.y,ground],.3,canvas.getBoundingClientRect());
-    mark.hidden = !foot;
-    if (foot) mark.style.transform = "translate("+foot.x.toFixed(1)+"px,"+foot.y.toFixed(1)+"px) scale("+Math.min(2.4,2.6/foot.z).toFixed(3)+")";
-  }
-  // What in the hall is close enough, and squarely enough ahead, to be offered.
-  function within() {
-    let target = -1;
-    const off = Math.hypot(lectern.x-x,lectern.y-y);
-    if (!guests.hidden && off < 1.5 && ((lectern.x-x)*Math.sin(angle)+(lectern.y-y)*Math.cos(angle))/off > .85) target = "book";
-    bays.forEach(({x:bx,y:by,r,stand},i) => {
-      const d = Math.hypot(bx-x,by-y);
-      if (d < r-stand+.7 && ((bx-x)*Math.sin(angle)+(by-y)*Math.cos(angle))/d > .92) target = i;
-    });
-    if (isAhead(lift.x,lift.y,2.5,.9)) target = "lift";
-    return target;
-  }
-  // A paused exhibit still shows the current minute, without keeping its animation running.
-  let paintedHands;
-  const clockTimer = setInterval(() => {
-    if (active && !frame && !document.hidden && hasClock(room) && paintedHands !== clockHands()) paint();
-  },1000);
-  life.signal.addEventListener("abort",() => clearInterval(clockTimer),{ once:true });
-  function paint(dt=0,failed=retire) {
-    if (!active) return;
-    cancelAnimationFrame(failing);
-    paintedHands = hasClock(room) && clockHands();
-    try {
-      draw(x,y,angle,room,time,inputs.size || drag || drifting(),dt,living(),look,ground+eyes);
-    } catch (error) {
-      // A resize or quality change can fail after a good entry, for example an
-      // incomplete UHD target. Retire this view and return to the guide; the next room starts fresh.
-      console.warn("Unable to draw the 3D galleries",error);
-      failed("draw");
-      return;
-    }
-    locator.draw(room,x,y,angle,isGallery(room)?Math.floor(time*8):0);
-    moveOn();
-    point();
-    card(asked ? guide : -1,selected<0?0:draw.poses()[selected*8+5]);
-    surface();
-    tell();
-    offerSeat();
-    // While the page is going on to another space, what stands before the visitor in this one is no news.
-    if (trip || goal?.between && room===10 || dialog.dataset.space !== String(room)) return;
-    if (room===10) return update(upstairsBy());
-    if (room < 0) update(within());
-  }
-  // Whether a place is this near and this squarely ahead.
-  function isAhead(u, v, near, square) {
-    const d = Math.hypot(u-x,v-y);
-    return d < near && ((u-x)*Math.sin(angle)+(v-y)*Math.cos(angle))/d > square;
-  }
-  // What the visitor stands before upstairs.
-  function upstairsBy() {
-    if (isAhead(lift.x,lift.y,4.6,.9)) return "lift";
-    const portal = upper.portals.find(({ turn, r }) => isAhead(r*Math.sin(turn),r*Math.cos(turn),2.6,.8));
-    return portal ? "door "+portal.room : -1;
-  }
-  function inside(a,b) {
-    if (room === 7) return gardenPath(a,b);
-    if (room === 6) return aquariumPath(a,b);
-    if (room === 8) return mailroomPath(a,b);
-    if (room === 9) return wavePath(a,b);
-    if (room === 10) return upper.upperPath(a,b);
-    if (opened[room]) return opened[room].path(a,b);
-    return room < 0 ? hallPath(a,b) : roomPath(room,a,b);
-  }
-  let crawl = 0;
-  // UHD never adapts, so a device that needs seconds for a frame would leave the visitor stuck in it.
-  function rescue(wait) {
-    const quality = dialog.querySelector(".quality");
-    crawl = quality.value==="uhd" && wait>1000 ? crawl+1 : 0;
-    if (crawl<2) return;
-    crawl = 0;
-    quality.value = "auto";
-    quality.dispatchEvent(new Event("change"));
-    dialog.querySelector(".caption").textContent = "UHD is too slow on this device. Quality is back on Auto.";
-  }
-  // How long each way was held within this frame, in seconds.
-  function heldFor(dt) {
-    const held = new Map();
-    for (const [id,input] of inputs) {
-      // A delayed frame must not stretch a released tap into a long stride.
-      const duration=input.down ? dt : Math.min(dt,input.remaining);
-      held.set(input.action,Math.max(duration,held.get(input.action) || 0));
-      input.remaining-=dt;
-      if (!input.down && input.remaining<=0) inputs.delete(id);
-    }
-    return held;
-  }
-  // A walker leans into a step and out of it. The easing spreads a tap's distance out, never adds to it.
-  function eased(dt, way) {
-    if (calm.matches || dt <= 0) return way;
-    const ease = 1-Math.exp(-dt/.075), rest = v => Math.abs(v) < .004 ? 0 : v;
-    ahead = rest(ahead+(way.forward/dt-ahead)*ease);
-    aside = rest(aside+(way.right/dt-aside)*ease);
-    turning = rest(turning+(way.turn/dt-turning)*ease);
-    nodding = rest(nodding+(way.nod/dt-nodding)*ease);
-    if (!drag && spin) {
-      angle += spin*dt;
-      spin *= Math.exp(-dt/.2);
-      if (Math.abs(spin) < .015) spin = 0;
-    }
-    return { forward:ahead*dt, right:aside*dt, turn:turning*dt, nod:nodding*dt };
-  }
-  // Turn and look up or down, then ease toward where the view is meant to end up, if anywhere.
-  function gazeOn(dt, { turn, nod }) {
-    angle += turn*1.85;
-    tilt(look+nod*1.3);
-    if (aim === null) return;
-    tilt(calm.matches ? aim : look+(aim-look)*(1-Math.exp(-dt/.24)));
-    if (Math.abs(aim-look) < .004) { tilt(aim); aim = null; }
-  }
-  function stride(dt, { forward, right }) {
-    const steps = Math.max(1,Math.ceil(dt/.04)), length = 2.7/steps * Math.min(1,dt/(Math.hypot(forward,right)||1));
-    const dx = length*(forward*Math.sin(angle)+right*Math.cos(angle));
-    const dy = length*(forward*Math.cos(angle)-right*Math.sin(angle));
-    for (let i=0; i<steps; i++) {
-      if (inside(x+dx,y)) x += dx;
-      if (inside(x,y+dy)) y += dy;
-    }
-  }
-  // What a key held means to someone on a seat, or on the way to one.
-  function seated(wanted) {
-    // On the way to a seat the view turns to the glass, unless the visitor turns it themselves.
-    if (goal?.between && wanted.turn) goal.face = undefined;
-    // Once on the seat a step gets them up, even while the view is still turning.
-    const landed = !goal || goal.between && Math.hypot(goal.x-x,goal.y-y) < .02;
-    if (seat && landed && (wanted.forward || wanted.right)) rise();
-  }
-  // What the held keys and buttons ask for. It replaces a walk under way, but not one on to a seat or up from it.
-  function steer(held) {
-    const axis = (a,b) => (held.get(a)||0)-(held.get(b)||0);
-    if (held.size && !goal?.between) goal = null;
-    const wanted = { forward:axis("up","down"), right:axis("d","a"), turn:axis("right","left"), nod:axis("sink","rise") };
-    if (wanted.nod) aim = null;
-    seated(wanted);
-    if (goal?.between || seat || trip) wanted.forward = wanted.right = 0;
-    if (trip && (held.size || drag)) trip.turned = !!(wanted.turn || drag);
-    return wanted;
-  }
-  function tick(now) {
-    frame = 0;
-    if (!active || reading || !dialog.open || document.hidden) return;
-    // A room moving by itself needs no more than 60 frames a second; walking takes all the screen offers.
-    if (!inputs.size && !drag && now-last<12) { frame = requestAnimationFrame(tick); return; }
-    const dt = Math.max(0,Math.min(.15,(now-last)/1000));
-    rescue(now-last);
-    last = now;
-    const held = heldFor(dt), way = eased(dt,steer(held));
-    gazeOn(dt,way);
-    if (goal) follow(dt);
-    if (trip) travel(dt);
-    stride(dt,way);
-    const moving = living();
-    if (moving) time+=dt;
-    narrate();
-    paint(dt);
-    if (active && (held.size || moving || drifting())) frame = requestAnimationFrame(tick);
-  }
-  const drifting = () => !!(goal || trip || ahead || aside || turning || spin || nodding || aim !== null);
-  // Far enough to see what hangs overhead or what lies at your feet.
-  function tilt(to) {
-    look = Math.max(-.95,Math.min(.95,to));
-    const away = Math.abs(look) > .25;
-    if (away === (gaze.dataset.away === "true")) return;
-    gaze.dataset.away = away;
-    gaze.textContent = away ? "Look ahead" : "Look up";
-  }
-  gaze.onclick = () => {
-    aim = gaze.dataset.away === "true" ? 0 : -.8;
-    start();
-  };
-  // Moves go metres toward the goal, left metres away, sliding along whatever stands in between. Gives how far it got.
-  function advance(go, left) {
-    if (left <= 1e-6) return 0;
-    const was = [x,y], steps = Math.max(1,Math.ceil(go/.1)), du = (goal.x-x)/left*go/steps, dv = (goal.y-y)/left*go/steps;
-    for (let i=0; i<steps; i++) {
-      const u = x+du, v = y+dv;
-      if (goal.between || inside(u,y)) x = u;
-      if (goal.between || inside(x,v)) y = v;
-    }
-    return Math.hypot(x-was[0],y-was[1]);
-  }
-  // One step along the way to the goal: quick at first, slowing into the last metre, and giving up where it cannot get past.
-  function follow(dt) {
-    const left = Math.hypot(goal.x-x,goal.y-y);
-    if (goal.face !== undefined) angle += (goal.face-angle)*(1-Math.exp(-dt/(goal.slow ?? .28)));
-    // Down onto a seat, or up from it, in step with the way there.
-    if (goal.between) eyes = goal.eye+(goal.low-goal.eye)*(goal.from ? Math.min(1,left/goal.from) : 0);
-    goal.speed = Math.min((goal.speed ?? 0)+dt*(goal.between ? 3 : 7),goal.between ? 1.3 : 2.7,goal.passing ? 2.7 : .25+left*2.6);
-    const go = Math.min(left,goal.speed*dt);
-    goal.stuck = advance(go,left) < go*.3 ? goal.stuck+dt : 0;
-    if (goal.face !== undefined && Math.abs(goal.face-angle) >= .004) return;
-    if (left < (goal.passing ? .3 : .02) || !goal.between && goal.stuck > .25) arrive();
-  }
-  function arrive() {
-    if (goal.between) return settle();
-    const { arrived, speed } = goal;
-    goal = null;
-    arrived?.(speed);
-  }
-  // Somebody has just asked for less motion. A walk, sitting down or a ride that is under way ends at once where it was going.
-  function hurry() {
-    if (goal && !goal.between) {
-      if (inside(goal.x,goal.y)) [x,y] = [goal.x,goal.y];
-      angle = goal.face ?? angle;
-    }
-    if (goal) arrive();
-    if (trip) land(trip.up);
-    paint();
-  }
-  function start() {
-    if (!frame) {
-      last = performance.now();
-      frame = requestAnimationFrame(tick);
-    }
-  }
-  function clear() {
-    // A trip that is broken off, by another window for one, ends where it was going.
-    if (trip) land(trip.up);
-    // On the way into the lift they go back to where they waited for it: in the cab there is no floor to walk on.
-    if (goal?.aboard) Object.assign(goal,stood);
-    if (goal?.between) { goal.arrived = undefined; settle(); }
-    inputs.clear();
-    showTouches();
-    drag = goal = aim = null;
-    ahead = aside = turning = spin = nodding = 0;
-    cancelAnimationFrame(frame);
-    frame = 0;
-    // A blur or hidden tab drops held input without a release, so restart the idle fade here.
-    wake();
-  }
-  const controls = { ArrowUp:"up", ArrowDown:"down", ArrowLeft:"left", ArrowRight:"right",
-    KeyW:"up", KeyS:"down", KeyA:"a", KeyD:"d", PageUp:"rise", PageDown:"sink" };
-  function keyboard(e) {
-    if (!Object.hasOwn(controls,e.code)) return;
-    // A release always counts, even after focus moved to Render quality.
-    if (e.type === "keyup") return release(e.code);
-    if (e.target.tagName==="SELECT" || !active) return;
-    if (!e.metaKey && !e.ctrlKey && !e.altKey) {
-      e.preventDefault();
-      press(e.code,controls[e.code]);
-    }
-  }
-  dialog.addEventListener("keydown",keyboard,own);
-  dialog.addEventListener("keyup",keyboard,own);
-  window.addEventListener("blur",clear,own);
-  // Returning to the page redraws once, so Auto restores its stationary size
-  // even when the visitor does not move again.
-  let reading = false;
-  function regain() {
-    syncMotion();
-    if (active && !frame) paint();
-  }
-  document.addEventListener("visibilitychange",() => {
-    clear();
-    if (!document.hidden) regain();
-  },own);
-  window.addEventListener("focus",regain,own);
-  const directions = [...dialog.querySelectorAll("[data-walk]")];
-  function showTouches() {
-    const held = new Set([...inputs.values()].filter(input => input.touch && input.down).map(input => input.action));
-    for (const button of directions) button.classList.toggle("touch-held",held.has(button.dataset.walk));
-  }
-  for (const button of directions) {
-    button.onpointerdown = e => {
-      if (e.button!==0 || !active) return;
-      button.setPointerCapture(e.pointerId);
-      press(e.pointerId,button.dataset.walk);
-      if (e.pointerType==="touch") {
-        inputs.get(e.pointerId).touch = true;
-        showTouches();
-      }
-    };
-    // Keep capture on the original button so a slide cannot activate a room or tap the floor.
-    button.onpointermove = e => {
-      const input = inputs.get(e.pointerId);
-      if (!input?.touch || !input.down) return;
-      const over = document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-walk]");
-      const next = directions.includes(over) ? over.dataset.walk : null;
-      if (next === input.action) return;
-      if (next==="up" || next==="down") callOff();
-      input.action = next;
-      input.remaining = 0;
-      showTouches();
-    };
-    button.onpointerup = e => { release(e.pointerId); showTouches(); };
-    button.onpointercancel = button.onlostpointercapture = e => {
-      if (inputs.get(e.pointerId)?.down) inputs.delete(e.pointerId);
-      showTouches();
-    };
-    button.onclick = e => {
-      if (e.detail || !active) return;
-      press(button,button.dataset.walk);
-      release(button);
-    };
-  }
-  const tolerance = e => e.pointerType === "touch" ? 10 : 6;
-  canvas.onpointerdown = e => {
-    if (drag || e.button!==0) return;
-    canvas.setPointerCapture(e.pointerId);
-    spin = 0;
-    aim = null;
-    drag = { id:e.pointerId, x:e.clientX, y:e.clientY, stamp:e.timeStamp, rate:0, from:[e.clientX,e.clientY], turned:false, tilted:false };
-  };
-  canvas.onpointerup = e => {
-    // A finger rolls as it lifts, so a tap tolerates more vertical drift than sideways,
-    // and a finger more than a mouse.
-    const across = Math.abs(e.clientX-drag?.from[0]);
-    if (drag?.id !== e.pointerId) return;
-    if (!drag.turned && !drag.tilted && across < tolerance(e)) return tapped(e);
-    // Nearly level is meant to be level.
-    if (look && Math.abs(look) < .1) aim = 0;
-    // Let go mid-swing and the view coasts to a stop; held still first, it stays put.
-    if (!calm.matches && drag.turned && e.timeStamp-drag.stamp < 60) spin = Math.max(-2.6,Math.min(2.6,drag.rate));
-  };
-  canvas.onpointermove = e => {
-    if (!drag && e.pointerType === "mouse") {
-      const rect = canvas.getBoundingClientRect();
-      canvas.style.cursor = onDoor(e.clientX-rect.left,e.clientY-rect.top,rect) ? "pointer" : "";
-    }
-    if (drag?.id !== e.pointerId) return;
-    // A drag out and back ends where it began, but it turned the view: not a tap.
-    if (Math.abs(e.clientX-drag.from[0]) >= tolerance(e)) drag.turned = true;
-    // The picture follows the pointer up and down too, once the drag clearly means it.
-    if (!drag.tilted && Math.abs(e.clientY-drag.from[1]) >= 24) { drag.tilted = true; drag.y = e.clientY; }
-    if (drag.tilted) { tilt(look-(e.clientY-drag.y)*2/canvas.clientHeight); drag.y = e.clientY; }
-    const swing = (drag.x-e.clientX)*3/canvas.clientWidth, gap = Math.max(1,e.timeStamp-drag.stamp)/1000;
-    angle += swing;
-    if (drag.turned && goal) goal.face = undefined;
-    drag.rate += (swing/gap-drag.rate)*Math.min(1,gap/.05);
-    drag.stamp = e.timeStamp;
-    drag.x = e.clientX;
-    start();
-  };
-  canvas.onlostpointercapture = e => { if (drag?.id === e.pointerId) { drag = null; start(); } };
-  // Phones drop the GPU context when the tab is backgrounded or memory runs short. Retire this view;
-  // the museum builds a fresh one the next time a room is chosen.
-  canvas.addEventListener("webglcontextlost",() => retire("lost"),own);
-  dialog.querySelector(".quality").addEventListener("change",()=>paint(),own);
-  // Retiring swaps this canvas for the guide's. Within the observer's callback that resizes what is being
-  // observed, which browsers report as an uncaught error, so it waits for the next frame. Leaving, or
-  // drawing again, calls it off: this same view may be open and well by then.
-  let failing;
-  const resized = new ResizeObserver(() => {
-    let drawn = true;
-    const later = reason => { drawn = false; failing = requestAnimationFrame(()=>retire(reason)); };
-    paint(0,later);
-    // A page that hangs in a room is set again, for the shape that has just been drawn.
-    if (active && drawn && opened[room]?.reshaped()) paint(0,later);
-  });
-  resized.observe(canvas);
-  function dispose() {
-    active = false;
-    cancelAnimationFrame(failing);
-    clear();
-    life.abort();
-    resized.disconnect();
-    locator.remove();
-    card.remove();
-    pin.remove();
-    mark.remove();
-    canvas.remove();
-    // The buttons belong to the page and outlive this view. What they still called would keep all of it in memory.
-    for (const button of [pause,feed,play,sail,gaze,rest,identify,...directions]) {
-      button.onclick = button.onpointerdown = button.onpointermove = button.onpointerup = null;
-      button.onpointercancel = button.onlostpointercapture = null;
-    }
-    draw.close();
-  }
-  // The page learns of the failure first, while this view can still leave its room properly.
-  function retire(reason) {
-    unavailable(reason);
-    dispose();
-  }
-  canvas.hidden = true;
-  dialog.prepend(canvas,mark);
-  // What the buttons say in this room, and what of the room is at rest.
-  function furnish() {
-    pause.hidden = room < 0;
-    const own = opened[room]?.buttons;
-    identify.hidden = own ? !own.identify : room!==6 && room!==7;
-    identify.textContent = own?.identify?.[0] ?? "Identify";
-    if (own) identify.removeAttribute("aria-label");
-    else identify.setAttribute("aria-label",room===7 ? "Identify the next thing in view" : "Identify the next species");
-    chosen = asked = undefined;
-    sign = placard.map(part => part.textContent);
-    named.clear();
-    guide = selected = -1;
-    draw.choose(-1);
-    draw.begin(null);
-    performed = null;
-    if (acts[room]) play.textContent = acts[room].label;
-    if (room===9) play.textContent = "Use the computer";
-    if (own?.play) play.textContent = own.play[0];
-    feed.textContent = own?.feed?.[0] ?? (room===9 ? "Touch the water" : "Feed the koi");
-    sail.textContent = own?.sail?.[0] ?? "Use the computer";
-    canvas.setAttribute("aria-label",room<0 ? "Rotunda" : dialog.querySelector("strong").textContent);
-    syncMotion();
-  }
-  return {
-    dispose, prepare, takeLift,
-    diagram:() => opened[room]?.diagram?.(),
-    // Back out of a room upstairs, on to the gallery in front of its door.
-    backUpstairs() {
-      const { turn, stand } = upper.portals.find(portal => portal.room===room);
-      clear();
-      seat = null;
-      eyes = standing;
-      [x,y,angle] = [stand*Math.sin(turn),stand*Math.cos(turn),turn+Math.PI];
-      draw.hoist.splice(0,3,...journey(true,99).hoist);
-      ground = lift.up;
-      tilt(0);
-      locator.reset();
-      room = 10;
-      furnish();
-      paint();
-      if (active && !calm.matches) canvas.animate([{opacity:0},{opacity:1}],{duration:520,easing:"cubic-bezier(.3,0,.2,1)"});
-      wake();
-    },
-    // While a visitor reads beside it, the room keeps the moment it was left at.
-    hold(on) {
-      if (reading === on) return;
-      reading = on;
-      if (on) { callOff(); clear(); }
-      else regain();
-    },
-    enter(index,near,destination) {
-      // A ride that is left half way does not end where it was going.
-      trip = expected = null;
-      clear();
-      seat = null;
-      eyes = standing;
-      locator.reset();
-      room = destination;
-      ground = 0;
-      draw.hoist.splice(0,3,0,1,0);
-      furnish();
-      const { turn, stand } = bays[index];
-      angle = turn;
-      x = near ? stand*Math.sin(angle) : 0;
-      y = near ? stand*Math.cos(angle) : 0;
-      const stop = opened[room]?.stop ?? (room===6 ? arrival : -4.4);
-      if (room >= 0) {
-        x = angle = 0;
-        // With motion on, the visitor walks in from the door.
-        y = calm.matches ? stop : -5.8;
-      }
-      tilt(0);
-      gaze.hidden = false;
-      active = true;
-      syncMotion();
-      canvas.hidden = false;
-      opened[room]?.enter(paused);
-      if (room===10) [x,y,angle] = [lift.x,lift.y,lift.turn];
-      if (room===10 && calm.matches) land(true);
-      else if (room===10) setOff(true);
-      paint();
-      // The room comes up out of the dark, like eyes adjusting at the door.
-      if (active && !calm.matches) {
-        canvas.animate([{opacity:0},{opacity:1}],{duration:520,easing:"cubic-bezier(.3,0,.2,1)"});
-        if (room >= 0 && room!==10) walkTo({ x:0, y:stop });
-      }
-      wake();
-    },
-    exit() {
-      card(-1,0);
-      pause.hidden = identify.hidden = feed.hidden = play.hidden = sail.hidden = gaze.hidden = pin.hidden = mark.hidden = true;
-      clearTimeout(idle);
-      dialog.classList.remove("observing","by-foot");
-      active = false;
-      trip = expected = null;
-      cancelAnimationFrame(failing);
-      clear();
-      seat = null;
-      eyes = standing;
-      rest.hidden = true;
-      dialog.classList.remove("seated");
-      canvas.hidden = true;
-      draw.rest();
-    }
-  };
-}
+${Ka}
+void main() { if (undrawn(world,phase,material)) discard; }`;export async function renderer(t,v,z,C){const D=t.getContext("webgl2",{antialias:!1,alpha:!1});if(!D)throw Error("WebGL 2 unavailable");const _=Co(D),x=["murals.webp?v=817b200b74","moonless.webp?v=c09d29d0f5","signs.webp?v=865bf177d2"],u=x.map(()=>new Image),$=()=>{for(const g of u)g.removeAttribute("src")};try{C.throwIfAborted(),C.addEventListener("abort",$,{once:!0}),x.forEach((f,d)=>{u[d].src=new URL(f,import.meta.url)});const g=await Fn(D,t,v,z,C,u);return C.throwIfAborted(),g.close=_,g}catch(g){throw $(),_(),g}finally{C.removeEventListener("abort",$)}}async function Fn(t,v,z,C,D,_){const x=(n,h)=>[An,Rn].map(k=>k.replace(`
+`,`
+#define hall (`+n+`)
+#define part (`+h+`)
+`));for(const n of[x(-1,-1),x(-1,3),oi,pi,kn,xi,bi,Ai,yn,$i,Bi])Rt(t,...n);const u=await fetch(new URL("rotunda.bin?v=55d413daa3",import.meta.url),{signal:D}).then(n=>{if(!n.ok)throw Error("Missing room geometry");return n.arrayBuffer()}).catch(n=>{throw Object.assign(Error("The rooms did not download",{cause:n}),{again:!0})}),$=4+8*new DataView(u).getUint32(0,!0);if($>=u.byteLength||(u.byteLength-$)%6)throw Error("Invalid mesh");const g=new Map,f={program:null};function d(n,h,k){let y=g.get(n+"/"+h);if(!y){const[M,L]=x(n,h),R=Ca(t,M,L);y={program:R};for(const F of["eye","stature","scale","dial","wallClock","clockTime","lift","koi","fed","since","heads","mail","posted","fleet","hoist"])y[F]=t.getUniformLocation(R,F);t.useProgram(R);for(const[F,G]of[["medal",0],["paintings",1],["shade",2],["grains",5],["grown",12],["lettering",15]])t.uniform1i(t.getUniformLocation(R,F),G);if(t.uniform4f(t.getUniformLocation(R,"sunFrame"),...k),h===0){const F=G=>{const E={program:Ca(t,M,G)};for(const I of["eye","stature","scale","wallClock","clockTime","lift","since","heads","mail","fleet"])E[I]=t.getUniformLocation(E.program,I);return E};y.outline=F(oo),(n===0||n===4)&&(y.drawing=F(io(n))),t.useProgram(R)}g.set(n+"/"+h,y)}return f.program=y.program,t.useProgram(y.program),y}t.enable(t.DEPTH_TEST),t.clearColor(.045,.06,.13,1);const m=t.createBuffer();t.bindBuffer(t.ARRAY_BUFFER,m);const B=new Int16Array(u,4,($-4)/2),J=Qo(),b=welded(J),q=new Int16Array(B.length+b.vertices.length);q.set(B),q.set(b.vertices,B.length),t.bufferData(t.ARRAY_BUFFER,q,t.STATIC_DRAW),t.vertexAttribPointer(0,4,t.SHORT,!1,0,0),t.enableVertexAttribArray(0);const l=t.createBuffer();t.bindBuffer(t.ELEMENT_ARRAY_BUFFER,l);const S=new Uint16Array(u,$),oe=new Uint16Array(S.length+b.index.length),ie=n=>[0,1,2].every(h=>B[4*S[n+h]+2]>8600)&&ye(n)>.5,ye=n=>{const[h,k,y]=[0,1,2].map(F=>[...B.subarray(4*S[n+F],4*S[n+F]+3)]),[M,L]=[k,y].map(F=>F.map((G,E)=>G-h[E])),R=[M[1]*L[2]-M[2]*L[1],M[2]*L[0]-M[0]*L[2],M[0]*L[1]-M[1]*L[0]];return Math.abs(R[2])/(Math.hypot(...R)||1)},[ne,fe,Re]=[[],[],[]],ae=n=>[0,1,2].some(h=>B[4*S[n+h]+2]>8560);for(let n=0;n<S.length;n+=3)(ie(n)?fe:ae(n)?Re:ne).push(...S.subarray(n,n+3));const p=ne.length;ne.push(...Re),S.set(ne),S.set(fe,ne.length),oe.set(S),oe.set(b.index.map(n=>n+B.length/4),S.length),t.bufferData(t.ELEMENT_ARRAY_BUFFER,oe,t.STATIC_DRAW);const j=[];for(let n=0,h;n<ne.length;n=h){let k=1/0,y=-1/0,M=1/0,L=-1/0;h=Math.min(n+384,n<p?p:ne.length);for(let R=n;R<h;R++){const F=4*oe[R],G=q[F]*.001,E=q[F+1]*.001;k=Math.min(k,G),y=Math.max(y,G),M=Math.min(M,E),L=Math.max(L,E)}j.push({start:n,end:h,x:(k+y)/2,y:(M+L)/2,r:Math.hypot(y-k,L-M)/2})}function A(n,h,k,y,M){const L=Math.sin(k),R=Math.cos(k),F=Math.hypot(1,y),G=M?ne.length:p;let E=0;t.enable(t.CULL_FACE);for(const I of j){if(I.start>=G)break;const P=I.x-n,H=I.y-h;P*L+H*R+I.r*F>=Math.abs(P*R-H*L)*y||(I.start>E&&t.drawElements(t.TRIANGLES,I.start-E,t.UNSIGNED_SHORT,2*E),E=I.end)}E<G&&t.drawElements(t.TRIANGLES,G-E,t.UNSIGNED_SHORT,2*E),t.disable(t.CULL_FACE),t.drawElements(t.TRIANGLES,b.index.length,t.UNSIGNED_SHORT,2*S.length)}function X(n){const h=t.createTexture();return t.bindTexture(t.TEXTURE_2D,h),t.texParameteri(t.TEXTURE_2D,t.TEXTURE_MIN_FILTER,t.LINEAR_MIPMAP_LINEAR),t.pixelStorei(t.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!0),t.texImage2D(t.TEXTURE_2D,0,t.RGBA,t.RGBA,t.UNSIGNED_BYTE,n),t.pixelStorei(t.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!1),t.generateMipmap(t.TEXTURE_2D),h}const K=z.map(X);await new Promise((n,h)=>{const k=()=>h(D.reason);if(D.aborted)return k();D.addEventListener("abort",k,{once:!0}),Promise.all(_.map(y=>y.decode())).then(n,h).finally(()=>D.removeEventListener("abort",k))});const U=document.createElement("canvas"),{width:se,height:re}=_[0],he=U.getContext("2d");U.width=se,U.height=2*re;for(const[n,h]of[[_[0],0],[_[0],re],[_[1],re]])he.drawImage(n,0,h);t.activeTexture(t.TEXTURE1),t.bindTexture(t.TEXTURE_2D,t.createTexture()),t.texParameteri(t.TEXTURE_2D,t.TEXTURE_MIN_FILTER,t.NEAREST),t.texParameteri(t.TEXTURE_2D,t.TEXTURE_MAG_FILTER,t.NEAREST),t.texImage2D(t.TEXTURE_2D,0,t.RGBA,t.RGBA,t.UNSIGNED_BYTE,U),t.activeTexture(t.TEXTURE15),t.bindTexture(t.TEXTURE_2D,t.createTexture()),t.texParameteri(t.TEXTURE_2D,t.TEXTURE_MIN_FILTER,t.LINEAR_MIPMAP_LINEAR),t.texImage2D(t.TEXTURE_2D,0,t.RGBA,t.RGBA,t.UNSIGNED_BYTE,_[2]),t.generateMipmap(t.TEXTURE_2D),t.activeTexture(t.TEXTURE0);const me=Sn();t.activeTexture(t.TEXTURE5),t.bindTexture(t.TEXTURE_2D,t.createTexture()),t.texImage2D(t.TEXTURE_2D,0,t.RGBA,256,256,0,t.RGBA,t.UNSIGNED_BYTE,me),t.generateMipmap(t.TEXTURE_2D),t.activeTexture(t.TEXTURE12),t.bindTexture(t.TEXTURE_2D,t.createTexture()),t.texImage2D(t.TEXTURE_2D,0,t.RGBA,Ha,Ha,0,t.RGBA,t.UNSIGNED_BYTE,wi()),t.generateMipmap(t.TEXTURE_2D),t.activeTexture(t.TEXTURE0+Ko),t.bindTexture(t.TEXTURE_3D,t.createTexture()),t.pixelStorei(t.UNPACK_ALIGNMENT,1),t.texImage3D(t.TEXTURE_3D,0,t.R8,ua.size,ua.size,ua.frames,0,t.RED,t.UNSIGNED_BYTE,zi()),t.pixelStorei(t.UNPACK_ALIGNMENT,4),t.texParameteri(t.TEXTURE_3D,t.TEXTURE_MIN_FILTER,t.LINEAR_MIPMAP_LINEAR),t.generateMipmap(t.TEXTURE_3D),t.activeTexture(t.TEXTURE0);const je=Yo(t,f),W=Wo(t,f),ue=Ho(t,f),Fe=ai(t,f),ke=gn(t,f),Qe=vi(t,f),$e=yi(t,f),Et=Ti(t,f),Ne=xn(t,f),V=_i(t),pt=Ui(t,f),rt=Pi(t,f),st=[0,1,0];let ee=null,Me,Je=null,Ee=-1;const lt=t.createBuffer(),Kt=t.createBuffer(),zt=t.createBuffer();let Ye=-1,et=0,ze=0,tt,Pe;const Be=document.querySelector(".rotunda .quality"),pe=frameBudget(),wt=Math.min(4096,t.getParameter(t.MAX_TEXTURE_SIZE),t.getParameter(t.MAX_RENDERBUFFER_SIZE));function we(n,h,k,y){const M=v.clientWidth,L=v.clientHeight,R=Math.min(2,devicePixelRatio),F=pe.sample(n,M,L,R,h,k,y),G=h?R:3840/Math.max(M,L),E=Math.min(G,F/Math.max(M,L),Math.sqrt(8294400/(M*L)),wt/Math.max(M,L)),[I,P]=bufferSize(M,L,E);return(I!==v.width||P!==v.height)&&(v.width=I,v.height=P,pe.resetSamples()),[I,P]}function Te(n,h,k){return n<0?[Math.min(h*1.65,k*1.22),Xt.gallery]:[Math.min(h*(n===6?1.64:1.24),k*1.16),n===6?Xt.tank:n===7?Xt.garden:Xt.gallery]}function at(n,h,k,y,M,L,R,F,G){const[E,I]=Te(y,R,F),P=Math.max(-.9,Math.min(1.05,ao+(y===7?.27*si(n,h):0)+L)),H=Je!==null&&M-Je<Ie[y]?.lasts?M-Je:-1,Z=y===0||y===4;y!==Ye&&Z&&(Pe=Va(y,C));const N=y===8&&rn(M,H);return{x:n,y:h,angle:k,room:y,time:M,w:R,h:F,frame:I,lift:P,since:H,mail:N,hands:ha(y)&&ma(),camera:[n,h,Math.sin(k),Math.cos(k),G],zoom:[E/R,E/F],lead:H>=0&&Z&&Ii(y,Pe,H),filled:N&&sn(M,H),planes:y===1&&un(M),fish:y===7&&ke.at(M,Me,I)}}function Se(n,h,k=h.room){const{time:y,frame:M,lift:L,since:R,camera:F,zoom:G,lead:E,mail:I,filled:P,planes:H,fish:Z}=h,N=d(k,n,M);if(t.uniform2f(N.scale,...G),t.uniform1f(N.lift,L),t.uniform4f(N.eye,...F.slice(0,4)),t.uniform1f(N.stature,F[4]),t.uniform4f(N.dial,0,0,0,0),t.uniform1f(N.clockTime,y),h.hands&&t.uniform2f(N.wallClock,...h.hands),t.uniform1f(N.since,R),N.hoist&&t.uniform3f(N.hoist,...st),E&&t.uniform3fv(N.heads,E),I&&(t.uniform4fv(N.mail,I),t.uniform4fv(N.posted,P)),H&&t.uniform4fv(N.fleet,H),Z){const te=Me&&y-Me.at<En;t.uniform4fv(N.koi,Z),t.uniform4f(N.fed,...te?[Me.x,Me.y,y-Me.at,1]:[0,0,0,0])}return N}function _t(n){const h=[];let k=Zo(n,C,h);ze=k.length/4-k.solid,h.length&&(k=Ht(k,Fe.plant(h)),t.bindBuffer(t.ARRAY_BUFFER,lt));const y=inParts(k.subarray(0,k.length-4*ze),n),M=ze?Ht(y.mesh,k.subarray(-4*ze)):y.mesh,{vertices:L,normals:R,index:F}=welded(M,ki(M));t.bindBuffer(t.ARRAY_BUFFER,zt),t.bufferData(t.ARRAY_BUFFER,R,t.STATIC_DRAW),t.bindBuffer(t.ARRAY_BUFFER,lt),t.bufferData(t.ARRAY_BUFFER,L,t.STATIC_DRAW),t.bufferData(t.ELEMENT_ARRAY_BUFFER,F,t.STATIC_DRAW),et=k.length/4-ze,tt=y.ends.map((G,E)=>{const I=E?y.ends[E-1]:0;return{start:I,count:G-I,chunks:xa(n)?roomChunks(y.mesh.subarray(4*I,4*G)):null}}),g.has(n+"/0")||(Rt(t,x(n,0)[0],oo),(n===0||n===4)&&Rt(t,x(n,0)[0],io(n)),tt.forEach((G,E)=>{(G.count||!E)&&Rt(t,...x(n,E))})),Ye=n}function ot(n){n>=0?(t.bindBuffer(t.ARRAY_BUFFER,lt),t.bindBuffer(t.ELEMENT_ARRAY_BUFFER,Kt),n!==Ye&&_t(n),t.vertexAttribPointer(0,4,t.FLOAT,!1,0,0),t.bindBuffer(t.ARRAY_BUFFER,zt),t.enableVertexAttribArray(1),t.vertexAttribPointer(1,4,t.BYTE,!0,0,0)):(t.disableVertexAttribArray(1),t.vertexAttrib4f(1,0,0,0,0),t.bindBuffer(t.ARRAY_BUFFER,m),t.bindBuffer(t.ELEMENT_ARRAY_BUFFER,l),t.vertexAttribPointer(0,4,t.SHORT,!1,0,0))}const vt=n=>{n>=0?t.drawElements(t.TRIANGLES,et,t.UNSIGNED_INT,0):t.drawElements(t.TRIANGLES,S.length+J.solid,t.UNSIGNED_SHORT,0)};function ct(n){const{x:h,y:k,angle:y,room:M,time:L,frame:R,lift:F,since:G,camera:E,zoom:I,lead:P,mail:H,planes:Z}=n,N=d(M,0,R),te=P?N.drawing:N.outline;function Ke({start:Le,count:qe,chunks:_e}){_e?visibleRanges(_e,h,k,y,I[0],(Ce,Bt)=>t.drawElements(t.TRIANGLES,Bt,t.UNSIGNED_INT,4*(Le+Ce))):t.drawElements(t.TRIANGLES,qe,t.UNSIGNED_INT,4*Le)}t.useProgram(te.program),t.uniform4f(te.eye,...E.slice(0,4)),t.uniform1f(te.stature,E[4]),t.uniform2f(te.scale,...I),t.uniform1f(te.clockTime,L),n.hands&&t.uniform2f(te.wallClock,...n.hands),t.uniform1f(te.lift,F),t.uniform1f(te.since,G),P&&t.uniform3fv(te.heads,P),H&&t.uniform4fv(te.mail,H),Z&&t.uniform4fv(te.fleet,Z),t.colorMask(!1,!1,!1,!1),tt.forEach(Ke),t.colorMask(!0,!0,!0,!0),t.depthMask(!1),t.depthFunc(t.LEQUAL),tt.forEach((Le,qe)=>{Le.count&&(Se(qe,n),Ke(Le))}),t.depthFunc(t.LESS),t.depthMask(!0)}function De(n,h){t.enable(t.BLEND),n(),t.depthMask(!1),h(),t.depthMask(!0),t.disable(t.BLEND)}const ft=()=>t.blendFuncSeparate(t.ONE,t.ONE_MINUS_SRC_ALPHA,t.ZERO,t.ONE);function We(n,h,k){const{x:y,y:M,angle:L,time:R,w:F,h:G,lift:E,camera:I,zoom:P}=n,H=k&&pe.light,Z=ni(Fe.at(R));W(F,G,[y,M,L,E,I[4]].join(","),()=>ct(n),I,P,E,R,Z,h),Fe(R,I,P,E,Ee,Z,H),$e(R,I,P,E),De(ft,()=>{Et(R,I,P,E,G,H),Fe.film(R,I,P,E,Ee),Qe(R,I,P,E)})}function ve(n){ct(n),ke.draw(n.time,n.camera,n.zoom,n.frame,Ee,Me,n.lift),Se(2,n),De(()=>t.blendFuncSeparate(t.SRC_ALPHA,t.ONE_MINUS_SRC_ALPHA,t.ZERO,t.ONE),()=>{t.drawElements(t.TRIANGLES,ze,t.UNSIGNED_INT,4*et),ke.film(Ee)})}function dt(n){ct(n),n.room===3&&pt.draw(n.time,n.camera,n.zoom,n.lift),n.planes&&De(()=>t.blendFunc(t.ONE,t.ONE),()=>Ne(n.time,n.camera,n.zoom,n.lift,n.h,n.planes))}function de(n){Se(3,n);const h=()=>{t.enable(t.CULL_FACE),t.drawElements(t.TRIANGLES,fe.length,t.UNSIGNED_SHORT,2*ne.length),t.disable(t.CULL_FACE)};t.depthMask(!1),h(),t.depthMask(!0),Pt(n.x,n.y,n.angle,n.zoom[0],Se(-1,n).dial,!0),t.colorMask(!1,!1,!1,!1),h(),t.colorMask(!0,!0,!0,!0),De(ft,()=>rt(n.camera,n.zoom,n.lift,st))}function Ut(n){ee.bind(),Se(3,n,10),t.depthMask(!1),ee.vault(),t.depthMask(!0),ot(-1);const{dial:h}=Se(-1,n);Pt(n.x,n.y,n.angle,n.zoom[0],h,!1),ee.bind(),ee.draw(),De(ft,()=>ee.signs(h)),t.uniform4f(h,0,0,0,0),ot(-1),De(ft,()=>rt(n.camera,n.zoom,n.lift,st))}function xt(n,h){V.draw(n,h),h&&ue.end({scale:n.zoom,lift:n.lift,eye:n.camera,time:n.time,pools:!1,polish:0,floor:0,deep:!1,sea:!1})}const He={};function Vt(n,h,k){const y=He[n.room],M=y.sheen??0;y.draw(n,h,k),h&&ue.end({scale:n.zoom,lift:n.lift,eye:n.camera,time:n.time,pools:!1,polish:M,floor:0,deep:k&&M>0,sea:!1})}function $t(n,h,k,y){n===6?We(h,k,y):n===7?ve(h):n>=0?dt(h):h.above?Ut(h):de(h)}function Nt(n,h,{w:k,h:y,auto:M,deep:L,time:R}){const F=ue.begin(k,y,!M||pe.effects);t.bindFramebuffer(t.FRAMEBUFFER,F),t.viewport(0,0,k,y),t.clear(t.COLOR_BUFFER_BIT|t.DEPTH_BUFFER_BIT),$t(n,h,F,M),F&&ue.end({scale:h.zoom,lift:h.lift,eye:h.camera,time:R,pools:n===7,polish:In[n+1],floor:n===5?.02:0,deep:L,sea:n===6&&L})}const xe=(n,h,k,y,M,L,R,F,G=0,E=it)=>{if(!v.clientWidth||!v.clientHeight)return;const I=y===10,P=I?-1:y,H=Be.value==="auto",[Z,N]=we(P,H,L||F,R),te=Object.assign(at(n,h,k,P,M,G,Z,N,E),{above:I}),{frame:Ke,lift:Le,zoom:qe}=te,_e=P<0?-1:0,Ce=!H||pe.deep;if(xe.view={x:n,y:h,angle:k,sx:qe[0],sy:qe[1],time:M,lift:Le,eye:E},P===9)return xt(te,ue.begin(Z,N,!H||pe.effects));if(He[P])return Vt(te,ue.begin(Z,N,!H||pe.effects),Ce);ot(P),Se(_e,te),je(P,()=>vt(P),Ke,P===7&&!Ce?0:M,te.since),Nt(P,te,{w:Z,h:N,auto:H,deep:Ce,time:M}),d(P,_e,Ke)};function Pt(n,h,k,y,M,L){A(n,h,k,y,L),De(ft,()=>K.forEach((R,F)=>{t.uniform4f(M,ut[F].x,ut[F].y,ut[F].z,ut[F].size),t.bindTexture(t.TEXTURE_2D,R),t.drawArrays(t.TRIANGLE_STRIP,0,4)})),t.uniform4f(M,0,0,0,0)}return xe.raise=({upperModel:n,lidCorners:h,plaques:k})=>{if(ee)return;const y=welded(Jo(n)),[M,L]=[t.createBuffer(),t.createBuffer()],R=y.index.length-h;Rt(t,...x(10,3));const F=k.map(E=>{const I=Object.assign(document.createElement("canvas"),{width:1024,height:1024});return E.draw(I.getContext("2d"),1024),{...E,texture:X(I)}}),G=()=>{t.bindBuffer(t.ARRAY_BUFFER,M),t.bindBuffer(t.ELEMENT_ARRAY_BUFFER,L),t.vertexAttribPointer(0,4,t.SHORT,!1,0,0)};G(),t.bufferData(t.ARRAY_BUFFER,new Int16Array(y.vertices),t.STATIC_DRAW),t.bufferData(t.ELEMENT_ARRAY_BUFFER,y.index,t.STATIC_DRAW),ee={bind:G,draw:()=>t.drawElements(t.TRIANGLES,R,t.UNSIGNED_INT,0),vault:()=>t.drawElements(t.TRIANGLES,h,t.UNSIGNED_INT,4*R),signs(E){for(const{x:I,y:P,z:H,size:Z,texture:N}of F)t.uniform4f(E,I,P,H,Z),t.bindTexture(t.TEXTURE_2D,N),t.drawArrays(t.TRIANGLE_STRIP,0,4)}},ot(Ye>=0?Ye:-1)},xe.furnish=(n,h)=>He[n]??=h(t),xe.hoist=st,xe.rest=()=>{ue.release(),W.release(),V.release(),v.width=v.height=1},xe.choose=n=>{Ee=n},xe.light=()=>pe.light,xe.poses=()=>Ye===7?ke.poses:Fe.poses(),xe.begin=n=>{Je=n},xe.waves=V,xe.helm=pt,xe.feed=(n,h,k)=>{Me=Mn(n,h,k,Me)},xe}function Sn(){const v=new Uint8Array(262144);let z=1741;const C=()=>(z=z*16807%2147483647)/2147483647,D=[4,8,16,32,64].map(x=>({cells:x,at:Float32Array.from({length:x*x},C)}));function _(x,u,$){const{cells:g,at:f}=D[x],d=(u*g%g+g)%g,m=($*g%g+g)%g,B=d|0,J=m|0;let b=d-B,q=m-J;b*=b*(3-2*b),q*=q*(3-2*q);const l=J*g,S=(J+1)%g*g,oe=(B+1)%g,ie=f[l+B]+(f[l+oe]-f[l+B])*b,ye=f[S+B]+(f[S+oe]-f[S+B])*b;return ie+(ye-ie)*q}for(let x=0;x<256;x++)for(let u=0;u<256;u++){const $=4*(x*256+u),g=u/256,f=x/256,d=g*2*Math.PI,m=f*2*Math.PI,B=Math.sin(4*d+3*m+1.4*Math.sin(3*m-d)+.57*Math.sin(9*d+7*m));v[$]=128+80*B+25*Math.cos(11*m+4*d),v[$+1]=128+76*Math.cos(12*d-9*m+3*B)+44*Math.sin(9*m),v[$+2]=255*(.55*C()+.45*_(4,g,f));const J=g+.17*(_(1,g,f)-.5)+.06*(_(3,g,f)-.5),b=f+.17*(_(1,g+.37,f+.61)-.5)+.06*(_(3,f,g)-.5),q=1-Math.abs(2*(.62*_(0,J,b)+.38*_(2,J,b))-1),l=1-Math.abs(2*_(2,b,J)-1),S=Math.max(0,_(1,g+.13,f+.71)*1.7-.45);v[$+3]=255*Math.min(1,q**22*S+.4*l**30*S)}return v}export const throughGlass=(t,v,z,C)=>hi(t.x,t.y,v,z,C,t.eye);function Ht(t,v){const z=new Float32Array(t.length+v.length);return z.set(t),z.set(v,t.length),z}export function partOf(t,v){const z=Math.floor(t);return z===6||z===9||z===11&&(v===3||v===7)?2:v===8&&z===36||v===7&&(z>=22&&z<=24||z===29||z===30)?1:0}export function inParts(t,v){const z=[0,1,2].map(D=>{const _=new Float32Array(t.length);let x=0;for(let u=0;u<t.length;u+=12)partOf(t[u+3],v)===D&&(_.set(t.subarray(u,u+12),x),x+=12);return _.subarray(0,x)});let C=0;return{mesh:Ht(Ht(z[0],z[1]),z[2]),ends:z.map(D=>C+=D.length/4)}}export function welded(t,v){const z=t.length/4,C=new Uint32Array(t.buffer,t.byteOffset,t.length),D=v?new Uint32Array(v.buffer):new Uint32Array(z);let _=1024;for(;_<z*1.5;)_*=2;const x=new Int32Array(_).fill(-1),u=new Uint32Array(z),$=new Float32Array(t.length),g=new Uint32Array($.buffer),f=new Uint32Array(z);let d=0;for(let m=0;m<t.length;m+=4){const B=C[m],J=C[m+1],b=C[m+2],q=C[m+3],l=D[m/4];let S=Math.imul(B,73856093)^Math.imul(J,19349663)^Math.imul(b,83492791)^Math.imul(q,2654435761)^Math.imul(l,1597334677);S=Math.imul(S^S>>>15,2246822519);let oe=(S^S>>>13)&_-1;for(;;){const ie=x[oe];if(ie<0){x[oe]=d,$.set(t.subarray(m,m+4),4*d),f[d]=l,u[m/4]=d++;break}if(g[4*ie]===B&&g[4*ie+1]===J&&g[4*ie+2]===b&&g[4*ie+3]===q&&f[ie]===l){u[m/4]=ie;break}oe=oe+1&_-1}}return{vertices:$.subarray(0,4*d),normals:new Int8Array(f.buffer,0,4*d),index:u}}export function roomChunks(t){const v=[];for(let z=0;z<t.length;z+=1536){const C=Math.min(t.length,z+1536);let D=1/0,_=-1/0,x=1/0,u=-1/0;for(let $=z;$<C;$+=4)D=Math.min(D,t[$]),_=Math.max(_,t[$]),x=Math.min(x,t[$+1]),u=Math.max(u,t[$+1]);v.push({start:z/4,end:C/4,x:(D+_)/2e3,y:(x+u)/2e3,radius:Math.hypot(_-D,u-x)/2e3+.35})}return v}export function visibleRanges(t,v,z,C,D,_){const x=Math.sin(C),u=Math.cos(C),$=Math.hypot(1,D);let g=0,f=0;for(const d of t){const m=d.x-v,B=d.y-z;m*x+B*u+d.radius*$<Math.abs(m*u-B*x)*D&&(g<d.start&&_(g,d.start-g),g=d.end),f=d.end}g<f&&_(g,f-g)}export function frameBudget(){let t=[],v,z,C,D=0,_=0,x=0,u=3840,$=0,g=0,f=null,d=null,m=null,B=!1,J=0;const b=[];function q(A,X,K,U,se){t=[A,X,K,U,se],z=Math.min(Math.max(X,K)*U,3840,Math.max(X,K)*Math.sqrt(5e6/(X*K))),v=Math.min(Math.max(1920,x),z),C=Math.min(v,Math.max(X,K),1e3),$=g=_=D=J=0,j.light=!1,f&&(f={...f,limit:v,light:!1}),d=m=null,B=!1,j.resetSamples()}const l=()=>({limit:v,deep:j.deep,effects:j.effects,light:j.light}),S=A=>{v=A.limit,j.deep=A.deep,j.effects=A.effects,j.light=A.light};function oe(A,X){const K=X<=.05;if(K&&j.deep)j.deep=!1;else if(K&&j.effects)j.effects=!1;else{j.effects=j.deep=!1,A===6&&(v<=480||!K)&&(j.light=!0);const U=Math.max(.5,Math.min(.74,Math.sqrt(.018/X)));v=Math.max(Math.min(v,K?C:352),Math.round(v*U)),x=0}}function ie(A){return!m||A>=m.median*1.15?!1:(J=A,f=d=m=null,!0)}function ye(A){return!f||g||m||j.effects||A>.05||v>C?!1:(++$>=8&&!B&&Re(A),!0)}function ne(A){return(!d||A<d.median*.88)&&(d={...l(),median:A}),A>=.1||v>d.limit*.742?!1:(S(d),J=A,f=d=null,!0)}function fe(A,X){if(!(ie(X)||ye(X)))if($=0,g)v=u=g,g=0;else if(m)u=Math.max(m.limit,f.limit*.8),S(m),f=d=m=null,B=!0;else{if(X<J*1.3)return;X<=.05&&v>1920?(v=u=1920,x=0):ne(X)||(f??=l(),oe(A,X))}}function Re(A){$=0,m={...l(),median:A},S(f)}function ae(A){if(d=null,J=0,++$<8)return;if($=0,g){x=v,g=0;return}if(m){f=m=null;return}if(f&&!B)return Re(A);if(!j.deep&&v>=1920)return;const X=Math.min(v*1.25,z,u);X>v*1.02&&(g=v,v=Math.round(X))}const p=()=>b.length===12||b.length===4&&Math.min(...b)>.05||b.length===2&&Math.min(...b)>=.15,j={light:!1,effects:!0,deep:!0,resetSamples(){b.length=0},sample(A,X,K,U,se,re,he){if([A,X,K,U,se].some((me,je)=>me!==t[je])&&q(A,X,K,U,se),!se||!re)return this.resetSamples(),3840;if(he>0&&(b.push(he),_+=he,D=he>=.15?D+1:0),D>=3&&(this.effects||this.deep)&&(f??=l(),this.effects=this.deep=!1),p()){b.sort((je,W)=>je-W);const me=b[b.length>>1];me<=.021?ae(me):(me<=.05||me>=.15||_>=.6)&&fe(A,me),this.resetSamples()}return v}};return j}export function bufferSize(t,v,z){let C=Math.max(1,Math.round(t*z)),D=Math.max(1,Math.round(v*z));return C*D>8294400&&(C=Math.max(1,Math.floor(t*z)),D=Math.max(1,Math.floor(v*z))),[C,D]}const In=[.62,.55,.5,.6,.16,.5,.62,.6,.1,.58,0,.62],no={11:async(...t)=>(await import("./starroom.js?v=dbd4564f3f")).starroom(...t),12:async(...t)=>(await import("./mirrorroom.js?v=522347b16c")).mirrorroom(...t)};export async function createWalk(t,v,z,C,D,_){const x=document.createElement("canvas");x.setAttribute("role","img"),x.setAttribute("aria-label","Walk through the rotunda. Drag to look around."),x.className="walk-view";const u=await renderer(x,v,D,_),$=new AbortController,g={signal:$.signal};let f,d,m,B,J,b,q=!1,l=-1,S=0,oe=0,ie=0,ye=0,ne=0,fe=0,Re=0,ae=null,p=null,j=it,A=null,X,K=0,U=null,se=null;const re={};let he=null;function me(){const e=he?.told;he=null,e&&je()}function je(){we=void 0,q&&l<0&&t.dataset.space==="-1"&&z(La(),!0)}const W=matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)"),ue=t.querySelector(".pause-reef"),Fe=t.querySelector(".feed"),ke=t.querySelector(".begin"),Qe=t.querySelector(".sail"),$e=t.querySelector(".gaze"),Et=t.querySelector(".guest-book"),Ne=t.querySelector(".rest");let V=W.matches;const pt=()=>l>=0&&!V;function rt(){if(!q)return;ue.textContent=V?"Play":"Pause",ue.setAttribute("aria-label",ue.textContent+" "+(l===6?"aquarium":l===7?"garden":"room"));const e=re[l]?.buttons;Fe.hidden=e?!e.feed:l!==7&&l!==9||V,ke.hidden=e?!e.play:l!==9&&(!Ie[l]||V),Qe.hidden=e?!e.sail:l!==3,q&&pt()&&Ue()}function st(e){V=e,rt(),q&&e&&re[l]?.halt?.()}ue.onclick=()=>st(!V),W.addEventListener("change",()=>{st(W.matches),q&&W.matches&&Bo()},g);const ee=new Map;function Me(e,a){!q||ee.get(e)?.down||(["up","down","a","d"].includes(a)&&me(),ee.set(e,{action:a,down:!0,remaining:.1}),Ue())}function Je(e){const a=ee.get(e);a&&(a.down=!1,a.remaining<=0&&ee.delete(e))}let Ee=null,lt=0;const Kt=e=>e===0?[...Ie[0].said,[Li(Va(0,D))*Ie[0].lasts/1.06,"Now the gap shows. From here each path takes its own turns."]]:Ie[e].said;function zt(){!Ie[l]||V||(Ee={at:S,said:Kt(l)},lt=0,u.begin(S),Ye(),t.dispatchEvent(new CustomEvent("exhibit",{detail:l})),Ue())}function Ye(){if(!Ee)return;const e=Ee.said[lt];e&&S-Ee.at>=e[0]&&(t.querySelector(".caption").textContent=e[1],lt++),S-Ee.at>=Ie[l].lasts&&(Ee=null)}function et(e){const a=re[l]?.buttons[e];return a?.[1](),!!a}ke.onclick=()=>et("play")||(l===9?n():zt()),Qe.onclick=()=>et("sail")||h();const ze=Vo(t,u.poses),tt=Do(t);let Pe=-1;const Be=t.querySelector(".species"),pe=[".collection","strong",".caption"].map(e=>t.querySelector(e));let wt,we;function Te(...e){pe.forEach((a,o)=>{a.textContent=e[o]}),we={x:f,y:d}}let at=-1,Se;const _t=e=>{let a=0;for(;e>=St[a];)e-=St[a++];return a};function ot(e,a,o){const i=u.view,r=e*8,c=a[r]-i.x,s=a[r+1]-i.y,w=c*Math.sin(i.angle)+s*Math.cos(i.angle);if(w<.6)return null;const T=(c*Math.cos(i.angle)-s*Math.sin(i.angle))*i.sx/w,Y=(a[r+2]-i.eye)*i.sy/w+i.lift;return Math.abs(T)>1||Math.abs(Y)>1||!throughGlass(i,a[r],a[r+1],a[r+2])?null:{z:w,x:o.left+(T+1)/2*o.width,y:o.top+(1-Y)/2*o.height,r:Math.max(16,ii[_t(e)]*a[r+3]*i.sx/w*o.width/2)}}function vt(e){if(Pe=e,ve=void 0,u.choose(e),e<0)return;const[a,o,,i]=Ft[at=_t(e)];Te("Species guide",a,o+" · "+i),V&&le()}function ct(e,a,o=a.width/2,i=a.height/2){const[,,r,c]=mt[e];let s;for(const[w,T,Y]of r){const O=throughGlass(u.view,w,T,Y)&&de([w,T,Y],c,a),be=O&&Math.hypot(O.x-o,O.y-i);O&&(!s||be<s.gap)&&(s={...O,gap:be,spot:[w,T,Y]})}return s}function De(e,{spot:a}){vt(-1),at=Ft.length+e,ve={bones:e,at:()=>a},Te("Species guide",mt[e][0],mt[e][1]+" · "+mt[e][4]),V&&le()}function ft(e){const a=u.poses(),o=x.getBoundingClientRect();let i=-1,r=1/0;for(let c=0;c<a.length/8;c++){const s=ot(c,a,o);s&&s.z<r&&Math.hypot(s.x-e.clientX,s.y-e.clientY)<s.r&&(r=s.z,i=c)}for(let c=0;c<mt.length;c++){const s=ct(c,o,e.clientX-o.left,e.clientY-o.top);if(s&&s.gap<s.r&&s.z<r)return De(c,s),!0}return i>=0&&vt(i),i>=0}const We=document.createElement("i");We.className="pin",We.hidden=!0,t.append(We);let ve,dt=new Set;function de(e,a,o){const i=u.view,r=e[0]-i.x,c=e[1]-i.y,s=r*Math.sin(i.angle)+c*Math.cos(i.angle);if(s<.7||s>13)return null;const w=(r*Math.cos(i.angle)-c*Math.sin(i.angle))*i.sx/s,T=(e[2]-i.eye)*i.sy/s+i.lift;return Math.abs(w)>.96||Math.abs(T)>.92?null:{z:s,x:(w+1)/2*o.width,y:(1-T)/2*o.height,r:Math.max(18,a*i.sx/s*o.width/2)}}function Ut(e){const a=[];li.forEach(([i,r,c,s,...w],T)=>{const Y=de([i,r,c],s,e);Y&&a.push({...Y,key:"r"+T,text:w,at:()=>[i,r,c]})});let o=0;return qt.forEach(([i,r,c,s,w,T=0],Y)=>{for(const O=o+c;o<O;o++){const be=o*8,Ae=()=>{const da=u.poses();return[da[be],da[be+1],da[be+2]+T]},Da=de(Ae(),w,e);Da&&a.push({...Da,key:"v"+Y,moving:o,text:[i,r,s],at:Ae})}}),a.sort((i,r)=>i.z-r.z)}function xt(e){ve=e,u.choose(e?.moving??-1);const[a,o,i]=e?.text??["Nothing to name here","","Turn toward the pond or the beds, then press Identify again."];Te("Garden guide",a,o?o+" · "+i:i),e&&dt.add(e.key),V&&le()}function He(e,a,o,i){const r=u.view,c=1-2*a/o.height-r.lift;if(c>=0)return null;const s=(i-r.eye)*r.sy/c,w=(2*e/o.width-1)*s/r.sx;return{z:s,x:r.x+w*Math.cos(r.angle)+s*Math.sin(r.angle),y:r.y-w*Math.sin(r.angle)+s*Math.cos(r.angle)}}function Vt(e,a,o){const i=He(e,a,o,ri.level);if(!i)return null;const{x:r,y:c,z:s}=i;return s<14&&Oa(r,c)<.95&&Math.abs(r)>(Math.abs(c-14.4)<1.8?2.25:1.05)?{x:r,y:c}:null}let $t=-9;function Nt({x:e,y:a}){V||S-$t<1.2||($t=S,u.feed(e,a,S),xt({key:"v0",text:[qt[0][0],qt[0][1],qt[0][3]],at:()=>null}))}Fe.onclick=()=>{if(et("feed"))return;if(l===9)return M();const e={x:f+3.3*Math.sin(m),y:d+3.3*Math.cos(m)},a=Math.abs(e.x)>.3?Math.sign(e.x):1,o=Oa(e.x,e.y)<.8&&Math.abs(e.x)>2.4;Nt(o?e:{x:a*3,y:Math.max(12,Math.min(16.8,e.y))}),(d<8.4||d>20.6)&&(t.querySelector(".caption").textContent="The koi are gathering beside the bridge. Walk out to watch them.")};function xe(e){const a=x.getBoundingClientRect(),o=e.clientX-a.left,i=e.clientY-a.top,r=Ut(a).filter(w=>w.key!=="v0"&&(w.gap=Math.hypot(w.x-o,w.y-i))<w.r),c=r.find(w=>w.moving!==void 0||w.gap<w.r*.5),s=Vt(o,i,a);if(c)xt(c);else if(s&&!V)Nt(s);else if(r.length)xt(r[0]);else return!1;return!0}function Pt(e){const{name:a,said:o}=u.waves.turn(S,e,V);return Te("Wave room",a,o),V?le():oa(),o}const n=()=>k([gt.x,gt.y,gt.top+.34],Oi,e=>u.waves.wake(e),{name:"Wave room",hours:{names:Xi.map(({name:e})=>e),now:()=>u.waves.hour,turn:Pt}}),h=()=>k(It.screen,It.keys,e=>u.helm.wake(e),{name:"Tide hall",lab:!0});function k(e,a,o,i){const r=l,c=()=>{const O=de(e,.17,x.getBoundingClientRect()),be=x.getBoundingClientRect();Ve(),t.dispatchEvent(new CustomEvent("computer",{detail:{computer:i,spot:O&&{x:be.left+O.x,y:be.top+O.y,r:2*O.r},wake(Ae){if(o(Ae),!(!q||l!==r)){if(Ve(),Ae||(ae=0),!V&&!W.matches)return Ue();ae!==null&&Oe(ae),ae=null,le()}}}}))},s=A||p?.between?X:{x:f,y:d};let w=!0;for(let O=0;O<=20;O++)w&&=Ge(s.x+(a.x-s.x)*O/20,s.y+(a.y-s.y)*O/20);if(!w)return c();const T=Math.atan2(Math.sin(a.face-m),Math.cos(a.face-m)),Y=()=>{Oe(.3),c()};N({x:a.x,y:a.y,face:m+T,arrived:Y}),W.matches&&Y()}function y(e,a,o){const i=He(e,a,o,Lt.level);return!i||i.x<Lt.x[0]||i.x>Lt.x[1]||i.y<Lt.y[0]||i.y>Lt.y[1]||!Qi(f,d,i.x,i.y)?!1:(u.waves.touch(i.x,i.y,.05,.22),E("bell"+Za(i.x,i.y)),V&&le(),!0)}function M(){const[e,a]=Hi(f,d,m);u.waves.touch(e,a,.05,.22);const o=Za(e,a);E("bell"+o),Te("Wave room","A ring on the water",(o<3?"A low":o<6?"A clear":"A high")+" bell answers under it. The ring runs out to the walls and comes back.")}function L(e,a,o){const i=u.view,r=(2*e/o.width-1)/i.sx,c=Math.cos(i.angle),s=Math.sin(i.angle);return[s+r*c,c-r*s,(1-2*a/o.height-i.lift)/i.sy]}function R(e,a,o){return[[It.z,.4],[.6,.3]].some(([i,r])=>{const c=de([It.x,It.y,i],r,o);return c&&Math.hypot(c.x-e,c.y-a)<c.r})}function F(e,a,o){const i=u.view,[r,c,s]=L(e,a,o),w=de([gt.x,gt.y,gt.top+.3],.36,o);return!!w&&Math.hypot(w.x-e,w.y-a)<w.r&&va(i.x,i.y,i.x+r*w.z,i.y+c*w.z)||Ki(i.x,i.y,r,c,s,i.eye)}function G(e,a,o){return F(e,a,o)?(n(),!0):y(e,a,o)}const E=e=>t.dispatchEvent(new CustomEvent("cue",{detail:e}));let I,P;function H(){if(l!==9){I=P=void 0;return}const e=u.waves.time,a=Ji(e),o=en(e);if(a-I===1&&E("lap"),o-P===1){const i=tn(o);u.waves.touch(...an[i],.03,.13),E("drip"+i)}[I,P]=[a,o]}const Z=document.createElement("i");Z.className="footing",Z.hidden=!0;function N(e){if(!p?.aboard){if(me(),A||p?.between)return qe(()=>N(e));oe=ie=ye=ne=0;for(const[a,o]of ee)o.down||ee.delete(a);if(W.matches)return Ge(e.x,e.y)&&(f=e.x,d=e.y,m=e.face??m,e.face!==void 0&&(ae=null,Oe(0))),le();e.face!==void 0&&(ae=0),p={...e,from:Math.hypot(e.x-f,e.y-d),stuck:0},Ue()}}function te(e,a){p={...e,between:!0,from:Math.hypot(e.x-f,e.y-d),low:j,stuck:0,arrived:a},W.matches?Ke():Ue(),Zt()}function Ke(){if(!p?.between)return;const{x:e,y:a,eye:o,face:i,arrived:r}=p;[f,d,j,m]=[e,a,o,i??m],p=null,Zt(),r?.(),le()}function Le(e){oe=ie=ye=ne=0,p?.between||(X={x:f,y:d}),A=e,ae=e.aim;const a=Math.atan2(Math.sin(e.face-m),Math.cos(e.face-m));te({...e,face:m+a}),Te(re[l]?.title??{9:"Wave room",10:"Upstairs"}[l]??"Living collections","Take your time","Drag to look round. Walk on, or press Stand up, when you are ready.")}function qe(e){if(!A){p&&(p.arrived=e);return}A=null,te({...X,eye:it},e),pe.forEach((a,o)=>{a.textContent=wt[o]}),we=void 0}const _e={10:{by:(e,a,o)=>se.benchBy(e,a,o),on:(e,a)=>se.onBench(e,a),way:(...e)=>se.upperWay(...e),tops:[.46]},6:{by:mi,on:ui,tops:[.84,.42]},9:{by:Yi,ahead:Vi,on:(e,a)=>Zi(e,a)&&va(f,d,e,a),way:Wi,tops:[.45,0]}};function Ce(e){document.activeElement===e&&t.querySelector(".walk").focus({preventScroll:!0})}const Bt=()=>_e[l]?.by(f,d)??_e[l]?.ahead?.(f,d);function Zt(){t.classList.toggle("seated",!!(A||p?.between));const e=!A&&(p?.between||!Bt())?"":A?"Stand up":"Sit down";(Ne.hidden?!e:Ne.textContent===e)||(e||Ce(Ne),Ne.hidden=!e,e&&(Ne.textContent=e))}Ne.onclick=()=>{if(A)return qe();const e=!p?.between&&Bt();e?.eye?Le(e):e&&ga(e)};function Dt(e,a,o){if(A)return!1;const{by:i,on:r,tops:c}=_e[l],s=c.map(T=>He(e,a,o,K+T)).find(T=>T&&T.z<16&&r(T.x,T.y));if(!s)return!1;const w=i(f,d);return w&&Math.hypot(w.x-s.x,w.y-s.y)<1.2?(Le(w),!0):ga(s)}function ga(e){const{by:a,way:o}=_e[l],i=[];for(let T=0;T<6.28;T+=.2)for(const Y of[.7,.95,1.2]){const O={x:e.x+Y*Math.sin(T),y:e.y+Y*Math.cos(T)};Ge(O.x,O.y)&&i.push({...O,off:Math.hypot(O.x-f,O.y-d)})}if(!i.length)return!1;const r=i.reduce((T,Y)=>Y.off<T.off?Y:T),c=()=>{const T=a(f,d,2);T&&Math.hypot(T.x-e.x,T.y-e.y)<2&&Le(T)},s=p?.between?X:{x:f,y:d},w=!W.matches&&o?.(s.x,s.y,r.x,r.y)||[[r.x,r.y]];return yt(w,c),W.matches&&c(),!0}function yt(e,a,o={}){if(W.matches)return N({...o,x:e.at(-1)[0],y:e.at(-1)[1]});const i=r=>{if(W.matches)return yt(e,void 0,o),a?.();const[c,s]=e.shift();N({...e.length?{}:o,led:o.led,x:c,y:s,speed:r,passing:e.length>0,arrived:e.length?i:a})};i(0)}function ka(e,a,o){if(l<0||l===10)return!1;const i=u.view,[r,c,s]=L(e,a,o);if(!mn(l,i.x,i.y,r,c,s,i.eye))return!1;const w=ya.at(l);return l!==9||va(i.x,i.y,i.x+r*(w-i.y)/c,w)&&!F(e,a,o)}function ro(){const e=()=>t.dispatchEvent(new CustomEvent("leave")),a=u.view;if(W.matches)return e();N({x:0,y:-5.8,face:a.angle+Math.atan2(Math.sin(Math.PI-a.angle),Math.cos(Math.PI-a.angle)),arrived:e})}function so(e,a,o){const i=(s,w)=>{const T=de(s,w,o);return T&&Math.hypot(T.x-e,T.y-a)<T.r?T.z:1/0},r=ut.map(s=>({...s,far:i([s.x,s.y,s.z],s.size*.51)}));r.push({far:Math.min(...[.6,1.5,2.4].map(s=>i([Q.x,Q.y,s],.72))),lift:!0}),Et.hidden||r.push({...Ze,far:i([Ze.x,Ze.y,Ze.z],Ze.reach),arrived:()=>Et.click()});const c=r.reduce((s,w)=>w.far<s.far?w:s);return c.far<1/0?c:null}function lo({turn:e,stand:a,arrived:o,lift:i}){if(i)return Jt();const r=u.view.angle,c=r+Math.atan2(Math.sin(e-r),Math.cos(e-r));N({x:a*Math.sin(e),y:a*Math.cos(e),face:c,arrived:o}),W.matches&&o?.()}const Ma=1.5,Qt=t.querySelector(".enter-room"),Ea={},za=(e,a)=>Ea[e]??=a().finally(()=>{delete Ea[e]});function Ta(e){let a;const o=new Promise((i,r)=>{a=setTimeout(()=>r(Error("The rooms upstairs did not come in time")),3e4)});return Promise.race([co(e),o]).finally(()=>clearTimeout(a))}async function co(e){e>=10&&!se&&await za("gallery",async()=>{const a=await import("./upper.js?v=d77552b638");$.signal.aborted||(u.raise(a),se=a)}),no[e]&&!re[e]&&await za(e,async()=>{const a=await no[e](u,{time:()=>S,still:()=>V,here:()=>q&&l===e,sing:E,paint:()=>{V?le():Ue()},lookUp(o){V?Oe(o):ae=o},horizon:ao,space:ho,go:fo,rename(o,i){({play:ke,feed:Fe,sail:Qe,identify:Be})[o].textContent=i},say(o,i,r){Te(re[e].title,o,i),r&&(pe[2].append(Object.assign(document.createElement("span"),{className:"spoken",textContent:" "+r})),ze.shown()||Ce(t.querySelector(".compass")))}});$.signal.aborted||(re[e]=a,_e[e]=a.seats)})}function fo({x:e,y:a,face:o},i){A||p?.between||U||(we&&(we={x:e,y:a}),yt(i(f,d,e,a),void 0,{face:ht(o),led:!0}))}function ho(){Tt(),ze.reset();const{left:e,top:a,width:o,height:i}=x.getBoundingClientRect(),r=Math.min(720,o-(o>i?184:32)),c=(o-r)/2;let s=12,w=i-12;for(const be of t.querySelectorAll(".ways,.tools,.compass,.hud,.placard,.gallery-nav")){const Ae=be.getBoundingClientRect();!Ae.width||Ae.right-e<c||Ae.left-e>c+r||(Ae.top+Ae.bottom<2*a+i?s=Math.max(s,Ae.bottom-a):w=Math.min(w,Ae.top-a))}const T=Math.max(8,Math.min(30,(w-s)*.1-8)),Y=s+T,O=Math.max(120,w-T-Y);return{y:Y,w:r,h:O,width:o,height:i}}const ht=e=>m+Math.atan2(Math.sin(e-m),Math.cos(e-m));function Aa(e){Ce(Qt),l=e,t.dispatchEvent(new CustomEvent("floor",{detail:e})),fa()}const Ra=e=>queueMicrotask(()=>E(e));function Jt(){if(U||p?.aboard)return;const e=l<0,a=he={told:!se},o=e?Q.stand:8.45,[i,r]=pa(0,o),c=e?Q.turn:Q.turn+Math.PI;a.told?Te("The lift","On its way","It will be here in a moment."):e&&we&&je(),Ta(10).then(()=>{if(!q||U||he!==a)return;if(me(),W.matches)return A?qe(()=>bt(e)):bt(e);const s=()=>{X={x:i,y:r},te({x:Q.x,y:Q.y,eye:it,face:ht(c),aboard:!0},()=>Fa(e))};e?N({x:i,y:r,face:ht(c),arrived:s}):yt(se.upperWay(f,d,i,r),s,{face:ht(c)})}).catch(()=>{!q||he!==a||(he=null,Te("The lift","It is not running","The gallery did not load. Check the connection, then try again."))})}function Fa(e){U={up:e,t:0,rate:1,rung:!1},e&&Aa(10),Ce(Qt),Qt.hidden=!0,Ra("lift"),Te("The lift",e?"Going up":"Going down",e?"To minds and machines. Tap to go faster.":"To the hall. Tap to go faster."),Ue()}function mo(e){U.t+=e*U.rate;const{hoist:a,ground:o,inward:i,done:r}=wa(U.up,U.t);if(u.hoist.splice(0,3,...a),K=o,!U.turned){const c=ht(Q.turn+(i?Math.PI:0));m+=(c-m)*(1-Math.exp(-e*U.rate/.75))}!U.rung&&U.t>1.1+8.5&&(U.rung=!0,Ra("arrive")),r&&uo()}function uo(){const{up:e}=U,[a,o]=pa(0,e?8.2:Q.stand-.3);bt(e,!0),[f,d]=[Q.x,Q.y],te({x:a,y:o,eye:it,face:e?ht(Q.turn+Ma):m,slow:.6},()=>{})}function bt(e,a){U=null,e&&t.dispatchEvent(new CustomEvent("landed",{detail:10})),u.hoist.splice(0,3,...wa(e,99).hoist),K=e?Q.up:0,e!==(l===10)?Aa(e?10:-1):pe.forEach((o,i)=>{o.textContent=wt[i]}),we=void 0,!a&&([f,d]=pa(0,e?8.2:Q.stand-.3),m=e?Q.turn+Ma:Q.turn+Math.PI,le())}const po=(e,a,o)=>se.portals.find(({turn:i,r})=>[.7,1.5,2.2].map(s=>de([r*Math.sin(i),r*Math.cos(i),K+s],.85,o)).some(s=>s&&Math.hypot(s.x-e,s.y-a)<s.r));function wo({turn:e,stand:a,room:o}){const i=()=>t.dispatchEvent(new CustomEvent("through",{detail:o}));if(W.matches)return i();yt(se.upperWay(f,d,a*Math.sin(e),a*Math.cos(e)),i,{face:ht(e)})}const vo=(e,a,o)=>[.6,1.5,2.3].some(i=>{const r=de([Q.x,Q.y,K+i],.72,o);return r&&Math.hypot(r.x-e,r.y-a)<r.r});function xo(e,a,o){const i=po(e,a,o);if(i)wo(i);else if(vo(e,a,o))Jt();else if(!Dt(e,a,o))return yo(e,a,o);return!0}function yo(e,a,o){const i=He(e,a,o,K);if(!i||i.z>24)return!0;const r=Math.hypot(i.x,i.y),c=Math.max(7.6,Math.min(9.6,r));return r<6||r>11.5||!Ge(i.x*c/r,i.y*c/r)||yt(se.upperWay(f,d,i.x*c/r,i.y*c/r),void 0,{marked:!0}),!0}const bo=(e,a,o)=>re[l].tap(e,a,[u.view.x,u.view.y,u.view.eye],L(e,a,o),i=>go(i,o));function go(e,a){const o=u.view,i=e[0]-o.x,r=e[1]-o.y,c=i*Math.sin(o.angle)+r*Math.cos(o.angle);if(c<.2)return null;const s=(i*Math.cos(o.angle)-r*Math.sin(o.angle))*o.sx/c,w=(e[2]-o.eye)*o.sy/c+o.lift;return Math.abs(s)>1||Math.abs(w)>1?null:{x:(s+1)/2*a.width,y:(1-w)/2*a.height}}function ko(e,a,o){const i=He(e,a,o,0);if(!(!i||i.z>16))for(let r=1;r>.1;r-=.03){const c={x:f+(i.x-f)*r,y:d+(i.y-d)*r,marked:!0};if(Ge(c.x,c.y))return N(c)}}const Mo={3:(e,a,o,i)=>{const r=R(a,o,i);return r&&h(),r},6:(e,a,o,i)=>ft(e)||Dt(a,o,i),7:e=>xe(e),9:(e,a,o,i)=>G(a,o,i)||Dt(a,o,i),10:(e,a,o,i)=>xo(a,o,i)};function Eo(e){const a=x.getBoundingClientRect(),o=e.clientX-a.left,i=e.clientY-a.top;if(U){U.rate=4;return}if(ka(o,i,a))return ro();if(re[l]?bo(o,i,a)||Dt(o,i,a):Mo[l]?.(e,o,i,a))return;if(Ie[l]&&!V){const{at:c,reach:s}=Ie[l],w=de(c,s,a);if(w&&Math.hypot(w.x-o,w.y-i)<w.r)return zt()}const r=l<0&&so(o,i,a);r?lo(r):ko(o,i,a)}function zo(){const e=Ut(x.getBoundingClientRect());e.length&&e.every(a=>dt.has(a.key))&&(dt=new Set(ve?[ve.key]:[])),xt(e.find(a=>!dt.has(a.key))??e[0])}Be.onclick=()=>{if(et("identify"))return;if(l===7)return zo();const e=u.poses(),a=x.getBoundingClientRect();for(let o=1;o<=Ft.length+mt.length;o++){const i=(at+o)%(Ft.length+mt.length),r=i-Ft.length,c=r>=0&&ct(r,a);if(c)return De(r,c);if(r>=0)continue;const s=St.slice(0,i).reduce((Y,O)=>Y+O,0);let w=-1,T=1/0;for(let Y=s;Y<s+St[i];Y++){const O=ot(Y,e,a),be=O&&Math.hypot(O.x-a.left-a.width/2,O.y-a.top-a.height/2);O&&be<T&&(T=be,w=Y)}if(w>=0)return vt(w)}vt(-1),at=-1,Te("Species guide","No animals in view","Turn toward the glass, then press Identify again."),V&&le()};function To(){if(!we||p?.led||Math.hypot(f-we.x,d-we.y)<3)return;const e=u.poses(),a=x.getBoundingClientRect(),o=()=>{for(let i=0;i<qt[0][2]*8;i+=8)if(de([e[i],e[i+1],e[i+2]],.3,a))return!0};if(!(l===6?ve?ct(ve.bones,a):Pe>=0&&ot(Pe,e,a):ve&&(ve.key==="v0"?o():de(ve.at(),.3,a)))){if(l<0)return je();pe.forEach((i,r)=>{i.textContent=wt[r]}),we=ve=void 0,Pe=-1,u.choose(-1)}}function Tt(e){t.classList.remove("observing"),e?.type==="keydown"&&t.classList.toggle("by-foot",q&&e.target.tagName!=="SELECT"&&Object.hasOwn(ra,e.code)),clearTimeout(Se),q&&xa(l)&&(Se=setTimeout(function a(){b||[...ee.values()].some(o=>o.down)?Se=setTimeout(a,1e3):t.classList.add("observing")},5e3))}for(const e of["pointerdown","pointermove","pointerup","lostpointercapture","keydown","keyup","focusin","wheel"])t.addEventListener(e,Tt,{passive:!0,...g});let Sa=0,Ia,ea,ta,aa;function oa(){clearTimeout(Ia);const e=performance.now(),a=120-(e-Sa);if(a>0){Ia=setTimeout(()=>{q&&oa()},a);return}Sa=e;let o=0;if(l===6){const r=u.poses();for(const c of[0,2])for(let s=Ga[c]*8;s<(Ga[c]+St[c])*8;s+=8)o=Math.max(o,1-(Math.hypot(r[s]-f,r[s+1]-d,r[s+2]-j)-1.4)/3.6);o=Math.min(1,Math.max(0,o))**2}t.dispatchEvent(new CustomEvent("stand",{detail:[f,d,m,l,o,l===7?Ri(f,d):"stone",u.waves.hour]}));const i=(r,c,s)=>(r-c>0&&r-c<3&&t.dispatchEvent(new CustomEvent("cue",{detail:s})),r);l===7?(ea=i(Math.floor(S/Fi),ea,"spout"),ta=i(to(S),ta,"frog"+bn(to(S)))):ea=ta=void 0,l===1?aa=pn(S).map(([r,c],s)=>i(c,aa?.[s],r)):aa=void 0}function Ao(){const e=ve?.at(),a=e&&de(e,.3,x.getBoundingClientRect());We.hidden=!a,a&&(We.style.transform="translate("+a.x.toFixed(1)+"px,"+a.y.toFixed(1)+"px)");const o=p?.marked&&de([p.x,p.y,K],.3,x.getBoundingClientRect());Z.hidden=!o,o&&(Z.style.transform="translate("+o.x.toFixed(1)+"px,"+o.y.toFixed(1)+"px) scale("+Math.min(2.4,2.6/o.z).toFixed(3)+")")}function La(){let e=-1;const a=Math.hypot(Ze.x-f,Ze.y-d);return!Et.hidden&&a<1.5&&((Ze.x-f)*Math.sin(m)+(Ze.y-d)*Math.cos(m))/a>.85&&(e="book"),ut.forEach(({x:o,y:i,r,stand:c},s)=>{const w=Math.hypot(o-f,i-d);w<r-c+.7&&((o-f)*Math.sin(m)+(i-d)*Math.cos(m))/w>.92&&(e=s)}),ia(Q.x,Q.y,2.5,.9)&&(e="lift"),e}let qa;const Ro=setInterval(()=>{q&&!B&&!document.hidden&&ha(l)&&qa!==ma()&&le()},1e3);$.signal.addEventListener("abort",()=>clearInterval(Ro),{once:!0});function le(e=0,a=ca){if(q){cancelAnimationFrame(Ot),qa=ha(l)&&ma();try{u(f,d,m,l,S,ee.size||b||_a(),e,pt(),fe,K+j)}catch(o){console.warn("Unable to draw the 3D galleries",o),a("draw");return}if(ze.draw(l,f,d,m,xa(l)?Math.floor(S*8):0),To(),Ao(),tt(we?at:-1,Pe<0?0:u.poses()[Pe*8+5]),H(),oa(),Zt(),!(U||p?.between&&l===10||t.dataset.space!==String(l))){if(l===10)return z(Fo());l<0&&z(La())}}}function ia(e,a,o,i){const r=Math.hypot(e-f,a-d);return r<o&&((e-f)*Math.sin(m)+(a-d)*Math.cos(m))/r>i}function Fo(){if(ia(Q.x,Q.y,4.6,.9))return"lift";const e=se.portals.find(({turn:a,r:o})=>ia(o*Math.sin(a),o*Math.cos(a),2.6,.8));return e?"door "+e.room:-1}function Ge(e,a){return l===7?ei(e,a):l===6?di(e,a):l===8?ln(e,a):l===9?ji(e,a):l===10?se.upperPath(e,a):re[l]?re[l].path(e,a):l<0?cn(e,a):ti(l,e,a)}let Ct=0;function So(e){const a=t.querySelector(".quality");Ct=a.value==="uhd"&&e>1e3?Ct+1:0,!(Ct<2)&&(Ct=0,a.value="auto",a.dispatchEvent(new Event("change")),t.querySelector(".caption").textContent="UHD is too slow on this device. Quality is back on Auto.")}function Io(e){const a=new Map;for(const[o,i]of ee){const r=i.down?e:Math.min(e,i.remaining);a.set(i.action,Math.max(r,a.get(i.action)||0)),i.remaining-=e,!i.down&&i.remaining<=0&&ee.delete(o)}return a}function Lo(e,a){if(W.matches||e<=0)return a;const o=1-Math.exp(-e/.075),i=r=>Math.abs(r)<.004?0:r;return oe=i(oe+(a.forward/e-oe)*o),ie=i(ie+(a.right/e-ie)*o),ye=i(ye+(a.turn/e-ye)*o),Re=i(Re+(a.nod/e-Re)*o),!b&&ne&&(m+=ne*e,ne*=Math.exp(-e/.2),Math.abs(ne)<.015&&(ne=0)),{forward:oe*e,right:ie*e,turn:ye*e,nod:Re*e}}function qo(e,{turn:a,nod:o}){m+=a*1.85,Oe(fe+o*1.3),ae!==null&&(Oe(W.matches?ae:fe+(ae-fe)*(1-Math.exp(-e/.24))),Math.abs(ae-fe)<.004&&(Oe(ae),ae=null))}function _o(e,{forward:a,right:o}){const i=Math.max(1,Math.ceil(e/.04)),r=2.7/i*Math.min(1,e/(Math.hypot(a,o)||1)),c=r*(a*Math.sin(m)+o*Math.cos(m)),s=r*(a*Math.cos(m)-o*Math.sin(m));for(let w=0;w<i;w++)Ge(f+c,d)&&(f+=c),Ge(f,d+s)&&(d+=s)}function Uo(e){p?.between&&e.turn&&(p.face=void 0);const a=!p||p.between&&Math.hypot(p.x-f,p.y-d)<.02;A&&a&&(e.forward||e.right)&&qe()}function $o(e){const a=(i,r)=>(e.get(i)||0)-(e.get(r)||0);e.size&&!p?.between&&(p=null);const o={forward:a("up","down"),right:a("d","a"),turn:a("right","left"),nod:a("sink","rise")};return o.nod&&(ae=null),Uo(o),(p?.between||A||U)&&(o.forward=o.right=0),U&&(e.size||b)&&(U.turned=!!(o.turn||b)),o}function na(e){if(B=0,!q||sa||!t.open||document.hidden)return;if(!ee.size&&!b&&e-J<12){B=requestAnimationFrame(na);return}const a=Math.max(0,Math.min(.15,(e-J)/1e3));So(e-J),J=e;const o=Io(a),i=Lo(a,$o(o));qo(a,i),p&&Po(a),U&&mo(a),_o(a,i);const r=pt();r&&(S+=a),Ye(),le(a),q&&(o.size||r||_a())&&(B=requestAnimationFrame(na))}const _a=()=>!!(p||U||oe||ie||ye||ne||Re||ae!==null);function Oe(e){fe=Math.max(-.95,Math.min(.95,e));const a=Math.abs(fe)>.25;a!==($e.dataset.away==="true")&&($e.dataset.away=a,$e.textContent=a?"Look ahead":"Look up")}$e.onclick=()=>{ae=$e.dataset.away==="true"?0:-.8,Ue()};function No(e,a){if(a<=1e-6)return 0;const o=[f,d],i=Math.max(1,Math.ceil(e/.1)),r=(p.x-f)/a*e/i,c=(p.y-d)/a*e/i;for(let s=0;s<i;s++){const w=f+r,T=d+c;(p.between||Ge(w,d))&&(f=w),(p.between||Ge(f,T))&&(d=T)}return Math.hypot(f-o[0],d-o[1])}function Po(e){const a=Math.hypot(p.x-f,p.y-d);p.face!==void 0&&(m+=(p.face-m)*(1-Math.exp(-e/(p.slow??.28)))),p.between&&(j=p.eye+(p.low-p.eye)*(p.from?Math.min(1,a/p.from):0)),p.speed=Math.min((p.speed??0)+e*(p.between?3:7),p.between?1.3:2.7,p.passing?2.7:.25+a*2.6);const o=Math.min(a,p.speed*e);p.stuck=No(o,a)<o*.3?p.stuck+e:0,!(p.face!==void 0&&Math.abs(p.face-m)>=.004)&&(a<(p.passing?.3:.02)||!p.between&&p.stuck>.25)&&Ua()}function Ua(){if(p.between)return Ke();const{arrived:e,speed:a}=p;p=null,e?.(a)}function Bo(){p&&!p.between&&(Ge(p.x,p.y)&&([f,d]=[p.x,p.y]),m=p.face??m),p&&Ua(),U&&bt(U.up),le()}function Ue(){B||(J=performance.now(),B=requestAnimationFrame(na))}function Ve(){U&&bt(U.up),p?.aboard&&Object.assign(p,X),p?.between&&(p.arrived=void 0,Ke()),ee.clear(),At(),b=p=ae=null,oe=ie=ye=ne=Re=0,cancelAnimationFrame(B),B=0,Tt()}const ra={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right",KeyW:"up",KeyS:"down",KeyA:"a",KeyD:"d",PageUp:"rise",PageDown:"sink"};function $a(e){if(Object.hasOwn(ra,e.code)){if(e.type==="keyup")return Je(e.code);e.target.tagName==="SELECT"||!q||!e.metaKey&&!e.ctrlKey&&!e.altKey&&(e.preventDefault(),Me(e.code,ra[e.code]))}}t.addEventListener("keydown",$a,g),t.addEventListener("keyup",$a,g),window.addEventListener("blur",Ve,g);let sa=!1;function la(){rt(),q&&!B&&le()}document.addEventListener("visibilitychange",()=>{Ve(),document.hidden||la()},g),window.addEventListener("focus",la,g);const Gt=[...t.querySelectorAll("[data-walk]")];function At(){const e=new Set([...ee.values()].filter(a=>a.touch&&a.down).map(a=>a.action));for(const a of Gt)a.classList.toggle("touch-held",e.has(a.dataset.walk))}for(const e of Gt)e.onpointerdown=a=>{a.button!==0||!q||(e.setPointerCapture(a.pointerId),Me(a.pointerId,e.dataset.walk),a.pointerType==="touch"&&(ee.get(a.pointerId).touch=!0,At()))},e.onpointermove=a=>{const o=ee.get(a.pointerId);if(!o?.touch||!o.down)return;const i=document.elementFromPoint(a.clientX,a.clientY)?.closest("[data-walk]"),r=Gt.includes(i)?i.dataset.walk:null;r!==o.action&&((r==="up"||r==="down")&&me(),o.action=r,o.remaining=0,At())},e.onpointerup=a=>{Je(a.pointerId),At()},e.onpointercancel=e.onlostpointercapture=a=>{ee.get(a.pointerId)?.down&&ee.delete(a.pointerId),At()},e.onclick=a=>{a.detail||!q||(Me(e,e.dataset.walk),Je(e))};const Na=e=>e.pointerType==="touch"?10:6;x.onpointerdown=e=>{b||e.button!==0||(x.setPointerCapture(e.pointerId),ne=0,ae=null,b={id:e.pointerId,x:e.clientX,y:e.clientY,stamp:e.timeStamp,rate:0,from:[e.clientX,e.clientY],turned:!1,tilted:!1})},x.onpointerup=e=>{const a=Math.abs(e.clientX-b?.from[0]);if(b?.id===e.pointerId){if(!b.turned&&!b.tilted&&a<Na(e))return Eo(e);fe&&Math.abs(fe)<.1&&(ae=0),!W.matches&&b.turned&&e.timeStamp-b.stamp<60&&(ne=Math.max(-2.6,Math.min(2.6,b.rate)))}},x.onpointermove=e=>{if(!b&&e.pointerType==="mouse"){const i=x.getBoundingClientRect();x.style.cursor=ka(e.clientX-i.left,e.clientY-i.top,i)?"pointer":""}if(b?.id!==e.pointerId)return;Math.abs(e.clientX-b.from[0])>=Na(e)&&(b.turned=!0),!b.tilted&&Math.abs(e.clientY-b.from[1])>=24&&(b.tilted=!0,b.y=e.clientY),b.tilted&&(Oe(fe-(e.clientY-b.y)*2/x.clientHeight),b.y=e.clientY);const a=(b.x-e.clientX)*3/x.clientWidth,o=Math.max(1,e.timeStamp-b.stamp)/1e3;m+=a,b.turned&&p&&(p.face=void 0),b.rate+=(a/o-b.rate)*Math.min(1,o/.05),b.stamp=e.timeStamp,b.x=e.clientX,Ue()},x.onlostpointercapture=e=>{b?.id===e.pointerId&&(b=null,Ue())},x.addEventListener("webglcontextlost",()=>ca("lost"),g),t.querySelector(".quality").addEventListener("change",()=>le(),g);let Ot;const Pa=new ResizeObserver(()=>{let e=!0;const a=o=>{e=!1,Ot=requestAnimationFrame(()=>ca(o))};le(0,a),q&&e&&re[l]?.reshaped()&&le(0,a)});Pa.observe(x);function Ba(){q=!1,cancelAnimationFrame(Ot),Ve(),$.abort(),Pa.disconnect(),ze.remove(),tt.remove(),We.remove(),Z.remove(),x.remove();for(const e of[ue,Fe,ke,Qe,$e,Ne,Be,...Gt])e.onclick=e.onpointerdown=e.onpointermove=e.onpointerup=null,e.onpointercancel=e.onlostpointercapture=null;u.close()}function ca(e){C(e),Ba()}x.hidden=!0,t.prepend(x,Z);function fa(){ue.hidden=l<0;const e=re[l]?.buttons;Be.hidden=e?!e.identify:l!==6&&l!==7,Be.textContent=e?.identify?.[0]??"Identify",e?Be.removeAttribute("aria-label"):Be.setAttribute("aria-label",l===7?"Identify the next thing in view":"Identify the next species"),ve=we=void 0,wt=pe.map(a=>a.textContent),dt.clear(),at=Pe=-1,u.choose(-1),u.begin(null),Ee=null,Ie[l]&&(ke.textContent=Ie[l].label),l===9&&(ke.textContent="Use the computer"),e?.play&&(ke.textContent=e.play[0]),Fe.textContent=e?.feed?.[0]??(l===9?"Touch the water":"Feed the koi"),Qe.textContent=e?.sail?.[0]??"Use the computer",x.setAttribute("aria-label",l<0?"Rotunda":t.querySelector("strong").textContent),rt()}return{dispose:Ba,prepare:Ta,takeLift:Jt,diagram:()=>re[l]?.diagram?.(),backUpstairs(){const{turn:e,stand:a}=se.portals.find(o=>o.room===l);Ve(),A=null,j=it,[f,d,m]=[a*Math.sin(e),a*Math.cos(e),e+Math.PI],u.hoist.splice(0,3,...wa(!0,99).hoist),K=Q.up,Oe(0),ze.reset(),l=10,fa(),le(),q&&!W.matches&&x.animate([{opacity:0},{opacity:1}],{duration:520,easing:"cubic-bezier(.3,0,.2,1)"}),Tt()},hold(e){sa!==e&&(sa=e,e?(me(),Ve()):la())},enter(e,a,o){U=he=null,Ve(),A=null,j=it,ze.reset(),l=o,K=0,u.hoist.splice(0,3,0,1,0),fa();const{turn:i,stand:r}=ut[e];m=i,f=a?r*Math.sin(m):0,d=a?r*Math.cos(m):0;const c=re[l]?.stop??(l===6?fi:-4.4);l>=0&&(f=m=0,d=W.matches?c:-5.8),Oe(0),$e.hidden=!1,q=!0,rt(),x.hidden=!1,re[l]?.enter(V),l===10&&([f,d,m]=[Q.x,Q.y,Q.turn]),l===10&&W.matches?bt(!0):l===10&&Fa(!0),le(),q&&!W.matches&&(x.animate([{opacity:0},{opacity:1}],{duration:520,easing:"cubic-bezier(.3,0,.2,1)"}),l>=0&&l!==10&&N({x:0,y:c})),Tt()},exit(){tt(-1,0),ue.hidden=Be.hidden=Fe.hidden=ke.hidden=Qe.hidden=$e.hidden=We.hidden=Z.hidden=!0,clearTimeout(Se),t.classList.remove("observing","by-foot"),q=!1,U=he=null,cancelAnimationFrame(Ot),Ve(),A=null,j=it,Ne.hidden=!0,t.classList.remove("seated"),x.hidden=!0,u.rest()}}}

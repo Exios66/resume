@@ -1,14 +1,4 @@
-// The case study replays the sweep, where every layer used the same prompt and strength.
-// The dome's curated examples can use other settings. Never mix those with these controls.
-import { layers, neurons } from "./planetarium.js?v=1c6785ae5a";
-
-export function steering(stories, star, load) {
-  const layer = Math.floor(star/neurons), neuron = star%neurons;
-  const { text, plain } = stories.openings[stories.opening], { counts } = stories;
-  const panel = document.createElement("section");
-  panel.className = "sweep";
-  panel.setAttribute("aria-label","Steering a story");
-  panel.innerHTML = `
+import{layers as y,neurons as m}from"./planetarium.js?v=0be3e007c2";export function steering(d,s,f){const o=Math.floor(s/m),r=s%m,{text:a,plain:i}=d.openings[d.opening],{counts:c}=d,t=document.createElement("section");t.className="sweep",t.setAttribute("aria-label","Steering a story"),t.innerHTML=`
     <style>
       .sweep { margin: 18px 0 32px; border-block: 1px solid var(--rule); padding-block: 18px; }
       .sweep p { margin: 0 0 14px; line-height: 1.5; }
@@ -33,7 +23,7 @@ export function steering(stories, star, load) {
     </style>
     <p>TinyStories-8M writes children’s stories. Each star is one of its 8,192 neurons. Steering adds more of one neuron’s signal as the model writes. Compare three recordings with the same opening.</p>
     <div class="circuit">
-      <header><span>Layer ${layer} · Neuron ${neuron}</span><span>8 layers × 1,024</span></header>
+      <header><span>Layer ${o} · Neuron ${r}</span><span>8 layers × 1,024</span></header>
       <svg viewBox="0 0 340 144" role="img"></svg>
       <div class="modes" role="group" aria-label="Compare recorded continuations">
         <button type="button">No push</button><button type="button">Steer</button><button type="button">Random</button>
@@ -44,64 +34,7 @@ export function steering(stories, star, load) {
       <p class="explain"></p>
     </div>
     <p>The diagram sketches a few neurons per layer. Its lines illustrate the push, not measured connections. The dome’s handpicked stories can use different settings.</p>
-    <p>A repeated-word test found themes in ${counts.themeNeurons}% of neuron pushes and ${counts.themeControls}% of random pushes. Of ${counts.above} neurons that beat every control in their layer, only ${counts.held} beat 95% of fresh controls on new prompts.</p>`;
-  panel.querySelector("bdi").textContent = text;
-  const diagram = panel.querySelector("svg"), buttons = [...panel.querySelectorAll("button")];
-  const output = panel.querySelector(".output span"), explain = panel.querySelector(".explain");
-  const notes = [
-    "No push. Read the original continuation, then choose Steer to replay the same opening.",
-    "Steered. The gold dot marks the selected neuron. Its output direction changes the signal used to predict the next word.",
-    "Random control. A push of the same size goes in a random direction at the same layer. A vivid ending alone can be misleading."
-  ];
-  let revision = 0;
-  async function select(mode) {
-    const own = ++revision;
-    buttons.forEach((button,i) => button.setAttribute("aria-pressed",String(i===mode)));
-    network(diagram, layer, neuron, mode);
-    if (!mode) {
-      output.textContent = plain;
-      explain.textContent = notes[0];
-      return;
-    }
-    output.textContent = "Loading recording…";
-    explain.textContent = "";
-    try {
-      const ring = await load(layer);
-      if (own !== revision) return;
-      // Keep the control fixed so switching back and forth gives a repeatable comparison.
-      output.textContent = mode===1 ? ring.neurons[neuron][1] : ring.random[0][2];
-      explain.textContent = notes[mode];
-    } catch {
-      if (own === revision) output.textContent = "Recording unavailable. Press the same button to retry.";
-    }
-  }
-  buttons.forEach((button,i) => { button.onclick = () => select(i); });
-  select(0);
-  return panel;
-}
-
-// One column per layer. The highlighted point sits at the selected neuron's relative height.
-function network(svg, layer, neuron, mode) {
-  const x = i => 23+42*i, y = j => 12+14*j;
-  const at = x(layer), level = y(7*neuron/(neurons-1));
-  const accent = mode===2 ? "#7ef3e0" : "#ffe1a0";
-  let lines = "", dots = "", signal = "";
-  for (let i=0;i<layers;i++) {
-    dots += `<text x="${x(i)}" y="138" font-size="15" text-anchor="middle" fill="${i===layer ? accent : "#b6cedf"}">${i}</text>`;
-    for (let j=0;j<8;j++) {
-      if (i) for (const k of [j,(j*3+i)%8])
-        lines += `M${x(i-1)} ${y(k)}L${x(i)} ${y(j)}`;
-      dots += `<circle cx="${x(i)}" cy="${y(j)}" r="2.9" fill="${i===layer ? "#fff2cf" : "#a4c9e3"}"/>`;
-    }
-  }
-  if (mode) {
-    const start = mode===1 ? level : 61;
-    for (const j of [1,4,6]) signal += `M${at} ${start} Q${at+14} ${y(j)} ${Math.min(336,x(layer+1))} ${y(j)}`;
-  }
-  svg.setAttribute("aria-label",`Network schematic, layer ${layer}. ${["Neuron "+neuron+" selected, no push.","Steering neuron "+neuron+".","Random direction, no individual neuron."][mode]}`);
-  svg.innerHTML = `<rect x="${at-16}" y="2" width="32" height="118" rx="14" fill="${accent}" opacity=".12"/>
-    <path d="${lines}" stroke="#6599bf" stroke-opacity=".32" fill="none"/>
-    <path class="signal" pathLength="1" d="${signal}" stroke="${accent}" stroke-width="2" fill="none"/>${dots}
-    ${mode===2 ? `<path d="M${at-9} 61l9 -9 9 9 -9 9Z" fill="${accent}"/>` :
-      `<circle cx="${at}" cy="${level}" r="8" fill="${mode ? accent : "#09182c"}" stroke="${accent}" stroke-width="2"/>`}`;
-}
+    <p>A repeated-word test found themes in ${c.themeNeurons}% of neuron pushes and ${c.themeControls}% of random pushes. Of ${c.above} neurons that beat every control in their layer, only ${c.held} beat 95% of fresh controls on new prompts.</p>`,t.querySelector("bdi").textContent=a;const g=t.querySelector("svg"),u=[...t.querySelectorAll("button")],p=t.querySelector(".output span"),e=t.querySelector(".explain"),n=["No push. Read the original continuation, then choose Steer to replay the same opening.","Steered. The gold dot marks the selected neuron. Its output direction changes the signal used to predict the next word.","Random control. A push of the same size goes in a random direction at the same layer. A vivid ending alone can be misleading."];let h=0;async function w(l){const x=++h;if(u.forEach((b,$)=>b.setAttribute("aria-pressed",String($===l))),v(g,o,r,l),!l){p.textContent=i,e.textContent=n[0];return}p.textContent="Loading recording…",e.textContent="";try{const b=await f(o);if(x!==h)return;p.textContent=l===1?b.neurons[r][1]:b.random[0][2],e.textContent=n[l]}catch{x===h&&(p.textContent="Recording unavailable. Press the same button to retry.")}}return u.forEach((l,x)=>{l.onclick=()=>w(x)}),w(0),t}function v(d,s,f,o){const r=e=>23+42*e,a=e=>12+14*e,i=r(s),c=a(7*f/(m-1)),t=o===2?"#7ef3e0":"#ffe1a0";let g="",u="",p="";for(let e=0;e<y;e++){u+=`<text x="${r(e)}" y="138" font-size="15" text-anchor="middle" fill="${e===s?t:"#b6cedf"}">${e}</text>`;for(let n=0;n<8;n++){if(e)for(const h of[n,(n*3+e)%8])g+=`M${r(e-1)} ${a(h)}L${r(e)} ${a(n)}`;u+=`<circle cx="${r(e)}" cy="${a(n)}" r="2.9" fill="${e===s?"#fff2cf":"#a4c9e3"}"/>`}}if(o){const e=o===1?c:61;for(const n of[1,4,6])p+=`M${i} ${e} Q${i+14} ${a(n)} ${Math.min(336,r(s+1))} ${a(n)}`}d.setAttribute("aria-label",`Network schematic, layer ${s}. ${["Neuron "+f+" selected, no push.","Steering neuron "+f+".","Random direction, no individual neuron."][o]}`),d.innerHTML=`<rect x="${i-16}" y="2" width="32" height="118" rx="14" fill="${t}" opacity=".12"/>
+    <path d="${g}" stroke="#6599bf" stroke-opacity=".32" fill="none"/>
+    <path class="signal" pathLength="1" d="${p}" stroke="${t}" stroke-width="2" fill="none"/>${u}
+    ${o===2?`<path d="M${i-9} 61l9 -9 9 9 -9 9Z" fill="${t}"/>`:`<circle cx="${i}" cy="${c}" r="8" fill="${o?t:"#09182c"}" stroke="${t}" stroke-width="2"/>`}`}

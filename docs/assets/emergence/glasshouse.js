@@ -1,160 +1,4 @@
-// Draws the hall of mirrors (mirrors.js). Floor, walls and vault are worked out along each line of sight, which turns at
-// every mirror it meets, twice at most, and then ends in dusk. What stands in the room is a mesh. Behind each mirror the
-// room goes on, turned round, so the mesh is drawn there again: the wall hides all of it but what an opening lets through.
-import { compile } from "./render-passes.js?v=483444db47";
-import { door } from "./landmarks.js?v=1f7e2870e5";
-import { meshed } from "./rooms.js?v=5e6208d1d9";
-import { creased } from "./surfaces.js?v=32916c87bc";
-import { hall, bays, side, ends, figure, plinths, seats, images, names, steps, always, crowd, columns, bands, parted, beyond } from "./mirrors.js?v=2eefd1524c";
-const { sin, cos, PI, max, min, abs, exp } = Math;
-const tau = PI*2, number = v => v.toFixed(4);
-const { half:W, spring:H, south:S, north:E } = hall;
-
-// --- What stands in the room ---
-// Materials: 0 brass, 1 marble, 2 dark stone, 5 the light behind the door, 12 oak, 13 rose bead, 14 the figure's wood,
-// 15 its joints, 16 old silver, 17 wax, 18 flame, 20 velvet.
-const piers = [-4.125,-1.375,1.375,4.125], wick = 2.02, stand = W-.27;
-const arched = (half, foot, spring, n = 24) => [[-half,foot],...Array.from({ length:n+1 },(_,i) => { const a = PI-i*PI/n; return [half*cos(a),spring+half*sin(a)]; }),[half,foot]];
-
-function candle({ limb }, x, y, z, high = .17) {
-  limb([[x,y,z],[x,y,z+.014]],[.040,.05],16,8);
-  limb([[x,y,z+.01],[x,y,z+high]],[.017,.015],17,7);
-  limb([[x,y,z+high+.008],[x,y,z+high+.026],[x,y,z+high+.055],[x,y,z+high+.088]],[.004,.013,.010,.001],18,6);
-}
-function frames({ limb }) {
-  // A side mirror's frame: a round moulding of old silver on a flat one, and a foot to stand on.
-  for (const s of [-1,1]) for (const at of bays) for (const [grow,out,thick,sides] of [[.035,.03,.034,6],[.095,.015,.024,4]]) {
-    const line = arched(side.half+grow,side.foot-grow,side.spring).map(([u,z]) => [s*(W-out),at+u,z]);
-    limb(line,line.map(() => thick),16,sides);
-    limb([line[0],line.at(-1)],[thick,thick],16,sides);
-  }
-  for (const s of [-1,1]) {
-    for (const [grow,out,thick] of [[.045,.05,.046],[.125,.025,.026]]) {
-      const line = arched(ends.half+grow,ends.foot-grow,ends.spring,26).map(([u,z]) => [s*ends.at+u,E-out,z]);
-      limb(line,line.map(() => thick),16,8);
-      limb([line[0],line.at(-1)],[thick,thick],16,8);
-    }
-  }
-}
-// The door back to the gallery: two glazed leaves of oak, set deep in the wall under a fan of glass.
-function wayOut({ limb, box, quad, rod, tri }) {
-  const { half, spring } = door, leaf = S-.42, edge = arched(half,0,spring), at = ([u,z], y) => [u,y,z];
-  for (const [grow,y,thick,sides] of [[.05,S+.03,.050,8],[.135,S+.01,.026,6]]) {
-    const line = arched(half+grow,0,spring).map(p => at(p,y));
-    limb(line,line.map(() => thick),16,sides);
-  }
-  // The depth of the wall, and the light beyond the glass.
-  for (let i=1;i<edge.length;i++) { quad(at(edge[i-1],S+.02),at(edge[i],S+.02),at(edge[i],leaf-.05),at(edge[i-1],leaf-.05),12); tri([0,leaf-.03,1],at(edge[i-1],leaf-.03),at(edge[i],leaf-.03),5); }
-  tri([0,leaf-.03,1],[-half,leaf-.03,0],[half,leaf-.03,0],5);
-  for (const s of [-1,1]) {
-    for (const [u,wide] of [[.045,.09],[half-.05,.10]]) box(s*u,leaf,spring/2,wide,.07,spring,12);
-    for (const [z,high] of [[.20,.40],[1.02,.10],[spring-.06,.13]]) box(s*half/2,leaf,z,half,.07,high,12);
-    for (const u of [.37,.68]) rod([s*u,leaf,.40],[s*u,leaf,spring-.1],.014,12);
-    for (const z of [.71,1.56]) rod([s*.09,leaf,z],[s*(half-.1),leaf,z],.014,12);
-    limb([[s*.075,leaf+.075,.92],[s*.075,leaf+.085,1.0],[s*.075,leaf+.085,1.12],[s*.075,leaf+.075,1.2]],[.008,.014,.014,.008],16,6);
-  }
-  for (let k=1;k<6;k++) { const a = k*PI/6; rod([.22*cos(a),leaf,spring+.22*sin(a)],[half*cos(a),leaf,spring+half*sin(a)],.014,12); }
-  limb(Array.from({ length:13 },(_,i) => [.22*cos(i*PI/12),leaf,spring+.22*sin(i*PI/12)]),Array(13).fill(.018),12,5);
-  box(0,(S+leaf)/2,.012,2*half,S-leaf+.1,.024,12);
-}
-function pier({ box, limb }, s, y) {
-  box(s*(W-.045),y,.16,.10,.56,.32,12); box(s*(W-.05),y,.335,.12,.60,.03,16);
-  box(s*(W-.035),y,1.72,.07,.40,2.74,2);
-  for (const u of [-.13,.13]) box(s*(W-.074),y+u,1.72,.012,.016,2.50,16);
-  box(s*(W-.06),y,3.12,.13,.52,.05,16); box(s*(W-.08),y,3.20,.17,.58,.10,12);
-  // A bracket of old silver, and two candles.
-  limb([[s*(W-.08),y,1.62],[s*(W-.10),y,1.72],[s*(W-.10),y,1.86],[s*(W-.08),y,1.98]],[.02,.065,.075,.02],16,10);
-  for (const u of [-1,1]) {
-    limb(Array.from({ length:7 },(_,i) => { const t = i/6; return [s*(W-.10-.17*t),y+u*.115*t,1.78-.10*sin(t*PI)+.06*t]; }),Array(7).fill(.011),16,5);
-    candle({ limb },s*stand,y+u*.115,wick-.21);
-  }
-}
-function seat({ box, limb }, s, y) {
-  const { x, half, deep, high } = seats;
-  box(s*x,y,high-.05,deep,2*half,.10,20); box(s*x,y,high-.115,deep+.03,2*half+.04,.035,16);
-  for (const v of [-1,1]) for (const u of [-1,1]) limb([[s*x+u*(deep/2-.05),y+v*(half-.09),high-.12],[s*x+u*(deep/2-.05),y+v*(half-.09),.22],[s*x+u*(deep/2-.05),y+v*(half-.09),.0]],[.034,.022,.014],12,8);
-  for (const v of [-1,1]) limb([[s*x-deep/2+.03,y+v*(half-.03),high+.02],[s*x+deep/2-.03,y+v*(half-.03),high+.02]],[.055,.055],20,10);
-}
-function plinth({ box }, { x, y }) {
-  box(x,y,.05,.78,.78,.10,12); box(x,y,.115,.68,.68,.03,16); box(x,y,.46,.56,.56,.66,2); box(x,y,.81,.68,.68,.05,12); box(x,y,.845,.60,.60,.02,16);
-  for (const u of [-1,1]) for (const v of [-.24,.24]) { box(x+u*.283,y+v,.46,.012,.012,.54,16); box(x+v,y+u*.283,.46,.012,.012,.54,16); }
-}
-// The abacus from the gallery: the first of the machines. It is turned to face the hall.
-function abacus({ box, rod, limb }, { x, y }) {
-  const w = .60, h = .74, base = .855, z = base+.10+h/2, wide = .86;
-  for (const s of [-1,1]) { box(x,y+s*wide/2,z,.09,.055,h+.05,12); box(x,y,z+s*h/2,.10,wide+.10,.06,12); box(x,y+s*.26,base+.045,.26,.10,.09,16); }
-  box(x,y,z+.13,.05,wide,.022,16);
-  [2,0,4,8,8,1,9,2].forEach((digit,k) => {
-    const v = y-wide/2+.09+k*(wide-.18)/7, five = digit>4, ones = digit%5;
-    rod([x,v,z-h/2],[x,v,z+h/2],.006,16);
-    const ball = (at,m) => limb([-1,-.45,.45,1].map(t => [x,v,at+t*.030]),[.012,.044,.044,.012],m,8);
-    // One bead above the bar counts five when it is down; four below count one each when they are up.
-    ball(z+(five ? .185 : .30),13);
-    for (let i=0;i<4;i++) ball(z+(i<ones ? .085-i*.064 : -.125-(i-1)*.064),i<ones ? 13 : 1);
-  });
-  return w;
-}
-function candelabrum(kit, { x, y }) {
-  const { limb } = kit;
-  limb([[x,y,.855],[x,y,.875],[x,y,.90],[x,y,.98],[x,y,1.04],[x,y,1.12],[x,y,1.34],[x,y,1.40]],[.17,.16,.06,.028,.055,.024,.020,.040],16,14);
-  candle(kit,x,y,1.42,.20);
-  for (let k=0;k<4;k++) {
-    const a = k*PI/2+PI/4, out = t => .215*sin(t*PI/2), up = t => 1.20-.11*sin(t*PI)+.13*t;
-    limb(Array.from({ length:11 },(_,i) => { const t = i/10; return [x+out(t)*cos(a),y+out(t)*sin(a),up(t)]; }),Array(11).fill(.012),16,6);
-    candle(kit,x+.215*cos(a),y+.215*sin(a),1.33,.17);
-  }
-}
-export function furniture(kit) {
-  wayOut(kit); frames(kit);
-  for (const s of [-1,1]) { for (const y of piers) pier(kit,s,y); }
-  for (const { s, y } of seats.places) seat(kit,s,y);
-  for (const at of plinths) plinth(kit,at);
-  abacus(kit,plinths[0]); candelabrum(kit,plinths[1]);
-}
-// The figure artists draw from: turned wood on round joints, on a low step. It is nobody. It looks along y, away from the
-// door and into the mirrors, one hand raised as if it were about to speak.
-export function layFigure({ quad, tri, limb }) {
-  const ring = ([x,y,z,rx,ry], n) => Array.from({ length:n },(_,j) => [x+rx*cos(j*tau/n),y+ry*sin(j*tau/n),z]);
-  // A turned shape: ovals, one above another.
-  const turned = (rows, m, n = 14) => {
-    const rings = rows.map(row => ring(row,n));
-    for (let i=1;i<rings.length;i++) for (let j=0;j<n;j++) quad(rings[i-1][j],rings[i-1][(j+1)%n],rings[i][(j+1)%n],rings[i][j],m);
-    for (const end of [rings[0],rings.at(-1)]) for (let j=1;j<n-1;j++) tri(end[0],end[j],end[j+1],m);
-  };
-  const egg = ([x,y,z], [a,b,c], m, n = 12) => turned(Array.from({ length:8 },(_,i) => { const t = -PI/2+PI*(.03+.94*i/7); return [x,y,z+c*sin(t),a*cos(t),b*cos(t)]; }),m,n);
-  const joint = (at, r) => egg(at,[r,r,r],15,10);
-  // One length of an arm or a leg: thickest a third of the way along.
-  const bone = (a, b, r0, r1) => {
-    const at = t => a.map((v,i) => v+(b[i]-v)*t), rows = [.05,.10,.30,.55,.80,.90,.95];
-    limb(rows.map(at),rows.map(t => (r0+(r1-r0)*t)*(t<.07 || t>.93 ? .55 : t<.1 || t>.9 ? .86 : 1+.16*sin(PI*min(1,t*1.4)))),14,10);
-  };
-  const up = .13;
-  turned([[0,0,0,.50,.50],[0,0,.03,.50,.50],[0,0,.04,.48,.48],[0,0,.10,.48,.48],[0,0,.115,.46,.46],[0,0,up,.45,.45]],12,32);
-  turned([[0,0,.035,.507,.507],[0,0,.052,.507,.507]],16,32);
-  const P = (x,y,z) => [x,y,z+up];
-  // Trunk: hips, a ball for the waist, and the chest, which leans back over the standing leg.
-  turned([[.012,0,.815,.060,.055],[.012,0,.845,.125,.085],[.010,0,.895,.150,.098],[.008,0,.950,.132,.088],[.006,0,.985,.085,.062]].map(([x,y,z,...r]) => [x,y,z+up,...r]),14,20);
-  joint(P(.004,0,1.025),.064);
-  turned([[0,0,1.062,.080,.060],[0,.004,1.10,.118,.082],[-.002,.008,1.20,.152,.104],[-.004,.008,1.30,.172,.108],[-.006,.002,1.375,.160,.092],[-.006,-.004,1.42,.095,.064],[-.006,-.006,1.435,.050,.042]].map(([x,y,z,...r]) => [x,y,z+up,...r]),14,18);
-  limb([P(-.006,-.006,1.43),P(-.006,-.002,1.50)],[.034,.031],15,10); joint(P(-.006,0,1.485),.040);
-  // The head: an egg, narrower at the chin, a little bowed and turned.
-  turned([[.012,.026,1.492,.020,.022],[.012,.026,1.505,.046,.050],[.010,.022,1.545,.068,.078],[.006,.014,1.60,.082,.097],[.002,.006,1.655,.083,.101],[-.002,0,1.70,.066,.084],[-.004,-.002,1.728,.038,.050],[-.004,-.002,1.738,.010,.014]].map(([x,y,z,...r]) => [x,y,z+up,...r]),14,20);
-  // Legs: the left one stands, the right one rests.
-  for (const [hip,knee,ankle] of [[[-.078,0,.835],[-.082,.018,.475],[-.080,-.012,.085]],[[.102,.004,.832],[.138,.075,.478],[.160,.012,.085]]]) {
-    joint(P(...hip),.062); bone(P(...hip),P(...knee),.070,.050); joint(P(...knee),.050); bone(P(...knee),P(...ankle),.050,.032); joint(P(...ankle),.034);
-    egg(P(ankle[0]+(ankle[0]>0 ? .012 : -.004),ankle[1]+.062,.034),[.042,.112,.034],14);
-  }
-  // Arms: one hangs, the other hand comes up before the chest.
-  for (const [shoulder,elbow,wrist,palm,tip] of [
-    [[-.200,0,1.360],[-.262,-.030,1.085],[-.262,.045,.835],[-.258,.062,.765],[-.252,.082,.690]],
-    [[.190,0,1.360],[.272,.030,1.105],[.140,.200,1.225],[.104,.232,1.272],[.072,.246,1.335]]]) {
-    joint(P(...shoulder),.052); bone(P(...shoulder),P(...elbow),.046,.036); joint(P(...elbow),.038); bone(P(...elbow),P(...wrist),.037,.025); joint(P(...wrist),.026);
-    limb([P(...wrist),P(...palm),P(...palm.map((v,i) => (v+tip[i])/2)),P(...tip)],[.016,.036,.030,.008],14,9);
-  }
-}
-
-// --- Shaders ---
-const lens = `
+import{compile as Le}from"./render-passes.js?v=67b69daba2";import{door as U}from"./landmarks.js?v=8dc741919d";import{meshed as Ne}from"./rooms.js?v=7c32de278b";import{creased as Se}from"./surfaces.js?v=76a735b4b6";import{hall as Fe,bays as De,side as M,ends as N,figure as B,plinths as j,seats as le,images as Ue,names as Be,steps as K,always as He,crowd as C,columns as I,bands as We,parted as me,beyond as Ve}from"./mirrors.js?v=a2429c10bc";const{sin:$,cos:S,PI:P,max:oe,min:Q,abs:co,exp:Me}=Math,de=P*2,E=e=>e.toFixed(4),{half:q,spring:Ge,south:H,north:G}=Fe,he=[-4.125,-1.375,1.375,4.125],ue=2.02,ve=q-.27,Z=(e,o,t,n=24)=>[[-e,o],...Array.from({length:n+1},(i,f)=>{const c=P-f*P/n;return[e*S(c),t+e*$(c)]}),[e,o]];function te({limb:e},o,t,n,i=.17){e([[o,t,n],[o,t,n+.014]],[.04,.05],16,8),e([[o,t,n+.01],[o,t,n+i]],[.017,.015],17,7),e([[o,t,n+i+.008],[o,t,n+i+.026],[o,t,n+i+.055],[o,t,n+i+.088]],[.004,.013,.01,.001],18,6)}function Oe({limb:e}){for(const o of[-1,1])for(const t of De)for(const[n,i,f,c]of[[.035,.03,.034,6],[.095,.015,.024,4]]){const s=Z(M.half+n,M.foot-n,M.spring).map(([x,d])=>[o*(q-i),t+x,d]);e(s,s.map(()=>f),16,c),e([s[0],s.at(-1)],[f,f],16,c)}for(const o of[-1,1])for(const[t,n,i]of[[.045,.05,.046],[.125,.025,.026]]){const f=Z(N.half+t,N.foot-t,N.spring,26).map(([c,s])=>[o*N.at+c,G-n,s]);e(f,f.map(()=>i),16,8),e([f[0],f.at(-1)],[i,i],16,8)}}function Xe({limb:e,box:o,quad:t,rod:n,tri:i}){const{half:f,spring:c}=U,s=H-.42,x=Z(f,0,c),d=([a,l],h)=>[a,h,l];for(const[a,l,h,z]of[[.05,H+.03,.05,8],[.135,H+.01,.026,6]]){const b=Z(f+a,0,c).map(g=>d(g,l));e(b,b.map(()=>h),16,z)}for(let a=1;a<x.length;a++)t(d(x[a-1],H+.02),d(x[a],H+.02),d(x[a],s-.05),d(x[a-1],s-.05),12),i([0,s-.03,1],d(x[a-1],s-.03),d(x[a],s-.03),5);i([0,s-.03,1],[-f,s-.03,0],[f,s-.03,0],5);for(const a of[-1,1]){for(const[l,h]of[[.045,.09],[f-.05,.1]])o(a*l,s,c/2,h,.07,c,12);for(const[l,h]of[[.2,.4],[1.02,.1],[c-.06,.13]])o(a*f/2,s,l,f,.07,h,12);for(const l of[.37,.68])n([a*l,s,.4],[a*l,s,c-.1],.014,12);for(const l of[.71,1.56])n([a*.09,s,l],[a*(f-.1),s,l],.014,12);e([[a*.075,s+.075,.92],[a*.075,s+.085,1],[a*.075,s+.085,1.12],[a*.075,s+.075,1.2]],[.008,.014,.014,.008],16,6)}for(let a=1;a<6;a++){const l=a*P/6;n([.22*S(l),s,c+.22*$(l)],[f*S(l),s,c+f*$(l)],.014,12)}e(Array.from({length:13},(a,l)=>[.22*S(l*P/12),s,c+.22*$(l*P/12)]),Array(13).fill(.018),12,5),o(0,(H+s)/2,.012,2*f,H-s+.1,.024,12)}function Ce({box:e,limb:o},t,n){e(t*(q-.045),n,.16,.1,.56,.32,12),e(t*(q-.05),n,.335,.12,.6,.03,16),e(t*(q-.035),n,1.72,.07,.4,2.74,2);for(const i of[-.13,.13])e(t*(q-.074),n+i,1.72,.012,.016,2.5,16);e(t*(q-.06),n,3.12,.13,.52,.05,16),e(t*(q-.08),n,3.2,.17,.58,.1,12),o([[t*(q-.08),n,1.62],[t*(q-.1),n,1.72],[t*(q-.1),n,1.86],[t*(q-.08),n,1.98]],[.02,.065,.075,.02],16,10);for(const i of[-1,1])o(Array.from({length:7},(f,c)=>{const s=c/6;return[t*(q-.1-.17*s),n+i*.115*s,1.78-.1*$(s*P)+.06*s]}),Array(7).fill(.011),16,5),te({limb:o},t*ve,n+i*.115,ue-.21)}function Ye({box:e,limb:o},t,n){const{x:i,half:f,deep:c,high:s}=le;e(t*i,n,s-.05,c,2*f,.1,20),e(t*i,n,s-.115,c+.03,2*f+.04,.035,16);for(const x of[-1,1])for(const d of[-1,1])o([[t*i+d*(c/2-.05),n+x*(f-.09),s-.12],[t*i+d*(c/2-.05),n+x*(f-.09),.22],[t*i+d*(c/2-.05),n+x*(f-.09),0]],[.034,.022,.014],12,8);for(const x of[-1,1])o([[t*i-c/2+.03,n+x*(f-.03),s+.02],[t*i+c/2-.03,n+x*(f-.03),s+.02]],[.055,.055],20,10)}function je({box:e},{x:o,y:t}){e(o,t,.05,.78,.78,.1,12),e(o,t,.115,.68,.68,.03,16),e(o,t,.46,.56,.56,.66,2),e(o,t,.81,.68,.68,.05,12),e(o,t,.845,.6,.6,.02,16);for(const n of[-1,1])for(const i of[-.24,.24])e(o+n*.283,t+i,.46,.012,.012,.54,16),e(o+i,t+n*.283,.46,.012,.012,.54,16)}function Ke({box:e,rod:o,limb:t},{x:n,y:i}){for(const a of[-1,1])e(n,i+a*.86/2,1.325,.09,.055,.74+.05,12),e(n,i,1.325+a*.74/2,.1,.86+.1,.06,12),e(n,i+a*.26,.855+.045,.26,.1,.09,16);return e(n,i,1.325+.13,.05,.86,.022,16),[2,0,4,8,8,1,9,2].forEach((a,l)=>{const h=i-.43+.09+l*.6799999999999999/7,z=a>4,b=a%5;o([n,h,1.325-.74/2],[n,h,1.325+.74/2],.006,16);const g=(A,k)=>t([-1,-.45,.45,1].map(w=>[n,h,A+w*.03]),[.012,.044,.044,.012],k,8);g(1.325+(z?.185:.3),13);for(let A=0;A<4;A++)g(1.325+(A<b?.085-A*.064:-.125-(A-1)*.064),A<b?13:1)}),.6}function Qe(e,{x:o,y:t}){const{limb:n}=e;n([[o,t,.855],[o,t,.875],[o,t,.9],[o,t,.98],[o,t,1.04],[o,t,1.12],[o,t,1.34],[o,t,1.4]],[.17,.16,.06,.028,.055,.024,.02,.04],16,14),te(e,o,t,1.42,.2);for(let i=0;i<4;i++){const f=i*P/2+P/4,c=x=>.215*$(x*P/2),s=x=>1.2-.11*$(x*P)+.13*x;n(Array.from({length:11},(x,d)=>{const a=d/10;return[o+c(a)*S(f),t+c(a)*$(f),s(a)]}),Array(11).fill(.012),16,6),te(e,o+.215*S(f),t+.215*$(f),1.33,.17)}}export function furniture(e){Xe(e),Oe(e);for(const o of[-1,1])for(const t of he)Ce(e,o,t);for(const{s:o,y:t}of le.places)Ye(e,o,t);for(const o of j)je(e,o);Ke(e,j[0]),Qe(e,j[1])}export function layFigure({quad:e,tri:o,limb:t}){const n=([a,l,h,z,b],g)=>Array.from({length:g},(A,k)=>[a+z*S(k*de/g),l+b*$(k*de/g),h]),i=(a,l,h=14)=>{const z=a.map(b=>n(b,h));for(let b=1;b<z.length;b++)for(let g=0;g<h;g++)e(z[b-1][g],z[b-1][(g+1)%h],z[b][(g+1)%h],z[b][g],l);for(const b of[z[0],z.at(-1)])for(let g=1;g<h-1;g++)o(b[0],b[g],b[g+1],l)},f=([a,l,h],[z,b,g],A,k=12)=>i(Array.from({length:8},(w,W)=>{const F=-P/2+P*(.03+.94*W/7);return[a,l,h+g*$(F),z*S(F),b*S(F)]}),A,k),c=(a,l)=>f(a,[l,l,l],15,10),s=(a,l,h,z)=>{const b=A=>a.map((k,w)=>k+(l[w]-k)*A),g=[.05,.1,.3,.55,.8,.9,.95];t(g.map(b),g.map(A=>(h+(z-h)*A)*(A<.07||A>.93?.55:A<.1||A>.9?.86:1+.16*$(P*Q(1,A*1.4)))),14,10)};i([[0,0,0,.5,.5],[0,0,.03,.5,.5],[0,0,.04,.48,.48],[0,0,.1,.48,.48],[0,0,.115,.46,.46],[0,0,.13,.45,.45]],12,32),i([[0,0,.035,.507,.507],[0,0,.052,.507,.507]],16,32);const d=(a,l,h)=>[a,l,h+.13];i([[.012,0,.815,.06,.055],[.012,0,.845,.125,.085],[.01,0,.895,.15,.098],[.008,0,.95,.132,.088],[.006,0,.985,.085,.062]].map(([a,l,h,...z])=>[a,l,h+.13,...z]),14,20),c(d(.004,0,1.025),.064),i([[0,0,1.062,.08,.06],[0,.004,1.1,.118,.082],[-.002,.008,1.2,.152,.104],[-.004,.008,1.3,.172,.108],[-.006,.002,1.375,.16,.092],[-.006,-.004,1.42,.095,.064],[-.006,-.006,1.435,.05,.042]].map(([a,l,h,...z])=>[a,l,h+.13,...z]),14,18),t([d(-.006,-.006,1.43),d(-.006,-.002,1.5)],[.034,.031],15,10),c(d(-.006,0,1.485),.04),i([[.012,.026,1.492,.02,.022],[.012,.026,1.505,.046,.05],[.01,.022,1.545,.068,.078],[.006,.014,1.6,.082,.097],[.002,.006,1.655,.083,.101],[-.002,0,1.7,.066,.084],[-.004,-.002,1.728,.038,.05],[-.004,-.002,1.738,.01,.014]].map(([a,l,h,...z])=>[a,l,h+.13,...z]),14,20);for(const[a,l,h]of[[[-.078,0,.835],[-.082,.018,.475],[-.08,-.012,.085]],[[.102,.004,.832],[.138,.075,.478],[.16,.012,.085]]])c(d(...a),.062),s(d(...a),d(...l),.07,.05),c(d(...l),.05),s(d(...l),d(...h),.05,.032),c(d(...h),.034),f(d(h[0]+(h[0]>0?.012:-.004),h[1]+.062,.034),[.042,.112,.034],14);for(const[a,l,h,z,b]of[[[-.2,0,1.36],[-.262,-.03,1.085],[-.262,.045,.835],[-.258,.062,.765],[-.252,.082,.69]],[[.19,0,1.36],[.272,.03,1.105],[.14,.2,1.225],[.104,.232,1.272],[.072,.246,1.335]]])c(d(...a),.052),s(d(...a),d(...l),.046,.036),c(d(...l),.038),s(d(...l),d(...h),.037,.025),c(d(...h),.026),t([d(...h),d(...z),d(...z.map((g,A)=>(g+b[A])/2)),d(...b)],[.016,.036,.03,.008],14,9)}const O=`
 uniform vec4 eye;
 uniform float stature, lift, lit, clockTime;
 uniform vec2 scale;
@@ -162,11 +6,8 @@ vec4 seen(vec3 world) {
   vec2 delta=world.xy-eye.xy;
   float z=dot(delta,eye.zw);
   return vec4(vec2(dot(delta,vec2(eye.w,-eye.z)),world.z-stature)*scale+vec2(0.,lift*z),z*1.002-.1,z);
-}`;
-// The light, the same for the room and for what stands in it. Moonlight comes down through a strip of glass along the
-// crown of the vault and lies in panes on the floor. The candles stand in pairs on the piers.
-const light = `
-const float W=${number(W)}, H=${number(H)}, S=${number(S)}, E=${number(E)}, bay=2.75;
+}`,pe=`
+const float W=${E(q)}, H=${E(Ge)}, S=${E(H)}, E=${E(G)}, bay=2.75;
 const vec3 moon=vec3(.52,.67,1.), warm=vec3(1.,.62,.30), dusk=vec3(.020,.030,.062);
 const vec3 kept=vec3(.74,.80,.86);
 float squared(float v) { return v*v; }
@@ -176,22 +17,20 @@ float moonlit(vec3 p) {
   return pane*smoothstep(S,S+1.2,p.y);
 }
 vec3 candles(vec3 p, vec3 n) {
-  const float at[4]=float[4](${piers.map(number).join(",")});
+  const float at[4]=float[4](${he.map(E).join(",")});
   float sum=0.;
   for (int i=0;i<9;i++) {
-    vec3 c=i<8 ? vec3(float(i&1)*2.-1.,at[i>>1],${number(wick)})*vec3(${number(stand)},1.,1.) : vec3(${number(plinths[1].x)},0.,1.62);
+    vec3 c=i<8 ? vec3(float(i&1)*2.-1.,at[i>>1],${E(ue)})*vec3(${E(ve)},1.,1.) : vec3(${E(j[1].x)},0.,1.62);
     vec3 to=c-p;
     float far=dot(to,to), beat=.95+.05*sin(clockTime*(2.1+.37*float(i))+float(i)*2.);
     sum+=max(0.,.30+.70*dot(n,to*inversesqrt(far)))*beat/(.10+far);
   }
   return warm*sum*.30*lit;
-}`;
-const cover = `#version 300 es
-void main() { gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.); }`;
-const shell = `#version 300 es
+}`,Ze=`#version 300 es
+void main() { gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.); }`,Je=`#version 300 es
 precision highp float;
-${lens}
-${light}
+${O}
+${pe}
 uniform vec2 extent;
 uniform highp int turns;
 out vec4 color;
@@ -258,7 +97,7 @@ vec3 gable(vec3 p, bool far, out float glow) {
   vec3 rgb=panelled(p,n,p.x,p.z);
   glow=0.;
   // Through the door: only the warmth of the gallery, behind whatever stands in the opening.
-  if (!far && (p.z<${number(door.spring)} ? abs(p.x)<${number(door.half)} : length(vec2(p.x,p.z-${number(door.spring)}))<${number(door.half)})) { glow=.08; return vec3(.40,.27,.14); }
+  if (!far && (p.z<${E(U.spring)} ? abs(p.x)<${E(U.half)} : length(vec2(p.x,p.z-${E(U.spring)}))<${E(U.half)})) { glow=.08; return vec3(.40,.27,.14); }
   if (p.z>H) {
     rgb=vec3(.085,.115,.205)*(.9+.2*cloud(p.xz*2.))*(moon*.85+candles(p,n)*1.8);
     float r=length(vec2(p.x,p.z-H));
@@ -299,11 +138,11 @@ void main() {
     t+=far;
     float inside=-1.;
     vec2 on;
-    if (far==across && !high) { on=vec2((fract(q.y/bay+.5)-.5)*bay,q.z); inside=abs(q.y)<6.8 ? arch(on,${number(side.half)},${number(side.foot)},${number(side.spring)}) : -1.; }
-    else if (far==along && d.y>0.) { on=vec2(abs(q.x)-${number(ends.at)},q.z); inside=arch(on,${number(ends.half)},${number(ends.foot)},${number(ends.spring)}); }
+    if (far==across && !high) { on=vec2((fract(q.y/bay+.5)-.5)*bay,q.z); inside=abs(q.y)<6.8 ? arch(on,${E(M.half)},${E(M.foot)},${E(M.spring)}) : -1.; }
+    else if (far==along && d.y>0.) { on=vec2(abs(q.x)-${E(N.at)},q.z); inside=arch(on,${E(N.half)},${E(N.foot)},${E(N.spring)}); }
     if (inside<0.) {
       rgb=far==down ? flooring(q,fine*t/max(.12,abs(normalize(d).z)),glow) : far==along ? gable(q,d.y>0.,glow) : high ? vault(q,glow) : panelled(q,vec3(-sign(d.x),0.,0.),(fract(q.y/bay+.5)-.5)*bay,q.z);
-      if (far==along && d.y<0.) t+=4.*step(q.z<${number(door.spring)} ? abs(q.x) : length(vec2(q.x,q.z-${number(door.spring)})),${number(door.half)});
+      if (far==along && d.y<0.) t+=4.*step(q.z<${E(U.spring)} ? abs(q.x) : length(vec2(q.x,q.z-${E(U.spring)})),${E(U.half)});
       break;
     }
     // Old glass: blackened at the rim, with a breath of blue all over.
@@ -317,12 +156,10 @@ void main() {
   }
   color=vec4(mix(dusk,rgb,own)*mix(vec3(1.),tint/max(own,.01),step(own,.99))*1.+veil,glow*own);
   gl_FragDepth=clamp(.5*(t*1.002-.1)/t+.5,0.,.99999);
-}`;
-// What stands in the room, here or behind a mirror. place: how x and y are turned and moved. fade: what is left of it there.
-const solid = [`#version 300 es
+}`,we=[`#version 300 es
 layout(location=0) in vec4 point;
 layout(location=1) in vec4 normal;
-${lens}
+${O}
 uniform vec4 place;
 uniform float nearer;
 out vec3 world;
@@ -339,8 +176,8 @@ void main() {
   if (nearer>0.) { float before=max(.2,gl_Position.w-nearer); gl_Position.z=(before*1.002-.1)/before*gl_Position.w; }
 }`,`#version 300 es
 precision highp float;
-${lens}
-${light}
+${O}
+${pe}
 in vec3 world;
 in vec3 home;
 in vec3 facing;
@@ -362,7 +199,7 @@ void main() {
   vec3 window=normalize(vec3(0.,E,4.62)-at);
   lights+=moon*(.42*max(0.,dot(n,window))+.35*graze);
   // The figure stands in moonlight of its own.
-  float near=exp(-dot(at.xy-vec2(${number(figure.x)},${number(figure.y)}),at.xy-vec2(${number(figure.x)},${number(figure.y)}))*.9);
+  float near=exp(-dot(at.xy-vec2(${E(B.x)},${E(B.y)}),at.xy-vec2(${E(B.x)},${E(B.y)}))*.9);
   lights+=vec3(.72,.82,1.)*near*(.30+.55*max(0.,dot(n,normalize(vec3(-.45,-.55,.70))))+.45*max(0.,dot(n,normalize(vec3(.35,.75,.55)))));
   vec3 rgb=base*lights, r=reflect(-view,n);
   vec3 given=mix(vec3(.030,.040,.080),vec3(.20,.27,.46),smoothstep(.35,.95,r.z))+warm*lit*.42*exp(-squared((r.z-.05)*4.))*(.4+.6*abs(r.x))+moon*pow(max(0.,dot(r,window)),40.)*.9;
@@ -380,10 +217,8 @@ void main() {
   color=vec4(mix(dusk,rgb,fade)*mix(vec3(1.),vec3(.90,.97,1.05),1.-fade),glow*fade);
   color=vec4(color.rgb*ghost,ghost);
   if (ghost>.99) color.a=glow*fade;
-}`];
-// The names over the two mirrors, and what is written there in light. sheet: which row of how many, and how far along the hall.
-const plate = [`#version 300 es
-${lens}
+}`],xe=[`#version 300 es
+${O}
 uniform vec4 where;
 uniform vec3 sheet;
 out vec2 uv;
@@ -398,17 +233,15 @@ in vec2 uv;
 uniform sampler2D engraving;
 uniform float lit, shown;
 out vec4 color;
-void main() { vec4 ink=texture(engraving,vec2(uv.x,1.-uv.y))*shown; color=vec4(ink.rgb*(.55+.45*lit),ink.a); }`];
-// A column of light in the glass: brightest along its middle and at its top, and gone at its edges.
-const column = [`#version 300 es
-${lens}
+void main() { vec4 ink=texture(engraving,vec2(uv.x,1.-uv.y))*shown; color=vec4(ink.rgb*(.55+.45*lit),ink.a); }`],ge=[`#version 300 es
+${O}
 uniform vec4 where;
 out vec2 at;
 void main() {
   // where: its middle, half its breadth, its foot and its height. at: across it from -1 to 1 with its halo about twice that, and metres below its top.
   vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);
   at=vec2(q.x*4.-2.,(1.-q.y)*(where.w+.12)-.12);
-  gl_Position=seen(vec3(where.x+at.x*where.y,${number(columns.y)},where.z+where.w-at.y));
+  gl_Position=seen(vec3(where.x+at.x*where.y,${E(I.y)},where.z+where.w-at.y));
 }`,`#version 300 es
 precision highp float;
 in vec2 at;
@@ -423,10 +256,8 @@ void main() {
   light+=.16*fall*fall*(at.y<0. ? 1.+at.y/.12 : 1.)*(1.-body);
   light*=strength;
   color=vec4(vec3(.56,.76,1.)*light,light*.35);
-}`];
-// Fine lines of light in the glass: always as thin as they can be drawn, and no thinner.
-const thread = [`#version 300 es
-${lens}
+}`],be=[`#version 300 es
+${O}
 uniform vec3 from, to;
 uniform float wide;
 uniform vec2 extent;
@@ -451,235 +282,4 @@ void main() {
   float ink=1.-smoothstep(.35,1.,abs(uv.x));
   if (dashes>0.) ink*=smoothstep(.10,.18,abs(fract((uv.y*.5+.5)*dashes)-.5));
   color=vec4(tone*ink,ink*.25*max(tone.r,tone.b));
-}`];
-export const glassSources = [[cover,shell],solid,plate,thread,column];
-
-function engraved() {
-  const sheet = Object.assign(document.createElement("canvas"),{ width:1024, height:352 }), pen = sheet.getContext("2d");
-  // An older browser draws the plates with square corners.
-  const frame = (x, y, w, h, corner) => { pen.beginPath(); if (pen.roundRect) pen.roundRect(x,y,w,h,corner); else pen.rect(x,y,w,h); };
-  names.forEach((name,k) => {
-    const y = k*176;
-    pen.fillStyle = "#0d1526"; pen.strokeStyle = "#aeb8c9"; pen.lineWidth = 5;
-    frame(8,y+8,1008,160,22); pen.fill(); pen.stroke();
-    pen.lineWidth = 1.5; frame(20,y+20,984,136,14); pen.stroke();
-    pen.fillStyle = "#e3eaf6"; pen.textAlign = "center"; pen.textBaseline = "middle"; pen.font = "500 98px Newsreader, Georgia, 'Times New Roman', serif";
-    pen.fillText(name,512,y+94);
-  });
-  return sheet;
-}
-
-// What is written in light: a row for each mirror's miss, or for how many answers it gave, and a row for the numbers of its
-// three columns. A row is as broad as a mirror's three columns ask.
-const rows = 4, broad = { across:1.86, high:1.86/1024*256 };
-function letter(sheet, { misses, crowded }) {
-  const pen = sheet.getContext("2d"), say = (text, x, y, size, small) => { pen.font = (small ? "600 " : "500 ")+size+"px "+(small ? "Inter, system-ui, sans-serif" : "Newsreader, Georgia, 'Times New Roman', serif"); pen.fillText(text,x,y); };
-  sheet.width = 1024; sheet.height = rows*256;
-  pen.fillStyle = "#dfe9fb"; pen.textAlign = "center"; pen.textBaseline = "middle";
-  [crowd.model,crowd.ai].forEach((counts,k) => {
-    say(crowded ? counts.reduce((a,b) => a+b)+" answers" : misses[k].toFixed(2)+" points out",512,k*256+128,136);
-    counts.forEach((count,i) => {
-      const x = 512+(i-1)*columns.apart/broad.across*1024;
-      say(count,x,(k+2)*256+88,164); say(bands[i],x,(k+2)*256+212,54,true);
-    });
-  });
-}
-
-// --- The pass ---
-const engravingUnit = 19;
-const pale = [.66,.82,1.], amber = [.66,.45,.22];
-const smooth = t => { const k = max(0,min(1,t)); return k*k*(3-2*k); };
-const ease = (now, to, dt, rate) => now+(to-now)*(1-exp(-dt*rate));
-const straight = [1,0,1,0], turnedBy = k => k%2 ? [-1,2*W*k,1,0] : [1,2*W*k,1,0], ended = ([a,b]) => [a,b,-1,2*E];
-export function glassPass(gl) {
-  const located = ([vertex,fragment], own) => {
-    const program = compile(gl,vertex,fragment), at = { program };
-    for (const name of ["eye","stature","lift","scale","lit","clockTime",...own]) at[name] = gl.getUniformLocation(program,name);
-    return at;
-  };
-  const room = located(glassSources[0],["extent","turns"]), things = located(solid,["place","origin","fade","ghost","nearer"]), label = located(plate,["where","sheet","shown","engraving"]), beam = located(column,["where","strength"]), ray = located(thread,["from","to","wide","extent","tone","dashes"]);
-  const bind = made => { gl.activeTexture(gl.TEXTURE0+engravingUnit); gl.bindTexture(gl.TEXTURE_2D,made); };
-  function fill(made, sheet) {
-    bind(made);
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sheet);
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    gl.activeTexture(gl.TEXTURE0);
-  }
-  const [engraving,writing] = [0,1].map(() => {
-    const made = gl.createTexture();
-    bind(made);
-    for (const edge of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D,edge,gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
-    return made;
-  });
-  const sheet = document.createElement("canvas");
-  fill(engraving,engraved());
-  const keep = gl.getParameter(gl.ARRAY_BUFFER_BINDING), bare = gl.createVertexArray();
-  const body = build => {
-    const raw = meshed(build), made = gl.createVertexArray();
-    gl.bindVertexArray(made);
-    [[raw,4,gl.FLOAT,false],[creased(raw),4,gl.BYTE,true]].forEach(([data,size,type,whole],k) => {
-      gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
-      gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k,size,type,whole,0,0);
-    });
-    return { made, corners:raw.length/4 };
-  };
-  const inside = body(furniture), wooden = body(layFigure);
-  gl.bindVertexArray(null);
-  gl.bindBuffer(gl.ARRAY_BUFFER,keep);
-  // lit: how far the candles have come up. miss: how far out each guesser is as the glass shows it now, on its way to wanted.
-  // crowd: 0 while the figure's images stand in the glass, 1 when the columns do. told: how far the writing has come up.
-  const first = [steps[0].model,steps[0].ai];
-  const state = { lit:0, miss:[...first], wanted:first, crowd:0, crowded:false, told:0, telling:false };
-  let last = null;
-  function common(set, { camera, zoom, lift, time }) {
-    gl.useProgram(set.program);
-    gl.uniform4f(set.eye,...camera.slice(0,4));
-    gl.uniform1f(set.stature,camera[4]);
-    gl.uniform1f(set.lift,lift);
-    gl.uniform2f(set.scale,...zoom);
-    gl.uniform1f(set.lit,state.lit);
-    gl.uniform1f(set.clockTime,time);
-  }
-  function put({ made, corners }, place, fade, { origin = [0,0,0], ghost = 1, nearer = 0 } = {}) {
-    gl.uniform4f(things.place,...place); gl.uniform1f(things.fade,fade); gl.uniform1f(things.ghost,ghost); gl.uniform1f(things.nearer,nearer); gl.uniform3f(things.origin,...origin);
-    gl.bindVertexArray(made);
-    gl.drawArrays(gl.TRIANGLES,0,corners);
-  }
-  const standing = [figure.x,figure.y,0];
-  // The figure where it stands, seen straight or through so many side mirrors.
-  const figureAt = (k, fade) => { const [a,b,c] = turnedBy(k); put(wooden,[a,a*figure.x+b,c,figure.y],fade,{ origin:standing }); };
-  // A mirror's two images. Each is laid over what is behind it as one sheet: first how near it is, then its light.
-  function doubled(k, fade, there) {
-    const [a,b] = turnedBy(k);
-    images(state.miss).forEach(({ x, y },i) => {
-      const place = [a,a*x+b,-1,y], how = { origin:standing, ghost:.80*there, nearer:i%2*.7 };
-      gl.colorMask(false,false,false,false); gl.disable(gl.BLEND);
-      put(wooden,place,fade,how);
-      gl.colorMask(true,true,true,true); gl.enable(gl.BLEND); gl.depthFunc(gl.LEQUAL);
-      put(wooden,place,fade,how);
-      gl.depthFunc(gl.LESS);
-    });
-  }
-  function drawn(from, to, wide, tone, dashes = 0) {
-    gl.uniform3f(ray.from,...from); gl.uniform3f(ray.to,...to); gl.uniform1f(ray.wide,wide); gl.uniform3f(ray.tone,...tone); gl.uniform1f(ray.dashes,dashes);
-    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-  }
-  // Whether any of the picture looks toward a wall: s is -1 for the west one and 1 for the east. The north one is the end.
-  function faces({ angle, zoom }) {
-    const half = Math.atan(1/zoom[0])+.02, toward = way => cos(angle-way) > -sin(half);
-    return { side:s => toward(s*PI/2), end:toward(0) };
-  }
-  // How far apart the images stand, and how far apart always guessing the average would put them.
-  function spans(there) {
-    const y = E+beyond, z = 2.13, even = parted(always), [near,far] = [pale,amber].map(tone => tone.map(c => c*there));
-    state.miss.forEach((miss,k) => {
-      const x = (k*2-1)*ends.at, wide = parted(miss);
-      drawn([x-wide,y,z],[x+wide,y,z],.007,near);
-      for (const s of [-1,1]) { drawn([x+s*wide,y,z-.16],[x+s*wide,y,z],.007,near); drawn([x+s*even,y,.13],[x+s*even,y,z+.10],.004,far); }
-    });
-  }
-  // Each place of the three columns in both mirrors: where it stands, how many it is for, and how many the people themselves were.
-  const stands = [crowd.model,crowd.ai].flatMap((counts,k) => counts.map((count,i) => ({ x:(k*2-1)*columns.at+(i-1)*columns.apart, count, people:crowd.people[i] })));
-  function marks(there) {
-    const { half, foot, tall, y } = columns, tone = amber.map(c => c*1.5*there);
-    for (const { x, people } of stands) {
-      const z = foot+people*tall;
-      drawn([x-half*1.35,y,z],[x+half*1.35,y,z],.012,tone);
-      for (const s of [-1,1]) drawn([x+s*half*1.35,y,foot],[x+s*half*1.35,y,z],.004,tone.map(c => c*.55),people*tall/.09);
-    }
-  }
-  // One row of a sheet, hung upright across the hall. at: its middle, and half its breadth and height.
-  function row(made, k, of, y, at, shown) {
-    bind(made);
-    gl.uniform4f(label.where,...at); gl.uniform3f(label.sheet,k,of,y); gl.uniform1f(label.shown,shown);
-    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-  }
-  // The guessers are told so much, from 0 to 3, and either the images or the columns stand in the glass.
-  function change(k, crowded) {
-    state.wanted = [steps[k].model,steps[k].ai];
-    state.crowded = crowded;
-    letter(sheet,{ misses:state.wanted, crowded }); fill(writing,sheet);
-    state.told = 0;
-    state.telling = true;
-  }
-  // The furniture and the figure, and behind the mirrors that the picture looks toward, the room again. there: how strongly the images show.
-  function furnished(shot, deep, there) {
-    put(inside,straight,1); figureAt(0,1);
-    const look = faces(shot), sides = [-1,1].filter(look.side), further = deep ? sides : [];
-    for (const k of sides) { put(inside,turnedBy(k),.72); figureAt(k,.72); }
-    if (look.end) put(inside,ended(straight),.72);
-    for (const k of further) { put(inside,turnedBy(2*k),.50); figureAt(2*k,.50); if (look.end) put(inside,ended(turnedBy(k)),.50); }
-    gl.enable(gl.BLEND);
-    gl.blendFuncSeparate(gl.ONE,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
-    if (look.end && there>.02) { doubled(0,.88,there); for (const k of further) doubled(k,.62,there); }
-  }
-  // The names, what is written over them, and the numbers under the columns.
-  function written(shot, risen) {
-    const half = broad.across/2, tall = broad.high/2;
-    common(label,shot);
-    gl.uniform1i(label.engraving,engravingUnit);
-    for (const k of [0,1]) {
-      const s = k*2-1, x = s*ends.at;
-      row(engraving,k,2,E-.10,[x,3.38,1.12,.193],1);
-      if (state.told>.01) row(writing,k,rows,E-.10,[x,3.74,half*.8,tall*.8],state.told);
-      if (risen>.01) row(writing,k+2,rows,columns.y,[s*columns.at,columns.foot-.05-tall,half,tall],risen);
-    }
-  }
-  function risenColumns(shot, risen) {
-    common(beam,shot);
-    gl.uniform1f(beam.strength,risen);
-    for (const { x, count } of stands) if (count) { gl.uniform4f(beam.where,x,columns.half,columns.foot,count*columns.tall*risen); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }
-  }
-  function step(dt) {
-    state.lit = ease(state.lit,1,dt,.7);
-    state.miss = state.miss.map((miss,k) => ease(miss,state.wanted[k],dt,2));
-    state.crowd += max(-dt*.7,min(dt*.7,state.crowded-state.crowd));
-    state.told = ease(state.told,state.telling ? 1 : 0,dt,1.8);
-  }
-  return {
-    state,
-    // The images move to the misses of a step.
-    tell:k => change(k,false),
-    // The three columns take the images' place in the glass, as they were after a step.
-    gather:k => change(k,true),
-    // Everything under way is done with at once, for somebody who asked for less motion or has stopped the clock.
-    finish() { state.lit = 1; state.told = +state.telling; state.miss = [...state.wanted]; state.crowd = +state.crowded; },
-    // How strongly the finishing pass mirrors the room in its waxed floor.
-    sheen:.46,
-    enter(calm) { Object.assign(state,{ lit:calm ? 1 : .25, miss:[...first], wanted:first, crowd:0, crowded:false, told:0, telling:false }); last = null; },
-    draw(shot, target, deep) {
-      const { time, w, h } = shot, dt = last === null ? 0 : max(0,min(.15,time-last));
-      last = time;
-      step(dt);
-      // The images fade before the columns rise, and the other way round.
-      const there = 1-smooth(state.crowd*2), risen = smooth(state.crowd*2-1);
-      gl.bindFramebuffer(gl.FRAMEBUFFER,target);
-      gl.viewport(0,0,w,h);
-      gl.clear(gl.DEPTH_BUFFER_BIT);
-      gl.depthFunc(gl.ALWAYS);
-      common(room,shot);
-      gl.uniform2f(room.extent,w,h); gl.uniform1i(room.turns,deep ? 3 : 2);
-      gl.bindVertexArray(bare);
-      gl.drawArrays(gl.TRIANGLES,0,3);
-      gl.depthFunc(gl.LESS);
-      common(things,shot);
-      furnished(shot,deep,there);
-      gl.depthMask(false);
-      gl.bindVertexArray(bare);
-      written(shot,risen);
-      gl.blendFunc(gl.ONE,gl.ONE);
-      if (risen>.01) risenColumns(shot,risen);
-      common(ray,shot);
-      gl.uniform2f(ray.extent,w,h);
-      if (there>.02) spans(there);
-      if (risen>.01) marks(risen);
-      gl.depthMask(true);
-      gl.disable(gl.BLEND);
-      gl.bindVertexArray(null);
-      gl.activeTexture(gl.TEXTURE0);
-    }
-  };
-}
+}`];export const glassSources=[[Ze,Je],we,xe,be,ge];function eo(){const e=Object.assign(document.createElement("canvas"),{width:1024,height:352}),o=e.getContext("2d"),t=(n,i,f,c,s)=>{o.beginPath(),o.roundRect?o.roundRect(n,i,f,c,s):o.rect(n,i,f,c)};return Be.forEach((n,i)=>{const f=i*176;o.fillStyle="#0d1526",o.strokeStyle="#aeb8c9",o.lineWidth=5,t(8,f+8,1008,160,22),o.fill(),o.stroke(),o.lineWidth=1.5,t(20,f+20,984,136,14),o.stroke(),o.fillStyle="#e3eaf6",o.textAlign="center",o.textBaseline="middle",o.font="500 98px Newsreader, Georgia, 'Times New Roman', serif",o.fillText(n,512,f+94)}),e}const ne=4,ae={across:1.86,high:1.86/1024*256};function oo(e,{misses:o,crowded:t}){const n=e.getContext("2d"),i=(f,c,s,x,d)=>{n.font=(d?"600 ":"500 ")+x+"px "+(d?"Inter, system-ui, sans-serif":"Newsreader, Georgia, 'Times New Roman', serif"),n.fillText(f,c,s)};e.width=1024,e.height=ne*256,n.fillStyle="#dfe9fb",n.textAlign="center",n.textBaseline="middle",[C.model,C.ai].forEach((f,c)=>{i(t?f.reduce((s,x)=>s+x)+" answers":o[c].toFixed(2)+" points out",512,c*256+128,136),f.forEach((s,x)=>{const d=512+(x-1)*I.apart/ae.across*1024;i(s,d,(c+2)*256+88,164),i(We[x],d,(c+2)*256+212,54,!0)})})}const ye=19,to=[.66,.82,1],ze=[.66,.45,.22],Ee=e=>{const o=oe(0,Q(1,e));return o*o*(3-2*o)},re=(e,o,t,n)=>e+(o-e)*(1-Me(-t*n)),Ae=[1,0,1,0],Y=e=>e%2?[-1,2*q*e,1,0]:[1,2*q*e,1,0],Te=([e,o])=>[e,o,-1,2*G];export function glassPass(e){const o=([r,m],u)=>{const v=Le(e,r,m),p={program:v};for(const T of["eye","stature","lift","scale","lit","clockTime",...u])p[T]=e.getUniformLocation(v,T);return p},t=o(glassSources[0],["extent","turns"]),n=o(we,["place","origin","fade","ghost","nearer"]),i=o(xe,["where","sheet","shown","engraving"]),f=o(ge,["where","strength"]),c=o(be,["from","to","wide","extent","tone","dashes"]),s=r=>{e.activeTexture(e.TEXTURE0+ye),e.bindTexture(e.TEXTURE_2D,r)};function x(r,m){s(r),e.pixelStorei(e.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!0),e.texImage2D(e.TEXTURE_2D,0,e.RGBA,e.RGBA,e.UNSIGNED_BYTE,m),e.pixelStorei(e.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!1),e.generateMipmap(e.TEXTURE_2D),e.activeTexture(e.TEXTURE0)}const[d,a]=[0,1].map(()=>{const r=e.createTexture();s(r);for(const m of[e.TEXTURE_WRAP_S,e.TEXTURE_WRAP_T])e.texParameteri(e.TEXTURE_2D,m,e.CLAMP_TO_EDGE);return e.texParameteri(e.TEXTURE_2D,e.TEXTURE_MIN_FILTER,e.LINEAR_MIPMAP_LINEAR),r}),l=document.createElement("canvas");x(d,eo());const h=e.getParameter(e.ARRAY_BUFFER_BINDING),z=e.createVertexArray(),b=r=>{const m=Ne(r),u=e.createVertexArray();return e.bindVertexArray(u),[[m,4,e.FLOAT,!1],[Se(m),4,e.BYTE,!0]].forEach(([v,p,T,y],R)=>{e.bindBuffer(e.ARRAY_BUFFER,e.createBuffer()),e.bufferData(e.ARRAY_BUFFER,v,e.STATIC_DRAW),e.enableVertexAttribArray(R),e.vertexAttribPointer(R,p,T,y,0,0)}),{made:u,corners:m.length/4}},g=b(furniture),A=b(layFigure);e.bindVertexArray(null),e.bindBuffer(e.ARRAY_BUFFER,h);const k=[K[0].model,K[0].ai],w={lit:0,miss:[...k],wanted:k,crowd:0,crowded:!1,told:0,telling:!1};let W=null;function F(r,{camera:m,zoom:u,lift:v,time:p}){e.useProgram(r.program),e.uniform4f(r.eye,...m.slice(0,4)),e.uniform1f(r.stature,m[4]),e.uniform1f(r.lift,v),e.uniform2f(r.scale,...u),e.uniform1f(r.lit,w.lit),e.uniform1f(r.clockTime,p)}function D({made:r,corners:m},u,v,{origin:p=[0,0,0],ghost:T=1,nearer:y=0}={}){e.uniform4f(n.place,...u),e.uniform1f(n.fade,v),e.uniform1f(n.ghost,T),e.uniform1f(n.nearer,y),e.uniform3f(n.origin,...p),e.bindVertexArray(r),e.drawArrays(e.TRIANGLES,0,m)}const ie=[B.x,B.y,0],J=(r,m)=>{const[u,v,p]=Y(r);D(A,[u,u*B.x+v,p,B.y],m,{origin:ie})};function se(r,m,u){const[v,p]=Y(r);Ue(w.miss).forEach(({x:T,y},R)=>{const _=[v,v*T+p,-1,y],L={origin:ie,ghost:.8*u,nearer:R%2*.7};e.colorMask(!1,!1,!1,!1),e.disable(e.BLEND),D(A,_,m,L),e.colorMask(!0,!0,!0,!0),e.enable(e.BLEND),e.depthFunc(e.LEQUAL),D(A,_,m,L),e.depthFunc(e.LESS)})}function X(r,m,u,v,p=0){e.uniform3f(c.from,...r),e.uniform3f(c.to,...m),e.uniform1f(c.wide,u),e.uniform3f(c.tone,...v),e.uniform1f(c.dashes,p),e.drawArrays(e.TRIANGLE_STRIP,0,4)}function _e({angle:r,zoom:m}){const u=Math.atan(1/m[0])+.02,v=p=>S(r-p)>-$(u);return{side:p=>v(p*P/2),end:v(0)}}function qe(r){const m=G+Ve,u=2.13,v=me(He),[p,T]=[to,ze].map(y=>y.map(R=>R*r));w.miss.forEach((y,R)=>{const _=(R*2-1)*N.at,L=me(y);X([_-L,m,u],[_+L,m,u],.007,p);for(const V of[-1,1])X([_+V*L,m,u-.16],[_+V*L,m,u],.007,p),X([_+V*v,m,.13],[_+V*v,m,u+.1],.004,T)})}const ce=[C.model,C.ai].flatMap((r,m)=>r.map((u,v)=>({x:(m*2-1)*I.at+(v-1)*I.apart,count:u,people:C.people[v]})));function Re(r){const{half:m,foot:u,tall:v,y:p}=I,T=ze.map(y=>y*1.5*r);for(const{x:y,people:R}of ce){const _=u+R*v;X([y-m*1.35,p,_],[y+m*1.35,p,_],.012,T);for(const L of[-1,1])X([y+L*m*1.35,p,u],[y+L*m*1.35,p,_],.004,T.map(V=>V*.55),R*v/.09)}}function ee(r,m,u,v,p,T){s(r),e.uniform4f(i.where,...p),e.uniform3f(i.sheet,m,u,v),e.uniform1f(i.shown,T),e.drawArrays(e.TRIANGLE_STRIP,0,4)}function fe(r,m){w.wanted=[K[r].model,K[r].ai],w.crowded=m,oo(l,{misses:w.wanted,crowded:m}),x(a,l),w.told=0,w.telling=!0}function Pe(r,m,u){D(g,Ae,1),J(0,1);const v=_e(r),p=[-1,1].filter(v.side),T=m?p:[];for(const y of p)D(g,Y(y),.72),J(y,.72);v.end&&D(g,Te(Ae),.72);for(const y of T)D(g,Y(2*y),.5),J(2*y,.5),v.end&&D(g,Te(Y(y)),.5);if(e.enable(e.BLEND),e.blendFuncSeparate(e.ONE,e.ONE_MINUS_SRC_ALPHA,e.ZERO,e.ONE),v.end&&u>.02){se(0,.88,u);for(const y of T)se(y,.62,u)}}function ke(r,m){const u=ae.across/2,v=ae.high/2;F(i,r),e.uniform1i(i.engraving,ye);for(const p of[0,1]){const T=p*2-1,y=T*N.at;ee(d,p,2,G-.1,[y,3.38,1.12,.193],1),w.told>.01&&ee(a,p,ne,G-.1,[y,3.74,u*.8,v*.8],w.told),m>.01&&ee(a,p+2,ne,I.y,[T*I.at,I.foot-.05-v,u,v],m)}}function $e(r,m){F(f,r),e.uniform1f(f.strength,m);for(const{x:u,count:v}of ce)v&&(e.uniform4f(f.where,u,I.half,I.foot,v*I.tall*m),e.drawArrays(e.TRIANGLE_STRIP,0,4))}function Ie(r){w.lit=re(w.lit,1,r,.7),w.miss=w.miss.map((m,u)=>re(m,w.wanted[u],r,2)),w.crowd+=oe(-r*.7,Q(r*.7,w.crowded-w.crowd)),w.told=re(w.told,w.telling?1:0,r,1.8)}return{state:w,tell:r=>fe(r,!1),gather:r=>fe(r,!0),finish(){w.lit=1,w.told=+w.telling,w.miss=[...w.wanted],w.crowd=+w.crowded},sheen:.46,enter(r){Object.assign(w,{lit:r?1:.25,miss:[...k],wanted:k,crowd:0,crowded:!1,told:0,telling:!1}),W=null},draw(r,m,u){const{time:v,w:p,h:T}=r,y=W===null?0:oe(0,Q(.15,v-W));W=v,Ie(y);const R=1-Ee(w.crowd*2),_=Ee(w.crowd*2-1);e.bindFramebuffer(e.FRAMEBUFFER,m),e.viewport(0,0,p,T),e.clear(e.DEPTH_BUFFER_BIT),e.depthFunc(e.ALWAYS),F(t,r),e.uniform2f(t.extent,p,T),e.uniform1i(t.turns,u?3:2),e.bindVertexArray(z),e.drawArrays(e.TRIANGLES,0,3),e.depthFunc(e.LESS),F(n,r),Pe(r,u,R),e.depthMask(!1),e.bindVertexArray(z),ke(r,_),e.blendFunc(e.ONE,e.ONE),_>.01&&$e(r,_),F(c,r),e.uniform2f(c.extent,p,T),R>.02&&qe(R),_>.01&&Re(_),e.depthMask(!0),e.disable(e.BLEND),e.bindVertexArray(null),e.activeTexture(e.TEXTURE0)}}}

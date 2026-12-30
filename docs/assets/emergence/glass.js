@@ -1,10 +1,4 @@
-// The aquarium's glass. It is drawn last, over the reef and the animals, so it only adds what glass
-// adds: a sheen that grows toward grazing angles, the halls' lamps and the bright surface mirrored in
-// it, and the light that crawls over it from the waves.
-import { compile, waterLight } from "./render-passes.js?v=483444db47";
-import { aquariumGlass, lamps, tunnel, dome, tankShape } from "./aquarium.js?v=87ae608a10";
-
-const vertex = `#version 300 es
+import{compile as y,waterLight as b}from"./render-passes.js?v=67b69daba2";import{aquariumGlass as z,lamps as r,tunnel as c,dome as i,tankShape as A}from"./aquarium.js?v=0eebe71f5e";const f=`#version 300 es
 layout(location=0) in vec4 point;
 uniform vec4 eye;
 uniform float stature;
@@ -18,8 +12,7 @@ void main() {
   vec2 delta=world.xy-eye.xy;
   float z=dot(delta,eye.zw);
   gl_Position=vec4(vec2(dot(delta,vec2(eye.w,-eye.z)),world.z-stature)*scale+vec2(0.,lift*z),z*1.002-.1,z);
-}`;
-const fragment = `#version 300 es
+}`,d=`#version 300 es
 precision highp float;
 in vec3 world;
 flat in int kind;
@@ -27,14 +20,14 @@ uniform vec4 eye;
 uniform float stature;
 uniform float clockTime;
 out vec4 color;
-${waterLight}
-${tankShape}
+${b}
+${A}
 void main() {
   vec3 viewer=vec3(eye.xy,stature), V=normalize(viewer-world), n=vec3(0.,1.,0.);
   // The true curve, not its facets.
   if (kind==1) {
-    float out2=length(vec2(world.x,world.y-${dome.y.toFixed(2)}));
-    n=abs(world.x)<${(tunnel.half+.02).toFixed(3)} && out2>2.72 ? vec3(world.x,0.,max(0.,world.z-${tunnel.spring.toFixed(3)})) : vec3(world.x,world.y-${dome.y.toFixed(2)},max(0.,world.z-${dome.spring.toFixed(3)}));
+    float out2=length(vec2(world.x,world.y-${i.y.toFixed(2)}));
+    n=abs(world.x)<${(c.half+.02).toFixed(3)} && out2>2.72 ? vec3(world.x,0.,max(0.,world.z-${c.spring.toFixed(3)})) : vec3(world.x,world.y-${i.y.toFixed(2)},max(0.,world.z-${i.spring.toFixed(3)}));
   } else if (kind==2) n=vec3(world.x-3.7*sign(world.x),world.y-19.4,0.);
   else if (world.x>13.9) n=vec3(1.,0.,0.);
   n=normalize(n);
@@ -44,8 +37,8 @@ void main() {
   // What it mirrors: the sea's bright ceiling from inside the tunnel, the dim hall from outside.
   vec3 seen=mix(vec3(.010,.05,.10),vec3(.16,.60,.72),smoothstep(.1,.95,R.z));
   float lit=0.;
-  const vec3 lamps[${lamps.length}]=vec3[${lamps.length}](${lamps.map(l => "vec3("+l.map(v => v.toFixed(2)).join()+")").join()});
-  if (kind!=1) for (int i=0;i<${lamps.length};i++) {
+  const vec3 lamps[${r.length}]=vec3[${r.length}](${r.map(e=>"vec3("+e.map(o=>o.toFixed(2)).join()+")").join()});
+  if (kind!=1) for (int i=0;i<${r.length};i++) {
     // Each sconce is a short upright glow, a little doubled by the glass's two faces.
     vec3 to=lamps[i]-world;
     float far1=max(.5,dot(to,R));
@@ -63,32 +56,4 @@ void main() {
   // Glass on the far side of the tank fades into the water before it.
   float clear=exp(-.075*wet(viewer,world))*(1.-.5*smoothstep(8.,18.,length(viewer-world)));
   color=vec4(rgb*clear,min(1.,cover)*clear);
-}`;
-
-export const glassSources = [vertex, fragment];
-export function glassPass(gl, scene) {
-  const program = compile(gl,vertex,fragment);
-  const [eye,scale,lift,clock,stature] = ["eye","scale","lift","clockTime","stature"].map(name => gl.getUniformLocation(program,name));
-  const mesh = aquariumGlass(), vao = gl.createVertexArray();
-  gl.bindVertexArray(vao);
-  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);
-  gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
-  gl.bindVertexArray(null);
-  gl.bindBuffer(gl.ARRAY_BUFFER,null);
-  gl.useProgram(scene.program);
-  // Blending is on already: the light it adds is premultiplied, and the glow below shows through.
-  return (time,camera,zoom,raise) => {
-    gl.useProgram(program);
-    gl.uniform4f(eye,...camera.slice(0,4));
-    gl.uniform1f(stature,camera[4]);
-    gl.uniform2f(scale,...zoom);
-    gl.uniform1f(lift,raise);
-    gl.uniform1f(clock,time);
-    gl.bindVertexArray(vao);
-    gl.drawArrays(gl.TRIANGLES,0,mesh.length/4);
-    gl.bindVertexArray(null);
-    gl.useProgram(scene.program);
-  };
-}
+}`;export const glassSources=[f,d];export function glassPass(e,o){const a=y(e,f,d),[m,v,u,w,x]=["eye","scale","lift","clockTime","stature"].map(t=>e.getUniformLocation(a,t)),n=z(),s=e.createVertexArray();return e.bindVertexArray(s),e.bindBuffer(e.ARRAY_BUFFER,e.createBuffer()),e.bufferData(e.ARRAY_BUFFER,n,e.STATIC_DRAW),e.enableVertexAttribArray(0),e.vertexAttribPointer(0,4,e.FLOAT,!1,0,0),e.bindVertexArray(null),e.bindBuffer(e.ARRAY_BUFFER,null),e.useProgram(o.program),(t,l,h,p)=>{e.useProgram(a),e.uniform4f(m,...l.slice(0,4)),e.uniform1f(x,l[4]),e.uniform2f(v,...h),e.uniform1f(u,p),e.uniform1f(w,t),e.bindVertexArray(s),e.drawArrays(e.TRIANGLES,0,n.length/4),e.bindVertexArray(null),e.useProgram(o.program)}}

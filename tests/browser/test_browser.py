@@ -8,6 +8,7 @@ from contextlib import suppress
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import base64
+import gzip
 import itertools
 import json
 import math
@@ -7061,6 +7062,80 @@ def test_museum_close_up_clears_while_loading(site):
         assert pixel == [9, 14, 33, 255], pixel
         assert held, "the next close-up was requested"
         held[0].continue_()
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("path", ["index.html", "projects/index.html", "about.html", "research.html", "search.html", "emergence.html",
+                                  "projects/neuron-atlas.html", "projects/rvl-cdip-classifier/report.html"])
+def test_a_page_first_loads_little_and_no_script_holds_up_its_first_paint(site, path):
+    """The first load target is 150 KB, compressed as GitHub Pages does it. Scripts wait until the page is on screen."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 740})
+    try:
+        got = []
+        page.on("requestfinished", lambda request: got.append(request))
+        page.goto(base + path, wait_until="load")
+        page.wait_for_timeout(500)
+        sizes = {}
+        for request in got:
+            response = request.response()
+            body = response.body()
+            text = re.search(r"text|json|svg|javascript", response.headers.get("content-type", ""))
+            sizes[request.url.removeprefix(base)] = len(gzip.compress(body, 9)) if text else len(body)
+        assert "styles.css" in " ".join(sizes) and sum(sizes.values()) <= 150 * 1024, sorted(sizes.items(), key=lambda item: -item[1])
+        blocking = page.evaluate("""() => performance.getEntriesByType('resource')
+            .filter(entry => entry.initiatorType === 'script' && entry.renderBlockingStatus === 'blocking').map(entry => entry.name)""")
+        assert blocking == []
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("engine", ["chromium", "firefox", "webkit"])
+def test_the_copy_button_works_with_its_library_deferred(site, engines, engine):
+    _, base = site
+    page = engines(engine).new_page(viewport={"width": 1280, "height": 800})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.add_init_script("document.addEventListener('copy', () => { window.copied = String(getSelection()) || document.activeElement.value; }, true)")
+        page.goto(base + "projects/aeroglobe/appendix.html")
+        button = page.locator(".code-copy-button").first
+        code = button.evaluate("b => b.parentElement.querySelector('code').innerText")
+        button.click()
+        expect(button).to_have_class(re.compile("code-copy-button-checked"))
+        assert page.evaluate("window.copied").split() == code.split() != []
+        assert errors == []
+    finally:
+        page.close()
+
+
+def test_the_museum_page_rests_when_nothing_needs_drawing(site):
+    """Before the login nothing restyles the page each frame. The logged-in sky draws at most 31 frames a second, since its
+    lights take 48 seconds to go round, and still answers its slider at once."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 740})
+    try:
+        page.add_init_script("""window.drawn = 0; const clear = CanvasRenderingContext2D.prototype.clearRect;
+            CanvasRenderingContext2D.prototype.clearRect = function(...a) { if (this.canvas.isConnected) drawn++; return clear.apply(this, a); };""")
+        cdp = page.context.new_cdp_session(page)
+        cdp.send("Performance.enable")
+        styles = lambda: next(m["value"] for m in cdp.send("Performance.getMetrics")["metrics"] if m["name"] == "RecalcStyleCount")
+        page.goto(base + "emergence.html")
+        page.wait_for_timeout(1000)
+        before = styles()
+        page.wait_for_timeout(2000)
+        assert styles() - before < 30, "an animation restyles the page every frame"
+        page.locator(".login").click()
+        expect(page.get_by_role("button", name="Pause motion")).to_be_visible(timeout=20000)
+        page.wait_for_timeout(4000)      # the orbit has arrived
+        drawn, seconds = page.evaluate("""async () => { const from = drawn, t = performance.now();
+            await new Promise(done => setTimeout(done, 2000)); return [drawn - from, (performance.now() - t) / 1000]; }""")
+        assert 4 < drawn / seconds <= 31
+        slow = page.evaluate("""() => { const slider = document.querySelector('.field-controls input[type=range]'); let late = 0;
+            for (let i = 1; i <= 5; i++) { const from = drawn; slider.value = i * 10; slider.dispatchEvent(new Event('input', { bubbles: true })); if (drawn === from) late++; }
+            return late; }""")
+        assert slow == 0, "turning the sky waits for the next slow frame"
     finally:
         page.close()
 

@@ -120,33 +120,12 @@ def add_og_url_pages():
 
 CACHE_BUSTED = ("styles.css", "assets/js/site.js", "assets/js/emergence.js", "assets/emergence/scope.js", "assets/emergence/scope.css",
                "assets/projects/owlcot.js", "assets/projects/owlcot.css")
-CSS_COMMENT = re.compile(r"/\*.*?\*/", re.S)
-# emergence.js comments each start their own line (and the file has no template literals), so only whole-line
-# comments are dropped; a "//" inside a string or regular expression is never at the start of a line.
-JS_COMMENT = re.compile(r"^[ \t]*(?://[^\n]*|/\*.*?\*/[ \t]*)\n", re.S | re.M)
 
-
-# A quoted string, an address or an escaped character is kept as it is; otherwise the spaces beside a brace or a semicolon,
-# and those a line begins with, mean nothing in CSS.
-CSS_STRING = r"""(?:"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')"""
-CSS_PADDING = re.compile(rf"({CSS_STRING}|url\(\s*{CSS_STRING}?[^)]*\)|\\.)|[ \t]*([{{}};])[ \t]*|^[ \t]+", re.S | re.M)
-
-
-def strip_comments(text, kind):
-    """Return a published asset without comments, trailing spaces or blank lines, and a stylesheet without its padding.
-
-    The sources keep their comments for maintainers; visitors download about a quarter less.
-    """
-    text = CSS_COMMENT.sub("", text) if kind == "css" else JS_COMMENT.sub("", text)
-    if kind == "css":
-        text = CSS_PADDING.sub(lambda match: match[1] or match[2] or "", text)
-    lines = (line.rstrip() for line in text.splitlines())
-    return "\n".join(line for line in lines if line) + "\n"
-
-
-# Every page pays for these two, so they go through the esbuild that Quarto ships, which makes the script a fifth smaller
-# than taking its comments out does. The stylesheet only loses its spaces: every rule in it stays the source's.
-MINIFIED = {"styles.css": ("--loader=css", "--minify-whitespace"), "assets/js/site.js": ("--loader=js", "--minify")}
+# The site's scripts and stylesheets go through the esbuild that Quarto ships, which makes a script a fifth to a quarter
+# smaller to download. A stylesheet only loses its spaces: every rule in it stays the source's. A module's exports, and the
+# files it names, keep their names.
+MINIFY = {".css": ("--loader=css", "--minify-whitespace"), ".js": ("--loader=js", "--minify")}
+MINIFIED_FOLDERS = ("assets/js", "assets/emergence", "assets/projects")
 
 
 def find_esbuild():
@@ -164,8 +143,8 @@ def find_esbuild():
 
 
 def minify(text, rel):
-    """Return the text of a MINIFIED file made as small as its options allow. A fault in it stops the render."""
-    run = subprocess.run([str(find_esbuild()), "--charset=utf8", "--log-level=warning", *MINIFIED[rel]],
+    """Return a script's or stylesheet's text made as small as MINIFY allows. A fault in it stops the render."""
+    run = subprocess.run([str(find_esbuild()), "--charset=utf8", "--log-level=warning", *MINIFY[Path(rel).suffix]],
                          input=text, capture_output=True, encoding="utf-8")
     if run.returncode or run.stderr.strip():
         raise RuntimeError(f"post-render: esbuild could not minify {rel}:\n{run.stderr}")
@@ -173,19 +152,17 @@ def minify(text, rel):
 
 
 def shrink_published_assets():
-    """Minify the shared files in docs/ and strip comments from the rest (before their hashes are taken).
+    """Minify the published scripts and stylesheets (before their hashes are taken).
 
     Every file is made before the first is replaced, so a fault in one leaves them all as they were.
     """
+    published = [DOCS / "styles.css"] + [path for home in MINIFIED_FOLDERS for path in sorted((DOCS / home).glob("*")) if path.suffix in MINIFY]
     made = {}
-    for rel in CACHE_BUSTED:
-        path = DOCS / rel
-        if path.is_file():
-            text = path.read_text(encoding="utf-8")
-            # Always from the source: a render of one page leaves the last copy here, and minifying twice renames again.
-            small = minify((ROOT / rel).read_text(encoding="utf-8"), rel) if rel in MINIFIED else strip_comments(text, "css" if rel.endswith(".css") else "js")
-            if small != text:
-                made[path] = small
+    for path in published:
+        rel = path.relative_to(DOCS).as_posix()
+        # Always from the source: a render of one page leaves the last copy here, and minifying twice renames again.
+        if path.is_file() and (ROOT / rel).is_file():
+            made[path] = minify((ROOT / rel).read_text(encoding="utf-8"), rel)
     for path, small in made.items():
         path.write_text(small, encoding="utf-8")
 
@@ -646,12 +623,35 @@ def clean_quarto_whitespace(text):
     return edit_after_body(text, trim)
 
 
+COPY_ASSET = re.compile(r'([ \t]*<script )(src="[^"]*site_libs/clipboard/clipboard\.min\.js"></script>\n?)')
+COPY_BUTTON = re.compile(r"""<button\b[^>]*\bcode-copy-button\b""")
+
+# The after-body script's copy code, from its first helper to the handler of the source-code window.
+COPY_SETUP = re.compile(r"[ \t]*const isCodeAnnotation = .*?clipboardModal\.on\('success', onCopySuccess\);\n[ \t]*\}\n", re.S)
+EMPTY_AFTER_BODY = re.compile(
+    r'[ \t]*<script id="quarto-html-after-body"[^>]*>\s*window\.document\.addEventListener\("DOMContentLoaded", '
+    r"function \(event\) \{\s*\}\);\s*</script>\n?")
+
+
+def drop_unused_copy(text):
+    """Remove Quarto's copy-to-clipboard library and its setup from a page with no code to copy.
+
+    Where there is a button, the library is deferred: it runs before the DOMContentLoaded that sets it up, and no longer
+    holds up the first paint.
+    """
+    if not COPY_BUTTON.search(text):
+        without = edit_after_body(text, lambda body: COPY_SETUP.sub("", body, count=1))
+        if "ClipboardJS" not in without:
+            return EMPTY_AFTER_BODY.sub("", COPY_ASSET.sub("", without))
+    return COPY_ASSET.sub(r"\1defer \2", text)
+
+
 def drop_unused_tooltip_pages():
-    """Drop the tooltip, tabset, highlighting, annotation and link-restore code a page does not use."""
+    """Drop the tooltip, tabset, highlighting, annotation, link-restore and copy code a page does not use."""
     for page in DOCS.rglob("*.html"):
         text = page.read_text(encoding="utf-8")
         fixed = drop_unused_highlighting(drop_unused_tabs(drop_unused_tooltips(text)))
-        fixed = drop_inert_link_restore(drop_unused_annotations(fixed))
+        fixed = drop_unused_copy(drop_inert_link_restore(drop_unused_annotations(fixed)))
         fixed = clean_quarto_whitespace(fixed)
         if fixed != text:
             page.write_text(fixed, encoding="utf-8")
