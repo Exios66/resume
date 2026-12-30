@@ -33,9 +33,7 @@ updated: 2026-12-30
 
 - A test that clicks "empty space" by coordinates can hit a link once the words wrap differently; the page then leaves and WebKit reports
   `TargetClosedError`. Click a heading instead.
-- `museum_chaos.py` uses fixed waits, so a busy machine can fail a seed. On 30 December seed 3 failed twice ("camera drifted to (4.100, 7.101)",
-  where the lift sets a visitor down) and passed three times on the same files; `main` failed seed 1 under added load. Run the seeds alone first.
-  One cause is fixed (#283): a room that opened during the check for rest looked like drift, so the check now waits for a room still loading.
+- "Camera drifted" from `museum_chaos.py` was a room that opened during the check for rest; since #283 the test lets it open first.
 - Never call `WEBGL_lose_context.loseContext()` to free memory. It exists to simulate a fault, and an owner's phone restarted at the moment
   the museum did it. Delete what was made, a few objects a frame, and drop every reference (`returnable` in `render-passes.js`).
 - A handler set on a control that outlives a view (`button.onclick = …`) keeps the whole view in memory. Clear it when the view goes.

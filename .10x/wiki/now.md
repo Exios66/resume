@@ -53,6 +53,8 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
+| #286 | Closes the museum's emptied 3D views, which #283 left open | draft; full tests pass; wants a real phone; needs the owner's word |
+| #285 | The museum's sign-in meter survives a late frame | not reviewed here |
 | #284 | A project's title and drawing carry over to its live site | not reviewed here; its other half, claims-desk-mcp #6, is still open |
 | #234 | The Mandalay Bay pages rewritten for the rebuilt game | conflicts with `main`; waits for the game's version 2.0 |
 
