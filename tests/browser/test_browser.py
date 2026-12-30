@@ -15,6 +15,7 @@ import math
 import os
 from pathlib import Path
 import re
+import runpy
 import subprocess
 import sys
 import time
@@ -8296,6 +8297,18 @@ def test_the_page_docks_into_the_monitor_without_a_jump(site, playwright, scroll
         browser.close()
 
 
+def _published_with(name, old, new):
+    """A published museum module with one change made in its source, then minified and stamped as the build does it. It is
+    made before any page asks for it: a failure inside a route would leave the request, and the test, waiting for good."""
+    rel = f"assets/emergence/{name}"
+    source = (ROOT / rel).read_text(encoding="utf-8")
+    assert source.count(old) == 1, f"{old!r} is in {rel} {source.count(old)} times"
+    stamps = dict(re.findall(r'"(\./[\w-]+\.js)(\?v=[0-9a-f]+)"', (ROOT / "docs" / rel).read_text(encoding="utf-8")))
+    minify = runpy.run_path(str(ROOT / "scripts/build/post-render.py"))["minify"]
+    assert stamps
+    return re.sub(r'"(\./[\w-]+\.js)"', lambda found: f'"{found[1]}{stamps.get(found[1], "")}"', minify(source.replace(old, new), rel))
+
+
 def test_museum_floors_reflect_the_room_and_nothing_else_changes(site):
     """The finishing pass mirrors the room in its floor and shades its corners. No pixel of the sky moves
     by more than 3 levels of 255, and a device that gives the pass up still gets the plain picture."""
@@ -8316,11 +8329,8 @@ def test_museum_floors_reflect_the_room_and_nothing_else_changes(site):
         page = browser.new_page(viewport={"width": 480, "height": 300})
         try:
             if not deep:
-                def plain(route):
-                    body = route.fetch().text()
-                    assert body.count("deep: true") == 1
-                    route.fulfill(body=body.replace("deep: true", "deep: false"), content_type="text/javascript")
-                page.route("**/assets/emergence/walk.js*", plain)
+                plain = _published_with("walk.js", "deep: true", "deep: false")
+                page.route("**/assets/emergence/walk.js*", lambda route: route.fulfill(body=plain, content_type="text/javascript"))
             page.goto(base + "404.html")
             seen[deep] = page.evaluate(render, -1)
             assert seen[deep]["error"] == 0
@@ -8435,17 +8445,13 @@ def test_garden_crowns_carry_clusters_and_their_shadows_sway(site):
     """Blossom covers the crowns in small clusters instead of flat blocks, and the shadow map follows the
     breeze: stopping only the shadows' clock changes the shade on the path."""
     browser, base = site
-    seen, stopped = {}, []
+    seen = {}
     for sway in (True, False):
         page = browser.new_page(viewport={"width": 480, "height": 300})
         try:
             if not sway:
-                def still(route):
-                    body = route.fetch().text()
-                    # Checked below: a failure in here would leave the request, and the test, waiting for good.
-                    stopped.append(body.count("!deep ? 0 : time,"))
-                    route.fulfill(body=body.replace("!deep ? 0 : time,", "!deep ? 0 : 0,"), content_type="text/javascript")
-                page.route("**/assets/emergence/walk.js*", still)
+                still = _published_with("walk.js", "!deep ? 0 : time,", "!deep ? 0 : 0,")
+                page.route("**/assets/emergence/walk.js*", lambda route: route.fulfill(body=still, content_type="text/javascript"))
             page.goto(base + "404.html")
             seen[sway] = page.evaluate("""async () => {""" + LIVE_ROOM + """
               draw(0, -3, 20*Math.PI/180, 7, 2, false, 0, false);
@@ -8458,7 +8464,6 @@ def test_garden_crowns_carry_clusters_and_their_shadows_sway(site):
             }""")
         finally:
             page.close()
-    assert stopped == [1], stopped
     moved = [abs(a - b) for a, b in zip(seen[True]["path"], seen[False]["path"])]
     assert seen[True]["rough"] > 8, seen[True]["rough"]  # 10.3 with clusters, 6.4 with flat blocks
     assert max(moved) > 20, max(moved)
