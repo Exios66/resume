@@ -6380,7 +6380,7 @@ def test_a_room_overtaken_while_its_notes_are_read_can_be_opened_again(site, end
         expect(page.locator(".rotunda.walking .walk-view")).to_be_visible(timeout=ROOM_OPENS)
         assert dialog.get_attribute("data-space") == "0"
         # One view is alive, and nothing was left behind.
-        assert page.evaluate("window.__gl.made - window.__gl.lost") == 1
+        page.wait_for_function("window.__gl.alive() === 1", timeout=5000)
     finally:
         page.close()
 
@@ -7223,13 +7223,22 @@ def test_walk_short_steps_and_independent_controls(site, touch):
 # Counts the WebGL 2 contexts the page makes and the ones it gives back.
 # Each canvas is held: one the page has let go of can be freed before its "lost" event is due, and then none comes.
 GL_CONTEXTS = """(() => {
-  const gl = window.__gl = { made: 0, lost: 0, held: [] };
+  // alive() counts the views that still hold anything: neither lost nor emptied. gone has the time of every deletion.
+  const gl = window.__gl = { made: 0, lost: 0, held: [], gone: [], things: new Map(),
+    alive: () => [...gl.things].filter(([ctx, own]) => !ctx.isContextLost() && own.size).length };
+  const view = WebGL2RenderingContext.prototype;
+  for (const kind of ["Texture", "Buffer", "Framebuffer", "Renderbuffer", "VertexArray", "Program", "Shader"]) {
+    const make = view["create" + kind], drop = view["delete" + kind];
+    view["create" + kind] = function(...how) { const thing = make.apply(this, how); if (thing) gl.things.get(this)?.add(thing); return thing; };
+    view["delete" + kind] = function(thing) { if (gl.things.get(this)?.delete(thing)) gl.gone.push(performance.now()); return drop.call(this, thing); };
+  }
   const get = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function(kind, options) {
     const fresh = !this.__counted, ctx = get.call(this, kind, options);
     if (ctx && kind === "webgl2" && fresh) {
       this.__counted = true;
       gl.made++;
+      gl.things.set(ctx, new Set());
       gl.held.push(this);
       this.addEventListener("webglcontextlost", () => gl.lost++);
     }
@@ -7240,7 +7249,7 @@ GL_CONTEXTS = """(() => {
 
 @pytest.mark.parametrize("failure", ["closed mid-download", "missing mesh"])
 def test_an_abandoned_or_failed_3d_start_gives_back_its_gpu_context(site, failure):
-    """A walk that never starts releases its GPU context at once, so retries cannot pile them up."""
+    """A walk that never starts hands back all it made on the GPU, so retries cannot pile up, and forces no context loss."""
     browser, base = site
     page = browser.new_page(reduced_motion="reduce")
     held = []
@@ -7260,7 +7269,7 @@ def test_an_abandoned_or_failed_3d_start_gives_back_its_gpu_context(site, failur
             expect(page.locator(".rotunda")).to_be_hidden()
         else:
             expect(page.locator(".caption")).to_contain_text("did not load")
-        page.wait_for_function("window.__gl.lost === 1")
+        page.wait_for_function("window.__gl.alive() === 0 && window.__gl.gone.length > 0")
         if failure == "closed mid-download":
             page.unroute("**/rotunda.bin*")
             for route in held:
@@ -7269,7 +7278,7 @@ def test_an_abandoned_or_failed_3d_start_gives_back_its_gpu_context(site, failur
             page.locator(".museum-entry").click()
             page.locator(".walk").click()
             expect(page.locator(".walk-view")).to_be_visible(timeout=ROOM_OPENS)
-            assert page.evaluate("[window.__gl.made, window.__gl.lost]") == [2, 1]
+            assert page.evaluate("[window.__gl.made, window.__gl.alive(), window.__gl.lost]") == [2, 1, 0]
     finally:
         page.close()
 
@@ -7965,13 +7974,46 @@ def test_museum_gives_everything_back(site):
         assert page.evaluate("(c => [c.width, c.height])(document.querySelector('.walk-view'))") == [1, 1]
         page.clock.run_for(61000)
         assert page.evaluate("[document.querySelectorAll('.walk-view').length, document.querySelectorAll('.compass').length, workers]") == [0, 0, 0]
-        # Two contexts were taken away above. The last one is handed back, not left for the browser to find.
-        page.wait_for_function("__gl.made === 3 && __gl.lost === 3", timeout=5000)
+        # Two contexts were taken away above. The last one is emptied, and never forced to be lost.
+        assert page.evaluate("[__gl.made, __gl.lost, __gl.alive()]") == [3, 2, 0]
         # And it all comes back.
         page.locator(".museum-entry").click()
         expect(dialog.locator(".aquarium")).to_be_enabled(timeout=ROOM_OPENS)
         dialog.locator(".aquarium").click()
         expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("engine", ["chromium", "webkit"])
+def test_leaving_the_museum_never_shocks_the_graphics_driver(site, engines, engine):
+    """A minute after a guest left, the 3D view went in one instant by a forced context loss, and a phone restarted at that
+    moment. Now it is deleted a few objects a frame, and the page asks for no context loss."""
+    _, base = site
+    page = engines(engine).new_page(viewport={"width": 393, "height": 760}, reduced_motion="reduce")
+    page.add_init_script(GL_CONTEXTS)
+    try:
+        page.clock.install()
+        dialog = _open_museum(page, base)
+        dialog.locator(".walk").click()
+        expect(page.locator(".rotunda.walking .walk-view")).to_be_visible(timeout=ROOM_OPENS)
+        dialog.locator(".leave").click()
+        expect(dialog).to_be_hidden()
+        page.wait_for_function("document.querySelector('.walk-view').width === 1", timeout=5000)
+        # For a minute it waits for the visitor to come back.
+        page.clock.run_for(55000)
+        held = page.evaluate("[...__gl.things.values()][0].size")
+        assert held > 50 and page.evaluate("__gl.alive()") == 1
+        page.evaluate("__gl.gone.length = 0")
+        page.clock.run_for(10000)
+        after = page.evaluate("""() => { const frames = {}; for (const t of __gl.gone) frames[t] = (frames[t] || 0) + 1;
+            return { alive: __gl.alive(), lost: __gl.lost, gone: __gl.gone.length, most: Math.max(0, ...Object.values(frames)) }; }""")
+        assert after["alive"] == 0 and after["lost"] == 0 and after["gone"] == held, (held, after)
+        assert after["most"] <= 4, after
+        # The museum's buttons outlive the view. One that still answered to it would keep all of it in memory.
+        assert page.evaluate("""() => [...document.querySelectorAll('.pause-reef, .feed, .begin, .sail, .gaze, .rest, .species, [data-walk]')]
+            .filter(b => ['onclick', 'onpointerdown', 'onpointermove', 'onpointerup', 'onpointercancel', 'onlostpointercapture'].some(on => b[on]))
+            .map(b => b.className || b.dataset.walk)""") == []
     finally:
         page.close()
 
