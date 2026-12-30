@@ -222,16 +222,17 @@ them. `tests/python/test_page_budget.py` and `kpi.py` both import `scripts/hillc
 
 | Page type | Heaviest page now | Measured | Budget | Headroom | Pressure |
 | --- | --- | ---: | ---: | ---: | --- |
-| Home | `index.html` | 11,366 | 16,000 | 29% | ok |
-| Projects index | `projects/index.html` | 25,397 | 28,000 | 9% | yellow (≥90%) |
-| Case study | `projects/rvl-cdip-classifier.html` | 19,733 | 22,000 | 10% | ok |
-| Technical report | `projects/rvl-cdip-classifier/report.html` | 21,981 | 24,000 | 8% | yellow (≥90%) |
-| Appendix | `projects/langtons-ant/appendix.html` | 8,158 | 13,000 | 37% | ok |
-| Other page | `resume.html` | 8,822 | 15,000 | 41% | ok |
+| Home | `index.html` | 13,466 | 16,000 | 16% | ok |
+| Projects index | `projects/index.html` | 24,458 | 28,000 | 13% | ok |
+| Case study | `projects/rvl-cdip-classifier.html` | 20,214 | 22,000 | 8% | yellow (≥90%) |
+| Technical report | `projects/rvl-cdip-classifier/report.html` | 23,993 | 24,000 | 0.03% | red |
+| Appendix | `projects/rvl-cdip-classifier/appendix.html` | 11,543 | 13,000 | 11% | ok |
+| Other page | `research.html` | 12,150 | 15,000 | 19% | ok |
 | Shared stylesheet | `styles.css` | 18,303 | 24,000 | 24% | ok |
 | Shared script | `assets/js/site.js` | 6,956 | 10,000 | 30% | ok |
 
-No page type is in the red band. On 15 December 2026 the owner asked that the limits fit the content the pages
+Measured on 30 December 2026 at #288. The technical report is 7 bytes from its limit: the next word on it, or in the shared
+header, fails the gate until something is cut or the owner raises the limit. On 15 December 2026 the owner asked that the limits fit the content the pages
 now have to carry, so three budgets were raised by 2,000 bytes each: projects index 26,000 to 28,000, case study
 20,000 to 22,000 and technical report 22,000 to 24,000. The reason is the plain-language standard: every case
 study now opens by saying what the project is, labels each headline number with what it measures, and explains
@@ -244,6 +245,7 @@ On 30 December 2026 (#283) the owner asked for more room in the shared files, us
 20,000 to 24,000 and the script from 9,000 to 10,000. Both are now minified by the esbuild that Quarto ships, which took
 the script from 8,732 to 6,956. The limits come from the 150 KB first load: the heaviest page outside the museum took
 141 KB, and filling both budgets adds 8.6 KB. The museum page was already over at 151 KB on `main` (152 KB on the branch).
+#288 brought it to 141.8 KB, from 149.4 measured the same way.
 
 The case-study budget was raised from 19,000 to 19,500 on 19 November 2026 because the Track 2 theme cross-fade
 script lands on every page and MapReduce was already within 20 bytes of the old ceiling. Phone-width chart

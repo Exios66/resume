@@ -36,7 +36,10 @@ M.S. and 3.79 for the B.S. #256 brings the museum's music back promptly on a ret
 
 #283 (search from its icon, calm interface motion, and the museum's gentle release of its 3D view) merged on 30 December. Its files on
 the live site match, and there Chromium and WebKit empty the view about a minute after leaving with no forced context loss. The owner's
-phone had restarted at that moment; whether the change cures it waits for a try on that phone.
+phone had restarted at that moment; whether the change cures it waits for a try on that phone. #286 then closes a view once it is empty.
+
+#288 (smaller downloads, quiet idle pages, softer pool water) merged on 30 December as `9b513c93`. All 113 of its files on the live site
+match, eight pages open there at 375 and 1280 px without an error, and the museum still empties itself in Chromium and WebKit.
 
 ## Numbers on main
 
@@ -53,7 +56,6 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| #285 | The museum's sign-in meter survives a late frame | not reviewed here |
 | #284 | A project's title and drawing carry over to its live site | not reviewed here; its other half, claims-desk-mcp #6, is still open |
 | #234 | The Mandalay Bay pages rewritten for the rebuilt game | conflicts with `main`; waits for the game's version 2.0 |
 
@@ -71,9 +73,8 @@ or unpublished.
 
 ## Next steps
 
-- Performance pass, asked for by the owner to follow #283, in a pull request of its own. Seen before it began: the museum's scripts are
-  not minified (404 KB, about 304 KB if they were), `clipboard.min.js` loads on every page but 11 of 50 need it, the museum page's first
-  load is 152 KB against 150, and entering the aquarium stalls for seconds without a graphics card.
+- After #288: a try of the museum on the owner's phone (walk the hall, leave, stay two minutes), and the owner's ear on the softened
+  pool water. Entering the aquarium stalls for seconds without a graphics card; nobody has measured it with one.
 - AeroGlobe's pages describe its full recorded day (22 December 2026), pinned to `0b6318d`. The live demo shows that day. If the
   demo gets another recording, its numbers, captures and pin here must follow.
 - Studies in Emergence: the physical iPhone and Android checks in the [development plan](../specs/emergence/museum.md),

@@ -13,6 +13,7 @@ Add a line here when you publish a new folder.
 
 | Folder | Date | PR | What it proves |
 | --- | --- | --- | --- |
+| `performance-pass` | 12-30 | #288 | sizes, processor time and sound levels before and after; login page and sky at both widths and themes; the pool water as sound clips |
 | `interaction-motion` | 12-30 | #283 | recordings, frames and stills of the header search and calm motion in both themes; what the museum holds after a guest leaves |
 | `pr283-review` | 12-30 | #283 | open search at 375 and 1280 px, and the logs of an earlier head whose gate failed |
 | `resume-v21-review` | 12-30 | #281 | the résumé after its review comments, at 375 and 1280 px in both themes, and both pages of the PDF |

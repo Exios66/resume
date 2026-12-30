@@ -66,6 +66,10 @@ updated: 2026-12-30
 
 ## Process
 
+- A published script is minified, so a test that swaps words in it finds nothing. Change the source and minify that
+  (`_published_with` in `tests/browser/test_browser.py`). Never assert inside a route handler: the request, and the suite, wait for good.
+- A pull request that adds sound runs `test_museum_sound_stays_gentle`, and one that adds a new kind of file runs
+  `test_render_blueprint.py`. #289 skipped both, and `main` failed until #288.
 - Never edit the audit, the checks or `kpi.py` to rescue a result, and never in the same pull
   request that improves the number they measure.
 - A skipped or rate-limited review is not a pass (CodeRabbit skips pull requests over 100 files).
