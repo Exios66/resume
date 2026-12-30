@@ -2074,7 +2074,7 @@ def test_header_search_opens_from_its_icon_and_closes_again(site, engines, engin
         closed()
         expect(link).to_be_focused()
         link.click()
-        page.mouse.click(4, 600)  # the page's margin, where no link can ever be
+        page.locator("h1").click()  # never a link, wherever the words below it wrap
         closed()
         link.click()
         page.set_viewport_size({"width": width + 40, "height": 800})
@@ -2085,6 +2085,35 @@ def test_header_search_opens_from_its_icon_and_closes_again(site, engines, engin
         field.press("Enter")
         expect(page).to_have_url(re.compile(r"search\.html\?q=EEG\+%26\+sleep$"))
         expect(page.locator("#site-search-input")).to_have_value("EEG & sleep")
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("place", ["terminal", "museum"])
+def test_slash_leaves_the_header_alone_while_it_is_put_away(site, place):
+    """The terminal and the museum hide the header, so "/" opens nothing there that would still be open after logging out."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1024, "height": 640}, reduced_motion="reduce")
+    link = page.get_by_role("link", name="About", exact=True).first
+    try:
+        page.goto(base + "emergence.html")
+        expect(link).to_be_visible()
+        dialog = _open_museum(page, base)
+        if place == "terminal":
+            page.keyboard.press("Escape")
+            expect(dialog).to_be_hidden()
+        expect(link).to_be_hidden()
+        page.evaluate("document.activeElement.blur()")
+        page.keyboard.press("/")
+        if place == "museum":
+            page.keyboard.press("Escape")
+            expect(dialog).to_be_hidden()
+        page.get_by_role("button", name="← Log out").press("Enter")  # a mouse click would close the field by itself
+        expect(link).to_be_visible()
+        expect(page.locator(".nav-search.is-open")).to_have_count(0)
+        page.evaluate("document.activeElement.blur()")
+        page.keyboard.press("/")
+        expect(page.get_by_label("Search this site")).to_be_focused()
     finally:
         page.close()
 
@@ -2149,6 +2178,24 @@ def test_the_forecast_panels_edge_light_never_moves(site):
         for x, y in ((40, 60), (300, 200)):
             panel.hover(position={"x": x, "y": y})
             assert panel.evaluate(light) == still
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("was,now", [("5%", "31%"), ("31%", "5%"), ("99%", "100%"), ("9.5%", "31%")])
+def test_the_percentage_rolls_between_figures_of_any_length(site, was, now):
+    """Digits line up from the right, so a figure that gains or loses one still rolls, and the page never hangs."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 1000})
+    try:
+        page.goto(base + "index.html")
+        page.evaluate("""([was, now]) => { document.querySelector('div.wide-readout strong').textContent = was;
+            document.querySelector('div.narrow-readout strong').textContent = now; }""", [was, now])
+        # Not awaited inside the page: a loop that never ends fails here after five seconds.
+        page.evaluate("() => { setTimeout(() => document.querySelector('label[for=narrow]').click()); }")
+        page.wait_for_function("document.querySelector('.roll')", timeout=5000)
+        assert page.evaluate("[...document.querySelectorAll('.roll i')].map(i => i.textContent[0]).join('')") == now
+        expect(page.locator(".roll")).to_have_count(0)
     finally:
         page.close()
 

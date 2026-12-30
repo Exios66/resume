@@ -79,9 +79,10 @@ I build data pipelines and machine learning systems. My research starts with a q
       var roll = document.createElement("div");
       roll.className = "roll";
       roll.setAttribute("aria-hidden", "true");
-      now.textContent.split("").forEach(function (end, at) {
-        var column = document.createElement("i"), lines = [end], digit = +was[at], step = digit < +end ? 1 : -1;
-        if (end !== "%") for (; digit !== +end; digit += step) lines.splice(1, 0, digit);
+      now.textContent.split("").forEach(function (end, at, all) {
+        // Lined up from the right; a place the old figure did not have rolls from 0.
+        var column = document.createElement("i"), lines = [end], digit = +was[at + was.length - all.length] || 0, step = digit < +end ? 1 : -1;
+        if (/\d/.test(end)) for (; digit !== +end; digit += step) lines.splice(1, 0, digit);
         column.textContent = lines.join("\n");
         column.style.setProperty("--y", 1 - lines.length + "em");
         roll.append(column);
