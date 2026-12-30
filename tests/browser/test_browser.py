@@ -8209,6 +8209,9 @@ LIVE_ROOM = """
       const draw = await renderer(canvas, Array(6).fill(clear), () => [], new AbortController().signal);
       const read = image => { const w = image.width, h = image.height, c = new OffscreenCanvas(w, h).getContext('2d'); c.drawImage(image, 0, 0); return { w, h, data: c.getImageData(0, 0, w, h).data }; };
 """
+# Twin orbits and the Sorting hall hang a clock that tells the real time. Pictures of a room taken one after another are
+# compared with its clock held here, or its hands move whenever a minute turns between them.
+CLOCK_HELD = "2026-06-15T15:20:00Z"
 
 
 def test_the_boat_stays_dry_on_every_wave(site):
@@ -8345,6 +8348,7 @@ def test_each_exhibit_performs_and_comes_back_to_rest(site, room):
     browser, base = site
     page = browser.new_page(viewport={"width": 480, "height": 300})
     try:
+        page.clock.set_fixed_time(CLOCK_HELD)
         page.goto(base + "404.html")
         live = LIVE_ROOM.replace("() => []", "i => window.portrait(i)")
         page.evaluate("""() => { const run = shift => Array.from({ length: 4700 }, (_, k) => [Math.sin(k*.02+shift*k*1e-4)*.45, Math.cos(k*.026)*.45, Math.sin(k*.011)*.45]);
@@ -8371,6 +8375,7 @@ def test_a_trace_shows_nothing_of_what_it_has_yet_to_draw(site, room):
     for later in (1, -1):
         page = browser.new_page(viewport={"width": 480, "height": 300})
         try:
+            page.clock.set_fixed_time(CLOCK_HELD)
             page.goto(base + "404.html")
             live = LIVE_ROOM.replace("() => []", "i => window.portrait(i)")
             page.evaluate("""later => { const run = shift => Array.from({ length: 4700 }, (_, k) => { const s = k < 3200 ? 1 : later;
