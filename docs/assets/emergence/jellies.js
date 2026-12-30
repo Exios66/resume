@@ -1,7 +1,7 @@
 // Jellies are mostly water, so they are drawn after everything solid, with blending on: what shows is
 // their edges, their stomachs and the light that runs through them. Space here is upright, bell on top,
 // with the rim of the bell at z = 0 and its radius at half a unit.
-import { compile, waterLight } from "./render-passes.js?v=483444db47";
+import { compile, waterLight } from "./render-passes.js?v=4d4f516b5a";
 import { tankShape } from "./aquarium.js?v=87ae608a10";
 import { builder } from "./mesh.js?v=e566d5f341";
 const { sin, cos, PI, sqrt } = Math;
