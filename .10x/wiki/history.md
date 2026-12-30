@@ -7,6 +7,7 @@ updated: 2026-12-30
 
 # History
 
+- #286: a museum view left while loading is closed once nothing is left on it, so abandoned ones cannot pile up; wants a real phone.
 - #283: search opens from its magnifying glass, interface motion is calm by rule, the shared files are minified, and the museum empties its
   3D view a little at a time after a guest leaves instead of forcing a context loss.
 - #282: the Hermes film's Node tests are in seven files by what they protect, and checks that could pass empty now prove that they ran.
