@@ -389,8 +389,8 @@ def test_site_search_contents_list_and_pager(site):
         report = page.locator('#search-results a[href$="projects/mailroom-ml/report.html"]')
         expect(report.locator("..").locator(".result-type")).to_have_text("Technical report")
 
-        # Whole pages are indexed, not an opening excerpt: "shipment" is only deep in the résumé.
-        page.get_by_label("Search this site").fill("shipment")
+        # Whole pages are indexed, not an opening excerpt: "outbound loads" is only deep in the résumé and on About.
+        page.get_by_label("Search this site").fill("outbound loads")
         expect(page.locator('#search-results a[href$="resume.html"]')).to_be_visible()
 
         page.get_by_label("Search this site").fill("M9c")

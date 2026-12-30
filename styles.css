@@ -489,6 +489,7 @@ h1.page-title + p .kicker, h1.page-title + .kicker { margin-top: 0; }
   .date { margin-left: 0; flex-basis: 100%; }
   /* A location or year that wraps to its own line starts at the text edge, not indented. */
   .head-main .sub, .training .date { margin-left: 0; }
+  .head-main .sub { white-space: normal; }
 }
 /* Phone hero CTAs: primary alone on the first row, secondary pair below — avoids one
    cramped edge-to-edge trio at 375px while keeping 44px targets. */
@@ -514,9 +515,8 @@ h1.page-title + p .kicker, h1.page-title + .kicker { margin-top: 0; }
     color-scheme: light;
   }
   body { background: #fff; color: #111; font-size: 9.6pt; line-height: 1.33; }
-  /* Résumé only: 9pt / 1.27 on the named "resume" page (.4in top and bottom margins) keeps page 1 to
-     one sheet with four jobs, with 10 to 25px of slack in Linux Chromium (at 9.2pt / 1.28 the fourth
-     job pushed the last entry to a third page). Reports keep the 9.6pt print size. */
+  /* Résumé only: 9pt / 1.27 on the named "resume" page (.4in top and bottom margins) keeps
+     the résumé to two sheets. Reports keep the 9.6pt print size. */
   .page.resume-page { page: resume; font-size: 9pt; line-height: 1.27; }
   .page { background: #fff; margin: 0; padding: 0; max-width: none; box-shadow: none; border: 0; border-radius: 0; }
   .skip-link, .site-header, .site-footer, .actions, .footer,

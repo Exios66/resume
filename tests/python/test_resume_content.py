@@ -11,20 +11,20 @@ import test_links as checks
 from test_portfolio_additions import ContentParser
 
 
-# MapReduce-Reloaded stays unlinked; every other project links its public repository.
+# Alignment-Gym is private, so it stays unlinked; every other project links its public repository.
 PROJECT_REPOS = (
-    ("Digital-Mailroom", "https://github.com/LLM-Mailroom-Services/Digital-Mailroom"),
-    ("Mailroom-ML", "https://github.com/LLM-Mailroom-Services/mailroom-ml"),
-    ("RVL-CDIP-Classifier", "https://github.com/Exios66/RVL-CDIP-Classifier"),
-    ("Claims Desk MCP", "https://github.com/Exios66/claims-desk-mcp"),
+    ("mailroom-ml", "https://github.com/LLM-Mailroom-Services/mailroom-ml"),
     ("Telematics Risk Model", "https://github.com/Exios66/telematics-risk"),
+    ("Claims Desk MCP", "https://github.com/Exios66/claims-desk-mcp"),
     ("Loss Ledger", "https://github.com/Exios66/insurance-sql"),
-    ("Psychometric Digital Twin", "https://github.com/Exios66/psych755-jjb"),
-    ("Neuron Atlas", "https://github.com/Exios66/LLM_Viz"),
     ("MapReduce-Reloaded", "https://github.com/Exios66/MapReduce-Reloaded"),
+    ("Alignment-Gym", None),
+    ("LLM Island", "https://github.com/Exios66/llm-island"),
+    ("Psychometric Digital Twin", "https://github.com/Exios66/psych755-jjb"),
+    ("RVL-CDIP-Classifier", "https://github.com/Exios66/RVL-CDIP-Classifier"),
 )
-SECTIONS = ("Professional Summary", "Education", "Professional Experience",
-            "Projects", "Technical Skills")
+SECTIONS = ("Summary", "Technical Skills", "Applied AI Experience", "Projects", "Education",
+            "Research Experience", "Professional Experience", "Leadership and Community")
 
 
 def normalize(text):
@@ -68,74 +68,81 @@ class ResumeContentTests(unittest.TestCase):
         self.assertEqual(len(matches), 1, f"Expected one entry for {name}")
         return normalize(self.parser.text(matches[0]))
 
-    def test_source_and_published_sections_follow_the_two_page_order(self):
+    def test_source_and_published_sections_follow_the_v21_order(self):
         source_headings = re.findall(r"^## (.+?)(?: \{[^}]*\})?$", self.source, re.M)
         self.assertEqual(source_headings, list(SECTIONS))
         headings = [self.parser.text(attrs) for tag, attrs, _ in self.parser.elements if tag == "h2"]
         self.assertEqual(headings, list(SECTIONS))
 
-    def test_only_projects_requests_a_new_printed_page(self):
-        markers = [(tag, attrs) for tag, attrs, _ in self.parser.elements
-                   if "print-new-page" in checks.classes(attrs)]
-        self.assertEqual(len(markers), 1)
-        tag, attrs = markers[0]
-        self.assertEqual((tag, self.parser.text(attrs)), ("h2", "Projects"))
-        self.assertEqual(re.findall(r"^## .*print-new-page.*$", self.source, re.M),
-                         ["## Projects {.print-new-page}"])
-
-    def test_summary_keeps_the_partner_and_collaboration_context(self):
-        paragraphs = [self.parser.text(attrs) for tag, attrs in self.section("Professional Summary")
-                      if tag == "p"]
+    def test_summary_names_the_degree_the_capstone_and_the_partner(self):
+        paragraphs = [self.parser.text(attrs) for tag, attrs in self.section("Summary") if tag == "p"]
         self.assertEqual(len(paragraphs), 1)
-        for claim in ("UW–Madison (Dec 2026)", "American Family Insurance",
-                      "biweekly working sessions", "Enterprise Data Science lead"):
+        for claim in ("UW–Madison, Dec. 2026", "Primary engineer on a two-person capstone",
+                      "American Family Insurance"):
             with self.subTest(claim=claim):
                 self.assertIn(claim, paragraphs[0])
 
-    def test_education_entries_retain_degrees_awards_and_v16_coursework(self):
-        entries = self.entries("Education")
-        self.assertEqual(len(entries), 2)
-        for entry, school, degree, gpa in (
-            (entries[0], "University of Wisconsin–Madison", "M.S., Psychology: Data Science in Human Behavior", "GPA: 3.56"),
-            (entries[1], "University of Wisconsin–Parkside", "B.S., Psychology", "GPA: 3.79"),
-        ):
-            with self.subTest(school=school):
-                text = normalize(self.parser.text(entry))
-                for claim in (school, degree, gpa):
-                    self.assertIn(claim, text)
-        for claim in ("August 2025 – December 2026", "roughly 95% of coursework is data science", "heavy data science concentration",
-                      "Spark, gRPC services, HDFS, Parquet, SQL, Docker", "Industry capstone"):
-            self.assertIn(claim, normalize(self.parser.text(entries[0])))
-        for claim in ("Provost's List (7x)", "Dean's List (8x)", "300 lab hours",
-                      "psychopharmacology, psychometrics", "neuroethics, and pre-law"):
-            self.assertIn(claim, normalize(self.parser.text(entries[1])))
-
-    def test_experience_order_and_dates_match_v16(self):
-        entries = self.entries("Professional Experience")
-        expected = (
-            ("UW–Madison Recreation & Wellbeing — Building Services", "Jun 2026 – Present"),
-            ("Avis Budget Group — Driver & Logistics", "Jun 2026 – Present"),
-            ("UW–Parkside — Undergrad Researcher, Cognitive Neuroscience Lab", "Jun 2024 – Aug 2025"),
-            ("Meijer Distribution — Logistics Coordinator", "Jul 2020 – Aug 2025"),
-        )
+    def assert_entry_heads(self, title, expected):
+        entries = self.entries(title)
         self.assertEqual(len(entries), len(expected))
-        for entry, (role, date) in zip(entries, expected):
-            with self.subTest(role=role):
+        for entry, (name, sub, date) in zip(entries, expected):
+            with self.subTest(entry=name):
                 head = self.one(self.parser.children(entry), class_name="entry-head")
                 children = self.parser.children(head)
-                self.assertEqual(self.parser.text(self.one(children, tag="strong")), role)
+                self.assertEqual(normalize(self.parser.text(self.one(children, tag="strong"))), name)
+                self.assertEqual(normalize(self.parser.text(self.one(children, class_name="sub"))), sub)
                 self.assertEqual(self.parser.text(self.one(children, class_name="date")), date)
-        self.assertIn("Dr. Melissa Gregg", self.parser.text(entries[2]))
-        meijer = self.parser.text(entries[-1])
-        self.assertIn("64 daily deliveries", meijer)
-        self.assertIn("below 1% through root-cause investigation", meijer)
-        self.assertNotIn("trailers", meijer)
+        return [normalize(self.parser.text(entry)) for entry in entries]
+
+    def test_education_matches_v21(self):
+        madison, parkside = self.assert_entry_heads("Education", (
+            ("University of Wisconsin–Madison", "M.S., Psychology: Data Science in Human Behavior",
+             "August 2025 – December 2026"),
+            ("University of Wisconsin–Parkside", "B.S., Psychology; Focus: Neuroscience",
+             "September 2020 – May 2025"),
+        ))
+        for claim in ("GPA: 3.56", "Excellence in Data Science award (Fall 2026)", "honors big data"):
+            self.assertIn(claim, madison)
+        for claim in ("GPA: 3.79", "Magna Cum Laude", "Distinguished Achievement Award (2025)",
+                      "Dean's List (7x)", "Provost's List (5x)"):
+            self.assertIn(claim, parkside)
+
+    def test_experience_titles_and_dates_match_v21(self):
+        capstone, = self.assert_entry_heads("Applied AI Experience", (
+            ("The Digital Mailroom", "Capstone with American Family Insurance; primary engineer",
+             "April 2026 – December 2026"),))
+        # The pipeline is one of the five packages. It is not made of five.
+        self.assertIn("in a 14-node LangGraph pipeline, one of the project's 5 Python packages", capstone)
+        lab, = self.assert_entry_heads("Research Experience", (
+            ("UW–Parkside Cognitive Neuroscience Lab", "Undergraduate Researcher", "June 2024 – June 2025"),))
+        self.assertIn("Dr. Melissa Gregg", lab)
+        meijer, = self.assert_entry_heads("Professional Experience", (
+            ("Meijer Distribution", "Individual Contributor, Pleasant Prairie, WI", "July 2020 – January 2026"),))
+        self.assertIn("Rose from Warehouse Associate to Retail Loader to Individual Contributor", meijer)
+        self.assertIn("errors below 1% on outbound loads", meijer)
+
+    def test_no_page_keeps_the_superseded_dates_titles_or_counts(self):
+        """Meijer ended in January 2026 and the lab in June 2025; v21 also corrects the honor-list counts."""
+        stale = re.compile(r"Logistics Coordinator|Jul(?:y)? 2020 – Aug(?:ust)? 2025|Meijer Distribution \(2020–2025\)"
+                           r"|Jun(?:e)? 2024 – Aug(?:ust)? 2025|February (?:–|to) December 2026"
+                           r"|Provost's List (?:\(7x\)|seven times)|Dean's List (?:\(8x\)|eight times)", re.I)
+        pages = [*checks.DOCS.rglob("*.html"), checks.ROOT / "README.md"]
+        found = [page.name for page in pages if stale.search(normalize(page.read_text(encoding="utf-8")))]
+        self.assertEqual(found, [])
+
+    def test_about_gives_the_same_job_and_honors(self):
+        about = ContentParser(checks.DOCS / "about.html")
+        text = normalize(" ".join(about.text(attrs) for tag, attrs, _ in about.elements if tag == "p"))
+        for claim in ("Meijer from July 2020 to January 2026", "warehouse associate to retail loader to individual contributor",
+                      "Dean's List seven times and the Provost's List five times", "Magna Cum Laude"):
+            with self.subTest(claim=claim):
+                self.assertIn(claim, text)
 
     def test_dates_sit_outside_the_title_box_so_they_stay_on_the_first_line(self):
         heads = [attrs for tag, attrs, _ in self.parser.elements
                  if "entry-head" in checks.classes(attrs)
                  and any("date" in checks.classes(a) for _, a in self.parser.children(attrs))]
-        self.assertEqual(len(heads), 6)
+        self.assertEqual(len(heads), 5)
         for head in heads:
             children = self.parser.children(head)
             main = self.one(children, class_name="head-main")
@@ -175,36 +182,43 @@ class ResumeContentTests(unittest.TestCase):
                 page = (checks.DOCS / f"{name}.html").read_text(encoding="utf-8")
                 self.assertEqual(re.findall(r"GPA:? ([0-9.]+[0-9])", re.sub(r"<[^>]+>", "", page)), figures)
 
-    def test_research_presentations_name_both_venues_on_both_pages(self):
+    def test_research_names_both_venues_and_the_resume_names_the_conference(self):
         research = ContentParser(checks.DOCS / "research.html")
-        resume_items = [self.parser.text(attrs) for tag, attrs in self.section("Professional Experience")
-                        if tag == "li"]
         research_items = [research.text(attrs) for tag, attrs, _ in research.elements if tag == "li"]
-        for page, items in (("resume.html", resume_items), ("research.html", research_items)):
-            with self.subTest(page=page):
-                presentations = [text for text in items if "Presented" in text]
-                self.assertEqual(len(presentations), 1)
-                for claim in ("2025 Midwestern Psychological Association",
-                              "Chicago", "Research in the Rotunda"):
-                    self.assertIn(claim, presentations[0])
+        presentations = [text for text in research_items if "Presented" in text]
+        self.assertEqual(len(presentations), 1)
+        for claim in ("2025 Midwestern Psychological Association", "Chicago", "Research in the Rotunda"):
+            self.assertIn(claim, presentations[0])
+        lab = " ".join(self.parser.text(attrs) for tag, attrs in self.section("Research Experience") if tag == "li")
+        self.assertIn("presented at the 2025 Midwestern Psychological Association conference", lab)
 
-    def test_skills_follow_projects_in_their_v16_categories(self):
-        elements = self.section("Technical Skills")
-        labels = [self.parser.text(attrs) for tag, attrs in elements if tag == "dt"]
-        values = [self.parser.text(attrs) for tag, attrs in elements if tag == "dd"]
+    def test_skills_use_the_v21_groups_on_the_resume_and_about(self):
         expected = {
-            "Languages & Data": ("PyArrow", "Hive", "JavaScript/TypeScript", "Git"),
-            "Machine Learning": ("ensemble methods", "resampling methods", "Lasso/Ridge", "neural networks"),
-            "AI Engineering": ("LangChain", "bias & robustness evals", "vLLM", "Ollama", "OpenRouter"),
-            "Engineering & Cloud Services": ("gRPC", "Apache Spark, PySpark", "HDFS", "shell scripting (bash)",
-                                             "CHTC", "GCP"),
+            "AI Engineering": ("LangGraph", "MCP servers", "human-in-the-loop review", "LLM-as-judge", "Langfuse"),
+            "Machine Learning": ("PyTorch", "LightGBM", "confidence calibration", "SHAP", "ONNX"),
+            "Statistics & Data Science": ("regression (GLM, ridge, elastic net)", "causal inference", "factor analysis"),
+            "Languages & Data Systems": ("Python", "SQL", "Go", "Kafka", "BigQuery", "dbt", "Cassandra"),
+            "Engineering & Cloud": ("Docker", "gRPC", "OAuth", "CI/CD (CircleCI, GitHub Actions)", "Google Cloud"),
         }
-        self.assertEqual(labels, list(expected))
-        self.assertEqual(len(values), len(labels))
-        for label, value in zip(labels, values):
-            for skill in expected[label]:
-                with self.subTest(category=label, skill=skill):
-                    self.assertIn(skill, value)
+        about = ContentParser(checks.DOCS / "about.html")
+        # Only the skills: the museum's card at the foot of About is a definition list too.
+        skills = self.one([(tag, attrs) for tag, attrs, _ in about.elements], class_name="skills")
+        about_elements = about.children(skills)
+        for page, parser, elements in (("resume", self.parser, self.section("Technical Skills")),
+                                       ("about", about, about_elements)):
+            labels = [parser.text(attrs) for tag, attrs in elements if tag == "dt"]
+            # Drop About's "Used in" lines, so a skill named only there does not count as listed.
+            used = [parser.text(attrs) for tag, attrs in elements if tag == "span" and "used-in" in checks.classes(attrs)]
+            values = [parser.text(attrs) for tag, attrs in elements if tag == "dd"]
+            if page == "about":
+                self.assertEqual(len(used), len(values))
+                values = [value.replace(note, "") for value, note in zip(values, used)]
+            self.assertEqual(labels, list(expected), page)
+            self.assertEqual(len(values), len(labels))
+            for label, value in zip(labels, values):
+                for skill in expected[label]:
+                    with self.subTest(page=page, category=label, skill=skill):
+                        self.assertRegex(value, rf"(?<![\w-]){re.escape(skill)}(?![\w-])")
 
     def test_nine_projects_in_order_link_to_public_repositories_only(self):
         entries = self.entries("Projects")
@@ -219,33 +233,60 @@ class ResumeContentTests(unittest.TestCase):
         for name, url in PROJECT_REPOS:
             with self.subTest(project=name):
                 self.assertIn(f"**[{name}]({url})**" if url else f"**{name}**", self.source)
-        self.assertNotIn("alignment-gym", self.source.lower().replace("**alignment-gym**", ""))
+        # Alignment-Gym is named once and never linked: its repository is private.
+        self.assertEqual(self.source.lower().count("alignment-gym"), 1)
 
-    def test_project_claims_match_v16_and_the_source_repositories(self):
+    def test_project_claims_match_v21_and_the_source_repositories(self):
         claims = {
-            "Digital-Mailroom": ("5 Python packages", "Enterprise Data Science division",
-                                 "unified LangGraph pipeline", "reproducible Docker environment"),
-            "Mailroom-ML": ("ModernBERT document classifier", "data lineage tracking",
-                            "probability calibration", "ONNX export for FastAPI serving on Modal"),
-            "RVL-CDIP-Classifier": ("16 RVL-CDIP categories", "300-DPI", "OpenRouter vision models",
-                                    "29 prompt versions", "cost projections"),
-            "Telematics Risk Model": ("100,000 synthetic policies", "Gini from 0.28 to 0.74", "61% of the gain",
-                                      "fileable Poisson GLM", "fairness-tested"),
-            "Claims Desk MCP": ("eight role-checked, audited tools", "non-inferior to Claude Haiku 5.5",
-                                "97.1% vs 99.0% task success", "8.5× lower cost"),
-            "Loss Ledger": ("332 real US insurer books", "nominal 95% intervals caught 76% of outcomes"),
-            "Psychometric Digital Twin": ("241 complete respondents from 252 matched survey records", "factor analysis",
-                                          "Ollama/OpenRouter/vLLM", "bias by demographic group"),
-            "Neuron Atlas": ("8,192", "random-direction controls", "TypeScript GPT-Neo",
-                             "KV cache", "Playwright"),
-            "MapReduce-Reloaded": ("Dean & Ghemawat, OSDI 2004", "gRPC coordinator/worker protocol",
-                                   "Docker Compose", "same protobuf contract and file format"),
+            "mailroom-ml": ("42.8% of filenames", "96% document-type accuracy on 323 test documents",
+                            "Expected calibration error was 0.019 over 541 text windows",
+                            # Confidence only: the case study says the other routing checks could accept fewer.
+                            "On confidence alone, before its other checks, 126 of 323 test documents",
+                            "exported to ONNX"),
+            "Telematics Risk Model": ("15,000 held-out synthetic drivers", "rose from 0.34 to 0.74",
+                                      "Poisson GLM's from 0.28 to 0.56"),
+            "Claims Desk MCP": ("8 role-based tools", "non-inferior to Claude Haiku 5.5",
+                                "97.1% vs. 99.0% success", "8.5× lower cost per task", "5 of 6 runs"),
+            "Loss Ledger": ("332 real insurer portfolios", "only 76% of the time", "from 316 to 6 seconds"),
+            "MapReduce-Reloaded": ("3.7× faster on 4 workers than on 1, all sharing one virtual machine and disk",
+                                   "On the same machine, backup tasks", "from 17.9 to 11.4 seconds"),
+            "Alignment-Gym": ("private, in development", "28 test conditions", "89 planted clues and 89 decoys"),
+            "LLM Island": ("in development", "10,356 random stress tests", "377 failed on one bug"),
+            "Psychometric Digital Twin": ("241 survey respondents",
+                                          # Three scopes, so the three errors do not read as one matched comparison.
+                                          "The best LLM, pooled over every level of prompt detail, missed by 5.0 points",
+                                          "guessing those respondents' own mean (4.9)",
+                                          "Ridge regression, scored at one level (through travel habits), missed by 4.5"),
+            "RVL-CDIP-Classifier": ("16 document types", "from 66% with a basic prompt to 83%",
+                                    "Overlap with the pages used for tuning was not checked"),
         }
+        self.assertEqual(list(claims), [name for name, _ in PROJECT_REPOS])
         for name, expected in claims.items():
             text = self.project_text(name)
             for claim in expected:
                 with self.subTest(project=name, claim=claim):
                     self.assertIn(claim, text)
+
+    def test_capstone_figures_match_the_case_study(self):
+        """The case study's table is the published source for the 1,000-document comparison."""
+        capstone = normalize(self.parser.text(self.entries("Applied AI Experience")[0]))
+        study = (checks.ROOT / "projects/digital-mailroom.qmd").read_text(encoding="utf-8")
+        for row in ("| jev-1.14 (decision model) | 0.52 | 98.7% | 26 | 2 | 6.4 |",
+                    "| Haiku 5.5 (LLM sorter) | 5.02 | 98.3% |", "| qwen3.7-flash (LLM sorter) | 0.83 | 99.8% |"):
+            self.assertIn(row, study)
+        self.assertIn("sent 26 to a person and let only 2 errors through", capstone)
+        self.assertIn("(99.8% vs. 98.3%) at one-sixth the cost", capstone)
+        # The comparison was not on wholly unseen documents, and the case study says so too.
+        self.assertIn("483 of the 1,000 documents had been read during earlier prompt work", study)
+        self.assertIn("on 1,000 documents, 483 of them read during earlier prompt work", capstone)
+
+    def test_sentences_have_35_words_or_fewer(self):
+        """The bar and the split are those of scripts/hillclimb/excellence.cjs: a semicolon does not end a sentence."""
+        page = self.one([(tag, attrs) for tag, attrs, _ in self.parser.elements], class_name="page")
+        items = [self.parser.text(attrs) for tag, attrs in self.parser.children(page) if tag in ("li", "p")]
+        self.assertGreater(len(items), 30)
+        sentences = [s for item in items for s in re.split(r'(?<=[.!?])\s+(?=["“(A-Z0-9])', normalize(item))]
+        self.assertEqual([s for s in sentences if len(s.split()) > 35], [])
 
     def test_stale_metrics_and_dates_do_not_return_to_the_public_resume(self):
         page = self.one([(tag, attrs) for tag, attrs, _ in self.parser.elements], class_name="page")
