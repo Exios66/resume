@@ -614,7 +614,8 @@
       var live = home && to.indexOf(new URL(".", home.href).pathname) !== 0 &&
         Array.prototype.some.call(doc.querySelectorAll(".project-nav a[href]"), function (a) { return new URL(a.href).pathname === to; });
       if (live) Array.prototype.forEach.call(doc.querySelectorAll("h1.page-title, .page-cover"), function (el) {
-        if (el.getBoundingClientRect().bottom > 0) el.style.viewTransitionName = "";
+        var box = el.getBoundingClientRect();
+        if (box.bottom > 0 && box.top < window.innerHeight && box.right > 0 && box.left < window.innerWidth) el.style.viewTransitionName = "";
       });
       return;
     }
