@@ -631,6 +631,8 @@
           (!altGraph && (event.ctrlKey || event.altKey))) return;
       var target = event.target;
       if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+      // The terminal and the museum put the header away. A field opened there would wait, open, for the way out.
+      if (!link.getClientRects().length || getComputedStyle(link).visibility === "hidden" || doc.querySelector("dialog[open]")) return;
       event.preventDefault();
       open();
     });
