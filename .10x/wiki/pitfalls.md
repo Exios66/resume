@@ -33,6 +33,7 @@ updated: 2026-12-30
 
 - A test that clicks "empty space" by coordinates can hit a link once the words wrap differently; the page then leaves and WebKit reports
   `TargetClosedError`. Click a heading instead.
+- Rooms 0 and 8 of the museum have a real clock on the wall. A test that compares two pictures of them has to fix the time (`page.clock.set_fixed_time`), or it fails when the minute changes.
 - "Camera drifted" from `museum_chaos.py` was a room that opened during the check for rest; since #283 the test lets it open first.
 - Never call `WEBGL_lose_context.loseContext()` to free memory. It exists to simulate a fault, and an owner's phone restarted at the moment
   the museum did it. Delete what was made, a few objects a frame, and drop every reference (`returnable` in `render-passes.js`).
