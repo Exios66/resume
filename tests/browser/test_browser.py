@@ -8923,6 +8923,8 @@ def test_the_museum_button_leads_from_the_page_into_the_museum(site, name, motio
             assert [plan.locator("dt").nth(i).is_visible() for i in range(3)] == [width != 375, width != 375, True], width
             assert plan.locator("dd:visible").count() == (3 if width == 375 else 6), width
             assert plan.locator(".museum-door-detail:visible").count() == (0 if width == 375 else 5), width
+            assert plan.locator("strong:visible").all_inner_texts() == [
+                *([] if width == 375 else ["Planetarium", "Hall of Mirrors"]), "Grand Aquarium", "Glass Garden", "Wave Room"], width
             windows = [shown.nth(i).locator("img").bounding_box() for i in range(shown.count())]
             floors = [shown.nth(i).locator("figcaption").bounding_box() for i in range(shown.count())]
             # The windows stand side by side on one floor, and nothing spills out of the card.

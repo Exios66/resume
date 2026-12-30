@@ -71,11 +71,13 @@ def test_the_rooms_upstairs_and_to_rest_in_are_named_with_what_is_in_them():
     assert all(room.lower() in signs for named in rooms.values() for room in named), signs
     said = text(plan)
     koi = re.search(r'\["Nishikigoi", "[^"]+", (\d+),', module("pond.js")).group(1)
-    assert f"{koi} koi" in said and '["Synchronous fireflies"' in module("pond.js")
+    assert f"Glass Garden : {koi} koi, a tea pavilion, and fireflies that flash as one" in said
+    assert '["Synchronous fireflies"' in module("pond.js")
     hours = [name.lower() for name in re.findall(r'\{ name:"(\w+)", said:', module("poolroom.js"))]
     assert f"{', '.join(hours[:-1])} or {hours[-1]}" in said
     # Quarto drops a space that opens a span, so the space has to stand before it.
     assert "Hall of Mirrors</strong> <span" in card("about") and "Hall of Mirrors (new): " in said
+    assert "Grand Aquarium : whale sharks and a ship’s-wheel chandelier overhead" in said
     assert int(re.search(r'\["Whale shark", "[^"]+", (\d+),', module("reef.js")).group(1)) > 1 and "a ship's wheel" in module("chandelier.js")
 
 
