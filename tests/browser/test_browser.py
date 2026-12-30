@@ -4857,6 +4857,36 @@ def test_dawn_beat_settles_when_motion_preferences_change(site, turned_on):
         page.close()
 
 
+def test_dawn_meter_starts_at_zero_when_its_first_frame_is_stale(site):
+    """On a busy machine an animation frame can carry a time from well before the beat began. The meter then
+    starts empty and fills as usual, rather than asking for a negative number of blocks and stopping."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 812}, reduced_motion="no-preference")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    # Until the meter has drawn once, every frame on it is stamped half a second early.
+    page.add_init_script("""
+      window.readings = [];
+      const frame = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = callback => frame(time => {
+        const sync = document.querySelector('.dawn-sync:not([hidden])'), pct = sync && sync.querySelector('.pct');
+        callback(pct && !pct.textContent ? time - 500 : time);
+        if (pct && pct.isConnected) window.readings.push([pct.textContent, sync.querySelector('.meter b').textContent.length, sync.querySelector('.meter i').textContent.length]);
+      });
+    """)
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".dawn-sync.done").wait_for(state="attached", timeout=8000)
+        assert not errors, errors
+        readings = page.evaluate("window.readings")
+        assert readings[0] == ["0%", 0, 18], readings[0]
+        assert all(filled + rest == 18 for _, filled, rest in readings), readings
+        assert any(50 <= int(shown[:-1]) < 100 for shown, _, _ in readings), "the meter filled frame by frame"
+    finally:
+        page.close()
+
+
 def test_failed_room_image_cannot_unlock_after_logout(site):
     """If the workstation image fails, login opens the session at once; logging out straight away must
     leave Owlcot locked even after the retired unlock's delay would have ended."""
