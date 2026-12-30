@@ -698,7 +698,8 @@
   // Page transitions: every page title carries the shared name (styles.css). Before
   // leaving, this page drops its own; if a card here links to the next page, the
   // card's heading takes the name and moves into that page's title, and its drawing
-  // into that page's cover. No view
+  // into that page's cover. The exception is a project's own live site on this origin, which
+  // repeats the title and drawing: they keep their names unless scrolled out of sight. No view
   // transition (unsupported, reduced motion or forced colours) means no work.
   window.addEventListener("pageswap", function (e) {
     var vt = e.viewTransition, to, card = null;
@@ -709,7 +710,15 @@
     Array.prototype.some.call(doc.querySelectorAll(".card h3 a[href]"), function (a) {
       return new URL(a.href).pathname === to && (card = a.closest("h3"));
     });
-    if (!card) return;
+    if (!card) {
+      var home = doc.querySelector(".site-title");
+      var live = home && to.indexOf(new URL(".", home.href).pathname) !== 0 &&
+        Array.prototype.some.call(doc.querySelectorAll(".project-nav a[href]"), function (a) { return new URL(a.href).pathname === to; });
+      if (live) Array.prototype.forEach.call(doc.querySelectorAll("h1.page-title, .page-cover"), function (el) {
+        if (el.getBoundingClientRect().bottom > 0) el.style.viewTransitionName = "";
+      });
+      return;
+    }
     card.style.viewTransitionName = "page-title";
     var cover = card.closest(".card").querySelector(".card-cover");
     if (cover) cover.style.viewTransitionName = "page-cover";

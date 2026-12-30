@@ -18,6 +18,7 @@ import subprocess
 import sys
 import time
 from threading import Event, Thread
+from urllib.parse import urlsplit
 
 import pytest
 
@@ -1966,6 +1967,51 @@ def test_stat_count_up_stops_when_motion_preferences_change_after_load(site, tur
           values: [...document.querySelectorAll('.stat-value')].map(e => e.textContent) })""")
         assert state["counting"] == 0, state
         assert all(value in state["values"] for value in real), (real, state)
+    finally:
+        page.close()
+
+
+LIVE_SITE = """<!doctype html><style>@view-transition { navigation: auto }
+h1 { view-transition-name: page-title } .page-cover { view-transition-name: page-cover }</style>
+<h1 class="page-title">Claims Desk MCP</h1><div class="page-cover">cover</div>"""
+
+
+@pytest.mark.parametrize("link, scroll, kept", [
+    ("Live site", 0, True),  # the live site repeats the title and drawing, so they move across
+    ("Live site", 5000, False),  # out of sight: they must not fly in from above the window
+    ("All projects", 0, False),  # another page of this site has its own title
+])
+def test_project_title_and_drawing_carry_over_to_its_live_site(site, link, scroll, kept):
+    """Leaving a project page for that project's live site on the same origin keeps the shared transition names."""
+    browser, _ = site
+    page = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion="no-preference")
+    page.set_default_timeout(8000)
+    origin = "https://exios66.github.io"
+
+    def serve(route):
+        path = urlsplit(route.request.url).path
+        file = ROOT / "docs" / path.removeprefix("/resume/")
+        if path == "/claims-desk-mcp/":
+            route.fulfill(content_type="text/html", body=LIVE_SITE)
+        elif path.startswith("/resume/") and file.is_file():
+            route.fulfill(path=file)
+        else:
+            route.abort()
+
+    try:
+        page.route("**/*", serve)
+        page.goto(f"{origin}/resume/projects/claims-desk-mcp.html")
+        # Added after site.js's own handler, so it reads the names the browser is about to capture.
+        page.evaluate("""top => {
+          scrollTo({ top, behavior: 'instant' });
+          addEventListener('pageswap', event => sessionStorage.setItem('names', JSON.stringify([!!event.viewTransition,
+            ...['h1.page-title', '.page-cover'].map(part => getComputedStyle(document.querySelector(part)).viewTransitionName)])));
+        }""", scroll)
+        # A click from script: a pointer click would first scroll the link back into view.
+        page.get_by_role("link", name=link, exact=True).first.evaluate("link => link.click()")
+        page.wait_for_url(lambda url: not url.endswith("/projects/claims-desk-mcp.html"))
+        names = json.loads(page.evaluate("sessionStorage.getItem('names')"))
+        assert names == [True, "page-title", "page-cover"] if kept else names == [True, "none", "none"], names
     finally:
         page.close()
 
