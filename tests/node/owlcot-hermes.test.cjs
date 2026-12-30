@@ -65,15 +65,17 @@ test('a wing is on the cup whenever he carries it on foot', () => {
   const [tray, him] = [wings(record(7100).calls), wings(record(7850).calls)];
   const middle = (him[0].shoulder[0] + him[1].shoulder[0])/2;
   let full = tray.cups.reduce((a, b) => (b[0] > a[0] ? b : a));
+  const checked = { eye: 0, wingtip: 0, bar: 0 };
   for (let ms = 7100; ms <= 7850; ms += 25) {
     const now = wings(record(ms).calls), last = full;
     full = now.cups.toSorted((a, b) => far(a, last) - far(b, last))[0];
     // His right eye, as we see it, reaches to 8 beside the middle and down to -13. A cup is ten wide and six high.
-    if (full[1] - 4.4 < -13) assert.ok(full[0] - 5 - middle > 8, `the cup passes his eye at ${ms} ms`);
-    if (ms <= 7450) assert.ok(gap(now[1], full) < 1.5, `${gap(now[1], full).toFixed(1)} away at ${ms} ms`);
+    if (full[1] - 4.4 < -13) { checked.eye += 1; assert.ok(full[0] - 5 - middle > 8, `the cup passes his eye at ${ms} ms`); }
+    if (ms <= 7450) { checked.wingtip += 1; assert.ok(gap(now[1], full) < 1.5, `${gap(now[1], full).toFixed(1)} away at ${ms} ms`); }
     // It only comes down once it is beside him, clear of everything on the bar, and never passes his eyes.
-    if (full[0] - middle > 15) assert.ok(full[1] + 2 < -15, `the cup dips to ${(full[1] + 2).toFixed(1)} at ${ms} ms`);
+    if (full[0] - middle > 15) { checked.bar += 1; assert.ok(full[1] + 2 < -15, `the cup dips to ${(full[1] + 2).toFixed(1)} at ${ms} ms`); }
   }
+  for (const [what, times] of Object.entries(checked)) assert.ok(times > 5, `the ${what} was only checked ${times} times`);
   assert.ok(full[0] - middle < 10 && full[1] > -10, 'the full cup reaches his side');
   // Both hold it for each sip, between his shoulders.
   for (const ms of [8500, 9000, 9700, 21600, 22300, 25400, 26200]) {

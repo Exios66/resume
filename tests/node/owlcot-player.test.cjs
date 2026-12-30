@@ -12,7 +12,8 @@ test('a slow machine drops to 30 frames a second and still resumes after a pause
   for (let i = 0; i < 120; i++) player.step(17);
   const before = times.length;
   for (let i = 0; i < 60; i++) player.step(17);
-  assert.ok(times.length - before <= 31, `${times.length - before} frames drawn in 60`);
+  const drawn = times.length - before;
+  assert.ok(drawn >= 29 && drawn <= 31, `${drawn} frames drawn in 60`);
   player.button.click(); player.button.click();
   const paused = times.at(-1);
   for (let i = 0; i < 10; i++) player.step(17);

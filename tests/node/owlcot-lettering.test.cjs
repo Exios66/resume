@@ -65,6 +65,8 @@ test('the signs of the city are real katakana, and the band under the big screen
   for (const word of ['フクロウカフェ', 'エスプレッソ', 'マディソン']) assert.ok(said.includes(word), `${word} in ${said}`);
   assert.equal(read(record(18000).fine.coffee), 'コ|ヒ|');
   assert.ok('コーヒー・エスプレッソ・フクロウカフェ・'.repeat(2).includes(read(record(18000).fine.band)) && read(record(18000).fine.band).length > 6);
-  assert.equal(read(record(29999).fine.band).slice(0, 7), read(record(0).fine.band).slice(0, 7), 'the last frame runs into the first');
+  const [last, first] = [29999, 0].map((ms) => read(record(ms).fine.band).slice(0, 7));
+  assert.equal(first.length, 7, `the band says ${first || 'nothing'} as the film starts`);
+  assert.equal(last, first, 'the last frame runs into the first');
   assert.equal(record(9000).fine.band, undefined, 'dark while the racks stand in front of it');
 });

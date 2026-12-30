@@ -21,6 +21,7 @@ test('every frame is finite and leaves the canvas as it found it', () => {
 test('the loop closes: the last frame draws what the first one draws', () => {
   for (const night of [true, false]) {
     const first = flat(record(0, night)), last = flat(record(scene.cycle - 0.5, night));
+    assert.ok(first.length > 5000, `only ${first.length} values drawn`);
     assert.equal(last.length, first.length);
     first.forEach((value, i) => {
       if (typeof value === 'number') assert.ok(Math.abs(value - last[i]) < 1.5, `value ${i}: ${last[i]} then ${value}`);

@@ -7,11 +7,11 @@ const { film, record, wings } = require('./owlcot-film.cjs');
 let scene;
 before(async () => { ({ scene } = await film); });
 
-// One stroke that only this part of the skyline makes, and how far it reaches across the city. Those with a reach are left out while they are off the frame.
+// One stroke that only this part of the skyline makes, how far it reaches across the city, and which of a frame's four cameras it is seen through.
 const SKYLINE = {
-  'the needle tower': ['fillRect,76,-68.2,16,1.5', 76, 92], 'the pyramid': ['moveTo,234,0', 234, 302],
-  'the wheel': ['ellipse,236,-52,21,21', 215, 257], 'the Capitol': ['ellipse,157,-38,9,12', 129, 185],
-  'the Sphere': ['ellipse,116,-15,13,13'], 'the lake': ['fillRect,-400,-8,1300,10'], 'the koi screen': ['roundRect,112,-73,21,36'], 'the coffee screen': ['roundRect,186,-57,31,25'],
+  'the needle tower': ['fillRect,76,-68.2,16,1.5', 76, 92, 2], 'the pyramid': ['moveTo,234,0', 234, 302, 2],
+  'the wheel': ['ellipse,236,-52,21,21', 215, 257, 2], 'the Capitol': ['ellipse,157,-38,9,12', 129, 185, 2], 'the Sphere and its glow': ['ellipse,116,-15,13,13', 90, 142, 2],
+  'the lake': ['fillRect,-400,-8,1300,10', -400, 900, 3], 'the koi screen': ['roundRect,112,-73,21,36', 112, 133, 3], 'the coffee screen': ['roundRect,186,-57,31,25', 186, 217, 3],
 };
 const drawn = (calls) => new Set(calls.map((call) => call.slice(0, 5).join()));
 
@@ -23,14 +23,18 @@ test('the whole skyline is there while he looks out, by night and by day', () =>
 });
 
 test('a landmark is only left out while it is off the frame', () => {
+  const seen = {};
   for (const width of [184, 224, 280]) for (let ms = 0; ms < scene.cycle; ms += 100) {
     const { calls } = record(ms, true, width), strokes = drawn(calls);
-    // The sky and the far towers have the first two cameras of a frame, the landmarks the third.
-    const [, zoom, , , , dx] = calls.filter(([name, scale]) => name === 'setTransform' && scale !== 1)[2];
-    for (const [name, [stroke, from, to]] of Object.entries(SKYLINE)) {
-      if (from !== undefined && to*zoom + dx > 0 && from*zoom + dx < width) assert.ok(strokes.has(stroke), `${name} is missing at ${width} dots, ${ms} ms`);
+    const cameras = calls.filter(([name, scale]) => name === 'setTransform' && scale !== 1);
+    for (const [name, [stroke, from, to, camera]] of Object.entries(SKYLINE)) {
+      const [, zoom, , , , dx] = cameras[camera];
+      if (to*zoom + dx <= 0 || from*zoom + dx >= width) continue;
+      seen[name] = (seen[name] || 0) + 1;
+      assert.ok(strokes.has(stroke), `${name} is missing at ${width} dots, ${ms} ms`);
     }
   }
+  for (const name of Object.keys(SKYLINE)) assert.ok(seen[name] > 100, `${name} was only in the frame ${seen[name]} times`);
 });
 
 test('the espresso machine stands in a kitchen, which never covers the window he looks out of', () => {
