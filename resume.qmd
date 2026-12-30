@@ -1,6 +1,6 @@
 ---
 pagetitle: "Résumé — Jack J. Burleson"
-description: "Résumé of Jack J. Burleson, M.S. in Psychology: Data Science in Human Behavior from UW–Madison: LLM pipelines, transformer fine-tuning, behavioral ML."
+description: "Résumé of Jack J. Burleson, M.S. in Psychology: Data Science in Human Behavior from UW–Madison: AI agents, model evaluation, machine learning."
 ---
 
 ::: {.page .resume-page}
@@ -8,7 +8,7 @@ description: "Résumé of Jack J. Burleson, M.S. in Psychology: Data Science in 
 ::: {.hero}
 <div class="name" role="heading" aria-level="1">Jack J. Burleson</div>
 
-[Machine Learning • Data Science • AI Engineering & Safety]{.role}[Machine Learning&nbsp;• Data Science&nbsp;• AI Engineering & Safety]{.role .role-print}
+[AI Engineering • Machine Learning • Data Science]{.role}[AI Engineering&nbsp;• Machine Learning&nbsp;• Data Science]{.role .role-print}
 
 ::: {.contact}
 [Madison, WI · Open to relocation]{.chip}
@@ -16,6 +16,7 @@ description: "Résumé of Jack J. Burleson, M.S. in Psychology: Data Science in 
 [linkedin.com/in/jackjburleson](https://www.linkedin.com/in/jackjburleson){.chip}
 [github.com/Exios66](https://github.com/Exios66){.chip}
 [exios66.github.io/resume](https://exios66.github.io/resume/){.chip}
+[No visa sponsorship needed]{.chip}
 :::
 
 ::: {.actions}
@@ -27,175 +28,173 @@ description: "Résumé of Jack J. Burleson, M.S. in Psychology: Data Science in 
 :::
 :::
 
-## Professional Summary
+## Summary
 
-Master of Science in Psychology: Data Science in Human Behavior, UW–Madison (Dec 2026), with a heavy data science concentration; B.S. in Psychology (neuroscience concentration, sociology minor), UW–Parkside. Applied AI practitioner building full-lifecycle systems spanning multi-agent document-intelligence pipelines, transformer fine-tuning and calibration, LLM evaluation harnesses, computer-vision classification, and behavioral prediction models. Program capstone with American Family Insurance as industry partner, developed through biweekly working sessions with their Enterprise Data Science lead. Five years of high-volume operations experience in quality assurance, documentation, and process improvement.
+AI engineer and data scientist with a new M.S. (Psychology: Data Science in Human Behavior, UW–Madison, Dec. 2026) who builds AI agents and trains models, then measures how well they work through evaluation, confidence calibration and experimental design. Primary engineer on a two-person capstone with American Family Insurance, using AI agents to sort insurance and legal documents. Background in statistics and distributed data systems.
+
+## Technical Skills
+
+::: {.skills}
+**AI Engineering**
+: LangGraph, multi-agent pipelines, MCP servers, tool calling, agent memory, human-in-the-loop review, prompt engineering, LLM evaluation, LLM-as-judge, vLLM, Ollama, OpenRouter, Langfuse, Claude Code
+
+**Machine Learning**
+: PyTorch, Hugging Face Transformers, scikit-learn, XGBoost, LightGBM, transformer fine-tuning, confidence calibration, cross-validation, SHAP, NLP, OCR and computer vision, ONNX
+
+**Statistics & Data Science**
+: regression (GLM, ridge, elastic net), experimental design, causal inference, hypothesis testing, bootstrap confidence intervals, factor analysis, pandas, NumPy, SciPy, Matplotlib, Jupyter, Quarto
+
+**Languages & Data Systems**
+: Python, SQL, Go, R, TypeScript/JavaScript, Spark, Kafka, Hadoop HDFS, Parquet, BigQuery, dbt, DuckDB, PostgreSQL, SQLite, Cassandra
+
+**Engineering & Cloud**
+: Docker, gRPC, FastAPI, OAuth, CI/CD (CircleCI, GitHub Actions), pytest, OpenTelemetry, Prometheus, Grafana, Linux, Git, Modal, Google Cloud
+:::
+
+## Applied AI Experience
+
+::: {.entry}
+::: {.entry-head}
+[**[The Digital Mailroom](https://github.com/LLM-Mailroom-Services/Digital-Mailroom)** [Capstone with American Family Insurance; primary engineer]{.sub}]{.head-main} [April 2026 – December 2026]{.date}
+:::
+
+::: {.degree}
+*Built with Grant Mooslin to sort insurance and legal documents, extract details and send unclear cases to a person.*
+:::
+
+- Orchestrated AI agents (sorter, 5 specialists, judge, arbiter) in a 14-node LangGraph pipeline, one of the project's 5 Python packages, to automate mailroom intake with human review of unclear documents.
+- Compared 2 chat and 2 decision models (a probability per label) as classifiers on 1,000 documents, 483 of them read during earlier prompt work. With the same prompt, Qwen3.7-Flash beat Claude Haiku 5.5 on accuracy (99.8% vs. 98.3%) at one-sixth the cost.
+- Found that Qwen's confidence flagged neither of its 2 errors in 1,000 documents. A decision model's confidence could flag errors: jev-1.14 (AUROC 0.998) sent 26 to a person and let only 2 errors through.
+- Set GPT-6 Luna's confidence cutoffs for human review using 735 labeled documents balanced across 5 types and a 95% accuracy target. On 323 test documents, 5 went to a person and only 1 of the other 318 was misrouted.
+- Traced all 16 failures in 1,050 self-hosted Qwen3-8B runs (vLLM on Modal L4 GPUs) to contracts and mergers hitting the 8,192-token limit. Chunking, a new prompt, revised sampling and a retry cut merger failures from 4 to 0 on the same 50 documents. Sampling and a retry cut lost sections from 5 to 0 in a later 30-contract test.
+- Built a Python scoring package that grades extracted fields by type (dates, money, names, IDs, lists, free text). Lists use bipartite matching and text uses token-level F1, so models are compared on the same rules.
+- Engineered a tamper-evident, hash-chained audit trail across classification, extraction, review and archiving, so every document can be traced end to end and altered entries are flagged.
+- Published a [Hugging Face dataset](https://huggingface.co/datasets/Lucius-Morningstar/mailroom-dataset) of 3,302 public and synthetic documents with a recorded source for each label.
+:::
+
+## Projects
+
+::: {.entry}
+::: {.entry-head}
+**[mailroom-ml](https://github.com/LLM-Mailroom-Services/mailroom-ml)** [Transformer fine-tuning, calibration and evaluation]{.sub}
+:::
+
+- Caught label leakage (42.8% of filenames gave away the subtype), removed it, and fine-tuned ModernBERT in PyTorch to 96% document-type accuracy on 323 test documents. Expected calibration error was 0.019 over 541 text windows.
+- Built a calibrated confidence gate with an out-of-distribution check to send unclear documents to an LLM, exported to ONNX for CPU use. On confidence alone, before its other checks, 126 of 323 test documents, mostly insurance claims, cleared it with no type errors.
+:::
+
+::: {.entry}
+::: {.entry-head}
+**[Telematics Risk Model](https://github.com/Exios66/telematics-risk)** [Insurance pricing with gradient boosting and GLMs]{.sub}
+:::
+
+- Tested how much driving data improves auto claim prediction on 15,000 held-out synthetic drivers: LightGBM's Gini (risk ranking; 0 is random) rose from 0.34 to 0.74, and an explainable Poisson GLM's from 0.28 to 0.56.
+:::
+
+::: {.entry}
+::: {.entry-head}
+**[Claims Desk MCP](https://github.com/Exios66/claims-desk-mcp)** [AI agent tools and evaluation on a synthetic insurance claims system]{.sub}
+:::
+
+- Gave AI agents controlled access to 4,982 synthetic claims through an MCP server with 8 role-based tools, OAuth, human confirmation of every status change and an audit record of every tool call.
+- Tested whether a cheaper model could do the work in a pre-registered study of 102 held-out cases: GPT-6 Luna was non-inferior to Claude Haiku 5.5 (97.1% vs. 99.0% success, 8-point margin) at 8.5× lower cost per task.
+- Identified an agent failure: 2 models reached a blocked claim status through individually approved steps in 5 of 6 runs; added a server-side control, and in a 3-run re-check the claim never reached it.
+:::
+
+::: {.entry}
+::: {.entry-head}
+**[Loss Ledger](https://github.com/Exios66/insurance-sql)** [Insurance data warehouse and forecast backtest in SQL (dbt, DuckDB, PostgreSQL)]{.sub}
+:::
+
+- Tested whether a standard forecast of future claim payments can be trusted, rebuilding it in SQL for 332 real insurer portfolios. Its 95% intervals contained the amount actually paid nine years later only 76% of the time.
+- Built the warehouse in dbt with 251 automated tests. Porting its forecast models to PostgreSQL and comparing every table caught a silent integer-division error, and reading a query plan cut one model from 316 to 6 seconds.
+:::
+
+::: {.entry}
+::: {.entry-head}
+**[MapReduce-Reloaded](https://github.com/Exios66/MapReduce-Reloaded)** [Distributed data processing in Go and Python]{.sub}
+:::
+
+- Rebuilt Google's MapReduce from scratch as a Go cluster (gRPC, Docker, S3-compatible storage) with a compatible Python version. Word count ran 3.7× faster on 4 workers than on 1, all sharing one virtual machine and disk.
+- Made jobs survive failures: a write-ahead log keeps finished tasks through a coordinator restart. On the same machine, backup tasks cut a job with one throttled worker from 17.9 to 11.4 seconds. 1,300+ project tests run in CircleCI.
+:::
+
+::: {.entry}
+::: {.entry-head}
+**Alignment-Gym** [AI agent safety evaluation; private, in development]{.sub}
+:::
+
+- Designed 28 test conditions, inspired by Anthropic's agentic misalignment research, with 89 planted clues and 89 decoys. They test whether AI assistants lie, blackmail, leak or misuse coworkers' private data for self-preservation.
+- Built the test environment, a fictional law firm whose email and chat replay exactly from a log. A 7-run pilot on Claude models exposed an email bug that could have revealed the test, fixed before any full study.
+:::
+
+::: {.entry}
+::: {.entry-head}
+**[LLM Island](https://github.com/Exios66/llm-island)** [Multi-agent LLM simulation; in development]{.sub}
+:::
+
+- Built a Python simulation for studying how groups of AI agents react to scarcity, rumors and exclusion. Of 10,356 random stress tests with simulated faulty models, 377 failed on one bug, and a rerun of 7,493 passed after fixes.
+:::
+
+::: {.entry}
+::: {.entry-head}
+**[Psychometric Digital Twin](https://github.com/Exios66/psych755-jjb)** [LLM personas compared with machine learning]{.sub}
+:::
+
+- Tested whether LLM personas could stand in for 241 survey respondents on a 6-to-30 communication score. The best LLM, pooled over every level of prompt detail, missed by 5.0 points on average, no better than guessing those respondents' own mean (4.9). Ridge regression, scored at one level (through travel habits), missed by 4.5.
+:::
+
+::: {.entry}
+::: {.entry-head}
+**[RVL-CDIP-Classifier](https://github.com/Exios66/RVL-CDIP-Classifier)** [Vision model evaluation, with Grant Mooslin]{.sub}
+:::
+
+- Raised Qwen3.7-Flash's accuracy at sorting scanned pages into 16 document types from 66% with a basic prompt to 83% on the same 800 images, changing only the prompt. Error analysis guided each revision. Overlap with the pages used for tuning was not checked.
+:::
 
 ## Education
 
 ::: {.entry}
 ::: {.entry-head}
-[**University of Wisconsin–Madison** [Madison, WI]{.sub}]{.head-main} [August 2025 – December 2026]{.date}
+[**University of Wisconsin–Madison** [M.S., Psychology: Data Science in Human Behavior]{.sub}]{.head-main} [August 2025 – December 2026]{.date}
 :::
 
-::: {.degree}
-*M.S., Psychology: Data Science in Human Behavior*. **GPA: 3.56**
-:::
-
-- Psychology master's with a heavy data science concentration (roughly 95% of coursework is data science and data engineering), building on undergraduate neuroscience research, experimental design, and statistical analysis.
-- Advanced training in machine learning (neural networks, regularized and ensemble models, transformer fine-tuning and LLM evaluation), statistical modeling, and large-scale data systems (Spark, gRPC services, HDFS, Parquet, SQL, Docker).
-- Industry capstone with American Family Insurance (see Projects).
-- Excellence in Data Science Scholarship, awarded through the Graduate School in Fall 2026.
+- GPA: 3.56. Excellence in Data Science award (Fall 2026) for capstone research and program contributions.
+- Coursework: ML, LLM evaluation, statistics, causal inference, honors big data (Spark, Kafka, HDFS, BigQuery).
 :::
 
 ::: {.entry}
 ::: {.entry-head}
-[**University of Wisconsin–Parkside** [Kenosha, WI]{.sub}]{.head-main} [September 2020 – May 2025]{.date}
+[**University of Wisconsin–Parkside** [B.S., Psychology; Focus: Neuroscience]{.sub}]{.head-main} [September 2020 – May 2025]{.date}
 :::
 
-::: {.degree}
-*B.S., Psychology*
-
-Concentration: Neuroscience. **GPA: 3.79**
+- GPA: 3.79, Magna Cum Laude. Distinguished Achievement Award (2025), Dean's List (7x), Provost's List (5x).
 :::
 
-- Coursework spanning cognitive and computational neuroscience, psychological theory, clinical psychology, psychopharmacology, psychometrics, psychological statistics, and early data science preparation — plus philosophy, neuroethics, and pre-law.
-- Minor in Sociology; Provost's List (7x), Dean's List (8x), Distinguished Achievement Award (2025), and Psychological Research Certification (300 lab hours).
+## Research Experience
+
+::: {.entry}
+::: {.entry-head}
+[**UW–Parkside Cognitive Neuroscience Lab** [Undergraduate Researcher]{.sub}]{.head-main} [June 2024 – June 2025]{.date}
+:::
+
+- Under Dr. Melissa Gregg, designed and pilot-tested a [study of truthful and deceptive chatbots](https://github.com/Exios66/truth-deception-architecture), presented at the 2025 Midwestern Psychological Association conference; 9 participants flagged only 1 of 11 deceptive sessions.
 :::
 
 ## Professional Experience
 
 ::: {.entry}
 ::: {.entry-head}
-[**UW–Madison Recreation & Wellbeing — Building Services** [Madison, WI]{.sub}]{.head-main} [Jun 2026 – Present]{.date}
+[**Meijer Distribution** [Individual Contributor, Pleasant Prairie, WI]{.sub}]{.head-main} [July 2020 – January 2026]{.date}
 :::
 
-- Maintain recreation and wellbeing centers across campus to high standards of cleanliness, safety, and operational readiness.
-- Respond to facility and equipment issues across multiple locations, keeping centers safe and fully operational during peak use.
+- Rose from Warehouse Associate to Retail Loader to Individual Contributor, gaining responsibility at each level.
+- Trained new staff over five years and kept errors below 1% on outbound loads.
 :::
 
-::: {.entry}
-::: {.entry-head}
-[**Avis Budget Group — Driver & Logistics** [Madison, WI]{.sub}]{.head-main} [Jun 2026 – Present]{.date}
-:::
+## Leadership and Community
 
-- Move and stage rental vehicles across a Madison fleet of 500+, keeping inventory where demand needs it.
-:::
-
-::: {.entry}
-::: {.entry-head}
-[**UW–Parkside — Undergrad Researcher, Cognitive Neuroscience Lab** [Kenosha, WI]{.sub}]{.head-main} [Jun 2024 – Aug 2025]{.date}
-:::
-
-- Conducted cognitive neuroscience research under Dr. Melissa Gregg, designing and pilot-testing an experimental study on truth, deception, and cognitive workload (study code: [github.com/Exios66/truth-deception-architecture](https://github.com/Exios66/truth-deception-architecture)).
-- Operated EEG systems and analyzed neural time-series data to quantify brain activity, contributing signal-processing and statistical insights to ongoing lab research on sleep quality and cognitive load.
-- Presented findings at the 2025 Midwestern Psychological Association conference in Chicago and at Research in the Rotunda.
-:::
-
-::: {.entry}
-::: {.entry-head}
-[**Meijer Distribution — Logistics Coordinator** [Pleasant Prairie, WI]{.sub}]{.head-main} [Jul 2020 – Aug 2025]{.date}
-:::
-
-- Promoted from Retail Loader to Logistics Coordinator for reliability in quality assurance and data-driven process documentation across high-volume operations.
-- Analyzed quality-assurance data for 64 daily deliveries across a Midwest regional network, maintaining error rates below 1% through root-cause investigation and process refinement.
-- Partnered with warehouse and transportation teams to investigate quality problems and resolve logistics exceptions before shipment.
-:::
-
-## Projects {.print-new-page}
-
-::: {.entry}
-::: {.entry-head}
-**[Digital-Mailroom](https://github.com/LLM-Mailroom-Services/Digital-Mailroom)** [Data Science in Human Behavior capstone — American Family Insurance (industry partner)]{.sub}
-:::
-
-- Capstone developed with American Family Insurance as industry partner. Its 5 Python packages address document-intelligence problems scoped by their Enterprise Data Science division — a LangGraph routing pipeline, a scoring engine, a local and GPU test sandbox, a trace visualizer, and corpus analysis.
-- Implemented a unified LangGraph pipeline integrating legal-document routing, prompt experimentation, deterministic scoring, corpus analysis, and deployment workflows in a reproducible Docker environment.
-:::
-
-::: {.entry}
-::: {.entry-head}
-**[Mailroom-ML](https://github.com/LLM-Mailroom-Services/mailroom-ml)** [ML training, evaluation & fine-tuning]{.sub}
-:::
-
-- Developed a ModernBERT document classifier with end-to-end training, evaluation, and fine-tuning pipelines — including data lineage tracking, probability calibration, and production routing logic.
-- Implemented PyTorch training pipelines with Transformers and Hugging Face datasets, SciPy-based evaluation, and ONNX export for FastAPI serving on Modal; maintained pytest coverage throughout.
-:::
-
-::: {.entry}
-::: {.entry-head}
-**[RVL-CDIP-Classifier](https://github.com/Exios66/RVL-CDIP-Classifier)** [Computer vision & prompt engineering]{.sub}
-:::
-
-- Developed a Python toolkit that classifies document page images into 16 RVL-CDIP categories with OpenRouter vision models, plus preprocessing tools that convert TIFF/PDF pages to 300-DPI images and run OCR.
-- Tracked 29 prompt versions with confusion matrices, misclassification analyses, and cost projections to guide prompt and model selection.
-:::
-
-::: {.entry}
-::: {.entry-head}
-**[Claims Desk MCP](https://github.com/Exios66/claims-desk-mcp)** [AI agent tooling · access control & evaluation]{.sub}
-:::
-
-- Built an MCP server giving AI agents eight role-checked, audited tools on a fictional insurer's claims desk. In a pre-registered study, GPT-6 Luna was non-inferior to Claude Haiku 5.5 (97.1% vs 99.0% task success) at 8.5× lower cost.
-:::
-
-::: {.entry}
-::: {.entry-head}
-**[Telematics Risk Model](https://github.com/Exios66/telematics-risk)** [Usage-based insurance pricing · GLMs & gradient boosting]{.sub}
-:::
-
-- Built a claim-frequency pricing study on 100,000 synthetic policies: telematics features and LightGBM lift held-out Gini from 0.28 to 0.74, with 61% of the gain inside a fileable Poisson GLM. Price tiers are credibility-weighted, capped, revenue-neutral and fairness-tested.
-:::
-
-::: {.entry}
-::: {.entry-head}
-**[Loss Ledger](https://github.com/Exios66/insurance-sql)** [Insurance reserving · SQL, dbt & DuckDB]{.sub}
-:::
-
-- Backtested chain-ladder reserves in SQL on 332 real US insurer books: nominal 95% intervals caught 76% of outcomes.
-:::
-
-::: {.entry}
-::: {.entry-head}
-**[Psychometric Digital Twin](https://github.com/Exios66/psych755-jjb)** [Behavioral ML research · UW–Madison]{.sub}
-:::
-
-- Built a behavioral prediction pipeline on 241 complete respondents from 252 matched survey records. Seven models (Ridge, Elastic Net, k-NN, Random Forest, histogram gradient boosting, XGBoost, MLP) predict communication-apprehension scores from demographic, employment, geographic, and transit features, with cross-validation and SHAP feature importance.
-- Validated the PRCA's psychometric structure with factor analysis, then built LLM 'digital twin' personas via tiered embodiment prompts (Ollama/OpenRouter/vLLM). Benchmarked them against the ML baselines on shared metrics (MAE, band accuracy, F1) and analyzed systematic bias by demographic group.
-:::
-
-::: {.entry}
-::: {.entry-head}
-**[Neuron Atlas](https://github.com/Exios66/LLM_Viz)** [Mechanistic interpretability · live browser model]{.sub}
-:::
-
-- Built a browser interpretability tool that maps all 8,192 MLP neurons of TinyStories-8M and supports live steering, ablation and clamping beside random-direction controls; recorded Qwen studies extend it beyond live browser inference.
-- Implemented a TypeScript GPT-Neo forward pass with a KV cache, a Three.js atlas and a Python sweep/analysis pipeline, verified against PyTorch and covered by Playwright tests for navigation, replay, phones and failed downloads.
-:::
-
-::: {.entry}
-::: {.entry-head}
-**[MapReduce-Reloaded](https://github.com/Exios66/MapReduce-Reloaded)** [Distributed systems · Go + Python]{.sub}
-:::
-
-- From-scratch Go re-implementation of Google's MapReduce (Dean & Ghemawat, OSDI 2004), extended for modern infrastructure: gRPC coordinator/worker protocol, Docker Compose cluster deployment, and a Python reference implementation sharing the same protobuf contract and file format.
-:::
-
-## Technical Skills
-
-::: {.skills}
-**Languages & Data**
-: Python (pandas, NumPy, scikit-learn, PyTorch, Hugging Face, PyArrow), R, MATLAB, SQL, Parquet, Hive, JavaScript/TypeScript, Git
-
-**Machine Learning**
-: transformer fine-tuning, neural networks, regularization & penalized models (Lasso/Ridge), ensemble methods (random forests, bagging), resampling methods, model evaluation & calibration, cross-validation, SHAP/feature importance, error analysis, computer vision
-
-**AI Engineering**
-: LangGraph (LangChain), multi-agent pipelines, LLM eval harnesses (incl. bias & robustness evals), Prompt Engineering, model serving (vLLM, Ollama, LM Studio, OpenRouter), ONNX + FastAPI deployment on Modal
-
-**Engineering & Cloud Services**
-: Docker, gRPC, Apache Spark, PySpark, HDFS, shell scripting (bash), pytest, Quarto, CHTC (high-throughput computing), AWS, Azure, GCP
-:::
+Member, Wisconsin AI Safety Initiative and Claude Builder Club · President, Cognitive Neuroscience Organization
 
 ::: {.footer}
 Last updated December 2026 · PDF generated from this page

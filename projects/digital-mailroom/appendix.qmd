@@ -49,6 +49,6 @@ The linked repository is the integration workspace: one lockfile and one virtual
 
 ## Status
 
-The capstone ran from February to December 2026. Finished results are published on the [case study](../digital-mailroom.qmd), and some experiments are still in development and testing. Every published number comes from the public corpus, never from the partner's documents.
+The capstone ran from April to December 2026. Finished results are published on the [case study](../digital-mailroom.qmd), and some experiments are still in development and testing. Every published number comes from the public corpus, never from the partner's documents.
 
 :::

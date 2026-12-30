@@ -64,10 +64,11 @@ WRONG_FIGURES = [
     (PAGE, "expects only 16 claims", "expects only 61 claims", "thin tier"),
     (PAGE, "all 15,000 test drivers in the same tier", "most test drivers in the same tier", "saved plan"),
     (PAGE, "from 0.34 to 0.74, and", "from 0.28 to 0.74, and", "page description"),
+    ("README.md", "Gini from 0.28 to 0.74", "Gini from 0.28 to 0.76", "README: total"),
     ("README.md", "captures 61% of that gain", "captures 60% of that gain", "README: GLM share"),
     ("README.md", "captures 61% of that gain", "captures 161% of that gain", "README: GLM share"),
-    ("resume.qmd", "with 61% of the gain", "with -61% of the gain", "resume: GLM share"),
-    ("resume.qmd", "Gini from 0.28 to 0.74", "Gini from 0.28 to 0.76", "resume: total"),
+    ("resume.qmd", "rose from 0.34 to 0.74", "rose from 0.28 to 0.74", "resume: boosted gain"),
+    ("resume.qmd", "GLM's from 0.28 to 0.56", "GLM's from 0.28 to 0.65", "resume: GLM gain"),
     ("docs/projects/telematics-risk.html", "LightGBM, traditional factors: 0.338", "LightGBM, traditional factors: 0.34",
      "drawn gbm_traditional"),
 ]
@@ -82,6 +83,20 @@ def test_a_wrong_figure_fails(tmp_path, file, right, wrong, label):
     result = run(tmp_path)
     assert result.returncode == 1, result.stdout
     assert f"BAD {label}:" in result.stdout, result.stdout
+
+
+@pytest.mark.parametrize("copy", [0, 1])
+def test_one_stale_copy_of_the_readme_total_fails(tmp_path, copy):
+    """The README quotes the gain twice, and a right copy must not hide a wrong one."""
+    copy_site(tmp_path)
+    parts = (tmp_path / "README.md").read_text(encoding="utf-8").split("Gini from 0.28 to 0.74")
+    assert len(parts) == 3
+    joins = ["Gini from 0.28 to 0.74", "Gini from 0.28 to 0.74"]
+    joins[copy] = "Gini from 0.28 to 0.76"
+    (tmp_path / "README.md").write_text(parts[0] + joins[0] + parts[1] + joins[1] + parts[2], encoding="utf-8")
+    result = run(tmp_path)
+    assert result.returncode == 1, result.stdout
+    assert "BAD README: total:" in result.stdout, result.stdout
 
 
 def test_every_phrase_check_catches_a_changed_figure(tmp_path):
