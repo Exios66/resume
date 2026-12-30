@@ -8914,19 +8914,45 @@ def test_the_museum_button_leads_from_the_page_into_the_museum(site, name, motio
         door.scroll_into_view_if_needed()
         for width in (1280, 641, 375):
             page.set_viewport_size({"width": width, "height": 800})
+            door.locator(".arcade").scroll_into_view_if_needed()
             card, button = door.bounding_box(), door.get_by_role("link", name="Enter the museum").bounding_box()
-            windows = [door.locator(".arcade img").nth(i).bounding_box() for i in range(3)]
-            # The windows stand side by side on the card's lower edge, and nothing spills out of it.
-            for window in [*windows, button]:
-                assert window["x"] >= card["x"] and window["x"] + window["width"] <= card["x"] + card["width"] + .5, (width, window, card)
-            assert all(abs(window["y"] + window["height"] - (card["y"] + card["height"] - 3)) < 1.5 for window in windows), (width, windows, card)
+            shown = door.locator(".arcade figure:visible")
+            assert shown.count() == 3, width
+            # Of the plan of the floors, a phone keeps only the names of the rooms to rest in, to keep the card short.
+            plan = door.locator(".museum-door-plan")
+            assert [plan.locator("dt").nth(i).is_visible() for i in range(3)] == [width != 375, width != 375, True], width
+            assert plan.locator("dd:visible").count() == (3 if width == 375 else 6), width
+            assert plan.locator(".museum-door-detail:visible").count() == (0 if width == 375 else 5), width
+            assert plan.locator("strong:visible").all_inner_texts() == [
+                *([] if width == 375 else ["Planetarium", "Hall of Mirrors"]), "Grand Aquarium", "Glass Garden", "Wave Room"], width
+            windows = [shown.nth(i).locator("img").bounding_box() for i in range(shown.count())]
+            floors = [shown.nth(i).locator("figcaption").bounding_box() for i in range(shown.count())]
+            # The windows stand side by side on one floor, and nothing spills out of the card.
+            for box in [*windows, *floors, button]:
+                assert box["x"] >= card["x"] and box["x"] + box["width"] <= card["x"] + card["width"] + .5, (width, box, card)
+            assert all(abs(w["y"] + w["height"] - floors[0]["y"]) < 1.5 for w in windows), (width, windows, floors)
+            # The floor is one line: rounding once set a stretch of it a pixel lower.
+            assert len({floor["y"] for floor in floors}) == 1, (width, floors)
             assert all(a["x"] + a["width"] < b["x"] for a, b in zip(windows, windows[1:])), windows
+            assert all(a["x"] + a["width"] >= b["x"] - .1 for a, b in zip(floors, floors[1:])), ("a gap in the floor", floors)
+            # Research is a wider page. Its windows stand beside the words there, so that they do not grow past the screen.
+            if name == "research" and width == 1280:
+                assert card["height"] <= 640 and windows[0]["x"] > button["x"] + button["width"], (card, windows, button)
+            # On About the button stands beside the words, so that the windows start high.
+            if name == "about" and width == 1280:
+                assert card["height"] <= 840 and windows[0]["y"] > button["y"] + button["height"], (card, windows, button)
+            # The whole card is the way in, and stays so while the pointer is on it.
+            for window in (windows[0], windows[-1]):
+                x, y = window["x"] + window["width"]/2, window["y"] + window["height"]/2
+                page.mouse.move(x, y)
+                page.wait_for_timeout(350)
+                assert page.evaluate("([x, y]) => document.elementFromPoint(x, y)?.matches('.museum-door .btn')", [x, y]), (width, window)
             assert button["height"] >= 44 or width > 400, button
             # The heading keeps to one line: it once left a single word on a second.
             assert door.evaluate("card => { const h = card.querySelector('h2'), words = document.createRange(); words.selectNodeContents(h); return words.getClientRects().length === 1 && h.scrollWidth <= h.parentElement.clientWidth; }"), width
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.set_viewport_size({"width": 1280, "height": 800})
-        page.wait_for_function("[...document.querySelectorAll('.arcade img')].every(image => image.complete && image.naturalWidth === 330)")
+        page.wait_for_function("[...document.querySelectorAll('.arcade img')].every(image => image.complete && image.naturalWidth > 0 && image.currentSrc.includes('door-'))")
         door.get_by_role("link", name="Enter the museum").click()
         museum = page.get_by_role("dialog", name="Museum of Emergence")
         if motion != "reduce":
