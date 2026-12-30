@@ -1047,11 +1047,12 @@ export function createGallery(dialog, models, portrait, observe) {
     if (drag?.id === event.pointerId) resetDrag();
   };
   new ResizeObserver(paint).observe(canvas);
-  // Ambient sound is off until pressed. The audio context starts inside the
+  // Sound starts on request or on the first deliberate touch of the wave pool. The audio context starts inside the
   // press itself, which every browser accepts as permission to play; the
   // generator loads on first use. Closing the museum silences it, and the
   // choice carries over when the museum opens again.
   const sound = find(".sound");
+  let muted = false, pendingTouch;
   let ambience, ambienceReady, context, standing;
   const space = () => ambience.spaceOf(dialog.dataset.space);
   const sounding = () => sound.getAttribute("aria-pressed") === "true";
@@ -1071,7 +1072,11 @@ export function createGallery(dialog, models, portrait, observe) {
     ambienceReady ??= import("./ambience.js").then(({createAmbience, spaceOf}) => {
       ambience = { ...createAmbience(context), spaceOf };
       if (standing) ambience.stand(...standing);
-      if (sounding() && dialog.open) ambience.play(space());
+      if (sounding() && dialog.open) {
+        ambience.play(space());
+        if (pendingTouch && space() === "waves") ambience.cue(pendingTouch);
+      }
+      pendingTouch = undefined;
     }).catch(() => {
       sound.setAttribute("aria-pressed","false");
       sound.disabled = true;
@@ -1080,11 +1085,14 @@ export function createGallery(dialog, models, portrait, observe) {
   }
   // Before the generator has loaded there is nothing to fade, so the waiting context is suspended.
   function quiet() {
+    pendingTouch = undefined;
     if (ambience) ambience.stop();
     else if (context?.state === "running") context.suspend();
   }
   sound.onclick = () => {
     sound.setAttribute("aria-pressed",String(!sounding()));
+    muted = !sounding();
+    pendingTouch = undefined;
     if (sounding()) listen();
     else quiet();
   };
@@ -1101,7 +1109,14 @@ export function createGallery(dialog, models, portrait, observe) {
   });
   dialog.addEventListener("landed",({ detail }) => been.add(detail));
   dialog.addEventListener("through",({ detail }) => visit(detail));
-  dialog.addEventListener("cue",event => ambience?.cue(event.detail));
+  dialog.addEventListener("cue",event => {
+    if (/^bell[0-7]$/.test(event.detail) && dialog.dataset.space === "9" && !muted && !sound.disabled && dialog.open) {
+      if (!ambience) pendingTouch = event.detail;
+      if (!sounding()) sound.click();
+      else if (context?.state === "suspended" && !document.hidden) context.resume().catch(() => {});
+    }
+    if (sounding()) ambience?.cue(event.detail);
+  });
   return () => {
     putAway();
     away = false;

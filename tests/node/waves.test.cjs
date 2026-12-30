@@ -236,3 +236,28 @@ test("a line of sight that comes down on the desk is told from one that passes i
   for (const l of [-.7,.7]) for (const d of [-.4,.4]) assert.ok(at(...corner(l,d),desk.top));
   for (const [l,d] of [[-.75,0],[.75,0],[0,.45],[0,-.45]]) assert.ok(!at(...corner(l,d),desk.top));
 });
+
+test("all water zones answer immediately, with or without decoded samples", async () => {
+  const { scores } = await import("../../assets/emergence/scores.js");
+  const { bells } = await plan();
+  for (const loaded of [true, false]) {
+    const touches = [], washes = [];
+    const { waves } = scores({
+      hour:() => 0, breath() {}, chords() {},
+      touch(to, at, rate) { touches.push([to, at, rate]); return loaded; },
+      wash(to, at) { washes.push(at); },
+      note() {}
+    });
+    bells.forEach((spot, k) => {
+      const voice = waves.sources.find(v => v.cue === "bell"+k);
+      assert.deepEqual(voice.at, [spot]);
+      voice.event(k, k);
+      voice.event(k, k+.01);
+      assert.equal(touches.length, k+1);
+      assert.equal(touches[k][0], k);
+      assert.equal(touches[k][1], k);
+      assert.ok(touches[k][2] > 0);
+      assert.equal(washes.includes(k), !loaded);
+    });
+  }
+});
