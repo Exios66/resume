@@ -31,6 +31,8 @@ updated: 2026-12-30
 
 ## Tests and evidence
 
+- A test that clicks "empty space" by coordinates can hit a link once the words wrap differently; the page then leaves and WebKit reports
+  `TargetClosedError`. Click a heading instead.
 - `museum_chaos.py` uses fixed waits, so a busy machine can fail a seed. On 30 December seed 3 failed twice ("camera drifted to (4.100, 7.101)",
   where the lift sets a visitor down) and passed three times on the same files; `main` failed seed 1 under added load. Run the seeds alone first.
 - A scroll test that clicks a control may scroll the page; scroll back before measuring.

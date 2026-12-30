@@ -7,6 +7,8 @@ updated: 2026-12-30
 
 # History
 
+- #282: the Hermes film's Node tests are in seven files by what they protect, and checks that could pass empty now prove that they ran.
+- #281: the web résumé and the PDF carry the v21 text on two pages. Each figure says what it was measured on.
 - #279: only the Digital Mailroom case study (once) and the résumé (twice) name the capstone's industry partner. `test_partner_credit.py` keeps it so.
 - #275: the museum's card on About and Research has pictures of its rooms, clearer wording and a layout for phones and wide screens.
 - #280: the Render copy keeps hashed files for a year by type of file, and has the short links `/cv`, `/museum`, `/github` and `/linkedin`.
