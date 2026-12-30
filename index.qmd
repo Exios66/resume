@@ -65,6 +65,35 @@ I build data pipelines and machine learning systems. My research starts with a q
     <a href="research.html#alignment-gym"><span>AI safety</span>Would an AI assistant use a coworker’s secret to avoid shutdown?</a>
   </nav>
 </div>
+<script>
+  // When the target changes, the percentage rolls from the old figure to the new one, digit by digit.
+  // The rolling digits are a copy laid over the real number, which screen readers keep reading.
+  (function () {
+    var panel = document.querySelector(".forecast"), timer, clear = function () {};
+    panel.addEventListener("change", function (event) {
+      clearTimeout(timer);
+      clear();
+      if (matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)").matches) return;
+      var now = panel.querySelector("div." + event.target.id + "-readout strong");
+      var was = panel.querySelector("div:not(." + event.target.id + "-readout) > strong").textContent;
+      var roll = document.createElement("div");
+      roll.className = "roll";
+      roll.setAttribute("aria-hidden", "true");
+      now.textContent.split("").forEach(function (end, at) {
+        var column = document.createElement("i"), lines = [end], digit = +was[at], step = digit < +end ? 1 : -1;
+        if (end !== "%") for (; digit !== +end; digit += step) lines.splice(1, 0, digit);
+        column.textContent = lines.join("\n");
+        column.style.setProperty("--y", 1 - lines.length + "em");
+        roll.append(column);
+      });
+      roll.style.cssText = "left:" + now.offsetLeft + "px;top:" + now.offsetTop + "px";
+      panel.append(roll);
+      now.classList.add("is-rolling");
+      clear = function () { roll.remove(); now.classList.remove("is-rolling"); };
+      timer = setTimeout(clear, 640);
+    });
+  })();
+</script>
 ```
 
 ::: {.rail}

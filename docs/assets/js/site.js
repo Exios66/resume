@@ -37,13 +37,12 @@
     doc.addEventListener('auxclick', track);
   })();
   try {
-    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-      doc.addEventListener("pointermove", function (event) {
-        var card = event.target.closest && event.target.closest(".card");
-        if (!card) return;
-        var box = card.getBoundingClientRect();
-        card.style.setProperty("--mx", Math.round(event.clientX - box.left) + "px");
-        card.style.setProperty("--my", Math.round(event.clientY - box.top) + "px");
+    var lit = doc.querySelector(".forecast");
+    if (lit && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      lit.addEventListener("pointermove", function (event) {
+        var box = lit.getBoundingClientRect();
+        lit.style.setProperty("--mx", Math.round(event.clientX - box.left) + "px");
+        lit.style.setProperty("--my", Math.round(event.clientY - box.top) + "px");
       }, { passive: true });
     }
   } catch (e) {}
@@ -469,13 +468,75 @@
       writeLocation();
       render(input.value);
     });
-    try {
-      if (new URLSearchParams(location.search).get("focus") === "search") input.focus();
-    } catch (e) {}
   })();
   (function () {
     var link = doc.querySelector('.nav-link[data-search-shortcut="/"]');
     if (!link) return;
+    var nav = link.closest("nav");
+    var own = doc.getElementById("site-search-input");
+    var bar = doc.createElement("form");
+    bar.className = "nav-search";
+    bar.setAttribute("role", "search");
+    bar.action = link.href;
+    bar.innerHTML = '<input name="q" type="search" aria-label="Search this site" placeholder="Search projects and reports"' +
+      ' autocomplete="off" spellcheck="false" enterkeyhint="search"><button type="button" aria-label="Close search">' +
+      '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"' +
+      ' aria-hidden="true"><circle cx="11" cy="11" r="8" pathLength="1"/><path d="M6 6 21 21" pathLength="15"/>' +
+      '<path d="M18 6 6 18" pathLength="1"/></svg></button>';
+    var input = bar.firstChild;
+    var button = bar.lastChild;
+    var under = [];
+    if (!own) link.after(bar);
+    function open() {
+      if (own) { own.focus(); return; }
+      if (bar.classList.contains("is-open")) { input.focus(); return; }
+      var frame = nav.getBoundingClientRect();
+      var from = link.getBoundingClientRect();
+      var items = [].filter.call(nav.querySelectorAll(".site-title, .nav-list li"), function (item) {
+        return !item.contains(link) && getComputedStyle(item).visibility === "visible" && item.offsetWidth;
+      });
+      var phone = window.matchMedia("(max-width: 720px)").matches;
+      var left = phone ? frame.left : Math.min.apply(null, items.slice(1).map(function (item) { return item.getBoundingClientRect().left; }));
+      var to = Math.max(from.right - left, 236);
+      under = items.filter(function (item) {
+        var box = item.getBoundingClientRect();
+        return box.left < from.right - 1 && box.right > from.right - to && box.bottom > from.top + 1 && box.top < from.bottom - 1;
+      });
+      under.forEach(function (item, at) {
+        item.style.setProperty("--i", under.length - 1 - at);
+        item.classList.add("is-under");
+      });
+      bar.style.cssText = "top:" + (from.top - frame.top) + "px;right:" + (frame.right - from.right) + "px;height:" + from.height +
+        "px;--from:" + from.width + "px;--to:" + to + "px";
+      button.style.transition = "none";
+      void button.offsetWidth;
+      button.style.transition = "";
+      bar.classList.add("is-open");
+      input.focus({ preventScroll: true });
+    }
+    function close(back) {
+      if (!bar.classList.contains("is-open")) return;
+      bar.classList.remove("is-open");
+      under.forEach(function (item) { item.classList.remove("is-under"); });
+      if (back) link.focus({ preventScroll: true });
+    }
+    link.addEventListener("click", function (event) {
+      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      open();
+    });
+    button.addEventListener("click", function () { close(true); });
+    bar.addEventListener("keydown", function (event) { if (event.key === "Escape") { event.preventDefault(); close(true); } });
+    bar.addEventListener("focusout", function (event) {
+      if (event.relatedTarget && !bar.contains(event.relatedTarget)) close();
+    });
+    doc.addEventListener("pointerdown", function (event) { if (!bar.contains(event.target)) close(); });
+    var wide = window.innerWidth;
+    window.addEventListener("resize", function () {
+      if (wide !== window.innerWidth) close();
+      wide = window.innerWidth;
+    });
+    window.addEventListener("pagehide", function () { close(); });
     var hint = link.querySelector(".key-hint");
     doc.addEventListener("keydown", function (event) {
       var altGraph = event.getModifierState && event.getModifierState("AltGraph");
@@ -484,14 +545,21 @@
       var target = event.target;
       if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
       event.preventDefault();
-      var input = doc.getElementById("site-search-input");
-      if (input) { input.focus(); return; }
-      var url = new URL(link.href, location.href);
-      url.searchParams.set("focus", "search");
-      location.href = url.pathname + url.search;
+      open();
     });
     link.setAttribute("aria-keyshortcuts", "/");
     if (hint) hint.hidden = false;
+  })();
+  (function () {
+    var toggle = doc.querySelector(".theme-toggle");
+    var timer;
+    if (toggle) toggle.addEventListener("click", function () {
+      toggle.classList.remove("is-swapping");
+      void toggle.offsetWidth;
+      toggle.classList.add("is-swapping");
+      clearTimeout(timer);
+      timer = setTimeout(function () { toggle.classList.remove("is-swapping"); }, 480);
+    });
   })();
   if (reduce) return;
   (function () {
@@ -604,8 +672,10 @@
     var vt = e.viewTransition, to, card = null;
     if (!vt || !e.activation || !e.activation.entry) return;
     Array.prototype.forEach.call(doc.querySelectorAll(".card h3, .card-cover, h1.page-title"), function (el) { el.style.viewTransitionName = ""; });
-    Array.prototype.forEach.call(doc.querySelectorAll("h1.page-title, .page-cover"), function (el) { el.style.viewTransitionName = "none"; });
+    Array.prototype.forEach.call(doc.querySelectorAll("h1.page-title, .page-cover, #site-search-input"), function (el) { el.style.viewTransitionName = "none"; });
+    var field = doc.querySelector(".nav-search.is-open");
     try { to = new URL(e.activation.entry.url).pathname; } catch (x) { return; }
+    if (field && to === new URL(field.action).pathname) field.style.viewTransitionName = "search-field";
     Array.prototype.some.call(doc.querySelectorAll(".card h3 a[href]"), function (a) {
       return new URL(a.href).pathname === to && (card = a.closest("h3"));
     });

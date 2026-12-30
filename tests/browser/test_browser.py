@@ -452,18 +452,26 @@ def test_slash_opens_search_without_hijacking_typing(site):
         assert page.url.endswith('index.html')
 
         page.keyboard.press("/")
-        expect(page).to_have_url(re.compile(r"search\.html\?focus=search$"))
         search = page.get_by_label("Search this site")
         expect(search).to_be_focused()
         page.keyboard.type("mailroom/")
         expect(search).to_have_value("mailroom/")
-        assert page.url.split("?")[0].endswith("search.html")
+        assert page.url.endswith("index.html")
 
-        # The shortcut resolves the relative nav link from a nested page.
+        # The field resolves the relative nav link from a nested page.
         page.goto(base + "projects/digital-mailroom.html")
         page.keyboard.press("/")
-        expect(page).to_have_url(re.compile(r"search\.html\?focus=search$"))
         expect(page.get_by_label("Search this site")).to_be_focused()
+        page.keyboard.type("calibration")
+        page.keyboard.press("Enter")
+        expect(page).to_have_url(base + "search.html?q=calibration")
+        expect(page.locator("#search-status")).to_contain_text("match “calibration”")
+
+        # On the search page the shortcut focuses the page's own field.
+        page.locator("h1").click()
+        page.keyboard.press("/")
+        expect(page.locator("#site-search-input")).to_be_focused()
+        expect(page.get_by_label("Search this site")).to_have_count(1)
 
         # Model an AltGr slash from an international keyboard layout. Playwright's
         # US keyboard mapping cannot generate this OS-specific modifier state.
@@ -474,7 +482,6 @@ def test_slash_opens_search_without_hijacking_typing(site):
             Object.defineProperty(event, 'getModifierState', {value: key => key === 'AltGraph'});
             document.dispatchEvent(event);
         }""")
-        expect(page).to_have_url(re.compile(r"search\.html\?focus=search$"))
         expect(page.get_by_label("Search this site")).to_be_focused()
 
         # The phone header hides the key cap but keeps the semantic shortcut.
@@ -2002,6 +2009,211 @@ def test_motion_matrix_control_sees_motion_when_allowed(site):
         page.locator("#wave-laboratory h3 a").hover()
         page.wait_for_timeout(200)
         assert page.evaluate("document.querySelector('#wave-laboratory .cv-ride').getAnimations().length") == 1
+    finally:
+        page.close()
+
+
+SETTLED = "() => document.getAnimations().every(a => a.playState !== 'running' || a.effect.getComputedTiming().endTime === Infinity)"
+
+
+@pytest.mark.parametrize("engine", ["chromium", "firefox", "webkit"])
+@pytest.mark.parametrize("width", [320, 375, 768, 1280])
+def test_header_search_opens_from_its_icon_and_closes_again(site, engines, engine, width):
+    """The Search link stretches into a field over its own row; every way out puts the header back."""
+    _, base = site
+    page = engines(engine).new_page(viewport={"width": width, "height": 800}, reduced_motion="no-preference")
+    try:
+        page.goto(base + "about.html")
+        page.evaluate("document.fonts.ready")
+        page.wait_for_function(SETTLED)
+        link = page.get_by_role("link", name="Search", exact=True)
+        field = page.get_by_label("Search this site")
+        others = page.locator(".nav-list li:not(:has([data-search-shortcut]), :has(.theme-toggle), :first-child) a")
+        expect(field).to_be_hidden()
+        # Not opened yet, the field takes no room, though it is already in the page.
+        assert page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth") <= 0
+        # Its height alone: Playwright may scroll a little to click.
+        header = "() => document.querySelector('.site-header').offsetHeight"
+        before = page.evaluate(header)
+
+        def closed():
+            expect(field).to_be_hidden()
+            page.wait_for_function(SETTLED)
+            for other in others.all():
+                expect(other).to_be_visible()
+                assert other.evaluate("a => getComputedStyle(a.parentNode).opacity") == "1"
+            assert page.evaluate(header) == before
+
+        link.click()
+        expect(field).to_be_focused()
+        page.wait_for_function(SETTLED)
+        bar = page.locator(".nav-search").bounding_box()
+        toggle = page.locator(".theme-toggle").bounding_box()
+        assert bar["x"] >= 0 and bar["x"] + bar["width"] <= toggle["x"], (bar, toggle)
+        assert bar["width"] >= min(236, width - 32 - 52), bar
+        assert bar["height"] >= 44 and page.evaluate(header) == before
+        # No link shows through the field or can be reached behind it.
+        covered = page.evaluate("""() => {
+          const bar = document.querySelector('.nav-search').getBoundingClientRect();
+          return [...document.querySelectorAll('.site-title, .nav-list li')].filter(el => {
+            const b = el.getBoundingClientRect();
+            return !el.querySelector('.nav-search') && b.width && getComputedStyle(el).visibility !== 'hidden' &&
+              b.right > bar.left + 1 && b.left < bar.right - 1 && b.bottom > bar.top + 1 && b.top < bar.bottom - 1;
+          }).map(el => el.textContent.trim());
+        }""")
+        assert covered == [], covered
+        title = page.locator(".site-title")
+        expect(title).to_be_visible() if width > 720 else expect(title).to_be_hidden()
+        assert page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth") <= 0
+
+        page.keyboard.press("Escape")
+        closed()
+        expect(link).to_be_focused()
+        link.click()
+        page.get_by_role("button", name="Close search").click()
+        closed()
+        link.click()
+        page.mouse.click(width / 2, 600)
+        closed()
+        link.click()
+        page.set_viewport_size({"width": width + 40, "height": 800})
+        expect(field).to_be_hidden()
+        page.set_viewport_size({"width": width, "height": 800})
+        link.click()
+        field.fill("EEG & sleep")
+        field.press("Enter")
+        expect(page).to_have_url(re.compile(r"search\.html\?q=EEG\+%26\+sleep$"))
+        expect(page.locator("#site-search-input")).to_have_value("EEG & sleep")
+    finally:
+        page.close()
+
+
+def test_header_search_leaves_new_tab_clicks_and_tabbing_alone(site):
+    """A Ctrl or Command click still opens the search page in a tab, and tabbing out closes the field."""
+    browser, base = site
+    context = browser.new_context(viewport={"width": 1280, "height": 800})
+    page = context.new_page()
+    try:
+        page.goto(base + "about.html")
+        link = page.get_by_role("link", name="Search", exact=True)
+        with context.expect_page() as opened:
+            link.click(modifiers=["ControlOrMeta"])
+        opened.value.wait_for_url(re.compile(r"search\.html$"))
+        field = page.get_by_label("Search this site")
+        expect(field).to_be_hidden()
+        link.press("Enter")
+        expect(field).to_be_focused()
+        page.keyboard.press("Tab")
+        expect(page.get_by_role("button", name="Close search")).to_be_focused()
+        page.keyboard.press("Tab")
+        expect(page.locator(".theme-toggle")).to_be_focused()
+        expect(field).to_be_hidden()
+        link.press("Enter")
+        page.keyboard.press("Shift+Tab")
+        expect(link).to_be_focused()
+        expect(field).to_be_hidden()
+        # A page kept by the browser comes back with its header as it was.
+        link.press("Enter")
+        page.evaluate("dispatchEvent(new Event('pagehide'))")
+        expect(field).to_be_hidden()
+    finally:
+        context.close()
+
+
+@pytest.mark.parametrize("condition", ["reduced-motion", "forced-colours", "allowed"])
+def test_interface_motion_obeys_the_visitors_preferences(site, condition):
+    """Search field, theme icon, category menu and forecast digits all move when motion is allowed,
+    and all change at once, with the same end state, when it is not."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812},
+                            reduced_motion="reduce" if condition == "reduced-motion" else "no-preference",
+                            forced_colors="active" if condition == "forced-colours" else "none")
+    moves = condition == "allowed"
+    icons = "() => [...document.querySelectorAll('.theme-toggle .icon')].filter(i => i.getClientRects().length).length"
+    try:
+        page.goto(base + "projects/index.html")
+        page.wait_for_function(SETTLED)
+        # One evaluate per moment: what runs right after the click, before any frame can pass.
+        ran = page.evaluate("""() => { document.querySelector('[data-search-shortcut]').click();
+            return document.getAnimations().length; }""")
+        assert (ran > 0) == moves
+        expect(page.get_by_label("Search this site")).to_be_focused()
+        page.keyboard.press("Escape")
+        page.wait_for_function(SETTLED)
+        if moves:  # the first time too, the close button starts from the link's own icon
+            page.reload()
+            page.wait_for_function(SETTLED)
+            start = page.evaluate("""() => { document.querySelector('[data-search-shortcut]').click();
+                return getComputedStyle(document.querySelector('.nav-search button')).translate; }""")
+            assert float(start.split("px")[0]) < -20, start
+            page.keyboard.press("Escape")
+            page.wait_for_function(SETTLED)
+
+        both = page.evaluate("() => { document.querySelector('.theme-toggle').click(); return (" + icons + ")(); }")
+        assert both == (2 if moves else 1)
+        page.wait_for_function("() => (" + icons + ")() === 1")
+
+        menu = page.locator("#project-categories")
+        clip = "p => getComputedStyle(p).clipPath"
+        toggle = "() => { document.querySelector('.project-jump button').click(); return document.getAnimations().length; }"
+        assert (page.evaluate(toggle) > 0) == moves
+        page.wait_for_function(SETTLED)
+        expect(menu.locator("a").last).to_be_visible()
+        assert menu.evaluate("p => [...p.children].every(a => getComputedStyle(a).opacity === '1')")
+        assert (page.evaluate(toggle) > 0) == moves
+        if moves:  # still drawn while it pours back into the button
+            assert menu.evaluate("p => getComputedStyle(p).display") == "flex" and "polygon" in menu.evaluate(clip)
+        expect(menu).to_be_hidden()
+
+        page.goto(base + "index.html")
+        rolling = page.evaluate("""() => { document.querySelector('label[for=narrow]').click();
+            const roll = document.querySelector('.roll');
+            return roll && [roll.getAttribute('aria-hidden'), roll.children.length]; }""")
+        assert rolling == (["true", 3] if moves else None)
+        readout = page.locator("div.narrow-readout strong")
+        expect(page.locator(".roll")).to_have_count(0)
+        assert readout.inner_html() == "31%"
+        assert readout.evaluate("s => getComputedStyle(s).color !== 'rgba(0, 0, 0, 0)'")
+    finally:
+        page.close()
+
+
+def test_card_titles_travel_on_an_arc_only_into_a_case_study(site):
+    """A card's title and drawing curve into the case study; plain navigation has nothing to curve."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion="no-preference")
+    page.add_init_script("""addEventListener('pagereveal', e => { window.__arcs = !e.viewTransition ? null :
+        e.viewTransition.ready.then(() => document.getAnimations().filter(a => a.animationName === 'vt-arc')
+          .filter(a => { const p = a.effect.pseudoElement; return p.includes('page-title') || p.includes('page-cover'); }).length,
+          () => null); });""")
+    try:
+        page.goto(base + "projects/index.html")
+        page.locator("#claims-desk-mcp h3 a").click()
+        page.wait_for_url(re.compile("claims-desk-mcp"))
+        assert page.evaluate("window.__arcs") == 4  # old and new, title and drawing
+        page.wait_for_function(SETTLED)
+        page.get_by_role("link", name="About", exact=True).click()
+        page.wait_for_url(re.compile("about"))
+        assert page.evaluate("window.__arcs") == 0
+    finally:
+        page.close()
+
+
+def test_home_buttons_arrive_one_after_another(site):
+    """The hero buttons follow the page's entrance in reading order, and rest exactly where they belong."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion="no-preference")
+    try:
+        page.add_init_script("""new MutationObserver(() => { if (window.__delays || !document.querySelector('.page.is-entered')) return;
+            window.__delays = [...document.querySelectorAll('.hero .btn')].map(b => b.getAnimations()
+              .filter(a => a.animationName).map(a => a.effect.getTiming().delay)).flat();
+          }).observe(document, {subtree: true, attributes: true, attributeFilter: ['class']});""")
+        page.goto(base + "index.html")
+        page.wait_for_function("window.__delays")
+        delays = page.evaluate("window.__delays")
+        assert len(delays) == 3 and delays == sorted(set(delays)), delays
+        page.wait_for_function("!document.querySelector('.is-entered')")
+        assert page.evaluate("[...document.querySelectorAll('.hero .btn')].map(b => getComputedStyle(b).translate)") == ["none"] * 3
     finally:
         page.close()
 
