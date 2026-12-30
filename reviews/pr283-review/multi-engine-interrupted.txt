@@ -1,0 +1,25 @@
+...F.....
+=================================== FAILURES ===================================
+_____ test_header_search_opens_from_its_icon_and_closes_again[320-webkit] ______
+tests/browser/test_browser.py:2077: in test_header_search_opens_from_its_icon_and_closes_again
+    closed()
+tests/browser/test_browser.py:2041: in closed
+    page.wait_for_function(SETTLED)
+.venv/lib/python3.14/site-packages/playwright/sync_api/_generated.py:21235: in wait_for_function
+    self._sync(
+.venv/lib/python3.14/site-packages/playwright/_impl/_page.py:1158: in wait_for_function
+    return await self._main_frame.wait_for_function(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/playwright/_impl/_frame.py:945: in wait_for_function
+    await self._channel.send("waitForFunction", self._timeout, params)
+.venv/lib/python3.14/site-packages/playwright/_impl/_connection.py:78: in send
+    return await self._connection.wrap_api_call(
+.venv/lib/python3.14/site-packages/playwright/_impl/_connection.py:636: in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E   playwright._impl._errors.TargetClosedError: Page.wait_for_function: Target page, context or browser has been closed
+=========================== short test summary info ============================
+FAILED tests/browser/test_browser.py::test_header_search_opens_from_its_icon_and_closes_again[320-webkit]
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! KeyboardInterrupt !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/selectors.py:548: KeyboardInterrupt
+(to show a full traceback on KeyboardInterrupt use --full-trace)
+1 failed, 8 passed, 557 deselected in 71.95s (0:01:11)

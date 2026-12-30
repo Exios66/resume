@@ -1,0 +1,40 @@
+............F...F..                                                      [100%]
+=================================== FAILURES ===================================
+___________ test_the_category_menu_closes_from_the_height_it_has_now ___________
+tests/browser/test_browser.py:2219: in test_the_category_menu_closes_from_the_height_it_has_now
+    page.goto(base + "projects/index.html")
+.venv/lib/python3.14/site-packages/playwright/sync_api/_generated.py:18528: in goto
+    self._sync(
+.venv/lib/python3.14/site-packages/playwright/_impl/_page.py:564: in goto
+    return await self._main_frame.goto(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/playwright/_impl/_frame.py:157: in goto
+    await self._channel.send(
+.venv/lib/python3.14/site-packages/playwright/_impl/_connection.py:78: in send
+    return await self._connection.wrap_api_call(
+.venv/lib/python3.14/site-packages/playwright/_impl/_connection.py:636: in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E   playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.
+E   Call log:
+E     - navigating to "http://127.0.0.1:49252/docs/projects/index.html", waiting until "load"
+________ test_interface_motion_obeys_the_visitors_preferences[allowed] _________
+tests/browser/test_browser.py:2276: in test_interface_motion_obeys_the_visitors_preferences
+    page.goto(base + "projects/index.html")
+.venv/lib/python3.14/site-packages/playwright/sync_api/_generated.py:18528: in goto
+    self._sync(
+.venv/lib/python3.14/site-packages/playwright/_impl/_page.py:564: in goto
+    return await self._main_frame.goto(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/playwright/_impl/_frame.py:157: in goto
+    await self._channel.send(
+.venv/lib/python3.14/site-packages/playwright/_impl/_connection.py:78: in send
+    return await self._connection.wrap_api_call(
+.venv/lib/python3.14/site-packages/playwright/_impl/_connection.py:636: in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E   playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.
+E   Call log:
+E     - navigating to "http://127.0.0.1:49252/docs/projects/index.html", waiting until "load"
+=========================== short test summary info ============================
+FAILED tests/browser/test_browser.py::test_the_category_menu_closes_from_the_height_it_has_now
+FAILED tests/browser/test_browser.py::test_interface_motion_obeys_the_visitors_preferences[allowed]
+2 failed, 17 passed, 567 deselected in 102.63s (0:01:42)
