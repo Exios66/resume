@@ -240,6 +240,7 @@ test("a line of sight that comes down on the desk is told from one that passes i
 test("all water zones answer immediately, with or without decoded samples", async () => {
   const { scores } = await import("../../assets/emergence/scores.js");
   const { bells } = await plan();
+  assert.equal(bells.length, 8);
   for (const loaded of [true, false]) {
     const touches = [], washes = [];
     const { waves } = scores({
@@ -251,10 +252,11 @@ test("all water zones answer immediately, with or without decoded samples", asyn
     bells.forEach((spot, k) => {
       const voice = waves.sources.find(v => v.cue === "bell"+k);
       assert.deepEqual(voice.at, [spot]);
-      voice.event(k, k);
-      voice.event(k, k+.01);
+      const destination = { zone:k };
+      voice.event(destination, k);
+      voice.event(destination, k+.01);
       assert.equal(touches.length, k+1);
-      assert.equal(touches[k][0], k);
+      assert.equal(touches[k][0], destination);
       assert.equal(touches[k][1], k);
       assert.ok(touches[k][2] > 0);
       assert.equal(washes.includes(k), !loaded);

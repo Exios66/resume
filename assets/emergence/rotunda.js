@@ -1092,7 +1092,6 @@ export function createGallery(dialog, models, portrait, observe) {
   sound.onclick = () => {
     sound.setAttribute("aria-pressed",String(!sounding()));
     muted = !sounding();
-    pendingTouch = undefined;
     if (sounding()) listen();
     else quiet();
   };
