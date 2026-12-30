@@ -91,7 +91,7 @@ class ResumePdfLayout(unittest.TestCase):
 
     def test_project_figures_survive_pdf_export(self):
         document = "".join(self.pages)
-        for text in ("5 Python packages", "sent 26 to a person", "16 document types", "241 survey respondents",
+        for text in ("one of the project's 5 Python packages", "sent 26 to a person", "16 document types", "241 survey respondents",
                      "97.1% vs. 99.0% success", "332 real insurer portfolios", "only 76% of the time",
                      "3.7× faster", "10,356 random stress tests", "28 test conditions"):
             with self.subTest(text=text):

@@ -111,7 +111,8 @@ class ResumeContentTests(unittest.TestCase):
         capstone, = self.assert_entry_heads("Applied AI Experience", (
             ("The Digital Mailroom", "Capstone with American Family Insurance; primary engineer",
              "April 2026 – December 2026"),))
-        self.assertIn("5 Python packages", capstone)
+        # The pipeline is one of the five packages. It is not made of five.
+        self.assertIn("in a 14-node LangGraph pipeline, one of the project's 5 Python packages", capstone)
         lab, = self.assert_entry_heads("Research Experience", (
             ("UW–Parkside Cognitive Neuroscience Lab", "Undergraduate Researcher", "June 2024 – June 2025"),))
         self.assertIn("Dr. Melissa Gregg", lab)
@@ -236,18 +237,26 @@ class ResumeContentTests(unittest.TestCase):
     def test_project_claims_match_v21_and_the_source_repositories(self):
         claims = {
             "mailroom-ml": ("42.8% of filenames", "96% document-type accuracy on 323 test documents",
+                            "Expected calibration error was 0.019 over 541 text windows",
                             # Confidence only: the case study says the other routing checks could accept fewer.
-                            "on confidence alone, 126 of 323 test documents", "exported to ONNX"),
+                            "On confidence alone, before its other checks, 126 of 323 test documents",
+                            "exported to ONNX"),
             "Telematics Risk Model": ("15,000 held-out synthetic drivers", "rose from 0.34 to 0.74",
                                       "Poisson GLM's from 0.28 to 0.56"),
             "Claims Desk MCP": ("8 role-based tools", "non-inferior to Claude Haiku 5.5",
                                 "97.1% vs. 99.0% success", "5 of 6 runs"),
             "Loss Ledger": ("332 real insurer portfolios", "only 76% of the time", "from 316 to 6 seconds"),
-            "MapReduce-Reloaded": ("3.7× faster on 4 workers", "from 17.9 to 11.4 seconds"),
+            "MapReduce-Reloaded": ("3.7× faster on 4 workers than on 1, all sharing one virtual machine and disk",
+                                   "On the same machine, backup tasks", "from 17.9 to 11.4 seconds"),
             "Alignment-Gym": ("private, in development", "28 test conditions", "89 planted clues and 89 decoys"),
             "LLM Island": ("in development", "10,356 random stress tests", "377 failed on one bug"),
-            "Psychometric Digital Twin": ("241 survey respondents", "missed by 5.0 points", "ridge regression missed by 4.5"),
-            "RVL-CDIP-Classifier": ("16 document types", "from 66% with a basic prompt to 83%"),
+            "Psychometric Digital Twin": ("241 survey respondents",
+                                          # Three scopes, so the three errors do not read as one matched comparison.
+                                          "The best LLM, pooled over every level of prompt detail, missed by 5.0 points",
+                                          "guessing those respondents' own mean (4.9)",
+                                          "Ridge regression, scored at one level (through travel habits), missed by 4.5"),
+            "RVL-CDIP-Classifier": ("16 document types", "from 66% with a basic prompt to 83%",
+                                    "Overlap with the pages used for tuning was not checked"),
         }
         self.assertEqual(list(claims), [name for name, _ in PROJECT_REPOS])
         for name, expected in claims.items():
@@ -265,6 +274,17 @@ class ResumeContentTests(unittest.TestCase):
             self.assertIn(row, study)
         self.assertIn("sent 26 to a person and let only 2 errors through", capstone)
         self.assertIn("(99.8% vs. 98.3%) at one-sixth the cost", capstone)
+        # The comparison was not on wholly unseen documents, and the case study says so too.
+        self.assertIn("483 of the 1,000 documents had been read during earlier prompt work", study)
+        self.assertIn("on 1,000 documents, 483 of them read during earlier prompt work", capstone)
+
+    def test_sentences_have_35_words_or_fewer(self):
+        """The bar and the split are those of scripts/hillclimb/excellence.cjs: a semicolon does not end a sentence."""
+        page = self.one([(tag, attrs) for tag, attrs, _ in self.parser.elements], class_name="page")
+        items = [self.parser.text(attrs) for tag, attrs in self.parser.children(page) if tag in ("li", "p")]
+        self.assertGreater(len(items), 30)
+        sentences = [s for item in items for s in re.split(r'(?<=[.!?])\s+(?=["“(A-Z0-9])', normalize(item))]
+        self.assertEqual([s for s in sentences if len(s.split()) > 35], [])
 
     def test_stale_metrics_and_dates_do_not_return_to_the_public_resume(self):
         page = self.one([(tag, attrs) for tag, attrs, _ in self.parser.elements], class_name="page")

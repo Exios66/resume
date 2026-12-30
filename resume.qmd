@@ -62,12 +62,12 @@ AI engineer and data scientist with a new M.S. (Psychology: Data Science in Huma
 *Built with Grant Mooslin to sort insurance and legal documents, extract details and send unclear cases to a person.*
 :::
 
-- Orchestrated AI agents (sorter, 5 specialists, judge, arbiter) in a 14-node LangGraph pipeline, built as 5 Python packages, to automate mailroom intake with human review of unclear documents.
-- Compared 2 chat and 2 decision models (a probability per label) as classifiers on 1,000 documents: with the same prompt, Qwen3.7-Flash beat Claude Haiku 5.5 on accuracy (99.8% vs. 98.3%) at one-sixth the cost.
-- Found that Qwen's confidence flagged neither of its 2 errors in 1,000 documents, then showed a decision model's confidence could flag errors: jev-1.14 (AUROC 0.998) sent 26 to a person and let only 2 errors through.
-- Set GPT-6 Luna's confidence cutoffs for human review using 735 labeled documents balanced across 5 types and a 95% accuracy target; on 323 test documents, 5 went to a person and only 1 of the other 318 was misrouted.
-- Traced all 16 failures in 1,050 self-hosted Qwen3-8B runs (vLLM on Modal L4 GPUs) to contracts and mergers hitting the 8,192-token limit; chunking, a new prompt, revised sampling and a retry cut merger failures from 4 to 0 on the same 50 documents, and sampling and a retry cut lost sections from 5 to 0 in a later 30-contract test.
-- Built a Python scoring package that grades extracted fields by type (dates, money, names, IDs, lists, free text), with bipartite matching for lists and token-level F1 for text, so models are compared on the same rules.
+- Orchestrated AI agents (sorter, 5 specialists, judge, arbiter) in a 14-node LangGraph pipeline, one of the project's 5 Python packages, to automate mailroom intake with human review of unclear documents.
+- Compared 2 chat and 2 decision models (a probability per label) as classifiers on 1,000 documents, 483 of them read during earlier prompt work. With the same prompt, Qwen3.7-Flash beat Claude Haiku 5.5 on accuracy (99.8% vs. 98.3%) at one-sixth the cost.
+- Found that Qwen's confidence flagged neither of its 2 errors in 1,000 documents. A decision model's confidence could flag errors: jev-1.14 (AUROC 0.998) sent 26 to a person and let only 2 errors through.
+- Set GPT-6 Luna's confidence cutoffs for human review using 735 labeled documents balanced across 5 types and a 95% accuracy target. On 323 test documents, 5 went to a person and only 1 of the other 318 was misrouted.
+- Traced all 16 failures in 1,050 self-hosted Qwen3-8B runs (vLLM on Modal L4 GPUs) to contracts and mergers hitting the 8,192-token limit. Chunking, a new prompt, revised sampling and a retry cut merger failures from 4 to 0 on the same 50 documents. Sampling and a retry cut lost sections from 5 to 0 in a later 30-contract test.
+- Built a Python scoring package that grades extracted fields by type (dates, money, names, IDs, lists, free text). Lists use bipartite matching and text uses token-level F1, so models are compared on the same rules.
 - Engineered a tamper-evident, hash-chained audit trail across classification, extraction, review and archiving, so every document can be traced end to end and altered entries are flagged.
 - Published a [Hugging Face dataset](https://huggingface.co/datasets/Lucius-Morningstar/mailroom-dataset) of 3,302 public and synthetic documents with a recorded source for each label.
 :::
@@ -79,8 +79,8 @@ AI engineer and data scientist with a new M.S. (Psychology: Data Science in Huma
 **[mailroom-ml](https://github.com/LLM-Mailroom-Services/mailroom-ml)** [Transformer fine-tuning, calibration and evaluation]{.sub}
 :::
 
-- Caught label leakage (42.8% of filenames gave away the subtype), removed it, and fine-tuned ModernBERT in PyTorch to 96% document-type accuracy on 323 test documents (expected calibration error 0.019).
-- Built a calibrated confidence gate with an out-of-distribution check to send unclear documents to an LLM: on confidence alone, 126 of 323 test documents, mostly insurance claims, cleared it with no type errors; exported to ONNX for CPU use.
+- Caught label leakage (42.8% of filenames gave away the subtype), removed it, and fine-tuned ModernBERT in PyTorch to 96% document-type accuracy on 323 test documents. Expected calibration error was 0.019 over 541 text windows.
+- Built a calibrated confidence gate with an out-of-distribution check to send unclear documents to an LLM, exported to ONNX for CPU use. On confidence alone, before its other checks, 126 of 323 test documents, mostly insurance claims, cleared it with no type errors.
 :::
 
 ::: {.entry}
@@ -106,8 +106,8 @@ AI engineer and data scientist with a new M.S. (Psychology: Data Science in Huma
 **[Loss Ledger](https://github.com/Exios66/insurance-sql)** [Insurance data warehouse and forecast backtest in SQL (dbt, DuckDB, PostgreSQL)]{.sub}
 :::
 
-- Tested whether a standard forecast of future claim payments can be trusted: rebuilt it in SQL for 332 real insurer portfolios, and its 95% intervals contained the amount actually paid nine years later only 76% of the time.
-- Built the warehouse in dbt with 251 automated tests; porting its forecast models to PostgreSQL and comparing every table caught a silent integer-division error, and reading a query plan cut one model from 316 to 6 seconds.
+- Tested whether a standard forecast of future claim payments can be trusted, rebuilding it in SQL for 332 real insurer portfolios. Its 95% intervals contained the amount actually paid nine years later only 76% of the time.
+- Built the warehouse in dbt with 251 automated tests. Porting its forecast models to PostgreSQL and comparing every table caught a silent integer-division error, and reading a query plan cut one model from 316 to 6 seconds.
 :::
 
 ::: {.entry}
@@ -115,8 +115,8 @@ AI engineer and data scientist with a new M.S. (Psychology: Data Science in Huma
 **[MapReduce-Reloaded](https://github.com/Exios66/MapReduce-Reloaded)** [Distributed data processing in Go and Python]{.sub}
 :::
 
-- Rebuilt Google's MapReduce from scratch as a Go cluster (gRPC, Docker, S3-compatible storage) with a compatible Python version; word count ran 3.7× faster on 4 workers than on 1.
-- Made jobs survive failures: a write-ahead log keeps finished tasks through a coordinator restart, and backup tasks cut a job with one throttled worker from 17.9 to 11.4 seconds; 1,300+ project tests in CircleCI.
+- Rebuilt Google's MapReduce from scratch as a Go cluster (gRPC, Docker, S3-compatible storage) with a compatible Python version. Word count ran 3.7× faster on 4 workers than on 1, all sharing one virtual machine and disk.
+- Made jobs survive failures: a write-ahead log keeps finished tasks through a coordinator restart. On the same machine, backup tasks cut a job with one throttled worker from 17.9 to 11.4 seconds. 1,300+ project tests run in CircleCI.
 :::
 
 ::: {.entry}
@@ -124,8 +124,8 @@ AI engineer and data scientist with a new M.S. (Psychology: Data Science in Huma
 **Alignment-Gym** [AI agent safety evaluation; private, in development]{.sub}
 :::
 
-- Designed 28 test conditions, inspired by Anthropic's agentic misalignment research, to see whether AI assistants lie, blackmail, leak or misuse coworkers' private data for self-preservation, with 89 planted clues and 89 decoys.
-- Built the test environment, a fictional law firm whose email and chat replay exactly from a log; a 7-run pilot on Claude models exposed an email bug that could have revealed the test, fixed before any full study.
+- Designed 28 test conditions, inspired by Anthropic's agentic misalignment research, with 89 planted clues and 89 decoys. They test whether AI assistants lie, blackmail, leak or misuse coworkers' private data for self-preservation.
+- Built the test environment, a fictional law firm whose email and chat replay exactly from a log. A 7-run pilot on Claude models exposed an email bug that could have revealed the test, fixed before any full study.
 :::
 
 ::: {.entry}
@@ -133,7 +133,7 @@ AI engineer and data scientist with a new M.S. (Psychology: Data Science in Huma
 **[LLM Island](https://github.com/Exios66/llm-island)** [Multi-agent LLM simulation; in development]{.sub}
 :::
 
-- Built a Python simulation for studying how groups of AI agents react to scarcity, rumors and exclusion; of 10,356 random stress tests with simulated faulty models, 377 failed on one bug, and a rerun of 7,493 passed after fixes.
+- Built a Python simulation for studying how groups of AI agents react to scarcity, rumors and exclusion. Of 10,356 random stress tests with simulated faulty models, 377 failed on one bug, and a rerun of 7,493 passed after fixes.
 :::
 
 ::: {.entry}
@@ -141,7 +141,7 @@ AI engineer and data scientist with a new M.S. (Psychology: Data Science in Huma
 **[Psychometric Digital Twin](https://github.com/Exios66/psych755-jjb)** [LLM personas compared with machine learning]{.sub}
 :::
 
-- Tested whether LLM personas could stand in for 241 survey respondents on a 6-to-30 communication score: the best LLM missed by 5.0 points on average, no better than guessing the mean (4.9); ridge regression missed by 4.5.
+- Tested whether LLM personas could stand in for 241 survey respondents on a 6-to-30 communication score. The best LLM, pooled over every level of prompt detail, missed by 5.0 points on average, no better than guessing those respondents' own mean (4.9). Ridge regression, scored at one level (through travel habits), missed by 4.5.
 :::
 
 ::: {.entry}
@@ -149,7 +149,7 @@ AI engineer and data scientist with a new M.S. (Psychology: Data Science in Huma
 **[RVL-CDIP-Classifier](https://github.com/Exios66/RVL-CDIP-Classifier)** [Vision model evaluation, with Grant Mooslin]{.sub}
 :::
 
-- Raised Qwen3.7-Flash's accuracy at sorting scanned pages into 16 document types from 66% with a basic prompt to 83% on the same 800 images, changing only the prompt and using error analysis to guide each revision.
+- Raised Qwen3.7-Flash's accuracy at sorting scanned pages into 16 document types from 66% with a basic prompt to 83% on the same 800 images, changing only the prompt. Error analysis guided each revision. Overlap with the pages used for tuning was not checked.
 :::
 
 ## Education

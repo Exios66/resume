@@ -226,7 +226,10 @@ says("saved plan", f"all {plan['test_drivers']:,} test drivers in the same tier 
 
 # Wording: what each headline figure is a gain from
 says("credits boosting separately", "adding driving data to the same boosted model")
-says("README: total", f"Gini from {g['glm_traditional']} to {g['gbm']}", README)
+total = f"Gini from {g['glm_traditional']} to {g['gbm']}"
+# The README quotes it twice, so every copy has to be right, not just one of them.
+gains = re.findall(r"Gini from [\d.]+ to [\d.]+", README)
+checks.append(("README: total", bool(gains) and set(gains) == {total}, f"expected {total!r} each time, found {gains}"))
 stale = [x for x in README.splitlines() if "Gini from" in x and not quotes(x, f"{share} of ")]
 checks.append(("README: GLM share", not stale, f"{share} in each line that quotes the Gini; without it {stale}"))
 # The résumé gives each model's own gain instead of the GLM's share.
