@@ -12,3 +12,11 @@ After
   objects deleted            154 of 154, 4 a frame          154 of 154, 4 a frame
 
 MB counts textures, buffers and renderbuffers asked for through WebGL, measured by wrapping its calls.
+
+Old views still in memory after repeated visits (each view released before the next visit; no automation attached,
+the page drove itself and reported back; 0 or 1 is right, since the engine may still be holding the last one)
+                             main (666ea9e9)       this branch
+  Chromium, 20 visits        1 of 20               0 of 20
+  WebKit, 8 visits           4 of 8                1 of 8
+WebKit frees memory when it chooses. Twenty quick visits without pressure to do so reached its limit of 16 contexts, and it
+then dropped the four oldest, which were already empty.
