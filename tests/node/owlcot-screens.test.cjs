@@ -70,7 +70,7 @@ test('the chat screen comes on and goes off as the museum terminal does: a point
   for (const ms of [4000, 9000, 12000, 14450]) assert.deepEqual(at(ms), [24, 0], `open at ${ms} ms`);
   assert.notEqual(small(record(14450)).look, small(record(14300)).look, 'he shuts his eyes first');
   assert.ok(at(14600)[0] > 1 && at(14600)[0] < 23, 'the picture closes');
-  assert.ok(at(14780)[0] === 0 && at(14780)[1] < 33, 'the line shrinks');
+  assert.ok(at(14780)[0] === 0 && at(14780)[1] > 1 && at(14780)[1] < 33, 'the line shrinks');
   assert.deepEqual(at(14900), [0, 0], 'dark again');
 });
 

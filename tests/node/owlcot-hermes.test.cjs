@@ -18,7 +18,7 @@ const within = (edge, [x, y]) => edge.reduce((inside, [ax, ay], i) => {
 
 test('his wings never jump between frames, from one loop into the next', () => {
   assert.ok(jump({ zoom: 1.7, edge: [[4, 0]], shoulder: [0, 0] }, { edge: [[0, 0]], shoulder: [0, 0] }) > 6, 'the camera counts');
-  let before = wings(record(0).calls);
+  let before = wings(record(0).calls), rode = 0;
   for (let frame = 1; frame <= 1800; frame += 1) {
     const now = wings(record((frame % 1800)*1000/60).calls);
     assert.ok(now[0] && now[1], `both wings at frame ${frame}`);
@@ -26,10 +26,13 @@ test('his wings never jump between frames, from one loop into the next', () => {
       const old = before[i], { shoulder, shown } = wing;
       assert.ok(jump(wing, old) < 6, `wing ${i} jumps ${jump(wing, old).toFixed(1)} at ${(frame/60).toFixed(2)} s`);
       // A shoulder rides with him, and changes sides only while its wing is out of sight.
-      if (shown && old.shown) assert.ok(Math.hypot(shoulder[0] - old.shoulder[0], shoulder[1] - old.shoulder[1]) < 7, `shoulder ${i} jumps at ${(frame/60).toFixed(2)} s`);
+      if (!shown || !old.shown) return;
+      assert.ok(Math.hypot(shoulder[0] - old.shoulder[0], shoulder[1] - old.shoulder[1]) < 7, `shoulder ${i} jumps at ${(frame/60).toFixed(2)} s`);
+      rode += 1;
     });
     before = now;
   }
+  assert.ok(rode > 1800, `only ${rode} shoulders followed`);
 });
 
 test('his wings keep clear of his eyes', () => {
@@ -88,6 +91,7 @@ test('a wing is on the cup whenever he carries it on foot', () => {
 test('between sips the cup stays out at his side, with one wing on it and its handle in view', () => {
   // Straight under his beak, a cup looks like an open mouth.
   const away = ([ax, ay], [bx, by]) => Math.hypot(ax - bx, ay - by);
+  let faces = 0, backs = 0;
   for (const [side, start, end] of [[1, 7850, 8050], [1, 10250, 13150], [1, 21150, 21250], [0, 22850, 24850], [0, 26750, 27050]]) {
     for (let ms = start; ms <= end; ms += 50) {
       const now = wings(record(ms).calls), [left, right] = now;
@@ -95,12 +99,17 @@ test('between sips the cup stays out at his side, with one wing on it and its ha
       const held = now.cups.toSorted((a, b) => away(a, [middle, height + 10]) - away(b, [middle, height + 10]))[0];
       const out = (held[0] - middle)*(side ? 1 : -1);
       assert.ok(out > 8 && out < 12, `the cup is ${out.toFixed(1)} out at ${ms} ms`);
-      const beak = now.eyes.length === 2 ? (now.eyes[0].centre[0] + now.eyes[1].centre[0])/2 : middle;
-      assert.ok(Math.abs(held[0] - beak) > 7, `the cup is under his beak at ${ms} ms`);
       const holding = now[side];
-      assert.ok(Math.min(...holding.edge.map((point) => away(point, held))) < 5 && (holding.front || !now.eyes.length), `no wing on the cup at ${ms} ms`);
+      assert.ok(Math.min(...holding.edge.map((point) => away(point, held))) < 5, `no wing on the cup at ${ms} ms`);
+      // From behind he has no beak to keep clear of, and the wing is on the far side of him.
+      if (!now.eyes.length) { backs += 1; continue; }
+      faces += 1;
+      assert.ok(holding.front, `the wing is behind him at ${ms} ms`);
+      const beak = now.eyes.reduce((sum, { centre }) => sum + centre[0], 0)/now.eyes.length;
+      assert.ok(Math.abs(held[0] - beak) > 7, `the cup is under his beak at ${ms} ms`);
     }
   }
+  assert.ok(faces > 50 && backs > 20, `${faces} from the front, ${backs} from behind`);
 });
 
 test('all three sips tilt around the beak and level the cup before lowering', () => {

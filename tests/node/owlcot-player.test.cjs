@@ -39,7 +39,9 @@ test('the player lays the fine print over the wall, keeps what the wall shows of
   assert.deepEqual(player.log[kept].slice(2), [9, 19, 11, 7, ...spot], 'cut to what the wall shows');
   assert.deepEqual(player.log[kept - 1], ['globalCompositeOperation', 'destination-in']);
   player.log.length = 0;
-  (await play(() => 1)).log.forEach(([name]) => assert.notEqual(name, 'clip', 'nothing to print'));
+  const { log } = await play(() => 1);
+  assert.ok(log.some(([name]) => name === 'putImageData'), 'the wall is drawn');
+  assert.ok(log.every(([name]) => name !== 'clip'), 'nothing to print');
 });
 
 test('readers who set their own colours see a pale face on a dark screen, on dark pages and light ones', async () => {

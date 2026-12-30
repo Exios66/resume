@@ -107,6 +107,7 @@ test('he dances until the chat opens, then a smaller one stands beside its name'
   }
   assert.equal(record(29900).fine.chat, undefined);
   // He hops for the heart, and his eyes smile.
+  assert.notEqual(squares(sprite.corner('glad')), squares(sprite.corner('open')), 'a smile looks like one');
   assert.equal(seen(12900), squares(sprite.corner('glad')), 'glad of the heart');
   assert.equal(seen(12300), squares(sprite.corner('open')), 'and calm before it');
 });
