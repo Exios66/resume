@@ -14,18 +14,22 @@
   place-items: center;
   height: clamp(44px, 5.6vw, 72px);
   color: var(--accent);
-  font: 400 clamp(1.125rem, 2.1vw, 1.625rem)/1.15 var(--mono);
-  letter-spacing: .1em;
+  /* The face of the film's own screens. */
+  font: 600 clamp(1.125rem, 1.8vw, 1.375rem)/1.15 var(--sans);
+  letter-spacing: .14em;
   text-transform: uppercase;
 }
+.projects-owlcot figcaption span { position: relative; }
+/* The dots hang past the words, so the words stay centred as they come and go. */
 .projects-owlcot .brew-dots {
-  display: inline-block;
-  width: 3ch;
-  letter-spacing: 0;
-  text-align: left;
+  position: absolute;
+  left: 100%;
+  letter-spacing: .08em;
+  white-space: nowrap;
 }
 /* The scene loads as the reader comes near; the ratio holds its place until then. */
 .projects-owlcot canvas { display: block; width: 100%; height: auto; aspect-ratio: 224 / 90; }
+.projects-owlcot .owlcot-glass { position: absolute; left: 0; top: 0; pointer-events: none; }
 .projects-owlcot button {
   position: absolute;
   right: 0;
@@ -57,7 +61,7 @@
 .projects-owlcot button:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
 @media (max-width: 620px) {
   .projects-owlcot canvas { aspect-ratio: 184 / 90; }
-  .projects-owlcot figcaption { height: 40px; letter-spacing: .04em; }
+  .projects-owlcot figcaption { height: 40px; }
   .projects-owlcot button { padding-left: 7px; }
 }
 @media (prefers-reduced-motion: reduce), (forced-colors: active) {
