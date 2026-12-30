@@ -1,0 +1,14 @@
+The museum's 3D view after a guest leaves the hall. Phone-sized page (393 x 760), real 60-second wait.
+Automated Chromium and WebKit on Linux, software graphics. No phone was available, so the restart itself was not reproduced.
+
+Before (7b3be9db)            Chromium                       WebKit
+  57 s after leaving         53 MB held, context alive      53 MB held, context alive
+  just after 60 s            0 MB, context forced lost      0 MB, context forced lost
+  objects deleted            0 of 154                       0 of 154
+After
+  57 s after leaving         53 MB held, context alive      53 MB held, context alive
+  62 s                       0 MB, no context lost          3 MB, no context lost
+  66 s                       0 MB, no context lost          0 MB, no context lost
+  objects deleted            154 of 154, 4 a frame          154 of 154, 4 a frame
+
+MB counts textures, buffers and renderbuffers asked for through WebGL, measured by wrapping its calls.
