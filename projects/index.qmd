@@ -30,7 +30,17 @@ Each project links to a case study. For the experiments, data and code behind a 
     picker.setAttribute("aria-controls", categories.id);
     picker.setAttribute("aria-expanded", "false");
     categories.before(picker);
+    categories.querySelectorAll("a").forEach(function (link, at) { link.style.setProperty("--i", at); });
     picker.addEventListener("click", function () {
+      // The cards below follow the menu's lower edge (styles.css), which needs the menu's height.
+      // Measured out of sight and without transitions, so the menu still opens from closed.
+      if (!categories.offsetHeight) {
+        categories.style.cssText = "display:flex;transition:none";
+        var tall = categories.offsetHeight;
+        categories.style.cssText = "transition:none";
+        void categories.offsetHeight;
+        categories.style.cssText = "--tall:" + tall + "px";
+      } else categories.style.setProperty("--tall", categories.offsetHeight + "px"); // it may have rewrapped while open
       picker.setAttribute("aria-expanded", String(picker.getAttribute("aria-expanded") !== "true"));
     });
   })();

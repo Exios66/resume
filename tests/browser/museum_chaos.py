@@ -19,6 +19,8 @@ The same seed replays the same actions, so a failure prints the seed and the las
 import math
 import random
 
+from playwright.sync_api import TimeoutError
+
 # How long, in milliseconds, a room of the museum may take to open. Without a graphics card the aquarium needs about 9 s
 # alone and over 30 s when four tests draw at once, so this only bounds a hang; it is not a speed target.
 ROOM_OPENS = 60000
@@ -29,6 +31,17 @@ ROOM_OPENS = 60000
 INSTRUMENT = r"""
 (() => {
   const chaos = window.__chaos = { eyes: [], seq: 0, page: Math.random(), contexts: 0, lost: 0, audio: [] };
+  // What each 3D view still holds on the graphics card. A lost view holds nothing, and neither does an emptied one.
+  const owned = new Map();
+  chaos.holding = () => {
+    for (const [gl, things] of owned) if (gl.isContextLost()) things.clear();
+    return [...owned.values()].filter(things => things.size).length;
+  };
+  for (const kind of ["Texture", "Buffer", "Framebuffer", "Renderbuffer", "VertexArray", "Program", "Shader"]) {
+    const P = WebGL2RenderingContext.prototype, make = P["create" + kind], drop = P["delete" + kind];
+    P["create" + kind] = function(...how) { const thing = make.apply(this, how); if (thing) owned.get(this)?.add(thing); return thing; };
+    P["delete" + kind] = function(thing) { owned.get(this)?.delete(thing); return drop.call(this, thing); };
+  }
   const P = WebGL2RenderingContext.prototype, locate = P.getUniformLocation, set = P.uniform4f;
   P.getUniformLocation = function(program, name) {
     const at = locate.call(this, program, name);
@@ -50,6 +63,7 @@ INSTRUMENT = r"""
     if (ctx && kind === "webgl2" && !known) {
       this.__chaosGl = true;
       chaos.contexts++;
+      owned.set(ctx, new Set());
       this.addEventListener("webglcontextlost", () => chaos.lost++);
     }
     return ctx;
@@ -258,7 +272,7 @@ STATE = """after => {
             views: document.querySelectorAll('canvas.walk-view').length,
             shown: [...document.querySelectorAll('canvas.walk-view')].filter(v => !v.hidden).length,
             frozen: [...document.querySelectorAll('canvas.walk-view')].some(v => !v.hidden && v.getContext('webgl2')?.isContextLost()),
-            seq: c.seq, page: c.page, contexts: c.contexts, lost: c.lost,
+            seq: c.seq, page: c.page, contexts: c.contexts, lost: c.lost, holding: c.holding(),
             eyes: after == null ? [] : c.eyes.filter(e => e[0] > after), last: c.eyes.at(-1) || null,
             audio: c.audio.map(a => a.state),
             riding: /^Going (up|down)$/.test(d?.querySelector('strong')?.textContent ?? ''),
@@ -375,9 +389,12 @@ class MuseumChaos:
             self.fail("a case study or the guest book or the computer is still open over the closed museum")
         if state["focusInClosed"]:
             self.fail("focus stayed inside the closed museum")
-        # GPU contexts: a new one only replaces a lost one (the first entry makes the first).
-        if state["contexts"] > state["lost"] + 1:
-            self.fail(f"{state['contexts']} WebGL contexts made with only {state['lost']} lost")
+        # The graphics card: a new view only replaces one that was lost or is being emptied, which takes a second or so.
+        if state["holding"] > 1:
+            try:
+                self.page.wait_for_function("() => __chaos.holding() < 2", timeout=10_000)
+            except TimeoutError:
+                self.fail(f"{state['holding']} 3D views hold graphics memory at once")
 
     def _check_behind_panel(self, state):
         if state["reading"] and self.reading and state["page"] == self.page_id:
@@ -446,6 +463,11 @@ class MuseumChaos:
             self.page.keyboard.up(self._key(code))
         self.held.clear()
         self.page.mouse.up()
+        # A room still loading opens later and puts the visitor at its door. That is an entry, not a drift, so let it open first.
+        try:
+            self.page.wait_for_function("() => document.querySelector('.rotunda .walk')?.textContent !== 'Loading…'", timeout=ROOM_OPENS)
+        except TimeoutError:
+            self.fail(f"a room was still loading after {ROOM_OPENS // 1000} seconds")
         self.page.wait_for_timeout(350)
         state = self.check()
         if self.eased or not self.calm():

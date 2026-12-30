@@ -390,8 +390,8 @@ def test_site_search_contents_list_and_pager(site):
         report = page.locator('#search-results a[href$="projects/mailroom-ml/report.html"]')
         expect(report.locator("..").locator(".result-type")).to_have_text("Technical report")
 
-        # Whole pages are indexed, not an opening excerpt: "shipment" is only deep in the résumé.
-        page.get_by_label("Search this site").fill("shipment")
+        # Whole pages are indexed, not an opening excerpt: "outbound loads" is only deep in the résumé and on About.
+        page.get_by_label("Search this site").fill("outbound loads")
         expect(page.locator('#search-results a[href$="resume.html"]')).to_be_visible()
 
         page.get_by_label("Search this site").fill("M9c")
@@ -453,18 +453,26 @@ def test_slash_opens_search_without_hijacking_typing(site):
         assert page.url.endswith('index.html')
 
         page.keyboard.press("/")
-        expect(page).to_have_url(re.compile(r"search\.html\?focus=search$"))
         search = page.get_by_label("Search this site")
         expect(search).to_be_focused()
         page.keyboard.type("mailroom/")
         expect(search).to_have_value("mailroom/")
-        assert page.url.split("?")[0].endswith("search.html")
+        assert page.url.endswith("index.html")
 
-        # The shortcut resolves the relative nav link from a nested page.
+        # The field resolves the relative nav link from a nested page.
         page.goto(base + "projects/digital-mailroom.html")
         page.keyboard.press("/")
-        expect(page).to_have_url(re.compile(r"search\.html\?focus=search$"))
         expect(page.get_by_label("Search this site")).to_be_focused()
+        page.keyboard.type("calibration")
+        page.keyboard.press("Enter")
+        expect(page).to_have_url(base + "search.html?q=calibration")
+        expect(page.locator("#search-status")).to_contain_text("match “calibration”")
+
+        # On the search page the shortcut focuses the page's own field.
+        page.locator("h1").click()
+        page.keyboard.press("/")
+        expect(page.locator("#site-search-input")).to_be_focused()
+        expect(page.get_by_label("Search this site")).to_have_count(1)
 
         # Model an AltGr slash from an international keyboard layout. Playwright's
         # US keyboard mapping cannot generate this OS-specific modifier state.
@@ -475,7 +483,6 @@ def test_slash_opens_search_without_hijacking_typing(site):
             Object.defineProperty(event, 'getModifierState', {value: key => key === 'AltGraph'});
             document.dispatchEvent(event);
         }""")
-        expect(page).to_have_url(re.compile(r"search\.html\?focus=search$"))
         expect(page.get_by_label("Search this site")).to_be_focused()
 
         # The phone header hides the key cap but keeps the semantic shortcut.
@@ -2063,6 +2070,387 @@ def test_motion_matrix_control_sees_motion_when_allowed(site):
         page.locator("#wave-laboratory h3 a").hover()
         page.wait_for_timeout(200)
         assert page.evaluate("document.querySelector('#wave-laboratory .cv-ride').getAnimations().length") == 1
+    finally:
+        page.close()
+
+
+SETTLED = "() => document.getAnimations().every(a => a.playState !== 'running' || a.effect.getComputedTiming().endTime === Infinity)"
+
+
+@pytest.mark.parametrize("engine", ["chromium", "firefox", "webkit"])
+@pytest.mark.parametrize("width", [320, 375, 768, 1280])
+def test_header_search_opens_from_its_icon_and_closes_again(site, engines, engine, width):
+    """The Search link stretches into a field over its own row; every way out puts the header back."""
+    _, base = site
+    page = engines(engine).new_page(viewport={"width": width, "height": 800}, reduced_motion="no-preference")
+    try:
+        page.goto(base + "about.html")
+        page.evaluate("document.fonts.ready")
+        page.wait_for_function(SETTLED)
+        link = page.get_by_role("link", name="Search", exact=True)
+        field = page.get_by_label("Search this site")
+        others = page.locator(".nav-list li:not(:has([data-search-shortcut]), :has(.theme-toggle), :first-child) a")
+        expect(field).to_be_hidden()
+        # Not opened yet, the field takes no room, though it is already in the page.
+        assert page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth") <= 0
+        # Its height alone: Playwright may scroll a little to click.
+        header = "() => document.querySelector('.site-header').offsetHeight"
+        before = page.evaluate(header)
+
+        def closed():
+            expect(field).to_be_hidden()
+            page.wait_for_function(SETTLED)
+            for other in others.all():
+                expect(other).to_be_visible()
+                assert other.evaluate("a => getComputedStyle(a.parentNode).opacity") == "1"
+            assert page.evaluate(header) == before
+
+        link.click()
+        expect(field).to_be_focused()
+        page.wait_for_function(SETTLED)
+        bar = page.locator(".nav-search").bounding_box()
+        toggle = page.locator(".theme-toggle").bounding_box()
+        assert bar["x"] >= 0 and bar["x"] + bar["width"] <= toggle["x"], (bar, toggle)
+        assert bar["width"] >= min(236, width - 32 - 52), bar
+        assert bar["height"] >= 44 and page.evaluate(header) == before
+        # No link shows through the field or can be reached behind it.
+        covered = page.evaluate("""() => {
+          const bar = document.querySelector('.nav-search').getBoundingClientRect();
+          return [...document.querySelectorAll('.site-title, .nav-list li')].filter(el => {
+            const b = el.getBoundingClientRect();
+            return !el.querySelector('.nav-search') && b.width && getComputedStyle(el).visibility !== 'hidden' &&
+              b.right > bar.left + 1 && b.left < bar.right - 1 && b.bottom > bar.top + 1 && b.top < bar.bottom - 1;
+          }).map(el => el.textContent.trim());
+        }""")
+        assert covered == [], covered
+        title = page.locator(".site-title")
+        expect(title).to_be_visible() if width > 720 else expect(title).to_be_hidden()
+        assert page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth") <= 0
+
+        page.keyboard.press("Escape")
+        closed()
+        expect(link).to_be_focused()
+        link.click()
+        page.get_by_role("button", name="Close search").click()
+        closed()
+        expect(link).to_be_focused()
+        link.click()
+        page.locator("h1").click()  # never a link, wherever the words below it wrap
+        closed()
+        link.click()
+        page.set_viewport_size({"width": width + 40, "height": 800})
+        expect(field).to_be_hidden()
+        page.set_viewport_size({"width": width, "height": 800})
+        link.click()
+        field.fill("EEG & sleep")
+        field.press("Enter")
+        expect(page).to_have_url(re.compile(r"search\.html\?q=EEG\+%26\+sleep$"))
+        expect(page.locator("#site-search-input")).to_have_value("EEG & sleep")
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("place", ["terminal", "museum"])
+def test_slash_leaves_the_header_alone_while_it_is_put_away(site, place):
+    """The terminal and the museum hide the header, so "/" opens nothing there that would still be open after logging out."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1024, "height": 640}, reduced_motion="reduce")
+    link = page.get_by_role("link", name="About", exact=True).first
+    try:
+        page.goto(base + "emergence.html")
+        expect(link).to_be_visible()
+        dialog = _open_museum(page, base)
+        if place == "terminal":
+            page.keyboard.press("Escape")
+            expect(dialog).to_be_hidden()
+        expect(link).to_be_hidden()
+        page.evaluate("document.activeElement.blur()")
+        page.keyboard.press("/")
+        if place == "museum":
+            page.keyboard.press("Escape")
+            expect(dialog).to_be_hidden()
+        page.get_by_role("button", name="← Log out").press("Enter")  # a mouse click would close the field by itself
+        expect(link).to_be_visible()
+        expect(page.locator(".nav-search.is-open")).to_have_count(0)
+        page.evaluate("document.activeElement.blur()")
+        page.keyboard.press("/")
+        expect(page.get_by_label("Search this site")).to_be_focused()
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("path", ["about.html", "search.html"])
+def test_the_search_links_glass_sits_beside_its_word(site, path):
+    """The glass and the current page's pill are separate drawings, so the search page keeps both."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    try:
+        page.goto(base + path)
+        glass = page.locator("[data-search-shortcut]").evaluate("""a => { const s = getComputedStyle(a, '::after');
+            const words = document.createRange(); words.selectNode(a.firstChild);
+            return [s.position, s.maskImage.startsWith('url('), Math.round(words.getBoundingClientRect().left
+              - a.getBoundingClientRect().left - parseFloat(getComputedStyle(a).paddingLeft) - parseFloat(s.width))]; }""")
+        assert glass == ["static", True, 6], glass
+    finally:
+        page.close()
+
+
+def test_the_header_field_becomes_the_search_pages_field_and_no_other(site):
+    """Submitting the header search hands its box to the search page's; leaving for any other page does not."""
+    browser, base = site
+    context = browser.new_context(viewport={"width": 1280, "height": 800})
+    # Added on load, so it reads the names after the site's own listener has set them.
+    context.add_init_script("""addEventListener('load', () => addEventListener('pageswap', e => {
+        const field = document.querySelector('.nav-search');
+        sessionStorage.named = String(!!e.viewTransition) + ' ' + (field && field.style.viewTransitionName); }));""")
+    page = context.new_page()
+    try:
+        for leave, name in (("search", "search-field"), ("elsewhere", "")):
+            for _ in range(4):  # a busy machine may skip the transition; the names are only set when one runs
+                page.goto(base + "about.html")
+                page.keyboard.press("/")
+                expect(page.get_by_label("Search this site")).to_be_focused()
+                if leave == "search":
+                    page.keyboard.type("EEG")
+                    page.keyboard.press("Enter")
+                    page.wait_for_url("**/search.html?q=EEG")
+                else:
+                    page.evaluate("document.querySelector('.site-nav a[href*=research]').click()")
+                    page.wait_for_url("**/research.html")
+                ran, _, given = page.evaluate("sessionStorage.named").partition(" ")
+                if ran == "true":
+                    break
+            assert ran == "true", "no page transition ran in four tries"
+            assert given == name, (leave, given)
+    finally:
+        context.close()
+
+
+def test_the_forecast_panels_edge_light_never_moves(site):
+    """The edge has a light, and moving the pointer over the panel changes nothing about it."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 1000})
+    try:
+        page.goto(base + "index.html")
+        panel = page.locator(".forecast")
+        light = "p => getComputedStyle(p, '::before').backgroundImage"
+        still = panel.evaluate(light)
+        assert "radial-gradient" in still
+        for x, y in ((40, 60), (300, 200)):
+            panel.hover(position={"x": x, "y": y})
+            assert panel.evaluate(light) == still
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("was,now", [("5%", "31%"), ("31%", "5%"), ("99%", "100%"), ("9.5%", "31%")])
+def test_the_percentage_rolls_between_figures_of_any_length(site, was, now):
+    """Digits line up from the right, so a figure that gains or loses one still rolls, and the page never hangs."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 1000})
+    try:
+        page.goto(base + "index.html")
+        page.evaluate("""([was, now]) => { document.querySelector('div.wide-readout strong').textContent = was;
+            document.querySelector('div.narrow-readout strong').textContent = now; }""", [was, now])
+        # Not awaited inside the page: a loop that never ends fails here after five seconds.
+        page.evaluate("() => { setTimeout(() => document.querySelector('label[for=narrow]').click()); }")
+        page.wait_for_function("document.querySelector('.roll')", timeout=5000)
+        assert page.evaluate("[...document.querySelectorAll('.roll i')].map(i => i.textContent[0]).join('')") == now
+        expect(page.locator(".roll")).to_have_count(0)
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("change", [{"media": "print"}, {"reduced_motion": "reduce"}, {"forced_colors": "active"}],
+                         ids=["print", "reduced-motion", "forced-colours"])
+def test_the_real_percentage_shows_if_the_page_changes_mid_roll(site, change):
+    """Paper, reduced motion and forced colours show the number itself, never the rolling copy laid over it."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 1000})
+    try:
+        page.goto(base + "index.html")
+        # The roll is held open by never running its clean-up timer, so the check cannot race it.
+        look = """() => { const roll = document.querySelector('.roll'), now = document.querySelector('.is-rolling');
+            return [getComputedStyle(roll).display, getComputedStyle(now).color === 'rgba(0, 0, 0, 0)']; }"""
+        page.evaluate("() => { window.setTimeout = () => 0; document.querySelector('label[for=narrow]').click(); }")
+        assert page.evaluate(look) == ["flex", True]
+        page.emulate_media(**change)
+        assert page.evaluate(look) == ["none", False]
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("engine", ["chromium", "firefox", "webkit"])
+def test_slash_brings_the_search_field_into_view_on_a_scrolled_phone(site, engines, engine):
+    """The header scrolls away on phones, so opening search from the keyboard goes back up to it."""
+    _, base = site
+    page = engines(engine).new_page(viewport={"width": 375, "height": 740})
+    try:
+        page.goto(base + "about.html")
+        page.evaluate("scrollTo(0, 1200)")
+        page.wait_for_function("scrollY > 1000")
+        page.keyboard.press("/")
+        field = page.get_by_label("Search this site")
+        expect(field).to_be_focused()
+        expect(field).to_be_in_viewport(ratio=1)
+    finally:
+        page.close()
+
+
+def test_the_category_menu_closes_from_the_height_it_has_now(site):
+    """The cards follow the menu's edge as it closes, so a menu that rewrapped while open is measured again."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 700, "height": 800}, reduced_motion="reduce")
+    try:
+        page.goto(base + "projects/index.html")
+        button = page.locator(".project-jump button")
+        menu = page.locator("#project-categories")
+        button.click()
+        wide = menu.evaluate("p => p.offsetHeight")
+        page.set_viewport_size({"width": 320, "height": 800})
+        narrow = menu.evaluate("p => p.offsetHeight")
+        assert narrow > wide
+        button.click()
+        assert menu.evaluate("p => p.style.getPropertyValue('--tall')") == str(narrow) + "px"
+    finally:
+        page.close()
+
+
+def test_header_search_leaves_new_tab_clicks_and_tabbing_alone(site):
+    """A Ctrl or Command click still opens the search page in a tab, and tabbing out closes the field."""
+    browser, base = site
+    context = browser.new_context(viewport={"width": 1280, "height": 800})
+    page = context.new_page()
+    try:
+        page.goto(base + "about.html")
+        link = page.get_by_role("link", name="Search", exact=True)
+        with context.expect_page() as opened:
+            link.click(modifiers=["ControlOrMeta"])
+        opened.value.wait_for_url(re.compile(r"search\.html$"))
+        field = page.get_by_label("Search this site")
+        expect(field).to_be_hidden()
+        # Shift, Alt, Meta and the other buttons stay the browser's too. The page's last word keeps this test on the page.
+        kept = link.evaluate("""a => [{shiftKey: true}, {altKey: true}, {metaKey: true}, {button: 1}].map(how => {
+            let kept; addEventListener('click', e => { kept = !e.defaultPrevented; e.preventDefault(); }, {once: true});
+            a.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, ...how})); return kept; })""")
+        assert kept == [True] * 4
+        expect(field).to_be_hidden()
+        link.press("Enter")
+        expect(field).to_be_focused()
+        page.keyboard.press("Tab")
+        expect(page.get_by_role("button", name="Close search")).to_be_focused()
+        page.keyboard.press("Tab")
+        expect(page.locator(".theme-toggle")).to_be_focused()
+        expect(field).to_be_hidden()
+        link.press("Enter")
+        page.keyboard.press("Shift+Tab")
+        expect(link).to_be_focused()
+        expect(field).to_be_hidden()
+        # A page kept by the browser comes back with its header as it was.
+        link.press("Enter")
+        page.evaluate("dispatchEvent(new Event('pagehide'))")
+        expect(field).to_be_hidden()
+    finally:
+        context.close()
+
+
+@pytest.mark.parametrize("condition", ["reduced-motion", "forced-colours", "allowed"])
+def test_interface_motion_obeys_the_visitors_preferences(site, condition):
+    """Search field, theme icon, category menu and forecast digits all move when motion is allowed,
+    and all change at once, with the same end state, when it is not."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812},
+                            reduced_motion="reduce" if condition == "reduced-motion" else "no-preference",
+                            forced_colors="active" if condition == "forced-colours" else "none")
+    moves = condition == "allowed"
+    icons = "() => [...document.querySelectorAll('.theme-toggle .icon')].filter(i => i.getClientRects().length).length"
+    try:
+        page.goto(base + "projects/index.html")
+        page.wait_for_function(SETTLED)
+        # One evaluate per moment: what runs right after the click, before any frame can pass.
+        ran = page.evaluate("""() => { document.querySelector('[data-search-shortcut]').click();
+            return document.getAnimations().length; }""")
+        assert (ran > 0) == moves
+        expect(page.get_by_label("Search this site")).to_be_focused()
+        page.keyboard.press("Escape")
+        page.wait_for_function(SETTLED)
+        if moves:  # the first time too, the close button starts from the link's own icon
+            page.reload()
+            page.wait_for_function(SETTLED)
+            start = page.evaluate("""() => { document.querySelector('[data-search-shortcut]').click();
+                return getComputedStyle(document.querySelector('.nav-search button')).translate; }""")
+            assert float(start.split("px")[0]) < -20, start
+            page.keyboard.press("Escape")
+            page.wait_for_function(SETTLED)
+
+        both = page.evaluate("() => { document.querySelector('.theme-toggle').click(); return (" + icons + ")(); }")
+        assert both == (2 if moves else 1)
+        page.wait_for_function("() => (" + icons + ")() === 1")
+
+        menu = page.locator("#project-categories")
+        toggle = "() => { document.querySelector('.project-jump button').click(); return document.getAnimations().length; }"
+        assert (page.evaluate(toggle) > 0) == moves
+        page.wait_for_function(SETTLED)
+        expect(menu.locator("a").last).to_be_visible()
+        assert menu.evaluate("p => [...p.children].every(a => getComputedStyle(a).opacity === '1')")
+        if moves:  # still drawn while it folds back under the button: held at 100 ms, so a slow machine cannot miss it
+            display, fold = page.evaluate("""() => { document.querySelector('.project-jump button').click();
+                const running = document.getAnimations(), menu = document.querySelector('#project-categories');
+                running.forEach(a => { a.pause(); a.currentTime = 100; });
+                const now = getComputedStyle(menu), seen = [now.display, now.clipPath];
+                running.forEach(a => a.play());
+                return seen; }""")
+            assert display == "flex" and 5 < float(re.search(r"([\d.]+)%", fold)[1]) < 95, (display, fold)
+        else:
+            assert page.evaluate(toggle) == 0
+        expect(menu).to_be_hidden()
+
+        page.goto(base + "index.html")
+        rolling = page.evaluate("""() => { document.querySelector('label[for=narrow]').click();
+            const roll = document.querySelector('.roll');
+            return roll && [roll.getAttribute('aria-hidden'), roll.children.length, getComputedStyle(roll).fontVariantNumeric]; }""")
+        assert rolling == (["true", 3, "tabular-nums"] if moves else None)
+        readout = page.locator("div.narrow-readout strong")
+        expect(page.locator(".roll")).to_have_count(0)
+        assert readout.inner_html() == "31%"
+        assert readout.evaluate("s => getComputedStyle(s).color !== 'rgba(0, 0, 0, 0)'")
+    finally:
+        page.close()
+
+
+def test_a_script_may_list_the_animations_of_a_page_transition(site, engines):
+    """WebKit's page process crashed when a script listed the animations while a rule of ours faded out the old title
+    and cover. The browser's own fade is safe, so this fails if such a rule comes back."""
+    _, base = site
+    page = engines("webkit").new_page(viewport={"width": 320, "height": 800}, reduced_motion="no-preference")
+    try:
+        for _ in range(2):
+            page.goto(base + "about.html")
+            page.wait_for_function(SETTLED)
+            page.locator('main a[href*="projects/"]').first.click()
+            page.wait_for_function(SETTLED)
+            page.wait_for_url("**/projects/**")
+            expect(page.locator("h1")).to_be_visible()
+    finally:
+        if not page.is_closed():
+            page.close()
+
+
+def test_home_buttons_arrive_one_after_another(site):
+    """The hero buttons follow the page's entrance in reading order, and rest exactly where they belong."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion="no-preference")
+    try:
+        page.add_init_script("""new MutationObserver(() => { if (window.__delays || !document.querySelector('.page.is-entered')) return;
+            window.__delays = [...document.querySelectorAll('.hero .btn')].map(b => b.getAnimations()
+              .filter(a => a.animationName).map(a => a.effect.getTiming().delay)).flat();
+          }).observe(document, {subtree: true, attributes: true, attributeFilter: ['class']});""")
+        page.goto(base + "index.html")
+        page.wait_for_function("window.__delays")
+        delays = page.evaluate("window.__delays")
+        assert len(delays) == 3 and delays == sorted(set(delays)), delays
+        page.wait_for_function("!document.querySelector('.is-entered')")
+        assert page.evaluate("[...document.querySelectorAll('.hero .btn')].map(b => getComputedStyle(b).translate)") == ["none"] * 3
     finally:
         page.close()
 
@@ -6100,7 +6488,7 @@ def test_a_room_overtaken_while_its_notes_are_read_can_be_opened_again(site, end
         expect(page.locator(".rotunda.walking .walk-view")).to_be_visible(timeout=ROOM_OPENS)
         assert dialog.get_attribute("data-space") == "0"
         # One view is alive, and nothing was left behind.
-        assert page.evaluate("window.__gl.made - window.__gl.lost") == 1
+        page.wait_for_function("window.__gl.alive() === 1", timeout=5000)
     finally:
         page.close()
 
@@ -6943,13 +7331,22 @@ def test_walk_short_steps_and_independent_controls(site, touch):
 # Counts the WebGL 2 contexts the page makes and the ones it gives back.
 # Each canvas is held: one the page has let go of can be freed before its "lost" event is due, and then none comes.
 GL_CONTEXTS = """(() => {
-  const gl = window.__gl = { made: 0, lost: 0, held: [] };
+  // alive() counts the views that still hold anything: neither lost nor emptied. gone has the time of every deletion.
+  const gl = window.__gl = { made: 0, lost: 0, held: [], gone: [], things: new Map(),
+    alive: () => [...gl.things].filter(([ctx, own]) => !ctx.isContextLost() && own.size).length };
+  const view = WebGL2RenderingContext.prototype;
+  for (const kind of ["Texture", "Buffer", "Framebuffer", "Renderbuffer", "VertexArray", "Program", "Shader"]) {
+    const make = view["create" + kind], drop = view["delete" + kind];
+    view["create" + kind] = function(...how) { const thing = make.apply(this, how); if (thing) gl.things.get(this)?.add(thing); return thing; };
+    view["delete" + kind] = function(thing) { if (gl.things.get(this)?.delete(thing)) gl.gone.push(performance.now()); return drop.call(this, thing); };
+  }
   const get = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function(kind, options) {
     const fresh = !this.__counted, ctx = get.call(this, kind, options);
     if (ctx && kind === "webgl2" && fresh) {
       this.__counted = true;
       gl.made++;
+      gl.things.set(ctx, new Set());
       gl.held.push(this);
       this.addEventListener("webglcontextlost", () => gl.lost++);
     }
@@ -6960,7 +7357,7 @@ GL_CONTEXTS = """(() => {
 
 @pytest.mark.parametrize("failure", ["closed mid-download", "missing mesh"])
 def test_an_abandoned_or_failed_3d_start_gives_back_its_gpu_context(site, failure):
-    """A walk that never starts releases its GPU context at once, so retries cannot pile them up."""
+    """A walk that never starts hands back all it made on the GPU, so retries cannot pile up, and forces no context loss."""
     browser, base = site
     page = browser.new_page(reduced_motion="reduce")
     held = []
@@ -6980,7 +7377,7 @@ def test_an_abandoned_or_failed_3d_start_gives_back_its_gpu_context(site, failur
             expect(page.locator(".rotunda")).to_be_hidden()
         else:
             expect(page.locator(".caption")).to_contain_text("did not load")
-        page.wait_for_function("window.__gl.lost === 1")
+        page.wait_for_function("window.__gl.alive() === 0 && window.__gl.gone.length > 0")
         if failure == "closed mid-download":
             page.unroute("**/rotunda.bin*")
             for route in held:
@@ -6989,7 +7386,7 @@ def test_an_abandoned_or_failed_3d_start_gives_back_its_gpu_context(site, failur
             page.locator(".museum-entry").click()
             page.locator(".walk").click()
             expect(page.locator(".walk-view")).to_be_visible(timeout=ROOM_OPENS)
-            assert page.evaluate("[window.__gl.made, window.__gl.lost]") == [2, 1]
+            assert page.evaluate("[window.__gl.made, window.__gl.alive(), window.__gl.lost]") == [2, 1, 0]
     finally:
         page.close()
 
@@ -7685,13 +8082,46 @@ def test_museum_gives_everything_back(site):
         assert page.evaluate("(c => [c.width, c.height])(document.querySelector('.walk-view'))") == [1, 1]
         page.clock.run_for(61000)
         assert page.evaluate("[document.querySelectorAll('.walk-view').length, document.querySelectorAll('.compass').length, workers]") == [0, 0, 0]
-        # Two contexts were taken away above. The last one is handed back, not left for the browser to find.
-        page.wait_for_function("__gl.made === 3 && __gl.lost === 3", timeout=5000)
+        # Two contexts were taken away above. The last one is emptied, and never forced to be lost.
+        assert page.evaluate("[__gl.made, __gl.lost, __gl.alive()]") == [3, 2, 0]
         # And it all comes back.
         page.locator(".museum-entry").click()
         expect(dialog.locator(".aquarium")).to_be_enabled(timeout=ROOM_OPENS)
         dialog.locator(".aquarium").click()
         expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("engine", ["chromium", "webkit"])
+def test_leaving_the_museum_never_shocks_the_graphics_driver(site, engines, engine):
+    """A minute after a guest left, the 3D view went in one instant by a forced context loss, and a phone restarted at that
+    moment. Now it is deleted a few objects a frame, and the page asks for no context loss."""
+    _, base = site
+    page = engines(engine).new_page(viewport={"width": 393, "height": 760}, reduced_motion="reduce")
+    page.add_init_script(GL_CONTEXTS)
+    try:
+        page.clock.install()
+        dialog = _open_museum(page, base)
+        dialog.locator(".walk").click()
+        expect(page.locator(".rotunda.walking .walk-view")).to_be_visible(timeout=ROOM_OPENS)
+        dialog.locator(".leave").click()
+        expect(dialog).to_be_hidden()
+        page.wait_for_function("document.querySelector('.walk-view').width === 1", timeout=5000)
+        # For a minute it waits for the visitor to come back.
+        page.clock.run_for(55000)
+        held = page.evaluate("[...__gl.things.values()][0].size")
+        assert held > 50 and page.evaluate("__gl.alive()") == 1
+        page.evaluate("__gl.gone.length = 0")
+        page.clock.run_for(10000)
+        after = page.evaluate("""() => { const frames = {}; for (const t of __gl.gone) frames[t] = (frames[t] || 0) + 1;
+            return { alive: __gl.alive(), lost: __gl.lost, gone: __gl.gone.length, most: Math.max(0, ...Object.values(frames)) }; }""")
+        assert after["alive"] == 0 and after["lost"] == 0 and after["gone"] == held, (held, after)
+        assert after["most"] <= 4, after
+        # The museum's buttons outlive the view. One that still answered to it would keep all of it in memory.
+        assert page.evaluate("""() => [...document.querySelectorAll('.pause-reef, .feed, .begin, .sail, .gaze, .rest, .species, [data-walk]')]
+            .filter(b => ['onclick', 'onpointerdown', 'onpointermove', 'onpointerup', 'onpointercancel', 'onlostpointercapture'].some(on => b[on]))
+            .map(b => b.className || b.dataset.walk)""") == []
     finally:
         page.close()
 

@@ -86,7 +86,7 @@ Parts of the capstone, a pilot study, smaller projects and work that has no resu
 - **Education:** Master of Science (M.S.), Psychology: Data Science in Human Behavior, UW–Madison (Dec 2026): a psychology master's with a heavy data science concentration. B.S. Psychology, UW–Parkside (2020–2025).
 - **Now:** building services at UW–Madison Recreation & Wellbeing, and driver and logistics work at Avis Budget Group, both in Madison.
 - **Research:** undergraduate researcher in a cognitive neuroscience lab at UW–Parkside (2024–2025), working with EEG and presenting at the 2025 Midwestern Psychological Association conference.
-- **Before that:** logistics coordinator at Meijer Distribution (2020–2025), promoted from Retail Loader.
+- **Before that:** individual contributor at Meijer Distribution (July 2020 – January 2026), up from Warehouse Associate and Retail Loader.
 
 ## How this repository is built
 

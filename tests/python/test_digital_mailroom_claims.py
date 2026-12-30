@@ -44,7 +44,7 @@ class DigitalMailroomPackageCountTests(unittest.TestCase):
                      "Five Python packages: the LangGraph routing pipeline"):
             self.assertIn(text, study)
         self.assertRegex(study, r"\b5 Python packages: routing pipeline|\b5\s+Python packages\b")
-        self.assertIn("5 Python packages address document-intelligence problems", visible_text(checks.DOCS / "resume.html"))
+        self.assertIn("LangGraph pipeline, one of the project’s 5 Python packages", visible_text(checks.DOCS / "resume.html"))
 
     def test_readme_and_both_project_cards_say_five_packages(self):
         readme = (checks.ROOT / "README.md").read_text(encoding="utf-8")

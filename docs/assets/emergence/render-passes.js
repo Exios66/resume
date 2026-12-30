@@ -46,6 +46,46 @@ export function compile(gl, vertex, fragment) {
   return program;
 }
 
+// Keeps a list of what is made on this context, and returns the way to hand it all back: a few objects a frame, and
+// only while the page is on screen, since a hidden page has no frames. WEBGL_lose_context is not for this. It stands
+// for a graphics failure, and takes everything from the driver in one instant; a phone restarted at that moment.
+// The emptied context is left to the browser, which collects it with its canvas.
+export function returnable(gl) {
+  // Framebuffers and renderbuffers first: a texture is only let go of once nothing it is attached to is left.
+  const made = ["Framebuffer","Renderbuffer","Texture","VertexArray","Buffer","Program","Shader"].map(kind => {
+    const things = new Set(), make = gl["create"+kind], drop = gl["delete"+kind];
+    gl["create"+kind] = (...how) => {
+      const thing = make.apply(gl,how);
+      if (thing) things.add(thing);
+      return thing;
+    };
+    gl["delete"+kind] = thing => {
+      things.delete(thing);
+      drop.call(gl,thing);
+    };
+    return { things, drop:gl["delete"+kind] };
+  });
+  function some() {
+    if (gl.isContextLost()) return;
+    let left = 4;
+    for (const { things, drop } of made) for (const thing of things) {
+      if (!left--) {
+        gl.flush();
+        return void requestAnimationFrame(some);
+      }
+      drop(thing);
+    }
+    gl.flush();
+  }
+  return () => {
+    if (gl.isContextLost()) return;
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    gl.bindVertexArray(null);
+    gl.useProgram(null);
+    requestAnimationFrame(some);
+  };
+}
+
 function attachment(gl,unit,depth,width,height,filter=gl.NEAREST) {
   const tex=gl.createTexture();
   gl.activeTexture(gl.TEXTURE0+unit);

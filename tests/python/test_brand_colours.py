@@ -4,7 +4,8 @@ import re
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs"
-CSS = (DOCS / "styles.css").read_text(encoding="utf-8")
+# test_qa_fixes.py holds the published copy to this source.
+CSS = re.sub(r"/\*.*?\*/", "", (ROOT / "styles.css").read_text(encoding="utf-8"), flags=re.S)
 
 
 def rules(selector):

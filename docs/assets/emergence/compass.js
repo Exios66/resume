@@ -1,14 +1,14 @@
 // The compass: a small plan of the space a visitor is in, which opens in place without leaving the walk.
-import { spaces, limits, routes } from "./rooms.js?v=0c446caf18";
-import { bays, tour } from "./bays.js?v=05c8c8a9c7";
+import { spaces, limits, routes } from "./rooms.js?v=5e6208d1d9";
+import { bays, tour } from "./bays.js?v=dd9eff7aa2";
 import { lectern } from "./lectern.js?v=c7a4c69dfb";
 import { gardenChart, pond } from "./garden.js?v=6d4d5ddd22";
-import { visitors } from "./pond.js?v=f703b62e87";
-import { firsts, swimmers } from "./reef.js?v=3a8ef2fdd2";
+import { visitors } from "./pond.js?v=a116b2701a";
+import { firsts, swimmers } from "./reef.js?v=f98e208000";
 import { tank, dome, decks, alcoves, columns, columnRadius, bathysphere } from "./aquarium.js?v=87ae608a10";
 import { wall, desk } from "./mailroom.js?v=85c1ba6bd2";
-import { helm } from "./helm.js?v=4f09cf724a";
-import { lift, ring } from "./lift.js?v=9e132da968";
+import { helm } from "./helm.js?v=395b1e833a";
+import { lift, ring } from "./lift.js?v=8f4bf0d0a8";
 import { room as sky, projector, desk as controls, seats } from "./planetarium.js?v=1c6785ae5a";
 import { hall as mirrored, bays as glasses, side, ends, figure, plinths, seats as settles } from "./mirrors.js?v=2eefd1524c";
 import { hall as baths, pool, alcoves as nooks, piers, pierRadius, desk as station, outOf } from "./poolroom.js?v=2bc5cae8ca";
