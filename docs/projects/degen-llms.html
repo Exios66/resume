@@ -166,7 +166,7 @@ ul.task-list li input[type="checkbox"] {
 <h2 id="what-i-built">What I built</h2>
 <ul>
 <li><strong>One wallet.</strong> A single chip wallet is the source of truth. There are five save slots. The CLI saves to a per-user directory and the browser saves to localStorage. The web save is version 8, and a test loads a version 8 web save with RPG state in the CLI.</li>
-<li><strong>Content.</strong> Eight floors, 37 slot machines, 337 sports scenarios, 204 prediction scenarios and 744 futures and options contracts, kept as data files.</li>
+<li><strong>Content as data.</strong> The slot machines, the contracts, 337 sports scenarios and 204 prediction scenarios are all data files.</li>
 <li><strong>A resort clock.</strong> One clock module turns two real hours into one in-game day.</li>
 <li><strong>Exact slot maths.</strong> The slot module can compute a machine’s return by listing every three-reel combination instead of simulating spins.</li>
 <li><strong>Checks.</strong> CI runs pytest on Python 3.11. On Node 22 it runs a check that every browser module import resolves, the browser smoke test, and all 18 Node smoke and regression scripts.</li>
@@ -184,9 +184,9 @@ ul.task-list li input[type="checkbox"] {
 <figcaption>The table games menu: blackjack, hold’em, roulette and craps, each with a minimum bet.</figcaption>
 </figure>
 </div>
-<p>Both screens come from the current web terminal (commit 80399bf on main), opened as a guest. The floor has grown from the five venues in my earlier captures to eight.</p>
+<p>Both screens come from the web terminal at commit 80399bf, opened as a guest.</p>
 <div class="caveat">
-<p><strong>Heads up.</strong> The slot machines pay more than they take on purpose. A test pins one machine’s return between 155% and 185%, and exact enumeration over all 37 machines puts every one above 100% in the base game (about 168% at the low end). That is a satire economy, not realistic casino odds, and it should not be used to learn how real slots behave.</p>
+<p><strong>Heads up.</strong> The slot machines pay more than they take on purpose. A test pins one machine’s return between 155% and 185%, and exact enumeration over all 37 machines puts every one above 100% in the base game (about 168% at the low end). Do not use it to learn how real slots behave.</p>
 </div>
 <h2 id="what-i-learned">What I learned</h2>
 <ul>

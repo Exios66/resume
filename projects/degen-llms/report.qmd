@@ -22,7 +22,7 @@ image-alt: "The Mandalay Bay project motif"
 
 ## Summary
 
-The Mandalay Bay is a satirical choose-your-adventure resort and casino simulator with one chip wallet. It runs as a Python command-line program, as a browser terminal and as a Phaser pixel-art overworld. The repository is named degen-llms as a joke. There is no language model in it. It is a systems project: one economy, three front ends, a save format that crosses them, and tests around the parts most likely to drift.
+The Mandalay Bay is a satirical choose-your-adventure resort and casino simulator with one chip wallet. It runs as a Python command-line program, as a browser terminal and as a Phaser pixel-art overworld. The repository is named degen-llms as a joke. There is no language model in it.
 
 It is satire. Chips are fictional, no real money is involved, and it is not affiliated with MGM Resorts International or the real Mandalay Bay.
 
@@ -62,20 +62,20 @@ By line count (`wc`, blank lines included) `docs/js` holds about 33k lines of Ja
 
 The core table games and slots use a cryptographically secure generator. In Python that is a `secrets.SystemRandom` singleton, with Fisher–Yates shuffles for decks. In the browser the game modules draw from `crypto.getRandomValues`. A seeded generator is injected only in tests, so those tests are repeatable.
 
-One gap: the repository documentation says gameplay never uses `Math.random`, and that is not true. I grepped `docs/js` and `docs/rpg/js` and found 30 calls in 14 files. Several side-venue rolls that change chips or rewards still use it: the tip-back roll and amounts in the Gentleman's Club (`gentlemans-club.js`), the bar encounter roll (`bar.js`), dining encounters (`dining.js`) and the pit top-up perk (`rewards-perks.js`). The arcade cabinets, the Strip Drive game and the rhythm overlay use it for spawns and sequences. The rest is cosmetic: dealer quips, message ids, effects and animation timing. The claim is wrong as written.
+One gap: the repository documentation says gameplay never uses `Math.random`, and that is not true. I grepped `docs/js` and `docs/rpg/js` and found 30 calls in 14 files. Several side-venue rolls that change chips or rewards still use it: the tip-back roll and amounts in the Gentleman's Club (`gentlemans-club.js`), the bar encounter roll (`bar.js`), dining encounters (`dining.js`) and the pit top-up perk (`rewards-perks.js`). The arcade cabinets, the Strip Drive game and the rhythm overlay use it for spawns and sequences. The rest is cosmetic: dealer quips, message ids, effects and animation timing.
 
 ### Exact slot returns
 
 `estimate_base_game_rtp` in `mandalay_bay/activities/slots.py` does not simulate spins. It loops over every combination of symbols on the three reels. It multiplies the three symbol probabilities, runs the real payout function on that combination and sums probability times win. It returns the return to player and the hit frequency, excluding progressives. The result is exact, so a test can assert on it with no tolerance for sampling noise.
 
-The numbers are not realistic. A test named for the parody machine `fortune` pins its return between 155% and 185%, with a hit frequency of at least 28%. I also ran the estimator over all 37 machines in the catalog. Every one returns more than 100% in the base game: the lowest are `fortune` and `high_roller` at about 168%, and the highest is a salon machine at about 1,049%. Hit frequency ranges from about 4% to about 36%. These machines pay the player on average. That is the satire. Nothing here models real casino odds.
+The numbers are not realistic. A test named for the parody machine `fortune` pins its return between 155% and 185%, with a hit frequency of at least 28%. I also ran the estimator over all 37 machines in the catalog. Every one returns more than 100% in the base game: the lowest are `fortune` and `high_roller` at about 168%, and the highest is a salon machine at about 1,049%. Hit frequency ranges from about 4% to about 36%. These machines pay the player on average; that is the satire.
 
 ## Iteration history
 
 The changelog runs from 1.1.0 (2026-07-26) to 1.2.2 (2026-08-26). Merge history at the 30 October 2026 snapshot reaches the 160s, and the source changelog does not yet describe the later merges. I did not count commits.
 
 ::: {.timeline}
-- **1.1.0, 2026-07-26** — Trading Floor with 744 stored contracts, 337 sports events and 204 prediction scenarios, Arcade Alley cabinets, Vegas Strip Drive, craps and a lottery counter, and the walkable Strip overworld in the RPG. Rewards tier thresholds aligned to the docs: saves keep their lifetime totals and the tier is recomputed, so a player who had maxed the old ladder can drop until they wager more. Valet garage exit softlock fixed.
+- **1.1.0, 2026-07-26** — Trading Floor with 744 stored contracts, 337 sports events and 204 prediction scenarios, Arcade Alley cabinets, Vegas Strip Drive, craps and a lottery counter, and the walkable Strip overworld in the RPG. Rewards tier thresholds aligned to the docs: saves keep their lifetime totals and the tier is recomputed, so a player who had maxed the old ladder can drop until they wager more. A softlock at the valet garage exit was fixed with wayfinding signs, path ramps and an interactive keys desk.
 - **1.2.0, 2026-07-27** — Gentleman's Club, resort dining and first-person bar overlays, the Mandalay Beach pool overlay, Strip Ride to away casinos, Rewards Phone audio and the Shoppes expansion. Fixes include the module cache bug, the slot redraw bug, tier gate syncing and a Strip Ride blank-screen crash (missing `menuBtn` helper).
 - **1.2.1, 2026-07-27** — Distinct accent colors and table skins for the away-casino menus (Luxor, Excalibur, Bellagio, Circa), plus documentation parity.
 - **1.2.2, 2026-08-26** — Python CLI parity for gambling, including text-mode Arcade Alley and the 37-machine slots catalog, and an Arcade Alley redeem shop whose perks feed the casino (a free-spin voucher, a welcome-drink refill). Fixes from a web-terminal casino audit (pending refunds on leave, in-flight slot and roulette spins) and from a pass over RPG hosted games and overlays, and a second `menuBtn` crash fix in the strip-limo screen.
@@ -85,7 +85,6 @@ The changelog runs from 1.1.0 (2026-07-26) to 1.2.2 (2026-08-26). Merge history 
 
 - **Module cache skew.** The casino boot path loaded `venues.js` more than once because of ES-module cache skew, which duplicated its instances. The changelog lists it as fixed. I did not trace the fix itself.
 - **Slot redraw.** The slot screen replaced the whole page every 90 ms while the reels spun, which glitched the spin. It now updates the reels in place.
-- **Valet garage softlock.** The changelog describes a softlock when leaving the valet garage. It was fixed with wayfinding signs, path ramps and an interactive keys desk.
 
 ## Results
 
@@ -101,21 +100,17 @@ I ran pytest and the Node scripts on `main` at `80399bf` on 26 November 2026; ev
 | Node smoke and regression scripts | 18 passed (13 smoke, 5 regression) | `scripts/smoke-test-*.mjs`, `scripts/test-*-regressions.mjs`, same run |
 | Browser smoke test | 1 script, not run here | `scripts/smoke-test-web.py` |
 
-CI (`.github/workflows/checks.yml`) runs pytest on Python 3.11. A second job runs on Node 22: a validation that every import under `docs/js` resolves, the browser smoke test, and all 18 Node scripts (13 smoke, 5 regression).
+CI (`.github/workflows/checks.yml`) runs pytest on Python 3.11. A second job runs on Node 22: a validation that every import under `docs/js` resolves, the browser smoke test, and all 18 Node scripts.
 
 `tests/test_save_version_migration.py` covers a version 3 save with no rewards state, version 7 tier fields, and a version 8 web save with an `rpg` block loading in the CLI.
 
 ## Figures
 
-![The terminal front page on a guest visit, with floor chips and the venues on the floor today.](figures/casino-floor.jpg){.fig fig-alt="A dark browser terminal page titled The Mandalay Bay with a floor chip balance of 1,000 and a list of eight venues: Table Games, Slot Machines, Lottery Counter, Sports Book, Trading Floor, Arcade Alley, Racing Pavilion and Equestrian Arena." width="100%"}
-
-![The table games menu.](figures/table-games.jpg){.fig fig-alt="A terminal menu headed Table Games listing Mandalay Blackjack, Mandalay Hold'em, Mandalay Roulette and Mandalay Craps, each with a minimum bet and a one-line description." width="100%"}
-
 ![The slot machines menu. Its blurb says "nearly 1,000 reel games"; the catalog in the data holds 37 machines.](figures/slot-machines.jpg){.fig fig-alt="A terminal menu headed Slot Machines with one entry, Mandalay BaySlots, minimum 1 chip, described as nearly 1,000 reel games from penny slots to high-limit progressives, and a Back option." width="100%"}
 
 ![The sports book menu. Its blurb says "125-plus" scenarios, which is true but low: the data hold 337 sports scenarios and 204 prediction scenarios.](figures/sportsbook.jpg){.fig fig-alt="A terminal menu headed Sports Book with one entry, Mandalay Sportsbook, minimum 10 chips, described as 125-plus stored sports scenarios and prediction markets with moneyline, spread, totals, props, parlays and futures, and a Back option." width="100%"}
 
-These screenshots come from the current web terminal (commit 80399bf on main), opened as a guest. One menu blurb contradicts the data: the slot screen says "nearly 1,000 reel games" against a 37-machine catalog. The sports book's "125-plus" scenarios is true but undercounts the 337 sports and 204 prediction scenarios. The counts in the tables on this page come from the data files.
+Both come from the web terminal at commit 80399bf, opened as a guest. The [case study](../degen-llms.qmd#results) shows the front page and the table games. The counts on this page come from the data files, not the menus.
 
 ## Reproducibility
 
@@ -134,7 +129,6 @@ The browser terminal is static files in `docs/`, so any static host can serve it
 - **Tests near the economy.** Wallet, rewards, saves, hotel, sportsbook, lottery and slots each have their own test file.
 - **Import validation.** A script walks the browser modules and fails if an import does not resolve.
 - **Tolerant saves.** The CLI accepts newer web saves instead of refusing them.
-- **No runtime dependencies in Python.** The package needs only the standard library.
 
 ## Limitations and next steps
 
@@ -142,8 +136,6 @@ The browser terminal is static files in `docs/`, so any static host can serve it
 - Package metadata says version 1.0.0 while the changelog is at 1.2.2.
 - The Pages deploy is manual from the `gh-pages` branch, so the live demo can lag `main`.
 - Blackjack rule tests are small: `test_rules.py` has 9 tests and `test_hand.py` has 8.
-- Slot returns are parody numbers, not realistic odds.
-- The `Math.random` calls in side-venue code (tips, bar, dining, rewards perk), described above, are a known gap against the project's own claim.
 - Python and the browser each implement the rules, so they can drift. The shared save schema and tests reduce that risk but do not remove it.
 
 :::

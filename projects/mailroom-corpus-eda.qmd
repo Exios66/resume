@@ -52,7 +52,7 @@ Assembling the pieces is the smaller job. The harder part is being able to say, 
 
 {{< include ../partials/diagrams/_mailroom-corpus-eda.qmd >}}
 
-The dataset is built once from public sources, and then the repository audits the published result. Every phase works from the published data, downloaded from the Hugging Face Hub, and recomputes its numbers, so the report is a check on the dataset and not a description of it.
+The dataset is built once from public sources, and then the repository audits the published result. Every phase works from the published data, downloaded from the Hugging Face Hub, and recomputes its numbers.
 
 The design rule that shaped the most work is label separation. The main configuration a model reads has four columns: a filename, the document text, a prompt and a metadata blob. It has no label column. All ground truth lives in a second configuration that is joined on filename. A model working on the first configuration cannot see an expected class, an intent or a clause annotation.
 
@@ -79,19 +79,11 @@ Documents per class, with each class's subclasses and test documents in the tabl
 | Merger agreement | 152 | 5 | 17 | 11.2% |
 :::
 
-The corpus is imbalanced, and the audit says so plainly. The largest class is 7.2 times the smallest. At the level of the 55 strata the ratio is 557, because one merger-agreement stratum has a single document. The split rule puts a document in the test set when the md5 of its filename modulo 10 is zero, which is reproducible but not stratified. Ten strata end up with no test documents.
+The corpus is imbalanced. The largest class is 7.2 times the smallest. At the level of the 55 strata the ratio is 557, because one merger-agreement stratum has a single document. The split rule puts a document in the test set when the md5 of its filename modulo 10 is zero, which is reproducible but not stratified.
 
 The hash gives every file the same one-in-ten chance, so across a whole class the test share stays near 10%, from 8.5% (correspondence) to 11.2% (merger agreements). Small strata get no such averaging: by stratum the share runs from 0% to 23.5%, and the ten strata with no test document hold 103 documents between them, none more than 24.
 
-::: {.chart kind="bars" title="The 55 strata grouped by their share of documents in the test split" label="Test share" value="Strata" min="0" max="20"}
-| Test share | Strata | Documents |
-| --- | ---: | ---: |
-| None (0%) | 10 | 103 |
-| Above 0%, under 5% | 4 | 190 |
-| 5% to under 10% | 13 | 1,300 |
-| 10% to under 15% | 19 | 1,424 |
-| 15% or more | 9 | 285 |
-:::
+The [technical report](mailroom-corpus-eda/report.qmd#split-rule-and-determinism) charts all 55 strata by test share.
 
 ::: {.caveat}
 **Heads up.** The dataset is built for evaluating a mailroom pipeline. It is not a training set, and its 90/10 split is a way to sample reproducibly, not a train and test design. The 91 SEC EDGAR contracts have no clause annotations. The Enron emails are real messages from named people, so I handle them conservatively, and any use of them should too.
@@ -100,9 +92,8 @@ The hash gives every file the same one-in-ten chance, so across a whole class th
 ## What I learned
 
 - Once a dataset has several sources, provenance is part of the data. Recording how each label was made turned "this is 100% filled" into a claim I could check.
-- A published report can be wrong without anything crashing. After I moved a count out of the blind metadata to stop it leaking, the audit kept reading the old location and reported 0 of 152 consistent. It had been checking the wrong place, not finding a bug in the data. I fixed the audit and added a test.
-- Deterministic builds pay for themselves. Because a rebuild gives the same bytes, a change that should not touch any row is something I can prove, not something I hope.
-- Public sources need unglamorous work: checking licenses, handling odd characters, and writing down the known gaps instead of hiding them.
+- A published report can be wrong without anything crashing. After I moved a count out of the blind metadata to stop it leaking, the audit kept reading the old location and reported 0 of 152 consistent. The data was fine; the audit was looking in the wrong place. I fixed the audit and added a test.
+- Because a rebuild gives the same bytes, I can prove that a change touched no row.
 
 ## Cite the dataset {#dataset-citation}
 

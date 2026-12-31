@@ -272,10 +272,12 @@ class PortfolioAdditionTests(unittest.TestCase):
                 text = " ".join(re.sub(r"<[^>]+>", " ", html).split())
                 for row in ("Insurance claim 1,100 6 114 10.4%", "Correspondence 1,000 8 85 8.5%",
                             "Contract 600 26 60 10.0%", "Corporate record 450 10 47 10.4%",
-                            "Merger agreement 152 5 17 11.2%", "None (0%) 10 103",
-                            "Above 0%, under 5% 4 190", "5% to under 10% 13 1,300",
-                            "10% to under 15% 19 1,424", "15% or more 9 285"):
+                            "Merger agreement 152 5 17 11.2%"):
                     self.assertIn(row, text)
+                # The report charts the 55 strata; the case study states the range and links to it.
+                for row in ("None (0%) 10 103", "Above 0%, under 5% 4 190", "5% to under 10% 13 1,300",
+                            "10% to under 15% 19 1,424", "15% or more 9 285"):
+                    (self.assertIn if name.endswith("report.html") else self.assertNotIn)(row, text)
                 self.assertIn("aed8481", text)
                 self.assertIn("from 0% to 23.5%", text)
         self.assertFalse((checks.ROOT / "projects/mailroom-corpus-eda/figures").exists())

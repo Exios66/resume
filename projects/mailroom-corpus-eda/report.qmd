@@ -24,9 +24,9 @@ For the versioned corpus reference and source-license context, see [Cite the dat
 
 ## Summary
 
-Mailroom Corpus EDA is the audit and publishing repository for the mailroom dataset, a corpus of 3,302 legal and insurance documents in five classes and 55 strata. The repository downloads the published dataset, checks its structure and provenance, measures its composition and draws 30 static and 18 interactive figures (at aed84818; `main` has since added label-quality figures). It also audits correspondence intent coverage and holds the helpers that build and publish new revisions to the Hugging Face Hub. This report describes the Hub tag `v9.2`. At [aed84818](https://github.com/Exios66/Mailroom-Corpus-EDA/tree/aed84818ac8a), checked 19 November 2026, the README still named `v9.2`, but the loader code already pinned `v9.3`; by December 2026 the README and citation file name `v9.3` too. The revision table below records a later label-only `v9.3`; that row was not re-checked against the Hub for this update. The dataset changelog stages a `v9.4` that removes ten duplicate documents (3,302 to 3,292 rows): nine exact copies and one near-duplicate that leaked from train into test. The tables in this report still include them.
+Mailroom Corpus EDA is the audit and publishing repository for the mailroom dataset, a corpus of 3,302 legal and insurance documents in five classes and 55 strata. The repository downloads the published dataset, checks its structure and provenance, measures its composition and draws 30 static and 18 interactive figures (at aed84818; `main` has since added label-quality figures). It also audits correspondence intent coverage and holds the helpers that build and publish new revisions to the Hugging Face Hub. This report describes the Hub tag `v9.2`. The README and citation file have since moved to the label-only `v9.3`, whose row in the revision table was not re-checked against the Hub. The dataset changelog stages a `v9.4` that removes ten duplicate documents (3,302 to 3,292 rows): nine exact copies and one near-duplicate that leaked from train into test. The tables here still include them.
 
-It is an evaluation and ingress-simulation corpus for the mailroom projects. It is not a training set, and the report says where that matters.
+It is an evaluation and ingress-simulation corpus for the mailroom projects, not a training set.
 
 ## System and data
 
@@ -180,7 +180,7 @@ None of v9.1, v9.2 or v9.3 added or removed a document, or changed an identifier
 
 ### An audit that was wrong
 
-After the v9.1 change moved the MAUD count to the ground-truth side, the integrity audit kept reading it from the blind metadata. It regenerated its report without error and printed a count-consistency result of 0 of 152. Nothing was wrong with the data. The audit was looking in the old place. The v9.2 revision reads the ground-truth count, restores the correct 152 of 152, and pins the case with a regression test.
+After the v9.1 change moved the MAUD count to the ground-truth side, the integrity audit kept reading it from the blind metadata. It regenerated its report without error and printed a count-consistency result of 0 of 152. Nothing was wrong with the data. The v9.2 revision reads the ground-truth count, restores the correct 152 of 152, and pins the case with a regression test.
 
 ## Tests
 
@@ -188,12 +188,9 @@ I re-ran the suite on `main` at `aed8481` on 26 November 2026, with the pinned r
 
 ## Limitations
 
-- **Evaluation corpus, not a training set.** The 90/10 split is for reproducible sampling and is not stratified, so ten strata have no test documents.
-- **Imbalance.** The largest stratum is 557 times the smallest, so any per-stratum score is noisy for the small ones.
+- **Small strata.** The split is not stratified and ten strata have no test documents, so any score on a small stratum is noisy or missing.
 - **No clause annotations on 91 contracts.** The SEC EDGAR exhibits were never annotated.
 - **Provenance mix.** 637 intents come from a zero-shot model pass and 1,100 insurance labels are synthetic, so results on those rows describe the labeling method as much as the documents.
-- **Personal data.** The Enron emails are real messages from named people.
-- **Token counts are a heuristic.** Characters divided by four will differ from a real tokenizer.
 - **Continuous integration is a placeholder.** The repository's own workflow prints a message and does not run the tests, so a regression would not be caught automatically.
 
 ## Reproduce

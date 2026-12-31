@@ -86,8 +86,7 @@ Ships float by pressure integration. For each moment, the simulation sums the wa
 
 ## What I learned
 
-- Putting the sea's recipe in one place, then reading it from both the CPU and the GPU, made disagreements easy to find and fix.
-- A test that fails when the two sides disagree is worth more than careful reading.
+- Reading the sea's recipe from one place on both the CPU and the GPU, with a test that fails when they disagree, was worth more than careful reading.
 - Writing down what a model does not cover, and warning the user when they leave its range, is part of the physics.
 - Accessibility checks in the browser tests caught issues I would not have found by eye.
 

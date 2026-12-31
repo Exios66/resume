@@ -61,7 +61,7 @@ The pixel RPG follows one rule: it never rebuilds a game screen. Each screen is 
 ## What I built
 
 - **One wallet.** A single chip wallet is the source of truth. There are five save slots. The CLI saves to a per-user directory and the browser saves to localStorage. The web save is version 8, and a test loads a version 8 web save with RPG state in the CLI.
-- **Content.** Eight floors, 37 slot machines, 337 sports scenarios, 204 prediction scenarios and 744 futures and options contracts, kept as data files.
+- **Content as data.** The slot machines, the contracts, 337 sports scenarios and 204 prediction scenarios are all data files.
 - **A resort clock.** One clock module turns two real hours into one in-game day.
 - **Exact slot maths.** The slot module can compute a machine's return by listing every three-reel combination instead of simulating spins.
 - **Checks.** CI runs pytest on Python 3.11. On Node 22 it runs a check that every browser module import resolves, the browser smoke test, and all 18 Node smoke and regression scripts.
@@ -72,10 +72,10 @@ The pixel RPG follows one rule: it never rebuilds a game screen. Each screen is 
 
 ![The table games menu: blackjack, hold'em, roulette and craps, each with a minimum bet.](degen-llms/figures/table-games.jpg){.fig fig-alt="A dark terminal menu headed Table Games listing Mandalay Blackjack and Mandalay Hold'em at a minimum of 10 chips and Mandalay Roulette and Mandalay Craps at 5, each with a one-line description, plus a Back option." width="100%"}
 
-Both screens come from the current web terminal (commit 80399bf on main), opened as a guest. The floor has grown from the five venues in my earlier captures to eight.
+Both screens come from the web terminal at commit 80399bf, opened as a guest.
 
 ::: {.caveat}
-**Heads up.** The slot machines pay more than they take on purpose. A test pins one machine's return between 155% and 185%, and exact enumeration over all 37 machines puts every one above 100% in the base game (about 168% at the low end). That is a satire economy, not realistic casino odds, and it should not be used to learn how real slots behave.
+**Heads up.** The slot machines pay more than they take on purpose. A test pins one machine's return between 155% and 185%, and exact enumeration over all 37 machines puts every one above 100% in the base game (about 168% at the low end). Do not use it to learn how real slots behave.
 :::
 
 ## What I learned

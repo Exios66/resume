@@ -165,7 +165,6 @@ ul.task-list li input[type="checkbox"] {
 <p><span class="stat-value">Byte-identical</span> <span class="stat-label">logs from two runs of the same settings on the mock model, which I checked by hashing both</span></p>
 </div>
 </div>
-<p>In short, this is a research instrument that is built and tested but not yet used. The next step is the first experiment with real models.</p>
 <h2 id="the-question">The question</h2>
 <p>Most studies of LLM agents measure one agent at a time. Many of the interesting questions are about the group. Does a shock to some members spread to the rest? Who gets blamed when a shared resource runs short? Does a rumor travel along friendships? What happens to someone a club decides to shut out?</p>
 <p><span translate="no">LLM Island</span> makes the group the unit of analysis. It is modeled on <em>Concordia Island</em>, a sandbox from Google DeepMind for evaluating the psychology of single agents (<a href="https://arxiv.org/abs/2612.16981">Cross et al., arXiv:2612.16981⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>). It is a standalone package, not a copy of that code. It keeps the paper’s core design and adds the structure a group study needs.</p>
@@ -195,7 +194,7 @@ ul.task-list li input[type="checkbox"] {
 <li><strong>Reproducible by construction.</strong> The same settings and seed on the mock model give the same logs, byte for byte. No clock time is written to them.</li>
 <li><strong>No network, no keys.</strong> The whole suite runs offline, and the fast tier must finish in 60 seconds on two cores or it fails.</li>
 </ul>
-<p>I ran the suite at commit <code translate="no">e5d48fc</code> on 15 December 2026: 2,033 passed and 1 skipped in 85 seconds. I left out the 59 browser tests of the viewer, which need a pinned Node and Playwright that I did not install. I also ran the offline example twice and confirmed that both logs hash the same.</p>
+<p>I ran the suite at commit <code translate="no">e5d48fc</code> on 15 December 2026: 2,033 passed and 1 skipped in 85 seconds. I left out the 59 browser tests of the viewer, which need a pinned Node and Playwright that I did not install.</p>
 <h2 id="status-and-limits">Status and limits</h2>
 <ul>
 <li><strong>No real-model results yet.</strong> Ten example experiments ship as settings files. The real-model ones describe 20 agents over 10 or 12 days with three seeds, and none has a published run.</li>

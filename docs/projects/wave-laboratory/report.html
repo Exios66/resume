@@ -176,7 +176,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <nav class="page-toc" aria-label="On this page"><p class="toc-label">On this page</p><ul><li><a href="#summary">Summary</a></li><li><a href="#system-and-data">System and data</a></li><li><a href="#iteration-history">Iteration history</a></li><li><a href="#results">Results</a></li><li><a href="#figures">Figures</a></li><li><a href="#reproducibility">Reproducibility</a></li><li><a href="#engineering-quality">Engineering quality</a></li><li><a href="#limitations-and-next-steps">Limitations and next steps</a></li></ul></nav>
 <h2 id="summary">Summary</h2>
 <p><span translate="no">Wave Laboratory</span> is a browser-based ocean-wave and ship-motion sandbox: it builds a sea state from oceanographic spectra, synthesises the surface with FFTs, floats 6-degree-of-freedom ships in it and records the results with virtual instruments. It is a personal project under the MIT license; its newest release is 0.3.0 (the package manifest still reads 0.1.0). It needs Node 22 or later to build and a browser with WebGL 2 to run. The conventions in <code translate="no">docs/PHYSICS.md</code> are the single source of truth for both the CPU physics and the GPU renderer; the document states that if code and file disagree, that is a bug.</p>
-<p>This is a simulation tool. It has been checked against analytic and textbook results, listed below, and not against measurements from a wave tank or sea trial.</p>
+<p>It has been checked against analytic and textbook results, listed below, and not against measurements from a wave tank or sea trial.</p>
 <h2 id="system-and-data">System and data</h2>
 <h3 id="physics-models">Physics models</h3>
 <p><strong>Linear waves.</strong> Dispersion is ω² = (g k + (σ/ρ) k³) tanh(k h), with finite depth h and surface tension σ. Dynamic pressure attenuates with depth by cosh(k(z+h)) / cosh(kh). Below the surface, pressure uses Wheeler stretching.</p>
@@ -291,18 +291,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h3 id="the-gpu-and-cpu-cross-check">The GPU and CPU cross-check</h3>
 <p>The GPU inverse-FFTs the same h₀ amplitudes the CPU uses. On each new sea the renderer reads one texel back, compares it with the CPU transform and calls <code translate="no">console.error</code> on a mismatch, which <code translate="no">e2e/app.spec.ts</code> fails on. Devices without 32-bit float render targets use half-float and skip the readback. The GPU draws only elevation and horizontal displacement; slope, Jacobian and foam are finite differences of the displaced surface, and pressure and orbital velocity stay on the CPU.</p>
 <h2 id="iteration-history">Iteration history</h2>
-<p>The current snapshot (revision 4c7354e, 24 October 2026) has 174 commits. The earlier report recorded 131 commits from 2026-10-01 to 2026-10-08; this page now uses the later count. The plan document’s status table lists what shipped in v0.1.</p>
+<p>The snapshot of 24 October 2026 (revision 4c7354e) has 174 commits. The plan document’s status table marks these as shipped in v0.1:</p>
 <div class="timeline">
 <ul>
-<li><strong>Core</strong> — tooling, schema, deterministic fixed-step core. <em>Shipped.</em></li>
-<li><strong>Ocean</strong> — spectra, wind-sea growth, spreading, four cascades, choppy displacement, regular waves, CPU reference and GPU. <em>Shipped.</em></li>
-<li><strong>Vessels</strong> — pressure integration with waterline clipping, radiation, viscous drag, propulsion, rudder and autopilot. <em>Shipped.</em></li>
-<li><strong>Damage, moorings, instruments, UI</strong> — flooding, anchors, Welch PSD, MSI, CSV export, presets, share links, phone layout. <em>Shipped.</em></li>
-<li><strong>Rendering extras</strong> — HDR post stack with bloom, underwater camera with Snell’s window. <em>Shipped.</em></li>
+<li><strong>Core</strong> — tooling, schema, deterministic fixed-step core.</li>
+<li><strong>Ocean</strong> — spectra, wind-sea growth, spreading, four cascades, choppy displacement, regular waves, CPU reference and GPU.</li>
+<li><strong>Vessels</strong> — pressure integration with waterline clipping, radiation, viscous drag, propulsion, rudder and autopilot.</li>
+<li><strong>Damage, moorings, instruments, UI</strong> — flooding, anchors, Welch PSD, MSI, CSV export, presets, share links, phone layout.</li>
+<li><strong>Rendering extras</strong> — HDR post stack with bloom, underwater camera with Snell’s window.</li>
 </ul>
 </div>
 <h2 id="results">Results</h2>
-<p>There are no benchmark numbers against external data. The evidence is the validation suite below.</p>
 <h3 id="validation-suite">Validation suite</h3>
 <p>The longer statistical checks live in <code translate="no">*.validation.ts</code> files and run with <code translate="no">pnpm validate</code> (and with <code translate="no">pnpm test</code>, which runs both projects), with a 120-second timeout per test. In the 26 November run, 40 validation tests passed in 9 files.</p>
 <table class="caption-top stack" role="table" data-prose-rows="true">
@@ -382,23 +381,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 <p>The Playwright config defines desktop Chromium at 1440 by 900, a Pixel 7 profile and an iPhone 14 viewport, so each browser test can run several times.</p>
 <h2 id="figures">Figures</h2>
-<p>The <code translate="no">overview-light</code>, <code translate="no">overview-dark</code> and <code translate="no">rogue-wave</code> captures below were made for this portfolio and predate the 9–24 October 2026 render and scenery merges. They show the interface at that point, not the current deployed build.</p>
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><a class="fig-zoom" href="figures/overview-light.jpg" title="Open full size"><img src="figures/overview-light.jpg" class="fig" loading="lazy" decoding="async" alt="The app in light theme: a container ship with a white wake on a blue-green sea, scene list on the left, sea-state panel on the right and playback controls below." width="1200" height="750"><span class="zoom-hint">Tap to open full size</span></a></p>
-<figcaption>Light theme overview with a moderate sea and a container ship.</figcaption>
-</figure>
-</div>
+<p>The <a href="../../projects/wave-laboratory.html#results">case study</a> has the rogue wave, the bloom comparison and two more underwater views. The hurricane capture predates the 9–24 October 2026 render and scenery merges.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure>
 <p><a class="fig-zoom" href="figures/overview-dark.jpg" title="Open full size"><img src="figures/overview-dark.jpg" class="fig" loading="lazy" decoding="async" alt="The app in dark theme in a hurricane. Rain streaks across a gray sea, a dark hull is faintly visible, and the sea-state panel reports an 11.23 m significant height and sea state 8." width="1200" height="750"><span class="zoom-hint">Tap to open full size</span></a></p>
 <figcaption>Dark theme hurricane preset with a tanker and a carrier.</figcaption>
-</figure>
-</div>
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><a class="fig-zoom" href="figures/rogue-wave.jpg" title="Open full size"><img src="figures/rogue-wave.jpg" class="fig" loading="lazy" decoding="async" alt="Dark theme view following a container ship through a rough sea. The side panel explains a 12 m focused crest in an 8 m significant-height sea peaking at 75 seconds." width="1200" height="750"><span class="zoom-hint">Tap to open full size</span></a></p>
-<figcaption>Rogue wave preset following a container ship.</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
@@ -409,32 +396,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a class="fig-zoom" href="figures/underwater-hull.jpg" title="Open full size"><img src="figures/underwater-hull.jpg" class="fig" loading="lazy" decoding="async" alt="A dark green hull runs diagonally across the lower left under a bright rippled surface with foam patches." width="988" height="526"><span class="zoom-hint">Tap to open full size</span></a></p>
-<figcaption>Underwater view of a hull at 6.1 m.</figcaption>
-</figure>
-</div>
-<div class="quarto-figure quarto-figure-center">
-<figure>
 <p><a class="fig-zoom" href="figures/underwater-oceanic-i.jpg" title="Open full size"><img src="figures/underwater-oceanic-i.jpg" class="fig" loading="lazy" decoding="async" alt="A dark hull edge cuts diagonally across the lower left. Above it the underside of the sea surface shows pale blue light with dark foam patches against deep blue water." width="988" height="526"><span class="zoom-hint">Tap to open full size</span></a></p>
 <figcaption>Clear oceanic water at 3.9 m.</figcaption>
-</figure>
-</div>
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><a class="fig-zoom" href="figures/underwater-coastal-9.jpg" title="Open full size"><img src="figures/underwater-coastal-9.jpg" class="fig" loading="lazy" decoding="async" alt="An entirely dark green underwater view with faint lighter and darker patches and a chart panel at lower right." width="988" height="526"><span class="zoom-hint">Tap to open full size</span></a></p>
-<figcaption>Turbid coastal water, Jerlov type 9, at 3.7 m.</figcaption>
-</figure>
-</div>
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><a class="fig-zoom" href="figures/hdr-bloom-on.jpg" title="Open full size"><img src="figures/hdr-bloom-on.jpg" class="fig" loading="lazy" decoding="async" alt="A container ship on a sunset sea with a large glowing sun and glare spreading over the ship and water." width="668" height="510"><span class="zoom-hint">Tap to open full size</span></a></p>
-<figcaption>HDR bloom on.</figcaption>
-</figure>
-</div>
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><a class="fig-zoom" href="figures/hdr-bloom-off.jpg" title="Open full size"><img src="figures/hdr-bloom-off.jpg" class="fig" loading="lazy" decoding="async" alt="The same sunset view with a smaller, crisper sun and no glow across the ship." width="668" height="510"><span class="zoom-hint">Tap to open full size</span></a></p>
-<figcaption>HDR bloom off.</figcaption>
 </figure>
 </div>
 <h2 id="reproducibility">Reproducibility</h2>

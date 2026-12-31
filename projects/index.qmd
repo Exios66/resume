@@ -75,10 +75,7 @@ Can an AI assistant be given real tools without being trusted? At a fictional in
 My capstone started with 3,302 documents, public records and synthetic insurance claims. I used them to study when a small classifier could sort incoming mail and when a larger model was worth the cost.
 
 - **The data.** [Mailroom Corpus EDA](mailroom-corpus-eda.qmd) builds the 3,302-document corpus behind Digital Mailroom, with a record of where every label came from and labels kept out of the text a model reads. Mailroom ML re-splits it by document for training.
-- **The design.** [Digital Mailroom](digital-mailroom.qmd), my master's capstone, is designed to send each document to the cheapest step that can handle it, and scores the routing by fixed rules.
-- **The model.** [Mailroom ML](mailroom-ml.qmd) trains a ModernBERT classifier whose calibrated confidence decides which documents can skip the LLM.
-- **The service.** [Mailroom Reloaded](mailroom-reloaded.qmd) rebuilds the design so that code, not a model, owns the control flow. A clean text document costs exactly two LLM calls. It has no accuracy or cost results yet.
-- **The no-training baseline.** [RVL-CDIP Classifier](rvl-cdip-classifier.qmd) asks how far a general vision LLM gets on the standard benchmark with only a prompt, and what each page costs.
+- **The service.** [Mailroom Reloaded](mailroom-reloaded.qmd) rebuilds the capstone's design so that code, not a model, owns the control flow. A clean text document costs exactly two LLM calls. It has no accuracy or cost results yet.
 :::
 
 {{< include ../partials/diagrams/_ecosystem.qmd >}}
