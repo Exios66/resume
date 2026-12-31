@@ -113,55 +113,15 @@ def test_about_signoff_fits_and_follows_site_theme(site, width, theme):
         context.close()
 
 
-@pytest.mark.parametrize("width", [320, 375, 640, 641, 844, 1199, 1200, 1280, 1920])
-def test_about_portrait_sits_beside_the_introduction(site, width):
-    """The graduation photo is whole and never covers text: over the introduction on a phone, beside it on a wider screen."""
-    browser, base = site
-    context = browser.new_context(viewport={"width": width, "height": 900}, reduced_motion="reduce")
-    page = context.new_page()
-    try:
-        page.goto(base + "about.html")
-        photo = page.get_by_role("img", name=re.compile("Jack Burleson in a black graduation cap"))
-        expect(photo).to_be_visible()
-        page.wait_for_function("(img) => img.complete && img.naturalWidth > 0", arg=photo.element_handle())
-        seen = page.evaluate("""() => {
-          const figure = document.querySelector('.about-portrait'), box = figure.getBoundingClientRect();
-          const img = figure.querySelector('img'), shown = img.getBoundingClientRect(), covered = [];
-          for (const block of document.querySelectorAll('.page > :is(h1, p), .page h2, .page h2 ~ *')) {
-            const range = document.createRange();
-            range.selectNodeContents(block);
-            for (const r of range.getClientRects())
-              if (r.width && r.left < box.right && r.right > box.left && r.top < box.bottom && r.bottom > box.top)
-                covered.push(block.textContent.slice(0, 40));
-          }
-          const text = document.createRange();
-          text.selectNodeContents(document.querySelector('.about-portrait ~ p'));
-          const lines = text.getBoundingClientRect();
-          return { covered, ratio: shown.height / shown.width, natural: img.naturalHeight / img.naturalWidth,
-            left: box.left, right: box.right, bottom: box.bottom, top: box.top, textTop: lines.top, textRight: lines.right,
-            sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth };
-        }""")
-        assert seen["covered"] == [], seen
-        assert abs(seen["ratio"] - seen["natural"]) < .02, seen
-        assert seen["left"] >= 0 and seen["right"] <= width and seen["sideways"] <= 0, seen
-        if width <= 640:
-            assert seen["textTop"] >= seen["bottom"], seen
-        else:
-            assert abs(seen["textTop"] - seen["top"]) < 12 and seen["textRight"] < seen["left"], seen
-    finally:
-        context.close()
-
-
 @pytest.mark.parametrize("path,figure,original", [
-    ("about.html", ".about-portrait", "graduation-portrait.jpg"), ("about.html", ".margin-photo", "capitol-liberty.jpg"),
-    ("about.html", ".crest-photo", "graduation-crest.jpg"), ("about.html", ".skills-photo", "graduation-whiteboard.jpg"),
-    ("about.html", ".signoff-photo", "graduation-smile.jpg"), ("index.html", ".hero-photo", "graduation-capitol.jpg"),
-    ("index.html", ".rail-photo", "capitol-dome.jpg"), ("research.html", ".poster-photo", "mpa-poster-2025.jpg")])
-@pytest.mark.parametrize("width,density", [(375, 1), (375, 2), (390, 3), (412, 2.625), (430, 3), (600, 2), (768, 1.6), (768, 2), (1139, 1),
-                                           (1280, 1), (1280, 1.25), (1280, 1.5), (1280, 2), (1280, 3)])
+    ("about.html", ".about-portrait", "graduation-portrait.jpg"), ("about.html", ".signoff-photo", "graduation-smile.jpg"),
+    ("index.html", ".hero-photo", "graduation-capitol.jpg"), ("research.html", ".lead-photo", "graduation-whiteboard.jpg"),
+    ("research.html", ".poster-photo", "mpa-poster-2025.jpg")])
+@pytest.mark.parametrize("width,density", [(375, 1), (375, 2), (390, 3), (412, 2.625), (430, 3), (600, 2), (768, 1.6), (768, 2), (1024, 2),
+                                           (1139, 1), (1280, 1), (1280, 1.25), (1280, 1.5), (1280, 2), (1280, 3)])
 def test_photographs_are_sharp_and_no_larger_than_the_screen_needs(site, path, figure, original, width, density):
-    """The owner wants full quality and quick loading: every screen gets at least one image pixel per screen pixel, never
-    the whole original in the page, and a link to the original (except on the home page, where the photos only illustrate)."""
+    """The owner wants full quality and quick loading: every screen gets the smallest copy with at least one image pixel per
+    screen pixel, counting what a trimmed frame hides, and a link to the original."""
     browser, base = site
     context = browser.new_context(viewport={"width": width, "height": 900}, device_scale_factor=density, reduced_motion="reduce")
     page = context.new_page()
@@ -170,68 +130,202 @@ def test_photographs_are_sharp_and_no_larger_than_the_screen_needs(site, path, f
         photo = page.locator(f"{figure} img")
         photo.scroll_into_view_if_needed()
         page.wait_for_function("(img) => img.complete && img.naturalWidth > 0", arg=photo.element_handle())
-        file, shown = photo.evaluate("(img) => [img.currentSrc.split('/').pop(), img.getBoundingClientRect().width]")
+        file, drawn, declared = photo.evaluate("""(img) => { const box = img.getBoundingClientRect();
+            return [img.currentSrc.split('/').pop(), Math.max(box.width, box.height * img.getAttribute('width') / img.getAttribute('height')), img.naturalWidth]; }""")
         chosen = int(re.fullmatch(r".+-(\d+)w\.avif", file)[1])
-        # The smallest copy with enough pixels, never a larger one.
-        offered = [int(w) for w in re.findall(r" (\d+)w", page.locator(f"{figure} source").get_attribute("srcset"))]
-        assert shown * density <= chosen == min(w for w in offered if w >= shown * density), (file, shown, offered)
         # With a srcset, naturalWidth is the width the page declares in sizes. A wrong one fetches the wrong copy.
-        assert abs(photo.evaluate("(img) => img.naturalWidth") - shown) <= 1, (file, shown)
-        assert photo.get_attribute("src").endswith(original)
-        if path != "index.html":
-            assert page.locator(f"{figure} a").get_attribute("href").endswith(original)
-        box = page.locator(figure).bounding_box()
-        assert box["x"] >= 0 and box["x"] + box["width"] <= width
-        if path == "research.html":
-            assert shown <= 320 and shown < width * .8
-            expect(page.locator(f"{figure} figcaption")).to_have_text("Chicago, IL • MPA Conference, 2025")
+        assert abs(declared - drawn) <= 2, (file, drawn, declared)
+        offered = [int(w) for w in re.findall(r" (\d+)w", page.locator(f"{figure} source").get_attribute("srcset"))]
+        assert chosen == min((w for w in offered if w >= (drawn - 1) * density), default=max(offered)), (file, drawn, offered)
+        assert chosen >= (drawn - 1) * density, (file, drawn, offered)
+        assert page.locator(f"{figure} a").get_attribute("href").endswith(original) and photo.get_attribute("src").endswith(original)
     finally:
         context.close()
 
 
-@pytest.mark.parametrize("width", [320, 375, 720, 721, 768, 959, 960, 1024, 1199, 1200, 1280, 1920])
-def test_home_and_about_photos_fill_free_space_without_touching_the_text(site, width):
-    """Every photo stays inside the page and clear of every line of text. On a wide screen each one takes a column that
-    would be empty, level with the text it belongs to; on a phone the ways to get in touch come before the photo."""
+@pytest.mark.parametrize("width", [320, 375, 640, 641, 720, 721, 768, 959, 960, 1024, 1139, 1140, 1199, 1200, 1280, 1920])
+def test_photographs_line_up_with_the_page_and_never_cover_text(site, width):
+    """Each photo is clear of every line of text and shares an edge with what is under it. On a phone, words come first."""
     browser, base = site
     context = browser.new_context(viewport={"width": width, "height": 900}, reduced_motion="reduce")
     page = context.new_page()
     try:
-        for path, figures in (("index.html", [".hero-photo", ".rail-photo"]), ("about.html", [".about-portrait", ".margin-photo", ".skills-photo", ".crest-photo"])):
+        for path, figures in (("index.html", [".hero-photo"]), ("about.html", [".about-portrait", ".signoff-photo"]),
+                              ("research.html", [".lead-photo", ".poster-photo"])):
             page.goto(base + path)
             seen = page.evaluate("""(figures) => {
-              const hit = [], boxes = {};
-              const lines = [...document.querySelectorAll('.page :is(h1, h2, h3, p, li, dt, dd, .name, .chip, .btn, .entry-head)')].flatMap(block => {
-                const found = [], walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT), range = document.createRange();
-                while (walker.nextNode()) {
-                  range.selectNodeContents(walker.currentNode);
-                  for (const r of range.getClientRects()) if (r.width > 1) found.push([r, walker.currentNode.data.trim().slice(0, 40)]);
-                }
-                return found;
-              });
-              for (const name of figures) {
-                const box = document.querySelector(name).getBoundingClientRect();
-                boxes[name] = { left: box.left, right: box.right, top: box.top, bottom: box.bottom };
-                for (const [r, text] of lines)
-                  if (r.left < box.right && r.right > box.left && r.top < box.bottom - 1 && r.bottom > box.top + 1) hit.push([name, text]);
+              const hit = [], lines = [], range = document.createRange();
+              const walker = document.createTreeWalker(document.querySelector('.page'), NodeFilter.SHOW_TEXT);
+              while (walker.nextNode()) {
+                if (walker.currentNode.parentElement.closest('script, style, svg, .print-only')) continue;
+                range.selectNodeContents(walker.currentNode);
+                for (const r of range.getClientRects()) if (r.width > 1) lines.push([r, walker.currentNode.data.trim().slice(0, 40)]);
               }
               const box = (selector) => { const b = document.querySelector(selector)?.getBoundingClientRect(); return b && { left: b.left, right: b.right, top: b.top, bottom: b.bottom }; };
-              return { hit, boxes, contact: box('.contact'), role: box('.role'), work: box('.fieldwork'),
+              for (const name of figures) {
+                const b = box(name + ' img');
+                for (const [r, text] of lines) if (r.left < b.right && r.right > b.left && r.top < b.bottom - 1 && r.bottom > b.top + 1) hit.push([name, text]);
+              }
+              return { hit, photos: figures.map((name) => box(name + ' img')), role: box('.role'), contact: box('.contact'), list: box('.field-index'),
+                first: box('.page > p, .with-photo > p'), chart: box('.figure-stack > :last-child'), frame: box('.site-header'),
                 sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth };
             }""", figures)
             assert seen["hit"] == [] and seen["sideways"] <= 0, seen
-            for box in seen["boxes"].values():
-                assert box["left"] >= 0 and box["right"] <= width, seen
+            assert all(photo["left"] >= 0 and photo["right"] <= width for photo in seen["photos"]), seen
+            photo = seen["photos"][0]
             if path == "index.html":
-                hero = seen["boxes"][".hero-photo"]
-                assert abs(hero["right"] - seen["work"]["right"]) <= 1 and hero["bottom"] < seen["work"]["top"], seen
+                assert abs(photo["right"] - seen["list"]["right"]) <= 1, seen
+                if width >= 1026:
+                    assert abs(photo["left"] - seen["list"]["left"]) <= 1, seen
                 if width >= 960:
-                    assert hero["left"] > seen["role"]["right"] and seen["role"]["bottom"] - seen["role"]["top"] < 40, seen
+                    assert photo["left"] > seen["role"]["right"] and seen["role"]["bottom"] - seen["role"]["top"] < 40, seen
                 else:
-                    assert hero["top"] >= seen["contact"]["bottom"], seen
-            elif width >= 1200:
-                edges = {(round(box["left"]), round(box["right"])) for box in seen["boxes"].values()}
-                assert len(edges) == 1, seen
+                    assert photo["top"] >= seen["contact"]["bottom"], seen
+            elif width <= 640:
+                assert photo["top"] >= seen["first"]["bottom"], seen
+            if path == "research.html" and not 721 <= width <= 1139:
+                assert abs(seen["photos"][1]["left"] - seen["chart"]["left"]) <= 1 and abs(seen["photos"][1]["right"] - seen["chart"]["right"]) <= 1, seen
+            if path == "research.html" and width >= 1140:
+                assert abs(photo["left"] - seen["chart"]["left"]) <= 1 and abs(photo["right"] - seen["chart"]["right"]) <= 1, seen
+    finally:
+        context.close()
+
+
+VIEWED = """() => { const viewer = document.querySelector('.viewer'), img = viewer?.querySelector('img'), box = img?.getBoundingClientRect();
+  return img && { open: viewer.open, file: img.src.split('/').pop(), ratio: box.width / box.height, own: img.getAttribute('style').match(/--ratio: ?([\\d.]+)/)[1],
+    inside: box.left >= 0 && box.top >= 0 && box.right <= innerWidth + 1 && box.bottom <= innerHeight + 1, moving: img.getAnimations().length,
+    count: viewer.querySelector('.viewer-bar span').textContent, copy: img.currentSrc, wide: box.width }; }"""
+
+
+@pytest.mark.parametrize("engine", ["chromium", "firefox", "webkit"])
+@pytest.mark.parametrize("width,height", [(375, 667), (1280, 800), (844, 390)])
+def test_the_photo_viewer_shows_each_photo_whole_and_puts_it_back(site, engines, engine, width, height):
+    """A photo opens over the page, uncropped and inside the window. The arrows walk the set, Escape closes, and focus,
+    scroll position and the photo's place on the page are as they were."""
+    _, base = site
+    context = engines(engine).new_context(viewport={"width": width, "height": height}, device_scale_factor=2)
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base + "about.html")
+        more = page.get_by_role("button", name="See all 7 photos")
+        link = page.locator(".about-portrait a.photo")
+        link.scroll_into_view_if_needed()
+        link.focus()
+        before = page.evaluate("scrollY")
+        page.keyboard.press("Enter")
+        names = []
+        for turn in range(7):
+            page.wait_for_function("(n) => document.querySelector('.viewer .viewer-bar span')?.textContent === n", arg=f"{turn + 1} of 7")
+            page.wait_for_function("() => { const img = document.querySelector('.viewer img'); return img.complete && img.naturalWidth && !img.getAnimations().length; }")
+            seen = page.evaluate(VIEWED)
+            assert seen["open"] and seen["inside"] and abs(seen["ratio"] - float(seen["own"])) < .02, seen
+            names.append(seen["file"])
+            page.keyboard.press("ArrowRight")
+        assert len(set(names)) == 7 and names[0] == "graduation-portrait.jpg", names
+        page.wait_for_function("() => document.querySelector('.viewer .viewer-bar span').textContent === '1 of 7'")
+        assert link.locator("img").evaluate("(img) => getComputedStyle(img).visibility") == "hidden"
+        page.keyboard.press("Escape")
+        page.wait_for_function("() => !document.querySelector('.viewer').open")
+        assert link.locator("img").evaluate("(img) => getComputedStyle(img).visibility") == "visible"
+        assert link.evaluate("(a) => a === document.activeElement") and abs(page.evaluate("scrollY") - before) <= 1  # WebKit rounds
+        assert page.evaluate("document.documentElement.style.overflow") == ""
+        more.click()
+        page.get_by_role("button", name="Next photo").click()
+        page.wait_for_function("() => document.querySelector('.viewer .viewer-bar span').textContent === '2 of 7'")
+        # The backdrop fades while the photo travels back. It must not vanish at once.
+        page.wait_for_function("() => document.querySelector('.viewer').getAnimations({ subtree: true }).every((a) => a.playState !== 'running')")
+        fade = page.evaluate("""() => { const viewer = document.querySelector('.viewer'); viewer.querySelector('.viewer-close').click();
+            const back = viewer.getAnimations({ subtree: true }).find((a) => a.effect.pseudoElement === '::before');
+            back.pause(); back.currentTime = 40; const seen = +getComputedStyle(viewer, '::before').opacity; back.play(); return seen; }""")
+        assert .1 < fade < .95, fade
+        page.wait_for_function("() => !document.querySelector('.viewer').open")
+        assert errors == []
+    finally:
+        context.close()
+
+
+def test_the_photo_viewer_is_still_for_a_reader_who_wants_no_motion_and_optional_without_script(site):
+    browser, base = site
+    context = browser.new_context(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    page = context.new_page()
+    try:
+        page.goto(base + "index.html")
+        page.locator(".hero-photo a").click()
+        seen = page.evaluate(VIEWED)
+        assert seen["open"] and seen["moving"] == 0 and seen["count"] == "", seen
+        expect(page.get_by_role("button", name="Next photo")).to_have_count(0)
+        page.keyboard.press("Escape")
+        assert not page.evaluate("document.querySelector('.viewer').open")
+    finally:
+        context.close()
+    context = browser.new_context(java_script_enabled=False)
+    page = context.new_page()
+    try:
+        page.goto(base + "about.html")
+        expect(page.get_by_text("See all 7 photos")).to_have_count(0)
+        page.locator(".about-portrait a").click()
+        expect(page).to_have_url(base + "assets/media/graduation-portrait.jpg")
+    finally:
+        context.close()
+
+
+def test_the_photo_viewer_fetches_a_sharper_copy_when_the_photo_grows(site):
+    """Turning a phone or pinching in makes the photo cover more pixels. It must not be stretched from the smaller copy."""
+    browser, base = site
+    context = browser.new_context(viewport={"width": 375, "height": 667}, has_touch=True, is_mobile=True)
+    page = context.new_page()
+    chosen = """(least) => { const img = document.querySelector('.viewer img');
+        return img.complete && +img.currentSrc.match(/-(\\d+)w[.]avif$/)?.[1] >= least; }"""
+    try:
+        page.goto(base + "index.html")
+        page.locator(".hero-photo a").tap()
+        page.wait_for_function(chosen, arg=340)
+        assert not page.evaluate(chosen, 700)
+        page.set_viewport_size({"width": 844, "height": 600})
+        page.wait_for_function(chosen, arg=page.evaluate("document.querySelector('.viewer img').offsetWidth"))
+        context.new_cdp_session(page).send("Emulation.setPageScaleFactor", {"pageScaleFactor": 3})
+        page.wait_for_function(chosen, arg=1600)
+    finally:
+        context.close()
+
+
+def test_printed_pages_drop_the_extra_photographs_and_their_columns(site):
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
+    try:
+        page.emulate_media(media="print")
+        for path, gone in (("index.html", [".hero-photo"]), ("about.html", [".signoff-photo", ".photo-more"]), ("research.html", [".lead-photo"])):
+            page.goto(base + path)
+            for selector in gone:
+                expect(page.locator(selector)).to_have_count(1)
+                expect(page.locator(selector)).to_be_hidden()
+            assert page.evaluate("[...document.querySelectorAll('.with-photo, .about-signoff')].every((box) => getComputedStyle(box).display === 'block')")
+    finally:
+        page.close()
+
+
+def test_the_photo_viewer_turns_with_a_swipe_and_closes_on_the_backdrop(site):
+    browser, base = site
+    context = browser.new_context(viewport={"width": 375, "height": 667}, has_touch=True, is_mobile=True)
+    page = context.new_page()
+    try:
+        page.goto(base + "about.html")
+        page.locator(".about-portrait a").tap()
+        page.wait_for_function("() => document.querySelector('.viewer')?.open")
+        page.wait_for_timeout(450)
+        touch = context.new_cdp_session(page)
+        for start, end, count in ((300, 120, "2 of 7"), (120, 300, "1 of 7")):
+            touch.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": start, "y": 330}]})
+            for step in range(1, 7):
+                page.wait_for_timeout(16)  # an instant swipe makes Chromium ignore the next tap
+                touch.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": start + (end - start) * step / 6, "y": 330}]})
+            touch.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+            expect(page.locator(".viewer-bar span")).to_have_text(count)
+            page.wait_for_timeout(350)
+        page.touchscreen.tap(187, 610)
+        page.wait_for_function("() => !document.querySelector('.viewer').open")
     finally:
         context.close()
 
@@ -244,6 +338,7 @@ def test_conference_photo_sits_above_the_lab_chart(site, width):
     page = context.new_page()
     try:
         page.goto(base + "research.html")
+        expect(page.locator(".poster-photo figcaption")).to_have_text("Chicago, IL • MPA Conference, 2025")
         photo = page.locator(".poster-photo").bounding_box()
         chart = page.locator(".figure-stack .diagram").bounding_box()
         entry = page.locator(".with-figure:has(.poster-photo) > div").first.bounding_box()

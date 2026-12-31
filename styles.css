@@ -1226,51 +1226,61 @@ a.chip:focus-visible {
 }
 @media print { .museum-door { display: none; } }
 
-/* The graduation photo on About: above the introduction on a phone, beside it from 641px. From 1200px it moves
-   into the free margin, so the text keeps its full measure and the photo ends where the header does. */
-.page .about-portrait { max-width: 400px; margin: 0 0 24px; }
+/* Photographs. From 641px (Research: 721px) one sits beside the text it opens with; on a phone it follows the first
+   words. Its column reaches the frame's edge from 1200px, and on Research it is the column of the diagrams below. */
+.with-photo figure { max-width: 400px; margin: 20px auto 24px; }
 @media (min-width: 641px) {
-  .page .about-portrait { float: right; width: 216px; margin: 6px 0 16px 32px; }
-  .about-portrait + p { margin-top: 0; }
-}
-@media (min-width: 1200px) { .page .about-portrait { width: 248px; margin-right: -200px; } }
-/* The other photos on About. From 1200px each sits in the portrait's column, level with the text it goes with.
-   On smaller screens the mosaic follows or flanks Interests, the whiteboard joins the statistics skills, and the
-   crest is a small badge beside the degree. */
-.page :is(.margin-photo, .skills-photo) { max-width: 400px; }
-/* Browsers fetch lazy images several screens ahead. Skipping these until the reader is near keeps the first load small;
-   the ratios hold their place meanwhile. */
-.page :is(.margin-photo, .skills-photo, .crest-photo, .signoff-photo, .rail-photo) picture { display: block; aspect-ratio: 1365 / 2048; content-visibility: auto; }
-.page .skills-photo picture { aspect-ratio: 2048 / 1365; }
-.page .crest-photo picture { aspect-ratio: 1638 / 2048; }
-.page .margin-photo { margin: 24px 0 0; }
-.page .skills-photo { margin: 6px 0 12px; }
-.page .crest-photo { float: right; width: 96px; margin: 6px 0 12px 20px; }
-@media (max-width: 359px) { .page .crest-photo { width: 64px; margin-left: 8px; } }
-@media (min-width: 641px) {
-  .with-photo { display: grid; grid-template-columns: minmax(0, 1fr) 216px; column-gap: 32px; }
+  .with-photo:not(.research-lead) { display: grid; grid-template: auto auto auto 1fr / minmax(0, 1fr) 248px; column-gap: 32px; }
   .with-photo > * { grid-column: 1; }
-  .with-photo > :is(p + ul, ul + p) { margin-top: 0; }
-  .with-photo > h2 { grid-column: 1 / -1; }
-  .page .margin-photo { grid-column: 2; grid-row: 2 / span 9; margin: 6px 0 0; }
-  .page .skills-photo { width: 320px; }
+  .page .with-photo > figure { grid-area: 1 / 2 / span 4; margin: 6px 0 0; }
 }
-@media (min-width: 1200px) {
-  .with-photo { grid-template-columns: minmax(0, 1fr) 248px; margin-right: -200px; }
-  .page .crest-photo { width: 248px; margin-right: -200px; }
-  .skills { position: relative; }
-  .page .skills-photo { position: absolute; right: -200px; width: 248px; }
+@media (min-width: 1200px) { .with-photo:not(.research-lead) { grid-template-columns: minmax(0, 1fr) 320px; margin-right: -200px; } }
+.page .lead-photo { max-width: none; margin: 16px 0 8px; }
+@media (min-width: 721px) {
+  .research-lead { display: grid; grid-template: auto auto 1fr / minmax(0, 1fr) 280px; column-gap: 40px; }
+  .page .research-lead > .lead-photo { grid-area: 1 / 2 / span 3; }
 }
-@media print { .page :is(.margin-photo, .skills-photo, .crest-photo, .signoff-photo, .hero-photo, .rail-photo) { display: none; } }
-/* The conference photo on Research sits above the chart it goes with: small, and a link to the full file, where the poster
-   can be read. In the margin column on a wide screen, side by side on a tablet, one after the other on a phone. */
-.page .poster-photo { max-width: 320px; margin: 20px 0; }
-@media (max-width: 480px) { .page .poster-photo { max-width: 280px; } }
-.page .poster-photo a .zoom-hint { text-align: start; }
+@media (min-width: 1140px) {
+  .research-lead { grid-template-columns: minmax(0, 38rem) minmax(0, 1fr); column-gap: 64px; }
+  .page .research-lead > .lead-photo { margin-top: -62px; } /* level with the page title */
+}
+/* The conference photo shares the chart's width, trimmed to the poster and its presenter; the viewer shows it whole. */
+.page .poster-photo { margin: 20px 0; }
+.page .poster-photo img { aspect-ratio: 8 / 7; object-fit: cover; object-position: 50% 0; }
 @media (min-width: 721px) and (max-width: 1139px) {
   .figure-stack { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .page .poster-photo img { aspect-ratio: auto; }
 }
 @media (min-width: 1140px) { .page .poster-photo { margin-top: 4px; } }
+/* Browsers fetch lazy images several screens ahead. This one waits until the reader is near; the ratio holds its place. */
+.signoff-photo picture { display: block; aspect-ratio: 1365 / 2048; content-visibility: auto; }
+@media print { .page :is(.lead-photo, .signoff-photo, .hero-photo, .photo-more) { display: none; } .page :is(.with-photo, .about-signoff) { display: block; margin-right: 0; } }
+
+/* The photo viewer (site.js): a photograph grows out of its place on the page to fill the window. */
+.photo-more { min-height: 32px; padding: 0; border: 0; background: none; color: var(--accent); font: 600 .875rem/1.4 var(--sans); cursor: pointer; }
+.photo-more:hover { text-decoration: underline; text-underline-offset: 3px; }
+.photo-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.about-portrait figcaption:has(.photo-more) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; }
+@media (max-width: 720px) { .photo-more { min-height: 44px; } }
+.viewer { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; color: #fff; touch-action: pan-y pinch-zoom; }
+.viewer[open] { display: grid; place-items: center; }
+.viewer::backdrop { background: none; }
+.viewer::before { content: ""; position: absolute; inset: 0; background: #040e11; }
+.viewer img { position: relative; display: block; width: min(100vw - 24px, (100dvh - 136px) * var(--ratio), var(--most)); aspect-ratio: var(--ratio); height: auto; background: 0 0 / 100% 100% no-repeat; user-select: none; }
+@media (min-width: 721px) { .viewer img { width: min(100vw - 176px, (100dvh - 128px) * var(--ratio), var(--most)); } }
+.viewer-bar { position: absolute; inset: 8px 12px auto; z-index: 1; display: flex; align-items: center; gap: 12px; font: 500 .9rem/1.4 var(--sans); }
+.viewer-bar span { margin-right: auto; padding-left: 8px; font-variant-numeric: tabular-nums; }
+.viewer-bar a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; color: inherit; }
+.viewer button { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .12); color: inherit; cursor: pointer; }
+.viewer button:hover { background: rgba(255, 255, 255, .24); }
+.viewer :is(a, button):focus-visible { outline: 2px solid #83efcf; outline-offset: 2px; }
+.viewer svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.viewer-turn { position: absolute; bottom: 10px; z-index: 1; }
+.viewer-turn.is-back { left: 12px; }
+.viewer-turn.is-on { right: 12px; }
+@media (min-width: 721px) { .viewer-turn { top: calc(50% - 24px); bottom: auto; } .viewer-turn.is-back { left: 20px; } .viewer-turn.is-on { right: 20px; } }
+.viewer p { position: absolute; bottom: 22px; left: 72px; right: 72px; margin: 0; text-align: center; font: 400 .9rem/1.4 var(--sans); }
+@media (forced-colors: active) { .viewer button { border: 1px solid ButtonText; } .viewer::before { background: Canvas; } }
 .about-signoff {
   margin: 48px auto 0;
   max-width: 38rem;
@@ -1711,7 +1721,8 @@ a:hover,
    28px caption above the links (see the phone block near the end); it is text, not a target. */
 @media (max-width: 560px) { .home .contact { gap: 0; } .home .chip { min-height: 44px; } }
 @media (min-width: 960px) {
-  .home .hero { grid-template-columns: minmax(484px, 1fr) minmax(0, 520px); column-gap: 56px; padding-top: 56px; }
+  .home .hero { grid-template-columns: minmax(484px, 1fr) minmax(0, 44.76%); column-gap: 56px; padding-top: 56px; }
+  /* 44.76% is the column of the research questions below. */
   .home .hero .name { grid-column: 1 / -1; line-height: .88; }
   .home .hero > p:has(.role) { grid-column: 1; grid-row: 2; }
   .home .role { margin-top: 36px; }
@@ -1719,20 +1730,12 @@ a:hover,
   .home .hero .actions { grid-column: 1; grid-row: 4; }
   .home .hero > p:has(.availability) { grid-column: 1; grid-row: 5; }
   .home .contact { grid-column: 1; grid-row: 6; }
-  .home .hero .hero-photo { grid-column: 2; grid-row: 2 / span 5; align-self: center; margin: 36px 0 0; }
+  .home .hero .hero-photo { grid-column: 2; grid-row: 2 / span 5; align-self: start; margin: 56px 0 0; }
 }
 
 .home .hero .hero-photo { order: 2; margin: 24px 0 0; }
-/* On a phone, a wide band across the dome. On a wider screen, the whole photo: beside the text, then under the heading. */
-.home .rail-photo { margin: 0 0 24px; }
-@media (max-width: 720px) { .page.home .rail-photo picture { aspect-ratio: 3 / 2; } .home .rail-photo img { aspect-ratio: 3 / 2; object-fit: cover; object-position: 50% 22%; } }
-@media (min-width: 721px) and (max-width: 959px) { .home .rail-photo { float: right; width: 216px; margin: 6px 0 16px 32px; } }
-@media (min-width: 960px) {
-  /* Shares the heading's cell; the top margin clears its two lines. */
-  .home .rail-photo { grid-column: 1; grid-row: 1 / span 9; width: 176px; margin: 96px 0 0; }
-  .home .rail:has(.rail-photo) > h2 { grid-area: 1 / 1 / span 9; }
-  .home .rail:has(.rail-photo) > p { grid-column: 2; }
-}
+/* On a phone the frame closes in on the person; the viewer shows it whole. */
+@media (max-width: 480px) { .home .hero-photo img { aspect-ratio: 1; object-fit: cover; object-position: 40% 50%; } }
 
 /* ---------- Routing gate (Mailroom ML report) ----------
    One dot per test document: filled took the fast path, hollow went to the LLM, and the
@@ -2031,6 +2034,14 @@ span[translate="no"] { display: contents; }
    Quiet by rule: a movement answers something the visitor did, is over within 420 ms,
    never overshoots, never loops and never follows the pointer. Search stretches out of its icon, the theme icons swap
    along an arc, the phone's category menu opens from its button. Each needs a visitor who has not asked for less motion. */
+/* The photo viewer's backdrop and controls; the photograph itself moves in site.js, by the same rules. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .viewer[open]::before, .viewer :is(.viewer-bar, .viewer-turn, p) { animation: viewer-in var(--motion-med) var(--motion-ease) both; }
+  .viewer.is-closing::before, .viewer.is-closing :is(.viewer-bar, .viewer-turn, p) { animation: viewer-out 240ms var(--motion-ease) both; }
+}
+@keyframes viewer-in { from { opacity: 0; } }
+@keyframes viewer-out { from { opacity: 1; } to { opacity: 0; } }
+
 .nav-link[data-search-shortcut]::after {
   /* ::before is the current page's pill, so the glass is ::after, ordered first. */
   content: ""; order: -1; width: 1.15em; height: 1.15em; margin-inline-end: 6px; flex: none; background: currentColor;
