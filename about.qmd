@@ -7,6 +7,10 @@ description: "Jack J. Burleson on his work in psychology, machine learning and d
 
 # About {.page-title}
 
+```{=html}
+<figure class="about-portrait"><img src="assets/media/graduation-portrait.jpg" srcset="assets/media/graduation-portrait-360w.webp 360w, assets/media/graduation-portrait-520w.webp 520w, assets/media/graduation-portrait-720w.webp 720w" sizes="(max-width: 440px) calc(100vw - 40px), (max-width: 640px) 400px, (max-width: 1199px) 216px, 248px" width="1365" height="2048" decoding="async" alt="Jack Burleson in a black graduation cap and a gown with red panels, smiling in front of the lit dome of the Wisconsin State Capitol at dusk"><figcaption>Madison, WI · December 2026</figcaption></figure>
+```
+
 I studied psychology at both UW–Parkside and UW–Madison. At Parkside, I worked in the Cognitive Neuroscience Lab, where I recorded brain activity with EEG and designed a study on how people respond to a chatbot that’s been told to mislead them. I wanted to know whether they’d catch it and what they’d remember afterward.
 
 Most of my graduate work at Madison was in data science and data engineering. I used survey responses from 241 people to see how well a language model could predict an individual’s answers. For my capstone, I built [Digital Mailroom](projects/digital-mailroom.qmd) and assembled the [Mailroom Dataset](projects/mailroom-corpus-eda.qmd) from 3,302 publicly sourced documents.

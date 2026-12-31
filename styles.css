@@ -1226,6 +1226,14 @@ a.chip:focus-visible {
 }
 @media print { .museum-door { display: none; } }
 
+/* The graduation photo on About: above the introduction on a phone, beside it from 641px. From 1200px it moves
+   into the free margin, so the text keeps its full measure and the photo ends where the header does. */
+.page .about-portrait { max-width: 400px; margin: 0 0 24px; }
+@media (min-width: 641px) {
+  .page .about-portrait { float: right; width: 216px; margin: 6px 0 16px 32px; }
+  .about-portrait + p { margin-top: 0; }
+}
+@media (min-width: 1200px) { .page .about-portrait { width: 248px; margin-right: -200px; } }
 .about-signoff {
   margin: 48px auto 0;
   max-width: 38rem;

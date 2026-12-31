@@ -113,6 +113,45 @@ def test_about_signoff_fits_and_follows_site_theme(site, width, theme):
         context.close()
 
 
+@pytest.mark.parametrize("width", [320, 375, 640, 641, 844, 1199, 1200, 1280, 1920])
+def test_about_portrait_sits_beside_the_introduction(site, width):
+    """The graduation photo is whole and never covers text: over the introduction on a phone, beside it on a wider screen."""
+    browser, base = site
+    context = browser.new_context(viewport={"width": width, "height": 900}, reduced_motion="reduce")
+    page = context.new_page()
+    try:
+        page.goto(base + "about.html")
+        photo = page.get_by_role("img", name=re.compile("Jack Burleson in a black graduation cap"))
+        expect(photo).to_be_visible()
+        page.wait_for_function("(img) => img.complete && img.naturalWidth > 0", arg=photo.element_handle())
+        seen = page.evaluate("""() => {
+          const figure = document.querySelector('.about-portrait'), box = figure.getBoundingClientRect();
+          const img = figure.querySelector('img'), shown = img.getBoundingClientRect(), covered = [];
+          for (const block of document.querySelectorAll('.page > :is(h1, p), .page h2, .page h2 ~ *')) {
+            const range = document.createRange();
+            range.selectNodeContents(block);
+            for (const r of range.getClientRects())
+              if (r.width && r.left < box.right && r.right > box.left && r.top < box.bottom && r.bottom > box.top)
+                covered.push(block.textContent.slice(0, 40));
+          }
+          const text = document.createRange();
+          text.selectNodeContents(document.querySelector('.about-portrait ~ p'));
+          const lines = text.getBoundingClientRect();
+          return { covered, ratio: shown.height / shown.width, natural: img.naturalHeight / img.naturalWidth,
+            left: box.left, right: box.right, bottom: box.bottom, top: box.top, textTop: lines.top, textRight: lines.right,
+            sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+        }""")
+        assert seen["covered"] == [], seen
+        assert abs(seen["ratio"] - seen["natural"]) < .02, seen
+        assert seen["left"] >= 0 and seen["right"] <= width and seen["sideways"] <= 0, seen
+        if width <= 640:
+            assert seen["textTop"] >= seen["bottom"], seen
+        else:
+            assert abs(seen["textTop"] - seen["top"]) < 12 and seen["textRight"] < seen["left"], seen
+    finally:
+        context.close()
+
+
 @pytest.mark.parametrize("width", [375, 768, 1280])
 @pytest.mark.parametrize("theme", ["light", "dark"])
 def test_research_coursework_keeps_body_text_prominence(site, width, theme):
