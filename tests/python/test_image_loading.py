@@ -20,8 +20,9 @@ def test_every_content_image_has_intrinsic_dimensions_and_loading_policy():
             assert checks.attr(attrs, 'loading') == ('eager' if lead else 'lazy'), (page, attrs)
             assert checks.attr(attrs, 'decoding') == 'async', page
     # A floor that proves the walk found the site's images. Every static chart image is now a
-    # native chart, and a screenshot is shown on the case study or its report, not both, which leaves 32.
-    assert seen >= 32
+    # native chart, and a screenshot is shown on the case study or its report, not both. That leaves 42
+    # screenshots and photographs.
+    assert seen >= 42
 
 
 def test_a_first_image_below_the_fold_stays_lazy():
