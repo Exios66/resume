@@ -153,12 +153,15 @@ def test_about_portrait_sits_beside_the_introduction(site, width):
 
 
 @pytest.mark.parametrize("path,figure,original", [
-    ("about.html", ".about-portrait", "graduation-portrait.jpg"), ("research.html", ".poster-photo", "mpa-poster-2025.jpg")])
-@pytest.mark.parametrize("width,density", [(375, 1), (375, 2), (390, 3), (412, 2.625), (430, 3), (600, 2), (768, 2), (1139, 1),
+    ("about.html", ".about-portrait", "graduation-portrait.jpg"), ("about.html", ".margin-photo", "capitol-liberty.jpg"),
+    ("about.html", ".crest-photo", "graduation-crest.jpg"), ("about.html", ".skills-photo", "graduation-whiteboard.jpg"),
+    ("about.html", ".signoff-photo", "graduation-smile.jpg"), ("index.html", ".hero-photo", "graduation-capitol.jpg"),
+    ("index.html", ".rail-photo", "capitol-dome.jpg"), ("research.html", ".poster-photo", "mpa-poster-2025.jpg")])
+@pytest.mark.parametrize("width,density", [(375, 1), (375, 2), (390, 3), (412, 2.625), (430, 3), (600, 2), (768, 1.6), (768, 2), (1139, 1),
                                            (1280, 1), (1280, 1.25), (1280, 1.5), (1280, 2), (1280, 3)])
 def test_photographs_are_sharp_and_no_larger_than_the_screen_needs(site, path, figure, original, width, density):
     """The owner wants full quality and quick loading: every screen gets at least one image pixel per screen pixel, never
-    the whole original in the page, and a link to the original."""
+    the whole original in the page, and a link to the original (except on the home page, where the photos only illustrate)."""
     browser, base = site
     context = browser.new_context(viewport={"width": width, "height": 900}, device_scale_factor=density, reduced_motion="reduce")
     page = context.new_page()
@@ -169,16 +172,66 @@ def test_photographs_are_sharp_and_no_larger_than_the_screen_needs(site, path, f
         page.wait_for_function("(img) => img.complete && img.naturalWidth > 0", arg=photo.element_handle())
         file, shown = photo.evaluate("(img) => [img.currentSrc.split('/').pop(), img.getBoundingClientRect().width]")
         chosen = int(re.fullmatch(r".+-(\d+)w\.avif", file)[1])
-        assert chosen >= shown * density, (file, shown)
+        # The smallest copy with enough pixels, never a larger one.
+        offered = [int(w) for w in re.findall(r" (\d+)w", page.locator(f"{figure} source").get_attribute("srcset"))]
+        assert shown * density <= chosen == min(w for w in offered if w >= shown * density), (file, shown, offered)
         # With a srcset, naturalWidth is the width the page declares in sizes. A wrong one fetches the wrong copy.
         assert abs(photo.evaluate("(img) => img.naturalWidth") - shown) <= 1, (file, shown)
-        link = page.locator(f"{figure} a")
-        assert link.get_attribute("href").endswith(original)
+        assert photo.get_attribute("src").endswith(original)
+        if path != "index.html":
+            assert page.locator(f"{figure} a").get_attribute("href").endswith(original)
         box = page.locator(figure).bounding_box()
         assert box["x"] >= 0 and box["x"] + box["width"] <= width
         if path == "research.html":
             assert shown <= 320 and shown < width * .8
             expect(page.locator(f"{figure} figcaption")).to_have_text("Chicago, IL • MPA Conference, 2025")
+    finally:
+        context.close()
+
+
+@pytest.mark.parametrize("width", [320, 375, 720, 721, 768, 959, 960, 1024, 1199, 1200, 1280, 1920])
+def test_home_and_about_photos_fill_free_space_without_touching_the_text(site, width):
+    """Every photo stays inside the page and clear of every line of text. On a wide screen each one takes a column that
+    would be empty, level with the text it belongs to; on a phone the ways to get in touch come before the photo."""
+    browser, base = site
+    context = browser.new_context(viewport={"width": width, "height": 900}, reduced_motion="reduce")
+    page = context.new_page()
+    try:
+        for path, figures in (("index.html", [".hero-photo", ".rail-photo"]), ("about.html", [".about-portrait", ".margin-photo", ".skills-photo", ".crest-photo"])):
+            page.goto(base + path)
+            seen = page.evaluate("""(figures) => {
+              const hit = [], boxes = {};
+              const lines = [...document.querySelectorAll('.page :is(h1, h2, h3, p, li, dt, dd, .name, .chip, .btn, .entry-head)')].flatMap(block => {
+                const found = [], walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT), range = document.createRange();
+                while (walker.nextNode()) {
+                  range.selectNodeContents(walker.currentNode);
+                  for (const r of range.getClientRects()) if (r.width > 1) found.push([r, walker.currentNode.data.trim().slice(0, 40)]);
+                }
+                return found;
+              });
+              for (const name of figures) {
+                const box = document.querySelector(name).getBoundingClientRect();
+                boxes[name] = { left: box.left, right: box.right, top: box.top, bottom: box.bottom };
+                for (const [r, text] of lines)
+                  if (r.left < box.right && r.right > box.left && r.top < box.bottom - 1 && r.bottom > box.top + 1) hit.push([name, text]);
+              }
+              const box = (selector) => { const b = document.querySelector(selector)?.getBoundingClientRect(); return b && { left: b.left, right: b.right, top: b.top, bottom: b.bottom }; };
+              return { hit, boxes, contact: box('.contact'), role: box('.role'), work: box('.fieldwork'),
+                sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+            }""", figures)
+            assert seen["hit"] == [] and seen["sideways"] <= 0, seen
+            for box in seen["boxes"].values():
+                assert box["left"] >= 0 and box["right"] <= width, seen
+            if path == "index.html":
+                hero = seen["boxes"][".hero-photo"]
+                assert abs(hero["right"] - seen["work"]["right"]) <= 1 and hero["bottom"] < seen["work"]["top"], seen
+                if width >= 960:
+                    assert hero["left"] > seen["role"]["right"] and seen["role"]["bottom"] - seen["role"]["top"] < 40, seen
+                else:
+                    assert hero["top"] >= seen["contact"]["bottom"], seen
+            elif width >= 1200:
+                edges = {(round(box["left"]), round(box["right"])) for box in seen["boxes"].values()}
+                assert len(edges) == 1, seen
     finally:
         context.close()
 

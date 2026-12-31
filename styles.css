@@ -1234,6 +1234,34 @@ a.chip:focus-visible {
   .about-portrait + p { margin-top: 0; }
 }
 @media (min-width: 1200px) { .page .about-portrait { width: 248px; margin-right: -200px; } }
+/* The other photos on About. From 1200px each sits in the portrait's column, level with the text it goes with.
+   On smaller screens the mosaic follows or flanks Interests, the whiteboard joins the statistics skills, and the
+   crest is a small badge beside the degree. */
+.page :is(.margin-photo, .skills-photo) { max-width: 400px; }
+/* Browsers fetch lazy images several screens ahead. Skipping these until the reader is near keeps the first load small;
+   the ratios hold their place meanwhile. */
+.page :is(.margin-photo, .skills-photo, .crest-photo, .signoff-photo, .rail-photo) picture { display: block; aspect-ratio: 1365 / 2048; content-visibility: auto; }
+.page .skills-photo picture { aspect-ratio: 2048 / 1365; }
+.page .crest-photo picture { aspect-ratio: 1638 / 2048; }
+.page .margin-photo { margin: 24px 0 0; }
+.page .skills-photo { margin: 6px 0 12px; }
+.page .crest-photo { float: right; width: 96px; margin: 6px 0 12px 20px; }
+@media (max-width: 359px) { .page .crest-photo { width: 64px; margin-left: 8px; } }
+@media (min-width: 641px) {
+  .with-photo { display: grid; grid-template-columns: minmax(0, 1fr) 216px; column-gap: 32px; }
+  .with-photo > * { grid-column: 1; }
+  .with-photo > :is(p + ul, ul + p) { margin-top: 0; }
+  .with-photo > h2 { grid-column: 1 / -1; }
+  .page .margin-photo { grid-column: 2; grid-row: 2 / span 9; margin: 6px 0 0; }
+  .page .skills-photo { width: 320px; }
+}
+@media (min-width: 1200px) {
+  .with-photo { grid-template-columns: minmax(0, 1fr) 248px; margin-right: -200px; }
+  .page .crest-photo { width: 248px; margin-right: -200px; }
+  .skills { position: relative; }
+  .page .skills-photo { position: absolute; right: -200px; width: 248px; }
+}
+@media print { .page :is(.margin-photo, .skills-photo, .crest-photo, .signoff-photo, .hero-photo, .rail-photo) { display: none; } }
 /* The conference photo on Research sits above the chart it goes with: small, and a link to the full file, where the poster
    can be read. In the margin column on a wide screen, side by side on a tablet, one after the other on a phone. */
 .page .poster-photo { max-width: 320px; margin: 20px 0; }
@@ -1250,6 +1278,13 @@ a.chip:focus-visible {
   break-inside: avoid;
 }
 .about-signoff p { margin: 0 0 1em; text-wrap: balance; }
+.page .signoff-photo { width: 220px; margin: 0 auto 24px; }
+@media (min-width: 721px) {
+  .about-signoff { display: grid; grid-template-columns: 220px minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; column-gap: 40px; max-width: none; }
+  .about-signoff > * { grid-column: 2; }
+  .page .signoff-photo { grid-area: 1 / 1 / span 4; margin: 0; }
+  .about-signoff > .signoff-photo + p { align-self: end; }
+}
 .about-signature { display: block; max-width: 100%; height: auto; margin: 0 auto; }
 .signature-swash { fill: var(--pop); }
 @media (forced-colors: active), print { .signature-swash { fill: currentColor; } }
@@ -1655,9 +1690,9 @@ a:hover,
 
 /* ---------- Home ----------
    The page runs the full frame; prose keeps a reading measure. The hero is the name,
-   what I do and how to reach me, left-aligned, with nothing competing beside it. On wide
-   screens the name is set to the width of the frame, and the contact details take the
-   column beside the lede instead of trailing under the actions. */
+   what I do and how to reach me, left-aligned. On wide screens the name is set to the width of
+   the frame, and the graduation photo takes the column beside the text, which keeps room for
+   the role on one line; on smaller ones the photo follows the contact links. */
 .home > p, .home > .more, .rail > p { max-width: 40rem; }
 .home h2 { margin-top: 88px; }
 .home .hero { display: grid; grid-template-columns: minmax(0, 1fr); padding: 32px 0 0; text-align: start; container-type: inline-size; }
@@ -1676,15 +1711,27 @@ a:hover,
    28px caption above the links (see the phone block near the end); it is text, not a target. */
 @media (max-width: 560px) { .home .contact { gap: 0; } .home .chip { min-height: 44px; } }
 @media (min-width: 960px) {
-  .home .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 16rem); column-gap: 72px; padding-top: 56px; }
+  .home .hero { grid-template-columns: minmax(484px, 1fr) minmax(0, 520px); column-gap: 56px; padding-top: 56px; }
   .home .hero .name { grid-column: 1 / -1; line-height: .88; }
   .home .hero > p:has(.role) { grid-column: 1; grid-row: 2; }
   .home .role { margin-top: 36px; }
   .home .hero .lede { grid-column: 1; grid-row: 3; }
   .home .hero .actions { grid-column: 1; grid-row: 4; }
-  /* Flush right, so the column ends where the name does. */
-  .home .contact { grid-column: 2; grid-row: 2 / span 3; align-self: start; flex-direction: column; align-items: flex-end; margin-top: 36px; }
-  .home .contact .chip { padding-inline: 0; }
+  .home .hero > p:has(.availability) { grid-column: 1; grid-row: 5; }
+  .home .contact { grid-column: 1; grid-row: 6; }
+  .home .hero .hero-photo { grid-column: 2; grid-row: 2 / span 5; align-self: center; margin: 36px 0 0; }
+}
+
+.home .hero .hero-photo { order: 2; margin: 24px 0 0; }
+/* On a phone, a wide band across the dome. On a wider screen, the whole photo: beside the text, then under the heading. */
+.home .rail-photo { margin: 0 0 24px; }
+@media (max-width: 720px) { .page.home .rail-photo picture { aspect-ratio: 3 / 2; } .home .rail-photo img { aspect-ratio: 3 / 2; object-fit: cover; object-position: 50% 22%; } }
+@media (min-width: 721px) and (max-width: 959px) { .home .rail-photo { float: right; width: 216px; margin: 6px 0 16px 32px; } }
+@media (min-width: 960px) {
+  /* Shares the heading's cell; the top margin clears its two lines. */
+  .home .rail-photo { grid-column: 1; grid-row: 1 / span 9; width: 176px; margin: 96px 0 0; }
+  .home .rail:has(.rail-photo) > h2 { grid-area: 1 / 1 / span 9; }
+  .home .rail:has(.rail-photo) > p { grid-column: 2; }
 }
 
 /* ---------- Routing gate (Mailroom ML report) ----------
