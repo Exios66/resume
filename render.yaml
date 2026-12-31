@@ -46,7 +46,8 @@ services:
         destination: https://www.linkedin.com/in/jackjburleson
 
     headers:
-      # Cache rules. No file matches two with different times, because Render's docs don't say which would win.
+      # Cache rules. No file matches two with different times, because Render then picks one at random.
+      # So there is no rule for "/": Render applies it to every file. The home page keeps Render's own default.
       # tests/python/test_render_blueprint.py checks that against every published file.
       #
       # One year: scripts, styles and museum data. The pages ask for these with a content hash
@@ -93,9 +94,6 @@ services:
       # Ten minutes, as today: pages, the search index, the résumé PDF and the clips, so edits show quickly.
       # Quarto's own scripts too, because the pages ask for them without a hash.
       - path: /site_libs/**/*.js
-        name: Cache-Control
-        value: public, max-age=600
-      - path: /
         name: Cache-Control
         value: public, max-age=600
       - path: /*.html
