@@ -45,23 +45,19 @@ A model that reads legal and insurance documents, names each one's type and says
 :::
 :::
 
-In short, the current release names the right document type 96 times in 100, and its confidence scores are close to honest. It is much weaker at the finer subclass, such as letter or memo within correspondence (74%).
-
 **Release names.** M9c (`m9c-20261014-113614`) is the current release and M9b is the run before it. I checked this page on 6 November 2026 against the project's [README at 01c2272](https://github.com/LLM-Mailroom-Services/mailroom-ml/blob/01c2272f7ee6625b9196c25095346812d39d42ff/README.md) and its [held-out test report](https://github.com/LLM-Mailroom-Services/mailroom-ml/blob/01c2272f7ee6625b9196c25095346812d39d42ff/reports/TEST-EVAL/TEST-EVAL-REPORT-m9c-20261014-113614.md).
 
 **What the headline numbers leave out.**
 
-- **Subclass.** When the type is right, the subclass is also right for 229 of 310 scorable documents (73.87%).
+- **Subclass.** The model is much weaker at the finer label, such as letter or memo within correspondence. When the type is right, the subclass is also right for 229 of 310 scorable documents (73.87%).
 - **Skipping the LLM.** The 39.01% figure counts confidence alone. It is an upper bound, not production fast-path coverage. The full gate adds four more guards (support, catch-all, head-exclusion and subclass-projection), so it can accept fewer documents.
 - **Calibration.** The error is measured over windows, the overlapping chunks a long document is cut into, not over whole documents.
 - **Gates.** Meeting the four release gates does not certify every subclass. By checkpoint policy, contracts and correspondence are still kept off the fast path.
 
-The M9b results below and the [technical report](mailroom-ml/report.qmd) preserve the earlier experiment history. They are not the current release's metrics, and none of these evaluation runs was rerun for this site refresh.
-
 ## Published artifacts
 
 - **[Trained model: mailroom-modernbert-classifier](https://huggingface.co/Lucius-Morningstar/mailroom-modernbert-classifier/tree/m9c-20261014-113614).** The M9c tag resolves to Hub revision `0910ad7`, checked on 6 November 2026. The Hub card still describes the older M9a comparison, so use the tagged evaluation artifact and source report for the M9c numbers.
-- **[Prepared training set: mailroom-modernbert-training](https://huggingface.co/datasets/Lucius-Morningstar/mailroom-modernbert-training).** A separate dataset with document-level train/validation/test splits and precomputed training/validation windows. It is not the classifier repository, and it is distinct from the public evaluation/ingress corpus, `mailroom-dataset`.
+- **[Prepared training set: mailroom-modernbert-training](https://huggingface.co/datasets/Lucius-Morningstar/mailroom-modernbert-training).** A separate dataset with document-level train/validation/test splits and precomputed training/validation windows. It is distinct from the public corpus, `mailroom-dataset`.
 
 | M9c held-out measurement | Result | Scope |
 | --- | --- | --- |
@@ -71,13 +67,13 @@ The M9b results below and the [technical report](mailroom-ml/report.qmd) preserv
 | Confidence-only acceptance | 39.01% (126 / 323) | Upper bound before production guards |
 | Out-of-distribution (OOD) flag rate: documents that look unlike the training data | 5.57% (18 / 323) | Diagnostic on this test pool |
 
-All four release gates pass. They are the thresholds set in the project's issue #112. Type accuracy must be at least 0.89 and window calibration error at most 0.05. Subclass F1 must reach 0.20 for contracts and 0.25 for correspondence. F1 is a 0-to-1 score that drops when a model either misses a class or over-predicts it. The separate report-only subclass target of 0.75 is not met (0.7387), so passing the release gates is not a blanket subclass-quality claim. A sweep over the M9c test windows picks 0.94 as the confidence cutoff. It was chosen on test data, so it is a diagnostic, not a validated deployment threshold.
+All four release gates pass. They are the thresholds set in the project's issue #112. Type accuracy must be at least 0.89 and window calibration error at most 0.05. Subclass F1 must reach 0.20 for contracts and 0.25 for correspondence. F1 is a 0-to-1 score that drops when a model either misses a class or over-predicts it. A separate, report-only subclass target of 0.75 is not met (0.7387).
 
 ## The problem
 
-A mailroom model reads incoming legal and insurance documents and decides what each one is. A large language model (LLM) can do that well, but it costs money on every document. Many documents are easy. A cheap classifier could handle those and pass only the hard or unfamiliar ones to the LLM.
+A large language model (LLM) can sort incoming legal and insurance documents well, but it costs money on every one, and many are easy. A cheap classifier could handle those and pass only the hard or unfamiliar ones to the LLM.
 
-That plan only works if the classifier knows when it is unsure. A model that is 95% accurate overall but wrong with high confidence on some documents would quietly send errors downstream. So the project was less about raw accuracy than about three questions. Are its confidence scores honest? Can I pick a cutoff with a known error rate? Can I trust the training data to measure any of this?
+That plan only works if the classifier knows when it is unsure. A model that is 95% accurate overall but wrong with high confidence on some documents would quietly send errors downstream. So the project asks three questions. Are its confidence scores honest? Can I pick a cutoff with a known error rate? Can I trust the training data to measure any of this?
 
 ## Approach
 
@@ -96,7 +92,7 @@ I trained one ModernBERT encoder with a document-type head and one subclass head
 
 ## How the confidence cutoff was chosen
 
-The fast path takes a document only when the model's confidence clears a cutoff. Each training run's own sweep picks the lowest cutoff whose accepted windows stay inside a 2% error budget, with at least 30 windows. The M9b and M9c sweeps also require a band calibration error under 0.05. The model changed between runs, so the cutoff did too, and this page and the technical report name three of them:
+The fast path takes a document only when the model's confidence clears a cutoff. Each training run's own sweep picks the lowest cutoff whose accepted windows stay inside a 2% error budget, with at least 30 windows. The M9b and M9c sweeps also require a band calibration error under 0.05. The model changed between runs, so the cutoff did too. The current release picks 0.94 as the confidence cutoff:
 
 | Run | Cutoff its sweep picked | Windows accepted (of 541) | Accuracy of accepted windows | Where it appears |
 | --- | ---: | ---: | ---: | --- |
@@ -122,7 +118,7 @@ For a calibrated model, the accuracy in each confidence band falls inside that b
 
 ## Earlier results: M9b
 
-The numbers below come from the earlier M9b run. It trained for four epochs and was scored on a test split of 323 documents (541 windows). The test split was not used for training, for choosing the checkpoint epoch or for fitting calibration. It was used for more than one evaluation, though: I compared runs on it, ran a confidence sweep on it and ran the decode sweep described below on it. The 0.97 cutoff itself is a preset from the project's config, and the sweep landed on the same value.
+M9b trained for four epochs and was scored on the same 323 test documents.
 
 | Measure | Result |
 | --- | --- |
@@ -132,59 +128,15 @@ The numbers below come from the earlier M9b run. It trained for four epochs and 
 | Documents passing the routing gate | 74.3% |
 | Out-of-distribution flag rate | 4.0% |
 
-The M9b sweep looks for the lowest confidence cutoff whose accepted windows have an error bound under 2% and a band calibration error under 0.05. Lower cutoffs (0.87 to 0.96) met the error budget but failed the calibration check, so it comes out at 0.97, which accepts about 80% of windows (431 of 541). Scoring on the L4 GPU took 0.575 seconds per document.
+The M9b subclass heads were the weak part. Insurance claims reached F1 of 1.000, but that class is highly templated (114 test documents), so I would not read it as general skill. Merger-agreement F1 was 0.000 because the model put all 17 test merger agreements into one rare subclass. Contract subclass F1 was 0.162 against a 0.20 floor, so M9b failed that release gate. Adjusting the scores at decode time did not fix it; the best setting reached 0.170.
 
-::: {.caveat}
-**Heads up.** The sweep that supports the 0.97 cutoff ran over these same test windows, and so did the decode sweep. That makes the fast-path and coverage numbers optimistic: they describe an operating point, not a validated setting. The tool that writes deployment thresholds refuses to run on a pool that contains test documents, so real thresholds are fit on the validation split.
-:::
-
-The M9b subclass heads were the weak part. Insurance claims reached F1 of 1.000, but that class is highly templated (114 test documents), so I would not read it as general skill. Merger-agreement F1 was 0.000 because the model put all 17 test merger agreements into one rare subclass. Contract subclass F1 was 0.162 against a 0.20 floor, leaving one acceptance gate failing. A decode-time adjustment did not fix it; the best setting reached 0.170. M9c later passed the release gates, but that does not make every subclass reliable.
-
-The figures are from an earlier 3-epoch run called Arm B, whose document-type accuracy is also 0.9505. "Arm A" and "Arm B" are the project's names for two comparison runs: Arm A was a one-epoch smoke run and Arm B a three-epoch run with a heavier document-type loss weight. "M9b" is the four-epoch run in the historical table, not the later M9c release.
-
-These saved Arm B charts illustrate the earlier error analysis, not the current M9c checkpoint. Their original chart directories are not present in the current source tree, so the manifest records historical provenance rather than a currently reproducible upstream chart path.
-
-Which type each test-split document was routed to, from the earlier 3-epoch Arm B run. Rows are the true type and columns the predicted type; the bold cell is the correct one.
-
-::: {.table-scroll}
-| True type (documents) | Contract | Corporate | Correspondence | Insurance | Merger | Correct |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Contract (60) | **53** | 5 | 1 | 0 | 1 | 88% |
-| Corporate record (47) | 0 | **42** | 5 | 0 | 0 | 89% |
-| Correspondence (85) | 3 | 1 | **81** | 0 | 0 | 95% |
-| Insurance claim (114) | 0 | 0 | 0 | **114** | 0 | 100% |
-| Merger agreement (17) | 0 | 0 | 0 | 0 | **17** | 100% |
-:::
-
-::: {.chart kind="bars" title="Subclass accuracy on correctly typed documents, Arm B" label="Document type" value="Subclass accuracy" min="0" max="1" summary="Arm B subclass accuracy on correctly typed documents: contract 0.04, corporate record 0.45, correspondence 0.44, insurance claim 0.99, merger agreement 0.53. Full values in the table below."}
-| Document type | Subclass accuracy |
-| --- | ---: |
-| Contract | 0.04 |
-| Corporate record | 0.45 |
-| Correspondence | 0.44 |
-| Insurance claim | 0.99 |
-| Merger agreement | 0.53 |
-:::
-
-A head collapses when it puts far more of its predictions on one subclass than the data hold. Each line runs from the true share of the commonest subclass to the share of predictions on the single most-predicted subclass; past the 0.75 gate counts as collapse.
-
-::: {.chart kind="dumbbell" title="Collapse signal: true share of the commonest subclass to predicted share, Arm B" label="Document type" from="True share" to="Predicted share" from-name="True share" to-name="Predicted share" min="0" max="1" ref="0.75" ref-label="collapse gate 0.75" summary="Arm B collapse signal per head, true share to predicted share: contract 0.13 to 0.57, corporate record 0.21 to 0.38, correspondence 0.47 to 0.79, insurance claim 0.30 to 0.30, merger agreement 0.47 to 0.94. Correspondence and merger agreement pass the 0.75 gate. Full values in the table below."}
-| Document type | True share | Predicted share |
-| --- | ---: | ---: |
-| Contract | 0.13 | 0.57 |
-| Corporate record | 0.21 | 0.38 |
-| Correspondence | 0.47 | 0.79 |
-| Insurance claim | 0.30 | 0.30 |
-| Merger agreement | 0.47 | 0.94 |
-:::
-
-The full numbers, the calibration plots and the iteration history are in the [technical report](mailroom-ml/report.qmd).
+The [technical report](mailroom-ml/report.qmd) has the full M9b numbers, the error charts for the run before it, and the iteration history.
 
 ## What I learned
 
-- A score that looks too good deserves an audit before it earns a headline. The insurance score was inflated by a filename leak, and fixing it made every number I report afterwards believable.
+- A score that looks too good deserves an audit before it earns a headline. The insurance score was inflated by a filename leak.
 - Calibration changes what you can promise. Once confidence is honest, "send this to the LLM" becomes a measurable error budget instead of a guess.
-- I rejected the smaller int8 export as the default. It saved time but changed predictions, and the parity check showed it. The fp32 export is what serves.
+- A faster export is no use if it changes answers. The parity check showed that int8 did, so the fp32 export is what serves.
 - Failing a gate is useful information. The decode sweep ruled out one fix cheaply and pointed at the real cause, which is data for specific contract types.
 
 [Mailroom Reloaded](mailroom-reloaded.qmd) uses this model as its first-stage `bert_primary` step.

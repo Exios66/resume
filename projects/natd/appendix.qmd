@@ -16,7 +16,7 @@ image-alt: "The Neural Architecture of Truth and Deception project motif"
 
 [Publication scope · withheld data · open provenance]{.kicker}
 
-This appendix records what can and cannot be published from the pilot. It deliberately contains no participant-level data and no new analysis.
+This appendix records what can and cannot be published from the pilot. It contains no participant-level data and no new analysis.
 
 ## What the pilot supports
 
@@ -27,20 +27,18 @@ This appendix records what can and cannot be published from the pilot. It delibe
 | A single flag rate for the deceitful personas | Detecting deception in general |
 | A protocol and question bank other researchers can inspect | Claims about EEG or physiology |
 
-The case study keeps the caveats visible: the sample is tiny, the design is a pilot, and gains from a low baseline need care.
-
 ## Withheld until&nbsp;authentication
 
 Physiology, EEG, eye-tracking, workload and the per-session source files stay unpublished until every recording is authenticated against its session. The repository does not contain them, so this site does not link to them. The instruments in the design include EEG, eye tracking, a pulse oximeter and GSR sensors.
 
 ## Provenance questions still open
 
-Issue [#80](https://github.com/Exios66/resume/issues/80) records the unresolved points and this appendix does not paper over them:
+Issue [#80](https://github.com/Exios66/resume/issues/80) records what is unresolved:
 
 - The linked repository does not contain the per-session exam CSVs behind the published numbers.
 - The design document describes a larger five-condition study with a control condition, while the pilot used five named personas.
 - Persona profiles exist in several versions, and the site does not pin one.
-- The owner confirms the nine-person pilot precedes a much more extensive study that also records eye-tracking, EEG and physiological signals; the repository does not yet document that larger design's protocol or analysis plan.
+- This pilot precedes a much larger study that also records eye-tracking, EEG and physiological signals. The repository does not yet document that study's protocol or analysis plan.
 
 Until those are resolved, the exam figures on the case study should be read as pilot observations, not as a reproducible analysis.
 

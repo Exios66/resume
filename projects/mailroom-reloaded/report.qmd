@@ -7,7 +7,6 @@ image-alt: "Mailroom Reloaded project motif"
 
 ::: {.page}
 
-
 ::: {.project-nav}
 [Case study](../mailroom-reloaded.qmd) [Technical report](report.qmd){aria-current="page"} [Appendix](appendix.qmd) [Code](https://github.com/Exios66/mailroom-reloaded)
 :::
@@ -20,7 +19,7 @@ image-alt: "Mailroom Reloaded project motif"
 
 Mailroom Reloaded is a single deployable service that ingests documents, classifies them, extracts structured fields and archives them with a verifiable audit trail. It is built on CrewAI Flows, but a deterministic driver, not the framework's event engine, owns control flow. Agents are called at fixed points, and routing between them is plain threshold code. A clean text-layer document costs exactly two LLM calls.
 
-The package is version 0.4.2 and requires Python 3.11 or 3.12. No accuracy or cost results are committed to the repository, so this report publishes none. It describes what the system does and the evidence that it runs.
+The package is version 0.4.2 and requires Python 3.11 or 3.12. It has no published accuracy or cost results, so this report covers what the system does and the evidence that it runs.
 
 ## System and data
 
@@ -91,7 +90,7 @@ The repository's changelog is the iteration record (141 commits in the history I
 
 ## Results
 
-There are no committed accuracy, cost or throughput results. The evaluation harness (`mailroom eval`) exists, but I have not published a run. What follows is verification evidence, not model quality.
+What follows is verification evidence, not model quality.
 
 ### Evaluation harness design
 
@@ -113,7 +112,7 @@ I re-ran the offline suites on `main` at [8c35413](https://github.com/Exios66/ma
 
 ### Verification run on merged `main` (2026-10-11)
 
-This used a mock LLM provider with four seeded documents. It tests plumbing, not model quality.
+This used a mock LLM provider with four seeded documents.
 
 | Check | Result |
 | --- | --- |
@@ -126,11 +125,9 @@ This used a mock LLM provider with four seeded documents. It tests plumbing, not
 
 ## Figures
 
-![Replay viewer in the cyan theme, paused at 01:30 of a 02:15 demo run.](figures/replay-viewer.jpg){.fig fig-alt="A dark terminal page with a cyan MAILROOM banner, running replay run:7e57d0c0ffee --at 90. Station rows from intake to failed, grouped under intake_sort, extraction, review, reporting and terminal, show dotted progress bars and counts, with a red marker on the specialist row. A scrub bar and a metrics line reading docs 4 of 6, done 3, failed 1, tok 680, $0.0060, calls 4, first-pass 25% sit below." width="100%"}
+![The replay inspector in the cyan theme, on a document that went through a gate decision and then a retry.](figures/inspector-retry.jpg){.fig fig-alt="The same cyan terminal page at the end of the run, 02:15.0 of 02:15.0, with an inspector panel open under the station grid and metrics line. It shows the document's station archive, status archived and attempt 1, then an event table with two rows: 00:30.4 gate_decision gate and 00:30.7 retry gate, with cyan event names." width="100%"}
 
-![Inspector in the cyan theme, on a document with a gate decision followed by a retry.](figures/inspector-retry.jpg){.fig fig-alt="The cyan replay viewer at the end of the run with its inspector open. It shows the document's station archive, status archived and attempt 1, and two events: 00:30.4 gate_decision gate, then 00:30.7 retry gate." width="100%"}
-
-![The ledger listing and its chain verification, in the cyan theme.](figures/ledger.jpg){.fig fig-alt="A cyan terminal page with a table of six ledger entries with seq, kind, run, doc, ts and hash columns, followed by the ledger verify command and a green line reading chain ok, 6 entries, head #6." width="100%"}
+The [case study](../mailroom-reloaded.qmd#results) shows the replay viewer and the ledger check from the same demo run.
 
 ## Reproducibility
 
@@ -162,8 +159,7 @@ uv run mailroom eval --per-class 20 --seed 42 --split test
 
 ## Engineering quality
 
-- **Test suite.** 1,844 Python tests and 397 browser-terminal (`/tui`) tests pass on `main` (re-run above). Live-provider and Docker tests need a configured provider or a Docker daemon and were not run.
-- **Tiers.** Agents, pipeline, eval, observability, API, deploy, intake, ingest, LLM, scoring, schemas, storage, TUI and `/ui`.
+- **Test tiers.** Agents, pipeline, eval, observability, API, deploy, intake, ingest, LLM, scoring, schemas, storage, TUI and `/ui`.
 - **Dependency fence.** A test fails if any `langgraph`, `langchain*`, `langfuse`, `braintrust` or `litellm` import appears under `src/` or in any dependency.
 - **Prompt lock.** A test checks the sha256 of every vendored prompt against its lineage file, so frozen prompts cannot drift silently.
 - **Leak guard.** A helper asserts that no ground-truth value appears in any recorded sorter or specialist request.
@@ -173,7 +169,6 @@ uv run mailroom eval --per-class 20 --seed 42 --split test
 
 ## Limitations and next steps
 
-- No published evaluation results, so no claim about accuracy or cost per document.
 - The hash chain cannot detect truncation of its tail without an external anchor, and the anchor does not protect the unanchored tail or open runs. The remote anchor's database grants are documented as unverified until tried on a staging project.
 - Gate decisions and thresholds are only as good as the calibration data; Jev's usefulness depends on a calibration fitted on training rows.
 - Deadlines are cooperative: they are checked after a node returns.

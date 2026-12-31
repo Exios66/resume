@@ -17,16 +17,16 @@ image-alt: "Mailroom ML project motif"
 [ModernBERT ingest classifier · training, calibration, routing]{.kicker}
 
 ::: {.caveat}
-**Historical report through M9b.** “Final run” on this page means the four-epoch M9b run in this original comparison, not the current model release. The later M9c release has different accuracy, calibration, routing and release-gate results; see the [updated case study](../mailroom-ml.qmd). The tables and figures below retain their original experiment scope.
+**Historical report through M9b.** “Final run” on this page means the four-epoch M9b run, not the current release. The later M9c release has different accuracy, calibration, routing and release-gate results; see the [case study](../mailroom-ml.qmd).
 :::
 
 ## Summary
 
 Mailroom ML trains a hierarchical ModernBERT-base classifier for legal and insurance documents. It has one document-type head and one subclass head per type. Its job is to give a calibrated answer and a routing decision: either "this is safe to accept" or "send it to the LLM sorter".
 
-On the final run, scored on the 323-document test split (541 windows), document-type accuracy is 0.9505 and window ECE is 0.0152. Under the routing gate, 74.3% of documents take the fast path, meaning they are handled without an LLM call. The fast-path and coverage numbers are optimistic, because the sweep that supports the 0.97 routing cutoff and the decode sweep both ran on this same split (see Routing and selective risk). Three of four acceptance gates are met. Contract subclass F1 is 0.162 against a floor of 0.20, so the subclass heads are not ready to act without the LLM.
+On the final run, scored on the 323-document test split (541 windows), document-type accuracy is 0.9505 and window ECE is 0.0152. Under the routing gate, 74.3% of documents take the fast path, meaning they are handled without an LLM call. That share is optimistic, because the cutoff was checked on this same split (see Routing and selective risk). Three of four acceptance gates are met. Contract subclass F1 is 0.162 against a floor of 0.20, so the subclass heads are not ready to act without the LLM.
 
-Numbers on this page labeled "test split" come from those 323 documents. The split was kept out of training, out of checkpoint selection (done on validation) and out of calibration fitting. It is not untouched, though. I used it to compare runs, to run the selective-risk sweep that supports the 0.97 cutoff, and to run the decode sweep. The 0.97 value itself is a preset in the project's config, and the sweep recommended the same value. I name the project's runs as follows. Run 3 is an early two-epoch run, Arm A and Arm B are two comparison runs (a one-epoch smoke run and a three-epoch run), and M9b is the final four-epoch run. The six figures are from Arm B, not from the final run. Where the two differ I say so.
+The test split was kept out of training, checkpoint selection (done on validation) and calibration fitting. It is not untouched, though: I used it to compare runs and for the selective-risk and decode sweeps. Run 3 is an early two-epoch run, Arm A and Arm B are comparison runs of one and three epochs, and M9b is the final run.
 
 ## System and data
 
@@ -54,15 +54,15 @@ The test split contains 60 contracts, 47 corporate records, 85 pieces of corresp
 
 ### Data lineage
 
-Every source in the build is pinned to an exact revision, never a floating tip. The build manifest records the source revision, split rule, label-normalization rules, and leak-audit counts. It contains no timestamps, so rebuilding from the same inputs gives the same bytes, and the publish step checks each file's sha256 against what was uploaded. A test module covers the provenance code.
+Every source in the build is pinned to an exact revision. The build manifest records the source revision, split rule, label-normalization rules, and leak-audit counts. It contains no timestamps, so rebuilding from the same inputs gives the same bytes, and the publish step checks each file's sha256 against what was uploaded.
 
 ## Iteration history
 
 ::: {.timeline}
-- **Run 3** — Two epochs, class weights, leak-fixed and clerk-normalized data. *Test-split document-type accuracy 0.8947, window ECE 0.0203. Contract and correspondence heads close to useless.*
-- **Arm A** — One epoch with document-type loss weight 0.50, a short smoke run. *Accuracy 0.8638; under-trained.*
-- **Arm B** — Three epochs, document-type loss weight 0.65. *Accuracy 0.9505, window ECE 0.0259, subclass accuracy given a correct type 0.5831. Chosen as the candidate release.*
-- **Final run (M9b)** — Four epochs, same loss weight, logit-adjusted subclass loss with no class weights. *Accuracy 0.9505, ECE 0.0152, subclass accuracy 0.6287, fast-path rate 0.743 (up from 0.303). Contract F1 rose from 0.020 to 0.162; merger agreement fell from 0.238 to 0.000.*
+- **Run 3** — Two epochs, class weights, leak-fixed and clerk-normalized data. *Contract and correspondence heads close to useless.*
+- **Arm A** — One epoch with document-type loss weight 0.50, a short smoke run. *Under-trained.*
+- **Arm B** — Three epochs, document-type loss weight 0.65. *Chosen as the candidate release.*
+- **Final run (M9b)** — Four epochs, same loss weight, logit-adjusted subclass loss with no class weights. *Same accuracy as Arm B, better calibration, and far more documents on the fast path. Contract F1 rose; merger agreement fell to zero.*
 - **Decode sweep** — Four values of a decode-time prior adjustment on the finished checkpoint. *Best contract F1 0.170. No setting reached 0.20, so no retrain on that recipe. The adjustment did lift the other heads: merger-agreement F1 rose from 0 to about 0.16 and correspondence F1 from 0.351 to between 0.41 and 0.44.*
 :::
 
@@ -93,7 +93,7 @@ The early lesson came before Run 3. An earlier build used the filename as a fall
 | Arm B | 3 | 0.9505 | 0.5831 | 0.0259 |
 | Final (M9b) | 4 | 0.9505 | 0.6287 | 0.0152 |
 
-On the 323 paired documents, the paired bootstrap gives a document-type difference of exactly 0.0000 between the final run and Arm B, so the accuracy did not change. All differences on this page are final minus Arm B. What changed is calibration and how many documents clear the gate. The fast-path rate rose by 0.44 (0.743 against 0.303), with a 95% interval of 0.38 to 0.50, which excludes zero. The comparison tool prints the opposite order, Arm B minus final, so its interval reads -0.50 to -0.38.
+On the 323 paired documents, the paired bootstrap gives a document-type difference of exactly 0.0000 between the final run and Arm B, so the accuracy did not change. What changed is calibration and how many documents clear the gate. The fast-path rate rose by 0.44 (0.743 against 0.303), with a 95% interval of 0.38 to 0.50, which excludes zero. The comparison tool subtracts the other way, so its interval reads -0.50 to -0.38.
 
 ### Per-head macro-F1, test split
 
@@ -147,10 +147,10 @@ The selective-risk sweep looks for the lowest confidence cutoff whose accepted s
 ```
 
 ::: {.caveat}
-**Heads up.** That sweep ran over the test-split windows themselves, and so did the decode sweep. The gate's 0.97 confidence cutoff is a preset in the config (inherited from an earlier pipeline's confidence bands), and the sweep landed on the same value. So the sweep describes the operating point; it is not an independent validation of the cutoff, and the 74.3% fast-path rate and the 0.013 error bound are optimistic. The evaluation tool refuses to write routing thresholds from any pool containing test documents, so shipped thresholds are fit on the validation split.
+**Heads up.** That sweep ran over the test-split windows themselves, and so did the decode sweep. The 0.97 cutoff is a preset in the config, inherited from an earlier pipeline's confidence bands, and the sweep landed on the same value. That is not an independent validation, so the 74.3% fast-path rate and the 0.013 error bound are optimistic. Shipped thresholds are fit on the validation split; the evaluation tool refuses to write them from any pool containing test documents.
 :::
 
-Each run's sweep picks its own cutoff. The earlier 3-epoch Arm B run's sweep picked 0.90, which is the cutoff its coverage chart below marks, and the later M9c release picks 0.94 (456 of 541 windows); the [case study](../mailroom-ml.qmd) compares all three.
+Each run's sweep picks its own cutoff: 0.90 for Arm B, 0.97 for the final run and 0.94 for the later M9c release (456 of 541 windows). The [case study](../mailroom-ml.qmd) compares all three.
 
 ### Serving
 
@@ -162,9 +162,9 @@ Training cost on Modal was estimated at about $6.0 for three epochs and $7.79 fo
 
 ## Figures
 
-All six figures come from the earlier 3-epoch Arm B run. Its document-type accuracy matches the final run, but its calibration and fast-path numbers do not.
+Everything in this section comes from the three-epoch Arm B run. Its document-type accuracy matches the final run, but its calibration and fast-path numbers do not.
 
-Which type each test-split document was routed to, from the earlier 3-epoch Arm B run. Rows are the true type and columns the predicted type; the bold cell is the correct one.
+Which type each test-split document was given. Rows are the true type and columns the predicted type; the bold cell is the correct one.
 
 ::: {.table-scroll}
 | True type (documents) | Contract | Corporate | Correspondence | Insurance | Merger | Correct |
@@ -197,7 +197,7 @@ Which type each test-split document was routed to, from the earlier 3-epoch Arm 
 | Merger agreement | 0.108 |
 :::
 
-A stricter confidence cutoff accepts fewer windows and gets fewer of them wrong. These are the 541 test windows of the earlier 3-epoch Arm B run. Its sweep picked 0.90; the final run's gate is 0.97.
+A stricter confidence cutoff accepts fewer of the 541 test windows and gets fewer of them wrong.
 
 ::: {.chart kind="dumbbell" title="Share of windows accepted, and accuracy on them, by confidence cutoff (Arm B)" label="Cutoff" from="Accepted" to="Accuracy" from-name="Share of windows accepted" to-name="Accuracy on accepted windows" unit="%" min="0" max="100"}
 | Cutoff | Windows accepted | Wrong | Accepted | Accuracy |
@@ -254,7 +254,7 @@ uv run pytest -m "not fullcorpus"
 uv run ruff check src tests training deploy
 ```
 
-Training and evaluation commands, from the README. The training command is the README's example, which uses three epochs. It is not the command of the final run, whose exact command I could not find recorded. The final run (M9b) trained for four epochs with no class weights, a separate learning rate for the subclass heads and a logit-adjusted subclass loss; the repository's `training/run_m9a_local.sh --arm=m9b` sets `--weight-mode none --subclass-head-lr 1e-3 --subclass-logit-adjust 1.0` for these.
+The training command below is the README's three-epoch example. The final run's exact command is not recorded. For its unweighted, logit-adjusted subclass loss and separate head learning rate, the repository's `training/run_m9a_local.sh --arm=m9b` sets `--weight-mode none --subclass-head-lr 1e-3 --subclass-logit-adjust 1.0`.
 
 ```sh
 uv sync --extra train
@@ -267,7 +267,7 @@ uv run python training/eval/eval_modernbert.py \
 uv run python training/eval/compare_runs.py --a <run_a.json> --b <run_b.json>
 ```
 
-Seeds and pins: every split and shuffle uses seed 42. The final run's recorded settings were 4 epochs, batch 4 with 8 gradient-accumulation steps, learning rate 2e-5, subclass head learning rate 1e-3, label smoothing 0.05, and maximum length 8,192. The paired bootstrap uses 2,000 resamples at seed 42. Data sources are pinned to revisions in `src/mailroom_ml/config.py`. Cloud training needs a Hugging Face token and a Modal account and is gated on an explicit budget flag.
+Seeds and pins: every split and shuffle uses seed 42. The final run's recorded settings were 4 epochs, batch 4 with 8 gradient-accumulation steps, learning rate 2e-5, subclass head learning rate 1e-3, label smoothing 0.05, and maximum length 8,192. The paired bootstrap uses 2,000 resamples at seed 42. Cloud training needs a Hugging Face token and a Modal account and is gated on an explicit budget flag.
 
 ## Engineering quality
 
@@ -280,10 +280,9 @@ Seeds and pins: every split and shuffle uses seed 42. The final run's recorded s
 ## Limitations and next steps
 
 - The test split is small. With 323 documents, and single digits in many subclass cells, subclass F1 is noisy.
-- The gate cutoff (0.97) is a config preset that the sweep over the test windows then agreed with, so it needs an independent check on fresh data.
-- Contract and merger-agreement subclass heads are not fit for acting alone. Contract families such as services and supply are never recovered, and the merger head collapses onto a rare class.
+- The 0.97 cutoff needs an independent check on fresh data.
+- The contract and merger-agreement subclass heads are not fit to act alone. Contract families such as services and supply are never recovered.
 - Insurance claims come largely from synthetic or rendered sources and are very regular. Real claims will be messier.
-- The ONNX timings are from an earlier checkpoint on a laptop CPU. The final run was not re-exported.
 - The next step is more training data for the contract families that fail, then one training run with a gentler prior correction. More epochs on the current recipe will not help, because validation contract F1 had already flattened.
 - [Mailroom Reloaded](../mailroom-reloaded.qmd) uses this model as its `bert_primary` stage, which will show how the gate behaves inside a full pipeline.
 

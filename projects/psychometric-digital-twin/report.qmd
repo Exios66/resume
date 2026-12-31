@@ -141,7 +141,7 @@ Averaged across both subscales, DeepSeek also falls behind the forest at the emp
 | Transit, DeepSeek v2 | DeepSeek v2 | 5.03 |
 :::
 
-The forest improved at each step, while DeepSeek version 2 barely moved overall and did worst at the employment tier. It beats the random forest at demos, but not the best classical model. The open-text tier had mixed effects. It gave Llama 3.2 3B Instruct its best group MAE (5.29) and DeepSeek version 1 its best interpersonal MAE (5.42), while Llama 3.1's interpersonal error at that tier (6.92) stayed above its demos value.
+The forest improved at each step, while DeepSeek version 2 did worst at the employment tier. It beats the random forest at demos, but not the best classical model. The open-text tier had mixed effects. It gave Llama 3.2 3B Instruct its best group MAE (5.29) and DeepSeek version 1 its best interpersonal MAE (5.42), while Llama 3.1's interpersonal error at that tier (6.92) stayed above its demos value.
 
 One failure is large. Llama 3.1's interpersonal MAE rose from 4.67 at demos to 8.17 at transit, its band accuracy fell from 51.9% to 15.4%, and its mean signed error went from -2.21 to +6.52. It began predicting high apprehension for people whose transit answers were added. Version 2's rewrite did not remove it (transit 8.23). In the version 3 ablations the bundled transit tier gave 7.77, while public transit alone gave 4.85, open text alone 5.82 and ride-share alone 5.92. Only the combined bundle triggered it. I do not know why, and I did not test an explanation.
 
@@ -171,24 +171,7 @@ The forest gets better than chance at telling low from high; DeepSeek version 2 
 
 ### Features
 
-In a forest predicting true group CA at the transit tier, ride-share days mattered most (Q28, mean absolute SHAP 1.93), more than twice as much as employment (0.83). I also fit a surrogate forest to DeepSeek's outputs (R-squared 0.74). Its top features were latitude (0.27), age (0.21), longitude (0.21) and Q28 (0.19), with magnitudes about seven times smaller. The persona leaned on place and age, while the real signal was in ride-share use and employment. Permutation importance on the full cohort agrees that Q28 comes first (1.518), but ranks age second.
-
-::: {.chart kind="bars" title="Mean absolute SHAP value at the transit tier, six largest features of the forest" label="Feature and model" value="Mean absolute SHAP (points)" series="Model" min="0" summary="Mean absolute SHAP values for group communication apprehension at the transit tier. Forest predicting true scores: ride-share days 1.93, employment 0.83, public-transit days 0.58, latitude 0.57, longitude 0.54, age 0.53. Surrogate fit to DeepSeek's outputs: 0.19, 0.13, 0.15, 0.27, 0.21 and 0.21. Full values in the table below."}
-| Feature and model | Model | Mean absolute SHAP (points) |
-| --- | --- | ---: |
-| Ride-share days (Q28), forest | Forest on true scores | 1.93 |
-| Ride-share days (Q28), surrogate | Surrogate of DeepSeek's outputs | 0.19 |
-| Employment status, forest | Forest on true scores | 0.83 |
-| Employment status, surrogate | Surrogate of DeepSeek's outputs | 0.13 |
-| Public-transit days (Q26), forest | Forest on true scores | 0.58 |
-| Public-transit days (Q26), surrogate | Surrogate of DeepSeek's outputs | 0.15 |
-| Latitude, forest | Forest on true scores | 0.57 |
-| Latitude, surrogate | Surrogate of DeepSeek's outputs | 0.27 |
-| Longitude, forest | Forest on true scores | 0.54 |
-| Longitude, surrogate | Surrogate of DeepSeek's outputs | 0.21 |
-| Age, forest | Forest on true scores | 0.53 |
-| Age, surrogate | Surrogate of DeepSeek's outputs | 0.21 |
-:::
+In a forest predicting true group CA at the transit tier, ride-share days mattered most (Q28, mean absolute SHAP 1.93), more than twice as much as employment (0.83). I also fit a surrogate forest to DeepSeek's outputs (R-squared 0.74). Its top features were latitude (0.27), age (0.21), longitude (0.21) and Q28 (0.19), with magnitudes about seven times smaller. The persona leaned on place and age, while the real signal was in ride-share use and employment. Permutation importance on the full cohort agrees that Q28 comes first (1.518), but ranks age second. The [case study](../psychometric-digital-twin.qmd#what-drives-predictions) charts the six largest features for both models, with every value.
 
 Factor analysis of the scored PRCA items supports treating the group and interpersonal subscales as related but separable, so I report them separately. The repository describes this in words and gives no loadings table, so I report none.
 
@@ -206,7 +189,7 @@ I sliced DeepSeek version 2's group-score error by group. These are descriptive 
 | Male | 121 | 5.17 | -0.90 | 5.20 | -0.77 |
 :::
 
-Employment is the clear gap. Errors were about 1.2 to 1.8 points larger for part-time and other respondents, and the model under-predicted them. Those groups did score higher in the survey (16.16 and 16.95 against 13.32), so this is a calibration miss on real differences, and the model did not invent a stereotype. Sex gaps were under 0.5 points. Student-status slices were small (34 students) and noisy. Tier-by-tier values for the employment slices are in the repository's export tables. Different tiers moved them by up to about 1.6 points, so I would not read the second decimal.
+Employment is the clear gap. Errors were about 1.2 to 1.8 points larger for part-time and other respondents, and the model under-predicted them. Those groups did score higher in the survey (16.16 and 16.95 against 13.32), so this is a calibration miss on a real difference, not an invented one. Sex gaps were under 0.5 points. Student-status slices were small (34 students) and noisy. Tier-by-tier values for the employment slices are in the repository's export tables. Different tiers moved them by up to about 1.6 points, so I would not read the second decimal.
 
 ### Secondary studies: regular public-transit use
 
@@ -242,7 +225,7 @@ ca-personas followup-experiments --join inner --seed 42
 python -m inference.export_prompts --tiers demos employment geo transit full
 ```
 
-The private survey exports are not in the repository, so a full rerun needs the data staged separately. The mock provider is for offline checks only. No mock predictions appear in the reported results, which come from the committed GPU exports and seeded runs. The repository has 114 test functions in 27 test files, counted by grep. I could not run them here because a clean environment lacked some dependencies.
+The private survey exports are not in the repository, so a full rerun needs the data staged separately. The mock provider is for offline checks only. No mock predictions appear in the reported results, which come from the committed GPU exports and seeded runs. The repository has 114 test functions in 27 test files. I could not run them, because a clean environment lacked some dependencies.
 
 ## Limitations
 
@@ -250,8 +233,6 @@ The private survey exports are not in the repository, so a full rerun needs the 
 - **Single LLM passes.** Each model and prompt version was run once, and I report no confidence intervals for the persona errors.
 - **A weak ceiling.** The best classical models explain little variance, so "worse than ML" means worse than a modest bar.
 - **Models and versions.** Results are tied to specific checkpoints and prompt versions. Packaging changed results in different directions for different models.
-- **Pending runs.** The enhanced-decode rerun of version 3, a base 3B run and larger-model decoding fixes remain to do.
-- **Associations only.** The transit results do not show cause, and my explanation for the Llama 3.1 collapse is untested.
-- **Reference figure.** The mean-guess MAE is my own in-sample calculation.
+- **Pending runs.** A base 3B run and larger-model decoding fixes also remain to do.
 
 :::

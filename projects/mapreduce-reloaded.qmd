@@ -46,19 +46,17 @@ MapReduce is the system Google built to run one computation across thousands of 
 :::
 :::
 
-In short, every feature in the 2004 paper is built and tested, the cluster gives the right answer while workers are killed mid-job, and four workers run a job 3.7 times faster than one.
-
 ## The problem
 
 MapReduce is the paper that made large-scale data processing ordinary. You write a `map` function and a `reduce` function, and the system handles splitting the input, scheduling thousands of tasks, moving data between machines and surviving the machines that fail along the way. Spark, Hadoop and most modern batch systems descend from it.
 
-I wanted to understand those guarantees by building them, not by reading about them. The aim is a faithful rebuild: every feature in the paper, each with a test that proves it works, then extended with what a 2026 system would use instead of 2004 infrastructure.
+I wanted to understand those guarantees by building them, not by reading about them. The aim is a faithful rebuild, then extended with what a 2026 system would use instead of 2004 infrastructure.
 
 ## Approach
 
 {{< include ../partials/diagrams/_mapreduce-reloaded.qmd >}}
 
-The diagram shows the core task and shuffle path only. It does not attempt to draw the S3 backend, the Python coordinator and workers, or the benchmark harness.
+The diagram shows the core task and shuffle path only, without the S3 backend, the Python workers or the benchmark harness.
 
 **A single-machine oracle first.** The first working version runs the whole job in one process (`mr run -local`). Every later version, distributed or fault tolerant, must produce exactly the same output files. The tests check each version against it.
 

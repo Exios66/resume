@@ -46,7 +46,7 @@ Langton's ant is a two-rule program that walks over a grid. After about ten thou
 
 In 1986 Christopher Langton described an ant on a grid of cells. On a blank cell it turns right, paints the cell and steps forward; on a painted cell it turns left, clears the cell and steps forward. For about ten thousand steps the result looks like noise. Then the ant starts building a diagonal road that repeats every 104 steps and goes on forever. Whether this always happens is the open Highway Conjecture. Generalized ants, with more colors and more internal states, are called turmites, and some of them have been proved to be universal computers.
 
-The goal of the project is to run any of these machines in a browser, on a grid with no edge, deterministically, and to make a run something you can link to. Each of those three requirements shaped the code. The colony mode asks the opposite question: what many ants build when they share a memory that fades, instead of one ant writing on a grid that never forgets.
+The goal of the project is to run any of these machines in a browser, on a grid with no edge, deterministically, and to make a run something you can link to. The colony mode asks the opposite question: what many ants build when they share a memory that fades, instead of one ant writing on a grid that never forgets.
 
 ## Approach
 
@@ -76,8 +76,7 @@ The colony simulation draws from one seeded generator in a fixed order, so a sce
 
 ## What I built
 
-- **The turmite engine.** Rule parsers and encoders for the three notations, the chunked grid, the stepper, the PRNG and the hash.
-- **The colony simulation.** Continuous-motion ants steering by three forward sensors, home, food and alarm pheromone fields, castes whose mix adapts to fighting and to food income, a nest economy, combat between colonies and five scenarios.
+- **Two engines.** The turmite stepper and the colony simulation described above. Colony ants steer by three forward sensors, and each colony's mix of castes adapts to fighting and to food income.
 - **The renderers and interface.** Canvas2D views for both modes with pan and zoom, oriented ant markers, afterglow on freshly written cells, grid lines when zoomed in, an overview minimap and a follow camera. A rule editor, palettes, a dark and a light theme, keyboard shortcuts, and, in turmite mode, PNG and WebM export and JSON export of the simulation.
 - **Live analytics.** Charts with a hover read-out. For a turmite: distance from the start and painted cells against steps, with the highway onset marked, and the share of each cell color. For colonies: ants alive, food in each nest store, caste split and a ledger of births and deaths. A series keeps at most 512 points by dropping every other point when it fills, so a run of any length fits. The CSV download holds the plotted series: distance and painted cells for a turmite, ants alive and food stores for colonies.
 - **A preset gallery.** Twenty machines, each with its notation, a one-line milestone where one is known and a link to its source. They include the classic ant, ants with three to twelve colors, ants whose highways have been proved, two turmites that stay chaotic for millions of steps, halting machines and absolute-heading turmites.
@@ -111,11 +110,11 @@ The repository's README reports how fast the engine steps in Node. Those numbers
 : Engine throughput in Node, with no browser and no rendering. The benchmark logs its timings and asserts nothing, so throughput never fails a test. These are not browser frame rates, which have not been measured.
 :::
 
-The throughput depends heavily on the machine, and it varied by a factor of three between runs on the same shared container, so treat the README's figures as one laptop's result. The determinism test does not depend on the machine: the 11,000-step hash also passes on the Linux re-run.
+The throughput depends heavily on the machine, and it varied by a factor of three between runs on the same shared container, so treat the README's figures as one laptop's result.
 
 ## Where the mathematics comes from
 
-None of the following is my work. They are the papers this project's README cites for its claims.
+None of the following is my work.
 
 - Langton, C. G., "Studying artificial life with cellular automata," *Physica D* 22 (1986): [the original paper](https://deepblue.lib.umich.edu/bitstream/2027.42/26022/1/0000093.pdf).
 - Gajardo, Moreira and Goles, "Complexity of Langton's ant," *Discrete Applied Mathematics* 117 (2002): [arXiv](https://arxiv.org/abs/nlin/0306022).

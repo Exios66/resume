@@ -50,8 +50,6 @@ A Python sandbox in which agents run by a large language model (LLM) live in a s
 :::
 :::
 
-In short, this is a research instrument that is built and tested but not yet used. The next step is the first experiment with real models.
-
 ## The question
 
 Most studies of LLM agents measure one agent at a time. Many of the interesting questions are about the group. Does a shock to some members spread to the rest? Who gets blamed when a shared resource runs short? Does a rumor travel along friendships? What happens to someone a club decides to shut out?
@@ -85,7 +83,7 @@ A simulation that fails quietly would corrupt a study, so most of the testing lo
 - **Reproducible by construction.** The same settings and seed on the mock model give the same logs, byte for byte. No clock time is written to them.
 - **No network, no keys.** The whole suite runs offline, and the fast tier must finish in 60 seconds on two cores or it fails.
 
-I ran the suite at commit `e5d48fc` on 15 December 2026: 2,033 passed and 1 skipped in 85 seconds. I left out the 59 browser tests of the viewer, which need a pinned Node and Playwright that I did not install. I also ran the offline example twice and confirmed that both logs hash the same.
+I ran the suite at commit `e5d48fc` on 15 December 2026: 2,033 passed and 1 skipped in 85 seconds. I left out the 59 browser tests of the viewer, which need a pinned Node and Playwright that I did not install.
 
 ## Status and limits
 

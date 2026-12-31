@@ -18,9 +18,9 @@ image-alt: "MORNINGSTAR project motif"
 
 ## Summary
 
-MORNINGSTAR is a deliberative persona framework in the repository LLM_Personas. It runs decisions about architecture, implementation and debugging as courtroom proceedings: a triage step, a cast with fixed roles, arguments, a rule-bound vote and a written ruling. It is mostly prompt and persona markdown, about 20,000 lines outside the archive at 5849fc9, plus a Python layer of about 7,400 lines (about 5,700 at c5e0164). Earlier counts of about 54,000 markdown lines included a generated copy of the documentation, which the repository no longer commits. The version is 0.0.4. The repository has been MIT-licensed since 11 December 2026 (07e0851).
+MORNINGSTAR is a deliberative persona framework in the repository LLM_Personas. It runs decisions about architecture, implementation and debugging as courtroom proceedings: a triage step, a cast with fixed roles, arguments, a rule-bound vote and a written ruling. It is mostly prompt and persona markdown, about 20,000 lines outside the archive at 5849fc9, plus a Python layer of about 7,400 lines (about 5,700 at c5e0164). The version is 0.0.4. The repository has been MIT-licensed since 11 December 2026 (07e0851).
 
-One point matters more than the rest. The runner makes one model call that plays every seat. It is not a multi-model system. There is also no evaluation: no baseline and no comparison with a single prompt. This report describes the design and the evidence that it runs, and it publishes no quality claim.
+The runner makes one model call that plays every seat, and there is no evaluation: no baseline and no comparison with a single prompt. This report describes the design and the evidence that it runs, and it publishes no quality claim.
 
 ## System and data
 
@@ -48,7 +48,7 @@ A valid deliberation needs the judge, at least 3 voting members including the Pr
 
 First, a court agent for Cursor, `agents/morningstar.md` (linked into `.cursor/agents/` beside a court-reporter agent), where the model reads the persona files and follows the procedure over a conversation.
 
-Second, `litigation/run.py`. It loads a summary of session state, builds a system prompt and a user prompt from the framework files, and calls `provider.complete` once (at line 356 of 5849fc9). The response is the whole transcript: arguments, vote and ruling, all written by one model. This is a design choice. It keeps cost low and works with small local models. The limitation is that the personas are not independent. A vote among them is one model agreeing or disagreeing with itself.
+Second, `litigation/run.py`. It loads a summary of session state, builds a system prompt and a user prompt from the framework files, and calls `provider.complete` once (at line 356 of 5849fc9). The response is the whole transcript: arguments, vote and ruling, all written by one model. That keeps cost low and works with small local models, but the personas are not independent. A vote among them is one model agreeing or disagreeing with itself.
 
 The prompt assembler has nine `include_*` toggles (best practices, checklists, domain experts, MFAF, personalities, procedures, rules, spectators and templates) to cut context size. The runner caps `max_tokens` at 32,768. Providers sit behind a base class and a factory: Ollama, LM Studio or any OpenAI-compatible server, and OpenRouter. The CLI offers the four proceeding types as `standard`, `expedited`, `special_inquiry` and `contempt`.
 
@@ -77,11 +77,11 @@ The `executive/` package has four standard-library modules, about 600 lines in a
 | `watchdog.py` | Flags actions with no logged approval and no override proof, log integrity failures, and more than 5 overrides |
 | `consensus.py` | File-based proposal, vote, quorum (default 3 of 5) and commit |
 
-I found no call from `litigation/run.py` into this package. The executive layer is a library with tests, not yet a step in the runner.
+Like any chain on one disk, the log detects edits and reordering but cannot show that its tail was cut off. I found no call from `litigation/run.py` into this package: it is a library with tests, not yet a step in the runner.
 
 ### Web interface
 
-`web/index.html` is a live UI. It stores an OpenRouter key in the browser's `localStorage`, which is convenient and exposes the key to anything running on that page. The Express proxy `web/backend/server.js` keeps the key in a server environment variable instead. The two are alternatives, and the trade-off is real.
+`web/index.html` is a live UI. It stores an OpenRouter key in the browser's `localStorage`, which is convenient and exposes the key to anything running on that page. The Express proxy `web/backend/server.js` keeps the key in a server environment variable instead.
 
 ## Iteration history
 
@@ -97,7 +97,7 @@ The changelog runs from 2026-02-15 to 2026-12-18. The entries through July come 
 
 ## Results
 
-There are no benchmark or quality results. The evidence is the record the system produced and the Python tests.
+The evidence is the record the system produced and the Python tests.
 
 ### What the project reports about itself
 
@@ -114,7 +114,7 @@ A later export, [`portfolio/data/morningstar.json`](https://github.com/Exios66/L
 | Individual votes on record | not reported | 63 |
 | Feasibility F3 / F4 / F5 | 2 / 4 / 7 | 2 / 4 / 6, plus 1 untiered |
 
-The fourth split vote is the 6-0-1 ruling on open-weight model export controls, where the Prophet abstained. The untiered ruling is the contempt hearing. Every number still comes from the system that made the decisions, and the 8 unanimous votes are a weak signal when one model casts all the votes. The [appendix](appendix.qmd) lists all 13 rulings.
+The fourth split vote is the 6-0-1 ruling on open-weight model export controls, where the Prophet abstained. The untiered ruling is the contempt hearing. Every number still comes from the system that made the decisions. The [appendix](appendix.qmd) lists all 13 rulings.
 
 ### Test counts
 
@@ -144,22 +144,13 @@ python litigation/viewer.py list
 python -m pytest
 ```
 
-A run needs a provider: a local Ollama or LM Studio server, or an OpenRouter key. Output varies between runs: the example config sets temperature to 0.7, and hosted models change over time. Nothing here is deterministic the way a simulation is. Python 3.9 or later is required.
-
-## Engineering quality
-
-- **Rules in the open.** Voting, tie-breaking and ruling format are written down in `courtroom/RULES.md`, and the vote must match the tally.
-- **Tamper evidence.** The judicial log detects edits and reordering. Like any chain on one disk, it cannot show that the tail was cut off.
-- **Secrets.** The override secret is gitignored, and the proxy keeps the API key server-side.
-- **Context control.** The include toggles and the token cap let small models run the framework.
+A run needs a provider: a local Ollama or LM Studio server, or an OpenRouter key. Output varies between runs: the example config sets temperature to 0.7, and hosted models change over time. Python 3.9 or later is required.
 
 ## Limitations and next steps
 
-- **One model, one vote.** The runner's court is a single model. Unanimity is a weak signal, and the stated disagreements are performed.
-- **No evaluation.** There is no baseline and no comparison with a plain prompt.
-- **Self-reported metrics.** The dashboard is maintained by the system it measures.
+Beyond the single model and the missing evaluation:
+
 - **Overdue review.** The F4+ specialist pilot review was due 2026-05-18. At 5849fc9, `state/current.md` says it has not been held and moves it to 2026-12-18.
-- **Executive layer not wired in.** The runner does not write to the judicial log.
 - **Prompt compliance is unchecked.** The runner does not parse the transcript to confirm the vote matches the tally or that all five ruling parts are present.
 
 ### Proposed evaluation (future work, not done)

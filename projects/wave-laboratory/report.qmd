@@ -24,7 +24,7 @@ image-alt: "Wave Laboratory project motif"
 
 Wave Laboratory is a browser-based ocean-wave and ship-motion sandbox: it builds a sea state from oceanographic spectra, synthesises the surface with FFTs, floats 6-degree-of-freedom ships in it and records the results with virtual instruments. It is a personal project under the MIT license; its newest release is 0.3.0 (the package manifest still reads 0.1.0). It needs Node 22 or later to build and a browser with WebGL 2 to run. The conventions in `docs/PHYSICS.md` are the single source of truth for both the CPU physics and the GPU renderer; the document states that if code and file disagree, that is a bug.
 
-This is a simulation tool. It has been checked against analytic and textbook results, listed below, and not against measurements from a wave tank or sea trial.
+It has been checked against analytic and textbook results, listed below, and not against measurements from a wave tank or sea trial.
 
 ## System and data
 
@@ -84,19 +84,17 @@ The GPU inverse-FFTs the same h₀ amplitudes the CPU uses. On each new sea the 
 
 ## Iteration history
 
-The current snapshot (revision 4c7354e, 24 October 2026) has 174 commits. The earlier report recorded 131 commits from 2026-10-01 to 2026-10-08; this page now uses the later count. The plan document's status table lists what shipped in v0.1.
+The snapshot of 24 October 2026 (revision 4c7354e) has 174 commits. The plan document's status table marks these as shipped in v0.1:
 
 ::: {.timeline}
-- **Core** — tooling, schema, deterministic fixed-step core. *Shipped.*
-- **Ocean** — spectra, wind-sea growth, spreading, four cascades, choppy displacement, regular waves, CPU reference and GPU. *Shipped.*
-- **Vessels** — pressure integration with waterline clipping, radiation, viscous drag, propulsion, rudder and autopilot. *Shipped.*
-- **Damage, moorings, instruments, UI** — flooding, anchors, Welch PSD, MSI, CSV export, presets, share links, phone layout. *Shipped.*
-- **Rendering extras** — HDR post stack with bloom, underwater camera with Snell's window. *Shipped.*
+- **Core** — tooling, schema, deterministic fixed-step core.
+- **Ocean** — spectra, wind-sea growth, spreading, four cascades, choppy displacement, regular waves, CPU reference and GPU.
+- **Vessels** — pressure integration with waterline clipping, radiation, viscous drag, propulsion, rudder and autopilot.
+- **Damage, moorings, instruments, UI** — flooding, anchors, Welch PSD, MSI, CSV export, presets, share links, phone layout.
+- **Rendering extras** — HDR post stack with bloom, underwater camera with Snell's window.
 :::
 
 ## Results
-
-There are no benchmark numbers against external data. The evidence is the validation suite below.
 
 ### Validation suite
 
@@ -129,25 +127,13 @@ The Playwright config defines desktop Chromium at 1440 by 900, a Pixel 7 profile
 
 ## Figures
 
-The `overview-light`, `overview-dark` and `rogue-wave` captures below were made for this portfolio and predate the 9–24 October 2026 render and scenery merges. They show the interface at that point, not the current deployed build.
-
-![Light theme overview with a moderate sea and a container ship.](figures/overview-light.jpg){.fig fig-alt="The app in light theme: a container ship with a white wake on a blue-green sea, scene list on the left, sea-state panel on the right and playback controls below." width="100%"}
+The [case study](../wave-laboratory.qmd#results) has the rogue wave, the bloom comparison and two more underwater views. The hurricane capture below and the case study's overview and rogue-wave captures predate the 9–24 October 2026 render and scenery merges.
 
 ![Dark theme hurricane preset with a tanker and a carrier.](figures/overview-dark.jpg){.fig fig-alt="The app in dark theme in a hurricane. Rain streaks across a gray sea, a dark hull is faintly visible, and the sea-state panel reports an 11.23 m significant height and sea state 8." width="100%"}
 
-![Rogue wave preset following a container ship.](figures/rogue-wave.jpg){.fig fig-alt="Dark theme view following a container ship through a rough sea. The side panel explains a 12 m focused crest in an 8 m significant-height sea peaking at 75 seconds." width="100%"}
-
 ![Underwater camera looking up at 4.0 m.](figures/underwater-snells-window.jpg){.fig fig-alt="A view from underwater: a smooth wash of blue light with no hull or seabed in frame, a depth badge reading 4.0 m and a round chart panel at lower right." width="100%"}
 
-![Underwater view of a hull at 6.1 m.](figures/underwater-hull.jpg){.fig fig-alt="A dark green hull runs diagonally across the lower left under a bright rippled surface with foam patches." width="100%"}
-
 ![Clear oceanic water at 3.9 m.](figures/underwater-oceanic-i.jpg){.fig fig-alt="A dark hull edge cuts diagonally across the lower left. Above it the underside of the sea surface shows pale blue light with dark foam patches against deep blue water." width="100%"}
-
-![Turbid coastal water, Jerlov type 9, at 3.7 m.](figures/underwater-coastal-9.jpg){.fig fig-alt="An entirely dark green underwater view with faint lighter and darker patches and a chart panel at lower right." width="100%"}
-
-![HDR bloom on.](figures/hdr-bloom-on.jpg){.fig fig-alt="A container ship on a sunset sea with a large glowing sun and glare spreading over the ship and water." width="100%"}
-
-![HDR bloom off.](figures/hdr-bloom-off.jpg){.fig fig-alt="The same sunset view with a smaller, crisper sun and no glow across the ship." width="100%"}
 
 ## Reproducibility
 

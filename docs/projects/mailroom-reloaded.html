@@ -138,7 +138,7 @@ ul.task-list li input[type="checkbox"] {
 <p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">Agentic document pipeline</span><span class="seg"> <span class="sep">·</span> deployable rebuild</span></span></span></span></p>
 <p><span class="tag status">Version 0.4.2</span></p>
 <div class="card-cover page-cover" aria-hidden="true"><svg viewbox="0 0 320 120" preserveaspectratio="xMidYMid slice" focusable="false"><rect class="cv-shade" x="27" y="25" width="36" height="46" rx="4"></rect><rect class="cv-page" x="24" y="22" width="36" height="46" rx="4"></rect><path class="cv-line" d="M31 33 h22"></path><path class="cv-line" d="M31 42 h22"></path><path class="cv-line" d="M31 51 h12.1"></path><path class="cv-accent" d="M64 45 H87"></path><path class="cv-line cv-dash" d="M96 54 V82"></path><path class="cv-accent" d="M105 45 H127"></path><path class="cv-line cv-dash" d="M136 54 V82"></path><path class="cv-accent" d="M145 45 H167"></path><path class="cv-line cv-dash" d="M176 54 V82"></path><path class="cv-accent" d="M185 45 H207"></path><path class="cv-line cv-dash" d="M216 54 V82"></path><path class="cv-accent" d="M225 45 H244"></path><rect class="cv-shade" x="249" y="36" width="50" height="24" rx="7"></rect><rect class="cv-page" x="246" y="33" width="50" height="24" rx="7"></rect><circle class="cv-dot" cx="259" cy="45" r="3.2"></circle><path class="cv-line" d="M268 45 h14.4"></path><path class="cv-accent cv-dash cv-pop" d="M176 36 V18 H250"></path><g class="cv-life cv-wobble"><circle class="cv-under" cx="261" cy="18" r="8"></circle><circle class="cv-accent cv-pop" cx="261" cy="18" r="8"></circle><path class="cv-accent cv-pop" d="M261 14 v5 M261 22 v.4"></path></g><circle class="cv-glow" cx="176" cy="45" r="24"></circle><circle class="cv-page" cx="96" cy="45" r="9"></circle><circle class="cv-dot" cx="96" cy="45" r="3.5"></circle><circle class="cv-page" cx="136" cy="45" r="9"></circle><circle class="cv-dot" cx="136" cy="45" r="3.5"></circle><circle class="cv-page" cx="176" cy="45" r="9"></circle><circle class="cv-dot" cx="176" cy="45" r="3.5"></circle><circle class="cv-page" cx="216" cy="45" r="9"></circle><circle class="cv-dot" cx="216" cy="45" r="3.5"></circle><rect class="cv-shade" x="83" y="85" width="152" height="26" rx="5"></rect><rect class="cv-page" x="80" y="82" width="152" height="26" rx="5"></rect><circle class="cv-dot" cx="96" cy="90.5" r="2.2"></circle><path class="cv-line" d="M86 99.5 h20"></path><circle class="cv-dot" cx="136" cy="90.5" r="2.2"></circle><path class="cv-line" d="M126 99.5 h14"></path><circle class="cv-dot" cx="176" cy="90.5" r="2.2"></circle><path class="cv-line" d="M166 99.5 h20"></path><circle class="cv-dot" cx="216" cy="90.5" r="2.2"></circle><path class="cv-line" d="M206 99.5 h16"></path></svg></div>
-<p>A document-sorting service built to be run, not just demonstrated. It reads each incoming document, decides its type, extracts the key fields and files it, with a tamper-evident record of every step. Ordinary code decides what happens next, and language models (LLMs) are called only at fixed points. It rebuilds my <a href="../projects/digital-mailroom.html"><span translate="no">Digital Mailroom</span></a> design on CrewAI Flows, an agent framework.</p>
+<p>A document-sorting service built to be deployed and run. It reads each incoming document, decides its type, extracts the key fields and files it, with a tamper-evident record of every step. Ordinary code decides what happens next, and language models (LLMs) are called only at fixed points. It rebuilds my <a href="../projects/digital-mailroom.html"><span translate="no">Digital Mailroom</span></a> design on CrewAI Flows, an agent framework.</p>
 <div class="actions">
 <p><a href="https://github.com/Exios66/mailroom-reloaded" class="btn primary">View the code</a> <a href="../projects/mailroom-reloaded/report.html" class="btn">Technical report</a></p>
 </div>
@@ -151,7 +151,6 @@ ul.task-list li input[type="checkbox"] {
 <p><span class="stat-value">1,844</span> <span class="stat-label">Python tests passing on main, re-run on 26 November 2026, plus 397 for the browser terminal</span></p>
 </div>
 </div>
-<p>In short, the service’s cost and behavior are fixed by design and it runs end to end. It has no published accuracy or cost results yet.</p>
 <h2 id="the-problem">The problem</h2>
 <p>My <span translate="no">Digital Mailroom</span> design routes incoming documents: decide what each one is, pull out the fields that matter, and file it with a record of what happened. Agent frameworks make that easy to prototype and hard to run. If the model decides what happens next, you cannot say in advance how many calls a document will cost, where a crash will leave it, or why it ended up in a given folder.</p>
 <p><span translate="no">Mailroom Reloaded</span> is a rebuild of that design as a single deployable service, built around one rule: code owns the control flow, and models are called at fixed points.</p>
@@ -174,17 +173,11 @@ ul.task-list li input[type="checkbox"] {
 <li><strong>An evaluation harness.</strong> <code translate="no">mailroom eval</code> samples a pinned dataset revision with a fixed seed, keeps ground truth away from the pipeline, and fits any learned gate on the training split only.</li>
 </ul>
 <h2 id="results">Results</h2>
-<p>I have no accuracy or cost numbers to publish for this service yet. The harness exists and is tested, but I have not committed evaluation results, so I am not quoting any. What I can show is that the machinery runs end to end. The 11 October main-branch verification ran four seeded documents through the stack with a mock provider and all four archived, and eleven browser checks of the replay viewer passed.</p>
+<p>This service has no accuracy or cost results yet: the evaluation harness is built and tested, but I have not published a run. The machinery does run end to end. The 11 October main-branch verification ran four seeded documents through the stack with a mock provider and all four archived, and eleven browser checks of the replay viewer passed.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure>
 <p><a class="fig-zoom" href="mailroom-reloaded/figures/replay-viewer.jpg" title="Open full size"><img src="mailroom-reloaded/figures/replay-viewer.jpg" class="fig" loading="lazy" decoding="async" alt="A dark terminal-style page with a large cyan MAILROOM banner and the status bar showing theme dark/cyan. The command replay run:7e57d0c0ffee --at 90 is running, paused at 01:30.0 of 02:15.0. Station rows are grouped under intake_sort, extraction, review, reporting and terminal, each with a dotted progress bar and a count. Sorter, specialist, judge and review are cyan, gate and archive are green, boss and failed are red, intake is gray, and a red marker sits on specialist. A scrub bar and a line reading docs 4 of 6, done 3, failed 1, tok 680, $0.0060, calls 4, first-pass 25% sit below, followed by a row of key hints." width="1200" height="900"><span class="zoom-hint">Tap to open full size</span></a></p>
 <figcaption>The /tui replay viewer in the cyan theme, paused partway through a recorded demo run, with per-station document counts, a scrub bar and a metrics line.</figcaption>
-</figure>
-</div>
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><a class="fig-zoom" href="mailroom-reloaded/figures/inspector-retry.jpg" title="Open full size"><img src="mailroom-reloaded/figures/inspector-retry.jpg" class="fig" loading="lazy" decoding="async" alt="The same cyan terminal page at the end of the run, 02:15.0 of 02:15.0, with an inspector panel open under the station grid and metrics line. It shows the document's station archive, status archived and attempt 1, then an event table with two rows: 00:30.4 gate_decision gate and 00:30.7 retry gate, with cyan event names." width="1200" height="900"><span class="zoom-hint">Tap to open full size</span></a></p>
-<figcaption>The replay inspector in the cyan theme, on a document that went through a gate decision and then a retry.</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
@@ -198,7 +191,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <h2 id="what-i-learned">What I learned</h2>
 <ul>
-<li>Fixing the number of model calls at design time made everything else easier to reason about: cost, resume points, and what to log.</li>
+<li>Fixing the number of model calls at design time also fixed the cost, the resume points and what to log.</li>
 <li>Fail-open fast paths need to be tested as hard as the fast path itself.</li>
 <li>A hash chain on one disk detects edits, reordering and middle deletions, but not truncation of the tail. The docs say so, and the optional anchor exists for that reason.</li>
 <li>A replay viewer paid for itself quickly. Seeing a retry on a timeline beat reading logs.</li>

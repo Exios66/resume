@@ -173,7 +173,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <nav class="page-toc" aria-label="On this page"><p class="toc-label">On this page</p><ul><li><a href="#summary">Summary</a></li><li><a href="#system-and-data">System and data</a></li><li><a href="#iteration-history">Iteration history</a></li><li><a href="#results">Results</a></li><li><a href="#figures">Figures</a></li><li><a href="#reproducibility">Reproducibility</a></li><li><a href="#engineering-quality">Engineering quality</a></li><li><a href="#limitations-and-next-steps">Limitations and next steps</a></li></ul></nav>
 <h2 id="summary">Summary</h2>
 <p><span translate="no">Mailroom Reloaded</span> is a single deployable service that ingests documents, classifies them, extracts structured fields and archives them with a verifiable audit trail. It is built on CrewAI Flows, but a deterministic driver, not the framework’s event engine, owns control flow. Agents are called at fixed points, and routing between them is plain threshold code. A clean text-layer document costs exactly two LLM calls.</p>
-<p>The package is version 0.4.2 and requires Python 3.11 or 3.12. No accuracy or cost results are committed to the repository, so this report publishes none. It describes what the system does and the evidence that it runs.</p>
+<p>The package is version 0.4.2 and requires Python 3.11 or 3.12. It has no published accuracy or cost results, so this report covers what the system does and the evidence that it runs.</p>
 <h2 id="system-and-data">System and data</h2>
 <p>The canonical main path is <code translate="no">ingest</code>, <code translate="no">bert_primary</code>, <code translate="no">sort</code>, <code translate="no">gate_classify</code>, <code translate="no">extract</code>, <code translate="no">gate_extract</code>, then <code translate="no">report_catalog_archive</code> (<code translate="no">pipeline/state.py</code>). The two gates are pure route computations. <code translate="no">verify</code>, <code translate="no">boss</code>, <code translate="no">human_review</code> and an evaluation-only <code translate="no">grade</code> step are dispatched by the driver outside that tuple.</p>
 <table class="caption-top stack" role="table">
@@ -317,7 +317,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
 </div>
 <h2 id="results">Results</h2>
-<p>There are no committed accuracy, cost or throughput results. The evaluation harness (<code translate="no">mailroom eval</code>) exists, but I have not published a run. What follows is verification evidence, not model quality.</p>
+<p>What follows is verification evidence, not model quality.</p>
 <h3 id="evaluation-harness-design">Evaluation harness design</h3>
 <ul>
 <li>The dataset is loaded at a pinned revision (default <code translate="no">ed7576b6</code>) with a blind configuration (text only, no labels) and a separate ground-truth configuration, joined on filename. A sha256 check against the document text raises an error on mismatch.</li>
@@ -351,7 +351,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 <h3 id="verification-run-on-merged-main-2026-10-11">Verification run on merged <code translate="no">main</code> (2026-10-11)</h3>
-<p>This used a mock LLM provider with four seeded documents. It tests plumbing, not model quality.</p>
+<p>This used a mock LLM provider with four seeded documents.</p>
 <table class="caption-top stack" role="table">
 <thead>
 <tr class="header" role="row">
@@ -389,22 +389,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 id="figures">Figures</h2>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a class="fig-zoom" href="figures/replay-viewer.jpg" title="Open full size"><img src="figures/replay-viewer.jpg" class="fig" loading="lazy" decoding="async" alt="A dark terminal page with a cyan MAILROOM banner, running replay run:7e57d0c0ffee --at 90. Station rows from intake to failed, grouped under intake_sort, extraction, review, reporting and terminal, show dotted progress bars and counts, with a red marker on the specialist row. A scrub bar and a metrics line reading docs 4 of 6, done 3, failed 1, tok 680, $0.0060, calls 4, first-pass 25% sit below." width="1200" height="900"><span class="zoom-hint">Tap to open full size</span></a></p>
-<figcaption>Replay viewer in the cyan theme, paused at 01:30 of a 02:15 demo run.</figcaption>
+<p><a class="fig-zoom" href="figures/inspector-retry.jpg" title="Open full size"><img src="figures/inspector-retry.jpg" class="fig" loading="lazy" decoding="async" alt="The same cyan terminal page at the end of the run, 02:15.0 of 02:15.0, with an inspector panel open under the station grid and metrics line. It shows the document's station archive, status archived and attempt 1, then an event table with two rows: 00:30.4 gate_decision gate and 00:30.7 retry gate, with cyan event names." width="1200" height="900"><span class="zoom-hint">Tap to open full size</span></a></p>
+<figcaption>The replay inspector in the cyan theme, on a document that went through a gate decision and then a retry.</figcaption>
 </figure>
 </div>
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><a class="fig-zoom" href="figures/inspector-retry.jpg" title="Open full size"><img src="figures/inspector-retry.jpg" class="fig" loading="lazy" decoding="async" alt="The cyan replay viewer at the end of the run with its inspector open. It shows the document's station archive, status archived and attempt 1, and two events: 00:30.4 gate_decision gate, then 00:30.7 retry gate." width="1200" height="900"><span class="zoom-hint">Tap to open full size</span></a></p>
-<figcaption>Inspector in the cyan theme, on a document with a gate decision followed by a retry.</figcaption>
-</figure>
-</div>
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><a class="fig-zoom" href="figures/ledger.jpg" title="Open full size"><img src="figures/ledger.jpg" class="fig" loading="lazy" decoding="async" alt="A cyan terminal page with a table of six ledger entries with seq, kind, run, doc, ts and hash columns, followed by the ledger verify command and a green line reading chain ok, 6 entries, head #6." width="1200" height="900"><span class="zoom-hint">Tap to open full size</span></a></p>
-<figcaption>The ledger listing and its chain verification, in the cyan theme.</figcaption>
-</figure>
-</div>
+<p>The <a href="../../projects/mailroom-reloaded.html#results">case study</a> shows the replay viewer and the ledger check from the same demo run.</p>
 <h2 id="reproducibility">Reproducibility</h2>
 <p>Install and run the tests, with live-provider tests deselected by default:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre translate="no" class="sourceCode sh code-with-copy"><code translate="no" class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync <span class="at">--extra</span> dev</span>
@@ -422,8 +411,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run mailroom eval <span class="at">--per-class</span> 20 <span class="at">--seed</span> 42 <span class="at">--split</span> test</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><span class="cc-copy">Copy</span><span class="cc-done">Copied</span></button></div>
 <h2 id="engineering-quality">Engineering quality</h2>
 <ul>
-<li><strong>Test suite.</strong> 1,844 Python tests and 397 browser-terminal (<code translate="no">/tui</code>) tests pass on <code translate="no">main</code> (re-run above). Live-provider and Docker tests need a configured provider or a Docker daemon and were not run.</li>
-<li><strong>Tiers.</strong> Agents, pipeline, eval, observability, API, deploy, intake, ingest, LLM, scoring, schemas, storage, TUI and <code translate="no">/ui</code>.</li>
+<li><strong>Test tiers.</strong> Agents, pipeline, eval, observability, API, deploy, intake, ingest, LLM, scoring, schemas, storage, TUI and <code translate="no">/ui</code>.</li>
 <li><strong>Dependency fence.</strong> A test fails if any <code translate="no">langgraph</code>, <code translate="no">langchain*</code>, <code translate="no">langfuse</code>, <code translate="no">braintrust</code> or <code translate="no">litellm</code> import appears under <code translate="no">src/</code> or in any dependency.</li>
 <li><strong>Prompt lock.</strong> A test checks the sha256 of every vendored prompt against its lineage file, so frozen prompts cannot drift silently.</li>
 <li><strong>Leak guard.</strong> A helper asserts that no ground-truth value appears in any recorded sorter or specialist request.</li>
@@ -433,7 +421,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
 <h2 id="limitations-and-next-steps">Limitations and next steps</h2>
 <ul>
-<li>No published evaluation results, so no claim about accuracy or cost per document.</li>
 <li>The hash chain cannot detect truncation of its tail without an external anchor, and the anchor does not protect the unanchored tail or open runs. The remote anchor’s database grants are documented as unverified until tried on a staging project.</li>
 <li>Gate decisions and thresholds are only as good as the calibration data; Jev’s usefulness depends on a calibration fitted on training rows.</li>
 <li>Deadlines are cooperative: they are checked after a node returns.</li>
