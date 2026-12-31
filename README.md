@@ -14,7 +14,7 @@ Hello! I build AI systems from start to finish: multi-agent document pipelines, 
 Madison, WI · Open to relocation
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/a0d994ed-46e0-4185-886e-5568c9561843" alt="Portrait of Jack Burleson" width="220" />
+  <img src="assets/media/graduation-portrait.jpg" alt="Jack Burleson in a graduation cap and gown in front of the Wisconsin State Capitol at dusk" width="280" />
 </p>
 
 **[About me](#about-me)** · **[Start here](#start-here)** · **[Selected work](#selected-work)** · **[Background](#background)** · **[How this repository is built](#how-this-repository-is-built)**

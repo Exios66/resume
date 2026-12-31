@@ -32,6 +32,7 @@ reviews:
     - "!**/*.pdf"
     - "!**/*.png"
     - "!**/*.webp"
+    - "!**/*.avif"
     - "!**/*.jpg"
     - "!**/*.woff2"
     - "!node_modules/**"
