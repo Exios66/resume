@@ -518,7 +518,7 @@ export function createGallery(dialog, models, portrait, observe) {
     walking = false;
     walk.exit();
     // The computer's screen belongs to the room it stands in.
-    document.querySelector(":is(.terminal,.lab)[open]")?.close();
+    document.querySelector(":is(.terminal,.lab,.review)[open]")?.close();
     canvas.hidden = false;
     dialog.classList.remove("walking","in-room","living");
     delete dialog.dataset.space;
@@ -888,23 +888,27 @@ export function createGallery(dialog, models, portrait, observe) {
     return [{ name:"Rotunda", about:["The hall in the middle, with seven exhibits round it. Every other place on this floor opens off it, and the lift goes up to the gallery."], words:wordsFor[-1], seen:true, here:here === -1, go:() => { leaveWalk(); walkButton.focus({ preventScroll:true }); } },
       ...tour.map(bay), ...[6,7,9,10,11,12].map(rest)];
   };
-  // The Wave Laboratory, from the terminal of the computer on the Tide hall's pier: gives what opens it, once its code is
-  // here. The room holds still meanwhile, so the device draws one sea. Leaving it leaves the visitor on the pier.
-  let openLab, openTerminal;
-  async function readyLab(spot, wake) {
-    openLab ??= import("./wavelab.js").then(({ createLab }) => createLab(dialog,dialog.dataset.laboratory));
+  // A simulator, from the terminal of the computer that runs it: the Wave Laboratory on the Tide hall's pier or Langton's ant
+  // in the lattice. Gives what opens it, once its code is here. The room holds still meanwhile, so the device draws one of
+  // them. Leaving it leaves the visitor where they stood.
+  const openLab = {};
+  let openTerminal;
+  async function readyLab(kind, spot, wake) {
+    openLab[kind] ??= import("./wavelab.js").then(({ createLab, ants }) => kind==="ants" ? createLab(dialog,dialog.dataset.ants,ants) : createLab(dialog,dialog.dataset.laboratory));
     try {
-      const open = await openLab;
+      const open = await openLab[kind];
       return () => {
         wake(true);
         walk?.hold(true);
         open(spot,() => { walk?.hold(false); wake(false); });
       };
     } catch (error) {
-      openLab = undefined;
+      openLab[kind] = undefined;
       throw error;
     }
   }
+  // The mailroom's own skin for the terminal, for the computer on the sorting hall's desk.
+  const mailroom = ({ papers }) => import("./mailshell.js").then(({ mailShell }) => mailShell({ papers, read:(slug, title) => reader.read(new URL("projects/"+slug+".html",document.baseURI).href,title) }));
   dialog.addEventListener("computer",async ({ detail:{ spot, computer, wake } }) => {
     const visit = arrivals;
     wake(true);
@@ -914,15 +918,32 @@ export function createGallery(dialog, models, portrait, observe) {
         const open = createTerminal(dialog,{ places:around, sound:() => { sound.click(); return sounding(); }, asleep:() => rest(false) });
         return (at, own, rouse) => { rest = rouse; open(at,own); };
       });
-      const open = await openTerminal;
+      const [open,shell] = await Promise.all([openTerminal,computer.shell && mailroom(computer)]);
       // Someone who has left meanwhile is not called back to it, even if they have come in again.
       const still = dialog.open && walking && arrivals === visit;
       wake(still);
-      if (still) open(spot,{ ...computer, lab:computer.lab && (() => readyLab(spot,wake)) },wake);
+      if (still) open(spot,{ ...computer, shell, lab:computer.lab && { kind:computer.lab, run:() => readyLab(computer.lab,spot,wake) } },wake);
     } catch {
       openTerminal = undefined;
       wake(false);
       find(".caption").textContent = "The computer did not start. Check the connection and try again.";
+    }
+  });
+  // The papers on the sorting hall's review desk, once a visitor sits there.
+  let openPapers;
+  dialog.addEventListener("papers",async ({ detail }) => {
+    const visit = arrivals;
+    try {
+      openPapers ??= import("./review.js").then(({ createReview }) => {
+        let desk;
+        const open = createReview(dialog,{ show:(...paper) => desk.show(...paper), sound:name => { if (sounding()) ambience?.cue(name); }, asleep:() => desk.away() });
+        return at => { desk = at; open(); };
+      });
+      const open = await openPapers;
+      if (dialog.open && walking && arrivals === visit && dialog.dataset.space === "8") open(detail);
+    } catch {
+      openPapers = undefined;
+      find(".caption").textContent = "The papers did not come. Check the connection and try again.";
     }
   });
   link.onpointerenter = link.onfocus = () => { if (link.href) reader.expect(link.href); };

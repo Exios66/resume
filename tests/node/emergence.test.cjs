@@ -68,6 +68,26 @@ test("the committed still matches the generator", () => {
   execFileSync("node", [path.join(ROOT, "scripts/build/make-emergence-still.cjs"), "--check"], { stdio: "pipe" });
 });
 
+test("the terminal's title card matches its generator, and both banners are set in one alphabet", async () => {
+  execFileSync("node", [path.join(ROOT, "scripts/build/make-morningstar.cjs"), "--check"], { stdio: "pipe" });
+  const { drawn, lettered } = await import("../../assets/emergence/blockletters.js");
+  // As Mailroom Reloaded prints it: src/mailroom_reloaded/api/tui/banner.txt at d3e832d.
+  assert.deepEqual(lettered("MAILROOM"),[
+    "███╗   ███╗ █████╗ ██╗██╗     ██████╗  ██████╗  ██████╗ ███╗   ███╗",
+    "████╗ ████║██╔══██╗██║██║     ██╔══██╗██╔═══██╗██╔═══██╗████╗ ████║",
+    "██╔████╔██║███████║██║██║     ██████╔╝██║   ██║██║   ██║██╔████╔██║",
+    "██║╚██╔╝██║██╔══██║██║██║     ██╔══██╗██║   ██║██║   ██║██║╚██╔╝██║",
+    "██║ ╚═╝ ██║██║  ██║██║███████╗██║  ██║╚██████╔╝╚██████╔╝██║ ╚═╝ ██║",
+    "╚═╝     ╚═╝╚═╝  ╚═╝╚═╝╚══════╝╚═╝  ╚═╝ ╚═════╝  ╚═════╝ ╚═╝     ╚═╝"]);
+  for (const word of ["MAILROOM","MORNINGSTAR"]) {
+    const rows = lettered(word), { across, down, blocks, lines } = drawn(rows), solid = rows.join("").split("█").length-1;
+    assert.ok(rows.every(row => row.length === across), "the rows line up");
+    // Joining pieces loses none of them and lets none overlap.
+    assert.equal(Math.round(blocks.reduce((sum,[,,w,h]) => sum+w*h,0)),2*solid);
+    for (const [x,y,w,h] of [...blocks,...lines]) assert.ok(x >= 0 && y >= 0 && x+w <= across+1e-6 && y+h <= down+1e-6);
+  }
+});
+
 test("the terminal's sky and the figure share one integration per study", () => {
   emergence.studies.forEach((study, i) => {
     const shared = emergence.runs(i);
@@ -1286,7 +1306,7 @@ test("nobody walks through the desk chair, the ant's step or the cascade's stone
   const { roomPath } = await import("../../assets/emergence/rooms.js"), { gardenPath } = await import("../../assets/emergence/garden.js");
   const { mailroomPath } = await import("../../assets/emergence/mailroom.js");
   for (const [x,y] of [[2.8,-.93],[2.8,-1.2],[2.5,-.95],[3.1,-1]]) assert.equal(mailroomPath(x,y),false);
-  for (const [x,y] of [[1.8,2.4],[2.1,1.7],[2.1,3]]) assert.equal(roomPath(5,x,y),false);
+  for (const [x,y] of [[1.8,2.4],[2.1,1.7],[2.1,3],[1.88,-4.3],[1.4,-4.3]]) assert.equal(roomPath(5,x,y),false);
   for (const [x,y] of [[5.05,19.1],[5.15,19.2]]) assert.equal(gardenPath(x,y),false);
   // The way past each, and one floor in all: every place a visitor may stand can be walked to from the door.
   for (const [path,start] of [[(x,y) => mailroomPath(x,y),[0,-5.5]],[(x,y) => roomPath(5,x,y),[0,-5.5]],[gardenPath,[0,-5.5]]]) {

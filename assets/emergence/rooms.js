@@ -5,6 +5,10 @@ import { airfield, airliner, tags } from "./airport.js";
 import { garden, pondSurface } from "./garden.js";
 import { aquarium } from "./aquarium.js";
 import { mailroom, letterChute, chute } from "./mailroom.js";
+import { beside, panel } from "./panels.js";
+import { pieces } from "./mailpieces.js";
+import { monitorModel } from "./mailscreen.js";
+import { anthill, anthillModel, roundAnthill } from "./anthill.js";
 import { lectern, lecternModel } from "./lectern.js";
 import { helm, helmModel } from "./helm.js";
 import { lift, liftModel } from "./lift.js";
@@ -28,12 +32,13 @@ export const spaces = [
   ["Planetarium", "Each star is a neuron. Choose one, then open Case study to see how steering changes a story."],
   ["Hall of mirrors", "Two machines guessed how nervous 241 people feel when they speak. The further apart the two images in a mirror, the further out its guesses were."]
 ];
-// The way through each space that is more than one room deep, for its chart and for the computer in the wave room.
+// The way through each space that is more than one room deep, for its chart and for the museum's computers.
 export const routes = {
   3:"A pier runs out to the boat. The computer at its end, on the left, is the museum's guide and runs the Wave Laboratory.",
+  5:"A walk of tiles leads to the ant's highway between two walls of blocks. The computer beside the door, on the right as you come in, is the museum's guide and runs Langton’s ant.",
   6:"A glass tunnel leads north through the tank, under a dome half way, to the gallery of jellies. A second gallery returns along the east side. Identify names what is in view.",
   7:"Three paths lead north past the lily pools. A bridge crosses the koi pond to the terrace and the tea pavilion, and wisteria tunnels run along both sides.",
-  8:"The sorting tree stands in the middle, before a round wall of pigeonholes. The desk is on its right.",
+  8:"The sorting tree stands in the middle, before a round wall of pigeonholes. The desk is on its right. Sit there to decide the papers the mailroom was not sure of. The mailroom's own terminal, with the museum's guide in it, runs on the desk.",
   9:"A long pool lies ahead, with a walk all round it. Sit on its near edge over the steps, or on a bench in an alcove. The old computer stands to the left. It keeps the hour, and a guide to the museum.",
   10:"The gallery runs all the way round above the hall. The lift is at the northeast, the door to the planetarium at the east, and the door to the hall of mirrors at the west.",
   11:"The console stands before the star projector in the middle. Benches along the wall look up at the dome. The door behind leads back to the gallery.",
@@ -49,8 +54,10 @@ export const roomPath = (room,x,y) => Math.abs(x)<limits[room][0] && y>-5.86 && 
   (room !== 4 || columns.every(([a,b]) => Math.hypot(a-x,b-y)>.62)) &&
   // The computer in the corner at the end of the pier.
   (room !== 3 || Math.hypot(x-helm.x,y-helm.y)>helm.clear) &&
-  // The brass ant's step juts into the lattice.
-  (room !== 5 || x<1.65 || y<1.55 || y>3.15);
+  // The brass ant's step juts into the lattice, and its computer stands by the way in.
+  (room !== 5 || (x<1.65 || y<1.55 || y>3.15) && roundAnthill(x,y)) &&
+  // The panel at the edge of the walk.
+  beside(room,x,y);
 
 // Kelp in the aquarium is animated with the animals, so the room lists each
 // plant in kelp (holdfast x, y, height, index) instead of meshing it.
@@ -519,11 +526,12 @@ function lattice(kit) {
   }
   for(let i=-6;i<=6;i++) for(let j=-15;j<15;j++)
     box(i*.38,j*.38,.01,.364,.364,.02,(i+j)%2?2:1);
+  kit.placed(anthillModel,anthill.x,anthill.y,0,anthill.turn);
 }
 
 // Each room's deck: its middle along the room, its length, its width and its material.
 const decks = [[0,14,7.5,2],[0,14,9,2],[0,14,6.8,3],[-.9,12.2,3.6,12],[0,14,7,1],[0,14,5,2],[-3.5,7,13,2],[0,14,4.2,1],[.8,15.8,14.5,2]];
-const builders = [observatory,flightDeck,grove,tideHall,pavilion,lattice,aquarium,garden,mailroom];
+const builders = [observatory,flightDeck,grove,tideHall,pavilion,lattice,aquarium,garden,kit => { mailroom(kit); pieces(kit); monitorModel(kit); }];
 
 export function interior(id, portrait, kelp = []) {
   const kit = workshop(), { data, box } = kit;
@@ -540,6 +548,7 @@ export function interior(id, portrait, kelp = []) {
   for (const s of sides) box(s*(width/2-.1),middle,.006,.044,length,.012,id===1?4:0);
   if ([0,2,4].includes(id)) traces(kit,id,portrait);
   builders[id](kit,kelp);
+  panel(id,kit);
   doorway(id,kit);
   landmark(id,kit);
   // The sky encloses everything a visitor can see; the garden and the airfield are longer than the other wings, and the

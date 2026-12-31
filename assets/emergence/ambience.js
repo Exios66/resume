@@ -517,7 +517,13 @@ export function createAmbience(ctx) {
     if (walked > .72) { walked = 0; steps[on](beds[current].gain, ctx.currentTime+.01); }
   }
   // Something the visitor can see has made its sound.
+  // What a visitor's own hands do at the review desk: a stamp coming down on paper, and a sheet turned over.
+  const hands = {
+    stamp(to, at) { note(to, at, 150, 86, .15, .026, .014); puff(to, at, .09, .005, .5); },
+    sheet(to, at) { puff(to, at, .20, .0045, .6); }
+  };
   function cue(name) {
+    if (awake() && Object.hasOwn(hands,name)) return hands[name](beds[current].gain, ctx.currentTime+.01);
     if (awake()) for (const v of beds[current].voices) if (v.cue === name) v.event(v.gain, ctx.currentTime+.01);
   }
   function scene(name) {

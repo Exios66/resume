@@ -1,0 +1,88 @@
+// What the project rooms of the museum hold: the sorting hall's pieces, its desk and its papers, and the panels and computers
+// of the others. Their numbers are the case studies'.
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const path = require("node:path");
+const { readFileSync } = require("node:fs");
+const ROOT = path.resolve(__dirname, "..", "..");
+const study = name => readFileSync(path.join(ROOT, "projects", name+".qmd"), "utf8");
+const module_ = name => import("../../assets/emergence/"+name+".js");
+
+// A drawing context that keeps the words and checks that they stay on the sheet.
+function pen(w, h) {
+  const words = [], gradient = { addColorStop() {} };
+  let depth = 0, moved = [0,0,1];
+  const stack = [], own = { font:"16px x" };
+  const calls = { createLinearGradient:() => gradient, createRadialGradient:() => gradient,
+    save() { depth++; stack.push([...moved]); }, restore() { depth--; moved = stack.pop(); },
+    translate(x,y) { moved = [moved[0]+x*moved[2],moved[1]+y*moved[2],moved[2]]; }, scale(k) { moved[2] *= k; },
+    measureText:text => ({ width:text.length*7, actualBoundingBoxAscent:10, actualBoundingBoxDescent:3 }),
+    fillText(text,x,y) { words.push(text); const [a,b] = [moved[0]+x*moved[2],moved[1]+y*moved[2]]; assert.ok(a >= -1 && a <= w+1 && b >= 0 && b <= h, text+" at "+a+", "+b); } };
+  const ctx = new Proxy({}, { get:(_,name) => calls[name] ?? own[name] ?? (() => {}), set:(_,name,value) => { own[name] = value; return true; } });
+  return { ctx, words, level:() => depth };
+}
+
+test("the sorters' plate and the terminal give the case study's own numbers", async () => {
+  const { sorters } = await module_("mailpieces");
+  const rows = [...study("digital-mailroom").matchAll(/^\| ([^|]+?)(?: \([^|]*\))? \| ([\d.]+) \| ([\d.]+)% \| (\d+) \| (\d+) \|/gm)].map(m => [m[1],+m[2],+m[4],+m[5]]);
+  assert.equal(rows.length,4);
+  const order = (a,b) => a[0].localeCompare(b[0]);
+  assert.deepEqual([...sorters].sort(order),rows.sort(order));
+});
+
+test("every paper on the desk is made up, says so, and is of a kind the mailroom knows", async () => {
+  const { cases } = await module_("cases"), { kinds } = await module_("mailroom");
+  assert.equal(cases.length,6);
+  assert.equal(new Set(cases.map(paper => paper.kind)).size,kinds.length,"each kind comes up");
+  for (const paper of cases) {
+    assert.ok(kinds[paper.kind], paper.title);
+    for (const part of ["title","head","text","doubt","tell"]) assert.ok(paper[part]?.length > 5, paper.title+" has no "+part);
+    assert.doesNotMatch(JSON.stringify(paper),/enron|american family|amfam|@(?!example\.)/i);
+  }
+});
+
+test("the desk's monitor stands on the desk, clear of the tray, the lamp and the paper, and can be seen over", async () => {
+  const { monitor, standby } = await module_("mailscreen"), { desk, seat } = await module_("mailroom");
+  const [w,h] = monitor.tube.glass;
+  assert.ok(Math.abs(monitor.x-desk[0])+w < .72 && Math.abs(monitor.y-desk[1]) < .42);
+  assert.ok(monitor.z+h < seat.eye, "the wall is seen over it");
+  // The letters nobody was sure of still land in their tray.
+  assert.ok(monitor.x-.2 > desk[0]-.44+.17, "clear of the tray");
+  const { width, height } = monitor.tube.setting, all = [];
+  for (const [t,awake] of [...Array(60).keys()].map(k => [k*.5,false]).concat([[3,true]])) {
+    const page = pen(width,height);
+    standby(page.ctx,t,awake);
+    assert.equal(page.level(),0);
+    all.push(...page.words);
+  }
+  for (const words of ["mailroom@floor","[ ok ] pigeonholes · 3,302 documents","type 'help' to begin."]) assert.ok(all.includes(words),words);
+});
+
+test("the lattice's computer is out of the way in, and its ant takes the steps the exhibit's does", async () => {
+  const { anthill, trail } = await module_("anthill"), { roomPath } = await module_("rooms"), { painted } = await module_("panels");
+  assert.ok(roomPath(5,anthill.keys.x,anthill.keys.y) && !roomPath(5,anthill.x,anthill.y));
+  assert.ok(Math.sin(anthill.keys.face)*(anthill.x-anthill.keys.x)+Math.cos(anthill.keys.face)*(anthill.y-anthill.keys.y) > 1, "it is straight ahead");
+  for (let y=-5.8;y<3.9;y+=.1) assert.ok(roomPath(5,0,y) && roomPath(5,.9,y), "straight on to the highway");
+  assert.ok(anthill.y < -4 && anthill.x > 1.5, "beside the visitor as they come in, not before them");
+  // The squares it has painted on the glass, against the panel's own ant.
+  for (const [time,awake] of [[3,false],[36,true]]) {
+    const page = pen(320,240), squares = [];
+    const ctx = new Proxy(page.ctx,{ get:(own,name) => name==="fillRect" ? (x,y,w,h) => { if (w<3 && h<3) squares.push([x,y]); } : own[name], set:(own,name,value) => { own[name] = value; return true; } });
+    trail(ctx,time,awake);
+    const steps = Math.floor(time*330), told = "step "+steps.toLocaleString("en-US");
+    assert.ok(page.words.includes(told),told);
+    assert.equal(squares.length,painted(steps).size);
+  }
+});
+
+test("each panel's words stay on it, and it leaves the walk open", async () => {
+  const { panels } = await module_("panels"), { roomPath } = await module_("rooms");
+  for (const [room,panel] of Object.entries(panels)) {
+    const high = 1000*panel.h/panel.w, page = pen(1000,high);
+    panel.draw(page.ctx,1000,high);
+    assert.equal(page.level(),0);
+    assert.ok(page.words.length > 5);
+    assert.equal(roomPath(+room,panel.at[0],panel.at[1]),false);
+    for (let y=-5.8;y<.9;y+=.1) assert.ok(roomPath(+room,0,y));
+  }
+});

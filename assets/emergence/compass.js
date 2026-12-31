@@ -8,6 +8,7 @@ import { firsts, swimmers } from "./reef.js";
 import { tank, dome, decks, alcoves, columns, columnRadius, bathysphere } from "./aquarium.js";
 import { wall, desk } from "./mailroom.js";
 import { helm } from "./helm.js";
+import { anthill } from "./anthill.js";
 import { lift, ring } from "./lift.js";
 import { room as sky, projector, desk as controls, seats } from "./planetarium.js";
 import { hall as mirrored, bays as glasses, side, ends, figure, plinths, seats as settles } from "./mirrors.js";
@@ -187,6 +188,7 @@ function roomPlan({ rect, disc, label, large, room }) {
   rect(0,(end-5.86)/2,w,end+5.86,path);
   rect(0,end+1.35,w,2.6,jade);
   if(room===3) { rect(helm.x,helm.y,.8,.7,"#1f5f78"); disc(helm.x,helm.y,3,"#7fe3f5"); if(large) label("Wave Lab",helm.x+2.3,helm.y,14); }
+  if(room===5) rect(anthill.x,anthill.y,.8,.7,"#7c5cd6");
   if(large) label(spaces[room][0],0,end+1);
 }
 

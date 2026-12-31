@@ -5056,7 +5056,7 @@ def test_morningstar_unlock_holds_a_dawn_beat_before_the_boot(site, width):
         unlocked = time.monotonic()
         expect(sync).to_contain_text("aligning to the morning star")
         assert page.locator(".star-card .banner").evaluate(
-            "b => b.getAnimations().some(a => a.animationName === 'banner-shine')")
+            "b => b.getAnimations({ subtree: true }).some(a => a.animationName === 'banner-shine')")
         # Read the star, meter and boot state together. Several Python round trips
         # can otherwise straddle the start of the next scene on a busy machine.
         def sample(percent):
@@ -6338,10 +6338,14 @@ _ROUTES = {
     8: [(-4.6, -3), (-4.9, 1.4), (-3.5, 4.9), (0, 6.4), (3.5, 4.9), (4.9, 1.4), (4.6, -3), (0, -3)],
     **{i: [(-w, -5.4), (-w, end), (w, end), (w, -5.4)] for i, (w, end) in enumerate((w - .3, end - .3) for w, end in museum_chaos.LIMITS)},
     # Up to the computer in the far corner of the pier, across before it, and back.
-    3: [(-1.16, -5.4), (-1.16, 3), (0, 3.8), (1.16, 3.82), (1.16, -5.4)],
+    # The panel stands at the east edge.
+    3: [(-1.16, -5.4), (-1.16, 3), (0, 3.8), (1.16, 3.82), (1.16, 0), (.5, -1.3), (1.16, -2.6), (1.16, -5.4)],
+    # The Flight deck's panel stands at the west edge.
+    1: [(-3.7, -5.4), (-3.7, -3.9), (-2.9, -2.6), (-3.7, -1.2), (-3.7, .7), (3.7, .7), (3.7, -5.4)],
     # In through the open bay and out to each corner, and round the brass ant's step.
     4: [(0, -5.6), (-2.7, -5.6), (0, -5.6), (0, -3), (-2.7, .65), (2.7, .65), (0, -3), (0, -5.6), (2.7, -5.6)],
-    5: [(-1.83, -5.4), (-1.83, 3.7), (1.83, 3.7), (1, 3.6), (1, 1.1), (1.83, 1), (1.83, -5.4)],
+    # Past the panel on the way up, and past the computer beside the door on the way back.
+    5: [(-1.83, -5.4), (-1.83, -3.7), (-1, -2.4), (-1.83, -1.1), (-1.83, 3.7), (1.83, 3.7), (1, 3.6), (1, 1.1), (1.83, 1), (1.83, -3.2), (.8, -4.3), (1.83, -5.4)],
 }
 
 
@@ -7020,7 +7024,8 @@ def test_a_visitor_can_walk_all_of_every_space(site, space):
 @pytest.mark.parametrize("space,start,solid", [
     (4, (1.55, -2.8), (1.55, -4.76)), (5, (0, 2.4), (2.1, 2.4)), (7, (6, 19.1), (4.9, 19.1)), (8, (2.8, -3), (2.8, -.93)),
     (9, (-5.2, -1.75), (-2.55, -1.75)), (9, (-5.8, 3.4), (-3.66, 3.4)), (3, (-1.12, 1.2), (-1.12, 4.05)),
-], ids=["column", "ant-step", "cascade", "chair", "computer", "pier", "helm"])
+    (5, (0, -4.3), (1.88, -4.3)), (8, (-3.75, -4), (-3.75, -1.55)),
+], ids=["column", "ant-step", "cascade", "chair", "computer", "pier", "helm", "ant-computer", "reading-case"])
 def test_a_visitor_walking_at_something_solid_stops_before_it(site, space, start, solid):
     """Walked straight at, a column, the ant's step, the cascade's stone and the desk chair each stop the visitor."""
     browser, base = site
@@ -9472,6 +9477,239 @@ def test_the_computer_in_the_tide_hall_runs_the_wave_laboratory(site, width, hei
         page.evaluate("document.querySelector('.rotunda').close()")
         expect(lab).to_be_hidden()
         expect(page.locator("iframe")).to_have_count(0)
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+_COLONY = "<!doctype html><title>Langton's Ant</title><h1>Turmites</h1><button>Colony</button>"
+
+
+@pytest.mark.parametrize("width,height,motion", [(375, 812, "reduce"), (1280, 800, "no-preference")])
+def test_the_computer_in_the_lattice_runs_langtons_ant(site, width, height, motion):
+    """The machine beside the lattice's door is out of the picture a visitor walks in on. It is Morningstar's, like the
+    others, and runs the live simulator behind its own glass. Leaving that leads back to the lattice."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion=motion)
+    errors, asked = [], []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(_CUES)
+    page.add_init_script(_PROJECT)
+
+    def colony(route):
+        asked.append(route.request.url)
+        route.fulfill(content_type="text/html", body=_COLONY)
+    page.route("https://exios66.github.io/langtons-ant/", colony)
+    try:
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, 5)
+        page.wait_for_function("window.at && at[3] === 5 && at[1] > -4.5", timeout=20000)
+        # Nothing of it stands before the ant's highway as they come in.
+        x = page.evaluate("(() => { const [x, , z] = spot(1.55, -4.05, 1.2); return z > .1 ? x : innerWidth * 2; })()")
+        assert x > width, x
+        sail, terminal, lab = dialog.locator(".sail"), page.locator(".terminal"), page.locator(".lab")
+        frame, out = page.frame_locator(".lab iframe"), lab.get_by_role("button", name="Exit to the lattice")
+        command = terminal.get_by_label("Terminal command")
+        expect(sail).to_have_text("Use the computer")
+        assert not asked and page.locator("iframe").count() == 0
+
+        def use():
+            sail.click()
+            expect(terminal).to_be_visible(timeout=20000)
+
+        def runs():
+            expect(lab).to_be_visible(timeout=20000)
+            expect(terminal).to_be_hidden()
+            expect(frame.get_by_role("heading", name="Turmites")).to_be_visible(timeout=20000)
+
+        def home():
+            expect(lab).to_be_hidden()
+            expect(page.locator("iframe")).to_have_count(0)
+            expect(dialog).to_have_attribute("data-space", "5")
+            assert dialog.evaluate("d => d.contains(document.activeElement)")
+
+        use()
+        page.wait_for_function("Math.hypot(at[0]-1.88, at[1]+4.30) < 1.5")
+        x, y, heading = page.evaluate("at.slice(0, 3)")
+        assert museum_chaos.walkable(5, x, y)
+        assert abs(math.remainder(math.atan2(1.88 - x, -4.30 - y) - heading, 2 * math.pi)) < .1, "they face it"
+        expect(terminal.locator(".host")).to_have_text("morningstar@unlimited")
+        expect(terminal.locator(".terminal-card svg .banner")).to_be_visible()
+        assert "mail" not in terminal.get_attribute("class").split()
+        assert terminal.locator(".terminal-chips button").all_inner_texts() == ["Run the ant", "Map", "Help"]
+        terminal.get_by_role("button", name="Run the ant").click()
+        runs()
+        box = lab.bounding_box()
+        assert box["x"] >= 0 and box["y"] >= 0 and box["x"] + box["width"] <= width and box["y"] + box["height"] <= height, box
+        assert lab.locator("h2").evaluate("h => h.scrollWidth <= h.clientWidth")
+        for control in lab.locator(".lab-bar :is(a,button)").all():
+            assert control.bounding_box()["height"] >= 44
+        frame.get_by_role("button", name="Colony").click()
+        expect(lab.locator("a")).to_have_attribute("href", "https://exios66.github.io/langtons-ant/")
+        out.click()
+        home()
+        for words in ("ant", "langton's ant", "run"):
+            use()
+            command.fill(words)
+            command.press("Enter")
+            runs()
+            page.keyboard.press("Escape") if words == "run" else out.click()
+            home()
+        # "about ant" still tells of the exhibit.
+        use()
+        command.fill("about ant")
+        command.press("Enter")
+        expect(terminal.locator(".terminal-log")).to_contain_text("Two rules move an ant")
+        # A tap on the machine itself opens it too.
+        page.keyboard.press("Escape")
+        expect(terminal).to_be_hidden()
+        page.wait_for_timeout(600)
+        page.mouse.click(*page.evaluate("spot(1.88, -4.30, 1.17)")[:2])
+        expect(terminal).to_be_visible(timeout=20000)
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("width,height,motion", [(320, 640, "reduce"), (375, 812, "reduce"), (1280, 800, "no-preference")])
+def test_the_monitor_on_the_review_desk_runs_the_mailroom_s_own_terminal(site, width, height, motion):
+    """The visitor takes the desk's chair, and the monitor before them runs Mailroom Reloaded's terminal: its banner, its
+    prompt and its colours. It tells of the mailroom in the case study's numbers, and is the museum's guide as well."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion=motion)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(_CUES)
+    study = (ROOT / "projects/digital-mailroom.qmd").read_text(encoding="utf-8")
+    try:
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, 8)
+        page.wait_for_function("window.at && at[3] === 8 && at[1] > -4.5", timeout=20000)
+        feed, terminal, reader = dialog.locator(".feed"), page.locator(".terminal"), page.locator(".reader")
+        log, command = terminal.locator(".terminal-log"), terminal.get_by_label("Terminal command")
+        expect(feed).to_have_text("Use the computer")
+
+        def use():
+            feed.click()
+            expect(terminal).to_be_visible(timeout=30000)
+            page.wait_for_function("document.querySelector('.terminal').getAnimations().length === 0")
+
+        def ask(words):
+            command.fill(words)
+            command.press("Enter")
+
+        use()
+        expect(dialog.locator(".rest")).to_have_text("Stand up")
+        page.wait_for_function("at => Math.hypot(window.at[0]-at[0], window.at[1]-at[1]) < .05", arg=list(museum_chaos.DESK_CHAIR))
+        assert terminal.evaluate("t => t.classList.contains('mail') && getComputedStyle(t).getPropertyValue('--tube').trim()") == "#ffb86c"
+        expect(terminal.locator(".host")).to_have_text("mailroom@floor")
+        expect(terminal.locator("form label")).to_have_text("mailroom@floor:~ $")
+        expect(log).to_contain_text("[ ok ] pigeonholes · 3,302 documents")
+        expect(log).to_contain_text("[ ok ] review desk · 6 papers waiting")
+        expect(log).not_to_contain_text("Morningstar")
+        banner, glass = terminal.locator(".terminal-card svg").bounding_box(), terminal.locator(".terminal-screen").bounding_box()
+        assert banner["width"] > min(560, glass["width"] - 60) and banner["x"] + banner["width"] <= glass["x"] + glass["width"], (banner, glass)
+        # What it knows by itself. Everything fits the glass, and every figure is the case study's.
+        for words, answer in (("help", "station by station"), ("route", "0.95"), ("kinds", "Merger agreements"), ("sorters", "qwen3.7-flash"), ("hall", "pigeonhole"), ("neofetch", "LangGraph"), ("theme", "amber"), ("crt off", "crt: off")):
+            ask(words)
+            expect(log).to_contain_text(answer)
+            assert terminal.locator(".terminal-screen").evaluate("e => e.scrollWidth <= e.clientWidth"), words
+            assert log.locator(".wide").evaluate_all("all => all.every(e => e.scrollWidth <= e.clientWidth)"), words
+        rows = log.locator("table").last.locator("tr").all_inner_texts()[1:]
+        table = re.findall(r"^\| ([^|]+?)(?: \([^|]*\))? \| ([\d.]+) \| ([\d.]+)% \| (\d+) \| (\d+) \|", study, re.M)
+        assert len(rows) == len(table) == 4
+        for name, dollars, _, sent, wrong in table:
+            assert any(re.fullmatch(rf"{re.escape(name)}(?: ◂ in use)?\s+\${re.escape(dollars)}\s+{sent}\s+{wrong}", row.strip()) for row in rows), (name, rows)
+        ask("theme cyan")
+        assert terminal.evaluate("t => getComputedStyle(t).getPropertyValue('--tube').trim()") == "#67e8f9"
+        ask("theme amber")
+        for button in terminal.locator("button").all():
+            assert button.bounding_box()["height"] >= 43.9, button.inner_text()
+        # The museum's guide, as on the others.
+        for words, answer in (("search koi", "A bridge crosses the koi pond"), ("map", "of 14 seen"), ("go atlantis", "No place here answers"), ("hour noon", "not a command here"), ("lab", "runs the Wave Laboratory"), ("crt on", "crt: on")):
+            ask(words)
+            expect(log).to_contain_text(answer)
+        expect(terminal.locator(".place", has_text="Glass garden")).to_be_visible()
+        # The papers on the desk, dealt from here, and back.
+        terminal.get_by_role("button", name="Review papers").click()
+        review = page.get_by_role("dialog", name="The review desk")
+        expect(review).to_be_visible(timeout=20000)
+        expect(terminal).to_be_hidden()
+        page.keyboard.press("Escape")
+        expect(review).to_be_hidden()
+        use()
+        ask("studies")
+        log.get_by_role("button", name=re.compile("Mailroom Reloaded")).click()
+        expect(reader.locator("h1")).to_have_text("Mailroom Reloaded", timeout=20000)
+        page.keyboard.press("Escape")
+        expect(reader).to_be_hidden()
+        expect(dialog).to_have_attribute("data-space", "8")
+        # The next computer is Morningstar's again.
+        use()
+        ask("go tide")
+        expect(dialog).to_have_attribute("data-space", "3", timeout=ROOM_OPENS)
+        dialog.locator(".sail").click()
+        expect(terminal).to_be_visible(timeout=30000)
+        expect(terminal.locator(".host")).to_have_text("morningstar@unlimited")
+        assert not terminal.evaluate("t => t.classList.contains('mail')")
+        expect(terminal.locator(".terminal-card .star")).to_have_count(1)
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("width,height,motion", [(320, 640, "reduce"), (375, 812, "reduce"), (1280, 800, "no-preference")])
+def test_a_visitor_decides_the_papers_on_the_review_desk(site, width, height, motion):
+    """Seated at the desk, the visitor reads six papers, each written for the museum and saying so, and stamps a kind on
+    each. The desk says what the museum files it as and why, and can be started again."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion=motion)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(_CUES)
+    try:
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, 8)
+        page.wait_for_function("window.at && at[3] === 8 && at[1] > -4.5", timeout=20000)
+        sail, review = dialog.locator(".sail"), page.get_by_role("dialog", name="The review desk")
+        expect(sail).to_have_text("Review desk")
+        sail.click()
+        expect(review).to_be_visible(timeout=30000)
+        expect(dialog.locator(".rest")).to_have_text("Stand up")
+        box, seen = review.bounding_box(), []
+        assert box["x"] >= 0 and box["y"] >= 0 and box["x"] + box["width"] <= width and box["y"] + box["height"] <= height, box
+        said, kinds = review.locator(".review-said"), review.get_by_role("group", name="What is it?").get_by_role("button")
+        expect(kinds).to_have_count(5)
+        for k in range(6):
+            expect(review.locator(".count")).to_have_text(f"Paper {k + 1} of 6")
+            expect(review.locator(".made")).to_contain_text("Not a real record")
+            wide = review.evaluate("r => [...r.querySelectorAll('*')].filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map(e => [e.tagName, e.className, e.scrollWidth, e.clientWidth])")
+            assert not wide, (k, wide)
+            for button in review.locator("button:visible").all():
+                assert button.bounding_box()["height"] >= 43.9, button.inner_text()
+            seen.append(review.locator("pre").inner_text())
+            kinds.nth(k % 5).click()
+            expect(kinds.nth(k % 5)).to_have_attribute("aria-pressed", "true")
+            expect(said).to_contain_text(re.compile("^(Yes, |The museum files it as )"))
+            expect(review.locator(".stamp")).to_have_text(kinds.nth(k % 5).inner_text())
+            review.locator(".next").click()
+        assert len(set(seen)) == 6
+        # Started again: the first paper is back, without its stamp.
+        expect(review.locator(".count")).to_have_text("Paper 1 of 6")
+        expect(review.locator(".stamp")).to_be_hidden()
+        kinds.nth(0).click()
+        page.keyboard.press("Escape")
+        expect(review).to_be_hidden()
+        # They are still in the chair, and what they stamped is still stamped.
+        expect(dialog.locator(".rest")).to_have_text("Stand up")
+        sail.click()
+        expect(review.locator(".stamp")).to_be_visible()
+        review.get_by_role("button", name="Put away").click()
+        dialog.locator(".rest").click()
+        expect(dialog.locator(".rest")).to_have_text("Sit down", timeout=20000)
+        page.wait_for_timeout(1500)
+        x, y = page.evaluate("at.slice(0, 2)")
+        assert museum_chaos.walkable(8, x, y), (x, y)
         assert not errors, errors
     finally:
         page.close()
