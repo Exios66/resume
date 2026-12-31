@@ -41,11 +41,21 @@ def test_every_instruction_is_about_files_that_exist(pattern):
     assert _files(pattern), f"no file is named {pattern}"
 
 
+def _filter(name):
+    """The patterns of one of CodeAnt's file filters. It takes them as one string with commas, and refuses the file when they are a list."""
+    patterns = CODEANT["configuration"]["file_filters"]["config"][name]
+    assert isinstance(patterns, str), f"CodeAnt reads {name} as one string, with commas between the patterns"
+    found = patterns.split(",") if patterns else []
+    assert all(re.fullmatch(r"[^\s{}]+", one) for one in found), "a pattern is empty, or holds a space or a {a,b} that the commas would cut in two"
+    return found
+
+
 def test_both_bots_skip_the_same_files():
     skipped = {pattern for pattern in _listed("path_filters", r'^    - "!(.*)"$') if "node_modules" not in pattern}
     rabbit = {file for pattern in skipped for file in _files(pattern)}
-    excluded = CODEANT["configuration"]["file_filters"]["config"]["exclude_files"]
-    codeant = {file for pattern in excluded if "node_modules" not in pattern for file in _files(pattern)}
+    # CodeAnt ignores what to skip as soon as it is told what to include.
+    assert _filter("include_files") == []
+    codeant = {file for pattern in _filter("exclude_files") if "node_modules" not in pattern for file in _files(pattern)}
     assert rabbit == codeant
     assert "docs/index.html" in codeant and "docs/assets/emergence/walk.js" in codeant
     assert "assets/emergence/walk.js" not in codeant

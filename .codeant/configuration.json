@@ -1,35 +1,8 @@
 {
   "file_filters": {
     "config": {
-      "include_files": [],
-      "exclude_files": [
-        "docs/*",
-        "docs/**",
-        ".autoresearch/*",
-        ".autoresearch/**",
-        ".10x/*",
-        ".10x/**",
-        "assets/og/*",
-        "assets/og/**",
-        "assets/fonts/*",
-        "assets/fonts/**",
-        "assets/emergence/atlas/*",
-        "assets/emergence/atlas/**",
-        "partials/covers/*.svg",
-        "*node_modules*",
-        "*.pdf",
-        "**/*.pdf",
-        "*.png",
-        "**/*.png",
-        "*.webp",
-        "**/*.webp",
-        "*.avif",
-        "**/*.avif",
-        "*.jpg",
-        "**/*.jpg",
-        "*.woff2",
-        "**/*.woff2"
-      ]
+      "include_files": "",
+      "exclude_files": "docs/*,docs/**,.autoresearch/*,.autoresearch/**,.10x/*,.10x/**,assets/og/*,assets/og/**,assets/fonts/*,assets/fonts/**,assets/emergence/atlas/*,assets/emergence/atlas/**,partials/covers/*.svg,*node_modules*,*.pdf,**/*.pdf,*.png,**/*.png,*.webp,**/*.webp,*.avif,**/*.avif,*.jpg,**/*.jpg,*.woff2,**/*.woff2"
     }
   }
 }
