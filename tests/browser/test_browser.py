@@ -7304,7 +7304,7 @@ def test_translated_mailroom_table_fits_print(site):
     browser, base = site
     page = browser.new_page(viewport={"width": 1024, "height": 960})
     try:
-        page.goto(base + "projects/mailroom-ml.html")
+        page.goto(base + "projects/mailroom-ml/report.html")
         wrapper = page.locator(".table-scroll").first
         wrapper.locator("th").first.evaluate("e => e.textContent = 'Dokumentenkategorie'.repeat(8)")
         page.emulate_media(media="print")

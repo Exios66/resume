@@ -189,7 +189,7 @@ I sliced DeepSeek version 2's group-score error by group. These are descriptive 
 | Male | 121 | 5.17 | -0.90 | 5.20 | -0.77 |
 :::
 
-Employment is the clear gap. Errors were about 1.2 to 1.8 points larger for part-time and other respondents, and the model under-predicted them. Those groups did score higher in the survey (16.16 and 16.95 against 13.32), so the model missed a real difference and did not invent one. Sex gaps were under 0.5 points. Student-status slices were small (34 students) and noisy. Tier-by-tier values for the employment slices are in the repository's export tables. Different tiers moved them by up to about 1.6 points, so I would not read the second decimal.
+Employment is the clear gap. Errors were about 1.2 to 1.8 points larger for part-time and other respondents, and the model under-predicted them. Those groups did score higher in the survey (16.16 and 16.95 against 13.32), so this is a calibration miss on a real difference, not an invented one. Sex gaps were under 0.5 points. Student-status slices were small (34 students) and noisy. Tier-by-tier values for the employment slices are in the repository's export tables. Different tiers moved them by up to about 1.6 points, so I would not read the second decimal.
 
 ### Secondary studies: regular public-transit use
 
