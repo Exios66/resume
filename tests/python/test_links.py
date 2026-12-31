@@ -200,7 +200,7 @@ class RenderedSiteTests(unittest.TestCase):
         """GitHub shows the README's portrait from a file here, so moving that file must move the link too."""
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         local = [src for src in re.findall(r'<img src="([^"]+)"', readme) if not is_external(src)]
-        self.assertTrue(local, "README.md shows no picture from the repository")
+        self.assertIn("assets/media/graduation-portrait.jpg", local)
         self.assertEqual([src for src in local if not (ROOT / src).is_file()], [])
 
     def test_images_have_alt(self):
