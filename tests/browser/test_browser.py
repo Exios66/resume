@@ -180,6 +180,31 @@ def test_photographs_are_sharp_and_no_larger_than_the_screen_needs(site, path, f
         context.close()
 
 
+@pytest.mark.parametrize("width", [375, 768, 1139, 1140, 1280, 1920])
+def test_conference_photo_sits_above_the_lab_chart(site, width):
+    """The poster photo and the chart share the right column on a wide screen, with the photo on top, beside the lab entry."""
+    browser, base = site
+    context = browser.new_context(viewport={"width": width, "height": 900}, reduced_motion="reduce")
+    page = context.new_page()
+    try:
+        page.goto(base + "research.html")
+        photo = page.locator(".poster-photo").bounding_box()
+        chart = page.locator(".figure-stack .diagram").bounding_box()
+        entry = page.locator(".with-figure:has(.poster-photo) > div").first.bounding_box()
+        assert page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+        if width >= 1140:
+            assert photo["x"] >= entry["x"] + entry["width"] and abs(photo["y"] - entry["y"]) < 12
+            assert abs(photo["x"] - chart["x"]) < 1
+        else:
+            assert photo["y"] >= entry["y"] + entry["height"]
+        if 720 < width < 1140:
+            assert chart["x"] >= photo["x"] + photo["width"]
+        else:
+            assert chart["y"] >= photo["y"] + photo["height"]
+    finally:
+        context.close()
+
+
 @pytest.mark.parametrize("width", [375, 768, 1280])
 @pytest.mark.parametrize("theme", ["light", "dark"])
 def test_research_coursework_keeps_body_text_prominence(site, width, theme):

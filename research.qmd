@@ -78,14 +78,14 @@ I worked with Dr. Tim Rodgers to extend his research on how language models repr
 
 [B.S. in Psychology, neuroscience concentration · September 2020 – May 2025 · GPA 3.79]{.kicker}
 
+::: {.with-figure}
+::: {}
 At UW–Parkside I studied cognitive and computational neuroscience, psychometrics and statistics, with a minor in sociology. I completed 300 lab hours for my **Psychological Research Certification** and received the Distinguished Achievement Award in 2025.
 
 ### Cognitive Neuroscience Lab
 
 [Undergraduate Researcher · Jun 2024 – Jun 2025 · Advisor: Dr. Melissa Gregg]{.kicker}
 
-::: {.with-figure}
-::: {}
 I designed and pilot-tested [The Neural Architecture of Truth and Deception](projects/natd.qmd) to study what people learn from a chatbot and whether they notice when it misleads them. Nine people took part in 18 sessions. The chatbot had instructions to help or deceive, depending on the session. A participant flagged the deception in just one session.
 
 I built the demographic intake forms. Participants also completed the [Dark Triad Assessments](https://exios66.github.io/dark-triad-assessments/) and a [15-question knowledge quiz](https://exios66.github.io/Intro-Knowledge-Quiz/). The larger study also examines cognitive workload using eye tracking, EEG and other physiological recordings. The linked report covers the pilot.
@@ -93,13 +93,15 @@ I built the demographic intake forms. Participants also completed the [Dark Tria
 My other work in the lab included running EEG recordings and analyzing changes in brain activity during studies of sleep quality and cognitive load.
 
 - Presented findings at the 2025 Midwestern Psychological Association conference in Chicago and at Research in the Rotunda.
+:::
 
+::: {.figure-stack}
 ```{=html}
 <figure class="poster-photo"><a class="fig-zoom" href="assets/media/mpa-poster-2025.jpg" title="Open full size"><picture><source type="image/avif" srcset="assets/media/mpa-poster-2025-640w.avif 640w, assets/media/mpa-poster-2025-960w.avif 960w" sizes="(max-width: 480px) 280px, 320px"><img src="assets/media/mpa-poster-2025.jpg" width="1932" height="2576" loading="lazy" decoding="async" alt="Jack Burleson in a navy blazer beside a research poster on an easel, titled Decoding the neuroscience behind truth evaluation: A multimodal investigation of human-AI interaction dynamics through EEG, eye movements, and facial metrics"></picture><span class="zoom-hint">Tap to open full size</span></a><figcaption>Chicago, IL • MPA Conference, 2025</figcaption></figure>
 ```
-:::
 
 {{< include partials/diagrams/_natd-sessions.qmd >}}
+:::
 :::
 
 ## Independent AI-safety research
