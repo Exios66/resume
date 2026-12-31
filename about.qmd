@@ -9,7 +9,7 @@ description: "Jack J. Burleson on his work in psychology, machine learning and d
 
 ```{=html}
 <!-- A professional photograph: serve the original file, never a compressed or resized copy (the owner's instruction). -->
-<figure class="about-portrait"><img src="assets/media/graduation-portrait.jpg" width="1365" height="2048" decoding="async" alt="Jack Burleson in a black graduation cap and a gown with red panels, smiling in front of the lit dome of the Wisconsin State Capitol at dusk"><figcaption>Madison, WI · December 2026</figcaption></figure>
+<figure class="about-portrait"><img src="assets/media/graduation-portrait.jpg" width="1365" height="2048" loading="eager" decoding="async" alt="Jack Burleson in a black graduation cap and a gown with red panels, smiling in front of the lit dome of the Wisconsin State Capitol at dusk"><figcaption>Madison, WI · December 2026</figcaption></figure>
 ```
 
 I studied psychology at both UW–Parkside and UW–Madison. At Parkside, I worked in the Cognitive Neuroscience Lab, where I recorded brain activity with EEG and designed a study on how people respond to a chatbot that’s been told to mislead them. I wanted to know whether they’d catch it and what they’d remember afterward.
