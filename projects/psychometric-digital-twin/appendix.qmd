@@ -46,8 +46,6 @@ Llama 3.2 3B base could not follow the output format and is excluded from the sc
 | 4 | Transit and ride-share habits |
 | 5 | Two open-text answers (LLMs only) |
 
-Classical models see the tabular tiers; the LLM prompts add the open text.
-
 ## Metrics
 
 | Metric | Meaning |
@@ -58,8 +56,6 @@ Classical models see the tabular tiers; the LLM prompts add the open text.
 | F1, per band | Classification quality within each band separately, not one aggregate score |
 | AUC | Ranking quality for low versus high apprehension |
 | Group error | Error computed within demographic groups |
-
-The constant-guess baseline is 4.93 points by my calculation from the cohort table. The best classical model (Ridge at the transit tier) reaches 4.49; the best pooled LLM run reaches 5.02, so it does not clear the constant.
 
 ## Bands at the transit tier
 

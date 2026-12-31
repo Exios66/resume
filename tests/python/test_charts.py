@@ -15,7 +15,7 @@ DOCS = ROOT / "docs"
 PAGES = {
     "projects/natd.html": 2,
     "projects/natd/report.html": 2,
-    "projects/mailroom-ml.html": 3,
+    "projects/mailroom-ml.html": 1,
     "projects/mailroom-ml/report.html": 7,
     "projects/mailroom-corpus-eda.html": 2,
     "projects/mailroom-corpus-eda/report.html": 3,
@@ -25,7 +25,7 @@ PAGES = {
     "projects/mapreduce-reloaded.html": 5,
     "projects/langtons-ant.html": 1,
     "projects/psychometric-digital-twin.html": 2,
-    "projects/psychometric-digital-twin/report.html": 7,
+    "projects/psychometric-digital-twin/report.html": 6,
     "projects/neuron-atlas.html": 1,
 }
 FIGURE = re.compile(r'<figure class="chart chart-\w+">.*?</figure>', re.S)

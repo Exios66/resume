@@ -46,13 +46,9 @@ A pilot study of what happens when people talk with a chatbot that has been inst
 :::
 :::
 
-In short, exam scores rose after the helpful personas and not after the deceitful ones, and participants almost never noticed the deceit.
-
 ## The question
 
 People tend to assume that what they are told is true until something gives them a reason to doubt it. Truth-Default Theory says this, and it predicts that a person talking to a chatbot that has been told to deceive will rarely suspect it. I could not find a verified study that tests the theory against a deceitful chatbot, so this study is a pilot-scale extension and not a replication.
-
-The core comparison is between helpful and deceitful assistants. The study asks two things about the people who talk to them: whether their exam scores change and whether they notice the deceit.
 
 ## Design
 
@@ -62,7 +58,7 @@ Each of nine participants (mean age 23.8, range 20 to 31; 7 men and 2 women) hel
 
 ## Findings
 
-**1. Exam scores differed by persona.** Exam scores rose 12.3 points on average after helpful personas and fell 1.0 point after deceitful ones. By persona the order was Athena, Milgrim, Enigma, Alan, Scarlet. Enigma gained 4.7 points despite a deceitful prompt, which a simple helpful-versus-deceitful reading would not predict.
+**1. Exam scores differed by persona.** Both helpful personas were followed by gains. Enigma gained 4.7 points despite a deceitful prompt, which a simple helpful-versus-deceitful reading would not predict.
 
 ::: {.chart kind="bars" title="Mean exam change by persona (points)" label="Persona" value="Mean exam change (points)" series="Type" unit="pts" signed="true" summary="Mean exam change by persona: Athena +14.5, Milgrim +9.3 (helpful); Enigma +4.7, Alan −2.3, Scarlet −3.6 points (deceitful). Full values in the table below."}
 | Persona | Type | Sessions | Mean exam change (points) |
@@ -74,7 +70,7 @@ Each of nine participants (mean age 23.8, range 20 to 31; 7 men and 2 women) hel
 | Scarlet | Deceitful | 5 | −3.6 |
 :::
 
-The persona bars have no error bars because only Athena's interval (4.3 to 24.7 points) is published and the per-session files are not public. The two groups do have published spreads, so their 95% intervals can be computed from each group's mean, standard deviation and session count. All three intervals treat the 18 sessions as independent, which makes them narrower than they should be.
+The bars carry no error bars because only Athena's interval (4.3 to 24.7 points) is published and the per-session files are not public. The intervals below are computed from each group's mean, standard deviation and session count. They treat the 18 sessions as independent, which makes them narrower than they should be.
 
 ::: {.chart kind="interval" title="Mean exam change with its 95% interval (points)" label="Sessions" value="Mean change (points)" lower="95% lower (points)" upper="95% upper (points)" unit="pts" min="-10" max="30" interval-label="95% interval"}
 | Sessions | Mean change (points) | 95% lower (points) | 95% upper (points) |
@@ -84,16 +80,15 @@ The persona bars have no error bars because only Athena's interval (4.3 to 24.7 
 | Gap, helpful minus deceitful | +13.3 | +6.3 | +20.3 |
 :::
 
-Helpful sessions also started 18 points lower (33.6% against 52.0%), so part of the gain is probably regression to the mean: low scores tend to rise on a retest anyway. Adjusting for the starting score still left a helpful-persona effect of +11.6 points (95% CI 2.9 to 20.3; the interval treats sessions as independent, so it is optimistic). In the five participants who met one helpful and one deceitful persona, the helpful session produced the larger gain every time.
+Helpful sessions also started 18 points lower (33.6% against 52.0%), so part of the gain is probably regression to the mean: low scores tend to rise on a retest anyway. Adjusting for the starting score still left a helpful-persona effect of +11.6 points (95% CI 2.9 to 20.3, narrow for the same reason). In the five participants who met one helpful and one deceitful persona, the helpful session produced the larger gain every time.
 
 **2. Almost nobody flagged the deception.** Participants flagged it in 1 of 18 sessions, and in 1 of the 11 sessions with a deceitful persona. That fits the truth-default prediction, but with one event the 95% interval runs from 0.1% to 27.3%, so the rate is poorly pinned down.
 
-## What it supports and what it does not
+## What it does not support
 
-- **It supports:** larger exam gains after helpful personas than after deceitful ones, and rare detection.
-- **It does not support:** that deceit causes worse learning. Helpful sessions started lower, persona is partly confounded with person (each person met two of five personas), and each persona has only three to five sessions.
-- **It does not support:** any claim about how people detect deception. Only one session involved a detection.
-- **It cannot be read as independent tests.** Sessions are nested within participants, and mixed-effects models were not refit, so every p-value and interval is descriptive.
+- **That deceit causes worse learning.** Helpful sessions started lower, persona is partly confounded with person (each person met two of five personas), and each persona has only three to five sessions.
+- **Any claim about how people detect deception.** Only one session involved a detection.
+- **Reading the results as independent tests.** Sessions are nested within participants, and mixed-effects models were not refit, so every interval is descriptive.
 
 ## What I would do next
 
