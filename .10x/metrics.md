@@ -216,7 +216,7 @@ Limits since 30 Dec 2026: CSS 24,000; JavaScript 10,000. `kpi.py` prints an `INF
 
 ## Page transfer budgets
 
-Refreshed 15 December 2026 after the plain-language sweep of every case study (46 pages). Sizes are gzipped HTML
+Refreshed 30 December 2026 after #292. Sizes are gzipped HTML
 bytes at compression level 9; the shared stylesheet and script are measured separately because every page pays for
 them. `tests/python/test_page_budget.py` and `kpi.py` both import `scripts/hillclimb/page_budgets.py`.
 
@@ -225,8 +225,8 @@ them. `tests/python/test_page_budget.py` and `kpi.py` both import `scripts/hillc
 | Home | `index.html` | 13,466 | 16,000 | 16% | ok |
 | Projects index | `projects/index.html` | 24,458 | 28,000 | 13% | ok |
 | Case study | `projects/rvl-cdip-classifier.html` | 20,214 | 22,000 | 8% | yellow (≥90%) |
-| Technical report | `projects/rvl-cdip-classifier/report.html` | 23,993 | 24,000 | 0.03% | red |
-| Appendix | `projects/rvl-cdip-classifier/appendix.html` | 11,543 | 13,000 | 11% | ok |
+| Technical report | `projects/psychometric-digital-twin/report.html` | 23,985 | 24,000 | 0.06% | red |
+| Appendix | `projects/rvl-cdip-classifier/appendix.html` | 12,278 | 13,000 | 6% | yellow (≥90%) |
 | Other page | `research.html` | 12,150 | 15,000 | 19% | ok |
 | Shared stylesheet | `styles.css` | 18,303 | 24,000 | 24% | ok |
 | Shared script | `assets/js/site.js` | 6,956 | 10,000 | 30% | ok |

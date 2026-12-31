@@ -41,11 +41,15 @@ phone had restarted at that moment; whether the change cures it waits for a try 
 #288 (smaller downloads, quiet idle pages, softer pool water) merged on 30 December as `9b513c93`. All 113 of its files on the live site
 match, eight pages open there at 375 and 1280 px without an error, and the museum still empties itself in Chromium and WebKit.
 
+#284 (a project's title and drawing carry over to its live site), #290 (a readable moment in the LLM Island picture) and #292 (a shorter
+RVL-CDIP report, and Mailroom-ML spelled so on the résumé and its PDF) merged the same day. The five files checked for #292 match on
+the live site.
+
 ## Numbers on main
 
 | Metric | Value | Bar |
 | --- | ---: | --- |
-| `polish_defects` | 1 | gate, must stay 0. The v21 résumé (#281) spells Mailroom-ML in lower case; the owner has been asked |
+| `polish_defects` | 0 | gate, must stay 0 |
 | `experience_gaps` | 0 | regression guard; since #230 it counts project cards, not projects, without a cover (three projects have no card by design) |
 | `excellence_gaps` | 0 | was 3 before #230 |
 | `pages_over_budget` | 0 | gate |
@@ -56,7 +60,7 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| #284 | A project's title and drawing carry over to its live site | not reviewed here; its other half, claims-desk-mcp #6, is still open |
+| #291 | The graduation portrait and the conference poster photo | not reviewed here |
 | #234 | The Mandalay Bay pages rewritten for the rebuilt game | conflicts with `main`; waits for the game's version 2.0 |
 
 `main` carries the finished Hermes film (#276, #277), merged on 30 December and live. Its flicker in the light theme measures 45.2%

@@ -7,6 +7,9 @@ updated: 2026-12-30
 
 # History
 
+- #292: the RVL-CDIP report says each caveat once and its side notes on the simulations moved to the appendix (23,993 to 22,760 bytes
+  gzipped, of 24,000). The résumé and its PDF spell Mailroom-ML.
+- #290: the LLM Island picture shows a moment whose text can be read. #284: a project's title and drawing carry over to its live site.
 - #288: the museum's and Projects scene's scripts are minified (451 to 339 KB), 39 pages drop the copy library, the museum page rests
   before the login, its sky draws 30 frames a second, and the recorded pool water keeps to the museum's sound limits.
 - #289: the wave room plays recorded pool water, and a touch splashes. #285: the sign-in meter survives a late frame.
