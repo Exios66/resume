@@ -29,7 +29,7 @@ import { door, pivots, throughDoor } from "./landmarks.js";
 import { fleet, heard as timetable, tags, masts, mastHigh, runways, taxiway, gates, terminal, level, movers } from "./airport.js";
 import { lightsPass, lightsSources } from "./lights.js";
 import { croaks, caller } from "./fauna.js";
-import { windows, firmament, skyPass, openAir, places } from "./firmament.js";
+import { windows, moonOver, firmament, skyPass, openAir, places } from "./firmament.js";
 import { gardenLife, gardenSources, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js";
 // How far above the middle of the picture the horizon lies while the visitor looks straight ahead.
 const horizon = .07;
@@ -316,21 +316,58 @@ void main() {
     float a=cos(k.x), b=sin(k.y), c=cos(k.z);
     vec2 slope=hush()*(1.-.8*shelter(world.xy))*vec2(1.08*a-.24*b+.38*c,.378*a-.72*b-.38*c)+vec2(0.,passing);
     slope*=mix(.3,1.,clearOf(world.xy));
-    vec2 uv=world.xy*vec2(.63,1.4)+slope*.12+vec2(-.05,.11)*clockTime;
-    vec2 ripple=texture(grains,uv*.73).rg-.5;
-    vec3 n=normalize(vec3(-slope+.32*ripple,1.));
+    // The same three fine ripples as the wave room, on the normal only. Fade them
+    // with distance and pixel footprint so the far ridges don't sparkle in motion.
+    vec2 p=world.xy;
+    float t=clockTime, footprint=max(length(dFdx(p)),length(dFdy(p)));
+    float fine=exp(-dist*.085)*(1.-smoothstep(.045,.20,footprint));
+    vec2 smallWave=.020*vec2(.62,.78)*cos(dot(p,vec2(.62,.78))*5.3-t*2.1)
+                  +.017*vec2(-.83,.55)*cos(dot(p,vec2(-.83,.55))*8.1+t*2.7+1.3)
+                  +.012*vec2(.97,-.2)*cos(dot(p,vec2(.97,-.2))*12.7-t*3.4+4.);
+    vec2 q=p*.27+slope*.035;
+    float h=lightNet(q,t,1.4);
+    vec2 ripple=vec2(lightNet(q+vec2(.02,0.),t,1.4),lightNet(q+vec2(0.,.02),t,1.4))-h;
+    // Break up the reflected moon along the moving faces, especially right by the pier.
+    vec2 flow=p*vec2(.46,1.02)+slope*.09+vec2(-.037,.08)*t;
+    vec2 grain=texture(grains,flow).rg-.5;
+    vec3 n=normalize(vec3(-slope+fine*(.31*grain-2.6*smallWave-.21*ripple),1.));
     vec3 ray=normalize(vec3(eye.xy,stature)-world);
-    // A slope that faces away is seen through the water, not off its skin.
-    float toward=dot(n,ray), grazing=pow(1.-min(1.,abs(toward)),3.)*smoothstep(-.5,.1,toward);
-    float crest=smoothstep(.62,1.05,world.z+.34*ripple.x);
-    float foam=crest*(.55+.45*smoothstep(.42,.62,noise(uv*13.)));
-    float sun=pow(max(0.,dot(reflect(-ray,n),normalize(vec3(0.,1.,.34)))),72.);
-    // Deep teal in the troughs; light comes through the thin crests from behind.
-    vec3 base=mix(vec3(.010,.085,.17),vec3(.022,.42,.49),smoothstep(-.9,1.05,world.z));
+    float toward=dot(n,ray);
+    float grazing=1.-clamp(abs(toward),0.,1.);
+    float fresnel=(.02+.98*pow(grazing,5.))*smoothstep(-.4,.12,toward);
+
+    // Look a short way into the swell. Refraction bends the moving net of
+    // light through the crests without introducing a tiled pool floor.
+    vec3 through=refract(-ray,n,.7502);
+    float high=smoothstep(-.9,1.05,world.z);
+    vec2 uv=p+through.xy*mix(.84,.26,high);
+    float netLight=caustic(uv*1.14+slope*.10,t*.65);
+    vec3 base=mix(vec3(.010,.085,.17),vec3(.022,.42,.49),high);
     base+=vec3(.10,.46,.38)*smoothstep(.2,1.,world.z)*pow(max(0.,-dot(normalize(vec3(slope,0.)+1e-4),ray)),2.)*.6;
-    base+=vec3(.20,.40,.50)*grazing+vec3(.12,.44,.42)*caustic(uv,clockTime*.6)*.30;
+    base+=vec3(.12,.44,.42)*(.27*netLight*netLight+.22*netLight)*(.45+.55*high);
+
+    // Reflect this hall's own sky: its aurora, moon and mountains. A steep face can turn the ray
+    // back into the next wave; there the water stays teal instead of mirroring sky.
+    vec3 r=reflect(-ray,n);
+    float skyWeight=smoothstep(-.04,.23,r.z);
+    vec3 sky=skyWeight>0. ? heavens(normalize(vec3(r.xy,max(r.z,.012)))).rgb : vec3(0.);
+    base+=vec3(.14,.29,.36)*grazing*grazing*smoothstep(-.5,.1,toward);
+    base=mix(base,sky,(.085+.48*fresnel)*skyWeight);
+    const vec3 moon=${moonOver(3)};
+    float gleam=clamp(dot(r,moon),0.,1.);
+    float sun=.32*pow(gleam,24.)+.83*pow(gleam,112.);
+    float crest=smoothstep(.62,1.05,world.z+.25*ripple.x+.34*grain.x);
+    // Break the foam into thin branching strands pulled along the crest.
+    float lace=lightNet(flow*.58+grain*.08,t*.82,0.);
+    float foam=crest*(.32+.68*smoothstep(.19,.72,h+netLight*.4+grain.y+lace*.65));
+    foam+=.28*smoothstep(.32,.82,world.z)*smoothstep(.34,.67,lace)*fine;
     base=mix(base,vec3(.80,.97,.95),foam*.86);
     base+=vec3(1.,.84,.48)*sun;
+    // The nearest post on each side of the pier casts a small amber reflection.
+    vec3 lamp=vec3(1.74*sign(p.x),clamp(floor(p.y+.5),-6.,5.),.85)-world;
+    float range2=dot(lamp,lamp);
+    float glint=clamp(dot(r,lamp)*inversesqrt(max(.001,range2)),0.,1.);
+    base+=vec3(.92,.52,.14)*(.055+.58*pow(glint,24.)*(1.-smoothstep(.27,.5,abs(lamp.y))))*(1.-smoothstep(.25,4.,range2));
     vec3 rgb=mix(base,vec3(.06,.24,.30),smoothstep(6.,20.,dist)*.6);
     color=vec4(pixelate(rgb),.5*sun);
     return;
@@ -1068,7 +1105,7 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
   // Programs are compiled at a room's door with its number and part as constants, so a room never
   // carries the skies, water and materials of the other eight.
   const written = (room, part) => [vertex,fragment].map(source => source.replace("\n","\n#define hall ("+room+")\n#define part ("+part+")\n#define OPEN "+Number(openAir(room))+"\n")
-    .replace("//firmament",() => part===2 && openAir(room) ? firmament(room)+(room===3 ? "\n// What the sea of the tide hall mirrors.\nvec4 paintedSky(vec3 d) { return heavens(d); }" : "") : ""));
+    .replace("//firmament",() => part===2 && openAir(room) ? firmament(room) : ""));
   // The hall's and the animals' are begun here, so the driver has the downloads' time to work on them.
   for (const pair of [written(-1,-1),written(-1,3),reefSources,jellySources,gardenSources,glassSources,chandelierSources,motesSources,lightsSources,helmSources,liftSources]) begin(gl,...pair);
   const bytes = await fetch(new URL("rotunda.bin", import.meta.url), { signal }).then(response => {

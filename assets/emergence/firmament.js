@@ -94,6 +94,9 @@ const number = v => Number(v).toFixed(5), three = v => "vec3("+v.map(number).joi
 const strip = ([from,rows,degrees]) => "vec3("+[from/strips.high,rows/strips.high,degrees*degree].map(number).join(",")+")";
 const aim = (bearing, high) => [sin(bearing*degree)*cos(high*degree),cos(bearing*degree)*cos(high*degree),sin(high*degree)];
 
+// Where the moon of a room hangs, for what mirrors it.
+export const moonOver = room => three(aim(places[room].moon.bearing,places[room].moon.high));
+
 // How much of the stars' light the horizon, its haze and its clouds let by, for both the sky and the points drawn over it.
 const veiled = place => `
 uniform sampler2D vista;
