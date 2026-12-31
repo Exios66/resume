@@ -11,6 +11,7 @@ import { helm } from "./helm.js";
 import { lift, ring } from "./lift.js";
 import { room as sky, projector, desk as controls, seats } from "./planetarium.js";
 import { hall as mirrored, bays as glasses, side, ends, figure, plinths, seats as settles } from "./mirrors.js";
+import { door, pools, steps, stairHead, columns as shafts, drum } from "./portico.js";
 import { hall as baths, pool, alcoves as nooks, piers, pierRadius, desk as station, outOf } from "./poolroom.js";
 
 const gold="#ffdb94", jade="#207067", path="#bbd0ce";
@@ -35,7 +36,9 @@ const views={
   11:{ zoom:18, middle:0, shift:0, draw:skyPlan,
     route:routes[11] },
   12:{ zoom:18, middle:0, shift:0, draw:mirrorPlan,
-    route:routes[12] }
+    route:routes[12] },
+  13:{ zoom:4.6, middle:-6, shift:0, draw:frontPlan,
+    route:routes[13] }
 };
 const viewOf=room=>room<0 ? views.hall : views[room] ?? views.room;
 
@@ -43,6 +46,7 @@ const viewOf=room=>room<0 ? views.hall : views[room] ?? views.room;
 function situation(room,x,y,angle) {
   const hall=room<0 || room===10, bearing=bearings[(Math.round(angle*4/Math.PI)%8+8)%8], offset=Math.round(Math.abs(x));
   const position=offset ? offset+" m "+(x<0?"west":"east")+" of centre" : "centred";
+  if(room===13) return position+", "+Math.max(0,Math.round(door.y-y))+" m south of the doors, facing "+bearing+". "+viewOf(room).route;
   const along=Math.round(hall?Math.abs(y):y+5.86)+" m "+(hall && y<0?"south":"north")+" of "+(hall?"the centre":"the entrance");
   return position+", "+along+", facing "+bearing+". "+viewOf(room).route;
 }
@@ -180,6 +184,18 @@ function mirrorPlan({ zoom, disc, rect, label, large }) {
   for(const { x, y } of plinths) rect(x,y,.7,.7,oak);
   disc(figure.x,figure.y,.5*zoom,oak); disc(figure.x,figure.y,.22*zoom,gold);
   if(large) { label("The figure",0,figure.y-1.3,14); label("Mirrors",0,north-.9,14); }
+}
+
+// The court before the museum: the pools, the steps, the portico and the dome behind it.
+function frontPlan({ zoom, disc, rect, label, large }) {
+  rect(0,-20,64,38,jade); rect(0,-23,24.4,42,path);
+  for(const s of [-1,1]) rect(s*(pools.inner+pools.outer)/2,(pools.south+pools.north)/2,pools.outer-pools.inner,pools.north-pools.south,"#158ba1");
+  rect(0,24,25,28,"#6b3b1e"); for(const s of [-1,1]) { rect(s*19.4,18,14,9,"#6b3b1e"); rect(s*30.4,14.7,8,10.6,"#6b3b1e"); }
+  for(let k=0;k<5;k++) rect(0,steps.foot+.5+k,2*steps.half,.55,k%2 ? "#dfeae6" : "#9fb5b2");
+  rect(0,(stairHead+door.y)/2,19,door.y-stairHead,path);
+  for(const [x,y] of shafts) disc(x,y,.6*zoom,"#6b3b1e");
+  disc(drum.x,drum.y,drum.r*zoom,"#207067"); disc(drum.x,drum.y,1.3*zoom,gold); rect(0,door.y,3.2,1,gold);
+  if(large) { label("The hall",0,16,14); label("Pools",15,-14,14); }
 }
 
 function roomPlan({ rect, disc, label, large, room }) {

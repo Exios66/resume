@@ -456,7 +456,8 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 .rotunda.by-foot :is(.gallery-top *,.gallery-base *,.compass):focus-visible { outline-color: transparent; }
 .rotunda :disabled { opacity: .72; cursor: wait; }
 .rotunda:not(.walking) .steering, .rotunda.walking .gallery-nav > :is(:first-child,:last-child,.approach),
-.rotunda.walking .plan { display: none; }
+.rotunda.walking .plan, .rotunda.outside:not(.walking) .gallery-nav > :is(:first-child,:last-child,.approach),
+.rotunda:is(.outside,.in-room) .forecourt, .rotunda.outside .guest-book { display: none; }
 .rotunda [data-walk] { touch-action: none; user-select: none; -webkit-user-select: none; }
 .rotunda.walking .gallery-nav :is(a,.observe,.enter-room), .rotunda :is(.species,.feed,.rest) { order: -1; }
 .rotunda :is(.begin,.sail) { order: -2; }

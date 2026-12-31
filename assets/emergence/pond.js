@@ -297,7 +297,7 @@ vec3 immersed(vec3 rgb, vec3 at, vec3 eye, float shade, float t) {
   return mix(rgb,vec3(.010,.125,.140),1.-exp(-path*.42));
 }`;
 
-// The shallow pools of the south half. Needs pondLight, and paintedSky from the walk.
+// The shallow pools of the south half. Needs pondLight, and heavens from firmament.js.
 export const poolLight = `
 // A pool two feet deep: every sight line bends at the surface and lands on pebbles.
 vec3 pool(vec3 at, vec3 eye, float shade, float t) {
@@ -324,7 +324,7 @@ vec3 pool(vec3 at, vec3 eye, float shade, float t) {
   float facing=.02+.98*pow(1.-clamp(-dot(ray,wave),0.,1.),4.);
   vec3 back=reflect(ray,wave);
   float moon=pow(max(0.,dot(back,normalize(vec3(-.58,.37,1.)))),140.)*shade;
-  return mix(rgb,paintedSky(back).rgb,facing)+vec3(1.,.88,.66)*moon*.8;
+  return mix(rgb,heavens(back).rgb,facing)+vec3(1.,.88,.66)*moon*.8;
 }`;
 
 const vertex = `#version 300 es

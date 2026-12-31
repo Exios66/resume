@@ -83,6 +83,7 @@ css: assets/emergence/scope.css
     <div class="ways">
       <button class="leave">← Sky</button>
       <button class="guest-book" hidden>Guest book</button>
+      <button class="forecourt">Outside</button>
     </div>
     <span class="museum-name">Museum of Emergence</span>
     <div class="tools" role="group" aria-label="Museum tools">
