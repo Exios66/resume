@@ -7,8 +7,7 @@ updated: 2026-12-30
 
 # History
 
-- #291: the owner's photographs open Home, About and Research, close About, and sit above the lab chart. A viewer grows a photo from its
-  place on the page. Every screen gets the smallest AVIF copy that fills it, and a test refuses camera or location details.
+- #291: the owner's photographs on Home, About and Research, in sizes to fit each screen, and a viewer that grows a photo from its place.
 - #292: the RVL-CDIP report says each caveat once and its side notes on the simulations moved to the appendix (23,993 to 22,760 bytes
   gzipped, of 24,000). The résumé and its PDF spell Mailroom-ML.
 - #290: the LLM Island picture shows a moment whose text can be read. #284: a project's title and drawing carry over to its live site.

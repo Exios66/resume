@@ -47,7 +47,8 @@ the live site.
 
 #291 (the owner's photographs on Home, About and Research, and a photo viewer) merged on 30 December as `70e679f1`. All 101 of its files on
 the live site match, and there Chromium, Firefox and WebKit show each photo, open it whole and put it back. Release `v3.0.1` is the site
-without photographs. On the Render copy, scripts get the cache time in `render.yaml` but pictures get ten minutes instead of an hour.
+without photographs. Minutes after the merge the Render copy gave scripts, fonts and some WebP pictures the cache time in `render.yaml`,
+but AVIF, JPEG, PNG and SVG ones ten minutes instead of an hour. The cause is not known.
 
 ## Numbers on main
 
