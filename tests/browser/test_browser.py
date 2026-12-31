@@ -246,6 +246,26 @@ def test_the_photo_viewer_shows_each_photo_whole_and_puts_it_back(site, engines,
         context.close()
 
 
+@pytest.mark.parametrize("width,height", [(320, 568), (375, 667)])
+def test_viewer_keeps_large_text_clear_of_the_portrait(site, width, height):
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
+    try:
+        page.goto(base + "about.html")
+        page.add_style_tag(content="html { font-size: 200% !important; }")
+        page.get_by_role("button", name="See all 7 photos").click()
+        page.locator(".viewer img").evaluate("img => img.decode()")
+        gaps = page.locator(".viewer").evaluate("""async viewer => {
+            await document.fonts.ready;
+            const box = selector => viewer.querySelector(selector).getBoundingClientRect();
+            const image = box("img"), caption = box("p"), bar = box(".viewer-bar");
+            return [image.top - bar.bottom, caption.top - image.bottom, image.width, caption.height];
+        }""")
+        assert min(gaps) > 0, gaps
+    finally:
+        page.close()
+
+
 def test_the_photo_viewer_is_still_for_a_reader_who_wants_no_motion_and_optional_without_script(site):
     browser, base = site
     context = browser.new_context(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
