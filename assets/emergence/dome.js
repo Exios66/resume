@@ -5,6 +5,7 @@ import { compile } from "./render-passes.js";
 import { doorway } from "./landmarks.js";
 import { meshed } from "./rooms.js";
 import { creased } from "./surfaces.js";
+import { firmament } from "./firmament.js";
 import { room, desk, controls, seats, projector, onDesk, layers, neurons, turning, starAt, laid } from "./planetarium.js";
 const { sin, cos, PI, max, min, exp, abs } = Math;
 const tau = PI*2, number = v => v.toFixed(4);
@@ -126,30 +127,18 @@ float noise(vec2 p) {
   return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
 }
 float cloud(vec2 p) { return .55*noise(p)+.28*noise(p*2.1+7.)+.17*noise(p*4.3+19.); }
+${firmament("dome")}
 // The dome, and the drum of wall it stands on, from a place on them. glow is what the finishing pass spreads.
 vec3 sky(vec3 p, out float glow) {
   float az=atan(p.x,p.y), h=(p.z-spring)/R;
-  // Dusk about the horizon, night overhead, and a pale river of light across.
-  vec3 night=mix(vec3(.020,.028,.085),vec3(.006,.009,.038),smoothstep(.1,.8,h));
-  vec3 rgb=night+vec3(.24,.085,.20)*exp(-h*7.5)*.62+vec3(.55,.20,.10)*exp(-h*19.)*.42;
-  vec3 q=p-vec3(0.,0.,spring);
-  float band=dot(q/R,normalize(vec3(.62,-.38,.55)));
-  float dust=cloud(q.xy*.9+q.z*.6);
-  rgb+=vec3(.10,.105,.19)*exp(-band*band*26.)*(.25+1.1*dust*dust);
+  // The projected night: dusk behind a ring of high peaks, and the Milky Way where it stands in September.
+  vec4 night=heavens((p-vec3(0.,0.,spring))/R);
+  vec3 rgb=night.rgb;
   // Fine rings part the layers, as the circles on a star chart do.
   float ring=abs(fract((h-${number(.055)})/${number((.985-.055)/layers)}+.5)-.5)*${number((.985-.055)/layers)}*R, thick=fwidth(h)*R;
-  rgb+=vec3(.42,.33,.22)*.13*(1.-smoothstep(thick*.4,thick*1.4,ring))*step(.05,h);
-  // Hills with pines along them, and a few windows still lit.
-  float turn=az*9., hill=.018+.030*noise(vec2(turn*.45,3.))+.012*noise(vec2(turn*1.7,9.)), tree=az*62., stem=floor(tree);
-  float tall=.024*hash(vec2(stem,5.))*step(.35,noise(vec2(stem*.13,1.)));
-  hill+=tall*max(0.,1.-2.2*abs(fract(tree)-.5));
-  float land=1.-smoothstep(hill-.0015,hill+.0015,h);
-  rgb=mix(rgb,vec3(.010,.012,.030),land);
-  vec2 cell=vec2(az*110.,h*150.), lit=fract(cell);
-  float window=step(.965,hash(floor(cell)))*step(h,hill*.62)*step(.012,h)*step(.3,lit.x)*step(lit.x,.62)*step(.3,lit.y)*step(lit.y,.62);
-  rgb+=vec3(1.,.66,.30)*window*.8;
+  rgb+=vec3(.42,.33,.22)*.13*(1.-smoothstep(thick*.4,thick*1.4,ring))*smoothstep(.16,.30,h);
   rgb+=vec3(.42,.24,.14)*house*(.16+.5*exp(-h*4.));
-  glow=window*.4;
+  glow=night.a*.6;
   return rgb;
 }
 vec3 wall(vec3 p, out float glow) {
@@ -480,14 +469,15 @@ const writingUnit = 19;
 // How far down the lights go: never so far that a visitor cannot see the floor.
 const dim = .14;
 const ease = (now, to, dt, rate) => now+(to-now)*(1-exp(-dt*rate));
-export function domePass(gl) {
+// night: the sky that the walk keeps (firmament.js).
+export function domePass(gl, night) {
   const located = ([vertex,fragment], names) => {
     const program = compile(gl,vertex,fragment), at = { program };
     for (const name of ["eye","stature","lift","scale","house","clockTime",...names]) at[name] = gl.getUniformLocation(program,name);
     return at;
   };
   const bind = (unit, made) => { gl.activeTexture(gl.TEXTURE0+unit); gl.bindTexture(gl.TEXTURE_2D,made); };
-  const inside = located(domeSources[0],["extent"]), things = located(solid,["pose","tone","flare"]), label = located(plate,["engraving"]);
+  const inside = located(domeSources[0],["extent","turned","vista","galaxy","vantage","pixel","drifting"]), things = located(solid,["pose","tone","flare"]), label = located(plate,["engraving"]);
   const points = located(stars,["sift","high","mirror","since","strength","origin","chosen"]), ray = located(beam,["target","extent","kind","tone","strength"]);
   const hung = located(pane,["middle","way","margin","shown","tone","writing"]);
   function texture(source, mip) {
@@ -593,6 +583,8 @@ export function domePass(gl) {
       gl.depthFunc(gl.ALWAYS);
       common(inside,shot);
       gl.uniform2f(inside.extent,w,h);
+      // The picture is painted on the dome, so it stays where it is as a visitor walks.
+      night.bind(inside,"dome",{ ...shot, camera:[0,0,0,1,0] });
       gl.bindVertexArray(bare);
       gl.drawArrays(gl.TRIANGLES,0,3);
       gl.depthFunc(gl.LESS);

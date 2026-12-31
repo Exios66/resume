@@ -44,11 +44,20 @@ vec4 nightVault(vec3 at, vec3 ray) {
   float out_=length(h.xy), low=atan(out_,max(1e-3,h.z)), az=atan(h.x,h.y), round_=out_*wide.x;
   // From deep blue at the crown to violet, and warm where the cove lamps shine up from the cornice.
   vec3 rgb=mix(vec3(.030,.050,.150),vec3(.115,.085,.255),smoothstep(.2,1.35,low));
-  float haze=noise(h.xy*3.1+4.)*.6+noise(h.xy*8.3)*.4, river=exp(-pow(abs(h.x*.62+h.y*.78+.10*sin(h.y*5.)-.05)*3.2,2.));
-  rgb+=vec3(.10,.12,.24)*river*smoothstep(.25,.85,haze)*1.15;
-  vec2 sky=vec2(az*6.2,low*7.4);
-  float blur=max(fwidth(low)*7.4,.012);
-  rgb+=scatter(sky*1.7,.34,blur*1.7)*.85+scatter(sky*3.3+31.,.30,blur*3.3)*.45*(1.+river);
+  // The river of stars, in washes of blue, violet and rose, with dark lanes brushed through its middle.
+  float course=h.x*.62+h.y*.78+.10*sin(h.y*5.)-.05, river=exp(-pow(course*3.2,2.));
+  vec2 g=h.xy*3.1+4.;
+  float wash=noise(g)*.50+noise(g*2.3+7.)*.27+noise(g*5.1+2.)*.15+noise(g*11.3)*.08;
+  float lanes=smoothstep(.40,.66,noise(vec2(course*15.+wash*3.,(h.y*.62-h.x*.78)*3.4))*.6+wash*.5)*exp(-pow(course*7.,2.));
+  float body=river*smoothstep(.22,.80,wash);
+  rgb+=(mix(vec3(.085,.115,.270),vec3(.235,.125,.250),smoothstep(.42,.70,noise(g*.8+9.)))*body*1.35+vec3(.30,.22,.20)*body*body*exp(-pow(course*8.,2.))*.7)*(1.-.72*lanes);
+  // An all but even grid over the whole vault, so that no star is drawn out of round near the cornice.
+  vec2 sky=normalize(h.xy+1e-5)*low;
+  float blur=max(max(fwidth(sky.x),fwidth(sky.y)),.002);
+  rgb+=scatter(sky*11.,.30,blur*11.)*.95+scatter(sky*21.+31.,.34,blur*21.)*.55*(1.+river)+scatter(sky*43.+11.,.16+.30*river,blur*43.)*.40;
+  // The engraver's chart beneath the paint: hours round it, circles of height, all in thin gold.
+  float hour=abs(fract(az/6.283185*24.+.5)-.5)*6.283185/24.*round_, ringed_=abs(fract(low*6.366+.5)-.5)/6.366*4.3, hair=max(max(fwidth(h.x),fwidth(h.y))*wide.x,.004);
+  rgb+=vec3(.55,.42,.24)*.15*max(1.-smoothstep(.004,.004+hair,hour),1.-smoothstep(.004,.004+hair,ringed_))*min(1.,.010/hair)*smoothstep(.30,.40,low);
   // The panel overhead: which figure, and where in it, in metres.
   float turn=az/6.283185*12., side=mod(turn+.5,12.);
   int panel=int(side)%12;

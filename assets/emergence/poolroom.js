@@ -32,25 +32,26 @@ const base = {
   basin:c(.34,.74,.78), water:c(.45,.95,.90), absorb:c(.45,.82,.80), warm:c(1,.72,.42), cool:c(.55,.88,1),
   accent:c(.86,.74,1), air:c(.38,.72,.92), haze:c(.78,.90,1), lamp:c(.35,.90,1), high:c(1,.72,.25), low:c(1,.08,.42),
   dusk:c(.05,.01,.16), glowing:c(.50,.05,.20), pink:c(1,.08,.50), blue:c(.08,.65,1), desk:c(.40,.30,.72), screen:c(.10,.30,.95),
-  cove:.62, alcove:.92, sun:0, neon:0, lamps:.10, shimmer:.55, mist:.08, sky:.24, bright:1.02
+  cove:.62, alcove:.92, sun:0, neon:0, lamps:.10, shimmer:.55, mist:.08, sky:.24, bright:1.02, cloud:1, stars:0
 };
 export const hours = [
-  { name:"Noon", said:"Noon. White tile, warm alcoves and clear water.", ...base },
+  { name:"Noon", said:"Noon. White tile, warm alcoves and clear water, under a summer sky.", ...base, dusk:c(.045,.21,.62), glowing:c(.42,.74,.96) },
   { name:"Dusk", said:"Dusk. The sun goes down in the great alcove and lies along the water.", ...base,
     tile:c(.90,.74,.72), floor:c(.70,.48,.60), grout:c(.42,.26,.32), plaster:c(.86,.50,.54), ceiling:c(.50,.26,.50),
     basin:c(.46,.42,.72), water:c(.85,.66,.86), absorb:c(.68,.52,.78), warm:c(1,.50,.20), cool:c(.95,.40,.80), accent:c(.5,.3,1),
     air:c(.50,.20,.40), haze:c(1,.72,.66), lamp:c(1,.30,.50), high:c(1,.58,.10), low:c(1,.05,.32), desk:c(.42,.20,.42), screen:c(.75,.16,.70),
-    cove:.27, alcove:.62, sun:1, lamps:.26, shimmer:.60, mist:.24, sky:.20 },
+    cove:.27, alcove:.62, sun:1, lamps:.26, shimmer:.60, mist:.24, sky:.20, stars:.30 },
   { name:"Neon", said:"Neon. The tubes come on, and the lamps under the water.", ...base,
     tile:c(.50,.52,.80), floor:c(.30,.30,.60), grout:c(.12,.13,.25), plaster:c(.17,.20,.52), ceiling:c(.12,.13,.40),
     basin:c(.20,.62,.80), water:c(.50,.85,1), absorb:c(.30,.75,.95), warm:c(1,.46,.18), cool:c(.30,.30,1), accent:c(1,.18,.72),
     air:c(.05,.06,.25), haze:c(.60,.60,1), lamp:c(.12,.75,1), desk:c(.16,.12,.40),
-    cove:.22, alcove:.50, neon:1, lamps:1.5, shimmer:1, mist:.34, sky:.16 },
+    dusk:c(.012,.012,.085), glowing:c(.20,.03,.26),
+    cove:.22, alcove:.50, neon:1, lamps:1.5, shimmer:1, mist:.34, sky:.16, cloud:.35, stars:1 },
   { name:"Lavender", said:"Lavender. Somewhere between evening and sleep.", ...base,
     tile:c(.80,.74,.95), floor:c(.50,.42,.80), plaster:c(.50,.36,.82), ceiling:c(.40,.28,.74), basin:c(.42,.34,.85),
     water:c(.80,.74,1), absorb:c(.50,.42,.95), warm:c(1,.55,.60), cool:c(.66,.42,1), accent:c(.8,.4,1), air:c(.20,.12,.40), haze:c(.80,.72,1),
     lamp:c(.75,.35,1), high:c(1,.32,.34), low:c(.62,.05,.90), dusk:c(.03,.01,.16), glowing:c(.30,.04,.50), desk:c(.55,.46,.85), screen:c(.45,.20,.95),
-    cove:.42, alcove:.55, sun:.75, lamps:.75, shimmer:.85, mist:.28, sky:.20 }
+    cove:.42, alcove:.55, sun:.75, lamps:.75, shimmer:.85, mist:.28, sky:.20, cloud:.7, stars:.75 }
 ];
 // The hour between two, u of the way from a to b.
 export function between(a, b, u) {

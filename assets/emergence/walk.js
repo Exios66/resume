@@ -29,7 +29,7 @@ import { door, pivots, throughDoor } from "./landmarks.js";
 import { fleet, heard as timetable, tags, masts, mastHigh, runways, taxiway, gates, terminal, level, movers } from "./airport.js";
 import { lightsPass, lightsSources } from "./lights.js";
 import { croaks, caller } from "./fauna.js";
-import { windows, moonOver, firmament, skyPass, openAir, places } from "./firmament.js";
+import { windows, moonOver, nightOver, firmament, skyPass, openAir, places } from "./firmament.js";
 import { gardenLife, gardenSources, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js";
 // How far above the middle of the picture the horizon lies while the visitor looks straight ahead.
 const horizon = .07;
@@ -2404,7 +2404,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   async function furnished(destination) {
     // The room does not wait long for its sky, and opens without one that will not come.
-    if (openAir(destination)) await Promise.race([draw.sky.prepare(destination).then(() => { if (active && room===destination && paused) paint(); },error => { if (!life.signal.aborted) console.warn("The night sky did not load",error); }),
+    if (nightOver(destination)!==undefined) await Promise.race([draw.sky.prepare(nightOver(destination)).then(() => { if (active && room===destination && paused) paint(); },error => { if (!life.signal.aborted) console.warn("The night sky did not load",error); }),
       new Promise(done => setTimeout(done,6000))]);
     if (destination>=10 && destination<13 && !upper) await shared("gallery",async () => {
       const made = await import("./upper.js");

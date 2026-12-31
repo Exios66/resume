@@ -42,7 +42,7 @@ export const places = {
   dome:{ vista:"highland", lat:46.55, hour:19.4, from:"the Engadine in Switzerland, an hour after sunset in September", night:0, river:.55,
     top:[.005,.008,.030], middle:[.026,.022,.082], low:[.270,.098,.175], glow:[8,80,[.50,.20,.085]], under:"land", drop:0, line:[1.,.8,.6] },
   // Behind glass overhead, in the hall of mirrors and the wave room. It comes ready painted (scripts/build/make-murals.cjs).
-  skylight:{ vista:"forecourt", lat:48.80, hour:20.3, from:"Versailles, on a clear night in August", night:1., river:1.05,
+  skylight:{ vista:"forecourt", lat:48.80, hour:20.3, from:"Versailles, on a clear night in August", night:1., river:1.05, faint:true,
     top:[.010,.018,.050], middle:[.020,.038,.092], low:[.070,.100,.180], glow:[0,60,[.05,.05,.06]], under:"land", drop:3, line:[.70,.82,1.] }
 };
 // What the sky over a room is called above: the room's own number, or one that it shares.
@@ -497,9 +497,8 @@ export function skyPass(gl) {
   }
   // Everything the sky over this room is made of.
   async function prepare(room) {
-    const place = places[room];
-    if (!place) return;
-    if (room==="skylight") return void await once("overhead",async () => {
+    if (room!=="skylight") return whole(room);
+    await once("overhead",async () => {
       const view = await picture("overhead");
       if (gl.isContextLost()) return;
       const made = texture(overheadUnit,view);
@@ -508,6 +507,10 @@ export function skyPass(gl) {
       gl.activeTexture(gl.TEXTURE0);
       return made;
     });
+  }
+  async function whole(room) {
+    const place = places[room];
+    if (!place) return;
     const [bytes,told,view,milk] = await Promise.all([once("stars",() => fetched(files.stars,"arrayBuffer",signal)),once("figures",() => fetched(files.figures,"json",signal)),
       holding?.room===room || made[place.vista] ? null : picture(place.vista), place.river ? once(place.faint ? "galaxy" : "small",async () => texture(galaxyUnit,await (async () => { const p = await picture(place.faint ? "galaxy" : "small"); if (place.faint) dust = strewn(p); return p; })())) : null]);
     if (gl.isContextLost()) return;
@@ -552,6 +555,8 @@ export function skyPass(gl) {
   let last = null, focus = -1, gaze = 0, named = true;
   return {
     prepare,
+    // The same for a sky that visitors only see ready painted.
+    whole,
     close:() => visit.abort(),
     ready:room => !places[room] || !!(stars && made[places[room].vista]),
     get figures() { return figures?.list; },
