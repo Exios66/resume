@@ -1,8 +1,8 @@
 """The cache rules and short links in render.yaml hold for every file the site publishes.
 
-When two rules match a file, Render picks one of them at random, so no file may match two rules with different values.
-A browser keeps a file marked immutable for a year without asking again, so every address for one has to change with its
-content. Run from the repository root after a render: python3 -m pytest -q tests/python/test_render_blueprint.py
+Render's documentation does not say which rule wins when two match a file, so no file may match two rules with different
+values. A browser keeps a file marked immutable for a year without asking again, so every address for one has to change
+with its content. Run from the repository root after a render: python3 -m pytest -q tests/python/test_render_blueprint.py
 """
 
 import re
@@ -18,8 +18,6 @@ UNRULED = re.compile(r"\.(?:txt|xml|nojekyll)$")
 
 def matches(path, name):
     """Whether a rule may match a file, read as widely as its pattern allows: ** can also stand for no folder at all."""
-    if path == "/":
-        return True  # Render applies this one to every file, not only to the home page.
     pattern = re.escape(path).replace(r"/\*\*/", "/(?:.*/)?").replace(r"\*", "[^/]*")
     return re.fullmatch(pattern, "/" + name) is not None
 
