@@ -95,6 +95,14 @@ Taking a majority vote over several answers per page helps a little, then flatte
 | 25 votes | 86.3% | 84.6% | 87.9% | 25× |
 :::
 
+Gains differ by class: handwritten rises from 0.841 to 0.908, resume from 0.926 to 0.975 and form from 0.849 to 0.897, while letter moves only from 0.742 to 0.757 and budget from 0.648 to 0.699. Voting helps when errors are random and not when the model is consistently wrong. The method resamples recorded runs, and 945 of the 1,512 images have more than one, so the other images cannot change.
+
+## More from the simulations
+
+- **Routing sensitivity.** The simulated accuracy at 40% escalation is 0.899, 0.919 or 0.939 if the escalated model is 5 points worse than, equal to, or 5 points better than the assumed 90%. At 50% escalation it falls to 0.909, so the curve peaks near 40%.
+- **Failure model.** First-attempt success was fitted at 0.946, with length truncation at 0.021 and transient, rate-limit and quota errors at zero. The recorded runs failed on 2.716% of rows. Simulating the pipeline with a fallback model gives 0.114%, and without one about 2.86% to 2.94% at any retry count from 1 to 5, so the fallback matters and extra retries do not. Extrapolated, that is about 28 failures per 25,000 images (interval 19 to 39) and 364 per 320,000 (interval 328 to 402). This is a model of the pipeline and I have not confirmed it on a live run.
+- **Confusion pairs.** In the pooled corpus the largest are budget read as invoice (63), letter as memo (63), specification as form (52), invoice as form (51), budget as form (40) and handwritten as letter (34).
+
 ## What the simulations did not reproduce
 
 Voting, stronger-model routing and worked examples looked promising in simulation. On measured slices, routing did not improve accuracy and cost 7.5–7.8 times more; exemplars moved accuracy down. Treat the simulation table in the report as predictions with a separate measured column.

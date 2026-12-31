@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PDF = ROOT / "docs" / "assets" / "Jack_Burleson_Resume.pdf"
 HEADINGS = ("SUMMARY", "TECHNICAL SKILLS", "APPLIED AI EXPERIENCE", "PROJECTS", "EDUCATION",
             "RESEARCH EXPERIENCE", "PROFESSIONAL EXPERIENCE", "LEADERSHIP AND COMMUNITY")
-PROJECTS = ("mailroom-ml", "Telematics Risk Model", "Claims Desk MCP", "Loss Ledger", "MapReduce-Reloaded",
+PROJECTS = ("Mailroom-ML", "Telematics Risk Model", "Claims Desk MCP", "Loss Ledger", "MapReduce-Reloaded",
             "Alignment-Gym", "LLM Island", "Psychometric Digital Twin", "RVL-CDIP-Classifier")
 
 
@@ -50,6 +50,12 @@ class ResumePdfLayout(unittest.TestCase):
         places = [text.find(squash(name), start) for name in PROJECTS]
         self.assertNotIn(-1, places, dict(zip(PROJECTS, places)))
         self.assertEqual(places, sorted(places))
+
+    def test_the_first_project_is_spelled_as_on_the_page(self):
+        """The order check above ignores case, so it cannot see this."""
+        text = " ".join(self.raw_pages)
+        self.assertIn("Mailroom-ML", text)
+        self.assertNotIn("mailroom-ml", text)
 
     def test_no_tuning_slice_or_stale_figures(self):
         text = "".join(self.pages)
