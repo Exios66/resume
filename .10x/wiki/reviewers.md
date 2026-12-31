@@ -2,7 +2,7 @@
 title: Reviewers
 summary: What the review bots get right and wrong here, how their instructions answer that, and how to change them.
 tags: [process, review]
-updated: 2026-12-29
+updated: 2026-12-31
 ---
 
 # Reviewers
@@ -21,7 +21,8 @@ finding up to #248: 331 from CodeRabbit and 172 from CodeAnt.
   a line that calls its own pull request shipped. Where the base is `main`, the line
   arrives only with that merge, so it is right. On a stacked branch it is wrong, and those findings held (#216, #217, #219).
 - **CodeAnt still commented on `docs/`** 11 times in those days, although its filter named `docs/*`. The filter now
-  has `docs/**` as well, and the first instruction says it in words. Whether that is enough shows on the next reviews.
+  has `docs/**` as well, and the first instruction says it in words. CodeAnt refused the whole filter while it was a list
+  (found on #293): since #295 each filter is one string with commas, though CodeAnt's documentation also allows a list.
 - **Settled questions came back:** light and dark captures of the museum's rooms, listed test changes, longer texts for the
   full résumé, upgrade risks of a guest book that is not connected.
 - **CodeRabbit ran out of free reviews** on 47 of 178 pull requests, 36 of them in November. It now stops

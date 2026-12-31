@@ -15,6 +15,7 @@ Add a line here when you publish a new folder.
 | --- | --- | --- | --- |
 | `portfolio-photos` | 12-30 | #291 | Home, About and Research before and after at 375 and 1280 px in both themes, and recordings of the photo viewer on a desktop and a phone |
 | `about-portrait` | 12-30 | #291 | the first version of the portrait and the conference photo, and the README at both widths |
+| `document-intelligence` | 12-31 | #296 | the section before and after, at both widths and themes |
 | `prose-trim` | 12-31 | #293 | every trimmed page at the section that changed, at both widths and themes |
 | `report-trim` | 12-30 | #292 | the trimmed report, the appendix section it moved to, and the résumé at both widths and themes; page 1 of the PDF |
 | `performance-pass` | 12-30 | #288 | sizes, processor time and sound levels before and after; login page and sky at both widths and themes; the pool water as sound clips |

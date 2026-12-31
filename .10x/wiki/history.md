@@ -7,7 +7,7 @@ updated: 2026-12-31
 
 # History
 
-- #293: the project write-ups say each point once: 28 pages, 54,218 to 50,205 words; no chart or screenshot shows twice.
+- #293, #296: each write-up says a point once (28 pages, 54,218 to 50,205 words), and so does the Projects page. #295: CodeAnt reads its filters.
 - #291: the owner's photographs on Home, About and Research, in sizes to fit each screen, and a viewer that grows a photo from its place.
 - #292: the RVL-CDIP report states each caveat once (its asides are in the appendix); the résumé spells Mailroom-ML.
 - #290: the LLM Island picture shows a moment whose text can be read. #284: a project's title and drawing carry over to its live site.

@@ -53,6 +53,10 @@ but AVIF, JPEG, PNG and SVG ones ten minutes instead of an hour. The cause is no
 #293 (the project write-ups say each point once) merged on 31 December as `5f18a128`; its 29 files on the live site match. CodeRabbit had
 no free review left, so only CodeAnt reviewed it.
 
+#295 (CodeAnt's file filters, now strings it accepts) and #296 (each project once under "Document intelligence") merged on 31 December as
+`928b4a4a` and `4e3a98ae`. CodeRabbit had no free review left for #296; CodeAnt reviewed both. All 52 changed files on the
+live site match, and Chromium, Firefox and WebKit show the section as laid out, at 375 and 1280 px.
+
 ## Numbers on main
 
 | Metric | Value | Bar |
@@ -84,10 +88,6 @@ or unpublished.
 
 ## Next steps
 
-- CodeAnt rejects the file filters in `.codeant/configuration.json`: it wants `include_files` and `exclude_files` as strings, not lists
-  (its note on #293). `tests/python/test_review_bots.py` reads the lists, so change both together.
-- The five points under "Document intelligence" on the Projects page repeat the cards below them. Cutting some leaves a hole in the
-  two-column grid, so the layout has to change with them.
 - After #291: a try of the photo viewer on a real phone (swipe, pinch, close). The photo files are 2048 px on the long side; larger
   originals from the photographer would show more in the viewer.
 - After #288: a try of the museum on the owner's phone (walk the hall, leave, stay two minutes), and the owner's ear on the softened

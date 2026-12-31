@@ -216,19 +216,19 @@ Limits since 30 Dec 2026: CSS 24,000; JavaScript 10,000. `kpi.py` prints an `INF
 
 ## Page transfer budgets
 
-Refreshed 31 December 2026 after #293. Sizes are gzipped HTML
+Refreshed 31 December 2026 after #296. Sizes are gzipped HTML
 bytes at compression level 9; the shared stylesheet and script are measured separately because every page pays for
 them. `tests/python/test_page_budget.py` and `kpi.py` both import `scripts/hillclimb/page_budgets.py`.
 
 | Page type | Heaviest page now | Measured | Budget | Headroom | Pressure |
 | --- | --- | ---: | ---: | ---: | --- |
 | Home | `index.html` | 13,792 | 16,000 | 14% | ok |
-| Projects index | `projects/index.html` | 24,458 | 28,000 | 13% | ok |
+| Projects index | `projects/index.html` | 24,129 | 28,000 | 14% | ok |
 | Case study | `projects/rvl-cdip-classifier.html` | 19,867 | 22,000 | 10% | yellow (≥90%) |
 | Technical report | `projects/rvl-cdip-classifier/report.html` | 22,864 | 24,000 | 5% | red (≥95%) |
 | Appendix | `projects/rvl-cdip-classifier/appendix.html` | 12,278 | 13,000 | 6% | yellow (≥90%) |
 | Other page | `about.html` | 12,929 | 15,000 | 14% | ok |
-| Shared stylesheet | `styles.css` | 18,303 | 24,000 | 24% | ok |
+| Shared stylesheet | `styles.css` | 19,220 | 24,000 | 20% | ok |
 | Shared script | `assets/js/site.js` | 6,956 | 10,000 | 30% | ok |
 
 Measured on 30 December 2026 at #288. The technical report is 7 bytes from its limit: the next word on it, or in the shared
