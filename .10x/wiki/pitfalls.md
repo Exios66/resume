@@ -66,6 +66,10 @@ updated: 2026-12-30
 
 ## Process
 
+- After a quick swipe, Chrome ignores taps for about a second unless the page prevents the `touchmove`. A test that swipes slowly to
+  get past this hides it from readers too (#291).
+- Browsers fetch `loading="lazy"` images several screens ahead. `content-visibility: auto` with an `aspect-ratio` on the `picture`
+  holds one back until the reader is near.
 - A published script is minified, so a test that swaps words in it finds nothing. Change the source and minify that
   (`_published_with` in `tests/browser/test_browser.py`). Never assert inside a route handler: the request, and the suite, wait for good.
 - A pull request that adds sound runs `test_museum_sound_stays_gentle`, and one that adds a new kind of file runs

@@ -45,6 +45,10 @@ match, eight pages open there at 375 and 1280 px without an error, and the museu
 RVL-CDIP report, and Mailroom-ML spelled so on the résumé and its PDF) merged the same day. The five files checked for #292 match on
 the live site.
 
+#291 (the owner's photographs on Home, About and Research, and a photo viewer) merged on 30 December as `70e679f1`. All 101 of its files on
+the live site match, and there Chromium, Firefox and WebKit show each photo, open it whole and put it back. Release `v3.0.1` is the site
+without photographs. On the Render copy, scripts get the cache time in `render.yaml` but pictures get ten minutes instead of an hour.
+
 ## Numbers on main
 
 | Metric | Value | Bar |
@@ -60,7 +64,6 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| #291 | The graduation portrait and the conference poster photo | not reviewed here |
 | #234 | The Mandalay Bay pages rewritten for the rebuilt game | conflicts with `main`; waits for the game's version 2.0 |
 
 `main` carries the finished Hermes film (#276, #277), merged on 30 December and live. Its flicker in the light theme measures 45.2%
@@ -77,6 +80,8 @@ or unpublished.
 
 ## Next steps
 
+- After #291: a try of the photo viewer on a real phone (swipe, pinch, close). The photo files are 2048 px on the long side; larger
+  originals from the photographer would show more in the viewer.
 - After #288: a try of the museum on the owner's phone (walk the hall, leave, stay two minutes), and the owner's ear on the softened
   pool water. Entering the aquarium stalls for seconds without a graphics card; nobody has measured it with one.
 - AeroGlobe's pages describe its full recorded day (22 December 2026), pinned to `0b6318d`. The live demo shows that day. If the

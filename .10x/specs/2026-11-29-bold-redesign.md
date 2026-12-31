@@ -43,7 +43,8 @@ not upper-cased. The résumé keeps its document conventions on screen and in pr
 
 - No paper card: pages sit on the background. Header and footer share a 1120px frame; reading pages keep
   a 760px column; the home page uses the full 1120px.
-- Home hero: name, role, lede, actions and contact links, left-aligned in one column.
+- Home hero: name, role, lede, actions and contact links, left-aligned in one column. Since #291, at the owner's request, a
+  photograph stands beside them from 960px, on the column of the research questions, and follows them on narrower screens.
 - Featured projects: the capstone gets one wide card (cover beside the text), the other three share a row.
 - Explore: a typographic index (serif titles on hairlines), not four boxes.
 

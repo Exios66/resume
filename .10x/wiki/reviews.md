@@ -13,6 +13,8 @@ Add a line here when you publish a new folder.
 
 | Folder | Date | PR | What it proves |
 | --- | --- | --- | --- |
+| `portfolio-photos` | 12-30 | #291 | Home, About and Research before and after at 375 and 1280 px in both themes, and recordings of the photo viewer on a desktop and a phone |
+| `about-portrait` | 12-30 | #291 | the first version of the portrait and the conference photo, and the README at both widths |
 | `report-trim` | 12-30 | #292 | the trimmed report, the appendix section it moved to, and the résumé at both widths and themes; page 1 of the PDF |
 | `performance-pass` | 12-30 | #288 | sizes, processor time and sound levels before and after; login page and sky at both widths and themes; the pool water as sound clips |
 | `interaction-motion` | 12-30 | #283 | recordings, frames and stills of the header search and calm motion in both themes; what the museum holds after a guest leaves |
