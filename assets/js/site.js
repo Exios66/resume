@@ -690,6 +690,8 @@
       viewer.addEventListener("pointerdown", function (e) {
         down = e.pointerType === "touch" && e.isPrimary && !(window.visualViewport && window.visualViewport.scale > 1.01) ? [e.clientX, e.clientY] : null;
       });
+      // A flick would otherwise count as a scroll that is still gliding, and Chrome ignores taps until it stops.
+      viewer.addEventListener("touchmove", function (e) { if (down && e.touches.length === 1 && e.cancelable) e.preventDefault(); }, { passive: false });
       viewer.addEventListener("pointercancel", function () { down = null; });
       viewer.addEventListener("pointerup", function (e) {
         var x = down ? e.clientX - down[0] : 0, y = down ? e.clientY - down[1] : 0;

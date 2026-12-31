@@ -335,11 +335,13 @@ def test_the_photo_viewer_turns_with_a_swipe_and_closes_on_the_backdrop(site):
         for start, end, count in ((300, 120, "2 of 7"), (120, 300, "1 of 7")):
             touch.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": start, "y": 330}]})
             for step in range(1, 7):
-                page.wait_for_timeout(16)  # an instant swipe makes Chromium ignore the next tap
                 touch.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": start + (end - start) * step / 6, "y": 330}]})
             touch.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
             expect(page.locator(".viewer-bar span")).to_have_text(count)
-            page.wait_for_timeout(350)
+        # Straight after a flick, a tap still counts: on a button, then on the backdrop.
+        arrow = page.get_by_role("button", name="Next photo").bounding_box()
+        page.touchscreen.tap(arrow["x"] + arrow["width"] / 2, arrow["y"] + arrow["height"] / 2)
+        expect(page.locator(".viewer-bar span")).to_have_text("2 of 7", timeout=3000)
         page.touchscreen.tap(187, 610)
         page.wait_for_function("() => !document.querySelector('.viewer').open")
     finally:
