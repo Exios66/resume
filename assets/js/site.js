@@ -678,7 +678,9 @@
         button("viewer-turn is-back", "Previous photo", "M15 5l-7 7 7 7", function () { turn(-1); }),
         button("viewer-turn is-on", "Next photo", "M9 5l7 7-7 7", function () { turn(1); }));
       viewer.addEventListener("cancel", function (e) { e.preventDefault(); shut(); });
-      viewer.addEventListener("close", function () { cover(null); hold(false); closing = false; viewer.classList.remove("is-closing"); });
+      viewer.addEventListener("close", settle);
+      // Paper gets the page, with the photograph back in its place, not the viewer.
+      window.addEventListener("beforeprint", function () { if (viewer.open) { viewer.close(); settle(); } });
       viewer.addEventListener("keydown", function (e) {
         if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
         if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); turn(e.key === "ArrowLeft" ? -1 : 1); }
@@ -697,6 +699,7 @@
       doc.body.append(viewer);
       (window.visualViewport || window).addEventListener("resize", function () { if (viewer.open) fit(); });
     }
+    function settle() { cover(null); hold(false); closing = false; viewer.classList.remove("is-closing"); }
     // Ask for as many pixels as the photograph covers, and for more when a phone is turned or the reader pinches in.
     function fit() {
       var eye = window.visualViewport, need = Math.ceil(picture.offsetWidth * (eye ? eye.scale : 1));

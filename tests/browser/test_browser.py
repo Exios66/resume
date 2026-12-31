@@ -291,6 +291,22 @@ def test_the_photo_viewer_fetches_a_sharper_copy_when_the_photo_grows(site):
         context.close()
 
 
+def test_printing_with_the_photo_viewer_open_prints_the_page(site):
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 900})
+    try:
+        page.goto(base + "about.html")
+        page.locator(".about-portrait a").click()
+        page.wait_for_function("() => document.querySelector('.viewer')?.open")
+        state = """() => [document.querySelector('.viewer').open, getComputedStyle(document.querySelector('.about-portrait img')).visibility,
+            document.documentElement.style.overflow]"""
+        assert page.evaluate(state) == [True, "hidden", "hidden"]
+        page.evaluate("dispatchEvent(new Event('beforeprint'))")
+        assert page.evaluate(state) == [False, "visible", ""]
+    finally:
+        page.close()
+
+
 def test_printed_pages_drop_the_extra_photographs_and_their_columns(site):
     browser, base = site
     page = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
