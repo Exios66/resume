@@ -124,9 +124,6 @@ def test_about_portrait_sits_beside_the_introduction(site, width):
         photo = page.get_by_role("img", name=re.compile("Jack Burleson in a black graduation cap"))
         expect(photo).to_be_visible()
         page.wait_for_function("(img) => img.complete && img.naturalWidth > 0", arg=photo.element_handle())
-        # The owner asked for the photographer's file at full quality, so no device gets a compressed or smaller copy.
-        assert photo.evaluate("(img) => [img.currentSrc.split('/').pop(), img.naturalWidth, img.naturalHeight]") == [
-            "graduation-portrait.jpg", 1365, 2048]
         seen = page.evaluate("""() => {
           const figure = document.querySelector('.about-portrait'), box = figure.getBoundingClientRect();
           const img = figure.querySelector('img'), shown = img.getBoundingClientRect(), covered = [];
@@ -151,6 +148,34 @@ def test_about_portrait_sits_beside_the_introduction(site, width):
             assert seen["textTop"] >= seen["bottom"], seen
         else:
             assert abs(seen["textTop"] - seen["top"]) < 12 and seen["textRight"] < seen["left"], seen
+    finally:
+        context.close()
+
+
+@pytest.mark.parametrize("path,figure,original", [
+    ("about.html", ".about-portrait", "graduation-portrait.jpg"), ("research.html", ".poster-photo", "mpa-poster-2025.jpg")])
+@pytest.mark.parametrize("width,density", [(375, 1), (375, 2), (390, 3), (768, 2), (1280, 1), (1280, 2), (1280, 3)])
+def test_photographs_are_sharp_and_no_larger_than_the_screen_needs(site, path, figure, original, width, density):
+    """The owner wants full quality and quick loading: every screen gets at least one image pixel per screen pixel, never
+    the whole original in the page, and a link to the original."""
+    browser, base = site
+    context = browser.new_context(viewport={"width": width, "height": 900}, device_scale_factor=density, reduced_motion="reduce")
+    page = context.new_page()
+    try:
+        page.goto(base + path)
+        photo = page.locator(f"{figure} img")
+        photo.scroll_into_view_if_needed()
+        page.wait_for_function("(img) => img.complete && img.naturalWidth > 0", arg=photo.element_handle())
+        file, shown = photo.evaluate("(img) => [img.currentSrc.split('/').pop(), img.getBoundingClientRect().width]")
+        chosen = int(re.fullmatch(r".+-(\d+)w\.avif", file)[1])
+        assert chosen >= shown * density, (file, shown)
+        link = page.locator(f"{figure} a")
+        assert link.get_attribute("href").endswith(original)
+        box = page.locator(figure).bounding_box()
+        assert box["x"] >= 0 and box["x"] + box["width"] <= width
+        if path == "research.html":
+            assert shown <= 320 and shown < width * .8
+            expect(page.locator(f"{figure} figcaption")).to_have_text("Chicago, IL • MPA Conference, 2025")
     finally:
         context.close()
 

@@ -1234,6 +1234,10 @@ a.chip:focus-visible {
   .about-portrait + p { margin-top: 0; }
 }
 @media (min-width: 1200px) { .page .about-portrait { width: 248px; margin-right: -200px; } }
+/* The conference photo on Research: small beside the writing, and a link to the full file, where the poster can be read. */
+.page .poster-photo { max-width: 320px; margin: 20px 0 8px; }
+@media (max-width: 480px) { .page .poster-photo { max-width: 280px; } }
+.page .poster-photo a .zoom-hint { text-align: start; }
 .about-signoff {
   margin: 48px auto 0;
   max-width: 38rem;

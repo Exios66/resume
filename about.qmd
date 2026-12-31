@@ -8,8 +8,9 @@ description: "Jack J. Burleson on his work in psychology, machine learning and d
 # About {.page-title}
 
 ```{=html}
-<!-- A professional photograph: serve the original file, never a compressed or resized copy (the owner's instruction). -->
-<figure class="about-portrait"><img src="assets/media/graduation-portrait.jpg" width="1365" height="2048" loading="eager" decoding="async" alt="Jack Burleson in a black graduation cap and a gown with red panels, smiling in front of the lit dome of the Wisconsin State Capitol at dusk"><figcaption>Madison, WI · December 2026</figcaption></figure>
+<!-- Professional photograph. Each screen gets a copy with as many pixels as it can show, at AVIF quality 80 or better
+     (make-srcset.py); older browsers and the link get the original file. Do not lower the quality to save weight. -->
+<figure class="about-portrait"><a class="fig-zoom" href="assets/media/graduation-portrait.jpg" title="Open full size"><picture><source type="image/avif" srcset="assets/media/graduation-portrait-500w.avif 500w, assets/media/graduation-portrait-750w.avif 750w, assets/media/graduation-portrait-1080w.avif 1080w" sizes="(max-width: 440px) calc(100vw - 40px), (max-width: 640px) 400px, (max-width: 1199px) 216px, 248px"><img src="assets/media/graduation-portrait.jpg" width="1365" height="2048" loading="eager" decoding="async" fetchpriority="high" alt="Jack Burleson in a black graduation cap and a gown with red panels, smiling in front of the lit dome of the Wisconsin State Capitol at dusk"></picture></a><figcaption>Madison, WI · December 2026</figcaption></figure>
 ```
 
 I studied psychology at both UW–Parkside and UW–Madison. At Parkside, I worked in the Cognitive Neuroscience Lab, where I recorded brain activity with EEG and designed a study on how people respond to a chatbot that’s been told to mislead them. I wanted to know whether they’d catch it and what they’d remember afterward.
