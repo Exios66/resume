@@ -281,7 +281,7 @@ Seeds and pins: every split and shuffle uses seed 42. The final run's recorded s
 
 - The test split is small. With 323 documents, and single digits in many subclass cells, subclass F1 is noisy.
 - The 0.97 cutoff needs an independent check on fresh data.
-- The contract and merger-agreement subclass heads are not fit to act alone.
+- The contract and merger-agreement subclass heads are not fit to act alone. Contract families such as services and supply are never recovered.
 - Insurance claims come largely from synthetic or rendered sources and are very regular. Real claims will be messier.
 - The next step is more training data for the contract families that fail, then one training run with a gentler prior correction. More epochs on the current recipe will not help, because validation contract F1 had already flattened.
 - [Mailroom Reloaded](../mailroom-reloaded.qmd) uses this model as its `bert_primary` stage, which will show how the gate behaves inside a full pipeline.

@@ -14,8 +14,6 @@ image-alt: "Mailroom Corpus EDA project motif"
 
 # Mailroom Corpus EDA: technical report {.page-title}
 
-For the versioned corpus reference and source-license context, see [Cite the dataset](../mailroom-corpus-eda.qmd#dataset-citation).
-
 [Data engineering · dataset build, audit & publishing]{.kicker}
 
 ::: {.actions}
@@ -26,7 +24,7 @@ For the versioned corpus reference and source-license context, see [Cite the dat
 
 Mailroom Corpus EDA is the audit and publishing repository for the mailroom dataset, a corpus of 3,302 legal and insurance documents in five classes and 55 strata. The repository downloads the published dataset, checks its structure and provenance, measures its composition and draws 30 static and 18 interactive figures (at aed84818; `main` has since added label-quality figures). It also audits correspondence intent coverage and holds the helpers that build and publish new revisions to the Hugging Face Hub. This report describes the Hub tag `v9.2`. The README and citation file have since moved to the label-only `v9.3`, whose row in the revision table was not re-checked against the Hub. The dataset changelog stages a `v9.4` that removes ten duplicate documents (3,302 to 3,292 rows): nine exact copies and one near-duplicate that leaked from train into test. The tables here still include them.
 
-It is an evaluation and ingress-simulation corpus for the mailroom projects, not a training set.
+It is an evaluation and ingress-simulation corpus for the mailroom projects, not a training set. To reference it, see [Cite the dataset](../mailroom-corpus-eda.qmd#dataset-citation).
 
 ## System and data
 

@@ -173,7 +173,7 @@ The routing plan came from a simulation, `reports/monte_carlo/routing_abstention
 :::
 
 ::: {.caveat}
-**Heads up.** These are resampled results from recorded runs, not new experiments. Voting and the failure model were never tested on a live run. The [report](rvl-cdip-classifier/report.qmd#monte-carlo-analyses) has the full tables.
+**Heads up.** These are resampled results from recorded runs, not new experiments. Voting and the failure model are untested. The [report](rvl-cdip-classifier/report.qmd#monte-carlo-analyses) has the full tables.
 :::
 
 ## Explore the data and tools
