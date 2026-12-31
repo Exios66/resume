@@ -124,6 +124,9 @@ def test_about_portrait_sits_beside_the_introduction(site, width):
         photo = page.get_by_role("img", name=re.compile("Jack Burleson in a black graduation cap"))
         expect(photo).to_be_visible()
         page.wait_for_function("(img) => img.complete && img.naturalWidth > 0", arg=photo.element_handle())
+        # The owner asked for the photographer's file at full quality, so no device gets a compressed or smaller copy.
+        assert photo.evaluate("(img) => [img.currentSrc.split('/').pop(), img.naturalWidth, img.naturalHeight]") == [
+            "graduation-portrait.jpg", 1365, 2048]
         seen = page.evaluate("""() => {
           const figure = document.querySelector('.about-portrait'), box = figure.getBoundingClientRect();
           const img = figure.querySelector('img'), shown = img.getBoundingClientRect(), covered = [];
