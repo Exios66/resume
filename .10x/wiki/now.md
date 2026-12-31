@@ -2,10 +2,10 @@
 title: Now
 summary: The current state of main, open pull requests, live numbers and the next steps. Rewritten, never appended.
 tags: [state]
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
-# Now (30 December 2026)
+# Now (31 December 2026)
 
 Trust GitHub over this page for merge state: `gh pr list`, `git log origin/main`. Rewrite this page
 when the state changes; move anything that shipped to one line in [History](history.md).
@@ -50,6 +50,9 @@ the live site match, and there Chromium, Firefox and WebKit show each photo, ope
 without photographs. Minutes after the merge the Render copy gave scripts, fonts and some WebP pictures the cache time in `render.yaml`,
 but AVIF, JPEG, PNG and SVG ones ten minutes instead of an hour. The cause is not known.
 
+#293 (the project write-ups say each point once) merged on 31 December as `5f18a128`; its 29 files on the live site match. CodeRabbit had
+no free review left, so only CodeAnt reviewed it.
+
 ## Numbers on main
 
 | Metric | Value | Bar |
@@ -81,6 +84,10 @@ or unpublished.
 
 ## Next steps
 
+- CodeAnt rejects the file filters in `.codeant/configuration.json`: it wants `include_files` and `exclude_files` as strings, not lists
+  (its note on #293). `tests/python/test_review_bots.py` reads the lists, so change both together.
+- The five points under "Document intelligence" on the Projects page repeat the cards below them. Cutting some leaves a hole in the
+  two-column grid, so the layout has to change with them.
 - After #291: a try of the photo viewer on a real phone (swipe, pinch, close). The photo files are 2048 px on the long side; larger
   originals from the photographer would show more in the viewer.
 - After #288: a try of the museum on the owner's phone (walk the hall, leave, stay two minutes), and the owner's ear on the softened

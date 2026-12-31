@@ -2,14 +2,14 @@
 title: History
 summary: One line per shipped change or milestone, newest first. Full narrative is in .10x/archive/.
 tags: [history]
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # History
 
+- #293: the project write-ups say each point once: 28 pages, 54,218 to 50,205 words; no chart or screenshot shows twice.
 - #291: the owner's photographs on Home, About and Research, in sizes to fit each screen, and a viewer that grows a photo from its place.
-- #292: the RVL-CDIP report says each caveat once and its side notes on the simulations moved to the appendix (23,993 to 22,760 bytes
-  gzipped, of 24,000). The résumé and its PDF spell Mailroom-ML.
+- #292: the RVL-CDIP report states each caveat once (its asides are in the appendix); the résumé spells Mailroom-ML.
 - #290: the LLM Island picture shows a moment whose text can be read. #284: a project's title and drawing carry over to its live site.
 - #288: the museum's and Projects scene's scripts are minified (451 to 339 KB), 39 pages drop the copy library, the museum page rests
   before the login, its sky draws 30 frames a second, and the recorded pool water keeps to the museum's sound limits.
