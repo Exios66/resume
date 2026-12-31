@@ -3251,15 +3251,23 @@ def test_phone_chart_labels_and_number_tables_stay_clear_of_lines_and_edges(site
         page.close()
 
 
-def test_document_intelligence_introduction_fills_both_columns(site):
-    """The introduction and its five points fill a two-column grid, three rows each, with no empty column."""
+@pytest.mark.parametrize("width", [1280, 960, 768, 375])
+def test_document_intelligence_points_sit_side_by_side_under_the_introduction(site, width):
+    """The introduction runs across the top; its two points fill the two columns below it, or stack where there is no room."""
     browser, base = site
-    page = browser.new_page(viewport={"width": 1280, "height": 900})
+    page = browser.new_page(viewport={"width": width, "height": 900})
     try:
         page.goto(base + "projects/index.html")
-        lefts = page.locator(".split > p, .split > ul > li").evaluate_all("all => all.map(e => Math.round(e.getBoundingClientRect().left))")
-        assert len(lefts) == 6
-        assert lefts[0::2] == [lefts[0]] * 3 and lefts[1::2] == [lefts[1]] * 3 and lefts[1] > lefts[0], lefts
+        intro, data, service = page.locator(".split > p, .split > ul > li").evaluate_all(
+            "all => all.map(e => { const r = e.getBoundingClientRect(); return {left: r.left, right: r.right, top: r.top, bottom: r.bottom}; })")
+        frame = page.locator(".diagram-ecosystem").bounding_box()
+        assert intro["bottom"] < data["top"]
+        if width >= 960:
+            assert abs(data["top"] - service["top"]) < 1 and data["right"] < service["left"]
+            assert abs(data["left"] - intro["left"]) < 1
+            assert abs(service["right"] - (frame["x"] + frame["width"])) < 1, "the second point reaches the edge of the drawing below"
+        else:
+            assert data["bottom"] <= service["top"] and abs(data["left"] - service["left"]) < 1
     finally:
         page.close()
 

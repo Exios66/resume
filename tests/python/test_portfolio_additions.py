@@ -124,6 +124,11 @@ class PortfolioAdditionTests(unittest.TestCase):
         linked = {destination(page, attrs).stem for tag, attrs, ancestors in parser.elements
                   if tag == "a" and any(t == "li" for t, _ in ancestors) and not checks.is_external(checks.attr(attrs, "href"))}
         self.assertLessEqual({"mailroom-corpus-eda", "mailroom-reloaded"}, linked)
+        # A project has a point here or a card below, not both.
+        carded = {destination(page, a).stem for tag, attrs, _ in parser.elements if tag == "section" and "card" in checks.classes(attrs)
+                  for t, a in parser.children(attrs) if t == "a"}
+        self.assertIn("digital-mailroom", carded)
+        self.assertEqual(linked & carded, set())
 
     def test_every_project_group_heading_has_one_icon(self):
         _, parser = self.read_page("projects/index.html")
