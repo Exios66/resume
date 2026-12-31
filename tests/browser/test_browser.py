@@ -154,7 +154,8 @@ def test_about_portrait_sits_beside_the_introduction(site, width):
 
 @pytest.mark.parametrize("path,figure,original", [
     ("about.html", ".about-portrait", "graduation-portrait.jpg"), ("research.html", ".poster-photo", "mpa-poster-2025.jpg")])
-@pytest.mark.parametrize("width,density", [(375, 1), (375, 2), (390, 3), (768, 2), (1280, 1), (1280, 2), (1280, 3)])
+@pytest.mark.parametrize("width,density", [(375, 1), (375, 2), (390, 3), (412, 2.625), (430, 3), (768, 2),
+                                           (1280, 1), (1280, 1.25), (1280, 1.5), (1280, 2), (1280, 3)])
 def test_photographs_are_sharp_and_no_larger_than_the_screen_needs(site, path, figure, original, width, density):
     """The owner wants full quality and quick loading: every screen gets at least one image pixel per screen pixel, never
     the whole original in the page, and a link to the original."""
