@@ -78,6 +78,9 @@ services:
       - path: /**/*.webp
         name: Cache-Control
         value: public, max-age=3600, stale-while-revalidate=604800
+      - path: /**/*.avif
+        name: Cache-Control
+        value: public, max-age=3600, stale-while-revalidate=604800
       - path: /**/*.jpg
         name: Cache-Control
         value: public, max-age=3600, stale-while-revalidate=604800

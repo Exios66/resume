@@ -640,6 +640,167 @@
     });
   })();
 
+  // Photo viewer: a photograph grows out of its place on the page and fills the window, uncropped, then
+  // returns to it. Without this script, or with a modified click, the link opens the original file.
+  (function () {
+    var links = Array.from(doc.querySelectorAll("a.photo"));
+    if (!links.length || !window.HTMLDialogElement || !links[0].animate) return;
+    // About keeps the rest of the set in a template, so nothing in it loads until a reader asks.
+    var set = doc.querySelector("template.photo-set");
+    var photos = links.concat(set ? Array.from(set.content.querySelectorAll("a.photo")) : []);
+    var still = window.matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
+    var ease = "cubic-bezier(.2, .7, .2, 1)";
+    var viewer, count, full, note, picture, at = 0, hidden = null, down = null, closing = false;
+
+    function button(name, label, path, act) {
+      var el = doc.createElement("button");
+      el.type = "button";
+      el.className = name;
+      el.setAttribute("aria-label", label);
+      el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg>';
+      el.addEventListener("click", act);
+      return el;
+    }
+    function build() {
+      viewer = doc.createElement("dialog");
+      viewer.className = "viewer";
+      viewer.setAttribute("aria-label", "Photo viewer");
+      var bar = doc.createElement("div");
+      bar.className = "viewer-bar";
+      count = doc.createElement("span");
+      count.setAttribute("aria-live", "polite");
+      full = doc.createElement("a");
+      full.textContent = "Original file";
+      note = doc.createElement("p");
+      bar.append(count, full, button("viewer-close", "Close", "M6 6l12 12M18 6L6 18", shut));
+      viewer.append(bar, note);
+      if (photos.length > 1) viewer.append(
+        button("viewer-turn is-back", "Previous photo", "M15 5l-7 7 7 7", function () { turn(-1); }),
+        button("viewer-turn is-on", "Next photo", "M9 5l7 7-7 7", function () { turn(1); }));
+      viewer.addEventListener("cancel", function (e) { e.preventDefault(); shut(); });
+      viewer.addEventListener("close", settle);
+      // Paper gets the page, with the photograph back in its place, not the viewer.
+      window.addEventListener("beforeprint", function () { if (viewer.open) { viewer.close(); settle(); } });
+      viewer.addEventListener("keydown", function (e) {
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); turn(e.key === "ArrowLeft" ? -1 : 1); }
+      });
+      viewer.addEventListener("click", function (e) { if (e.target === viewer && !down) shut(); });
+      // A sideways swipe turns the page of the set, unless the reader has zoomed in to look closer.
+      viewer.addEventListener("pointerdown", function (e) {
+        down = e.pointerType === "touch" && e.isPrimary && !(window.visualViewport && window.visualViewport.scale > 1.01) ? [e.clientX, e.clientY] : null;
+      });
+      // A flick would otherwise count as a scroll that is still gliding, and Chrome ignores taps until it stops.
+      viewer.addEventListener("touchmove", function (e) { if (down && e.touches.length === 1 && e.cancelable) e.preventDefault(); }, { passive: false });
+      viewer.addEventListener("pointercancel", function () { down = null; });
+      viewer.addEventListener("pointerup", function (e) {
+        var x = down ? e.clientX - down[0] : 0, y = down ? e.clientY - down[1] : 0;
+        down = null;
+        if (Math.abs(x) > 48 && Math.abs(x) > 2 * Math.abs(y)) turn(x < 0 ? 1 : -1);
+      });
+      doc.body.append(viewer);
+      (window.visualViewport || window).addEventListener("resize", function () { if (viewer.open) fit(); });
+    }
+    function settle() { cover(null); hold(false); closing = false; viewer.classList.remove("is-closing"); }
+    // Ask for as many pixels as the photograph covers, and for more when a phone is turned or the reader pinches in.
+    function fit() {
+      var eye = window.visualViewport, need = Math.ceil(picture.offsetWidth * (eye ? eye.scale : 1));
+      if (need > (parseInt(picture.sizes, 10) || 0)) picture.sizes = need + "px";
+    }
+    // While a photograph is in the viewer, its place on the page stays empty.
+    function cover(thumb) {
+      if (hidden) hidden.style.visibility = "";
+      hidden = thumb;
+      if (hidden) hidden.style.visibility = "hidden";
+    }
+    function thumbOf(link) { return link.isConnected ? link.querySelector("img") : null; }
+    // The transform and clip that lay the whole photograph exactly over its crop on the page.
+    function place(thumb) {
+      var a = thumb && thumb.getBoundingClientRect(), b = picture.getBoundingClientRect();
+      if (!a || !a.width || !b.width || a.bottom < 0 || a.top > window.innerHeight) return null;
+      var size = Math.max(a.width / b.width, a.height / b.height);
+      var spot = getComputedStyle(thumb).objectPosition.split(" ").map(function (n) { return parseFloat(n) / 100; });
+      var x = (b.width * size - a.width) * spot[0], y = (b.height * size - a.height) * spot[1];
+      var edges = [y, b.width * size - a.width - x, b.height * size - a.height - y, x].map(function (n) { return Math.max(0, n / size) + "px"; });
+      return { transformOrigin: "0 0", transform: "translate(" + (a.left - x - b.left) + "px, " + (a.top - y - b.top) + "px) scale(" + size + ")",
+        clipPath: "inset(" + edges.join(" ") + " round " + 8 / size + "px)" };
+    }
+    var whole = { transformOrigin: "0 0", transform: "none", clipPath: "inset(0px 0px 0px 0px round 0px)" };
+
+    function show(index) {
+      at = (index + photos.length) % photos.length;
+      var link = photos[at], small = link.querySelector("img"), source = link.querySelector("source"), thumb = thumbOf(link);
+      var wide = +small.getAttribute("width"), high = +small.getAttribute("height");
+      var caption = link.isConnected && link.parentNode.querySelector("figcaption");
+      var img = new Image();
+      img.alt = small.alt;
+      img.draggable = false;
+      img.style.setProperty("--ratio", wide / high);
+      img.style.setProperty("--most", wide + "px");
+      // The copy already on the page stands in until the sharp one arrives.
+      if (thumb && thumb.complete && thumb.currentSrc) img.style.backgroundImage = 'url("' + thumb.currentSrc + '")';
+      if (picture) picture.replaceWith(img); else viewer.prepend(img);
+      picture = img;
+      if (source && /\.avif$/.test(links[0].querySelector("img").currentSrc)) {
+        fit();
+        img.srcset = source.getAttribute("srcset");
+      }
+      img.src = small.getAttribute("src");
+      full.href = link.href;
+      count.textContent = photos.length > 1 ? at + 1 + " of " + photos.length : "";
+      note.textContent = caption ? caption.firstChild.textContent : "";
+      return thumb;
+    }
+    // The page behind holds still, and keeps its width where a scroll bar goes away.
+    function hold(on) {
+      var bar = on ? window.innerWidth - root.clientWidth : 0;
+      root.style.overflow = on ? "hidden" : "";
+      root.style.paddingRight = bar ? bar + "px" : "";
+    }
+    function open(index) {
+      if (!viewer) build();
+      hold(true);
+      viewer.showModal();
+      var thumb = show(index), from = still.matches ? null : place(thumb);
+      if (from) picture.animate([from, whole], { duration: 380, easing: ease });
+      cover(thumb);
+    }
+    function turn(step) {
+      if (closing || photos.length < 2) return;
+      cover(show(at + step));
+      if (!still.matches) picture.animate([{ opacity: 0, transform: "translateX(" + step * 32 + "px)" }, { opacity: 1, transform: "none" }], { duration: 280, easing: ease });
+    }
+    function shut() {
+      if (closing) return;
+      if (still.matches) { viewer.close(); return; }
+      closing = true;
+      viewer.classList.add("is-closing");
+      var to = place(thumbOf(photos[at]));
+      picture.animate(to ? [whole, to] : [{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: ease, fill: "forwards" })
+        .finished.then(function () { viewer.close(); }, function () { viewer.close(); });
+    }
+
+    links.forEach(function (link, index) {
+      link.setAttribute("aria-haspopup", "dialog");
+      link.title = "View photo";
+      link.addEventListener("click", function (e) {
+        if (e.button || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        open(index);
+      });
+    });
+    var caption = set && links[0].parentNode.querySelector("figcaption");
+    if (caption) {
+      var more = doc.createElement("button");
+      more.type = "button";
+      more.className = "photo-more";
+      more.textContent = "See all " + photos.length + " photos";
+      more.setAttribute("aria-haspopup", "dialog");
+      more.addEventListener("click", function () { open(0); });
+      caption.append(more);
+    }
+  })();
+
   if (reduce) return;
 
   // Soft page enter once per navigation. Head sets page-pending with js-motion so

@@ -55,7 +55,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const EVID = process.env.VERIFY_OUT || path.join(ROOT, '.hillclimb-evidence', 'verify');
 const SHOTS = process.env.SHOT_OUT || path.join(ROOT, '.hillclimb-shots');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json',
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2',
   '.xml': 'application/xml', '.txt': 'text/plain', '.pdf': 'application/pdf', '.mp4': 'video/mp4', '.webm': 'video/webm',
   '.ico': 'image/x-icon', '.gif': 'image/gif' };
 // Measures gathered outside the page (from network and console events) rather than in it.

@@ -24,7 +24,7 @@ const OUT = process.env.SHOT_OUT || path.join(ROOT, '.hillclimb-shots', 'transla
 const SCRIPT = fs.readFileSync(path.join(ROOT, 'tests', 'browser', 'pseudo_translate.js'), 'utf8');
 const CHECKS = fs.readFileSync(path.join(__dirname, 'translation-checks.js'), 'utf8');
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json',
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2',
   '.mp4': 'video/mp4', '.webm': 'video/webm' };
 const ENGINES = { chromium, firefox, webkit };
 
