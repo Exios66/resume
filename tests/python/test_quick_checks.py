@@ -190,3 +190,36 @@ def test_doctor_checks_full_chromium_when_selected(tmp_path, platform, shell, re
     assert ("MISSING Python full Chromium" in result.stdout) is required
     if required:
         assert result.returncode == 1
+
+
+@pytest.mark.parametrize("missing", ["axe-core", "pngjs", None])
+def test_doctor_checks_evidence_modules(tmp_path, missing):
+    root = hc_checkout(tmp_path)
+    for name in ("axe-core", "pngjs"):
+        if name != missing:
+            module = root / ".autoresearch-tools/node_modules" / name
+            module.mkdir(parents=True)
+            (module / "index.js").write_text("module.exports = {};")
+    result = subprocess.run(["bash", "scripts/hillclimb/hc.sh", "doctor"], cwd=root,
+                            capture_output=True, text=True, timeout=30)
+    status = "MISSING " if missing else "ok    "
+    assert status + "evidence and accessibility tools" in result.stdout
+    if missing:
+        assert result.returncode == 1
+
+
+@pytest.mark.parametrize("version", ["4.14.1", "4.14.0"])
+def test_findings_installs_only_when_axe_pin_differs(tmp_path, version):
+    root = hc_checkout(tmp_path)
+    module = root / ".autoresearch-tools/node_modules/axe-core"
+    module.mkdir(parents=True)
+    (module / "package.json").write_text('{"version":"' + version + '"}')
+    (root / "autoresearch.audit.cjs").write_text(
+        'require("fs").writeFileSync(process.env.AUDIT_LIST, ""); console.log("METRIC polish 1")')
+    tools = tmp_path / "bin"
+    log = tmp_path / "npm.log"
+    stub(tools / "npm", "npm", log)
+    subprocess.run(["bash", "scripts/hillclimb/hc.sh", "findings"], cwd=root,
+                   env={**os.environ, "PATH": f'{tools}:{os.environ["PATH"]}'}, check=True, timeout=30)
+    assert calls(log) == ([] if version == "4.14.1" else [
+        ["install", "--silent", "--prefix", ".autoresearch-tools", "axe-core@4.14.1"]])

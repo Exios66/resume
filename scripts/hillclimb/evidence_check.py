@@ -177,6 +177,7 @@ def verify_rows(rec_path: Path, commit: str | None, strict: bool) -> list[tuple[
         rows.append(("FAIL", f"{name} measured the build of {str(measured.get('rev'))[:7]}, not the record's commit {commit}"))
     rows += document_rows(rec, name, strict)
     shots = [shot for case in rec.get("cases", []) for shot in case.get("shots", [])]
+    shots.extend(rec.get("differences", []))
     rows += [row for row in (hash_row(s["file"], s["sha256"], strict, str(name)) for s in shots) if row[0] != "ok"]
     return rows
 

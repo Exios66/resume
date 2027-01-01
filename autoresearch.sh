@@ -9,8 +9,8 @@ QUARTO_BIN="${QUARTO:-$(command -v quarto || echo /opt/quarto/quarto-1.10.19/bin
 
 # axe-core lives outside the site so it is never published.
 TOOLS=.autoresearch-tools
-if [ ! -f "$TOOLS/node_modules/axe-core/axe.min.js" ]; then
-  npm install --silent --prefix "$TOOLS" axe-core@4.10.2 >/dev/null
+if ! node -e 'process.exit(require("./.autoresearch-tools/node_modules/axe-core/package.json").version === "4.14.1" ? 0 : 1)' 2>/dev/null; then
+  npm install --silent --prefix "$TOOLS" axe-core@4.14.1 >/dev/null
 fi
 
 start=$(date +%s)

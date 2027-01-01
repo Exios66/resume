@@ -238,3 +238,67 @@ def test_keep_is_refused_when_a_listed_capture_is_missing(tmp_path):
     capture.write_bytes(b"phone pixels")
     kept = keep()
     assert kept.returncode == 0, kept.stdout + kept.stderr
+
+
+@needs_browser
+@pytest.mark.parametrize("mode", ["paired", "missing", "broken"])
+def test_verify_keeps_a_record_of_pixel_comparisons(tmp_path, monkeypatch, mode):
+    monkeypatch.setenv("VERIFY_DIFF", "1")
+    if mode == "broken":
+        preload = tmp_path / "broken.cjs"
+        preload.write_text("require.cache[require.resolve(" + json.dumps(str(VERIFY.with_name("shot-diff.cjs"))) +
+                           ")] = {loaded:true, exports:()=>{throw Error('Unpaired screenshots')}};")
+        monkeypatch.setenv("NODE_OPTIONS", f'--require="{preload}"')
+    before = site(tmp_path, "before", "first")
+    after = site(tmp_path, "after", "second")
+    result = run_verify(tmp_path, "--name", "pixels", "--before-docs", str(before), "--docs", str(after),
+                        "--widths", "375", "--themes", "light", *(["--shots"] if mode != "missing" else []))
+    assert result.returncode == (0 if mode == "paired" else 1), result.stdout + result.stderr
+    record = json.loads((tmp_path / "records/pixels.json").read_text())
+    assert len(record["cases"]) == 2
+    if mode == "paired":
+        diff, = record["differences"]
+        assert diff["changed"] > 0
+        assert hashlib.sha256((ROOT / diff["file"]).read_bytes()).hexdigest() == diff["sha256"]
+    else:
+        assert not record["summary"]["ok"] and "VERIFY FAILED" in result.stdout
+        assert ("No paired screenshots" if mode == "missing" else "Unpaired screenshots") in record["summary"]["failed_reason"]
+
+
+@needs_browser
+@pytest.mark.parametrize("channel", ["", "chrome"])
+def test_verify_chromium_selection_and_record(tmp_path, monkeypatch, channel):
+    # Check launch options before directing both runs to the available test browser.
+    preload = tmp_path / "selection.cjs"
+    preload.write_text("""
+const engine = require(require('path').resolve('node_modules/playwright')).chromium;
+const launch = engine.launch.bind(engine);
+engine.launch = options => {
+  require('node:assert/strict').deepEqual(options, process.env.TEST_CHANNEL
+    ? {channel: process.env.TEST_CHANNEL} : {executablePath: process.env.VERIFY_CHROMIUM});
+  return launch({executablePath: process.env.TEST_BROWSER || undefined});
+};
+""")
+    monkeypatch.setenv("NODE_OPTIONS", f'--require="{preload}"')
+    monkeypatch.setenv("TEST_CHANNEL", channel)
+    monkeypatch.setenv("TEST_BROWSER", os.environ.get("VERIFY_CHROMIUM", ""))
+    monkeypatch.setenv("VERIFY_CHROMIUM", str(tmp_path / "selected-browser"))
+    result = run_verify(tmp_path, "--name", "selection", "--docs", str(site(tmp_path, "site", "test")),
+                        "--widths", "375", "--themes", "light", *(["--channel", channel] if channel else []))
+    assert result.returncode == 0, result.stdout + result.stderr
+    case, = json.loads((tmp_path / "records/selection.json").read_text())["cases"]
+    assert case["engine"] == (channel or "chromium-custom")
+    assert case["browserVersion"]
+
+
+def test_evidence_check_checks_the_difference_image(tmp_path):
+    checker = load_checker()
+    image = tmp_path / "comparison.png"
+    image.write_bytes(b"original")
+    record = tmp_path / "record.json"
+    record.write_text(json.dumps({"summary": {"ok": True}, "differences": [
+        {"file": str(image), "sha256": checker.sha256(image)}]}))
+    assert not any(status == "FAIL" for status, _ in checker.verify_rows(record, None, True))
+    image.write_bytes(b"changed")
+    assert any(status == "FAIL" and "comparison.png" in message
+               for status, message in checker.verify_rows(record, None, True))
