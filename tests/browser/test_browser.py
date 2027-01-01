@@ -266,6 +266,23 @@ def test_viewer_keeps_large_text_clear_of_the_portrait(site, width, height):
         page.close()
 
 
+@pytest.mark.parametrize("media", [{"forced_colors": "active"}, {"media": "print"}])
+def test_research_arrows_keep_their_shaft_without_backgrounds(site, media):
+    browser, base = site
+    page = browser.new_page()
+    try:
+        page.emulate_media(**media)
+        page.goto(base + "index.html")
+        arrow = page.locator(".field-index a").first
+        assert arrow.evaluate("""link => {
+            const shaft = getComputedStyle(link, '::before'), tip = getComputedStyle(link, '::after');
+            return shaft.content !== 'none' && shaft.borderTopWidth === '2px' && shaft.transform !== 'none'
+                && tip.borderRightWidth === '2px' && tip.borderTopWidth === '2px';
+        }""")
+    finally:
+        page.close()
+
+
 def test_the_photo_viewer_is_still_for_a_reader_who_wants_no_motion_and_optional_without_script(site):
     browser, base = site
     context = browser.new_context(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")

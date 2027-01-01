@@ -1966,8 +1966,9 @@ span[translate="no"] { display: contents; }
 }
 .field-index span { display: block; color: var(--accent); margin-bottom: 8px; }
 .field-index a::after { content: ""; position: absolute; right: 3px; top: 24px; width: 12px; height: 12px;
-  border-top: 2px solid; border-right: 2px solid;
-  background: linear-gradient(135deg, transparent calc(50% - 1px), currentColor 0 calc(50% + 1px), transparent 0); }
+  border-top: 2px solid; border-right: 2px solid; }
+.field-index a::before { content: ""; position: absolute; right: 4px; top: 24px; width: 16px;
+  border-top: 2px solid; transform-origin: right center; transform: rotate(-45deg); }
 .field-index a:is(:hover,:focus-visible) { color: var(--accent); text-decoration: underline; }
 @media (min-width: 880px) {
   .fieldwork { grid-template-columns: 1.1fr 1fr; gap: 6%; margin-top: 64px; }
