@@ -6420,9 +6420,8 @@ def test_going_in_before_the_court_is_ready_keeps_the_stars(site):
         page.route("**/firmament/**", lambda route: (page.wait_for_timeout(150), route.continue_()))
         page.goto(base + "emergence.html")
         page.locator(".login").click()
-        page.locator(".museum-entry").click()
         with page.expect_request("**/firmament/stars.bin*", timeout=ROOM_OPENS):
-            pass
+            page.locator(".museum-entry").click()
         _through_the_doors(page)
         dialog = page.locator(".rotunda")
         dialog.evaluate("(d, room) => d.dispatchEvent(new CustomEvent('through', { detail: room }))", 0)
@@ -6433,6 +6432,156 @@ def test_going_in_before_the_court_is_ready_keeps_the_stars(site):
             page.wait_for_timeout(100)
         assert {"stars.bin", "figures.json", "observatory.webp"} <= came, came
         assert came & {"galaxy.webp", "galaxy-small.webp"}, came
+    finally:
+        page.close()
+
+
+def test_outside_calls_off_a_room_that_is_still_loading(site):
+    """Upstairs was pressed and then Outside. The gallery came all the same and took the visitor from the front of the museum."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    held = []
+    try:
+        page.add_init_script(_SAVING)
+        page.route("**/upper.js*", lambda route: held.append(route), times=1)
+        dialog = _open_museum(page, base)
+        with page.expect_request("**/upper.js*", timeout=ROOM_OPENS):
+            dialog.locator(".upstairs").click()
+        dialog.locator(".forecourt").click()
+        expect(dialog).to_have_class(re.compile(r"\boutside\b"))
+        for name in (".walk", ".aquarium", ".garden", ".waves", ".upstairs", ".below", ".enter-room"):
+            expect(dialog.locator(name)).to_be_enabled()
+        expect(dialog.locator(".walk")).to_have_text("Free walk")
+        with page.expect_event("requestfinished", lambda request: "upper.js" in request.url):
+            held[0].continue_()
+        page.wait_for_timeout(1000)
+        assert dialog.get_attribute("data-space") is None
+        expect(dialog.locator("strong")).to_have_text("Museum of Emergence")
+        # Nothing is left behind that stands in the way of going there after all.
+        _through_the_doors(page)
+        dialog.locator(".upstairs").click()
+        expect(dialog).to_have_attribute("data-space", "10", timeout=ROOM_OPENS)
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_an_entrance_that_does_not_load_says_so_and_can_be_asked_for_again(site, width):
+    """The 3D view was there and the court's own light was not: the picture stayed without a word. Going in works meanwhile."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 800}, reduced_motion="reduce")
+    try:
+        page.route("**/firmament/entrance.png*", lambda route: route.abort(), times=1)
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        dialog = page.locator(".rotunda")
+        again = dialog.get_by_role("button", name="Try again")
+        expect(again).to_be_visible(timeout=ROOM_OPENS)
+        expect(dialog.locator(".caption")).to_contain_text("did not open in 3D")
+        expect(dialog.get_by_role("button", name="Enter the museum")).to_be_enabled()
+        box = again.bounding_box()
+        assert box["height"] >= 44 and box["x"] >= 0 and box["x"] + box["width"] <= width and box["y"] + box["height"] <= 800, box
+        again.click()
+        expect(dialog.locator(".enter-room")).to_be_focused()
+        expect(dialog).to_have_attribute("data-space", "14", timeout=ROOM_OPENS)
+        expect(again).to_be_hidden()
+        _through_the_doors(page)
+        expect(dialog.locator(".caption")).not_to_contain_text("did not open")
+    finally:
+        page.close()
+
+
+def test_the_focus_is_on_something_visible_once_the_court_opens(site):
+    """A visitor had tabbed to Map while the court was loading. The court has no map button, and the focus went with it."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    held = []
+    try:
+        page.route("**/firmament/entrance.png*", lambda route: held.append(route), times=1)
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        with page.expect_request("**/firmament/entrance.png*", timeout=ROOM_OPENS):
+            page.locator(".museum-entry").click()
+        dialog = page.locator(".rotunda")
+        for _ in range(20):
+            if dialog.locator(".plan").evaluate("button => button === document.activeElement"):
+                break
+            page.keyboard.press("Tab")
+        expect(dialog.locator(".plan")).to_be_focused()
+        held[0].continue_()
+        expect(dialog).to_have_attribute("data-space", "14", timeout=ROOM_OPENS)
+        expect(dialog.locator(".plan")).to_be_hidden()
+        expect(dialog.get_by_role("button", name="Enter the museum")).to_be_focused()
+    finally:
+        page.close()
+
+
+def test_a_night_sky_that_does_not_load_says_so_and_comes_the_next_time(site):
+    """The room opens without its sky, and its placard says how to get it."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    came = []
+    page.on("requestfinished", lambda request: came.append(request.url.split("?")[0].split("/")[-1]))
+    try:
+        page.add_init_script(_SAVING)
+        page.route("**/firmament/garden.webp*", lambda route: route.abort(), times=1)
+        dialog = _open_museum(page, base)
+        caption = dialog.locator(".caption")
+        dialog.locator(".garden").click()
+        expect(dialog).to_have_attribute("data-space", "7", timeout=ROOM_OPENS)
+        expect(caption).to_contain_text("The night sky did not load")
+        dialog.locator(".walk").click()
+        expect(caption).not_to_contain_text("night sky")
+        dialog.locator(".garden").click()
+        expect(dialog).to_have_attribute("data-space", "7", timeout=ROOM_OPENS)
+        expect(caption).not_to_contain_text("did not load")
+        assert "garden.webp" in came
+    finally:
+        page.close()
+
+
+def test_the_figures_of_the_sky_stand_as_they_should_in_a_still_view(site):
+    """Without motion a view is drawn once. Before the museum the figures had only begun to light up when a visitor looked up,
+    and a room entered by somebody who had looked up in the last one still had its figures lit."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    try:
+        page.add_init_script("""(() => {
+          const gl = WebGL2RenderingContext.prototype, send = gl.uniform1fv, programs = [];
+          window.lit = [];
+          gl.uniform1fv = function(at, values, ...rest) {
+            if (values.length === 88) {
+              const program = this.getParameter(this.CURRENT_PROGRAM);
+              if (!programs.includes(program)) programs.push(program);
+              // All but the one in the middle of the view are lit alike.
+              lit.push([programs.indexOf(program), [...values].sort((a, b) => a-b)[44]]);
+            }
+            return send.call(this, at, values, ...rest);
+          };
+        })()""")
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        dialog = page.locator(".rotunda")
+        expect(dialog).to_have_attribute("data-space", "14", timeout=ROOM_OPENS)
+        assert page.evaluate("lit.at(-1)[1]") == pytest.approx(.09, abs=.001)
+        page.evaluate("lit.length = 0")
+        dialog.locator(".gaze").click()
+        page.wait_for_function("lit.length", timeout=ROOM_OPENS)
+        assert page.evaluate("lit[0][1]") == pytest.approx(.32, abs=.001)
+        _through_the_doors(page)
+        go = "(d, room) => d.dispatchEvent(new CustomEvent('through', { detail: room }))"
+        dialog.evaluate(go, 1)
+        expect(dialog).to_have_attribute("data-space", "1", timeout=ROOM_OPENS)
+        dialog.locator(".gaze").click()
+        page.wait_for_function("lit.at(-1)[1] > .3", timeout=ROOM_OPENS)
+        last = page.evaluate("lit.at(-1)[0]")
+        page.evaluate("lit.length = 0")
+        dialog.evaluate(go, 7)
+        expect(dialog).to_have_attribute("data-space", "7", timeout=ROOM_OPENS)
+        page.wait_for_function("lit.some(([program]) => program > %d)" % last, timeout=ROOM_OPENS)
+        assert page.evaluate("lit.find(([program]) => program > %d)[1]" % last) == pytest.approx(.09, abs=.001)
     finally:
         page.close()
 
@@ -6955,6 +7104,8 @@ def test_a_room_overtaken_while_its_notes_are_read_can_be_opened_again(site, end
             return ctx;
           };
         })()""")
+        # The court before the museum would fetch the mesh by itself, and the press that is tested here would find it on its way.
+        page.add_init_script(_SAVING)
         page.route("**/rotunda.bin*", lambda route: held.append(route), times=1)
         dialog = _open_museum(page, base)
         expect(dialog.locator("strong")).to_have_text("The Eternal Return")
@@ -8941,10 +9092,10 @@ def test_the_page_docks_into_the_monitor_without_a_jump(site, playwright, scroll
             open.call(this);
             if (!this.matches('.departure') || seen.docked) return;
             const root = this.parentElement;
-            // Just after the scene's first frame, before its camera starts to pull back.
-            requestAnimationFrame(() => setTimeout(() => {
+            // As soon as the scene has drawn its beginning: its camera pulls back by the clock, however late the next frame is.
+            queueMicrotask(() => {
               seen.barAfter = bar(); seen.classes = root.className; seen.docked = place(root);
-            }));
+            });
           };
           const shell = login.closest('.scope');
           seen.before = place(shell); seen.bar = bar(); seen.scroll = scrollY;
@@ -10915,6 +11066,96 @@ def test_each_of_the_hall_s_windows_looks_out_on_its_own_room_s_night(site):
     assert max(range(6), key=lambda i: seen[i][0]) == 4, off
 
 
+def test_a_horizon_that_comes_late_leaves_the_next_room_s_alone(site):
+    """A room opens without waiting for ever for its sky. Gone on from there, its horizon came after the next room's and took its place."""
+    browser, base = site
+    ready = _sky(browser, base, """
+      const { draw } = await rig(), ask = window.fetch;
+      let release;
+      const held = new Promise(go => { release = go; });
+      window.fetch = async (what, ...rest) => { if (String(what).includes('airfield')) await held; return ask(what, ...rest); };
+      const first = draw.sky.prepare(nightOver(1)), stands = () => [1, 2].map(room => draw.sky.ready(nightOver(room))), out = [];
+      await draw.sky.prepare(nightOver(2));
+      out.push(stands());
+      release();
+      await first;
+      out.push(stands());
+      await draw.sky.prepare(nightOver(1));
+      out.push(stands());
+      return out;
+    """)
+    assert ready == [[False, True], [False, True], [True, False]]
+
+
+def test_each_of_the_hall_s_windows_has_its_own_room_s_stars(site):
+    """Where the brightest stars of a room's sky fall in a window, the picture has a point of light. Of the six skies only the
+    window's own fits it, so no two can have changed places."""
+    browser, base = site
+    found = _sky(browser, base, """
+      const image = new Image();
+      image.src = at('murals.webp');
+      await image.decode();
+      const { rooms, pixels, behind, size, low, horizon } = firmament.windows, across = Math.round(image.width/pixels);
+      const ctx = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height }).getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(image, 0, 0);
+      const { n, at: star } = firmament.unpacked(await (await fetch(at('firmament/stars.bin'))).arrayBuffer());
+      // The view through each window as scripts/build/make-murals.cjs takes it.
+      const closer = [1.1, 1.75, 1, 1, 1, 1.1], far = 7.58+behind, lift = 2*(horizon-low)/size-1;
+      return rooms.map((_, i) => {
+        const { data } = ctx.getImageData(i%across*pixels, Math.floor(i/across)*pixels, pixels, pixels), light = (x, y) => { const k = 4*(y*pixels+x); return data[k]+data[k+1]+data[k+2]; };
+        const fits = room => {
+          const sky = firmament.skyOver(room, 40), zoom = 2*closer[i]*far/size, peaks = [];
+          for (let k = 0; k < n && peaks.length < 25; k++) {
+            const [x, y, z] = firmament.apply(sky, [star[3*k], star[3*k+1], star[3*k+2]]);
+            if (y < .1 || z/y < .25) continue;
+            const u = Math.round((zoom*x/y+1)/2*pixels), v = Math.round((1-zoom*z/y-lift)/2*pixels);
+            if (u < 12 || v < 12 || u > pixels-13 || v > pixels-13) continue;
+            let peak = 0, sum = 0;
+            for (let dx = -10; dx <= 10; dx++) for (let dy = -10; dy <= 10; dy++) { const l = light(u+dx, v+dy); sum += l/441; if (Math.abs(dx) < 3 && Math.abs(dy) < 3) peak = Math.max(peak, l); }
+            peaks.push(peak-sum);
+          }
+          return [peaks.length, peaks.sort((a, b) => a-b)[peaks.length >> 1] ?? 0];
+        };
+        return rooms.map(fits);
+      });
+    """)
+    for window, fits in enumerate(found):
+        assert all(stars >= 10 for stars, _ in fits), (window, found)
+        own, others = fits[window][1], [peak for room, (_, peak) in enumerate(fits) if room != window]
+        assert own > 60 and own > 2 * max(others), (window, found)
+
+
+def test_the_court_s_lamp_posts_and_columns_are_where_the_chaos_run_has_them(site):
+    """The chaos run checks each step against a plan of its own. Both plans say the same of every spot before the museum."""
+    browser, base = site
+    spots = [(x / 4 + .04, y / 4 + .04) for x in range(-50, 51) for y in range(-176, 54)]
+    spots += [(side * x, y) for side in (-1, 1) for x, y in ((4.55, -26.6), (4.55, -3), (4.1, -26.6), (3.9, -26.6))]
+    walks = _sky(browser, base, "const { entrancePath } = await import(at('portico.js')); return " + json.dumps(spots) + ".map(([x, y]) => entrancePath(x, y));")
+    assert not [spot for spot, walk in zip(spots, walks) if walk != museum_chaos.before_the_doors(abs(spot[0]), spot[1])]
+    assert [museum_chaos.before_the_doors(x, y) for x, y in ((4.55, -26.6), (4.55, -3), (3.9, -26.6))] == [False, False, True]
+
+
+@pytest.mark.parametrize("lost", ["atrium.webp", "entrance.png"])
+def test_a_chaos_run_settles_before_an_entrance_that_did_not_load(site, lost):
+    """The picture of the front stays up and says so. Nothing is still loading then, and the run goes on from there."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    try:
+        chaos = museum_chaos.MuseumChaos(page, base, 1)
+        chaos.install()
+        # The browser's own report of the lost file is no fault of the museum's.
+        chaos.faults = True
+        page.route(f"**/{lost}*", lambda route: route.abort())
+        chaos.start()
+        page.locator(".museum-entry").click()
+        expect(page.locator(".rotunda").get_by_role("button", name="Try again")).to_be_visible(timeout=ROOM_OPENS)
+        began = time.monotonic()
+        chaos.settle()
+        assert time.monotonic() - began < 20
+    finally:
+        page.close()
+
+
 def test_the_tide_hall_s_water_mirrors_its_aurora(site):
     """The same waves at the same moment, under the same sky with its aurora and without: the water near the pier turns
     greener under it, so it is that sky it gives back."""
@@ -12110,9 +12351,13 @@ def test_the_hall_s_tools_fit_side_by_side_on_every_phone(site):
                 tools = dialog.evaluate("""d => [...d.querySelectorAll('.tools > *')].filter(e => e.checkVisibility()).map(e => {
                   // Downstairs is only "Down" to the eye where there is little room, and the rest of it is no wider than a pixel.
                   const words = document.createRange(), rest = e.querySelector('span'); words.selectNodeContents(e); if (rest && rest.offsetWidth < 2) words.setEndBefore(rest); const box = e.getBoundingClientRect(), text = words.getBoundingClientRect();
-                  return { name: e.textContent.trim().slice(0, 9), row: box.top, spare: e.matches('select') ? 1 : Math.min(text.left-box.left, box.right-text.right), high: box.height, right: box.right }; })""")
+                  return { name: e.textContent.trim().slice(0, 9), size: parseFloat(getComputedStyle(e).fontSize), row: box.top, spare: e.matches('select') ? 1 : Math.min(text.left-box.left, box.right-text.right), high: box.height, right: box.right }; })""")
                 assert len(tools) == 9 and len({tool["row"] for tool in tools}) == (2 if width <= 760 else 1), (width, tools)
-                assert all(tool["spare"] >= 1 and tool["high"] >= (44 if width <= 600 else 36) and tool["right"] <= width for tool in tools), (width, tools)
+                assert all(tool["size"] >= 14 and tool["spare"] >= 1 and tool["high"] >= (44 if width <= 600 else 36) and tool["right"] <= width for tool in tools), (width, tools)
+                ways = dialog.locator(".ways button:visible").evaluate_all("""all => all.map(e => {
+                  const words = document.createRange(), box = e.getBoundingClientRect(); words.selectNodeContents(e); const text = words.getBoundingClientRect();
+                  return [parseFloat(getComputedStyle(e).fontSize), Math.min(text.left-box.left, box.right-text.right)]; })""")
+                assert ways and all(size >= 14 and spare >= 0 for size, spare in ways), (width, ways)
     finally:
         page.close()
 

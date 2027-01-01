@@ -1607,7 +1607,7 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
     // The gallery upstairs is a part of the hall, seen from higher up.
     const above=place===10, room=above ? -1 : place;
     const auto=quality.value==="auto", [w,h]=sizeBuffer(room,auto,moving || swimming,elapsed);
-    const shot=Object.assign(compose(x,y,angle,room,time,look,w,h,height),{ above }), { frame,lift,zoom }=shot, main=room<0 ? -1 : 0, deep=!auto || budget.deep;
+    const shot=Object.assign(compose(x,y,angle,room,time,look,w,h,height),{ above, still:draw.still }), { frame,lift,zoom }=shot, main=room<0 ? -1 : 0, deep=!auto || budget.deep;
     draw.shot=shot;
     draw.view={x,y,angle,sx:zoom[0],sy:zoom[1],time,lift,eye:height};
     if (room===9) return drawWaves(shot,finish.begin(w,h,!auto || budget.effects));
@@ -2530,10 +2530,19 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     const tooLate = new Promise((_,fail) => { late = setTimeout(() => fail(Error("The rooms by the lift did not come in time")),30000); });
     return Promise.race([furnished(destination),tooLate]).finally(() => clearTimeout(late));
   }
+  // The rooms whose sky failed the last time it was asked for. A visitor there is told, and how to ask again.
+  const starless = new Set();
+  function noStars() {
+    if (active && starless.has(room)) dialog.querySelector(".caption").textContent = "The night sky did not load. Check the connection, then leave and come back to try again.";
+  }
   async function furnished(destination) {
     // The room does not wait long for its sky, and opens without one that will not come.
-    if (nightOver(destination)!==undefined) await Promise.race([draw.sky.prepare(nightOver(destination)).then(() => { if (active && room===destination && paused) paint(); },error => { if (!life.signal.aborted) console.warn("The night sky did not load",error); }),
-      new Promise(done => setTimeout(done,6000))]);
+    if (nightOver(destination)!==undefined) await Promise.race([draw.sky.prepare(nightOver(destination)).then(() => { starless.delete(destination); if (active && room===destination && paused) paint(); },error => {
+      if (life.signal.aborted) return;
+      console.warn("The night sky did not load",error);
+      starless.add(destination);
+      noStars();
+    }),new Promise(done => setTimeout(done,6000))]);
     if (destination>=10 && destination<13 && !upper) await shared("gallery",async () => {
       const made = await import("./upper.js");
       if (!life.signal.aborted) { draw.raise(made); upper = made; }
@@ -2904,7 +2913,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   // The lens as it is about to be, which may not have been drawn yet.
   const now = () => ({ ...draw.shot, lift:draw.shot.lift+look-draw.shot.look, camera:[x,y,Math.sin(angle),Math.cos(angle),draw.shot.camera[4]] });
   function stargaze() {
-    if (!openAir(room) || !draw.shot || draw.shot.room!==room) { hush(); return; }
+    // Somebody who has just come in looks ahead, whatever they were looking at in the room before.
+    if (!openAir(room) || !draw.shot || draw.shot.room!==room) { hush(); draw.sky.look(-1,0); return; }
     const up = Math.max(0,Math.min(1,(-look-.12)/.45));
     // On the way up to one that was tapped, it keeps its name.
     if (up<.5 && !(named_at && aim!==null)) { hush(); draw.sky.look(-1,up); return; }
@@ -3432,6 +3442,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       syncMotion();
       canvas.hidden = false;
       opened[room]?.enter(paused);
+      noStars();
       if (byRide()) takeTheLift();
       paint();
       // The room comes up out of the dark, like eyes adjusting at the door.

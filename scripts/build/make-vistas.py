@@ -15,6 +15,7 @@ fading into the air with distance. Trees, houses and towers are drawn one by one
 """
 import argparse
 import math
+from io import BytesIO
 from pathlib import Path
 
 import numpy as np
@@ -723,7 +724,10 @@ def assemble(high, far, near):
 
 
 def main(names, target):
-    target.mkdir(parents=True, exist_ok=True)
+    unknown = [name for name in names if name not in places]
+    if unknown:
+        raise SystemExit(f"No such place: {', '.join(unknown)}. There are {', '.join(places)}.")
+    made = {}
     for name in names or places:
         out = assemble(*places[name]())
         a = out[..., 3:]
@@ -733,9 +737,14 @@ def main(names, target):
         rgb = np.where(a > .02, rgb, soft[..., :3]/np.maximum(soft[..., 3:], 1e-3))
         noise = np.random.default_rng(1).random(rgb.shape)-.5
         picture = Image.fromarray((np.clip(np.concatenate([rgb+noise/255, a], -1), 0, 1)*255+.5).astype(np.uint8), "RGBA")
-        file = target/f"{name}.webp"
-        picture.save(file, quality=86, alpha_quality=88, method=6)
-        print(name, file.stat().st_size)
+        data = BytesIO()
+        picture.save(data, "WEBP", quality=86, alpha_quality=88, method=6)
+        made[name] = data.getvalue()
+    # Every picture is there before the first one is replaced.
+    target.mkdir(parents=True, exist_ok=True)
+    for name, data in made.items():
+        (target/f"{name}.webp").write_bytes(data)
+        print(name, len(data))
 
 
 if __name__ == "__main__":

@@ -637,6 +637,13 @@ export function createGallery(dialog, models, portrait, observe) {
   // Out before the museum again.
   function goOut() {
     leaveWalk();
+    // A room on its way is called off. What has come of the 3D view is kept.
+    if (loading && !loading.outside) {
+      loading.abort();
+      loading = null;
+      setLoading(false);
+      walkButton.textContent = "Free walk";
+    }
     drop();
     outside = true;
     near = false;
@@ -662,14 +669,18 @@ export function createGallery(dialog, models, portrait, observe) {
       canvas.after(cover = copy);
       glide(copy,[{ opacity:1 },{ opacity:0 }],900,{ fill:"forwards" }).finished.then(() => { if (cover === copy) drop(); },() => {});
     }
-    if (held && held !== walkButton && !held.hidden) held.focus({ preventScroll:true });
+    // What the court has no use for, the map for one, has gone by now and can hold no focus.
+    if (held && held !== walkButton) (held.getClientRects().length ? held : enter).focus({ preventScroll:true });
   }
+  // The picture stays, and the way in with it. A device without 3D has nothing to try again.
   function noCourt(error) {
     console.warn("Unable to open the 3D entrance",error);
     const said = find(".caption").textContent;
-    if (walk) return;
-    unavailable(error.again && "download");
-    if (outside) find(".caption").textContent = said;
+    if (!walk) unavailable(error.again && "download");
+    if (!outside) return;
+    find(".caption").textContent = flat ? said : "The entrance did not open in 3D. Check the connection and try again, or go in from here.";
+    step.textContent = "Try again";
+    step.hidden = flat;
   }
   // The 3D view on its way, of which there is one at a time. Whoever goes in, or to a room, before the court is there keeps
   // what has come so far. Only closing the museum stops it.
@@ -984,7 +995,12 @@ export function createGallery(dialog, models, portrait, observe) {
       "with the garden gate to the east, the mailroom to the west, the wave room to the southeast and the lift to the other floors to the northeast. Tap a room, the pool, the gate or the lift." : panoramaName);
     show();
   };
-  step.onclick = () => move(0, !near);
+  // Before the museum it asks for the court again.
+  step.onclick = () => {
+    if (!outside) return move(0, !near);
+    show();
+    enter.focus({ preventScroll:true });
+  };
   // The case study, or a study's notes, opens beside the exhibit. The link stays a link, so a visitor can
   // still open the page itself in a tab of its own.
   const reader = createReader(dialog,models,{ enterSky:observe, hold:on => walk?.hold(on),

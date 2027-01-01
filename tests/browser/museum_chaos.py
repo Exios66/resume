@@ -166,7 +166,9 @@ def by_the_computer(x, y):
 def before_the_doors(aside, y):
     """The court south of the pools, the way between them, the steps, the portico with its columns, and the doorway."""
     if y < -1.9:
-        return y > -43 and (aside < 11.4 if y < -25.75 else aside < 4.5 or y > -3.85 and aside < 8.1)
+        if min(math.dist((aside, y), post) for post in ((4.55, -26.6), (4.55, -3))) < .55:
+            return False
+        return y > -43 and (aside < 11.4 if y < -25.75 else aside < 4.5 or (y > -3.85 and aside < 8.1))
     if y < 3.14:
         return aside < 8.25
     columns = [(u, 4.45) for u in (1.5, 3.95, 6.35, 8.75)] + [(u, 7.1) for u in (3.95, 8.75)]
@@ -561,10 +563,10 @@ class MuseumChaos:
         # A room still loading opens later and puts the visitor at its door. That is an entry, not a drift, so let it open first.
         # What was opened to read meanwhile comes before it: the room waits until every book is put away, however late one
         # came. The guest book can open over a case study, so each press puts away the one on top and then looks again.
-        # Before the doors the court opens by itself, without a word, where there is 3D.
+        # Before the doors the court opens by itself, without a word, where there is 3D. Where it could not, it offers another try.
         loading = """(() => {
             const d = document.querySelector('.rotunda'), walk = d?.querySelector('.walk')?.textContent;
-            return walk === 'Loading…' || !!(d?.open && d.classList.contains('outside') && !d.classList.contains('walking') && walk !== 'Walk offline');
+            return walk === 'Loading…' || !!(d?.open && d.classList.contains('outside') && !d.classList.contains('walking') && walk !== 'Walk offline' && !d.querySelector('.approach').checkVisibility());
         })()"""
         reading = "!!document.querySelector('dialog.reader[open], dialog.book[open]')"
         begun = time.monotonic()
