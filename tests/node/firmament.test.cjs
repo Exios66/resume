@@ -128,6 +128,29 @@ test("a part of the sky that never ends coming is given up, and so is one whose 
   await left;
 });
 
+test("stars that stalled are asked for again by the next room, and what had come is kept", async t => {
+  const { skyPass } = await museum("firmament"), { fetch, self, createImageBitmap } = globalThis, asked = {};
+  t.after(() => { Object.assign(globalThis,{ fetch, self, createImageBitmap }); });
+  t.mock.timers.enable({ apis:["setTimeout"] });
+  Object.assign(globalThis,{ self:globalThis, createImageBitmap:async () => ({}) });
+  globalThis.fetch = async (at, { signal }) => {
+    const name = at.pathname.split("/").pop(), turn = asked[name] = (asked[name] ?? 0)+1;
+    if (name === "stars.bin" && turn === 1) return new Promise((_, fail) => signal.addEventListener("abort",() => fail(signal.reason)));
+    return { ok:true, arrayBuffer:async () => new ArrayBuffer(0), json:async () => ({}), blob:async () => ({}) };
+  };
+  // A device whose context is lost: the sky fetches all it needs and then draws nothing.
+  const sky = skyPass(new Proxy({},{ get:(_, key) => key === "isContextLost" ? () => true : /^[A-Z]/.test(key) ? 0 : () => ({}) }));
+  const first = assert.rejects(sky.prepare(4),{ name:"AbortError" });
+  await new Promise(setImmediate);
+  t.mock.timers.tick(30000);
+  await first;
+  await sky.prepare(4);
+  assert.equal(asked["stars.bin"], 2);
+  assert.equal(asked["figures.json"], 1);
+  await sky.prepare(4);
+  assert.equal(asked["stars.bin"], 2);
+});
+
 // The two bakes, with a browser that is none: it paints each picture with its own name, and fails at the one it is told to.
 function bake(script, folder, fails, ...names) {
   const stub = path.join(folder,"browser.cjs");
