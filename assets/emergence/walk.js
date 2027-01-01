@@ -29,7 +29,7 @@ import { helm } from "./helm.js";
 import { anthill } from "./anthill.js";
 import { monitor, onMonitor } from "./mailscreen.js";
 import { tubePass, tubeSources, tubeLight } from "./tube.js";
-import { lift, liftPass, liftSources, hoisted, cabLight, galleryLight, liftWell, byLift, fromLift, journey, descent, parting as below } from "./lift.js";
+import { lift, gateway, liftPass, liftSources, hoisted, cabLight, galleryLight, liftWell, byLift, fromLift, journey, descent, parting as below } from "./lift.js";
 import { pool, desk, keyboard as keys, hours, wavePath, waveSeat, waveWay, waterAhead, ontoDesk, seatAhead, onWaveSeat, overlooks, sees, lapsBy, dripsBy, dripAt, drips, bellAt } from "./poolroom.js";
 import { carried, pigeonholes, letters, posted, post, mailroomPath, mailroomWay, chairBy, onChair, onDesk, seat as reviewSeat, gate, wall } from "./mailroom.js";
 import { cases } from "./cases.js";
@@ -529,10 +529,13 @@ void main() {
     int id=material&15;
 #if hall<0
     // A pier is built of drums. Each begins at another place in the stone, and a fine joint shows where it lies on the next.
-    float drum=world.z/1.02, on=step(.9,world.z)*step(side.z,.7);
+    float drum=world.z/1.02, on=step(.9,world.z)*step(side.z,.7), tall=1.02;
+    // Round the two doors upstairs (upper.js) the joints point to the middle of the arch, as they do at the rooms' own doors.
+    vec2 arc=vec2(world.y,world.z-${(lift.up+gateway.spring).toFixed(3)});
+    if (arc.y>0. && length(arc)<${(gateway.half+.26).toFixed(3)} && abs(world.x)>8.) { drum=atan(arc.y,arc.x)*${(9/Math.PI).toFixed(6)}; tall=length(arc)*${(Math.PI/9).toFixed(6)}; on=1.; }
     if (id==IVORY) p+=floor(drum)*on*vec2(1.37,.53);
     base=quarried(id,(material-256)>>4,p,side,wide,n);
-    if (id==IVORY) base*=1.-.42*on*(1.-smoothstep(.003,.003+max(wide,.002),(.5-abs(fract(drum)-.5))*1.02))*min(1.,.008/wide);
+    if (id==IVORY) base*=1.-.42*on*(1.-smoothstep(.003,.003+max(wide,.002),(.5-abs(fract(drum)-.5))*tall))*min(1.,.008/wide);
 #else
     base=quarried(id,(material-256)>>4,p,side,wide,n);
 #endif

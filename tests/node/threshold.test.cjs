@@ -54,8 +54,13 @@ test("nothing on the doorway's floor stands 4 mm over the pier's seams", async (
 });
 // What each room was built of before it had the doorway, with this file's stand-in for the runs.
 const before = { 0:60324, 1:86625, 2:145650, 3:179589, 4:40992, 5:74688, 7:551400, 8:131946 };
-test("the doorway costs at most 8,000 corners more than the room had", async () => {
-  for (const [room,had] of Object.entries(before)) { const more = 3*(await built(Number(room))).length-had; assert.ok(more <= 8000,"room "+room+": "+more+" corners"); }
+test("the doorway costs at most 8,000 corners more than the room had, and the small pieces beyond it at most 4,000", async () => {
+  for (const [room,had] of Object.entries(before)) {
+    // The edges of the observatories' steps and the pier's cleats (details.test.cjs). What else is of bronze there took the place of brass.
+    const tris = await built(Number(room)), piece = { 0:t => across(t,2)[1] < 1.2, 3:t => across(t,2)[1] < .2 }[room];
+    const beyond = piece ? 3*tris.filter(t => t[3] >= 256 && across(t,1)[0] > -4.8 && piece(t)).length : 0, more = 3*tris.length-had-beyond;
+    assert.ok(more <= 8000,"room "+room+": "+more+" corners"); assert.ok(beyond <= 4000,"room "+room+": "+beyond+" corners beyond the door");
+  }
 });
 test("the columns stand clear of the opening and the floor's pattern, from the floor to the beam", async () => {
   const { columns } = await load("columns"), { apron } = await load("threshold"), { workshop } = await load("rooms");

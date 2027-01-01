@@ -137,6 +137,11 @@ vec3 delivered(vec3 p, float w) {
   p.xy = vec2(p.x*ch+p.y*sh, p.y*ch-p.x*sh);
   return at.xyz+p;
 }`;
+// The number on the strip of bronze under a hole: counted up each column in turn, as the kinds are.
+export const numbered = (column, row) => column*wall.rows+row+1;
+// The figures 0 to 9, each in three by five squares, from the top left.
+const figures = ["111101101101111","010110010010111","111001111100111","111001111001111","101101111001001",
+  "111100111001111","111100111101111","111001001001001","111101111101111","111101111001111"].map(rows => parseInt(rows,2));
 // The wall of pigeonholes, looked into rather than modelled: a sight line is followed to the side, the back or
 // the letter of the hole it enters.
 export const pigeonholes = `
@@ -146,6 +151,18 @@ const vec3 inks[6] = vec3[6](${[...tints,[1,.95,.85]].map(vec).join(",")});
 const int kindOf[${post.length}] = int[${post.length}](${post.join(",")});
 const vec3 lampAt = vec3(${(desk[0]+.42).toFixed(2)},${(desk[1]+.16).toFixed(2)},1.36);
 int kindAt(float n) { return n<${starts[1]}. ? 0 : n<${starts[2]}. ? 1 : n<${starts[3]}. ? 2 : n<${starts[4]}. ? 3 : 4; }
+const int figures[10] = int[10](${figures.join(",")});
+const float tens[4] = float[4](1.,10.,100.,1000.);
+float numbered(vec2 cell) { return cell.x*${wall.rows}.+cell.y+1.; }
+// How deep a number is cut at p, in squares from its middle.
+float engraved(float n, vec2 p) {
+  int count = n<10. ? 1 : n<100. ? 2 : n<1000. ? 3 : 4;
+  float x = p.x+2.*float(count)-.5, slot = floor(x/4.);
+  vec2 e = floor(vec2(x-4.*slot,2.5-p.y));
+  if (slot<0. || slot>=float(count) || e.x>2. || e.y<0. || e.y>4.) return 0.;
+  int figure = int(mod(floor(n/tens[count-1-int(slot)]+.0001),10.));
+  return float((figures[figure]>>int(14.-e.x-3.*e.y))&1);
+}
 vec4 pigeonhole(vec3 at, vec3 ray, vec3 light) {
   float a = atan(at.x,at.y-${cy.toFixed(2)});
   vec2 g = vec2(a/${pitch.toFixed(6)}+${(wall.columns/2).toFixed(1)}, (at.z-${wall.low.toFixed(2)})/${wall.step.toFixed(3)});
@@ -185,6 +202,14 @@ vec4 pigeonhole(vec3 at, vec3 ray, vec3 light) {
   float inner = (1.-smoothstep(rim-.5*blur,rim+.5*blur,edge));
   vec3 lip = vec3(.95,.62,.27)*light*1.25;
   vec3 near = mix(mix(wood,lip,(1.-smoothstep(.0,.035+blur,abs(edge-rim)))*.75),inside,inner);
+  // A strip of bronze on the shelf before it, with its number.
+  vec2 strip = vec2(q.x,q.y+.4325);
+  float on = (1.-smoothstep(.0575-.5*blur,.0575+.5*blur,abs(strip.y)))*(1.-smoothstep(.19-.5*blur,.19+.5*blur,abs(strip.x)));
+  if (on>0. && blur<.2) {
+    float cut = mix(engraved(numbered(cell),strip/.017),.25,smoothstep(.009,.022,blur));
+    near = mix(near,mix(vec3(1.10,.80,.40),vec3(.09,.05,.02),cut)*light*(1.5+5.*strip.y),on);
+    inner *= 1.-on;
+  }
   // Too far off to look into, a hole is the average of what it holds.
   vec3 whole = mix(wood,mix(vec3(.15,.085,.05)*light,mix(vec3(.80,.72,.60),ink,.50)*light,.50),.72)+ink*lit*.5;
   return vec4(mix(near,whole,smoothstep(.30,.75,blur)),.10+.55*min(1.,lit)*inner);

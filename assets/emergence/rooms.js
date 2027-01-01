@@ -16,6 +16,7 @@ import { entrance } from "./bays.js";
 import { landmark } from "./landmarks.js";
 import { threshold, inPassage } from "./threshold.js";
 import { patterns } from "./patterns.js";
+import { made } from "./materials.js";
 import { parting, runsOf, tracePoint } from "./exhibits.js";
 import { hallwork } from "./hallwork.js";
 const { cos, sin, PI } = Math;
@@ -259,6 +260,16 @@ function clockTower({ box, rod, curve, voxels }, s) {
     if(Math.abs(x)+z*.8>7 || Math.abs(y)+z*.34>4) return;
     return z===1.5 ? 0 : 2;
   });
+  // A strip of bronze on the edge of each step: how far the blocks of a layer reach along and across, and those of the next.
+  const reach = z => [Math.min(9,Math.floor(7-z*.8)),Math.floor(4-z*.34-.5)+.5].map(n => .15*(n+.5)), strip = .024, proud = .005;
+  for (let z=-3.5;z<=3.5;z++) {
+    const [u,v] = reach(z), [p,q] = z<3.5 ? reach(z+1) : [0,0], top = .46+.15*(z+.5)+proud-strip/2;
+    if (u===p && v===q) continue;
+    for (const k of sides) {
+      box(s*3.12,3.32+k*(v+proud-strip/2),top,2*(u+proud),strip,strip,made("bronze"));
+      box(s*3.12+k*(u+proud-strip/2),3.32,top,strip,2*(v+proud-strip),strip,made("bronze"));
+    }
+  }
   const face = [s*towerClock.x,5.12,towerClock.z];
   rod(face,[face[0],face[1],face[2]+1.45],.11,5+hourHand);
   rod(face,[face[0],face[1],face[2]+2.22],.07,5+minuteHand);
@@ -449,13 +460,22 @@ function dockLights({ rod, limb }, s) {
   const x=s*1.74;
   for (const y of [-3,0,3,5]) {
     const turned = (zs,rs,m) => limb(zs.map(z => [x,y,z]),rs,m,12);
-    turned([.79,.84,.89],[.095,.118,.084],0);
+    turned([.79,.84,.89],[.095,.118,.084],made("bronze"));
     turned([.89,1.02,1.1],[.068,.078,.068],5);
-    turned([1.10,1.13,1.20,1.25],[.117,.118,.035,.015],0);
+    turned([1.10,1.13,1.20,1.25],[.117,.118,.035,.015],made("bronze"));
     for (let i=0;i<4;i++) {
       const a=i*PI/2, u=x+.084*cos(a), v=y+.084*sin(a);
       rod([u,v,.875],[u,v,1.12],.011,2);
     }
+  }
+}
+// Horned cleats along the edge of the pier, each on a plate with two feet, for a boat to tie up to.
+function cleats({ box, limb }, s) {
+  const x=s*1.55, bronze=made("bronze");
+  for (const y of [-3.5,-1.5,.5,2.5]) {
+    box(x,y,.016,.085,.20,.016,bronze);
+    for (const k of sides) limb([[x,y+k*.05,.02],[x,y+k*.045,.085]],[.024,.017],bronze,6);
+    limb([-.17,-.11,0,.11,.17].map(d => [x,y+d,.092+.5*d*d]),[.008,.016,.021,.016,.008],bronze,6);
   }
 }
 // Banded cork rings with an outer grab line and four lashings.
@@ -506,7 +526,7 @@ function pier(kit) {
     const x=-1.84+j*3.68/28, u=-1.84+(j+1)*3.68/28, y=i*.25;
     quad(wave(x,y),wave(u,y),wave(u,y+.25),wave(x,y+.25),11);
   }
-  for (const s of sides) { swell(kit,s); pierSide(kit,s); }
+  for (const s of sides) { swell(kit,s); pierSide(kit,s); cleats(kit,s); }
   // The seams between its lengths of board.
   for(let i=-26;i<=20;i++) {
     box(0,i*.25,.008,3.55,.018,.01,2);
@@ -598,11 +618,12 @@ function pavilion({ box, rod, curve }) {
     if(i%3===0) rod([x,y,z],[x,y,z+.65],.024,0);
   }
   curve(220,t=>[4.44*cos(13.46*t),4.44*sin(13.46*t),.65+7.5*t],.048,5,.001,.998);
-  for (const [x,y] of columns) {
+  for (const [n,[x,y]] of columns.entries()) {
     rod([x,y,0],[x,y,7.8],.14,12);
     for(let k=0;k<4;k++) {
       const size=.78-k*.12;
-      box(x,y,.12+k*.24,size,size,.24,k===2?0:2);
+      // The feet are the museum's ivory, each cut from a block of its own.
+      box(x,y,.12+k*.24,size,size,.24,made("ivory",n+k));
       box(x,y,7.7-k*.24,size,size,.24,k===2?5:2);
     }
   }

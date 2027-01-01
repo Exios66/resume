@@ -9224,6 +9224,13 @@ def test_a_doorways_passage_is_dimmer_than_the_world_beyond_it(site, space, widt
           const { door } = await import(new URL('assets/emergence/landmarks.js', document.baseURI)), { passageOf } = await import(new URL('assets/emergence/threshold.js', document.baseURI));
           const { nightOver } = await import(new URL('assets/emergence/firmament.js', document.baseURI));
           if (nightOver(space) !== undefined) await draw.sky.prepare(nightOver(space));
+          // The two rooms with a page of their own are entered with their lights already down.
+          const own = { 11: 'starroom', 12: 'mirrorroom' }[space], none = () => {};
+          if (own) {
+            document.body.id = 'museum';
+            const visitor = { time: () => 0, here: () => true, horizon: 0, space: () => ({ y: 0, w: 1, h: 1, width: 1, height: 1 }), calm: matchMedia('(min-width:1px)'), say: none, sing: none, paint: none, lookUp: none, rename: none, go: none };
+            (await (await import(new URL(`assets/emergence/${own}.js`, document.baseURI)))[own](draw, visitor)).enter(true);
+          }
           draw(0, passageOf(space).start, 0, space, 1, false, 0, false, 0);
           const { w, h, data } = read(canvas), zoom = Math.min(w*1.24, h*1.16)/2, far = door.at(space)-passageOf(space).start;
           const sum = { stone: [0, 0, 0], world: [0, 0, 0] };
