@@ -735,7 +735,8 @@ void main() {
     // not at it, where rounding would choose between the two.
     bool within=world.y<front-.02;
     if (within) { rgb*=.22; warm=vec3(1.,.74,.49); }
-    else if (material>=256 && side.z>.9) rgb*=.62;
+    // A whole floor of green marble is laid quieter than a piece of it.
+    else if (hall==5 && material>=256 && side.z>.9) rgb*=.62;
     float strength=within ? .46 : 2.6*(1.-smoothstep(.25,.75,spread))*(material>=256 ? .45 : 1.);
 #else
     float strength=world.y>front ? 2.6*(1.-smoothstep(.25,.75,spread)) : 3.2;
@@ -1583,7 +1584,7 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
     gl.viewport(0,0,w,h);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     drawScene(room,shot,target,auto);
-    if (target) finish.end({scale:shot.zoom,lift:shot.lift,eye:shot.camera,time,pools:room===7,polish:polish[room+1]*(room<0 ? Math.max(0,Math.min(1,shot.camera[4]-.6)) : 1),floor:room===5 ? .02 : 0,deep,sea:room===6 && deep});
+    if (target) finish.end({scale:shot.zoom,lift:shot.lift,eye:shot.camera,time,pools:room===7,polish:polish[room+1]*(room<0 ? Math.max(0,Math.min(1,shot.camera[4]-.6)) : 1),floor:0,deep,sea:room===6 && deep});
   }
   const draw = (x,y,angle,place,time,moving,elapsed,swimming,look=0,height=standing) => {
     if (!canvas.clientWidth || !canvas.clientHeight) return;

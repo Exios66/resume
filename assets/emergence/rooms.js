@@ -14,7 +14,7 @@ import { helm, helmModel } from "./helm.js";
 import { lift, liftModel } from "./lift.js";
 import { entrance } from "./bays.js";
 import { doorway, landmark } from "./landmarks.js";
-import { built, threshold, apron, inPassage } from "./threshold.js";
+import { built, threshold, inPassage } from "./threshold.js";
 import { patterns } from "./patterns.js";
 import { parting, runsOf, tracePoint } from "./exhibits.js";
 import { hallwork } from "./hallwork.js";
@@ -45,7 +45,7 @@ export const routes = {
   2:"A stream of a path runs between the trees to the nerve cell. The floor at the door shows a tree whose branches thin out by the rule that nerve cells keep.",
   3:"A pier runs out to the boat. The computer at its end, on the left, is the museum's guide and runs the Wave Laboratory. The floor at the door shows a group of waves: each crest runs through it at twice its speed.",
   4:"The way leads through a ring of columns to the spiral. The floor at the door shows the same spiral from above: it winds outward, and in brass it is thrown up and folded back.",
-  5:"A walk of tiles leads to the ant's highway between two walls of blocks. The computer beside the door, on the right as you come in, is the museum's guide and runs Langton’s ant. The floor at the door grew from a single stick: each step lays a new one square across every free end.",
+  5:"One floor leads to the ant's highway between two walls of blocks. It grew from a single stick: each step lays a new one square across every free end. The computer beside the door, on the right as you come in, is the museum's guide and runs Langton’s ant.",
   6:"A glass tunnel leads north through the tank, under a dome half way, to the gallery of jellies. A second gallery returns along the east side. Identify names what is in view.",
   7:"Three paths lead north past the lily pools. A bridge crosses the koi pond to the terrace and the tea pavilion, and wisteria tunnels run along both sides. The floor at the door is laid like a sunflower: each seed is turned on from the last by the same angle.",
   8:"The sorting tree stands in the middle, before a round wall of pigeonholes. The desk is on its right. Sit there to decide the papers the mailroom was not sure of. The mailroom's own terminal, with the museum's guide in it, runs on the desk. The floor at the door shows three questions, and the way one letter takes through them to its box.",
@@ -507,11 +507,9 @@ function pier(kit) {
     quad(wave(x,y),wave(u,y),wave(u,y+.25),wave(x,y+.25),11);
   }
   for (const s of sides) { swell(kit,s); pierSide(kit,s); }
-  // The seams between its lengths of board. Beside the apron at the door only their ends show.
+  // The seams between its lengths of board.
   for(let i=-26;i<=20;i++) {
-    const y=i*.25, wide=1.775-apron.half-.03;
-    if (y>apron.to) box(0,y,.008,3.55,.018,.01,2);
-    else for (const s of sides) box(s*(1.775-wide/2),y,.008,wide,.018,.01,2);
+    box(0,i*.25,.008,3.55,.018,.01,2);
   }
   // A beam closes the end, on two piles.
   box(0,5.15,-.04,3.58,.12,.14,12);
@@ -638,8 +636,6 @@ function lattice(kit) {
     box(s*(2.85+j*.62),i*.6-7,height,.54,.54,.024,random()<.25?5:0);
     if((j+i)%3===0) box(s*(2.55+j*.62),i*.6-7,height-.16,.025,.28,.096,4);
   }
-  for(let i=-6;i<=6;i++) for(let j=-12;j<15;j++)
-    box(i*.38,j*.38,.01,.364,.364,.02,(i+j)%2?2:1);
   kit.placed(anthillModel,anthill.x,anthill.y,0,anthill.turn);
 }
 

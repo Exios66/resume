@@ -78,6 +78,7 @@ function frame(kit, y, column = fluted) {
 }
 // Flags in the passage, and the bronze sill between them and the world.
 export const sill = { from:-7.20, to:-6.95, tall:.15 };
+const foot = 1.46;
 function floor({ quad }, y) {
   const flat = (x, u, v, w, z, m) => quad([x,v,z],[u,v,z],[u,w,z],[x,w,z],m), { half } = door, back = y-glass, rows = 3, wide = half/2, long = (sill.from-back)/rows;
   flat(-half,half,back,sill.from,level.bed,mortar);
@@ -85,23 +86,17 @@ function floor({ quad }, y) {
     flat(-half+i*wide+joint/2,-half+(i+1)*wide-joint/2,back+j*long+joint/2,back+(j+1)*long-joint/2,level.stone,ivory(lying[(i+j)%3]));
   flat(-half,half,sill.from,sill.to,level.stone,bronze);
   // In front of the wall it runs on to the feet of the shafts.
-  for (const s of sides) flat(min(s*half,s*1.46),max(s*half,s*1.46),y,sill.to,level.stone,bronze);
+  for (const s of sides) flat(min(s*half,s*foot),max(s*half,s*foot),y,sill.to,level.stone,bronze);
 }
-// The apron in front of it: the room's own pattern, in a frame of bronze that comes up through the floor of the world.
-export const apron = { half:1.37, from:sill.to+.03, to:-4.88 };
-function laid(kit, pattern) {
-  const { half, from, to } = apron, wide = .03, low = -.006, tall = level.stone-low, z = low+tall/2, long = to-from+2*wide;
-  for (const s of sides) kit.box(s*(half+wide/2),(from+to)/2,z,wide,long,tall,bronze);
-  for (const y of [from-wide/2,to+wide/2]) kit.box(0,y,z,2*half,wide,tall,bronze);
-  pattern(kit,apron);
-}
+// Where the floor in front of it is free for the room's own pattern (patterns.js).
+export const apron = { half:1.37, from:sill.to+.03, to:-4.88, sill:sill.to, wall:door.at(0), foot };
 // The museum's name over the door, for whoever turns round to it, and the room's in its sill, for whoever walks in.
 export const named = name => name.toUpperCase();
 function words(kit, y, name) {
   along("MUSEUM OF EMERGENCE",{ at:(u,v) => [-u,y+.092,4.1225+v], tall:.135, bold:.021, material:mortar },kit);
   along(named(name),{ at:(u,v) => [u,sill.from+.05+v,level.words], tall:sill.tall, bold:.022, material:ivory(0) },kit);
 }
-// name: what the room is called. pattern: what is laid in its apron (patterns.js).
+// name: what the room is called. pattern: what is inlaid in its floor at the door (patterns.js).
 export function threshold({ room, name, pattern }, kit) {
   const y = door.at(0), { half } = door;
   face(kit,y);
@@ -115,7 +110,7 @@ export function threshold({ room, name, pattern }, kit) {
   // The frame runs back past the glass, so that from inside the passage nothing shows between the two.
   band(kit,[inner-.08,y-deep-1],[inner-.08,y-glass],bronze);
   floor(kit,y);
-  laid(kit,pattern);
+  pattern(kit,apron);
   words(kit,y,name);
   glazing(kit,y);
 }
