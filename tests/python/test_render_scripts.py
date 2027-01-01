@@ -634,7 +634,7 @@ class TranslationReadyTests(unittest.TestCase):
                 '<pre class="sourceCode"><code>make</code></pre><kbd>/</kbd>'
                 '<figure class="chart chart-bars"><div class="chart-body"><svg viewbox="0 0 1 1"><text>Sort</text></svg></div>'
                 '<template class="chart-narrow"><svg viewbox="0 0 1 1"></svg></template></figure>'
-                '<figure class="diagram diagram-x" role="img"><svg aria-hidden="true"></svg><figcaption id="c">How</figcaption></figure>'
+                '<figure class="diagram diagram-x"><svg aria-hidden="true"></svg><figcaption id="c">How</figcaption></figure>'
                 '<svg class="icon"><use href="#i"></use></svg></main></body></html>')
         out = self.prepare(page)
         self.assertIn('<code translate="no">uv sync</code>', out)

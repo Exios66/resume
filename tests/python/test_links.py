@@ -219,9 +219,13 @@ class RenderedSiteTests(unittest.TestCase):
                     for _, figure in (ancestor for ancestor in ancestors
                                       if ancestor[0] == "figure" and "diagram" in classes(ancestor[1])):
                         referenced = attr(figure, "aria-labelledby").split()
-                        if attr(figure, "role") != "img" or not (attr(figure, "aria-label") or referenced):
+                        if attr(figure, "role"):
+                            # HTML allows no role on a figure that has a figcaption, and every diagram has one.
+                            failures.append(f"{rel(page)} -> figure.diagram has role={attr(figure, 'role')!r}; "
+                                            "a captioned figure must keep its own role")
+                        if not (attr(figure, "aria-label") or referenced):
                             failures.append(f"{rel(page)} -> <svg> inside figure.diagram needs "
-                                            "role=\"img\" and aria-label or aria-labelledby")
+                                            "aria-label or aria-labelledby on the figure")
                         for ref in referenced:
                             if ref not in ids:
                                 failures.append(f"{rel(page)} -> figure.diagram aria-labelledby names "

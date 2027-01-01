@@ -80,9 +80,7 @@ def main(source: Path, target: Path):
     mag, bv, v = mag[order], bv[order], unit(where[order, 0], where[order, 1])
     seen = int((mag <= SEEN).sum())
     cut = lambda a, b: {"mag": mag[a:b], "bv": bv[a:b], "v": v[a:b]}
-    target.mkdir(parents=True, exist_ok=True)
-    (target / "stars.bin").write_bytes(packed(cut(0, seen)))
-    (target / "faint.bin").write_bytes(packed(cut(seen, int((mag <= DEEP).sum()))))
+    made = {"stars.bin": packed(cut(0, seen)), "faint.bin": packed(cut(seen, int((mag <= DEEP).sum())))}
 
     told = {f["id"]: f for f in read("constellations.json")["features"]}
     lines, worst = {}, 0.0
@@ -103,7 +101,11 @@ def main(source: Path, target: Path):
         figures.append({"id": key, "name": "Serpens" if key == "Ser" else told[key]["properties"]["name"], "means": MEANINGS[key], **({"star": star} if star else {}),
                         "at": [round(float(c), 4) for c in middle / np.linalg.norm(middle)], "lines": pairs})
     bright = [{"name": names[str(int(ids[n]))]["name"], "star": n} for n in range(60) if names.get(str(int(ids[n])), {}).get("name")]
-    (target / "figures.json").write_text(json.dumps({"figures": figures, "bright": bright}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    made["figures.json"] = json.dumps({"figures": figures, "bright": bright}, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    # The three belong together: the figures count the stars of this very list. All are there before the first one is replaced.
+    target.mkdir(parents=True, exist_ok=True)
+    for name, data in made.items():
+        (target / name).write_bytes(data)
     print(f"{seen} stars seen, {int((mag <= DEEP).sum()) - seen} fainter, {len(figures)} constellations, lines within {worst:.3f} degrees of their stars")
 
 

@@ -1,5 +1,5 @@
 ```{=html}
-<figure class="diagram diagram-ecosystem" role="img" aria-labelledby="ecosystem-cap" tabindex="0">
+<figure class="diagram diagram-ecosystem" aria-labelledby="ecosystem-cap" tabindex="0">
   <svg viewBox="0 0 800 414" aria-hidden="true" focusable="false">
     <defs>
       <marker id="ecosystem-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z"/></marker>

@@ -179,8 +179,10 @@ async function overhead() {
     page.on("pageerror", error => { throw error; });
     await page.goto("http://127.0.0.1:" + server.address().port + "/");
     fs.mkdirSync(path.join(out, "firmament"), { recursive: true });
-    for (const [name, picture] of [["murals.webp", paint], ["firmament/skylight.webp", overhead]]) {
-      const bytes = Buffer.from(await page.evaluate(picture), "base64");
+    // Both pictures are there before the first one is replaced.
+    const painted = [];
+    for (const [name, picture] of [["murals.webp", paint], ["firmament/skylight.webp", overhead]]) painted.push([name, Buffer.from(await page.evaluate(picture), "base64")]);
+    for (const [name, bytes] of painted) {
       fs.writeFileSync(path.join(out, name), bytes);
       console.log(name + " " + Math.round(bytes.length / 1024) + " KB");
     }
