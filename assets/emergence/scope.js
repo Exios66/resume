@@ -1,5 +1,6 @@
 // The prompt is a local study picker, never a shell. The owl and palette nod to Owlcot.
 import { clockText, museumZone } from "./clock.js";
+import { addressOf, roomAt } from "./addresses.js";
 
 document.querySelector(".scope").addEventListener("models", ({ detail: models }) => {
   const root = document.querySelector(".scope");
@@ -312,15 +313,17 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   });
   // The dialog is on screen before the code behind its controls has arrived, seconds before on a slow line.
   // A press made meanwhile is kept and carried out then, except the way out, which never waits.
-  let early;
+  let early, earlyRoom;
   gallery.addEventListener("click", event => {
     const button = !museum && event.target.closest("button");
     if (!button) return;
     if (button.matches(".leave")) gallery.close();
-    else early = button;
+    // The browser opens the panels by itself, so there is nothing to carry out later.
+    else if (!button.matches("[popovertarget]")) early = button;
   });
-  gallery.addEventListener("close", () => { early = undefined; });
-  async function visit() {
+  gallery.addEventListener("close", () => { early = earlyRoom = undefined; });
+  // to: the room to go on to, from an address that names one. Without it the visit starts in the hall.
+  async function visit(to) {
     // Logging out restores the prompt, so the museum cannot open over it.
     if (field.hidden || leaving || gallery.open) return;
     opener = document.activeElement;
@@ -336,7 +339,8 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
         select(i);
         canvas.scrollIntoView({ block: "center" });
       });
-      museum();
+      museum(earlyRoom ?? to);
+      earlyRoom = undefined;
       early?.click();
       early = undefined;
     } catch {
@@ -347,7 +351,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       output.scrollIntoView({ block: "center" });
     }
   }
-  get(".museum-entry").onclick = visit;
+  get(".museum-entry").onclick = () => visit();
   gallery.onclose = () => { if (!gallery.open) render(); };
   // On a phone, Back is how a full-screen view is closed. Opening the museum adds one history entry,
   // which Back pops to return to the sky; leaving any other way removes it again. The page does not
@@ -355,16 +359,46 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   // Back steps are asynchronous, so a visitor can leave and come straight back before one lands:
   // "returning" marks a Back this page asked for, which must not close a museum reopened meanwhile.
   let entry = false, returning = false;
+  // The address under that entry. A room adds its own while the visitor is in it, so it can be shared, reloaded or kept.
+  let below;
+  const here = () => {
+    const room = Number(gallery.dataset.space ?? -1);
+    return room >= 0 || roomAt(below.hash) !== undefined ? addressOf(room) : below.pathname+below.search+below.hash;
+  };
+  // Back and Forward also change the address, and what they do is settled in "popstate". "stepped" says it was one of them.
+  let stepped;
+  function changeRoom(to) {
+    remember();
+    if (museum) gallery.dispatchEvent(new CustomEvent("go", { detail: to }));
+    else earlyRoom = to;
+  }
   // The entry carries this session's own mark, new with every load and every logout. The browser keeps the entry
   // longer than that, and Back onto an old one from a link on the page must not open the museum.
   const mark = { museum: performance.timeOrigin }, ours = () => history.state?.museum === mark.museum;
   function remember() {
     history.scrollRestoration = "manual";
     // After Back, or a reload, the page can already be on the museum's entry. One is enough.
-    if (!ours()) history[history.state?.museum ? "replaceState" : "pushState"](mark, "");
+    if (!ours()) {
+      if (!history.state?.museum || !below) below = new URL(location.href);
+      history[history.state?.museum ? "replaceState" : "pushState"](mark, "", here());
+    }
     entry = true;
   }
+  new MutationObserver(() => {
+    if (gallery.open && entry && ours()) history.replaceState(mark, "", here());
+  }).observe(gallery, { attributes: true, attributeFilter: ["data-space"] });
+  // A museum address typed or pasted while this page is open leads there too.
+  addEventListener("hashchange", event => {
+    const to = roomAt(location.hash), typed = event.newURL !== stepped && !history.state;
+    stepped = undefined;
+    if (!typed || to === undefined) return;
+    if (gallery.open) return changeRoom(to);
+    if (!field.hidden) return visit(to);
+    bound = to;
+    login();
+  });
   addEventListener("popstate", () => {
+    stepped = returning || entry ? location.href : undefined;
     if (returning) {
       returning = false;
       if (gallery.open) remember();
@@ -373,7 +407,13 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     }
     if (!entry) {
       // Forward, onto the entry of a visit that Back had closed, goes back in.
-      if (ours()) visit();
+      if (ours()) visit(roomAt(location.hash));
+      return;
+    }
+    // Another room's address, typed over this one: go there, and stay in the museum.
+    const typed = !history.state && location.href !== below.href ? roomAt(location.hash) : undefined;
+    if (typed !== undefined && gallery.open) {
+      changeRoom(typed);
       return;
     }
     // With a case study open beside an exhibit, Back is one page back in it, or back to the exhibit.
@@ -1200,9 +1240,10 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     setInterval(tick, 1000);
   }
 
-  // A link to #museum, from About or Research, is on its way to the museum: the terminal logs in by itself, plays
-  // its boot, and opens the museum. That happens once; after that the page is like any other visit to it.
-  let bound = location.hash === "#museum";
+  // A link to #museum, from Home, About or Research, is on its way to the museum, and one to #museum/mailroom to a room of
+  // it: the terminal logs in by itself, plays its boot, and opens the museum. That happens once; after that the page is
+  // like any other visit to it.
+  let bound = roomAt(location.hash);
 
   let arrival;
   function enter() {
@@ -1255,8 +1296,8 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     document.querySelectorAll(".emergence-studies button").forEach((button, i) => {
       button.addEventListener("click", () => { if (i !== index) select(i); });
     });
-    if (bound) visit();
-    bound = false;
+    if (bound !== undefined) visit(bound);
+    bound = undefined;
   }
 
   function run(text) {
@@ -1305,5 +1346,5 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   };
   new ResizeObserver(render).observe(canvas);
   render();
-  if (bound) login();
+  if (bound !== undefined) login();
 });

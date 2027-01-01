@@ -1,0 +1,30 @@
+// Each room as a picture, for a browser that cannot draw the museum in 3D: the wide one, the tall one for a phone, and what
+// it shows, for whoever cannot see it. In the order of rooms.js. scripts/build/make-stills.cjs takes them.
+export const stills = [
+  { wide:"stills/twin-orbits.webp", tall:"stills/twin-orbits-tall.webp",
+    shows:"A stone walk under dark rafters leads to the two-lobed Lorenz path, drawn in gold and blue light between two great clock rings." },
+  { wide:"stills/flight-deck.webp", tall:"stills/flight-deck-tall.webp",
+    shows:"A wet runway at night leads to a globe of light ringed by routes. Airliners wait on both sides, under a control tower and a full moon." },
+  { wide:"stills/axon-grove.webp", tall:"stills/axon-grove-tall.webp",
+    shows:"Teal trees like nerve cells line a shining walk. At its end a neuron hangs over a burst of gold traces." },
+  { wide:"stills/tide-hall.webp", tall:"stills/tide-hall-tall.webp",
+    shows:"A wooden pier runs out between tall blue waves to a sailing boat, with a lighthouse behind it and a full moon above." },
+  { wide:"stills/spiral-pavilion.webp", tall:"stills/spiral-pavilion-tall.webp",
+    shows:"A terrace at sunset, circled by a floating stair. The Rössler spiral turns at its end in blue light." },
+  { wide:"stills/lattice.webp", tall:"stills/lattice-tall.webp",
+    shows:"A checkered floor between green blocks leads to the ant’s trail: a cloud of tiles with one straight golden road out of it." },
+  { wide:"stills/aquarium.webp", tall:"stills/aquarium-tall.webp",
+    shows:"A tall window onto a reef with a whale shark and hammerheads, under a whale’s skeleton. A glass tunnel leads into the water." },
+  { wide:"stills/garden.webp", tall:"stills/garden-tall.webp",
+    shows:"A stone path between cherry trees in blossom, lily pools and lanterns leads to a tea pavilion under a glass roof." },
+  { wide:"stills/mailroom.webp", tall:"stills/mailroom-tall.webp",
+    shows:"A round hall whose wall is all pigeonholes, 3,302 of them in five colors. A brass sorting tree stands in the middle, and a desk beside it." },
+  { wide:"stills/wave-room.webp", tall:"stills/wave-room-tall.webp",
+    shows:"A quiet tiled pool in pink light, with arches round it, a low sun in the far window and an old computer on a table." },
+  { wide:"stills/gallery.webp", tall:"stills/gallery-tall.webp",
+    shows:"A curved balcony with green walls under a painted sky of constellations. A lit door is marked Planetarium." },
+  { wide:"stills/planetarium.webp", tall:"stills/planetarium-tall.webp",
+    shows:"A dark dome full of stars over a console with a wheel and levers marked Star, Push, Random and Left." },
+  { wide:"stills/mirrors.webp", tall:"stills/mirrors-tall.webp",
+    shows:"A long moonlit hall of mirrors. Wooden figures stand at its end under two signs: A statistical model, and The AI." }
+];

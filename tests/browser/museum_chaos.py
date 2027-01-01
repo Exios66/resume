@@ -266,6 +266,8 @@ KEYS = ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "Ar
 STATE = """after => {
           const d = document.querySelector('.rotunda'), c = window.__chaos;
           const visible = s => { const e = document.querySelector(s); return !!e && !e.hidden && !e.disabled && e.offsetParent !== null && getComputedStyle(e).visibility === "visible"; };
+          // What waits in a panel can be reached whenever the button that opens the panel can.
+          const offered = s => { const panel = document.querySelector(s)?.closest("[popover]"); return panel ? visible(`[popovertarget="${panel.id}"]`) && !document.querySelector(s).disabled : visible(s); };
           return {
             open: !!d?.open, reading: !!document.querySelector('.reader[open],.book[open],.terminal[open]'), asking: !!document.querySelector('.terminal[open]'), signing: !!document.querySelector('.book')?.open, walking: !!d?.classList.contains('walking'),
             space: d?.dataset.space === undefined ? null : +d.dataset.space,
@@ -278,8 +280,8 @@ STATE = """after => {
             riding: /^Going (up|down)$/.test(d?.querySelector('strong')?.textContent ?? ''),
             focusInClosed: !d?.open && !!d?.contains(document.activeElement),
             visible: Object.fromEntries(['.login','.museum-entry','.walk','.enter-room','.aquarium','.garden','.waves','.upstairs','.plan',
-              '.guest-book','.approach','.gaze','.rest','.hud','.observe','.gallery-nav a','.sound','.sail','.species','.feed','.begin','.pause-reef','.quality','.leave','[data-walk="up"]']
-              .map(s => [s, visible(s)])),
+              '.guest-book','.approach','.gaze','.rest','.hud','.observe','.gallery-nav a','.sound','.sail','.species','.feed','.begin','.pause-reef','.places','.settings','.quality','.leave','[data-walk="up"]']
+              .map(s => [s, offered(s)])),
           };
         }"""
 
@@ -531,7 +533,15 @@ class MuseumChaos:
         self.held.clear()
 
     def click(self, selector):
+        self.unfold(selector)
         self.page.locator(selector).first.click(timeout=2000, no_wait_after=True)
+
+    def unfold(self, selector):
+        """Open the panel a control waits in, unless it is open."""
+        opener = self.page.evaluate("""s => { const panel = document.querySelector(s)?.closest("[popover]");
+          return panel && !panel.matches(":popover-open") ? `[popovertarget="${panel.id}"]` : null; }""", selector)
+        if opener:
+            self.page.locator(opener).click(timeout=2000, no_wait_after=True)
 
     @staticmethod
     def _offered(state):
@@ -546,7 +556,7 @@ class MuseumChaos:
                      [(8, "ask"), (2, ".terminal-close")] if state["asking"] else [(3, ".reader-close"), (3, "follow")])
             return panel + [(3, "escape"), (2, "back"), (2, "beside"), (4, "wheel"), (3, "keydown"), (3, "keyup"), (2, "resize"),
                             (1, "motion"), (1, "blur"), (1, "hide"), (2, "wait")] + ([(1, "lose")] if walking else [])
-        options = seen(*((2, name, name) for name in (".observe", ".gallery-nav a", ".guest-book")))
+        options = seen(*((2, name, name) for name in (".observe", ".gallery-nav a", ".guest-book")), *((1, name, name) for name in (".places", ".settings")))
         options += [(3, "escape"), (1, "hudkey"), (1, "leave"), (1, "quality"), (2, "wait"), (1, "resize"), (1, "sound"), (1, "back")]
         if walking:
             return options + [(6, "stride"), (10, "keydown"), (8, "keyup"), (5, "drag3d"), (2, "tap3d"), (2, "wheel"), (2, "lose"),
@@ -607,7 +617,7 @@ class MuseumChaos:
     def _do_back(self, _state, _w, _h):
         self.page.go_back(wait_until="commit")
         self.page.wait_for_timeout(200)
-        if not self.page.url.endswith("emergence.html"):
+        if not self.page.url.split("#")[0].endswith("emergence.html"):
             self.page.go_forward(wait_until="load")
             return "and forward"
 
@@ -619,6 +629,7 @@ class MuseumChaos:
         if state["visible"][".quality"]:
             value = rng.choice(["auto", "uhd", "auto", "low", "high"])
             try:
+                self.unfold(".quality")
                 page.locator(".quality").select_option(value, timeout=1000)
             except Exception:
                 return f"{value} (not offered)"
@@ -805,9 +816,9 @@ class MuseumChaos:
                 return
             door = self.rng.choice(doors)
             self.click(door)
-            # A missing WebGL context is a final response too. Don't wait out the
-            # entire room deadline once the guide has reported that walking is offline.
-            page.locator('.rotunda.walking, .rotunda .walk:text-is("Walk offline")').first.wait_for(timeout=ROOM_OPENS)
+            # A missing WebGL context is a final response too: the room opens as a picture.
+            # Don't wait out the entire room deadline then.
+            page.locator('.rotunda.walking, .rotunda.pictured').first.wait_for(timeout=ROOM_OPENS)
             if self.state()["walking"]:
                 self.history.append(f"(walk via {door})")
             else:

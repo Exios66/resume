@@ -82,22 +82,15 @@ css: assets/emergence/scope.css
   <div class="gallery-top">
     <div class="ways">
       <button class="leave">← Sky</button>
-      <button class="guest-book" hidden>Guest book</button>
+      <button class="guest-book" hidden>Résumé</button>
     </div>
     <span class="museum-name">Museum of Emergence</span>
     <div class="tools" role="group" aria-label="Museum tools">
-      <button class="aquarium">Aquarium</button>
-      <button class="garden">Garden</button>
-      <button class="waves">Wave room</button>
-      <button class="upstairs">Upstairs</button>
+      <button class="places" popovertarget="museum-places">Places</button>
       <button class="plan" aria-pressed="false">Map</button>
       <button class="walk" aria-pressed="false">Free walk</button>
-      <select class="quality" aria-label="Render quality" title="Auto adjusts detail while moving. UHD favors detail over frame rate.">
-        <option value="auto">Auto</option>
-        <option value="uhd">UHD</option>
-      </select>
-      <button class="sound" aria-pressed="false" title="Ambient sound, generated in the browser">Sound</button>
       <button class="pause-reef" hidden>Pause</button>
+      <button class="settings" popovertarget="museum-settings">Settings</button>
     </div>
   </div>
   <div class="gallery-base">
@@ -128,6 +121,32 @@ css: assets/emergence/scope.css
     </div>
   </div>
   <button class="hud" aria-label="Hide the controls" aria-keyshortcuts="H" title="Hide the controls (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="off" d="M4 20 20 4"/></svg></button>
+  <div class="panel" id="museum-places" popover role="group" aria-label="Places">
+    <div class="wing exhibits" role="group" aria-labelledby="wing-exhibits"><p id="wing-exhibits">Exhibits</p></div>
+    <div class="wing" role="group" aria-labelledby="wing-upstairs"><p id="wing-upstairs">Upstairs</p>
+      <button class="upstairs" data-room="10">The gallery</button>
+      <button data-room="11">Planetarium <small>Neuron Atlas</small></button>
+      <button data-room="12">Hall of mirrors <small>Psychometric Digital Twin</small></button>
+    </div>
+    <div class="wing" role="group" aria-labelledby="wing-rest"><p id="wing-rest">To wander</p>
+      <button class="aquarium" data-room="6">Aquarium</button>
+      <button class="garden" data-room="7">Garden</button>
+      <button class="waves" data-room="9">Wave room</button>
+    </div>
+    <div class="wing maker" role="group" aria-labelledby="wing-maker"><p id="wing-maker">Jack J. Burleson</p>
+      <a class="resume" href="resume.html">Résumé</a>
+      <a href="mailto:jackjburleson@proton.me">Email</a>
+    </div>
+  </div>
+  <div class="panel" id="museum-settings" popover role="group" aria-label="Settings">
+    <label>Detail <select class="quality" title="Auto adjusts detail while moving. UHD favors detail over frame rate.">
+      <option value="auto">Auto</option>
+      <option value="uhd">UHD</option>
+    </select></label>
+    <button class="sound" aria-pressed="false" title="Ambient sound, generated in the browser">Sound <span aria-hidden="true">Off</span></button>
+    <button class="copy">Copy link to this place</button>
+    <span class="copied" role="status"></span>
+  </div>
 </dialog>
 <script type="module" src="assets/emergence/scope.js"></script>
 ```

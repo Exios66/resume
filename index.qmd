@@ -202,7 +202,7 @@ Two pages, with a PDF download](resume.qmd){.explore-card}
 :::
 
 ::: {.actions}
-[Open the Owlcot terminal](emergence.qmd){.btn}
+[Enter the Museum of Emergence](emergence.qmd#museum){.btn .primary} [Open the Owlcot terminal](emergence.qmd){.btn}
 :::
 
 :::
