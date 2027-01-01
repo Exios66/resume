@@ -7,7 +7,7 @@
 // A view is a name from the list below or name:x,y,degrees,room,look (metres; room -1 is the hall; look above 0 is down). Without
 // any, the hall's are taken. Give --root another checkout to photograph it from the same places, for a before and an after.
 // --swatches swaps the hall's own stonework for one turned piece and one slab of every library material, beside the old
-// brass and stone, in the hall's light. Each line of output is JSON: draw calls, corners drawn, megabytes of geometry sent
+// brass and stone, in the hall's light. Each line of output is JSON: how high the eye is, draw calls, corners drawn, megabytes of geometry sent
 // to the card since the start, milliseconds for a frame (compare these only between runs on one machine), and any WebGL error.
 // Firefox draws WebGL only with a display: on a server run it under xvfb-run with --headed.
 "use strict";
@@ -15,25 +15,22 @@ const fs = require("node:fs");
 const http = require("node:http");
 const path = require("node:path");
 const { parseArgs } = require("node:util");
-const playwright = require("playwright");
 
-const { values: given, positionals } = parseArgs({ allowPositionals:true, options:{
-  root:{ type:"string", default:path.resolve(__dirname,"../..") }, out:{ type:"string", default:".10x/evidence/museum-views" },
-  size:{ type:"string", default:"1280x800" }, dpr:{ type:"string", default:"1" }, quality:{ type:"string", default:"uhd" },
-  browser:{ type:"string", default:"chromium" }, headed:{ type:"boolean", default:false }, swatches:{ type:"boolean", default:false }
-} });
 const places = {
   hall:[0,-4.5,0,-1,0], "hall-floor":[0,-1.9,0,-1,.75], "hall-plinth":[0,1.6,12,-1,.1], "hall-lift":[0,0,30,-1,0], "hall-up":[0,-4,0,-1,-.35],
   twin:[0,-5.5,0,0,0], flight:[0,-5.5,0,1,0], axon:[0,-5.5,0,2,0], tide:[0,-5.5,0,3,0], spiral:[0,-5.5,0,4,0], lattice:[0,-5.5,0,5,0],
-  garden:[0,-5.5,0,7,0], mailroom:[0,-5.5,0,8,0], gallery:[2.2,-3.9,-30,10,.62], swatches:[0,-2.3,0,-1,.40]
+  garden:[0,-5.5,0,7,0], mailroom:[0,-5.5,0,8,0], gallery:[3.8,-6.6,-30,10,.70], swatches:[0,-2.3,0,-1,.40]
 };
-const root = path.resolve(given.root), out = path.resolve(given.out), [width,height] = given.size.split("x").map(Number);
-const asked = given.swatches ? ["swatches"] : positionals.length ? positionals : Object.keys(places).filter(name => name.startsWith("hall"));
-const views = asked.map(text => {
-  const [name,own] = text.split(":"), at = own ? own.split(",").map(Number) : places[name];
-  if (!at || at.length !== 5 || at.some(Number.isNaN) || /[^\w-]/.test(name)) throw new Error("No such view: "+text);
-  return { name, at };
-});
+// The views asked for, as { name, at }: names from the list, places spelled out, or the hall's own when nothing is asked.
+function readViews(asked, swatches = false) {
+  const names = swatches ? ["swatches"] : asked.length ? asked : Object.keys(places).filter(name => name.startsWith("hall"));
+  return names.map(text => {
+    const [name,own] = text.split(":"), at = own ? own.split(",").map(Number) : Object.hasOwn(places,name) && places[name];
+    if (!at || at.length !== 5 || at.some(Number.isNaN) || !/^[\w-]+$/.test(name)) throw new Error("No such view: "+text);
+    return { name, at };
+  });
+}
+module.exports = { places, readViews, tally };
 
 const swatches = `import { made, library } from "./materials.js";
 import { turned, rounded } from "./joinery.js";
@@ -45,20 +42,8 @@ export function hallwork(kit) {
     kit.box(x,.45,.42,.52,.05,.84,m);
   });
 }`;
-const types = { ".js":"text/javascript", ".webp":"image/webp" };
-const page = `<!doctype html><body class="rotunda" style="margin:0"><select class="quality" style="display:none"><option value="${given.quality === "auto" ? "auto" : "uhd"}"></option></select>
-<canvas style="display:block;width:${width}px;height:${height}px"></canvas>`;
-const server = http.createServer((request, response) => {
-  const name = path.normalize(new URL(request.url,"http://localhost").pathname), file = path.join(root,name);
-  if (name === "/") return response.setHeader("Content-Type","text/html").end(page);
-  if (given.swatches && name.endsWith("/hallwork.js")) return response.setHeader("Content-Type","text/javascript").end(swatches);
-  if (!file.startsWith(path.join(root,"assets")+path.sep) || !fs.existsSync(file)) return response.writeHead(404).end();
-  response.setHeader("Content-Type",types[path.extname(file)] || "application/octet-stream");
-  fs.createReadStream(file).pipe(response);
-});
-
 // The runs of the three studies, centred as scope.js centres them, for the rooms whose sculptures are made of them.
-function portraits() {
+function portraits(root) {
   const models = require(path.join(root,"assets/js/emergence.js"));
   return [[4,2,3],[2,4,3],[2,3,4]].map((axes,i) => {
     const paths = models.runs(i).map(run => Array.from(run,p => Array.from(p)));
@@ -67,43 +52,69 @@ function portraits() {
   });
 }
 
-// Runs in the page, once: starts the walk and counts what it asks of the card.
+// Counts what is asked of the card from here on, over the prototype of its context. An instanced mesh counts once for each copy.
+function tally(own, cost) {
+  const sent = own.bufferData;
+  own.bufferData = function (...a) { cost.bytes += a[1]?.byteLength ?? (+a[1] || 0); return sent.apply(this,a); };
+  for (const [name,count,copies] of [["drawArrays",2],["drawElements",1],["drawArraysInstanced",2,3],["drawElementsInstanced",1,4]]) {
+    const asked = own[name];
+    own[name] = function (...a) { cost.draws++; cost.corners += a[count]*(copies ? a[copies] : 1); return asked.apply(this,a); };
+  }
+}
+// Runs in the page, once: starts the walk.
 async function open(portraits) {
   const canvas = document.querySelector("canvas"), { renderer } = await import("/assets/emergence/walk.js");
-  const clear = Object.assign(document.createElement("canvas"),{ width:1, height:1 }), cost = window.cost = { draws:0, corners:0, bytes:0 };
-  const own = WebGL2RenderingContext.prototype, sent = own.bufferData;
-  own.bufferData = function (...a) { cost.bytes += a[1]?.byteLength ?? (+a[1] || 0); return sent.apply(this,a); };
-  for (const [name,count] of [["drawArrays",2],["drawElements",1],["drawArraysInstanced",2],["drawElementsInstanced",1]]) {
-    const asked = own[name];
-    own[name] = function (...a) { cost.draws++; cost.corners += a[count]; return asked.apply(this,a); };
-  }
+  const clear = Object.assign(document.createElement("canvas"),{ width:1, height:1 });
+  window.tally(WebGL2RenderingContext.prototype,window.cost = { draws:0, corners:0, bytes:0 });
   window.draw = await renderer(canvas,Array(7).fill(clear),i => portraits[i],new AbortController().signal);
 }
 // Draws one view twice, the gallery upstairs with its own mesh fetched before: the first frame loads the room, and the second is counted.
 async function shoot([x, y, degrees, room, look]) {
+  const { standing } = await import("/assets/emergence/aquarium.js"), { lift } = await import("/assets/emergence/lift.js");
+  // The gallery is a storey up.
+  const eye = room === 10 ? standing+lift.up : standing;
   if (room === 10 && !window.raised) { window.draw.raise(await import("/assets/emergence/upper.js")); window.raised = true; }
   const canvas = document.querySelector("canvas"), gl = canvas.getContext("webgl2"), cost = window.cost, dot = new Uint8Array(4);
-  const frame = () => { window.draw(x,y,degrees*Math.PI/180,room,1,false,0,false,look); gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,dot); };
+  const frame = () => { window.draw(x,y,degrees*Math.PI/180,room,1,false,0,false,look,eye); gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,dot); };
   frame();
   cost.draws = cost.corners = 0;
   const start = performance.now();
   frame();
   const ms = Math.round(performance.now()-start);
-  return { draws:cost.draws, corners:cost.corners, megabytes:+(cost.bytes/1e6).toFixed(2), ms, error:gl.getError(), picture:canvas.toDataURL("image/png"), pixels:[canvas.width,canvas.height] };
+  return { eye:window.draw.view.eye, draws:cost.draws, corners:cost.corners, megabytes:+(cost.bytes/1e6).toFixed(2), ms, error:gl.getError(), picture:canvas.toDataURL("image/png"), pixels:[canvas.width,canvas.height] };
 }
 
-(async () => {
+async function main() {
+  const { values: given, positionals } = parseArgs({ allowPositionals:true, options:{
+    root:{ type:"string", default:path.resolve(__dirname,"../..") }, out:{ type:"string", default:".10x/evidence/museum-views" },
+    size:{ type:"string", default:"1280x800" }, dpr:{ type:"string", default:"1" }, quality:{ type:"string", default:"uhd" },
+    browser:{ type:"string", default:"chromium" }, headed:{ type:"boolean", default:false }, swatches:{ type:"boolean", default:false }
+  } });
+  const root = path.resolve(given.root), out = path.resolve(given.out), [width,height] = given.size.split("x").map(Number);
+  const views = readViews(positionals,given.swatches);
+  const types = { ".js":"text/javascript", ".webp":"image/webp" };
+  const page = `<!doctype html><body class="rotunda" style="margin:0"><select class="quality" style="display:none"><option value="${given.quality === "auto" ? "auto" : "uhd"}"></option></select>
+  <canvas style="display:block;width:${width}px;height:${height}px"></canvas>`;
+  const server = http.createServer((request, response) => {
+    const name = path.normalize(new URL(request.url,"http://localhost").pathname), file = path.join(root,name);
+    if (name === "/") return response.setHeader("Content-Type","text/html").end(page);
+    if (given.swatches && name.endsWith("/hallwork.js")) return response.setHeader("Content-Type","text/javascript").end(swatches);
+    if (!file.startsWith(path.join(root,"assets")+path.sep) || !fs.existsSync(file)) return response.writeHead(404).end();
+    response.setHeader("Content-Type",types[path.extname(file)] || "application/octet-stream");
+    fs.createReadStream(file).pipe(response);
+  });
   fs.mkdirSync(out,{ recursive:true });
+  const engine = require("playwright")[given.browser];
+  if (!engine?.launch) throw new Error("No such browser: "+given.browser);
   await new Promise(done => server.listen(0,"127.0.0.1",done));
-  const engine = playwright[given.browser];
-  if (!engine) throw new Error("No such browser: "+given.browser);
   const browser = await engine.launch({ headless:!given.headed, firefoxUserPrefs:{ "webgl.force-enabled":true }, args:given.browser === "chromium" ? ["--use-angle=swiftshader","--enable-unsafe-swiftshader"] : [] });
   let failed = false;
   try {
     const tab = await browser.newPage({ viewport:{ width, height }, deviceScaleFactor:+given.dpr });
     tab.on("pageerror",error => { failed = true; console.error(error.message); });
     await tab.goto(`http://127.0.0.1:${server.address().port}/`);
-    await tab.evaluate(open,portraits());
+    await tab.addScriptTag({ content:`window.tally=${tally}` });
+    await tab.evaluate(open,portraits(root));
     for (const { name, at } of views) {
       const { picture, ...told } = await tab.evaluate(shoot,at);
       fs.writeFileSync(path.join(out,name+".png"),Buffer.from(picture.split(",")[1],"base64"));
@@ -112,4 +123,5 @@ async function shoot([x, y, degrees, room, look]) {
     }
   } finally { await browser.close(); server.close(); }
   if (failed) process.exitCode = 1;
-})().catch(error => { console.error(error); server.close(); process.exitCode = 1; });
+}
+if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });

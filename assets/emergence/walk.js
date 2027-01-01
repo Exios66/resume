@@ -507,11 +507,12 @@ void main() {
   if (material>=256) {
     // The plinths are turned (hallwork.js): they are lit as round though they are built of flats, and their grain runs
     // round them. It closes at the back, toward the mural.
-    float bay=round(atan(world.x,world.y)/1.0471976)*1.0471976;
-    vec2 front=-vec2(sin(bay),cos(bay)), away=world.xy+5.4*front;
+    // The bays are counted from 0 to 5, so that the south one is the same on both sides of the turn's end.
+    float bay=mod(round(atan(world.x,world.y)/1.0471976),6.), turn=bay*1.0471976;
+    vec2 front=-vec2(sin(turn),cos(turn)), away=world.xy+5.4*front;
     if (dot(away,away)<2.6) {
       n.xy=normalize(away+1e-6)*length(n.xy)*sign(dot(away,n.xy));
-      if (side.z<.9) p=vec2(1.25*atan(front.x*away.y-front.y*away.x,dot(front,away)),world.z)+2.3*float(int(round(bay*3.)));
+      if (side.z<.9) p=vec2(1.25*atan(front.x*away.y-front.y*away.x,dot(front,away)),world.z)+2.3*bay;
     }
   }
 #endif

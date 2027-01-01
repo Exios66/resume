@@ -18,8 +18,8 @@ export const palette = [
 //   colour: the ground of it. vein: what runs through it. scale: how many metres one tile of the grain covers.
 //   sheen: how tight its highlight is, and how strong. relief: how far the grain tilts the light. metal: whether it mirrors the room.
 export const library = {
-  verde:   { colour:[.050,.185,.145], vein:[.55,.74,.62], scale:1.9, sheen:[52,.42], relief:.10, metal:false },
-  ivory:   { colour:[.800,.715,.585], vein:[.52,.41,.29], scale:1.3, sheen:[20,.16], relief:.34, metal:false },
+  verde:   { colour:[.045,.200,.145], vein:[.66,.86,.70], scale:1.9, sheen:[52,.42], relief:.10, metal:false },
+  ivory:   { colour:[.890,.735,.560], vein:[.52,.37,.23], scale:1.3, sheen:[20,.16], relief:.34, metal:false },
   bronze:  { colour:[.640,.400,.190], vein:[.20,.40,.34], scale:.95, sheen:[36,.55], relief:.16, metal:true },
   grille:  { colour:[.640,.400,.190], vein:[.010,.016,.024], scale:.80, sheen:[36,.40], relief:.90, metal:true }
 };
@@ -68,7 +68,7 @@ vec3 quarried(int id, int cut, vec2 p, vec3 side, float wide, inout vec3 n) {
   if (id==VERDE) {
     // Serpentine: dark cloud on cloud, and pale veins at two scales that break and join.
     base*=.55+.95*broad.r*(.6+.4*grain.g);
-    base=mix(base,vein,clamp(broad.a*.80+grain.a*.30*broad.g,0.,1.)*.62);
+    base=mix(base,vein,clamp(broad.a*1.05+grain.a*.35*broad.g,0.,1.)*.72);
     n=relief(n,side,q,how.x,vec4(0.,0.,.2,.8),how.w,wide);
   } else if (id==IVORY) {
     // Travertine lies in beds, and water has left rows of small holes along them, filled and honed.

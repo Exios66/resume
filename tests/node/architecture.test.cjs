@@ -71,6 +71,13 @@ test("the words in the floor are made of letters that exist, and every stroke st
   assert(welcome.toUpperCase().startsWith(medallion.words.replace(/ · $/,"")+"."));
   const every = kit(), letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ·";
   around(letters,{ ring:2, tall:.1, bold:.01, z:0, material:1 },every);
+  // Every letter is drawn.
+  for (const letter of letters) {
+    const one = kit();
+    around(letter,{ ring:2, tall:.1, bold:.01, z:0, material:1 },one);
+    assert(one.tris.length>0,"nothing drawn for "+letter);
+  }
+  assert(every.tris.length>letters.length);
   for (const [a,b,c] of every.tris) for (const [x,y] of [a,b,c]) {
     assert(Number.isFinite(x+y));
     assert(hypot(x,y)>1.88 && hypot(x,y)<2.02,"no stroke strays from the line");
@@ -106,6 +113,9 @@ test("the plinths cover the blocks in the hall's mesh, and a visitor cannot walk
   assert(held>6*50,"found the blocks: "+held);
   const reaches = max(...outline.map(([r]) => r));
   for (const bay of bays.slice(0,6)) assert(reaches<bay.clear-.2,"the foot of a plinth is "+reaches+" m out");
+  // The shader counts the bays from 0 to 5. An angle ends at half a turn, in the middle of the south plinth, and so would its stone.
+  const walk = readFileSync(path.join(ROOT,"assets/emergence/walk.js"),"utf8"), [,counted] = walk.match(/float bay=(.+?), turn=bay/);
+  assert.equal(counted,"mod(round(atan(world.x,world.y)/1.0471976),6.)");
   // The exhibits stand where they stood.
   assert(outline.at(-1)[0]===0 && abs(outline.at(-1)[1]-1.2)<=.006);
   // Everything a visitor can walk over is flush: let in below the floor's brass, and mirrored with the floor.
@@ -127,5 +137,33 @@ test("the hall's mesh has room left: its corners are counted in 16 bits", async 
   const held = new Set();
   for (let i=0;i<added.length;i+=4) held.add(added.slice(i,i+4).join());
   const own = readFileSync(path.join(ROOT,"assets/emergence/rotunda.bin")).readUInt32LE(0);
+  assert(own>20000 && held.size>20000,`${own} of its own, ${held.size} added`);
   assert(own+held.size<56000,own+held.size+" of 65536 corners");
+});
+
+test("the museum's camera knows its views, and refuses one it cannot place", () => {
+  const { places, readViews } = require("../../scripts/hillclimb/museum-views.cjs");
+  const names = readViews([]).map(view => view.name);
+  assert(names.length>=5 && names.every(name => name.startsWith("hall")),names.join());
+  assert.deepEqual(readViews(["garden"]),[{ name:"garden", at:places.garden }]);
+  assert.deepEqual(readViews(["desk:1,-2.5,90,8,.3"]),[{ name:"desk", at:[1,-2.5,90,8,.3] }]);
+  assert.deepEqual(readViews(["garden"],true).map(view => view.name),["swatches"]);
+  // A name becomes a file's name, so it holds nothing but letters, digits, _ and -.
+  for (const wrong of ["nowhere","toString","desk:1,2","desk:1,2,x,4,5","../desk:0,0,0,-1,0",":0,0,0,-1,0"]) assert.throws(() => readViews([wrong]),/No such view/,wrong);
+});
+
+test("the museum's camera counts every copy of an instanced mesh", () => {
+  const { tally } = require("../../scripts/hillclimb/museum-views.cjs");
+  const calls = [], card = Object.fromEntries(["bufferData","drawArrays","drawElements","drawArraysInstanced","drawElementsInstanced"].map(name => [name,(...a) => calls.push([name,...a])]));
+  const cost = { draws:0, corners:0, bytes:0 };
+  tally(card,cost);
+  const asked = (name, ...a) => { cost.corners = 0; card[name](...a); return cost.corners; };
+  assert.equal(asked("drawArrays",4,0,300),300);
+  assert.equal(asked("drawElements",4,300,5123,0),300);
+  for (const copies of [1,12]) {
+    assert.equal(asked("drawArraysInstanced",4,0,300,copies),300*copies);
+    assert.equal(asked("drawElementsInstanced",4,300,5123,0,copies),300*copies);
+  }
+  card.bufferData(1,new Uint8Array(64),2);
+  assert.deepEqual([cost.draws,cost.bytes,calls.length],[6,64,7]);
 });
