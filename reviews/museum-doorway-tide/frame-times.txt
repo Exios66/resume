@@ -1,0 +1,15 @@
+Time to draw a frame in the Tide hall, 480 x 300 on a software renderer. The parent (#304) is timed twice, as a control.
+25 rounds, the trees in a shuffled order; medians. Measured on b4f04c15.
+
+tide     parent   83.2 ms 0.0%
+tide     head     83.7 ms 0.6%
+tide     again    82.4 ms -1.0%
+arrival  parent   81.3 ms 0.0%
+arrival  head     84.6 ms 4.1%
+arrival  again    81.7 ms 0.5%
+door     parent   56.2 ms 0.0%
+door     head     56.5 ms 0.5%
+door     again    56.6 ms 0.7%
+apron    parent   89.7 ms 0.0%
+apron    head     93.9 ms 4.7%
+apron    again    89.7 ms 0.0%
