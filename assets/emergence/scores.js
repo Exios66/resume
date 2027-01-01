@@ -10,6 +10,8 @@
 //   gallery   the hall from above: its open fifth, wider and higher, and the lift's own sounds.
 //   planetarium  a clear, still night under a dome. Glass notes far apart, one pitch to each layer of the sky.
 //   mirrors   a long hall by moonlight. Low, soft pairs: a note, and a little later its reflection from the other side.
+//   lower     brick vaults under the hall, after the builders have gone home. Low, slow chords, a few notes on an old piano,
+//             and somewhere in a bay a mallet put to a peg.
 //   sorting   a post office lobby in the 1930s. A vibraphone, a clock, paper and brass.
 // Every room keeps to notes that sit with the hall's open fifth on A, so a door can be crossed in the middle of a phrase,
 // and no two are tuned alike: the thumb piano once had the garden's own five notes.
@@ -19,7 +21,7 @@ import { pool, drips, bells as ringing, desk } from "./poolroom.js";
 const { random, sin, exp, floor, min, max, abs, hypot } = Math;
 
 // The rooms by the number the walk gives them. Anywhere else is the hall.
-export const spaces = ["orbits","flight","grove","tide","pavilion","lattice","aquarium","garden","sorting","waves","gallery","planetarium","mirrors"];
+export const spaces = ["orbits","flight","grove","tide","pavilion","lattice","aquarium","garden","sorting","waves","gallery","planetarium","mirrors","lower"];
 export const spaceOf = room => spaces[room] ?? "hall";
 const pick = list => list[random()*list.length|0];
 
@@ -80,15 +82,28 @@ export function scores({ poolAudio, touch, gain, filter, loop, tone, sway, note,
     if (size > .5 && random() < .45) lap(to, at+.55+.35*random(), size*.5);
   };
 
-  let beats = 0, turn = 0, burst = 0, chord = 0, tide = 0, card = 0, tock = 0, steps;
+  let beats = 0, turn = 0, burst = 0, chord = 0, tide = 0, card = 0, tock = 0, phrase = 0, steps;
   const bells = [494,415,554,370,330,415,494,277];
   const field = [[147,220,277,330,370],[123.5,185,220,277,330],[98,147,185,247,370],[110,165,247,277,330]];
   const spikes = [165,196,220,277,330,370,440,494,554,659];
   const sea = [[147,220,330],[131,196,330],[98,147,247],[110,165,262]];
   const strings = [82.4,110,123.5,138.6,165,208,247,277,330,415,494,554,622];
   const tiles = [247,277,311,370,415,494,370,554];
+  const under = [[123.5,185,146.8,196],[164.8,146.8,123.5],[92.5,146.8,185,164.8],[196,185,146.8]];
   let lastTouch = -Infinity;
   const lobby = [[87.3,131,220,330,392],[73.4,147,220,262,349],[98,147,233,349,440],[65.4,131,233,294,392]];
+
+  // The lift is heard alike on the two floors it leaves the hall for.
+  const cab = [
+    // The lift: a soft clunk, then a low hum that rises with the cab and settles.
+    { cue:"lift", echo:.3, build() {}, event(to, at) {
+      note(to, at, 150, 96, .14, .020, .010); note(to, at+1.05, 128, 90, .12, .014, .010);
+      note(to, at+1.1, 73, 98, 4.6, .016, 1.4); note(to, at+4.6, 98, 73, 4.6, .016, 1.6);
+      note(to, at+1.3, 147, 196, 4.4, .0045, 1.6);
+    } },
+    // It has arrived: two notes on a small wooden bar.
+    { cue:"arrive", echo:.7, build() {}, event(to, at) { note(to, at, 440, 439, .9, .012, .008); note(to, at+.34, 329.6, 329, 1.3, .012, .008); } }
+  ];
 
   return {
     orbits: {
@@ -238,14 +253,7 @@ export function scores({ poolAudio, touch, gain, filter, loop, tone, sway, note,
       },
       sources: [
         slow({ notes:[[110,164.8,277.2,329.6],[82.4,130.8,220,329.6],[87.3,130.8,220,261.6],[110,164.8,261.6,329.6]], level:.015, every:[14,14], open:700 }),
-        // The lift: a soft clunk, then a low hum that rises with the cab and settles.
-        { cue:"lift", echo:.3, build() {}, event(to, at) {
-          note(to, at, 150, 96, .14, .020, .010); note(to, at+1.05, 128, 90, .12, .014, .010);
-          note(to, at+1.1, 73, 98, 4.6, .016, 1.4); note(to, at+4.6, 98, 73, 4.6, .016, 1.6);
-          note(to, at+1.3, 147, 196, 4.4, .0045, 1.6);
-        } },
-        // It has arrived: two notes on a small wooden bar.
-        { cue:"arrive", echo:.7, build() {}, event(to, at) { note(to, at, 440, 439, .9, .012, .008); note(to, at+.34, 329.6, 329, 1.3, .012, .008); } }
+        ...cab
       ]
     },
     planetarium: {
@@ -294,6 +302,24 @@ export function scores({ poolAudio, touch, gain, filter, loop, tone, sway, note,
           [138.6,185,277.2].forEach((f, i) => note(this.sides[0], at+i*.34, f, f*.999, 1.8, .015-.003*i, .08));
           [138.6,185].forEach((f, i) => note(this.sides[1], at+1.5+i*.34, f, f*.999, 2.2, .012-.002*i, .10));
         } }
+      ]
+    },
+    lower: {
+      level:.95,
+      send:.55,
+      build(out) { depth(out, 120, .012, .034); },
+      sources: [
+        slow({ notes:[[61.7,92.5,146.8,196],[82.4,123.5,146.8,185],[73.4,92.5,146.8,196],[82.4,123.5,164.8,196]], level:.016, every:[17,17], open:460, rise:6, stay:4, fall:9 }),
+        // A few notes on a piano that is waiting for its hall, always low and never in a hurry.
+        { every:[9,15], echo:.7, build(to) { this.sides = [aside(to,-.35), aside(to,.35)]; }, event(to, at) {
+          const song = under[phrase++%under.length];
+          song.forEach((f, k) => strike(this.sides[k%2], at+k*1.15+(k===2 ? .3 : 0), "keys", f, .011-.0012*k));
+        } },
+        // A mallet and a peg, in one bay and then in another: two or three soft knocks of wood on wood.
+        { at:[[-6.9,4.4],[7.4,3.1]], reach:5, level:.7, every:[13,29], echo:.8, build() {}, event(to, at) {
+          for (let k = 0, n = 2+random()*2|0; k < n; k++) note(to, at+k*.46, 186+12*random(), 148, .10, .011-.002*k, .006);
+        } },
+        ...cab
       ]
     },
     waves: {

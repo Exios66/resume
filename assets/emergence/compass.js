@@ -12,6 +12,7 @@ import { anthill } from "./anthill.js";
 import { lift, ring } from "./lift.js";
 import { room as sky, projector, desk as controls, seats } from "./planetarium.js";
 import { hall as mirrored, bays as glasses, side, ends, figure, plinths, seats as settles } from "./mirrors.js";
+import { cellar, bay as den, arch, sites } from "./undercroft.js";
 import { hall as baths, pool, alcoves as nooks, piers, pierRadius, desk as station, outOf } from "./poolroom.js";
 
 const gold="#ffdb94", jade="#207067", path="#bbd0ce";
@@ -36,13 +37,15 @@ const views={
   11:{ zoom:18, middle:0, shift:0, draw:skyPlan,
     route:routes[11] },
   12:{ zoom:18, middle:0, shift:0, draw:mirrorPlan,
-    route:routes[12] }
+    route:routes[12] },
+  13:{ zoom:13, middle:3.4, shift:0, draw:cellarPlan,
+    route:routes[13] }
 };
 const viewOf=room=>room<0 ? views.hall : views[room] ?? views.room;
 
 // Where a visitor stands and what lies round them, in words.
 function situation(room,x,y,angle) {
-  const hall=room<0 || room===10, bearing=bearings[(Math.round(angle*4/Math.PI)%8+8)%8], offset=Math.round(Math.abs(x));
+  const hall=room<0 || room===10 || room===13, bearing=bearings[(Math.round(angle*4/Math.PI)%8+8)%8], offset=Math.round(Math.abs(x));
   const position=offset ? offset+" m "+(x<0?"west":"east")+" of centre" : "centred";
   const along=Math.round(hall?Math.abs(y):y+5.86)+" m "+(hall && y<0?"south":"north")+" of "+(hall?"the centre":"the entrance");
   return position+", "+along+", facing "+bearing+". "+viewOf(room).route;
@@ -128,6 +131,24 @@ function hallPlan({ disc, label, large, book, room }) {
     disc(u,v,own?(large?23:25):14,"#0b2334"); disc(u,v,large?5:own?9:7,gold);
     if(large) label(spaces[to][0],u,v-(own?1.75:1.05));
   });
+}
+
+// The lower level: a fan of brick round the lift, with a hall being built behind each of its four barriers.
+function cellarPlan({ g, zoom, X, Y, disc, label, large }) {
+  const corner=cellar.wall/Math.cos(cellar.eighth);
+  for(const { turn } of sites) {
+    g.save(); g.translate(X(0),Y(0)); g.rotate(turn);
+    const from=cellar.wall+arch.thick, slab=(w,a,b,c) => { g.fillStyle=c; g.fillRect(-w*zoom,-b*zoom,2*w*zoom,(b-a)*zoom); };
+    slab(den.half,from,from+den.deep,"#4a3038"); slab(arch.half,cellar.wall-.2,from+.1,"#4a3038");
+    g.restore();
+  }
+  g.beginPath(); g.moveTo(X(-cellar.wall),Y(cellar.south));
+  for(let k=-2;k<3;k++) g.lineTo(X(corner*Math.sin(k*Math.PI/4)),Y(corner*Math.cos(k*Math.PI/4)));
+  g.lineTo(X(cellar.wall),Y(cellar.south)); g.fillStyle=path; g.fill();
+  // A barrier across each, red as it stands there.
+  for(const { turn } of sites) { g.save(); g.translate(X(0),Y(0)); g.rotate(turn); g.fillStyle="#c23b34"; g.fillRect(-arch.half*zoom,-(cellar.wall-.05)*zoom,2*arch.half*zoom,.3*zoom); g.restore(); }
+  disc(0,0,.95*zoom,"#6b3b1e"); disc(0,0,.7*zoom,gold);
+  if(large) sites.forEach(({ turn },k) => label(["Ledger","Car","Town","Casino"][k],8.8*Math.sin(turn),8.8*Math.cos(turn),13));
 }
 
 function mailroomPlan({ zoom, disc, rect, label, large }) {

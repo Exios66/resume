@@ -121,6 +121,8 @@ Only a change to the architecture needs Blender. The normal site build uses the 
 | `reader.js` | the reading panel: a project's own page, or a study's notes, beside its exhibit |
 | `lectern.js`, `guestbook.js`, `guestbook-rules.js`, `room-marks.js` | the lectern in the hall, the guest book on it, the mark each room adds to a signature, and what may be written there (kept by `scripts/guestbook/`, see its README) |
 | `mailroom.js` | the sorting hall: its letters, pigeonholes, tree and desk, and the chute in the hall |
+| `undercroft.js`, `worksites.js`, `siteboards.js` | the lower level under the hall: its plan, its words and the Loss Ledger's worked example; the four halls being built there, one to a project (the ledger's columns, the car under its sheet, the island's model, the casino's sign and slot machine); what is printed on their boards |
+| `cellar.js`, `lowerroom.js` | how the lower level is drawn (brick vaults, lamps and the shadows they cast, the lift's own shaft), and what a visitor does there. Both load the first time somebody takes the lift down |
 | `mailpieces.js`, `cases.js`, `review.js` | what the sorting hall shows of its project: the wall plates, the reading case, the safe and the lens; the six made-up papers on the review desk; the dialog in which a visitor decides them |
 | `mailscreen.js`, `mailshell.js` | the monitor on the review desk and what it shows while nobody uses it; the terminal it runs, which is Mailroom Reloaded's look and boot, with commands about the mailroom, round the guide in `terminal.js` |
 | `panels.js` | the panel in each of the Flight deck, the Tide hall and the lattice, which draws one result of its project |

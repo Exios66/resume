@@ -140,6 +140,11 @@ def boarding(x, y):
     return aside < .35 and 2.9 < out < 4.97
 
 
+def leaving_the_lift(x, y):
+    """On the lower level, on the way between the cab and the floor before it."""
+    return abs(x) < .35 and -.2 < y < 2.06
+
+
 def by_the_computer(x, y):
     """Inside the space the computer's desk takes up, with room for the visitor's shoulders."""
     turn, dx, dy = math.atan2(.62, -.785), x + 2.55, y + 1.75
@@ -158,6 +163,10 @@ def walkable(space, x, y):
         aside, out = by_the_lift(x, y)
         return (7.36 < math.hypot(x, y) < 9.86 and all(math.hypot(x - u, y - v) >= .77 for u, v in BRONZES)
                 or aside < .31 and 4.69 < out < 7.56)
+    if space == 13:
+        # A fan of brick round the lift: a straight wall behind it, and one for each of the seven other ways to look.
+        inside = all(x * math.sin(k * math.pi / 4 + math.pi / 8) + y * math.cos(k * math.pi / 4 + math.pi / 8) < 5.66 for k in range(8))
+        return inside and y > -.81 and math.hypot(x, y) > 1.27 or leaving_the_lift(x, y)
     if space == 11:
         return .97 < math.hypot(x, y) < 6.06 and not (abs(x) < 1.01 and abs(y + 2.42) < .54)
     if space == 12:
@@ -261,6 +270,8 @@ def entry_points(space):
         return [LIFT, (8.2 * .5, 8.2 * math.cos(math.pi / 6)), (8.9, 0), (-8.9, 0)]
     if space == 11:
         return [(0, -4), (0, -5.8)]
+    if space == 13:       # in the cab, and out of it
+        return [(.045, -.13), (0, 2.05), LIFT]      # the last: the hall is what one sees at first
     if space == 12:
         return [(0, -2.7), (0, -5.8)]
     if space >= 0:
@@ -270,7 +281,7 @@ def entry_points(space):
 
 COMMANDS = ["museum", "ls", "help", "math", "rotate 45", "rotate 999", "open neuron", "open lorenz",
             "open nothing", "", "   ", "museum now", "<b>x</b>", "museum", "logout"]
-QUESTIONS = ["map", "help", "3", "about garden", "go 6", "go wave room", "go hall", "go", "read ant", "read aquarium", "hour neon", "hour", "hour never",
+QUESTIONS = ["map", "help", "3", "about garden", "go 6", "go wave room", "go hall", "go lower level", "go", "read ant", "read aquarium", "hour neon", "hour", "hour never",
              "sound", "clear", "exit", "a", "route", "kinds", "sorters", "hall", "studies", "neofetch", "theme green", "theme", "crt", "review", "search koi", "ant", "<b>x</b>", "nothing at all"]
 KEYS = ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]
 
@@ -289,7 +300,7 @@ STATE = """after => {
             audio: c.audio.map(a => a.state),
             riding: /^Going (up|down)$/.test(d?.querySelector('strong')?.textContent ?? ''),
             focusInClosed: !d?.open && !!d?.contains(document.activeElement),
-            visible: Object.fromEntries(['.login','.museum-entry','.walk','.enter-room','.aquarium','.garden','.waves','.upstairs','.plan',
+            visible: Object.fromEntries(['.login','.museum-entry','.walk','.enter-room','.aquarium','.garden','.waves','.upstairs','.below','.descend','.plan',
               '.guest-book','.approach','.gaze','.rest','.hud','.observe','.gallery-nav a','.sound','.sail','.species','.feed','.begin','.pause-reef','.quality','.leave','[data-walk="up"]']
               .map(s => [s, visible(s)])),
           };
@@ -437,7 +448,7 @@ class MuseumChaos:
             if seated and space == -1 and boarding(x, y):
                 seated = False                   # the step between the hall's floor and the cab goes by itself, at a walk
             if seated:                           # on a seat, or on the way down or up
-                if space not in (6, 8, 9, 10, 11, 12) or not (walkable(space, x, y) or on_seats(space, x, y)):
+                if space not in (6, 8, 9, 10, 11, 12, 13) or not (walkable(space, x, y) or on_seats(space, x, y)):
                     self.fail(f"a seated camera at ({x:.3f}, {y:.3f}) in space {space} is nowhere near a seat")
                 self._check_step(t, x, y, sitting=space)
                 self.sat = True
@@ -565,9 +576,9 @@ class MuseumChaos:
                               (2, "blur"), (2, "hide"), (1, "motion"), (3, "walkbutton"), (2, "settle")] + seen(
                 (4, "touchpad", '[data-walk="up"]'), (2, "species", ".species"), (2, ".feed", ".feed"), (2, ".gaze", ".gaze"), (4, ".rest", ".rest"), (1, ".hud", ".hud"),
                 (2, "nod", ".gaze"), (3, ".begin", ".begin"), (1, "pause", ".pause-reef"),
-                (1, ".upstairs", ".upstairs"), (2, ".enter-room", ".enter-room")) + ([(3, ".sail")] if state["space"] in (11, 12) else [])
+                (1, ".upstairs", ".upstairs"), (1, ".below", ".below"), (2, ".enter-room", ".enter-room"), (2, ".descend", ".descend")) + ([(3, ".sail")] if state["space"] in (11, 12) else [])
         return options + [(4, "hallkey"), (4, "halldrag"), (3, "hallclick"), (3, "plan")] + seen(
-            *((weight, name, name) for name, weight in ((".walk", 5), (".enter-room", 4), (".aquarium", 3), (".garden", 3), (".waves", 3), (".upstairs", 4), (".approach", 2))))
+            *((weight, name, name) for name, weight in ((".walk", 5), (".enter-room", 4), (".aquarium", 3), (".garden", 3), (".waves", 3), (".upstairs", 4), (".below", 4), (".approach", 2))))
 
     def act(self, state):
         self.eased = self.eased or not self.calm()
@@ -812,7 +823,7 @@ class MuseumChaos:
                     page.wait_for_timeout(300)
                 self.click(".museum-entry")
                 page.locator(".rotunda[open]").wait_for(timeout=5000)
-            doors = [d for d in (".walk", ".enter-room", ".aquarium", ".garden", ".waves", ".upstairs") if self.state()["visible"][d]]
+            doors = [d for d in (".walk", ".enter-room", ".aquarium", ".garden", ".waves", ".upstairs", ".below") if self.state()["visible"][d]]
             if not doors:
                 return
             door = self.rng.choice(doors)

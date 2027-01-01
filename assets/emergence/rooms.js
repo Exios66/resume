@@ -30,7 +30,8 @@ export const spaces = [
   ["Wave room", "A warm pool at rest. Sit down, touch the water, or see what the old computer knows."],
   ["The gallery", "Minds and machines. Can one neuron change a story? Try the planetarium. Can a machine guess how you feel? Try the hall of mirrors."],
   ["Planetarium", "Each star is a neuron. Choose one, then open Case study to see how steering changes a story."],
-  ["Hall of mirrors", "Two machines guessed how nervous 241 people feel when they speak. The further apart the two images in a mirror, the further out its guesses were."]
+  ["Hall of mirrors", "Two machines guessed how nervous 241 people feel when they speak. The further apart the two images in a mirror, the further out its guesses were."],
+  ["The lower level", "Four halls are being built down here, one for each of four projects. None is open yet, but you can look over the barriers."]
 ];
 // The way through each space that is more than one room deep, for its chart and for the museum's computers.
 export const routes = {
@@ -42,7 +43,8 @@ export const routes = {
   9:"A long pool lies ahead, with a walk all round it. Sit on its near edge over the steps, or on a bench in an alcove. The old computer stands to the left. It keeps the hour, and a guide to the museum.",
   10:"The gallery runs all the way round above the hall. The lift is at the northeast, the door to the planetarium at the east, and the door to the hall of mirrors at the west.",
   11:"The console stands before the star projector in the middle. Benches along the wall look up at the dome. The door behind leads back to the gallery.",
-  12:"A long hall leads north, with mirrors and benches on both sides. A wooden figure stands at its end before two tall mirrors. The door behind leads back to the gallery."
+  12:"A long hall leads north, with mirrors and benches on both sides. A wooden figure stands at its end before two tall mirrors. The door behind leads back to the gallery.",
+  13:"The lift stands in the middle of a round brick vault. From the left, the halls being built are Loss Ledger, the Telematics Risk Model, LLM Island and The Mandalay Bay."
 };
 
 // How far a visitor may walk in each of the first six: either side of the middle, and north of it.

@@ -83,7 +83,8 @@ css: assets/emergence/scope.css
       <button class="aquarium">Aquarium</button>
       <button class="garden">Garden</button>
       <button class="waves">Wave room</button>
-      <button class="upstairs">Upstairs</button>
+      <button class="upstairs">Up<span>stairs</span></button>
+      <button class="below">Down<span>stairs</span></button>
       <button class="plan" aria-pressed="false">Map</button>
       <button class="walk" aria-pressed="false">Free walk</button>
       <select class="quality" aria-label="Render quality" title="Auto adjusts detail while moving. UHD favors detail over frame rate.">
@@ -111,6 +112,7 @@ css: assets/emergence/scope.css
       </div>
       <button class="approach">Step closer</button>
       <button class="enter-room">Enter room</button>
+      <button class="descend" hidden>Go down</button>
       <a hidden>Case study</a>
       <button class="observe" hidden>Study notes</button>
       <button class="rest" hidden>Sit down</button>

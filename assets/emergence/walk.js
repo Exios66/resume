@@ -25,7 +25,7 @@ import { helm } from "./helm.js";
 import { anthill } from "./anthill.js";
 import { monitor, onMonitor } from "./mailscreen.js";
 import { tubePass, tubeSources, tubeLight } from "./tube.js";
-import { lift, liftPass, liftSources, hoisted, cabLight, galleryLight, byLift, journey } from "./lift.js";
+import { lift, liftPass, liftSources, hoisted, cabLight, galleryLight, liftWell, byLift, fromLift, journey, descent, parting as below } from "./lift.js";
 import { pool, desk, keyboard as keys, hours, wavePath, waveSeat, waveWay, waterAhead, ontoDesk, seatAhead, onWaveSeat, overlooks, sees, lapsBy, dripsBy, dripAt, drips, bellAt } from "./poolroom.js";
 import { carried, pigeonholes, letters, posted, post, mailroomPath, mailroomWay, chairBy, onChair, onDesk, seat as reviewSeat, gate, wall } from "./mailroom.js";
 import { cases } from "./cases.js";
@@ -361,6 +361,9 @@ void main() {
 #if PLAIN && (hall==0 || hall==4)
   // What the depth pass left out may not show either.
   if (undrawn(world,phase,material)) discard;
+#endif
+#if hall<0
+  ${liftWell}
 #endif
   if (material == 7) {
     color = texture(medal,uv);
@@ -1313,7 +1316,7 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
   const finish=finishPass(gl,scene);
   const swim=shoal(gl,scene), life=gardenLife(gl,scene), glaze=glassPass(gl,scene), crystal=chandelierPass(gl,scene), drift=motesPass(gl,scene), glows=lightsPass(gl,scene), waves=wavePass(gl), printed=printPass(gl,scene,{ 8:mailPrints, ...panelPrints },() => canvas.dispatchEvent(new Event("reprinted"))), tube=tubePass(gl,scene,{ 3:helm.tube, 5:anthill.tube, 8:monitor.tube }), cage=liftPass(gl,scene);
   // How the lift stands: its cab's height, and how far its doors are open, below and above. It waits downstairs, open.
-  const hoist=[0,1,0];
+  const hoist=[0,1,0,0];
   let upstairs=null;
   let meal, started=null;
   let picked=-1;
@@ -1367,7 +1370,7 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
     gl.uniform1f(at.clockTime,time);
     if (shot.hands) gl.uniform2f(at.wallClock,...shot.hands);
     gl.uniform1f(at.since,since);
-    if (at.hoist) gl.uniform3f(at.hoist,...hoist);
+    if (at.hoist) gl.uniform3f(at.hoist,...hoist.slice(0,3));
     if (lead) gl.uniform3fv(at.heads,lead);
     if (mail) { gl.uniform4fv(at.mail,mail); gl.uniform4fv(at.posted,filled); }
     if (planes) gl.uniform4fv(at.fleet,planes);
@@ -1564,7 +1567,7 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
     gl.viewport(0,0,w,h);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     drawScene(room,shot,target,auto);
-    if (target) finish.end({scale:shot.zoom,lift:shot.lift,eye:shot.camera,time,pools:room===7,polish:polish[room+1],floor:room===5 ? .02 : 0,deep,sea:room===6 && deep});
+    if (target) finish.end({scale:shot.zoom,lift:shot.lift,eye:shot.camera,time,pools:room===7,polish:polish[room+1]*(room<0 ? Math.max(0,Math.min(1,shot.camera[4]-.6)) : 1),floor:room===5 ? .02 : 0,deep,sea:room===6 && deep});
   }
   const draw = (x,y,angle,place,time,moving,elapsed,swimming,look=0,height=standing) => {
     if (!canvas.clientWidth || !canvas.clientHeight) return;
@@ -1926,12 +1929,13 @@ export function bufferSize(cw,ch,factor) {
 }
 // How much a floor mirrors when seen at a glancing angle: the rotunda first, then each space in order.
 const polish=[.62,.55,.5,.6,.16,.5,.62,.6,.10,.58,0,.62];
-// The rooms that open off the gallery upstairs. Each comes from files of its own, fetched the first time its door is used,
+// The rooms that open off the gallery upstairs, and the lower level. Each comes from files of its own, fetched the first time it is gone to,
 // and gives a visitor all that the walk needs to know of it: title, stop (where one arrives), buttons, path, seats, enter(),
 // tap() and reshaped(). Its picture is a pass that it gives to draw.furnish().
 const chambers={
   11:async (...given) => (await import("./starroom.js")).starroom(...given),
-  12:async (...given) => (await import("./mirrorroom.js")).mirrorroom(...given)
+  12:async (...given) => (await import("./mirrorroom.js")).mirrorroom(...given),
+  13:async (...given) => (await import("./lowerroom.js")).lowerroom(...given)
 };
 
 export async function createWalk(dialog, tiles, update, unavailable, portrait, signal) {
@@ -2442,7 +2446,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   // Whether a point on the picture lies in the doorway back to the hall.
   function onDoor(px,py,rect) {
-    if (room < 0 || room===10) return false;
+    if (room < 0 || room===10 || room===13) return false;
     const v = draw.view, [dx,dy,dz] = toward(px,py,rect);
     if (!throughDoor(room,v.x,v.y,dx,dy,dz,v.eye)) return false;
     // In the wave room a wall, a pier or the computer can stand in front of the door.
@@ -2480,17 +2484,17 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   const shared = (what, made) => coming[what] ??= made().finally(() => { delete coming[what]; });
   function prepare(destination) {
     let late;
-    const tooLate = new Promise((_,fail) => { late = setTimeout(() => fail(Error("The rooms upstairs did not come in time")),30000); });
+    const tooLate = new Promise((_,fail) => { late = setTimeout(() => fail(Error("The rooms by the lift did not come in time")),30000); });
     return Promise.race([furnished(destination),tooLate]).finally(() => clearTimeout(late));
   }
   async function furnished(destination) {
-    if (destination>=10 && !upper) await shared("gallery",async () => {
+    if (destination>=10 && destination<13 && !upper) await shared("gallery",async () => {
       const made = await import("./upper.js");
       if (!life.signal.aborted) { draw.raise(made); upper = made; }
     });
     if (chambers[destination] && !opened[destination]) await shared(destination,async () => {
       const made = await chambers[destination](draw,{ time:() => time, still:() => paused, here:() => active && room===destination, sing, paint:() => { if (paused) paint(); else start(); },
-        lookUp(to) { if (paused) tilt(to); else aim = to; }, horizon, space, go,
+        lookUp(to) { if (paused) tilt(to); else aim = to; }, horizon, space, go, ride:() => takeLift(),
         rename(button,words) { ({ play, feed, sail, identify })[button].textContent = words; },
         say(name,note,story) {
           label(opened[destination].title,name,note);
@@ -2536,8 +2540,18 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   // Sounds made on the way belong upstairs, whose air is let in as the page takes the new floor in.
   const chime = name => queueMicrotask(() => sing(name));
-  // To the lift from wherever the visitor is on this floor, and into it.
-  function takeLift() {
+  // Where a rider stands in the cab, as the lower level is measured: a step back from its middle, where the seams of the brick
+  // all meet and would lie edge on to the eye.
+  const rider = [.045,-.13];
+  // The lower level is measured from the lift itself, and the hall from its own middle.
+  function measured(down) {
+    [x,y] = down ? fromLift(x,y) : byLift(x,y+lift.r);
+    if (down) y -= lift.r;
+    angle += down ? -lift.turn : lift.turn;
+  }
+  // To the lift from wherever the visitor is on this floor, and into it. down: from the hall to the lower level.
+  function takeLift(down) {
+    if (room===13 || down) return takeDown(room===13);
     if (trip || goal?.aboard) return;
     const up = room<0, call = expected = { told:!upper }, wait = up ? lift.stand : 8.45, [u,v] = byLift(0,wait), face = up ? lift.turn : lift.turn+Math.PI;
     if (call.told) label("The lift","On its way","It will be here in a moment.");
@@ -2556,34 +2570,89 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       label("The lift","It is not running","The gallery did not load. Check the connection, then try again.");
     });
   }
+  // The same between the hall and the lower level.
+  function takeDown(up) {
+    if (trip || goal?.aboard) return;
+    const call = expected = { told:!up && !opened[13] }, wait = 2.05, [u,v] = up ? [0,wait] : byLift(0,lift.stand), face = up ? Math.PI : lift.turn;
+    if (call.told) label("The lift","On its way","It will be here in a moment.");
+    else if (asked) reread();
+    prepare(up ? -1 : 13).then(() => {
+      if (!active || trip || expected!==call) return;
+      callOff();
+      if (calm.matches) return seat ? rise(() => landBelow(up)) : landBelow(up);
+      const [p,q] = up ? rider : [lift.x,lift.y];
+      const boarded = () => { stood = { x:u, y:v }; between({ x:p, y:q, eye:standing, face:nearer(face), aboard:true },() => setOffBelow(up)); };
+      if (up) walkBy(opened[13].way(x,y,u,v),boarded,{ face:nearer(face) });
+      else walkTo({ x:u, y:v, face:nearer(face), arrived:boarded });
+    }).catch(() => {
+      if (!active || expected!==call) return;
+      expected = null;
+      label("The lift","It is not running","The lower level did not load. Check the connection, then try again.");
+    });
+  }
+  function setOffBelow(up) {
+    trip = { up, below:true, t:0, rate:1, rung:false };
+    if (!up && room!==13) { measured(true); nowIn(13); }
+    if (!up) { [x,y] = rider; ground = lift.deep; }
+    aboard(up,up ? "To the hall. Tap to go faster." : "To the lower level. Tap to go faster.");
+  }
+  // Where a trip below ends, as land() is for one above.
+  function landBelow(up, riding) {
+    trip = null;
+    draw.hoist.splice(0,4,...descent(up,99).hoist);
+    ground = 0;
+    if (up) { if (room===13) { measured(false); nowIn(-1); } }
+    else {
+      dialog.dispatchEvent(new CustomEvent("landed",{ detail:13 }));
+      if (room!==13) { measured(true); nowIn(13); }
+      else placard.forEach((part,i) => { part.textContent = sign[i]; });
+    }
+    asked = undefined;
+    if (riding) return;
+    [x,y] = up ? byLift(0,lift.stand-.3) : [0,opened[13].stop];
+    angle = up ? lift.turn+Math.PI : 0;
+    paint();
+  }
   // The doors shut and the cab sets off.
   function setOff(up) {
     trip = { up, t:0, rate:1, rung:false };
     if (up) nowIn(10);
+    aboard(up,up ? "To minds and machines. Tap to go faster." : "To the hall. Tap to go faster.");
+  }
+  function aboard(up, where) {
     // There is nothing to open on the way.
     keepKeys(opener);
     opener.hidden = true;
     chime("lift");
-    label("The lift",up ? "Going up" : "Going down",up ? "To minds and machines. Tap to go faster." : "To the hall. Tap to go faster.");
+    label("The lift",up ? "Going up" : "Going down",where);
     start();
   }
   function travel(dt) {
     trip.t += dt*trip.rate;
-    const { hoist, ground:high, inward, done } = journey(trip.up,trip.t);
-    draw.hoist.splice(0,3,...hoist);
+    const { hoist, ground:high, inward, done } = (trip.below ? descent : journey)(trip.up,trip.t);
+    draw.hoist.splice(0,hoist.length,...hoist);
     ground = high;
-    if (!trip.turned) { const face = nearer(lift.turn+(inward ? Math.PI : 0)); angle += (face-angle)*(1-Math.exp(-dt*trip.rate/.75)); }
+    // Between the hall and the lower level both doors are the way one already looks.
+    if (!trip.turned && !trip.below) { const face = nearer(lift.turn+(inward ? Math.PI : 0)); angle += (face-angle)*(1-Math.exp(-dt*trip.rate/.75)); }
     if (!trip.rung && trip.t>1.1+8.5) { trip.rung = true; chime("arrive"); }
     if (done) alight();
   }
   // Out of the cab at the far end.
   function alight() {
-    const { up } = trip, [u,v] = byLift(0,up ? 8.2 : lift.stand-.3);
+    const { up } = trip;
+    if (trip.below) {
+      landBelow(up,true);
+      [x,y] = up ? [lift.x,lift.y] : [...rider];
+      const [u,v] = up ? byLift(0,lift.stand-.3) : [0,opened[13].stop];
+      return between({ x:u, y:v, eye:standing, face:angle, slow:.6 },() => {});
+    }
+    const [u,v] = byLift(0,up ? 8.2 : lift.stand-.3);
     land(up,true);
     [x,y] = [lift.x,lift.y];
     // Upstairs the visitor steps out and turns toward the planetarium's door.
     between({ x:u, y:v, eye:standing, face:up ? nearer(lift.turn+landing) : angle, slow:.6 },() => {});
   }
+  const endRide = () => trip.below ? landBelow(trip.up) : land(trip.up);
   // Where a trip ends. riding: the visitor is still in the cab and will step out by themselves.
   function land(up, riding) {
     trip = null;
@@ -2784,7 +2853,11 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     cancelAnimationFrame(failing);
     paintedHands = hasClock(room) && clockHands();
     try {
-      draw(x,y,angle,room,time,inputs.size || drag || drifting(),dt,living(),look,ground+eyes);
+      const moving = inputs.size || drag || drifting();
+      opened[13]?.pose(draw.hoist[0]+lift.deep,draw.hoist[3]);
+      // On the way between them the hall is seen until the eye has passed its floor.
+      if (room===13 && ground>below) draw(...byLift(x,y+lift.r),angle+lift.turn,-1,time,moving,dt,living(),look,ground-lift.deep+eyes);
+      else draw(x,y,angle,room,time,moving,dt,living(),look,ground+eyes);
     } catch (error) {
       // A resize or quality change can fail after a good entry, for example an
       // incomplete UHD target. Retire this view and return to the guide; the next room starts fresh.
@@ -2802,6 +2875,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     // While the page is going on to another space, what stands before the visitor in this one is no news.
     if (trip || goal?.between && room===10 || dialog.dataset.space !== String(room)) return;
     if (room===10) return update(upstairsBy());
+    if (room===13) return update(opened[13].before(x,y,angle));
     if (room < 0) update(within());
   }
   // Whether a place is this near and this squarely ahead.
@@ -2966,7 +3040,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       angle = goal.face ?? angle;
     }
     if (goal) arrive();
-    if (trip) land(trip.up);
+    if (trip) endRide();
     paint();
   }
   function start() {
@@ -2977,7 +3051,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   function clear() {
     // A trip that is broken off, by another window for one, ends where it was going.
-    if (trip) land(trip.up);
+    if (trip) endRide();
     // On the way into the lift they go back to where they waited for it: in the cab there is no floor to walk on.
     if (goal?.aboard) Object.assign(goal,stood);
     if (goal?.between) { goal.arrived = undefined; settle(); }
@@ -3195,7 +3269,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       locator.reset();
       room = destination;
       ground = 0;
-      draw.hoist.splice(0,3,0,1,0);
+      draw.hoist.splice(0,4,0,1,0,0);
       furnish();
       const { turn, stand } = bays[index];
       angle = turn;
@@ -3216,11 +3290,12 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       if (room===10) [x,y,angle] = [lift.x,lift.y,lift.turn];
       if (room===10 && calm.matches) land(true);
       else if (room===10) setOff(true);
+      else if (room===13) { x = y = angle = 0; if (calm.matches) landBelow(false); else setOffBelow(false); }
       paint();
       // The room comes up out of the dark, like eyes adjusting at the door.
       if (active && !calm.matches) {
         canvas.animate([{opacity:0},{opacity:1}],{duration:520,easing:"cubic-bezier(.3,0,.2,1)"});
-        if (room >= 0 && room!==10) walkTo({ x:0, y:stop });
+        if (room >= 0 && room!==10 && room!==13) walkTo({ x:0, y:stop });
       }
       wake();
     },

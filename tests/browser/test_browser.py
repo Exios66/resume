@@ -3903,7 +3903,7 @@ def test_a_room_that_did_not_download_can_be_tried_again(site, dropped):
         dialog.locator(".garden").focus()
         page.keyboard.press("Enter")
         expect(dialog.locator(".caption")).to_contain_text("did not load")
-        for name in (".walk", ".enter-room", ".aquarium", ".garden", ".waves", ".upstairs"):
+        for name in (".walk", ".enter-room", ".aquarium", ".garden", ".waves", ".upstairs", ".below"):
             expect(dialog.locator(name)).to_be_enabled()
         expect(dialog.locator(".walk")).to_have_text("Free walk")
         expect(dialog.locator(".garden")).to_be_focused()
@@ -4578,7 +4578,7 @@ def test_museum_sound_stays_gentle(site):
           const take = async (...what) => turn++%parts === part ? listen(...what) : undefined;
           const places = { hall: [-1, [0, 0], [0, 5]], orbits: [0, [0, -1]], flight: [1, [0, -1]], grove: [2, [0, -1]], tide: [3, [0, -1], [0, 4]],
             pavilion: [4, [0, -1]], lattice: [5, [0, -1]], sorting: [8, [0, -1]], waves: [9, [0, -4.4], [1.8, -.1], [-9, 11]], aquarium: [6, [0, -4], [-.8, 4], [0, 9], [16.8, 4], [0, 18]],
-            garden: [7, [0, -5.5], [-2.6, 1], [3.5, 1], [0, 9.2], [3.5, 20.5], [-1, 21.6]], gallery: [10, [4.1, 7.1], [8.9, 0]], planetarium: [11, [0, -4]], mirrors: [12, [0, -2.7]] };
+            garden: [7, [0, -5.5], [-2.6, 1], [3.5, 1], [0, 9.2], [3.5, 20.5], [-1, 21.6]], gallery: [10, [4.1, 7.1], [8.9, 0]], planetarium: [11, [0, -4]], mirrors: [12, [0, -2.7]], lower: [13, [0, 2.05]] };
           const out = { places: {}, marks: {}, music: {} };
           for (const [space, [room, ...spots]] of Object.entries(places)) for (const spot of spots) out.places[space+" "+spot] = await take(space, room, spot, { seconds: room < 0 || room > 5 && room !== 8 ? 12 : 16,
             // The wave room's swells reach its steps about this often.
@@ -4591,14 +4591,14 @@ def test_museum_sound_stays_gentle(site):
           for (const cue of ["lap", "bell1"]) out[cue] = await take("waves", 9, [1.8, -.1], { cue, once: true });
           // The lift and its bell upstairs; a star chosen in the planetarium, pushed, and the sky going out; the mirrors told more, and the crowd.
           out.upstairs = {};
-          for (const [name, room, spot, ...cues] of [["gallery", 10, [4.1, 7.1], "lift", "arrive"], ["planetarium", 11, [0, -4], "star0", "star7", "push", "sift"], ["mirrors", 12, [0, -2.7], "told0", "told3", "crowd"]]) {
+          for (const [name, room, spot, ...cues] of [["gallery", 10, [4.1, 7.1], "lift", "arrive"], ["planetarium", 11, [0, -4], "star0", "star7", "push", "sift"], ["mirrors", 12, [0, -2.7], "told0", "told3", "crowd"], ["lower", 13, [0, 0], "lift", "arrive"]]) {
             for (const cue of cues) out.upstairs[name+" "+cue] = await take(name, room, spot, { cue, once: true });
           }
           // An airliner leaving the Flight deck's west runway, and one landing on its east one.
           for (const cue of ["roll", "land"]) out[cue] = await take("flight", 1, [0, -1], { cue, once: true, seconds: 16 });
           out.again = await take("hall", -1, [0, 0]);
           for (const [name, room, spot] of [["hall", -1, [0, 3]], ["orbits", 0, [0, -1]], ["flight", 1, [0, -1]], ["grove", 2, [0, -1]], ["tide", 3, [0, -1]], ["pavilion", 4, [0, -1]],
-            ["lattice", 5, [0, -1]], ["sorting", 8, [0, -1]], ["aquarium", 6, [0, -4]], ["garden", 7, [0, 9]], ["waves", 9, [0, -4.4]], ["gallery", 10, [4.1, 7.1]], ["planetarium", 11, [0, -4]], ["mirrors", 12, [0, -2.7]]]) {
+            ["lattice", 5, [0, -1]], ["sorting", 8, [0, -1]], ["aquarium", 6, [0, -4]], ["garden", 7, [0, 9]], ["waves", 9, [0, -4.4]], ["gallery", 10, [4.1, 7.1]], ["planetarium", 11, [0, -4]], ["mirrors", 12, [0, -2.7]], ["lower", 13, [0, 2.05]]]) {
             for (const seed of [7, 11]) out.music[name+" "+seed] = (await take(name, room, spot, { seconds: 26, seed }))?.pitches;
           }
           Math.random = chance;
@@ -4616,7 +4616,7 @@ def test_museum_sound_stays_gentle(site):
         music = {}
         for name, pitches in heard.pop("music").items():
             music.setdefault(name.split()[0], []).append(pitches)
-        assert len(music) == 14 and all(len(both) == 2 for both in music.values())
+        assert len(music) == 15 and all(len(both) == 2 for both in music.values())
 
         def like(a, b):
             return sum(v * w for v, w in zip(a, b)) / math.sqrt(sum(v * v for v in a) * sum(v * v for v in b))
@@ -4628,9 +4628,9 @@ def test_museum_sound_stays_gentle(site):
         places = heard["places"]
         everything = [*places.values(), *heard["upstairs"].values(), heard["whale"], *heard["marks"].values(), heard["spout"], heard["frog"], heard["roll"], heard["land"], heard["lap"], heard["bell1"]]
         levels = [place["loud"] for place in places.values()]
-        assert len(places) == 28 and len(heard["marks"]) == 7 and len(heard["upstairs"]) == 9
+        assert len(places) == 29 and len(heard["marks"]) == 7 and len(heard["upstairs"]) == 11
         assert abs(heard["again"]["loud"] - places["hall 0,0"]["loud"]) < .001, "one seed must give one performance"
-        assert len(alike) == 91 and alike[0][0] < .78, "every space has music of its own: " + str(alike[:3])
+        assert len(alike) == 105 and alike[0][0] < .78, "every space has music of its own: " + str(alike[:3])
         # The garden is the quietest place of all, and the wave room, where water is what one comes to hear, the fullest.
         garden, waves = ([place for name, place in places.items() if name.startswith(room)] for room in ("garden", "waves"))
         others = [place for name, place in places.items() if not name.startswith(("garden", "waves"))]
@@ -5989,9 +5989,9 @@ _PACED = """(() => {
 })()"""
 _SPACES = {-1: "Free walk", 0: "Twin orbits", 1: "Flight deck", 2: "Axon grove", 3: "Tide hall", 4: "Spiral pavilion",
            5: "The lattice", 6: "Grand aquarium", 7: "Glass garden", 8: "Sorting hall", 9: "Wave room", 10: "The gallery", 11: "Planetarium",
-           12: "Hall of mirrors"}
+           12: "Hall of mirrors", 13: "The lower level"}
 # The spaces reached with a button of their own.
-_WAYS = {6: ".aquarium", 7: ".garden", 9: ".waves", 10: ".upstairs"}
+_WAYS = {6: ".aquarium", 7: ".garden", 9: ".waves", 10: ".upstairs", 13: ".below"}
 
 
 def _enter(page, dialog, space):
@@ -6049,24 +6049,26 @@ class _Hands:
         # On foot the compass is the map.
         plan = "Expand map of " + (_SPACES[self.space] if self.room else "the rotunda")
         upstairs = self.space >= 10
-        shown = {"← Sky", "Sound", "Aquarium", "Garden", "Wave room", plan, "← Gallery" if self.space > 10 else "← Hall" if self.room else "End walk", "Turn left", "Turn right",
+        shown = {"← Sky", "Sound", "Aquarium", "Garden", "Wave room", plan, "← Gallery" if self.space in (11, 12) else "← Hall" if self.room else "End walk", "Turn left", "Turn right",
                  "Walk forward", "Walk backward", "Look up", "Render quality", "Hide the controls"} - {{6: "Aquarium", 7: "Garden", 9: "Wave room"}.get(self.space)}
         if self.width == 375 and self.room and (upstairs or not self.gallery):
             shown.remove("Wave room")      # a phone's study rooms leave it to the hall
         if not upstairs and not (self.width == 375 and self.room):
-            shown.add("Upstairs")
+            shown |= {"Upstairs", "Downstairs"}
         if self.room:
             shown.add("pause")
         own = {
-            3: {"Case study", "begin", "Use the computer"},
+            **dict.fromkeys((3, 5), {"Case study", "begin", "Use the computer"}),
+            8: {"Case study", "begin", "Use the computer", "Review desk"},
             6: {"identify", "Sit down"},
             7: {"identify", "Feed the koi"},
             9: {"begin", "Touch the water", "Sit down"},
             10: set(),      # nothing to press until one stands before the lift, a door or a bench
+            13: set(),      # nor here, until one stands before the lift or a site
             11: {"identify", "begin", "Push at random", "What is left", "Case study"},
             12: {"Case study", "begin", "See the crowd"},
         }
-        study = {"Case study" if self.space in (1, 5, 8) else "Study notes", "begin"} if self.room else set()
+        study = {"Case study" if self.space == 1 else "Study notes", "begin"} if self.room else set()
         return shown | own.get(self.space, study)
 
     def find_every_button(self):
@@ -6213,13 +6215,14 @@ class _Hands:
             assert "41 stars left" in said[4] and "21 stars left" in said[5] and "8,192 stars" in said[6], said
             dialog.locator(".gaze").click()
             self.rest()
-        if self.space == 3:
-            dialog.locator(".sail").click()
-            computer = page.locator(".terminal")
-            expect(computer).to_be_visible(timeout=15000)
+        # What stands on a desk opens over the room, and closing it gives the visitor back to the button that asked.
+        for button, over in {3: [(".sail", ".terminal")], 5: [(".sail", ".terminal")], 8: [(".feed", ".terminal"), (".sail", ".review")]}.get(self.space, []):
+            dialog.locator(button).click()
+            opened = page.locator(over)
+            expect(opened).to_be_visible(timeout=15000)
             page.keyboard.press("Escape")
-            expect(computer).to_be_hidden()
-            expect(dialog.locator(".sail")).to_be_focused()
+            expect(opened).to_be_hidden()
+            expect(dialog.locator(button)).to_be_focused()
             self.rest()
         if self.space in (7, 9):
             before = dialog.locator(".caption").inner_text()
@@ -6237,7 +6240,7 @@ class _Hands:
     def go_the_rounds(self):
         """The other two living collections open from here, and the way back leads to the hall. Then Escape."""
         page, dialog, space = self.page, self.dialog, self.space
-        if space > 10:
+        if space in (11, 12):
             dialog.locator(".walk").click()
             expect(dialog.locator("strong")).to_have_text("The gallery")
         dialog.locator(".garden" if space != 7 else ".aquarium").click()
@@ -6334,6 +6337,8 @@ _ROUTES = {
     10: [(8.5 * math.sin(k * math.pi / 6), 8.5 * math.cos(k * math.pi / 6)) for k in range(2, 14)],
     11: [(-3.2, -3), (-5, 0), (-3.2, 3.6), (0, 5), (0, 1.8), (3.2, 3.6), (5, 0), (3.2, -3), (0, -4.4)],
     # Up the west side past the abacus, round the figure close to the end mirrors, and back by the candles.
+    # Along the four barriers from west to east, and behind the lift on either side.
+    13: [(-1.8, -.5), (-5.2, -.5), (-5, 1.9), (-2, 4.8), (2, 4.8), (5, 1.9), (5.2, -.5), (1.8, -.5), (2.2, 2), (0, 3)],
     12: [(-1.9, -4), (-1.2, 0), (-1.9, 2.6), (-1.8, 5.6), (0, 5.8), (1.8, 5.6), (1.9, 2.6), (1.2, 0), (1.9, -4), (0, -5.6)],
     8: [(-4.6, -3), (-4.9, 1.4), (-3.5, 4.9), (0, 6.4), (3.5, 4.9), (4.9, 1.4), (4.6, -3), (0, -3)],
     **{i: [(-w, -5.4), (-w, end), (w, end), (w, -5.4)] for i, (w, end) in enumerate((w - .3, end - .3) for w, end in museum_chaos.LIMITS)},
@@ -6787,7 +6792,7 @@ def test_a_room_overtaken_while_its_notes_are_read_can_be_opened_again(site, end
             expect(reader).to_be_hidden()
             expect(dialog.locator(".caption")).to_contain_text("interrupted")
         expect(dialog.locator(".walk")).to_have_text("Free walk")
-        for name in (".walk", ".enter-room", ".aquarium", ".garden", ".waves", ".upstairs"):
+        for name in (".walk", ".enter-room", ".aquarium", ".garden", ".waves", ".upstairs", ".below"):
             expect(dialog.locator(name)).to_be_enabled()
         dialog.locator(".enter-room").click()
         expect(page.locator(".rotunda.walking .walk-view")).to_be_visible(timeout=ROOM_OPENS)
@@ -7015,7 +7020,7 @@ def test_a_visitor_can_walk_all_of_every_space(site, space):
             page.wait_for_function("q => Math.floor(((pose()[2] + 2 * Math.PI) % (2 * Math.PI)) / (Math.PI / 2)) === q", arg=quarter, timeout=15000, polling="raf")
         page.keyboard.up("ArrowRight")
         dialog.locator(".walk").click()
-        expect(dialog.locator(".walk")).to_have_text("← Hall" if space > 10 else "Free walk")
+        expect(dialog.locator(".walk")).to_have_text("← Hall" if space in (11, 12) else "Free walk")
         assert not errors, errors
     finally:
         page.close()
@@ -8178,6 +8183,16 @@ def test_the_steering_is_one_instrument_in_every_room(site, width, height):
         page.close()
 
 
+def _look_round_for(page, button):
+    """Turn on the spot, a little at a time, until what one stands before offers a button."""
+    for _ in range(60):
+        if button.is_visible():
+            return
+        page.keyboard.press("ArrowLeft", delay=90)
+        page.wait_for_timeout(60)
+    raise AssertionError("turned right round, and nothing offers it")
+
+
 @pytest.mark.parametrize("width,height", [(320, 640), (375, 812), (568, 320), (640, 360), (812, 375), (1280, 800)])
 def test_museum_controls_fit_every_screen(site, width, height):
     """The hall, a close-up, the garden with its two extra buttons and the aquarium keep every control on
@@ -8191,12 +8206,20 @@ def test_museum_controls_fit_every_screen(site, width, height):
         page.keyboard.press("ArrowUp")
         expect(dialog.locator("a")).to_be_visible()
         assert dialog.evaluate(CONTROL_FAULTS) == []
-        for room, space in ((".upstairs", "10"), (".garden", "7"), (".aquarium", "6"), (".waves", "9")):
+        for room, space in ((".below", "13"), (".upstairs", "10"), (".garden", "7"), (".aquarium", "6"), (".waves", "9")):
             expect(dialog.locator(room)).to_be_enabled(timeout=ROOM_OPENS)
             dialog.locator(room).click()
             expect(dialog).to_have_attribute("data-space", space, timeout=ROOM_OPENS)
             page.mouse.move(width / 2, height / 2)
             assert dialog.evaluate(CONTROL_FAULTS) == [], room
+            if room == ".below":
+                # Before the lift there, and back in the hall, where two buttons stand side by side.
+                _look_round_for(page, dialog.locator(".enter-room"))
+                assert dialog.evaluate(CONTROL_FAULTS) == [], "before the lift"
+                dialog.locator(".enter-room").click()
+                expect(dialog).to_have_attribute("data-space", "-1", timeout=ROOM_OPENS)
+                _look_round_for(page, dialog.locator(".descend"))
+                assert dialog.evaluate(CONTROL_FAULTS) == [], "before the lift in the hall"
             if room == ".upstairs":
                 for beyond, called in ((11, "planetarium"), (12, "hall of mirrors")):
                     dialog.evaluate("(d, room) => d.dispatchEvent(new CustomEvent('through', { detail: room }))", beyond)
@@ -9219,7 +9242,7 @@ def test_the_old_computer_is_a_guide_to_the_museum(site, width, height, motion):
         places = computer.locator(".place")
         expect(places).to_have_count(len(_SPACES))
         named = places.locator(".name").all_inner_texts()
-        assert named[0] == "Rotunda" and set(named[1:]) == {_SPACES[space] for space in range(13)}, named
+        assert named[0] == "Rotunda" and set(named[1:]) == {_SPACES[space] for space in range(14)}, named
         # Everything to press is large enough, and nothing runs out of the glass.
         for left, top, right, bottom in computer.evaluate("""c => [...c.querySelectorAll('button')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; })"""):
             assert right - left >= 44 and bottom - top >= 43.9 and left >= box["x"] and right <= box["x"] + box["width"], (left, top, right, bottom)
@@ -9539,6 +9562,8 @@ def test_the_computer_in_the_lattice_runs_langtons_ant(site, width, height, moti
         assert terminal.locator(".terminal-chips button").all_inner_texts() == ["Run the ant", "Map", "Help"]
         terminal.get_by_role("button", name="Run the ant").click()
         runs()
+        # It grows into place where motion is welcome, and is measured once it is there.
+        lab.evaluate("d => Promise.all(d.getAnimations().map(a => a.finished))")
         box = lab.bounding_box()
         assert box["x"] >= 0 and box["y"] >= 0 and box["x"] + box["width"] <= width and box["y"] + box["height"] <= height, box
         assert lab.locator("h2").evaluate("h => h.scrollWidth <= h.clientWidth")
@@ -9626,7 +9651,7 @@ def test_the_monitor_on_the_review_desk_runs_the_mailroom_s_own_terminal(site, w
         for button in terminal.locator("button").all():
             assert button.bounding_box()["height"] >= 43.9, button.inner_text()
         # The museum's guide, as on the others.
-        for words, answer in (("search koi", "A bridge crosses the koi pond"), ("map", "of 14 seen"), ("go atlantis", "No place here answers"), ("hour noon", "not a command here"), ("lab", "runs the Wave Laboratory"), ("crt on", "crt: on")):
+        for words, answer in (("search koi", "A bridge crosses the koi pond"), ("map", "of 15 seen"), ("go atlantis", "No place here answers"), ("hour noon", "not a command here"), ("lab", "runs the Wave Laboratory"), ("crt on", "crt: on")):
             ask(words)
             expect(log).to_contain_text(answer)
         expect(terminal.locator(".place", has_text="Glass garden")).to_be_visible()
@@ -10301,7 +10326,8 @@ def test_a_visitor_can_take_the_lift_and_find_the_planetarium(site):
         page.evaluate("""() => { window.heights = []; const note = () => { const h = height(), t = performance.now(); if (h !== heights.at(-1)?.[0]) heights.push([h, t]); requestAnimationFrame(note); }; note(); }""")
         _walk_to(page, 1.35, 2.35)
         _turn_to(page, *_LIFT)
-        expect(name).to_have_text("Upstairs")
+        expect(name).to_have_text("Up or down")
+        expect(dialog.locator(".descend")).to_have_text("Go down")
         expect(enter).to_have_text("Go up")
         enter.focus()
         page.keyboard.press("Enter")
@@ -10348,6 +10374,114 @@ def test_a_visitor_can_take_the_lift_and_find_the_planetarium(site):
         for (a, t), (b, u) in itertools.pairwise(heights):
             assert abs(b - a) <= 7.2 * (max(0, u - t) / 1000 + .1), (a, b, u - t)
         assert not errors, errors
+    finally:
+        page.close()
+
+
+def test_a_visitor_can_take_the_lift_down_and_look_over_the_four_barriers(site):
+    """The trip to the lower level from the keyboard: down through the hall's floor without a jump, to each of the four
+    halls being built, whose placard says so and leads to its case study, and up again to the hall."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1000, "height": 700}, reduced_motion="no-preference")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(_BRISK + _SIGHT)
+    note = """() => { window.heights = []; const note = () => { const h = height(), t = performance.now(); if (h !== heights.at(-1)?.[0]) heights.push([h, t]); requestAnimationFrame(note); }; note(); }"""
+
+    def smooth():
+        """Below the hall's floor the height is told from the lower one, so the two parts of a ride are told apart by the step between them."""
+        heights = page.evaluate("heights")
+        jumps = [(a, b) for (a, t), (b, u) in itertools.pairwise(heights) if abs(b - a) > 7.2 * (max(0, u - t) / 1000 + .1)]
+        assert len(heights) > 20 and len(jumps) <= 1 and all(abs(abs(a - b) - 5.7) < 1.2 for a, b in jumps), jumps
+
+    try:
+        dialog = _open_museum(page, base)
+        enter, down, name, link = dialog.locator(".enter-room"), dialog.locator(".descend"), dialog.locator("strong"), dialog.locator(".gallery-nav a")
+        _enter(page, dialog, -1)
+        page.wait_for_function("height() === 1.8")
+        page.evaluate(note)
+        _walk_to(page, 1.35, 2.35)
+        _turn_to(page, *_LIFT)
+        down.focus()
+        page.keyboard.press("Enter")
+        expect(name).to_have_text("Going down", timeout=ROOM_OPENS)
+        expect(down).to_be_hidden()
+        expect(dialog).to_have_attribute("data-space", "13")
+        page.wait_for_function("height() === 1.8 && Math.abs(pose()[1] - 2.05) < .05", timeout=45000)
+        expect(name).to_have_text("The lower level")
+        smooth()
+        places = [("loss-ledger", "Loss Ledger"), ("telematics-risk", "Telematics Risk Model"), ("llm-island", "LLM Island"), ("degen-llms", "The Mandalay Bay")]
+        for k, (slug, title) in enumerate(places):
+            turn = math.radians(-67.5 + 45 * k)
+            _walk_to(page, 4.6 * math.sin(turn), 4.6 * math.cos(turn))
+            _turn_to(page, 7 * math.sin(turn), 7 * math.cos(turn))
+            expect(name).to_have_text(title)
+            expect(dialog.locator(".collection")).to_have_text("Being built: " + title)
+            expect(link).to_be_visible()
+            assert link.get_attribute("href").endswith(f"projects/{slug}.html")
+            expect(enter).to_be_hidden()                # not open yet
+        # The reading behind the last one opens over the room and gives it back.
+        link.click()
+        expect(page.locator(".reader h1")).to_contain_text("Mandalay Bay")
+        page.keyboard.press("Escape")
+        expect(page.locator(".reader")).to_be_hidden()
+        # A tap on the barrier across the room walks there, round the lift.
+        _turn_to(page, -6.1, 2.5)
+        _tap(page, -6.1, 2.5, 1.3)
+        page.wait_for_function("Math.hypot(pose()[0] + 4.48, pose()[1] - 1.86) < .1", timeout=30000)
+        expect(name).to_have_text("Loss Ledger")
+        _walk_to(page, -1, 3)
+        _turn_to(page, 0, 0)
+        expect(name).to_have_text("Up to the hall")
+        expect(enter).to_have_text("Go up")
+        expect(down).to_be_hidden()
+        page.evaluate("heights.length = 0")
+        enter.focus()
+        page.keyboard.press("Enter")
+        expect(name).to_have_text("Going up", timeout=20000)
+        page.mouse.click(500, 300)      # faster
+        expect(dialog).to_have_attribute("data-space", "-1", timeout=45000)
+        page.wait_for_function("height() === 1.8 && Math.hypot(pose()[0], pose()[1]) < 3.1", timeout=15000)
+        expect(dialog.locator(".walk")).to_have_text("End walk")
+        smooth()
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+def test_with_less_motion_the_lower_level_is_there_at_once(site):
+    """Someone who asked for less motion is downstairs without the ride, and up again without it. The museum has been
+    to its fifteenth place, and the guest book's stamp has a mark for it."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="reduce")
+    page.add_init_script(_SIGHT)
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".below").click()
+        expect(dialog).to_have_attribute("data-space", "13", timeout=ROOM_OPENS)
+        page.wait_for_function("height() === 1.8 && pose()[1] === 2.05", timeout=5000)
+        expect(dialog.locator("strong")).to_have_text("The lower level")
+        page.mouse.move(180, 300)
+        _turn_to(page, 0, 0)
+        dialog.locator(".enter-room").click()
+        expect(dialog).to_have_attribute("data-space", "-1")
+        assert page.evaluate("height()") == 1.8 and math.hypot(*page.evaluate("pose().slice(0, 2)")) < 3.4
+    finally:
+        page.close()
+
+
+def test_a_lower_level_that_does_not_load_is_told(site):
+    """If its files do not come, the visitor is told so where they are, and it works the next time."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1000, "height": 700}, reduced_motion="reduce")
+    page.add_init_script(_SIGHT)
+    lost = [True]
+    try:
+        page.route("**/cellar.js*", lambda route: route.abort() if lost else route.continue_())
+        dialog = _open_museum(page, base)
+        dialog.locator(".below").click()
+        expect(dialog.locator(".caption")).to_have_text("The lower level did not load. Check the connection, then try again.", timeout=ROOM_OPENS)
+        expect(dialog.locator(".below")).to_be_enabled()
     finally:
         page.close()
 
