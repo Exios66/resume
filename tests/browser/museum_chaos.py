@@ -255,10 +255,14 @@ FLOORS = {-1: in_the_hall, 6: in_the_aquarium, 7: in_the_garden, 8: in_the_sorti
           11: in_the_planetarium, 12: in_the_mirrors, 13: on_the_lower_level, OUTSIDE: lambda x, y: before_the_doors(abs(x), y)}
 
 
+# The rooms whose door stands free, and is reached through a passage.
+DOORWAYS = (0, 1, 2, 3, 4, 5, 7, 8)
+
+
 def walkable(space, x, y):
     """The walkable area of each space, written out independently of walk.js's inside()."""
     # The passage of a room's doorway, south to the lit doors.
-    if space in (0, 1, 2, 3, 4, 5, 7, 8) and abs(x) < .62 and -8.55 < y <= -5.86:
+    if space in DOORWAYS and abs(x) < .62 and -8.55 < y <= -5.86:
         return True
     return FLOORS[space](x, y) if space in FLOORS else in_a_room(space, x, y)
 
@@ -335,7 +339,7 @@ def entry_points(space):
     if space == 12:
         return [(0, -2.7), (0, -5.8)]
     if space >= 0:
-        return [(0, -5.3 if space == 6 else -4.4), (0, -8.5 if space == 3 else -5.8)]      # with motion on, a visitor walks in from the door
+        return [(0, -5.3 if space == 6 else -4.4), (0, -8.5 if space in DOORWAYS else -5.8)]      # with motion on, a visitor walks in from the door
     return [(0, 0), *STOPS, LIFT, (3 * .5, 3 * math.cos(math.pi / 6))]      # the last two: down again in the lift
 
 

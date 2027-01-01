@@ -269,8 +269,9 @@ export function compass(dialog,poses) {
     const view=viewOf(room), { zoom,middle,shift }=view;
     const plan={ ...drafting(g,view),room,large,poses,book:!dialog.querySelector(".guest-book").hidden };
     g.fillStyle="#081526";g.fillRect(0,0,320,320);
-    if(built.has(room)) plan.rect(0,(passage.end+passage.mouth)/2,2*passage.half,passage.mouth-passage.end+.1,path);
     view.draw(plan);
+    // Over the plan, whose ground can reach under it.
+    if(built.has(room)) plan.rect(0,(passage.end+passage.mouth)/2,2*passage.half,passage.mouth-passage.end+.1,path);
     visitorMark(plan,x,y,angle);
     plan.label("N",shift,middle+(large?142:128)/zoom,large?18:44);
   }

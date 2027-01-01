@@ -1,5 +1,5 @@
 // The pair of columns beside the museum's doorway: the one part of it that belongs to the room behind it (threshold.js).
-// Each stands at x, y, .26 m to every side at most, from the floor to the beam at 3.98 m. s is -1 on the left and 1 on the right.
+// Each stands at x, y, .26 m to the left and right at most, from the floor to the beam at 3.98 m. s is -1 on the left and 1 on the right.
 import { made } from "./materials.js";
 const { cos, sin, PI } = Math, tau = PI*2;
 const ivory = cut => made("ivory",cut), bronze = made("bronze"), verde = made("verde");

@@ -153,7 +153,7 @@ test("the Lattice has one floor of tiles, from the sill to the far end and from 
   const other = (await built(5)).filter(t => across(t,2)[1] < .05 && across(t,2)[1] > tiles.level+1e-4 && across(t,0)[0] > -2.3 && across(t,0)[1] < 2.3 && across(t,1)[0] > -6.9 && size(t) > .02);
   assert.deepEqual(other.map(t => t[3]),[]);
   // The shader draws the same squares as the mesh makes room for.
-  assert.ok(tilesSource.includes("pitch="+tiles.pitch) && tilesSource.includes("reach="+tiles.pitch*tiles.across/2));
+  assert.ok(tilesSource.includes("pitch="+tiles.pitch) && tilesSource.includes("reach="+(tiles.pitch*tiles.across/2).toFixed(5)));
 });
 test("the room's directions say what the floor at the door shows", async () => {
   const { routes } = await load("rooms"), says = { 0:/start almost together, and then part/, 1:/shortest ways.*curves/, 2:/branches thin out/, 3:/crest.*twice/, 4:/thrown up and folded back/, 5:/squares are the kind of grid the ant walks on/, 7:/turned on from the last by the same angle/, 8:/three questions/ };
@@ -216,6 +216,7 @@ test("in the floor of Twin orbits two paths of the same system run as one, and t
 test("in the floor of the Flight deck every way is the shortest there is", async () => {
   const { ports, ways, greatCircle } = await load("patterns"), on = ([a,b]) => [cos(a*Math.PI/180)*cos(b*Math.PI/180),cos(a*Math.PI/180)*sin(b*Math.PI/180),sin(a*Math.PI/180)];
   const angle = (p, q) => Math.acos(min(1,on(p).reduce((sum,v,k) => sum+v*on(q)[k],0)));
+  assert.ok(ways.length > 5);
   for (const [a,b] of ways) { const way = greatCircle(ports[a],ports[b],22), long = way.slice(1).reduce((sum,p,i) => sum+angle(way[i],p),0); assert.ok(abs(long-angle(ports[a],ports[b])) < 1e-5,a+" to "+b); }
   // London to Los Angeles, 8,800 km, goes over Greenland's latitude though both lie far south of it.
   assert.ok(abs(6371*angle(ports.LHR,ports.LAX)-8780) < 60);

@@ -9223,8 +9223,23 @@ def test_the_small_plan_follows_a_visitor_into_the_doorway(site, space, words):
             marked = page.evaluate("""() => { const c = document.querySelector('.compass canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, rows = new Set();
               for (let i = 0; i < d.length; i += 4) if (d[i] === 255 && d[i+1] === 241 && d[i+2] === 189) rows.add(Math.floor(i/4/c.width)); return [Math.min(...rows), Math.max(...rows), c.height]; }""")
             assert marked[0] > 0 and marked[1] < marked[2] - 2 and marked[1] > marked[0] + 8, (way, marked)
+        # Between the visitor and the room the whole passage is drawn, over whatever ground the room's plan has.
+        zoom = {7: 8.4, 8: 16}.get(space, 18)
+        drawn = page.evaluate("""zoom => { const c = document.querySelector('.compass canvas'), g = c.getContext('2d'), y = pose()[1], seen = new Set();
+          const mark = [...Array(c.height).keys()].filter(row => { const d = g.getImageData(0, row, c.width, 1).data; for (let i = 0; i < d.length; i += 4) if (d[i] === 255 && d[i+1] === 241 && d[i+2] === 189) return true; });
+          const mouth = (mark[0]+mark.at(-1))/2-(-5.86-y)*zoom; for (let row = Math.round(mouth)+1; row < mark[0]-8; row++) seen.add(g.getImageData(c.width/2, row, 1, 1).data.join()); return [...seen]; }""", zoom)
+        assert drawn == ["187,208,206,255"], drawn
     finally:
         page.close()
+
+
+def test_the_museums_camera_waits_for_a_rooms_night(tmp_path):
+    """A photograph of the sky over Twin orbits has its stars, which are fetched after the room itself."""
+    subprocess.run(["node", str(ROOT / "scripts/hillclimb/museum-views.cjs"), "--size", "480x300", "--quality", "auto", "--out", str(tmp_path), "sky:0,0,0,0,-.5"],
+                   check=True, cwd=ROOT, timeout=120)
+    with Image.open(tmp_path / "sky.png") as picture:
+        light = picture.convert("L").crop((0, 0, 480, 60)).tobytes()
+    assert sum(v > 60 for v in light) > 3000, sum(v > 60 for v in light)
 
 
 _SPOT = """([u, v, w]) => { const c = document.querySelector('.walk-view').getBoundingClientRect(), [x, y, h] = pose(), sin = Math.sin(h), cos = Math.cos(h);
