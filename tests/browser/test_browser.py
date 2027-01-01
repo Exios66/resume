@@ -4242,6 +4242,8 @@ def test_museum_room_door_leads_back_to_the_hall(site, motion):
           const program = gl.getParameter(gl.CURRENT_PROGRAM);
           window.camera = () => Array.from(gl.getUniform(program, gl.getUniformLocation(program, 'eye')));
         }""")
+        # A visitor walks in through the door, so a place on the picture holds only once they have arrived.
+        page.wait_for_function("camera()[1] > -4.43", timeout=20000)
         # Turn about with the keys until the door is ahead.
         page.keyboard.down("ArrowLeft")
         page.wait_for_function("camera()[3] < -.97", timeout=20000)
