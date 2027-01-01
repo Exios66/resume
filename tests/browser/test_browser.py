@@ -6913,21 +6913,16 @@ def test_a_room_on_its_way_waits_for_what_is_being_read(site, panel):
     the panel closes. The seeded chaos run found the room opening behind the guest book."""
     browser, base = site
     page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="no-preference")
-    page.add_init_script(_BRISK + _UNDRAWN)
+    # The press on the exhibit is to start the download that is held, not the court that opens by itself before the museum.
+    page.add_init_script(_SAVING + ";" + _BRISK + _UNDRAWN)
     held = []
     try:
-        # Held from the start: the court outside comes by itself, may ask for the hall first, and a room takes over what it began.
-        page.route("**/rotunda.bin*", lambda route: held.append(route))
         dialog, book, _ = _guest_book(page, base, _visitors(2))
         dialog.locator(".gallery-nav > button").last.click()
         expect(dialog.locator("strong")).to_have_text("AeroGlobe")
-        dialog.locator(".enter-room").click()
-        expect(dialog.get_by_role("button", name="Loading…")).to_be_visible()
-        for _ in range(100):
-            if held:
-                break
-            page.wait_for_timeout(100)
-        assert held, "nothing was asked for, so nothing was on its way"
+        page.route("**/rotunda.bin*", lambda route: held.append(route))
+        with page.expect_request("**/rotunda.bin*"):
+            dialog.locator(".enter-room").click()
         dialog.locator(".guest-book" if panel == "guest book" else ".gallery-nav a").click()
         reading = book if panel == "guest book" else page.locator(".reader")
         expect(reading).to_be_visible()
@@ -8116,6 +8111,7 @@ def test_the_random_visitor_puts_a_late_book_away_before_waiting_for_a_room(site
     monkeypatch.setattr(museum_chaos, "ROOM_OPENS", 20000)
     browser, base = site
     page = browser.new_page(viewport={"width": 1024, "height": 640}, reduced_motion="reduce")
+    page.add_init_script(_SAVING)   # else the entrance asks for the room's files by itself
     # The room's files come once the book is open, so the book is always first.
     room = []
     page.route("**/walk.js*", lambda route: room.append(route))
@@ -8123,8 +8119,7 @@ def test_the_random_visitor_puts_a_late_book_away_before_waiting_for_a_room(site
         visitor = museum_chaos.MuseumChaos(page, base, 3)
         visitor.install()
         visitor.start()
-        page.locator(".museum-entry").click()
-        page.wait_for_function("document.querySelector('.rotunda').open")
+        _into_the_hall(page)
         with page.expect_request("**/walk.js*"):
             page.evaluate("""() => { const press = name => document.querySelector('.rotunda '+name).click(); press('.guest-book'); press('.garden'); }""")
         expect(page.locator("dialog.book")).to_have_attribute("open", "", timeout=ROOM_OPENS)
@@ -8144,6 +8139,7 @@ def test_the_random_visitor_puts_away_a_book_that_opens_while_it_waits_for_a_roo
     monkeypatch.setattr(museum_chaos, "ROOM_OPENS", 20000)
     browser, base = site
     page = browser.new_page(viewport={"width": 1024, "height": 640}, reduced_motion="reduce")
+    page.add_init_script(_SAVING)   # else the entrance asks for the room's files by itself
     book, room, said = [], [], []
     # The book's files come a while after the run has begun to wait, and the room's only once the book is open.
     page.route("**/guestbook.js*", lambda route: book.append(route))
@@ -8158,8 +8154,7 @@ def test_the_random_visitor_puts_away_a_book_that_opens_while_it_waits_for_a_roo
         visitor = museum_chaos.MuseumChaos(page, base, 3)
         visitor.install()
         visitor.start()
-        page.locator(".museum-entry").click()
-        page.wait_for_function("document.querySelector('.rotunda').open")
+        _into_the_hall(page)
         with page.expect_request("**/guestbook.js*"), page.expect_request("**/walk.js*"):
             page.evaluate("""() => { const press = name => document.querySelector('.rotunda '+name).click(); press('.guest-book'); press('.garden'); }""")
         if beneath:
