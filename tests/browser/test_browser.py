@@ -9243,6 +9243,25 @@ def test_the_museums_camera_waits_for_a_rooms_night(site, tmp_path):
     assert bright > 3000, bright
 
 
+@pytest.mark.parametrize("view,rises", [("lower", 0), ("entrance", 0), ("entrance-doors", 14 * .15)])
+def test_the_museums_camera_photographs_the_entrance_and_the_lower_level(site, tmp_path, view, rises):
+    """Both are fetched apart from the rooms. The eye stands 1.8 m over the floor, which at the doors is the head of the
+    fourteen steps, and the picture shows more than an empty night."""
+    run = subprocess.run(["node", str(ROOT / "scripts/hillclimb/museum-views.cjs"), "--size", "480x300", "--quality", "auto", "--out", str(tmp_path), view],
+                         check=True, cwd=ROOT, timeout=240, capture_output=True, text=True)
+    told = json.loads(run.stdout)
+    assert told["view"] == view and told["error"] == 0, told
+    assert abs(told["eye"] - 1.8 - rises) < .02, told
+    page = site[0].new_page()
+    try:
+        tones, lit = page.evaluate("""async png => { const c = document.createElement('canvas'), g = c.getContext('2d'), p = new Image(); p.src = 'data:image/png;base64,'+png; await p.decode();
+          c.width = p.width; c.height = p.height; g.drawImage(p, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data, tones = new Set(); let lit = 0;
+          for (let i = 0; i < d.length; i += 4) { tones.add(d[i]>>3<<10 | d[i+1]>>3<<5 | d[i+2]>>3); lit += d[i]+d[i+1]+d[i+2] > 150; } return [tones.size, lit/(d.length/4)]; }""", base64.b64encode((tmp_path / (view + ".png")).read_bytes()).decode())
+    finally:
+        page.close()
+    assert tones > 300 and lit > .1, (tones, lit)
+
+
 _SPOT = """([u, v, w]) => { const c = document.querySelector('.walk-view').getBoundingClientRect(), [x, y, h] = pose(), sin = Math.sin(h), cos = Math.cos(h);
   const f = Math.min(c.width*1.24, c.height*1.16), dx = u-x, dy = v-y, far = dx*sin+dy*cos;
   return [c.left+(1+(dx*cos-dy*sin)*f/c.width/far)/2*c.width, c.top+(1-((w-1.8)*f/c.height/far+.07))/2*c.height]; }"""

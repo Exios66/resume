@@ -14,6 +14,9 @@ test("every portal leaves the whole opening free, stands clear of where people w
   const { gateway } = await museum("foundations"), { cellar, arch, sites, openingAt } = await museum("undercroft"), level = .03;
   for (let k=0;k<sites.length;k++) {
     const tris = await built(kit => gateway(kit,k));
+    // It is there: jambs on both sides, and stone over the crown of the opening.
+    const top = tris.map(tri => across(tri,2)[1]), side = s => tris.some(tri => s*across(tri,0)[s>0 ? 0 : 1] > arch.half && across(tri,2)[1] > 1);
+    assert.ok(tris.length > 200 && side(-1) && side(1) && Math.max(...top) > openingAt(0),sites[k].slug+" has no portal");
     for (const tri of tris) for (const [x,y,z] of tri.slice(0,3)) {
       assert.ok([x,y,z].every(Number.isFinite));
       if (z > level) {
@@ -101,19 +104,22 @@ test("what is drawn only when its ground is in view stands wholly on that ground
   // cellar.js leaves out a part when this box is outside the view, so nothing of the part may reach out of it.
   const { reaches, cellarParts } = await museum("cellar"), { pieces, closed } = await museum("worksites"), { cellar, arch } = await museum("undercroft"), inner = cellar.wall+arch.thick;
   const holds = async (name, build, out = 0) => {
-    const [half,from,to] = reaches[name];
-    for (const tri of await built(build)) for (const [x,y] of tri.slice(0,3)) assert.ok(abs(x) <= half+1e-6 && y+out >= from-1e-6 && y+out <= to+1e-6,name+" reaches "+[x,y+out]);
+    const [half,from,to] = reaches[name], tris = await built(build); assert.ok(tris.length,name+" is not built");
+    for (const tri of tris) for (const [x,y] of tri.slice(0,3)) assert.ok(abs(x) <= half+1e-6 && y+out >= from-1e-6 && y+out <= to+1e-6,name+" reaches "+[x,y+out]);
   };
   await holds("slice",cellarParts.slice); await holds("post",cellarParts.post); await holds("works",closed,cellar.wall);
   for (let k=0;k<4;k++) { await holds("front",cellarParts.front(k)); await holds("works",pieces[k],inner); }
 });
 
 test("each material of the lower level is drawn by one of its three programs, and that program knows it", async () => {
-  const { partOf, cellarSources } = await museum("cellar"), { stuff, pieces, closed } = await museum("worksites"), { cellarParts } = await museum("cellar");
+  const { partOf, cellarSources } = await museum("cellar"), { stuff, pieces, closed } = await museum("worksites"), { cellarParts } = await museum("cellar"), { isMade, library } = await museum("materials");
+  // The stones' program knows the library's materials by their numbers, and draws all it does not know as broken ivory: 64 to 73.
+  const stones = cellarSources[1][1].slice(cellarSources[1][1].indexOf("#if PART==1"),cellarSources[1][1].indexOf("#elif PART==2"));
+  assert.match(stones,/if \(m>=256\) \{\s*int id=\(m-256\)&15;\s*base=quarried\(id,/); assert.match(stones,/else \{\s*\/\/ Ivory as it was broken/);
   const used = new Set(); for (const build of [...pieces,closed,cellarParts.slice,cellarParts.post,...[0,1,2,3].map(cellarParts.front)]) for (const tri of await built(build)) used.add(tri[3]);
   assert.ok(used.size > 25);
   for (const w of used) {
-    const part = partOf(w); assert.ok([0,1,2].includes(part)); if (w >= 64) { assert.equal(part,1); continue; }
+    const part = partOf(w); assert.ok([0,1,2].includes(part)); if (w >= 64) { assert.equal(part,1); assert.ok(w < 256 ? w < 74 : isMade(w) && (w&15) < Object.keys(library).length,"the stones' program has no stone "+w); continue; }
     const source = cellarSources[part][1], own = part===2 ? source.slice(source.indexOf("#elif PART==2"),source.indexOf("#else",source.indexOf("#elif PART==2"))) : source.slice(source.indexOf("#else",source.indexOf("#elif PART==2")));
     assert.ok(own.includes("m=="+w+")"),"no program draws "+(Object.keys(stuff).find(name => stuff[name]===w) ?? w));
   }
