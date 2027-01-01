@@ -147,6 +147,8 @@ test("the museum's camera knows its views, and refuses one it cannot place", () 
   const names = readViews([]).map(view => view.name);
   assert(names.length>=5 && names.every(name => name.startsWith("hall")),names.join());
   assert.deepEqual(readViews(["garden"]),[{ name:"garden", at:places.garden }]);
+  // In the Tide hall's doorway, over the floor before it, and looking back at it from the pier.
+  assert.deepEqual(readViews(["tide-arrival","tide-apron","tide-door"]).map(({ at }) => at),[[0,-8.5,0,3,0],[0,-7.4,0,3,.45],[0,-4.4,180,3,0]]);
   assert.deepEqual(readViews(["desk:1,-2.5,90,8,.3"]),[{ name:"desk", at:[1,-2.5,90,8,.3] }]);
   assert.deepEqual(readViews(["garden"],true).map(view => view.name),["swatches"]);
   // A name becomes a file's name, so it holds nothing but letters, digits, _ and -.

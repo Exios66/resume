@@ -26,8 +26,18 @@ test("the doorway's opening stays 2.16 m wide and 3.23 m high at its face, and c
   const { door } = await load("landmarks"), tris = atTheDoor(await built(3)), y = door.at(3);
   const reaching = (north, south, wide) => tris.filter(t => across(t,1)[0] < north && across(t,1)[1] > south && across(t,2)[1] > .02 &&
     t.slice(0,3).some(([u,,w]) => w > .02 && (w < door.spring ? abs(u) : hypot(u,w-door.spring)) < wide));
+  // A centimetre wider, and the stones on either side are in the way: the doorway is there to be looked at.
+  assert.ok(reaching(y+.04,y-.85,1.08+.01).length > 20 && reaching(y-.95,-8.9,.94+.01).length > 20);
   assert.equal(reaching(y+.04,y-.85,1.08-.004).length,0);
   assert.equal(reaching(y-.95,-8.9,.94-.004).length,0);
+});
+test("the bronze sill runs on to the feet of the shafts, with no gap beside it", async () => {
+  const { made } = await load("materials"), { sill, level } = await load("threshold"), tris = atTheDoor(await built(3));
+  const strip = tris.filter(t => t[3]===made("bronze") && across(t,2)[1]-across(t,2)[0] < 1e-4 && abs(across(t,2)[0]-level.stone) < .0006 && abs(across(t,1)[1]-sill.to) < .002);
+  const foot = tris.filter(t => across(t,2)[0] < .001 && across(t,2)[1] > .2 && across(t,2)[1] < .25 && across(t,0)[0] > 1.1);
+  assert.ok(strip.length && foot.length,strip.length+" and "+foot.length);
+  const gap = min(...foot.map(t => across(t,0)[0]))-max(...strip.map(t => across(t,0)[1]));
+  assert.ok(gap < .002,(100*gap).toFixed(1)+" cm of it is bare");
 });
 test("nothing on the doorway's floor stands 4 mm over the pier's seams", async () => {
   const flat = atTheDoor(await built(3)).filter(t => across(t,2)[1]-across(t,2)[0] < 1e-4 && across(t,2)[1] < .1 && across(t,0)[0] > -1.45 && across(t,0)[1] < 1.45);
@@ -54,6 +64,7 @@ test("every room's name can be cut in its sill", async () => {
   for (const [name] of spaces) {
     const us = [];
     along(named(name),{ at:(u,v) => [u,v,0], tall:sill.tall, bold:.022, material:1 },{ quad:(...four) => us.push(...four.slice(0,4).map(p => p[0])) });
+    assert.ok(us.length > 0,named(name)+" is not cut at all");
     assert.ok(max(...us)-min(...us) < 1.9,named(name)+" is "+(max(...us)-min(...us)).toFixed(2)+" m wide");
   }
 });
@@ -65,10 +76,12 @@ test("the door says the museum's name over it and the room's in its sill, each t
   // Seen from the north the M of MUSEUM stands at the left, which is east; its E, the last letter, has its open side west.
   const east = max(...over.map(t => across(t,0)[1])), first = over.filter(t => across(t,0)[0] > east-.10);
   assert.ok(first.some(t => across(t,2)[1]-across(t,2)[0] > .08),"the M's leg is its first stroke");
-  const west = min(...over.map(t => across(t,0)[0])), last = over.filter(t => across(t,0)[1] < west+.02);
+  const west = min(...over.map(t => across(t,0)[0])), last = over.filter(t => across(t,0)[0] < west+.02);
+  assert.ok(last.length > 0);
   assert.ok(!last.some(t => across(t,2)[1]-across(t,2)[0] > .08),"the last E is open at its end");
   // Walking in from the south one reads the sill with its feet near: the T's bar lies to the north.
   const left = min(...under.map(t => across(t,0)[0])), bar = under.filter(t => across(t,0)[0] < left+.02);
+  assert.ok(bar.length > 0);
   assert.ok(bar.every(t => across(t,1)[0] > -7.08),"the T's bar is at the far side");
 });
 
