@@ -10461,6 +10461,11 @@ def test_with_less_motion_the_lower_level_is_there_at_once(site):
         expect(dialog).to_have_attribute("data-space", "13", timeout=ROOM_OPENS)
         page.wait_for_function("height() === 1.8 && pose()[1] === 2.05", timeout=5000)
         expect(dialog.locator("strong")).to_have_text("The lower level")
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.mouse.click(180, 260)
+        page.wait_for_timeout(100)
+        assert not errors, errors
         page.mouse.move(180, 300)
         _turn_to(page, 0, 0)
         dialog.locator(".enter-room").click()

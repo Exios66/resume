@@ -77,6 +77,7 @@ test("the lattice's computer is out of the way in, and its ant takes the steps t
 
 test("each panel's words stay on it, and it leaves the walk open", async () => {
   const { panels } = await module_("panels"), { roomPath } = await module_("rooms");
+  assert.deepEqual(Object.keys(panels),["1","3","5"]);
   for (const [room,panel] of Object.entries(panels)) {
     const high = 1000*panel.h/panel.w, page = pen(1000,high);
     panel.draw(page.ctx,1000,high);

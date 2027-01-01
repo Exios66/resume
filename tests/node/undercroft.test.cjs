@@ -47,7 +47,10 @@ test("the whole floor can be walked, never through the lift, a wall or a barrier
   const spots = [[-5.2,-.5],[-4.4,1.9],[0,4.8],[4.4,1.9],[5.2,-.5],[1.6,-.6],[-1.6,-.6],[0,2.05],[0,0]];
   for (const [x,y] of spots) for (const [u,v] of spots) {
     let [a,b] = [x,y];
-    for (const [p,q] of cellarWay(x,y,u,v)) {
+    const way = cellarWay(x,y,u,v);
+    assert.ok(way.length);
+    assert.deepEqual(way.at(-1),[u,v]);
+    for (const [p,q] of way) {
       for (let t=0;t<=1;t+=.02) assert.ok(cellarPath(a+(p-a)*t,b+(q-b)*t),[x,y,"to",u,v,"leaves the floor at",a+(p-a)*t,b+(q-b)*t].join(" "));
       [a,b] = [p,q];
     }
@@ -87,8 +90,25 @@ test("each site says what its case study says, that it is not open, and claims n
   assert.equal(stands.length,4);
   assert.equal(all.match(/Not open yet/g).length,4);
   const ledger = study("loss-ledger"), drive = study("telematics-risk"), island = study("llm-island"), casino = study("degen-llms");
-  for (const [words,source,proof] of [[/76%/,ledger,/76%/],[/332/,ledger,/332 real US insurer books/],[/60%/,drive,/60%/],[/7 kinds of shock/,island,/\b(7|seven)\b/i],[/10 questionnaires/,island,/\b(10|ten)\b/i],[/37 slot machines/,casino,/\b37\b/]]) { assert.match(all,words); assert.match(source,proof); }
-  for (const tier of tiers) { assert.ok(all.includes(tier)); assert.ok(drive.includes(tier.slice(1)),tier); }
+  const figures = [
+    [[/76%/,/76%/],[/332/,/332 real US insurer books/]],
+    [[/60%/,/60%/]],
+    [[/7 kinds of shock/,/\b(7|seven)\b/i],[/10 questionnaires/,/\b(10|ten)\b/i]],
+    [[/37 slot machines/,/\b37\b/]]
+  ];
+  for (const [i,source] of [ledger,drive,island,casino].entries()) {
+    const board = painted[boards.prints.indexOf(stands[i])];
+    for (const [words,proof] of figures[i]) {
+      assert.match(board,words);
+      assert.match(source,proof);
+    }
+  }
+  assert.equal(tiers.length,5);
+  const firstPrice = boards.prints.indexOf(stands.at(-1))+1;
+  for (const [i,tier] of tiers.entries()) {
+    assert.ok(painted[firstPrice+i].includes(tier),tier);
+    assert.ok(drive.includes(tier.slice(1)),tier);
+  }
   const every = all+JSON.stringify(sites);
   assert.match(every,/Not affiliated with (MGM|the real Mandalay Bay)/);
   assert.match(every,/no findings/);
