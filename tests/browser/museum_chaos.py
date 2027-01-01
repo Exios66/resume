@@ -380,6 +380,7 @@ class MuseumChaos:
         self.arriving = False     # a tap has just sent a visitor who asked for less motion straight to a spot
         self.eased = False        # motion was allowed at some point since the camera last came to rest
         self.sat = False          # the last camera checked was on a seat, or on the way down or up
+        self.drawn = None         # the space of the last camera checked
         self.recent = []          # recent camera samples (time, x, y) in the current stretch of walking
         self.log = log or (lambda *_: None)
         page.on("pageerror", lambda e: self.errors.append(f"pageerror: {e}"))
@@ -495,6 +496,7 @@ class MuseumChaos:
         self.frames += len(new)
         self.gpu[state["page"]] = (state["contexts"], state["lost"])
         for _, t, x, y, sine, cosine, space, seated in new:
+            came, self.drawn = space != self.drawn, space
             if space is None:
                 self.fail(f"the 3D view drew at ({x:.3f}, {y:.3f}) outside a walk")
             if not all(map(math.isfinite, (x, y, sine, cosine))):
@@ -511,8 +513,11 @@ class MuseumChaos:
                 continue
             if not walkable(space, x, y) and not (space == -1 and boarding(x, y)):
                 self.fail(f"camera at ({x:.3f}, {y:.3f}) is outside the walkable area of space {space}")
-            if any(math.hypot(x - ex, y - ey) < 1e-3 for ex, ey in entry_points(space)):
-                self.recent = []                 # an entry point: a fresh start, not a jump
+            # An entry point is a fresh start, not a jump. So is the cab, on coming from another space straight to a floor the
+            # lift serves: a slow first frame can show it already on its way.
+            if any(math.hypot(x - ex, y - ey) < 1e-3 for ex, ey in entry_points(space)) or (
+                    came and space in (10, 13) and math.dist((x, y), LIFT) < .2):
+                self.recent = []
             self._check_step(t, x, y, sitting=self.sat and space, pace=HASTE if space == OUTSIDE else 1)
             self.sat = False
         self.arriving = False

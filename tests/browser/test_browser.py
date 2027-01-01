@@ -3818,6 +3818,8 @@ def test_walk_downloads_overlap(site, width):
     page = browser.new_page(viewport={"width": width, "height": 800}, reduced_motion="reduce")
     held, images = [], set()
     needed = {"murals.webp", "signs.webp"}
+    # Saving data keeps the court before the doors a picture, so that the hall's own walk is the first to ask for anything.
+    page.add_init_script(_SAVING)
     page.route("**/rotunda.bin*", lambda route: held.append(route))
     page.on("request", lambda request: images.add(request.url.split("?")[0].split("/")[-1]))
     try:
@@ -6155,7 +6157,7 @@ class _Hands:
         if self.space == -1:
             shown.add("Outside")
         if self.space == 14:
-            shown = (shown - {"← Gallery"}) | {"Hall →"}
+            shown = (shown - {"← Hall"}) | {"Hall →"}
         if self.room and self.space not in (10, 14):      # the gallery and the court have no labels
             shown.add("Labels")
         own = {
@@ -6326,7 +6328,7 @@ class _Hands:
             expect(opened).to_be_hidden()
             expect(dialog.locator(button)).to_be_focused()
             self.rest()
-        if self.room and self.space != 10:
+        if self.room and self.space not in (10, 14):
             dialog.locator(".labels").click()
             expect(page.locator(".label-reader h2")).not_to_be_empty()
             page.keyboard.press("Escape")
@@ -9842,7 +9844,7 @@ def test_the_monitor_on_the_review_desk_runs_the_mailroom_s_own_terminal(site, w
         for button in terminal.locator("button").all():
             assert button.bounding_box()["height"] >= 43.9, button.inner_text()
         # The museum's guide, as on the others.
-        for words, answer in (("search koi", "A bridge crosses the koi pond"), ("map", "of 15 seen"), ("go atlantis", "No place here answers"), ("hour noon", "not a command here"), ("lab", "runs the Wave Laboratory"), ("crt on", "crt: on")):
+        for words, answer in (("search koi", "A bridge crosses the koi pond"), ("map", "of 16 seen"), ("go atlantis", "No place here answers"), ("hour noon", "not a command here"), ("lab", "runs the Wave Laboratory"), ("crt on", "crt: on")):
             ask(words)
             expect(log).to_contain_text(answer)
         expect(terminal.locator(".place", has_text="Glass garden")).to_be_visible()
