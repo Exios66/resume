@@ -330,7 +330,7 @@ vec3 evening(vec2 p, vec3 d, float blur, inout float glow) {
   float lamp=step(.80,hash(cell))*(1.-smoothstep(.10,.34+blur*8.,length(fract(town)-.5)));
   sky+=mix(c_high,c_pink,hash(cell+7.))*lamp*near_*a_stars*1.5;
   glow=max(glow,max(lit*.55,lamp*near_*a_stars*.4)*(under_ ? .35 : 1.));
-  if (under_) sky=sky*(.60+.75*ripple)+mix(c_low,c_high,.6)*shown*pow(max(0.,ripple*2.),3.)*exp(-pow(p.x/(.55+down*.7),2.))*2.2+c_water*.05*(a_sky+a_cove);
+  if (under_) sky=sky*(.60+.75*ripple)+mix(c_low,c_high,.6)*shown*pow(max(0.,ripple*2.),3.)*exp(-pow(abs(p.x)/(.55+down*.7),2.))*2.2+c_water*.05*(a_sky+a_cove);
   return sky;
 }
 // The rotunda beyond the door: warm light through brass bars.

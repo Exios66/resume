@@ -21,12 +21,12 @@ vec4 nightVault(vec3 at, vec3 ray) {
   // From deep blue at the crown to violet, and warm where the cove lamps shine up from the cornice.
   vec3 rgb=mix(vec3(.030,.050,.150),vec3(.115,.085,.255),smoothstep(.2,1.35,low));
   // The river of stars, in washes of blue, violet and rose, with dark lanes brushed through its middle.
-  float course=h.x*.62+h.y*.78+.10*sin(h.y*5.)-.05, river=exp(-pow(course*3.2,2.));
+  float course=h.x*.62+h.y*.78+.10*sin(h.y*5.)-.05, river=exp(-pow(abs(course)*3.2,2.));
   vec2 g=h.xy*3.1+4.;
   float wash=noise(g)*.50+noise(g*2.3+7.)*.27+noise(g*5.1+2.)*.15+noise(g*11.3)*.08;
-  float lanes=smoothstep(.40,.66,noise(vec2(course*15.+wash*3.,(h.y*.62-h.x*.78)*3.4))*.6+wash*.5)*exp(-pow(course*7.,2.));
+  float lanes=smoothstep(.40,.66,noise(vec2(course*15.+wash*3.,(h.y*.62-h.x*.78)*3.4))*.6+wash*.5)*exp(-pow(abs(course)*7.,2.));
   float body=river*smoothstep(.22,.80,wash);
-  rgb+=(mix(vec3(.085,.115,.270),vec3(.235,.125,.250),smoothstep(.42,.70,noise(g*.8+9.)))*body*1.35+vec3(.30,.22,.20)*body*body*exp(-pow(course*8.,2.))*.7)*(1.-.72*lanes);
+  rgb+=(mix(vec3(.085,.115,.270),vec3(.235,.125,.250),smoothstep(.42,.70,noise(g*.8+9.)))*body*1.35+vec3(.30,.22,.20)*body*body*exp(-pow(abs(course)*8.,2.))*.7)*(1.-.72*lanes);
   // An all but even grid over the whole vault, so that no star is drawn out of round near the cornice.
   vec2 sky=normalize(h.xy+1e-5)*low;
   float blur=max(max(fwidth(sky.x),fwidth(sky.y)),.002);

@@ -278,7 +278,7 @@ vec3 gable(vec3 p, vec3 d, bool far, out float glow) {
     float r=length(q), az=atan(q.x,q.y);
     if (r<.86) {
       float disc=1.-smoothstep(.325,.340,r), sea=cloud(q*7.+2.);
-      vec3 night=heavenly(d)+moon*(.36*exp(-r*3.4)+.20*exp(-pow((r-.44)*13.,2.)));
+      vec3 night=heavenly(d)+moon*(.36*exp(-r*3.4)+.20*exp(-pow(abs(r-.44)*13.,2.)));
       night=mix(night,vec3(.93,.96,1.)*(.80+.22*smoothstep(.35,.62,sea)),disc);
       float bar=max(line(r-.50,.012,.010),line(abs(fract(az*1.2732+.5)-.5)*.7854*r,.010,.010)*step(.50,r));
       float edge=line(r-.83,.045,.012);

@@ -350,10 +350,12 @@ void main() {
     // back into the next wave; there the water stays teal instead of mirroring sky.
     vec3 r=reflect(-ray,n);
     float skyWeight=smoothstep(-.04,.23,r.z);
-    folds=6;
-    vec3 sky=skyWeight>0. ? heavens(normalize(vec3(r.xy,max(r.z,.012)))).rgb : vec3(0.);
     base+=vec3(.14,.29,.36)*grazing*grazing*smoothstep(-.5,.1,toward);
-    base=mix(base,sky,(.085+.48*fresnel)*skyWeight);
+    if(skyWeight>0.) {
+      folds=6;
+      vec3 sky=heavens(normalize(vec3(r.xy,max(r.z,.012)))).rgb;
+      base=mix(base,sky,(.085+.48*fresnel)*skyWeight);
+    }
     const vec3 moon=${moonOver(3)};
     float gleam=clamp(dot(r,moon),0.,1.);
     float sun=.32*pow(gleam,24.)+.83*pow(gleam,112.);

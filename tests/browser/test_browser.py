@@ -52,9 +52,13 @@ def _through_the_doors(page):
     expect(enter).to_be_enabled()
     enter.click()
     for _ in range(3):
-        if not dialog.evaluate("d => d.classList.contains('outside')"):
+        # The first press may already be taking the visitor in, and the button goes with it.
+        if not dialog.evaluate("""async d => {
+            for (let i = 0; i < 20 && d.classList.contains('outside'); i++) await new Promise(go => setTimeout(go, 50));
+            return d.classList.contains('outside');
+        }"""):
             break
-        enter.click(timeout=5000)
+        dialog.locator(".enter-room").evaluate("button => button.click()")
     expect(dialog).not_to_have_class(re.compile(r"\boutside\b"))
 
 
@@ -266,6 +270,43 @@ def test_the_photo_viewer_shows_each_photo_whole_and_puts_it_back(site, engines,
         assert errors == []
     finally:
         context.close()
+
+
+@pytest.mark.parametrize("width,height", [(320, 568), (375, 667)])
+def test_viewer_keeps_large_text_clear_of_the_portrait(site, width, height):
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
+    try:
+        page.goto(base + "about.html")
+        page.add_style_tag(content="html { font-size: 200% !important; }")
+        page.get_by_role("button", name="See all 7 photos").click()
+        page.locator(".viewer img").evaluate("img => img.decode()")
+        gaps = page.locator(".viewer").evaluate("""async viewer => {
+            await document.fonts.ready;
+            const box = selector => viewer.querySelector(selector).getBoundingClientRect();
+            const image = box("img"), caption = box("p"), bar = box(".viewer-bar");
+            return [image.top - bar.bottom, caption.top - image.bottom, image.width, caption.height];
+        }""")
+        assert min(gaps) > 0, gaps
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("media", [{"forced_colors": "active"}, {"media": "print"}])
+def test_research_arrows_keep_their_shaft_without_backgrounds(site, media):
+    browser, base = site
+    page = browser.new_page()
+    try:
+        page.emulate_media(**media)
+        page.goto(base + "index.html")
+        arrow = page.locator(".field-index a").first
+        assert arrow.evaluate("""link => {
+            const shaft = getComputedStyle(link, '::before'), tip = getComputedStyle(link, '::after');
+            return shaft.content !== 'none' && shaft.borderTopWidth === '2px' && shaft.transform !== 'none'
+                && tip.borderRightWidth === '2px' && tip.borderTopWidth === '2px';
+        }""")
+    finally:
+        page.close()
 
 
 def test_the_photo_viewer_is_still_for_a_reader_who_wants_no_motion_and_optional_without_script(site):
@@ -7736,7 +7777,7 @@ def test_rotunda_mouse_drag_release(site, return_to_start):
         if return_to_start:
             page.mouse.move(1, 360)
             # Paint the next bay, then move back and release in the same task.
-            dialog.locator("canvas").evaluate("""async canvas => {
+            dialog.locator("canvas.can-open").evaluate("""async canvas => {
                 await new Promise(requestAnimationFrame);
                 for (const type of ["pointermove", "pointerup"])
                     canvas.dispatchEvent(new PointerEvent(type, {pointerId:1, pointerType:"mouse",

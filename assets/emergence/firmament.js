@@ -133,7 +133,7 @@ const moonlit = ({ bearing, high, r, lit, side }, place) => {
   {
     const vec3 m=${three(m)};
     float near=acos(clamp(dot(d,m),-1.,1.)), r=${number(r*degree)};
-    rgb+=vec3(1.,.90,.72)*(${number(.05+.16*lit)}*exp(-near*${number(9-3*lit)})+${number(.10+.25*lit)}*exp(-pow(near/(r*2.4),2.)))*(1.-.4*cloudy.a);
+    rgb+=vec3(1.,.90,.72)*(${number(.05+.16*lit)}*exp(-near*${number(9-3*lit)})+${number(.10+.25*lit)}*exp(-pow(abs(near)/(r*2.4),2.)))*(1.-.4*cloudy.a);
     if (near<r*1.05) {
       vec2 q=vec2(dot(d,${three(across)}),dot(d,${three(up)}))/sin(r);
       float rr=dot(q,q), edge=1.-smoothstep(1.-2.4*pixel/r,1.,sqrt(rr));
@@ -161,7 +161,7 @@ const curtains = `
       vec2 p=way*(1.+high*.85);
       vec2 bend=texture(grains,p*.031+vec2(t,-t*.7)).rg-.5;
       float fold=texture(grains,vec2(p.x*.043+bend.x*.30+t*.6,p.y*.10+bend.y*.34)).r;
-      float band=exp(-pow((fold-.52)*13.,2.))*(.35+1.3*texture(grains,p*vec2(.47,.05)+t*3.).g);
+      float band=exp(-pow(abs(fold-.52)*13.,2.))*(.35+1.3*texture(grains,p*vec2(.47,.05)+t*3.).g);
       sum+=band*exp(-high*2.7)*mix(vec3(.10,1.,.56),vec3(.42,.20,.86),smoothstep(.12,.85,high));
     }
     // Strongest over the north, and never so bright as to drown the stars.
@@ -329,7 +329,7 @@ void main() {
   vec2 q=gl_PointCoord*2.-1.;
   float r=length(q);
   if (r>1.) discard;
-  float light=exp(-pow(r/core,2.)*1.8);
+  float light=exp(-pow(abs(r/core),2.)*1.8);
   // The brightest have a soft bloom and four faint spikes, as through an old lens.
   vec2 a=abs(q);
   if (halo>0.) light=min(1.2,light*1.15)+(.15*exp(-r*4.2)+.10*exp(-min(a.x,a.y)*34.)*exp(-r*3.4))*(1.-r);

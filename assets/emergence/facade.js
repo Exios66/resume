@@ -181,7 +181,7 @@ void main() {
     if (world.z>1.9 && abs(p.x)<1.55) { body=carpet(p.x); wet=brass=edge=0.; }
     light*=1.-.55*edge;
     rgb=body*light*(1.-.28*wet);
-    float graze=pow(1.-max(0.,-dot(view,n)),4.);
+    float graze=pow(1.-clamp(-dot(view,n),0.,1.),4.);
     rgb=mix(rgb,vec3(.78,.50,.20)*(light*.9+.035)+vec3(.9,.6,.25)*light*pow(max(0.,1.-abs(bounce.x)),3.)*.3,brass*.85);
     rgb+=(low*.55+light*vec3(.10,.09,.08))*graze*(.25+.75*wet)*.5;
   } else if (${is(plan.lapis)}) {
@@ -211,16 +211,16 @@ void main() {
     vec3 body=mix(green,brown,smoothstep(.62,.92,noise(vec2(t*19.,world.z*.9))+.18*grain.b)*.75);
     float sheet=world.z>20. || abs(world.x)>20. ? ruled(fract(world.z/.78)*.78,.010,wide)*.8 : 0.;
     light*=1.-.4*sheet;
-    float rim=pow(1.-abs(dot(view,n)),3.);
+    float rim=pow(1.-min(1.,abs(dot(view,n))),3.);
     rgb=body*light*1.18+rim*(low*.42+light*.10);
   } else if (${is(plan.gilt)} || ${is(plan.relief)} || ${is(plan.bronze)} || ${is(plan.leftDoor)} || ${is(plan.rightDoor)}) {
     // Metal shows what stands round it: the lit court below, the glow at the horizon, the dark above.
     bool gold=${is(plan.gilt)} || ${is(plan.relief)};
     vec3 tone=gold ? vec3(1.,.69,.27) : ${is(plan.bronze)} ? vec3(.34,.22,.13) : vec3(.60,.35,.17);
-    float up=bounce.z, flash=exp(-pow((up+.10)*3.2,2.))*.85+.30*(1.-smoothstep(-.7,.15,up))+.10*max(0.,up);
+    float up=bounce.z, flash=exp(-pow(abs(up+.10)*3.2,2.))*.85+.30*(1.-smoothstep(-.7,.15,up))+.10*max(0.,up);
     float e=max(light.r,max(light.g,light.b));
     rgb=tone*(light*(.42+1.35*flash)+low*.30*exp(-up*up*9.));
-    rgb+=mix(tone,vec3(1.),.35)*e*pow(1.-abs(dot(view,n)),4.)*.45;
+    rgb+=mix(tone,vec3(1.),.35)*e*pow(1.-min(1.,abs(dot(view,n))),4.)*.45;
     if (${is(plan.leftDoor)} || ${is(plan.rightDoor)}) rgb*=mix(1.12,.66,sunk);
     if (!gold) rgb=mix(rgb,vec3(.10,.19,.15)*light,.20*smoothstep(.5,.8,broad.b+.3*grain.b));
     glow=gold ? .10*min(1.,e) : 0.;
@@ -248,7 +248,7 @@ void main() {
     vec2 q=vec2(mid,p.y-${n(plan.pools.south+2.2)}-j*step_); float r=length(q);
     tip+=normalize(q+1e-4)*sin(r*17.-clockTime*6.)*.050*exp(-r*1.7);
     vec3 up=normalize(vec3(bounce.xy+tip*2.,abs(bounce.z)+.02));
-    float graze=.05+.95*pow(1.-max(0.,-view.z),4.);
+    float graze=.05+.95*pow(1.-clamp(-view.z,0.,1.),4.);
     vec3 bed=vec3(.055,.15,.19)*(lamps*1.0+.02)*(.7+.6*texture(grains,p*.55+tip*2.).b);
     vec4 above=heavens(up);
     color=vec4(shown(bed*(1.-graze))+above.rgb*(.30+.70*graze),above.a*.3);
