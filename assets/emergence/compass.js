@@ -1,6 +1,6 @@
 // The compass: a small plan of the space a visitor is in, which opens in place without leaving the walk.
 import { spaces, limits, routes } from "./rooms.js";
-import { bays, tour } from "./bays.js";
+import { bays, tour, entrance } from "./bays.js";
 import { lectern } from "./lectern.js";
 import { gardenChart, pond } from "./garden.js";
 import { visitors } from "./pond.js";
@@ -37,8 +37,8 @@ const views={
     route:routes[11] },
   12:{ zoom:18, middle:0, shift:0, draw:mirrorPlan,
     route:routes[12] },
-  13:{ zoom:4.6, middle:-6, shift:0, draw:frontPlan,
-    route:routes[13] }
+  [entrance]:{ zoom:4.6, middle:-6, shift:0, draw:frontPlan,
+    route:routes[entrance] }
 };
 const viewOf=room=>room<0 ? views.hall : views[room] ?? views.room;
 
@@ -46,7 +46,7 @@ const viewOf=room=>room<0 ? views.hall : views[room] ?? views.room;
 function situation(room,x,y,angle) {
   const hall=room<0 || room===10, bearing=bearings[(Math.round(angle*4/Math.PI)%8+8)%8], offset=Math.round(Math.abs(x));
   const position=offset ? offset+" m "+(x<0?"west":"east")+" of centre" : "centred";
-  if(room===13) return position+", "+Math.max(0,Math.round(door.y-y))+" m south of the doors, facing "+bearing+". "+viewOf(room).route;
+  if(room===entrance) return position+", "+Math.max(0,Math.round(door.y-y))+" m south of the doors, facing "+bearing+". "+viewOf(room).route;
   const along=Math.round(hall?Math.abs(y):y+5.86)+" m "+(hall && y<0?"south":"north")+" of "+(hall?"the centre":"the entrance");
   return position+", "+along+", facing "+bearing+". "+viewOf(room).route;
 }

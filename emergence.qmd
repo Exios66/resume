@@ -77,7 +77,7 @@ css: assets/emergence/scope.css
     </div>
   </div>
 </div>
-<dialog class="rotunda" id="museum" data-guest-book="" data-laboratory="https://exios66.github.io/wave-laboratory/" aria-label="Museum of Emergence">
+<dialog class="rotunda outside" id="museum" data-guest-book="" data-laboratory="https://exios66.github.io/wave-laboratory/" aria-label="Museum of Emergence">
   <canvas aria-label="First-person view of a six-bay Roman rotunda. Drag to turn or use the arrow buttons." role="img"></canvas>
   <div class="gallery-top">
     <div class="ways">
@@ -117,7 +117,7 @@ css: assets/emergence/scope.css
         <button class="gaze" hidden>Look up</button>
       </div>
       <button class="approach">Step closer</button>
-      <button class="enter-room">Enter room</button>
+      <button class="enter-room">Enter the museum</button>
       <a hidden>Case study</a>
       <button class="observe" hidden>Study notes</button>
       <button class="rest" hidden>Sit down</button>

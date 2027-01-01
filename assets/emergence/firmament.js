@@ -4,6 +4,7 @@
 // This file knows where each place is, gives the shader that draws its sky, and draws the stars and figures over it.
 import { compile } from "./render-passes.js";
 import { museumZone } from "./clock.js";
+import { entrance } from "./bays.js";
 const { sin, cos, PI, log2, max, min, hypot } = Math;
 const degree = PI/180, tau = 2*PI;
 
@@ -14,20 +15,22 @@ export const vistaUnit = 20, galaxyUnit = 21, namesUnit = 22, overheadUnit = 26;
 // night: how much of the stars' light comes through; river: of the Milky Way's. top, middle, low: the colours of the sky from
 // overhead down to the horizon. glow: a light behind the horizon, by its bearing in degrees, how wide it is and its colour.
 // under: what lies below the horizon, and drop: how far down. moon: bearing, height, radius (degrees), how much of it is lit
-// and from which side. line: the colour of the constellations' lines.
+// and from which side: 0 from above, and past a quarter-turn from below, where the sun is at night. line: the colour of the constellations' lines.
 export const places = {
   0:{ vista:"observatory", lat:-72.01, hour:17.25, from:"Queen Maud Land in Antarctica, on a midwinter night", night:1.15, river:1.5, faint:true,
     top:[.006,.009,.026], middle:[.012,.020,.052], low:[.050,.082,.105], glow:[262,60,[.085,.060,.030]], under:"clouds", drop:60, line:[1.,.76,.42] },
   1:{ vista:"airfield", lat:43.07, hour:6.4, from:"Madison, Wisconsin, on a clear January night", night:1., river:.42,
-    top:[.010,.018,.056], middle:[.022,.046,.118], low:[.085,.135,.225], glow:[18,70,[.34,.20,.105]], under:"land", drop:4, line:[.62,.80,1.] },
+    top:[.010,.018,.056], middle:[.022,.046,.118], low:[.085,.135,.225], glow:[18,70,[.34,.20,.105]], under:"land", drop:4, line:[.62,.80,1.],
+    // Where an airliner crosses it now and then, seen from where a visitor comes in (airport.js, moonward).
+    moon:{ bearing:12.99, high:31.08, r:2.1, lit:.90, side:.6 } },
   2:{ vista:"grove", lat:35.6, hour:19.6, from:"the Great Smoky Mountains, on an August night", night:.95, river:.95,
     top:[.024,.010,.056], middle:[.078,.022,.104], low:[.235,.056,.180], glow:[348,80,[.26,.050,.085]], under:"water", drop:5, line:[1.,.68,.86] },
   3:{ vista:"fjord", lat:68.2, hour:4.2, from:"the Lofoten Islands in Norway, on a December night", night:1., river:.42, aurora:true,
     top:[.006,.024,.052], middle:[.010,.062,.092], low:[.050,.185,.200], glow:[2,46,[.13,.24,.20]], under:"water", drop:3, line:[.62,1.,.90],
-    moon:{ bearing:7, high:15.5, r:2.7, lit:.30, side:-1.1 } },
+    moon:{ bearing:7, high:15.5, r:2.7, lit:.30, side:-2 } },
   4:{ vista:"metropolis", lat:40.71, hour:21.2, from:"New York, at dusk in October", night:.80, river:0,
     top:[.032,.022,.098], middle:[.180,.052,.190], low:[.740,.255,.170], glow:[352,74,[.62,.30,.06]], under:"water", drop:9, line:[1.,.80,.66],
-    moon:{ bearing:334, high:23, r:2.3, lit:.16, side:-.75 } },
+    moon:{ bearing:24, high:24.6, r:2.5, lit:.25, side:-2.2 } },
   5:{ vista:"lattice", lat:-33.87, hour:12.9, from:"Sydney, on a night in May", night:.95, river:.75, grid:true,
     top:[.004,.014,.024], middle:[.006,.038,.050], low:[.014,.125,.130], glow:[0,60,[.02,.17,.16]], under:"water", drop:7, line:[.50,1.,.92] },
   7:{ vista:"garden", lat:35.01, hour:12.4, from:"Kyoto, late on a night in April", night:.95, river:.30,
@@ -36,7 +39,7 @@ export const places = {
   8:{ vista:"oldtown", lat:50.09, hour:.4, from:"Prague, on an October night", night:1., river:.60,
     top:[.013,.013,.054], middle:[.042,.034,.124], low:[.175,.105,.225], glow:[5,74,[.40,.17,.085]], under:"water", drop:10, line:[1.,.82,.55] },
   // The way in stands under tonight's sky.
-  13:{ vista:"forecourt", lat:43.07, tonight:true, from:"Madison, Wisconsin, at ten this evening", night:1.05, river:.95,
+  [entrance]:{ vista:"forecourt", lat:43.07, tonight:true, from:"Madison, Wisconsin, at ten this evening", night:1.05, river:.95,
     top:[.007,.013,.042], middle:[.016,.031,.088], low:[.070,.098,.180], glow:[0,84,[.27,.150,.095]], under:"land", drop:3, line:[1.,.80,.50] },
   // Shown on the dome of the planetarium. The points of light on it are the atlas's own.
   dome:{ vista:"highland", lat:46.55, hour:19.4, from:"the Engadine in Switzerland, an hour after sunset in September", night:0, river:.55,
@@ -140,7 +143,8 @@ const moonlit = ({ bearing, high, r, lit, side }, place) => {
       float ray=pow(max(0.,1.-length(n.xy-vec2(-.12,-.68))*1.4),3.)*(.6+.4*noise(vec2(atan(n.y+.68,n.x+.12)*9.,2.)));
       float day=smoothstep(-.03,.22,dot(n,normalize(${three(sun)})));
       vec3 face=mix(vec3(1.,.95,.84),vec3(.56,.55,.56),plains*.72)*(.80+.26*rough)+ray*.20;
-      rgb=mix(rgb,rgb*.55+face*(.030+day*(.90+.14*n.z)),edge*(1.-.55*cloudy.a));
+      // The air before it is as bright as beside it, so its night side all but goes into the sky.
+      rgb=mix(rgb,rgb*mix(.94,.55,day)+face*(.014+day*(.90+.14*n.z)),edge*(1.-.55*cloudy.a));
       glow=max(glow,day*edge*.34);
     }
   }`;

@@ -3,10 +3,11 @@
 //
 //   node scripts/build/make-murals.cjs [output folder]
 //
-// Also writes firmament/skylight.webp there: the night over the glass roofs of the hall of mirrors and the wave room, from
-// the north horizon over the top to the south one, with every star the catalogue has and the figures between them.
 // Writes assets/emergence/murals.webp, three pictures across and two down in the order of the bays. They are drawn by the
 // rooms' own sky (assets/emergence/firmament.js), so run this after a change to a sky or a horizon, and make-hall.cjs after it.
+//
+// Also writes firmament/skylight.webp there: the night over the glass roofs of the hall of mirrors and the wave room, from
+// the north horizon over the top to the south one, with every star the catalogue has and the figures between them.
 "use strict";
 const fs = require("node:fs");
 const http = require("node:http");

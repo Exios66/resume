@@ -2,6 +2,7 @@
 // The plan and the stone are in portico.js, the drawing in facade.js. The walk (walk.js) loads this when the museum opens.
 import { court, door, entrancePath, entranceWay, groundAt, onDoors } from "./portico.js";
 import { facadePass } from "./facade.js";
+import { entrance } from "./bays.js";
 
 const here = name => new URL(name,import.meta.url);
 async function decoded(name, options) {
@@ -13,7 +14,7 @@ async function decoded(name, options) {
 // draw: the walk's renderer. visitor: where they stand, the clock, and how to say, sound and show something.
 export async function forecourt(draw, visitor) {
   const [light, hall] = await Promise.all([decoded("firmament/entrance.png",{ colorSpaceConversion:"none", premultiplyAlpha:"none" }),decoded("atrium.webp",{ resizeWidth:2048, resizeHeight:1024, resizeQuality:"high" })]);
-  const front = draw.furnish(13,facadePass({ light, hall, sky:draw.sky }));
+  const front = draw.furnish(entrance,facadePass({ light, hall, sky:draw.sky }));
   // Whether the visitor is on the way in, and whether they have gone.
   let going = false, gone = false;
   const leave = () => { if (gone) return; gone = true; visitor.leave(); };

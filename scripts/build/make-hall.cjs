@@ -94,7 +94,7 @@ async function bake({ width, height, span, x, y, facing, quality, room = -1, loo
     stops.forEach(({ turn, stand }, i) => jobs.push(["plinth" + (i || ""), { width: 2048, height: 2048, span: Math.PI,
       x: stand * Math.sin(turn), y: stand * Math.cos(turn), facing: turn, quality: .8 }]));
     // The walk raises its view of the front by .34. The picture is taken level.
-    jobs.push(["front", { width: 2048, height: 2048, span: Math.PI, x: 0, y: -37, facing: 0, quality: .82, room: 13, look: .34 }]);
+    jobs.push(["front", { width: 2048, height: 2048, span: Math.PI, x: 0, y: -37, facing: 0, quality: .82, room: 14, look: .34 }]);
     const wanted = process.argv.slice(3);
     for (const [name, job] of jobs) {
       if (wanted.length && !wanted.includes(name)) continue;

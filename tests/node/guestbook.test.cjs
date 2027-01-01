@@ -136,8 +136,11 @@ test("a signature that is already on show keeps the marks its owner read",() => 
   assert.deepEqual(store.cells.slice(1).map(row => [row[1],row[4]]),[["Ada","garden"]]);
 });
 test("every room of the museum has a mark that the sheet keeps and the book gives back",async () => {
-  const { spaces } = await import("../../assets/emergence/rooms.js"), { ROOMS } = await rules();
-  assert.equal(ROOMS.length,spaces.length,"a room without a mark, or a mark without a room");
+  const { spaces } = await import("../../assets/emergence/rooms.js"), { entrance } = await import("../../assets/emergence/bays.js"), { ROOMS } = await rules();
+  // Everybody comes in by the entrance, so it is the one space that leaves no mark.
+  const rooms = spaces.filter((_,room) => room !== entrance);
+  assert.ok(spaces[entrance] && !ROOMS.includes("forecourt"));
+  assert.equal(ROOMS.length,rooms.length,"a room without a mark, or a mark without a room");
   let now = +new Date("2026-12-22T12:00:00Z");
   const store = openStore({ now:() => new Date(now) });
   assert.deepEqual(store.post({ name:"Ada", message:"", rooms:["waves"] }),{ ok:true });

@@ -2,7 +2,7 @@
 // walk's own scene (scripts/build/make-hall.cjs), so stepping into Free walk changes nothing but freedom.
 import { spaces, routes } from "./rooms.js";
 import { floorPlan } from "./floor-plan.js";
-import { bays, tour, isGallery, swing } from "./bays.js";
+import { bays, tour, isGallery, swing, entrance } from "./bays.js";
 import { kinds } from "./mailroom.js";
 import { captions, welcome } from "./exhibits.js";
 import { createReader } from "./reader.js";
@@ -359,10 +359,10 @@ function tile(item, portrait) {
 const wordsFor = { "-1":["hall","atrium"], 0:["lorenz","eternal return"], 1:["aeroglobe","airport","planes"], 2:["neuron","hindmarsh rose"],
   3:["wave laboratory","ship","pier"], 4:["rossler"], 5:["ant"], 6:["reef","fish","jellies","whale"], 7:["koi pond","tea pavilion","lily pools"], 8:["post office","mail"], 9:["pool","baths"],
   10:["upstairs","balcony","lift","elevator","second floor","minds and machines"], 11:["neuron atlas","stars","dome","sky"], 12:["psychometric digital twin","mirror","glass","figure","survey"],
-  13:["outside","entrance","forecourt","facade","front door","steps"] };
-const sorts = { 9:"Somewhere to rest", 10:"Upstairs", 11:"The Neuron Atlas", 12:"The Psychometric Digital Twin", 13:"The entrance" };
+  [entrance]:["outside","entrance","forecourt","facade","front door","steps"] };
+const sorts = { 9:"Somewhere to rest", 10:"Upstairs", 11:"The Neuron Atlas", 12:"The Psychometric Digital Twin", [entrance]:"The entrance" };
 // What the button that leaves says, by where the visitor is.
-const wayOut = space => space===13 ? "Hall →" : space>10 ? "← Gallery" : space>=0 ? "← Hall" : "End walk";
+const wayOut = space => space===entrance ? "Hall →" : space>10 ? "← Gallery" : space>=0 ? "← Hall" : "End walk";
 
 export function createGallery(dialog, models, portrait, observe) {
   const find = selector => dialog.querySelector(selector);
@@ -520,7 +520,7 @@ export function createGallery(dialog, models, portrait, observe) {
   function leaveWalk() {
     if (!walking) return;
     walking = false;
-    if (dialog.dataset.space === "13") { outside = false; dialog.classList.remove("outside"); enter.disabled = flat; }
+    if (+dialog.dataset.space === entrance) { outside = false; dialog.classList.remove("outside"); enter.disabled = flat; }
     walk.exit();
     // The computer's screen belongs to the room it stands in.
     document.querySelector(":is(.terminal,.lab)[open]")?.close();
@@ -573,7 +573,7 @@ export function createGallery(dialog, models, portrait, observe) {
   // The dialog as it is on foot: in a room (0 and up), or free in the hall (-1).
   function arrive(destination) {
     walking = true;
-    settled ||= destination !== 13;
+    settled ||= destination !== entrance;
     arrivals++;
     target = undefined;
     canvas.hidden = true;
@@ -586,9 +586,9 @@ export function createGallery(dialog, models, portrait, observe) {
     walkButton.textContent = wayOut(destination);
     if (destination<0) return;
     // The gallery counts once the lift has got there.
-    if (destination!==10 && destination!==13) been.add(destination);
+    if (destination!==10 && destination!==entrance) been.add(destination);
     const gallery = isGallery(destination);
-    enter.hidden = destination!==13;
+    enter.hidden = destination!==entrance;
     dialog.classList.toggle("outside",!enter.hidden);
     if (!enter.hidden) enter.textContent = entering;
     open.hidden = gallery || !!exhibits[index].slug;
@@ -641,14 +641,14 @@ export function createGallery(dialog, models, portrait, observe) {
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       walk = ready;
       if (gone()) return;
-      await ready.prepare(13);
+      await ready.prepare(entrance);
       await read();
       if (gone() || walk !== ready) return;
       loading = null;
       const held = dialog.contains(document.activeElement) && document.activeElement;
       const copy = !reduced.matches && rooms[front] && Object.assign(document.createElement("canvas"),{ className:"carried", width:canvas.width, height:canvas.height });
       copy?.getContext?.("2d").drawImage(canvas,0,0);
-      arrive(13);
+      arrive(entrance);
       if (copy) {
         // The picture gives way to the court itself, which starts from the same view.
         copy.setAttribute("aria-hidden","true");
@@ -656,7 +656,7 @@ export function createGallery(dialog, models, portrait, observe) {
         glide(copy,[{ opacity:1 },{ opacity:0 }],900,{ fill:"forwards" }).finished.then(() => { if (cover === copy) drop(); },() => {});
       }
       if (held && held !== walkButton && !held.hidden) held.focus({ preventScroll:true });
-      walk.enter(index,false,13);
+      walk.enter(index,false,entrance);
     } catch (error) {
       if (!request.signal.aborted) {
         console.warn("Unable to open the 3D entrance",error);
@@ -672,7 +672,7 @@ export function createGallery(dialog, models, portrait, observe) {
   // The museum's front, as the visitor finds it.
   function atFront() {
     dialog.classList.add("outside");
-    say(sorts[13],...spaces[13]);
+    say(sorts[entrance],...spaces[entrance]);
     step.hidden = open.hidden = link.hidden = true;
     enter.hidden = enter.disabled = false;
     enter.textContent = entering;
@@ -744,7 +744,7 @@ export function createGallery(dialog, models, portrait, observe) {
   walkButton.onclick = () => walking ? back() : visit(-1);
   enter.onclick = () => {
     if (outside && !walking) return goIn();
-    if (dialog.dataset.space === "13") return walk.goInside();
+    if (+dialog.dataset.space === entrance) return walk.goInside();
     if (!walking) return visit(bays[index].room);
     if (target === "book") book.click();
     else if (target === "lift") walk.takeLift();
@@ -986,7 +986,7 @@ export function createGallery(dialog, models, portrait, observe) {
     };
     const rest = room => ({ name:spaces[room][0], about:[spaces[room][1],routes[room]], words:wordsFor[room], seen:been.has(room), here:here === room, go:travel(room) });
     return [{ name:"Rotunda", about:["The hall in the middle, with seven exhibits round it. Every other place on this floor opens off it, and the lift goes up to the gallery."], words:wordsFor[-1], seen:true, here:here === -1, go:() => { leaveWalk(); walkButton.focus({ preventScroll:true }); } },
-      ...tour.map(bay), ...[6,7,9,10,11,12,13].map(rest)];
+      ...tour.map(bay), ...[6,7,9,10,11,12,entrance].map(rest)];
   };
   // The Wave Laboratory, from the terminal of the computer on the Tide hall's pier: gives what opens it, once its code is
   // here. The room holds still meanwhile, so the device draws one sea. Leaving it leaves the visitor on the pier.

@@ -320,17 +320,20 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     else early = button;
   });
   gallery.addEventListener("close", () => { early = undefined; });
+  // Closed and opened again while the code is on its way, the museum opens once, for the last of the visits.
+  let visits = 0;
   async function visit() {
     // Logging out restores the prompt, so the museum cannot open over it.
     if (field.hidden || leaving || gallery.open) return;
     opener = document.activeElement;
+    const mine = ++visits;
     gallery.showModal();
     // While a Back from the last visit is still on its way, the entry is pushed again when it lands.
     if (!entry && !returning) remember();
     cancelAnimationFrame(frame);
     try {
       const { createGallery } = await import("./rotunda.js");
-      if (field.hidden || !gallery.open) return;
+      if (field.hidden || !gallery.open || mine !== visits) return;
       museum ??= createGallery(gallery, models, portrait, i => {
         gallery.close();
         select(i);
@@ -341,7 +344,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       early = undefined;
     } catch {
       // Only the visit still on screen reports; a failure after the museum closed or after logout stays quiet.
-      if (field.hidden || !gallery.open) return;
+      if (field.hidden || !gallery.open || mine !== visits) return;
       gallery.close();
       output.textContent = "Museum unavailable. Reload to try again.";
       output.scrollIntoView({ block: "center" });
@@ -720,14 +723,14 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     warmMuseum();
   }
 
-  // The hall's panorama is the largest image on the page. Fetching it quietly while the boot plays
-  // lets the museum open lit, from the browser's cache, rather than wait on the network.
+  // The museum opens before its own front, and the hall's panorama is the largest image on the page. Fetching both
+  // quietly while the boot plays lets it open lit, from the browser's cache, rather than wait on the network.
   let warmed = false;
   function warmMuseum() {
     if (warmed || navigator.connection?.saveData) return;
     warmed = true;
     import("./rotunda.js").catch(() => {});
-    fetch("assets/emergence/atrium.webp", { priority: "low" }).then(response => response.blob()).catch(() => {});
+    for (const name of ["front", "atrium"]) fetch("assets/emergence/" + name + ".webp", { priority: "low" }).then(response => response.blob()).catch(() => {});
   }
 
   let g;

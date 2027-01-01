@@ -1,20 +1,20 @@
-import{compile as S}from"./render-passes.js?v=fa2a073c27";import{firmament as N}from"./firmament.js?v=62c74f686a";import*as o from"./portico.js?v=87ad068443";const{max:q,min:I,exp:M}=Math;export const lightUnit=23,namingUnit=24,insideUnit=25;const a=s=>"("+Number(s).toFixed(4)+")",r=s=>"m=="+s,m=`#version 300 es
+import{compile as M}from"./render-passes.js?v=fa2a073c27";import{firmament as q}from"./firmament.js?v=c62a0f23d5";import*as o from"./portico.js?v=87ad068443";import{entrance as u}from"./bays.js?v=5404a41852";const{max:I,min:F,exp:O}=Math;export const lightUnit=23,namingUnit=24,insideUnit=25;const a=s=>"("+Number(s).toFixed(4)+")",r=s=>"m=="+s,m=`#version 300 es
 precision highp float;
 precision highp int;
 uniform vec4 eye;
 uniform float stature, lift, clockTime, open;
-uniform vec2 scale, extent;`,T=`
+uniform vec2 scale, extent;`,_=`
 vec4 lensed(vec3 p) {
   vec3 q=p-vec3(eye.xy,stature);
   float z=dot(q.xy,eye.zw);
   return vec4(vec2(dot(q.xy,vec2(eye.w,-eye.z)),q.z)*scale+vec2(0.,lift*z),z*1.002-.2,z);
-}`,F=`
+}`,U=`
 float hash(vec2 p) { return fract(sin(dot(p,vec2(127.1,311.7)))*43758.54); }
 float noise(vec2 p) {
   vec2 f=fract(p), i=floor(p);
   f=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1)),f.x),f.y);
-}`,O=[`${m}
+}`,C=[`${m}
 layout(location=0) in vec3 at;
 layout(location=1) in vec4 normal;
 layout(location=2) in float kind;
@@ -23,7 +23,7 @@ uniform int half_;
 out vec3 world, facing, lamps;
 out float sky, sunk;
 flat out int m;
-${T}
+${_}
 void main() {
   m=int(kind+.5);
   int k=gl_VertexID, third=k/3;
@@ -48,8 +48,8 @@ in vec3 world, facing, lamps;
 in float sky, sunk;
 flat in int m;
 out vec4 color;
-${F}
-${N(13)}
+${U}
+${q(u)}
 // How strongly a line w wide shows at a distance d from its middle, for a pixel p across.
 float ruled(float d, float w, float p) { return (1.-smoothstep(w-p*.5,w+p*.7,abs(d)))*min(1.,w*1.6/p); }
 vec3 shown(vec3 c) { c*=.94; c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14); return pow(clamp(c,0.,1.),vec3(.4545)); }
@@ -201,7 +201,7 @@ void main() {
     // Metal shows what stands round it: the lit court below, the glow at the horizon, the dark above.
     bool gold=${r(o.gilt)} || ${r(o.relief)};
     vec3 tone=gold ? vec3(1.,.69,.27) : ${r(o.bronze)} ? vec3(.34,.22,.13) : vec3(.60,.35,.17);
-    float up=bounce.z, flash=exp(-pow((up+.10)*3.2,2.))*.85+.30*smoothstep(.15,-.7,up)+.10*max(0.,up);
+    float up=bounce.z, flash=exp(-pow((up+.10)*3.2,2.))*.85+.30*(1.-smoothstep(-.7,.15,up))+.10*max(0.,up);
     float e=max(light.r,max(light.g,light.b));
     rgb=tone*(light*(.42+1.35*flash)+low*.30*exp(-up*up*9.));
     rgb+=mix(tone,vec3(1.),.35)*e*pow(1.-abs(dot(view,n)),4.)*.45;
@@ -250,23 +250,23 @@ void main() {
   // The night air between.
   rgb=mix(rgb,low*low*1.2,1.-exp(-far*.0022));
   color=vec4(shown(rgb),glow);
-}`],C=[`${m}
+}`],G=[`${m}
 out vec2 ndc;
 void main() { ndc=vec2(gl_VertexID==1 ? 3. : -1.,gl_VertexID==2 ? 3. : -1.); gl_Position=vec4(ndc,1.,1.); }`,`${m}
 uniform sampler2D grains;
 in vec2 ndc;
 out vec4 color;
-${F}
-${N(13)}
+${U}
+${q(u)}
 void main() {
   vec2 q=(ndc-vec2(0.,lift))/scale;
   color=heavens(normalize(vec3(eye.zw+vec2(eye.w,-eye.z)*q.x,q.y)));
-}`],G=[`${m}
+}`],j=[`${m}
 layout(location=0) in vec4 at;
 layout(location=1) in vec3 hue;
 out vec2 q;
 out vec3 tone;
-${T}
+${_}
 void main() {
   q=vec2(gl_VertexID%2,gl_VertexID/2)*2.-1.;
   vec4 p=lensed(at.xyz);
@@ -278,12 +278,12 @@ void main() {
 in vec2 q;
 in vec3 tone;
 out vec4 color;
-void main() { float r=length(q); if (r>1.) discard; float k=1.-r; color=vec4(tone*(.34*k*k*k+.10*exp(-r*r*22.)),0.); }`],_=110,j=[`${m}
+void main() { float r=length(q); if (r>1.) discard; float k=1.-r; color=vec4(tone*(.34*k*k*k+.10*exp(-r*r*22.)),0.); }`],k=110,X=[`${m}
 out float tone;
-${T}
+${_}
 float hash1(float k) { return fract(sin(k*91.73+3.1)*47453.5); }
 void main() {
-  int jet=gl_VertexID/${_}, k=gl_VertexID%${_};
+  int jet=gl_VertexID/${k}, k=gl_VertexID%${k};
   float s=jet<6 ? -1. : 1., own=float(gl_VertexID), life=1.02+.10*hash1(own), t=fract(clockTime/life*.62+hash1(own+.5))*life;
   float out_=.05+.20*hash1(own+9.)*hash1(own+4.), a=6.28318*hash1(own+2.), fast=4.35+.55*hash1(own+7.);
   vec3 p=vec3(s*${a((o.pools.inner+o.pools.outer)/2)},${a(o.pools.south+2.2)}+float(jet%6)*${a((o.pools.north-o.pools.south-4.4)/5)},.17);
@@ -295,4 +295,4 @@ void main() {
 }`,`${m}
 in float tone;
 out vec4 color;
-void main() { float r=length(gl_PointCoord*2.-1.); if (r>1.) discard; color=vec4(vec3(.72,.88,1.)*tone*(1.-r*r),tone*.12); }`];function X(){const s=Object.assign(document.createElement("canvas"),{width:2688,height:96}),v=s.getContext("2d"),p="MVSEVM · OF · EMERGENCE";v.fillStyle="#fff",v.textBaseline="alphabetic",v.font="600 100px Newsreader, 'Times New Roman', serif";const e=[...p].map(d=>v.measureText(d).width),c=34,u=e.reduce((d,b)=>d+b+c,-c);let l=(s.width-u)/2;return[...p].forEach((d,b)=>{v.fillText(d,l,82),l+=e[b]+c}),s}export const facadePass=({light:s,hall:v,sky:p})=>e=>{const c=(t,n=[])=>{const i=S(e,...t),w={program:i};for(const h of["eye","stature","lift","scale","extent","clockTime","open","grains",...n])w[h]=e.getUniformLocation(i,h);return w},u=["turned","vista","galaxy","vantage","pixel","drifting"],l=c(O,["daylight","half_","naming","inside_",...u]),d=c(C,u),b=c(G),U=c(j),g=(t,n,i)=>{e.activeTexture(e.TEXTURE0+t),e.bindTexture(e.TEXTURE_2D,e.createTexture()),e.pixelStorei(e.UNPACK_COLORSPACE_CONVERSION_WEBGL,e.NONE),e.texImage2D(e.TEXTURE_2D,0,e.RGBA,e.RGBA,e.UNSIGNED_BYTE,n),e.pixelStorei(e.UNPACK_COLORSPACE_CONVERSION_WEBGL,e.BROWSER_DEFAULT_WEBGL),i&&e.generateMipmap(e.TEXTURE_2D),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_MIN_FILTER,i?e.LINEAR_MIPMAP_LINEAR:e.NEAREST),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_MAG_FILTER,i?e.LINEAR:e.NEAREST),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_WRAP_T,e.CLAMP_TO_EDGE),n.close?.(),e.activeTexture(e.TEXTURE0)},f=o.entranceModel(),B=Math.ceil(f.count/512);g(lightUnit,s,!1),g(namingUnit,X(),!0),g(insideUnit,v,!0);const L=e.getParameter(e.ARRAY_BUFFER_BINDING),k=t=>{e.bindBuffer(e.ARRAY_BUFFER,e.createBuffer()),e.bufferData(e.ARRAY_BUFFER,t,e.STATIC_DRAW)},z=e.createVertexArray(),$=e.createVertexArray(),A=e.createVertexArray(),R=new Int8Array(4*f.count);for(let t=0;t<f.count;t++)R.set(f.normal.subarray(3*t,3*t+3),4*t);e.bindVertexArray(z),[[f.at,3,e.FLOAT,!1],[R,4,e.BYTE,!0],[f.material,1,e.UNSIGNED_BYTE,!1]].forEach(([t,n,i,w],h)=>{k(t),e.enableVertexAttribArray(h),e.vertexAttribPointer(h,n,i,w,0,0)}),e.bindBuffer(e.ELEMENT_ARRAY_BUFFER,e.createBuffer()),e.bufferData(e.ELEMENT_ARRAY_BUFFER,f.index,e.STATIC_DRAW);const D=o.halos();e.bindVertexArray(A),k(new Float32Array(D.flat())),[[4,0],[3,16]].forEach(([t,n],i)=>{e.enableVertexAttribArray(i),e.vertexAttribPointer(i,t,e.FLOAT,!1,28,n),e.vertexAttribDivisor(i,1)}),e.bindVertexArray(null),e.bindBuffer(e.ARRAY_BUFFER,L);const x={open:0,wanted:0};let E=null;function y(t,{camera:n,zoom:i,lift:w,time:h,w:P,h:V}){e.useProgram(t.program),e.uniform4f(t.eye,...n.slice(0,4)),e.uniform1f(t.stature,n[4]),e.uniform1f(t.lift,w),e.uniform2f(t.scale,...i),e.uniform2f(t.extent,P,V),e.uniform1f(t.clockTime,h),e.uniform1f(t.open,x.open),e.uniform1i(t.grains,5)}return{state:x,sheen:.34,raised:t=>-.34*q(0,I(1,(3-t)/14)),halved:({camera:t})=>({eye:[t[0]/2,t[1]/2,t[2],t[3],t[4]/2],pools:!0}),draw(t,n){const i=E===null?0:q(0,I(.15,(performance.now()-E)/1e3));E=performance.now(),x.open+=(x.wanted-x.open)*(1-M(-i*1.7)),e.bindFramebuffer(e.FRAMEBUFFER,n),e.viewport(0,0,t.w,t.h),e.clear(e.DEPTH_BUFFER_BIT),e.disable(e.BLEND),e.enable(e.DEPTH_TEST),e.depthFunc(e.LEQUAL),y(l,t),p.bind(l,13,t),e.uniform1i(l.daylight,lightUnit),e.uniform1i(l.half_,B),e.uniform1i(l.naming,namingUnit),e.uniform1i(l.inside_,insideUnit),e.bindVertexArray(z),e.drawElements(e.TRIANGLES,f.index.length,e.UNSIGNED_INT,0),y(d,t),p.bind(d,13,t),e.bindVertexArray($),e.drawArrays(e.TRIANGLES,0,3),p.draw(13,t,void 0,t.still),e.enable(e.BLEND),e.blendFunc(e.ONE,e.ONE),e.depthMask(!1),y(b,t),e.bindVertexArray(A),e.drawArraysInstanced(e.TRIANGLE_STRIP,0,4,D.length),y(U,t),e.bindVertexArray($),e.drawArrays(e.POINTS,0,12*_),e.depthMask(!0),e.disable(e.BLEND),e.depthFunc(e.LESS),e.bindVertexArray(null),e.activeTexture(e.TEXTURE0)}}};
+void main() { float r=length(gl_PointCoord*2.-1.); if (r>1.) discard; color=vec4(vec3(.72,.88,1.)*tone*(1.-r*r),tone*.12); }`];function Y(){const s=Object.assign(document.createElement("canvas"),{width:2688,height:96}),v=s.getContext("2d"),p="MVSEVM · OF · EMERGENCE";v.fillStyle="#fff",v.textBaseline="alphabetic",v.font="600 100px Newsreader, 'Times New Roman', serif";const e=[...p].map(d=>v.measureText(d).width),c=34,y=e.reduce((d,b)=>d+b+c,-c);let l=(s.width-y)/2;return[...p].forEach((d,b)=>{v.fillText(d,l,82),l+=e[b]+c}),s}export const facadePass=({light:s,hall:v,sky:p})=>e=>{const c=(t,n=[])=>{const i=M(e,...t),w={program:i};for(const h of["eye","stature","lift","scale","extent","clockTime","open","grains",...n])w[h]=e.getUniformLocation(i,h);return w},y=["turned","vista","galaxy","vantage","pixel","drifting"],l=c(C,["daylight","half_","naming","inside_",...y]),d=c(G,y),b=c(j),B=c(X),E=(t,n,i)=>{e.activeTexture(e.TEXTURE0+t),e.bindTexture(e.TEXTURE_2D,e.createTexture()),e.pixelStorei(e.UNPACK_COLORSPACE_CONVERSION_WEBGL,e.NONE),e.texImage2D(e.TEXTURE_2D,0,e.RGBA,e.RGBA,e.UNSIGNED_BYTE,n),e.pixelStorei(e.UNPACK_COLORSPACE_CONVERSION_WEBGL,e.BROWSER_DEFAULT_WEBGL),i&&e.generateMipmap(e.TEXTURE_2D),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_MIN_FILTER,i?e.LINEAR_MIPMAP_LINEAR:e.NEAREST),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_MAG_FILTER,i?e.LINEAR:e.NEAREST),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_WRAP_T,e.CLAMP_TO_EDGE),n.close?.(),e.activeTexture(e.TEXTURE0)},f=o.entranceModel(),L=Math.ceil(f.count/512);E(lightUnit,s,!1),E(namingUnit,Y(),!0),E(insideUnit,v,!0);const P=e.getParameter(e.ARRAY_BUFFER_BINDING),z=t=>{e.bindBuffer(e.ARRAY_BUFFER,e.createBuffer()),e.bufferData(e.ARRAY_BUFFER,t,e.STATIC_DRAW)},$=e.createVertexArray(),A=e.createVertexArray(),R=e.createVertexArray(),D=new Int8Array(4*f.count);for(let t=0;t<f.count;t++)D.set(f.normal.subarray(3*t,3*t+3),4*t);e.bindVertexArray($),[[f.at,3,e.FLOAT,!1],[D,4,e.BYTE,!0],[f.material,1,e.UNSIGNED_BYTE,!1]].forEach(([t,n,i,w],h)=>{z(t),e.enableVertexAttribArray(h),e.vertexAttribPointer(h,n,i,w,0,0)}),e.bindBuffer(e.ELEMENT_ARRAY_BUFFER,e.createBuffer()),e.bufferData(e.ELEMENT_ARRAY_BUFFER,f.index,e.STATIC_DRAW);const N=o.halos();e.bindVertexArray(R),z(new Float32Array(N.flat())),[[4,0],[3,16]].forEach(([t,n],i)=>{e.enableVertexAttribArray(i),e.vertexAttribPointer(i,t,e.FLOAT,!1,28,n),e.vertexAttribDivisor(i,1)}),e.bindVertexArray(null),e.bindBuffer(e.ARRAY_BUFFER,P);const x={open:0,wanted:0};let T=null;function g(t,{camera:n,zoom:i,lift:w,time:h,w:V,h:S}){e.useProgram(t.program),e.uniform4f(t.eye,...n.slice(0,4)),e.uniform1f(t.stature,n[4]),e.uniform1f(t.lift,w),e.uniform2f(t.scale,...i),e.uniform2f(t.extent,V,S),e.uniform1f(t.clockTime,h),e.uniform1f(t.open,x.open),e.uniform1i(t.grains,5)}return{state:x,sheen:.34,raised:t=>-.34*I(0,F(1,(3-t)/14)),halved:({camera:t})=>({eye:[t[0]/2,t[1]/2,t[2],t[3],t[4]/2],pools:!0}),draw(t,n){const i=T===null?0:I(0,F(.15,(performance.now()-T)/1e3));T=performance.now(),x.open+=(x.wanted-x.open)*(1-O(-i*1.7)),e.bindFramebuffer(e.FRAMEBUFFER,n),e.viewport(0,0,t.w,t.h),e.clear(e.DEPTH_BUFFER_BIT),e.disable(e.BLEND),e.enable(e.DEPTH_TEST),e.depthFunc(e.LEQUAL),g(l,t),p.bind(l,u,t),e.uniform1i(l.daylight,lightUnit),e.uniform1i(l.half_,L),e.uniform1i(l.naming,namingUnit),e.uniform1i(l.inside_,insideUnit),e.bindVertexArray($),e.drawElements(e.TRIANGLES,f.index.length,e.UNSIGNED_INT,0),g(d,t),p.bind(d,u,t),e.bindVertexArray(A),e.drawArrays(e.TRIANGLES,0,3),p.draw(u,t,void 0,t.still),e.enable(e.BLEND),e.blendFunc(e.ONE,e.ONE),e.depthMask(!1),g(b,t),e.bindVertexArray(R),e.drawArraysInstanced(e.TRIANGLE_STRIP,0,4,N.length),g(B,t),e.bindVertexArray(A),e.drawArrays(e.POINTS,0,12*k),e.depthMask(!0),e.disable(e.BLEND),e.depthFunc(e.LESS),e.bindVertexArray(null),e.activeTexture(e.TEXTURE0)}}};

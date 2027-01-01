@@ -476,7 +476,7 @@ test("every space has a score of its own, made from its exhibit, and an empty ro
   t.mock.timers.enable({ apis: ["setTimeout", "setInterval"] });
   try {
     const ambience = createAmbience(ctx), beds = [];
-    for (const name of ["hall", ...spaces]) {
+    for (const name of ["hall", ...spaces, "forecourt"]) {
       const before = sources.length;
       ambience.play(name);
       const own = sources.slice(before);
@@ -800,9 +800,16 @@ test("every room is built from finite points, and only the garden's pond is set 
   const runs = emergence.studies.map((s) => s.seeds.map((seed) => emergence.integrate(s, seed)));
   const line = i => runs[i].map(run => run.map((_,k) => [.4*Math.sin(k*.01),.4*Math.cos(k*.013),.3*Math.sin(k*.007)]));
   for (let room=0; room<spaces.length; room++) {
+    // A number may be kept for a room that is still to come.
+    if (!spaces[room]) continue;
     // The wave room is worked out along each line of sight and has no mesh. The planetarium and the hall of mirrors have passes of their own, and
     // the gallery stands in the hall's own model.
     if (["Wave room","Planetarium","Hall of mirrors"].includes(spaces[room][0])) continue;
+    if (spaces[room][0]==="Museum of Emergence") {
+      const { at, normal, index, count } = (await import("../../assets/emergence/portico.js")).entranceModel();
+      assert.ok(count > 100000 && at.length === 3*count && normal.length === 3*count && at.every(Number.isFinite) && index.every(k => k < count), "the entrance has a point that is nowhere");
+      continue;
+    }
     if (spaces[room][0]==="The gallery") {
       const upstairs = meshed(upperModel);
       assert.ok(upstairs.length > 12000 && upstairs.length%12 === 0 && upstairs.every(Number.isFinite), "the gallery has a point that is nowhere");

@@ -756,11 +756,17 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .rotunda:not(.walking) .gallery-nav:has(a:not([hidden]),.observe:not([hidden])) .enter-room { grid-column: 1 / -1; order: -1; }
   .rotunda:not(.walking) .gallery-nav :is(a,.observe,.approach) { padding-inline: 8px; }
 }
+/* The hall's tools need the room that the word Outside would take on all but the widest phones. */
+@media (max-width: 400px) { .rotunda .ways button { font-size: 13px; padding-inline: 4px; } }
 /* Between a phone and a tablet the tools keep to one row by standing closer. */
 @media (min-width: 601px) and (max-width: 760px) {
   .gallery-top { padding-inline: 10px; gap: 8px; }
   .ways button { padding-inline: 10px; }
   .rotunda .tools > * { font-size: 14px; padding-inline: 5px; }
+}
+@media (min-width: 601px) and (max-width: 680px) {
+  .rotunda .tools > * { font-size: 13px; padding-inline: 2px; }
+  .rotunda .ways button { font-size: 13px; padding-inline: 2px; }
 }
 /* A tablet centres its rows, so there the steering always has one to itself. */
 @media (min-width: 601px) and (max-width: 1020px) and (min-height: 511px) {
@@ -768,6 +774,13 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 }
 /* On a desktop the console's four controls and its case study share a row above the steering. */
 @media (min-width: 1021px) and (min-height: 511px) { .rotunda.walking[data-space="11"] .gallery-nav { flex: none; width: 600px; } }
+/* Low and narrow, the hall's eight tools share one line with the ways out. */
+@media (max-width: 760px) and (max-height: 510px) {
+  .rotunda:not(.in-room) .tools > * { font-size: 13px; padding-inline: 4px; }
+  .rotunda .ways button { font-size: 13px; padding-inline: 6px; }
+}
+/* Two ways out are as many as a small screen has room for. The map and the computers lead outside too. */
+@media (max-width: 760px), (max-height: 510px) { .rotunda .guest-book:not([hidden]) ~ .forecourt { display: none; } }
 /* On a small screen a study room's own tools come first. The hall leads to the wave room and the lift from there. */
 @media (max-width: 600px), (max-height: 510px) {
   .rotunda.in-room:not([data-space="6"],[data-space="7"]) .tools .waves, .rotunda.in-room .tools .upstairs { display: none; }
@@ -780,9 +793,9 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 @media (max-width: 600px) and (min-height: 511px) and (max-height: 600px) { .rotunda.walking[data-space="11"]:has(.spoken) .collection { display: none; } }
 @media (max-width: 359px) {
   .rotunda .tools > * { font-size: 13px; padding-inline: 2px; }
+  .rotunda .ways button { font-size: 13px; padding-inline: 2px; }
   /* Four across leaves a word less room than it asks here, so a name of two words stands on two lines. */
   .rotunda:not(.in-room) .tools > * { white-space: normal; overflow-wrap: normal; line-height: 1.15; }
-  .ways button { padding-inline: 6px; }
 }
 @media (max-height: 510px) {
   .gallery-top, .gallery-base { padding: 6px 12px; flex-direction: row; gap: 8px; text-align: left; }

@@ -10,9 +10,11 @@
 //   gallery   the hall from above: its open fifth, wider and higher, and the lift's own sounds.
 //   planetarium  a clear, still night under a dome. Glass notes far apart, one pitch to each layer of the sky.
 //   mirrors   a long hall by moonlight. Low, soft pairs: a note, and a little later its reflection from the other side.
+//   forecourt  before the museum at night. Fountains, a breath of wind in the cypresses, and a slow fanfare far off.
 //   sorting   a post office lobby in the 1930s. A vibraphone, a clock, paper and brass.
 // Every room keeps to notes that sit with the hall's open fifth on A, so a door can be crossed in the middle of a phrase,
 // and no two are tuned alike: the thumb piano once had the garden's own five notes.
+import { entrance } from "./bays.js";
 import { berth } from "./exhibits.js";
 import { pivots } from "./landmarks.js";
 import { pool, drips, bells as ringing, desk } from "./poolroom.js";
@@ -20,7 +22,7 @@ const { random, sin, exp, floor, min, max, abs, hypot } = Math;
 
 // The rooms by the number the walk gives them. Anywhere else is the hall.
 export const spaces = ["orbits","flight","grove","tide","pavilion","lattice","aquarium","garden","sorting","waves","gallery","planetarium","mirrors"];
-export const spaceOf = room => spaces[room] ?? "hall";
+export const spaceOf = room => Number(room) === entrance ? "forecourt" : spaces[room] ?? "hall";
 const pick = list => list[random()*list.length|0];
 
 // Langton's ant, thirteen steps at a time: [the way it turned, how far across it stood]. It wanders without
@@ -379,6 +381,29 @@ export function scores({ poolAudio, touch, gain, filter, loop, tone, sway, note,
         { every:[17,38], echo:.5, build() {}, event(to, at) { note(to, at, 98, 65, .30, .011, .05); } },
         slow({ notes:[[87.3,130.8,220,329.6],[73.4,146.8,220,261.6],[98,146.8,233.1,349.2],[65.4,130.8,233.1,293.7]], level:.012, every:[16,16], open:560 })
       ]
-    }
+    },
+    // Made when somebody first goes there: a score draws lots for its first notes, and the rooms keep the lots they had.
+    later: { forecourt: () => ({
+      level:.9,
+      send:.55,
+      build(out) {
+        depth(out, 210, .011, .030);
+        // The two rows of fountains, one on either hand.
+        [-.7,.7].forEach((side, k) => { const lid = filter("lowpass", 1900, .4), near = gain(.026); loop(noise("brook"), lid, .84+.11*k); lid.connect(near).connect(aside(out, side)); });
+      },
+      sources: [
+        slow({ notes:[[110,164.8,220,329.6],[98,146.8,220,293.7],[110,146.8,246.9,329.6],[123.5,164.8,246.9,370]], level:.017, every:[13,13], open:620, rise:5, stay:3, fall:7 }),
+        // Now and then two horns answer each other over the roofs.
+        { every:[11,21], echo:1, build(to) { this.sides = [aside(to,-.6), aside(to,.6)]; }, event(to, at) {
+          const [a, b] = pick([[220,329.6],[246.9,370],[293.7,440]]), k = random()*2|0;
+          note(this.sides[k], at, a, a, 1.5, .010, .14); note(this.sides[k], at+.6, b, b, 2.2, .010, .16); note(this.sides[1-k], at+2.3, b/2, b/2, 2.6, .006, .22);
+        } },
+        // The bronze doors: a low weight that begins to move, then the hall's own fifth, let out into the night.
+        { cue:"doors", echo:.9, build() {}, event(to, at) {
+          note(to, at, 55, 49, 1.8, .030, .18);
+          [110,164.8,220,329.6,440].forEach((f, i) => note(to, at+.5+i*.20, f, f, 2.8, .013-.0014*i, .16));
+        } }
+      ]
+    }) }
   };
 }

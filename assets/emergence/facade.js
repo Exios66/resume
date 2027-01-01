@@ -3,6 +3,7 @@
 import { compile } from "./render-passes.js";
 import { firmament } from "./firmament.js";
 import * as plan from "./portico.js";
+import { entrance } from "./bays.js";
 const { max, min, exp } = Math;
 
 // Texture units nothing else in the museum uses.
@@ -64,7 +65,7 @@ in float sky, sunk;
 flat in int m;
 out vec4 color;
 ${chance}
-${firmament(13)}
+${firmament(entrance)}
 // How strongly a line w wide shows at a distance d from its middle, for a pixel p across.
 float ruled(float d, float w, float p) { return (1.-smoothstep(w-p*.5,w+p*.7,abs(d)))*min(1.,w*1.6/p); }
 vec3 shown(vec3 c) { c*=.94; c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14); return pow(clamp(c,0.,1.),vec3(.4545)); }
@@ -216,7 +217,7 @@ void main() {
     // Metal shows what stands round it: the lit court below, the glow at the horizon, the dark above.
     bool gold=${is(plan.gilt)} || ${is(plan.relief)};
     vec3 tone=gold ? vec3(1.,.69,.27) : ${is(plan.bronze)} ? vec3(.34,.22,.13) : vec3(.60,.35,.17);
-    float up=bounce.z, flash=exp(-pow((up+.10)*3.2,2.))*.85+.30*smoothstep(.15,-.7,up)+.10*max(0.,up);
+    float up=bounce.z, flash=exp(-pow((up+.10)*3.2,2.))*.85+.30*(1.-smoothstep(-.7,.15,up))+.10*max(0.,up);
     float e=max(light.r,max(light.g,light.b));
     rgb=tone*(light*(.42+1.35*flash)+low*.30*exp(-up*up*9.));
     rgb+=mix(tone,vec3(1.),.35)*e*pow(1.-abs(dot(view,n)),4.)*.45;
@@ -274,7 +275,7 @@ uniform sampler2D grains;
 in vec2 ndc;
 out vec4 color;
 ${chance}
-${firmament(13)}
+${firmament(entrance)}
 void main() {
   vec2 q=(ndc-vec2(0.,lift))/scale;
   color=heavens(normalize(vec3(eye.zw+vec2(eye.w,-eye.z)*q.x,q.y)));
@@ -388,14 +389,14 @@ export const facadePass = ({ light, hall, sky }) => gl => {
       gl.viewport(0,0,shot.w,shot.h);
       gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
-      common(stones,shot); sky.bind(stones,13,shot);
+      common(stones,shot); sky.bind(stones,entrance,shot);
       gl.uniform1i(stones.daylight,lightUnit); gl.uniform1i(stones.half_,rows); gl.uniform1i(stones.naming,namingUnit); gl.uniform1i(stones.inside_,insideUnit);
       gl.bindVertexArray(body);
       gl.drawElements(gl.TRIANGLES,model.index.length,gl.UNSIGNED_INT,0);
-      common(over,shot); sky.bind(over,13,shot);
+      common(over,shot); sky.bind(over,entrance,shot);
       gl.bindVertexArray(bare);
       gl.drawArrays(gl.TRIANGLES,0,3);
-      sky.draw(13,shot,undefined,shot.still);
+      sky.draw(entrance,shot,undefined,shot.still);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE); gl.depthMask(false);
       common(halo,shot);
       gl.bindVertexArray(lights);

@@ -22,7 +22,7 @@ import { helm, helmPass, helmSources, helmLight } from "./helm.js";
 import { lift, liftPass, liftSources, hoisted, cabLight, galleryLight, byLift, journey } from "./lift.js";
 import { pool, desk, keyboard as keys, hours, wavePath, waveSeat, waveWay, waterAhead, ontoDesk, seatAhead, onWaveSeat, overlooks, sees, lapsBy, dripsBy, dripAt, drips, bellAt } from "./poolroom.js";
 import { carried, pigeonholes, letters, posted, post, mailroomPath, gate, wall } from "./mailroom.js";
-import { bays, isGallery, hallPath } from "./bays.js";
+import { bays, isGallery, hallPath, entrance } from "./bays.js";
 import { lectern, lecternLamp } from "./lectern.js";
 import { vault } from "./ceiling.js";
 import { door, pivots, throughDoor } from "./landmarks.js";
@@ -1879,7 +1879,7 @@ const polish=[.62,.55,.5,.6,.16,.5,.62,.6,.10,.58,0,.62];
 const chambers={
   11:async (...given) => (await import("./starroom.js")).starroom(...given),
   12:async (...given) => (await import("./mirrorroom.js")).mirrorroom(...given),
-  13:async (...given) => (await import("./forecourt.js")).forecourt(...given)
+  [entrance]:async (...given) => (await import("./forecourt.js")).forecourt(...given)
 };
 
 export async function createWalk(dialog, tiles, update, unavailable, portrait, signal) {
@@ -2320,7 +2320,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   };
   // A tap on a seat walks over and sits down on it.
   function takeSeat(px,py,rect) {
-    if (seat) return false;
+    if (seat || !seating[room]) return false;
     const { by, on, tops } = seating[room], spot = tops.map(z => level(px,py,rect,ground+z)).find(at => at && at.z<16 && on(at.x,at.y));
     if (!spot) return false;
     const near = by(x,y);
@@ -2361,7 +2361,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   // Whether a point on the picture lies in the doorway back to the hall.
   function onDoor(px,py,rect) {
-    if (room < 0 || room===10 || room===13) return false;
+    if (room < 0 || room===10 || room===entrance) return false;
     const v = draw.view, [dx,dy,dz] = toward(px,py,rect);
     if (!throughDoor(room,v.x,v.y,dx,dy,dz,v.eye)) return false;
     // In the wave room a wall, a pier or the computer can stand in front of the door.

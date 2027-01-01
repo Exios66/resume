@@ -418,9 +418,10 @@ export function createAmbience(ctx) {
           }
         } }
       ]
-    },
-    ...scores({ poolAudio, touch, gain, filter, loop, tone, sway, note, puff, wash, breath, chords, strike, swell, noise, aside, hour:() => here.hour ?? 0, where:() => here })
+    }
   };
+  const { later, ...rooms } = scores({ poolAudio, touch, gain, filter, loop, tone, sway, note, puff, wash, breath, chords, strike, swell, noise, aside, hour:() => here.hour ?? 0, where:() => here });
+  Object.assign(beds,rooms);
   // Where the visitor stands: position, the way they face, the room, and how closely something huge is passing.
   let here = { x:0, y:0, angle:0, room:-1, mass:0 }, walked = 0;
   // How loud a source is from here, and how far to one side.
@@ -521,6 +522,7 @@ export function createAmbience(ctx) {
     if (awake()) for (const v of beds[current].voices) if (v.cue === name) v.event(v.gain, ctx.currentTime+.01);
   }
   function scene(name) {
+    beds[name] ??= later[name]?.();
     if (!beds[name] || name === current) return;
     current = name;
     const now = ctx.currentTime;

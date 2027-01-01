@@ -8,6 +8,7 @@ import { mailroom, letterChute, chute } from "./mailroom.js";
 import { lectern, lecternModel } from "./lectern.js";
 import { helm, helmModel } from "./helm.js";
 import { lift, liftModel } from "./lift.js";
+import { entrance } from "./bays.js";
 import { doorway, landmark } from "./landmarks.js";
 import { parting, runsOf, tracePoint } from "./exhibits.js";
 const { cos, sin, PI } = Math;
@@ -26,9 +27,9 @@ export const spaces = [
   ["Wave room", "A warm pool at rest. Sit down, touch the water, or see what the old computer knows."],
   ["The gallery", "Minds and machines. Can one neuron change a story? Try the planetarium. Can a machine guess how you feel? Try the hall of mirrors."],
   ["Planetarium", "Each star is a neuron. Choose one, then open Case study to see how steering changes a story."],
-  ["Hall of mirrors", "Two machines guessed how nervous 241 people feel when they speak. The further apart the two images in a mirror, the further out its guesses were."],
-  ["Museum of Emergence", "Tonight’s sky stands over the forecourt. Go up the steps and in through the bronze doors."]
+  ["Hall of mirrors", "Two machines guessed how nervous 241 people feel when they speak. The further apart the two images in a mirror, the further out its guesses were."]
 ];
+spaces[entrance] = ["Museum of Emergence", "Tonight’s sky stands over the forecourt. Go up the steps and in through the bronze doors."];
 // The way through each space that is more than one room deep, for its chart and for the computer in the wave room.
 export const routes = {
   3:"A pier runs out to the boat. The computer at its end, on the left, is the museum's guide and runs the Wave Laboratory.",
@@ -39,7 +40,7 @@ export const routes = {
   10:"The gallery runs all the way round above the hall. The lift is at the northeast, the door to the planetarium at the east, and the door to the hall of mirrors at the west.",
   11:"The console stands before the star projector in the middle. Benches along the wall look up at the dome. The door behind leads back to the gallery.",
   12:"A long hall leads north, with mirrors and benches on both sides. A wooden figure stands at its end before two tall mirrors. The door behind leads back to the gallery.",
-  13:"The court lies south of the museum, between two long pools. Fourteen steps lead north to the portico, and bronze doors open into the hall."
+  [entrance]:"The court lies south of the museum, between two long pools. Fourteen steps lead north to the portico, and bronze doors open into the hall."
 };
 
 // How far a visitor may walk in each of the first six: either side of the middle, and north of it.
