@@ -24,6 +24,7 @@ Run these after sourcing the environment. Add narrowly required regressions when
 | Chart renderer | `"$QUARTO" pandoc lua tests/lua/test_charts.lua` |
 | The film at the foot of Projects and the résumé (`assets/projects/owlcot*.js`) | `node --test tests/node/owlcot-*.test.cjs`, or one of its seven groups, listed in `tests/node/owlcot-film.cjs`; its player in real browsers: `RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q tests/browser/test_browser.py -k 'projects_owlcot or resume_owlcot'` |
 | Theme bootstrapping and built icons | `node --test tests/node/theme.test.cjs tests/node/icons.test.cjs` |
+| The museum hall's stonework, its materials and their numbers (`hallwork.js`, `materials.js`) | `node --test tests/node/architecture.test.cjs`, then photograph it with `node scripts/hillclimb/museum-views.cjs` (`--swatches` for the materials side by side, `--root <other checkout>` for a before) |
 | Bootstrap, engine readiness, cache selection | `.venv/bin/python -m pytest -q tests/python/test_agent_setup.py` |
 | Rendered structured data or page budgets | `.venv/bin/python -m pytest -q tests/python/test_structured_data.py tests/python/test_page_budget.py` |
 | Search, typing, no-script shortcut semantics | `RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q tests/browser/test_browser.py -k 'slash or no_script or unavailable_script'` |
