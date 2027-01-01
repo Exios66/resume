@@ -153,6 +153,18 @@ test("the museum's camera knows its views, and refuses one it cannot place", () 
   for (const wrong of ["nowhere","toString","desk:1,2","desk:1,2,x,4,5","../desk:0,0,0,-1,0",":0,0,0,-1,0"]) assert.throws(() => readViews([wrong]),/No such view/,wrong);
 });
 
+test("the museum's camera ends, and says why, when the browser does not start", () => {
+  const { spawnSync } = require("node:child_process"), fs = require("node:fs"), path = require("node:path");
+  const there = fs.mkdtempSync(path.join(require("node:os").tmpdir(),"camera-")), stub = path.join(there,"stub.cjs");
+  fs.writeFileSync(stub,`const M = require("node:module"), load = M._load;
+    M._load = (name,...rest) => name === "playwright" ? { chromium:{ launch:async () => { throw new Error("no browser today"); } } } : load(name,...rest);`);
+  try {
+    const run = spawnSync(process.execPath,["-r",stub,path.resolve(__dirname,"../../scripts/hillclimb/museum-views.cjs"),"--out",there,"hall"],{ timeout:15000, encoding:"utf8" });
+    assert.equal(run.error,undefined,"it goes on running");
+    assert.equal(run.status,1);
+    assert.match(run.stderr,/no browser today/);
+  } finally { fs.rmSync(there,{ recursive:true }); }
+});
 test("the museum's camera counts every copy of an instanced mesh", () => {
   const { tally } = require("../../scripts/hillclimb/museum-views.cjs");
   const calls = [], card = Object.fromEntries(["bufferData","drawArrays","drawElements","drawArraysInstanced","drawElementsInstanced"].map(name => [name,(...a) => calls.push([name,...a])]));

@@ -107,9 +107,9 @@ async function main() {
   const engine = require("playwright")[given.browser];
   if (!engine?.launch) throw new Error("No such browser: "+given.browser);
   await new Promise(done => server.listen(0,"127.0.0.1",done));
-  const browser = await engine.launch({ headless:!given.headed, firefoxUserPrefs:{ "webgl.force-enabled":true }, args:given.browser === "chromium" ? ["--use-angle=swiftshader","--enable-unsafe-swiftshader"] : [] });
-  let failed = false;
+  let failed = false, browser;
   try {
+    browser = await engine.launch({ headless:!given.headed, firefoxUserPrefs:{ "webgl.force-enabled":true }, args:given.browser === "chromium" ? ["--use-angle=swiftshader","--enable-unsafe-swiftshader"] : [] });
     const tab = await browser.newPage({ viewport:{ width, height }, deviceScaleFactor:+given.dpr });
     tab.on("pageerror",error => { failed = true; console.error(error.message); });
     await tab.goto(`http://127.0.0.1:${server.address().port}/`);
@@ -121,7 +121,7 @@ async function main() {
       failed ||= told.error !== 0;
       console.log(JSON.stringify({ view:name, ...told }));
     }
-  } finally { await browser.close(); server.close(); }
+  } finally { await browser?.close(); server.close(); }
   if (failed) process.exitCode = 1;
 }
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });
