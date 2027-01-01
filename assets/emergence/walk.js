@@ -17,6 +17,7 @@ import { glassPass, glassSources } from "./glass.js";
 import { chandelierPass, chandelierSources, chandelierLight } from "./chandelier.js";
 import { creased, surfaces } from "./surfaces.js";
 import { paletteSource, librarySource } from "./materials.js";
+import { built } from "./threshold.js";
 import { sea, caustics, net } from "./water.js";
 import { motesPass, motesSources } from "./motes.js";
 import { paving, spoutBeat } from "./places.js";
@@ -117,6 +118,8 @@ void main() {
 // is one part, and its painted ceiling another.
 const fragment = `#version 300 es
 #define PLAIN (part<=0)
+// Where the museum's own stone is laid (materials.js): the hall, and the rooms with its doorway (threshold.js).
+#define STONE (PLAIN && (hall<0${[...built].map(room => " || hall=="+room).join("")}))
 #define GROUND (part==1)
 #define SKY (part==2 || part<0)
 #define LAMPS ${lamps.length}
@@ -263,7 +266,7 @@ float noise3(vec3 p) {
   return mix(w.x,w.y,f.y);
 }
 ${surfaces}
-#if hall<0 && PLAIN
+#if STONE
 ${librarySource}
 #endif
 float cloud(vec3 p) {
@@ -585,7 +588,7 @@ void main() {
   else
 #endif
   if(material>=13) base*=.74+.40*grain.g;
-#if hall<0 && PLAIN
+#if STONE
   if (material>=256) {
     int id=material&15;
     base=quarried(id,(material-256)>>4,p,side,wide,n);
