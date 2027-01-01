@@ -46,14 +46,14 @@ function face({ quad }, y) {
 }
 // A piece of the passage, half h across, from depth `near` to depth `far`: its jambs and its vault.
 function ring({ quad }, h, near, far, shift) {
-  const n = 2*wedges, on = (a, r, v) => [r*cos(a),v,door.spring+r*sin(a)], back = h+.004, [v,w] = [near-joint/2,far+joint/2];
+  const n = 2*wedges, on = (a, r, v) => [r*cos(a),v,door.spring+r*sin(a)], back = h+.004, end = far-4*joint, [v,w] = [near-joint/2,far+joint/2];
   for (const s of sides) {
-    quad([s*back,near,0],[s*back,far,0],[s*back,far,door.spring],[s*back,near,door.spring],mortar);
+    quad([s*back,near,0],[s*back,end,0],[s*back,end,door.spring],[s*back,near,door.spring],mortar);
     for (const [low,high,i] of jambs) quad([s*h,v,low+joint/2],[s*h,w,low+joint/2],[s*h,w,high-joint/2],[s*h,v,high-joint/2],ivory(lying[(i+shift+(s>0))%3]));
   }
   for (let k=0;k<n;k++) {
     const a = k*PI/n, b = (k+1)*PI/n, open = k%2 ? 0 : joint/2/h, shut = k%2 ? joint/2/h : 0;
-    quad(on(a,back,near),on(b,back,near),on(b,back,far),on(a,back,far),mortar);
+    quad(on(a,back,near),on(b,back,near),on(b,back,end),on(a,back,end),mortar);
     quad(on(a+open,h,v),on(b-shut,h,v),on(b-shut,h,w),on(a+open,h,w),ivory(lying[((k>>1)+shift)%3]));
   }
 }
@@ -65,10 +65,10 @@ function band({ quad }, [h, v], [r, w], m) {
 }
 // The piers that end the wall, course on course, and the beam over them.
 function frame({ box, quad }, y) {
-  const row = 4.1/9;
+  const rows = 8, row = 4.1/rows;
   for (const s of sides) {
     box(s*2.0,y-.42,2.05,.49,.83,4.09,mortar);
-    for (let i=0;i<9;i++) box(s*2.0,y-.42,(i+.5)*row,.5,.84,row-joint,ivory(lying[(i+(s>0))%3]));
+    for (let i=0;i<rows;i++) box(s*2.0,y-.42,(i+.5)*row,.5,.84,row-joint,ivory(lying[(i+(s>0))%3]));
     // Fluted shafts stand either side, on bases, under bronze caps.
     const x = s*1.72, at = (j,r,z) => [x+r*cos(j*tau/20),y+.24+r*sin(j*tau/20),z], flute = j => j%2 ? .165 : .195;
     for (let j=0;j<20;j++) quad(at(j,flute(j),.24),at(j+1,flute(j+1),.24),at(j+1,flute(j+1)*.88,3.62),at(j,flute(j)*.88,3.62),ivory(s>0 ? 1 : 9));
@@ -112,6 +112,8 @@ export function threshold({ name, pattern }, kit) {
   band(kit,[half,y-deep],[inner,y-deep],ivory(1));
   ring(kit,inner,y-deep,y-deep-1,1);
   band(kit,[inner,y-deep-1],[inner-.08,y-deep-1],bronze);
+  // The frame runs back past the glass, so that from inside the passage nothing shows between the two.
+  band(kit,[inner-.08,y-deep-1],[inner-.08,y-glass],bronze);
   floor(kit,y);
   laid(kit,pattern);
   words(kit,y,name);
