@@ -7062,7 +7062,8 @@ def test_a_room_on_its_way_waits_for_what_is_being_read(site, panel):
     the panel closes. The seeded chaos run found the room opening behind the guest book."""
     browser, base = site
     page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="no-preference")
-    page.add_init_script(_BRISK + _UNDRAWN)
+    # The press on the exhibit is to start the download that is held, not the court that opens by itself before the museum.
+    page.add_init_script(_SAVING + ";" + _BRISK + _UNDRAWN)
     held = []
     try:
         dialog, book, _ = _guest_book(page, base, _visitors(2))
