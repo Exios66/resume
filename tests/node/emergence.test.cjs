@@ -1445,3 +1445,22 @@ test("a study's single run is marked in the colour its notes name, and the sky n
   const css = readFileSync(path.join(ROOT,"assets/emergence/scope.css"),"utf8");
   assert.match(css,/html:has\(\.scope\[data-study\]\) \{[^}]*overflow-x: hidden/);
 });
+
+test('a pass at half size measures the floor where its depth was read, so no row of a small screen loses its reflection', async () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const source = fs.readFileSync(path.join(__dirname,'../../assets/emergence/render-passes.js'),'utf8');
+  // The depth is read at a texel's middle; the height has to be worked out from that same place.
+  const pairs = [...source.matchAll(/(floorAt|point)\(([^;]*?),(?:min\()?far\(uv\)/g)].map(([,what,where]) => [what,where]);
+  assert.ok(pairs.length >= 3);
+  for (const [what,where] of pairs) assert.equal(where,'texelAt(uv)',what);
+  // And what that is worth on a phone held sideways, with the lens of walk.js, out to 30 m.
+  const lost = (h, snapped) => {
+    const scale = 1.2, rows = Math.ceil(h/2), down = v => .3-(v*2-1); let gone = 0;
+    for (let k=0;k<rows;k++) {
+      const uv = (k+.5)/rows, texel = (Math.floor(uv*h+.25)+.5)/h, z = 1.8*scale/down(texel);
+      if (down(texel) >= .02 && z <= 30 && Math.abs(1.8-down(snapped ? texel : uv)*z/scale) >= .012+.0012*z) gone++;
+    }
+    return gone;
+  };
+  assert.ok(lost(320,false) > 0); assert.equal(lost(320,true),0);
+});
