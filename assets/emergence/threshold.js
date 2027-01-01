@@ -85,7 +85,7 @@ function floor({ quad }, y) {
     flat(-half+i*wide+joint/2,-half+(i+1)*wide-joint/2,back+j*long+joint/2,back+(j+1)*long-joint/2,level.stone,ivory(lying[(i+j)%3]));
   flat(-half,half,sill.from,sill.to,level.stone,bronze);
   // In front of the wall it runs on to the feet of the shafts.
-  for (const s of sides) flat(min(s*half,s*1.40),max(s*half,s*1.40),y,sill.to,level.stone,bronze);
+  for (const s of sides) flat(min(s*half,s*1.46),max(s*half,s*1.46),y,sill.to,level.stone,bronze);
 }
 // The apron in front of it: the room's own pattern, in a frame of bronze that comes up through the floor of the world.
 export const apron = { half:1.37, from:sill.to+.03, to:-4.88 };
