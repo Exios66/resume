@@ -1,4 +1,4 @@
-import{compile as z}from"./render-passes.js?v=7a6e15e7db";import{lamps as A,carry as g}from"./airport.js?v=41571452c5";const s=`#version 300 es
+import{compile as z}from"./render-passes.js?v=1b2231f693";import{lamps as A,carry as g}from"./airport.js?v=41571452c5";const s=`#version 300 es
 precision highp float;
 layout(location=0) in vec4 lamp;
 layout(location=1) in vec3 hue;

@@ -7967,6 +7967,77 @@ def test_museum_survives_a_seeded_chaos_run(site, engines, engine, seed, options
         context.close()
 
 
+def test_the_random_visitor_puts_a_late_book_away_before_waiting_for_a_room(site, monkeypatch):
+    """A room waits for as long as a book is open. On a slow network the guest book can open while a room is on its way,
+    and the run then has to put it away as a visitor would, or it waits for ever."""
+    import museum_chaos
+    monkeypatch.setattr(museum_chaos, "ROOM_OPENS", 20000)
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1024, "height": 640}, reduced_motion="reduce")
+    # The room's files come once the book is open, so the book is always first.
+    room = []
+    page.route("**/walk.js*", lambda route: room.append(route))
+    try:
+        visitor = museum_chaos.MuseumChaos(page, base, 3)
+        visitor.install()
+        visitor.start()
+        page.locator(".museum-entry").click()
+        page.wait_for_function("document.querySelector('.rotunda').open")
+        with page.expect_request("**/walk.js*"):
+            page.evaluate("""() => { const press = name => document.querySelector('.rotunda '+name).click(); press('.guest-book'); press('.garden'); }""")
+        expect(page.locator("dialog.book")).to_have_attribute("open", "", timeout=ROOM_OPENS)
+        assert page.locator(".rotunda .walk").text_content() == "Loading…"
+        room.pop().continue_()
+        visitor.settle()
+        expect(page.locator(".rotunda")).to_have_attribute("data-space", "7")
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("beneath", [False, True], ids=["alone", "over-a-case-study"])
+def test_the_random_visitor_puts_away_a_book_that_opens_while_it_waits_for_a_room(site, monkeypatch, beneath):
+    """The book can also open after the run has looked for one and begun to wait, so the run has to go on looking. And it
+    can open over a case study before the run first looks, so the run has to put both away."""
+    import museum_chaos
+    monkeypatch.setattr(museum_chaos, "ROOM_OPENS", 20000)
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1024, "height": 640}, reduced_motion="reduce")
+    book, room, said = [], [], []
+    # The book's files come a while after the run has begun to wait, and the room's only once the book is open.
+    page.route("**/guestbook.js*", lambda route: book.append(route))
+    page.route("**/walk.js*", lambda route: room.append(route))
+
+    def release(message):
+        if message.text in ("the run is waiting", "the book is open"):
+            said.append(message.text)
+            (book if message.text == "the run is waiting" else room).pop().continue_()
+    page.on("console", release)
+    try:
+        visitor = museum_chaos.MuseumChaos(page, base, 3)
+        visitor.install()
+        visitor.start()
+        page.locator(".museum-entry").click()
+        page.wait_for_function("document.querySelector('.rotunda').open")
+        with page.expect_request("**/guestbook.js*"), page.expect_request("**/walk.js*"):
+            page.evaluate("""() => { const press = name => document.querySelector('.rotunda '+name).click(); press('.guest-book'); press('.garden'); }""")
+        if beneath:
+            page.locator(".rotunda .observe").click()
+            expect(page.locator("dialog.reader[open]")).to_have_count(1)
+        assert page.locator(".rotunda .walk").text_content() == "Loading…"
+        expect(page.locator("dialog.book[open]")).to_have_count(0)
+        page.evaluate("""() => { setTimeout(() => console.log('the run is waiting'),1500);
+            const look = new MutationObserver(() => { if (document.querySelector('dialog.book[open]')) { look.disconnect(); console.log('the book is open'); } });
+            look.observe(document,{ subtree:true, childList:true, attributeFilter:['open'] }); }""")
+        if beneath:
+            expect(page.locator("dialog.book[open]")).to_have_count(1)
+            expect(page.locator("dialog.reader[open]")).to_have_count(1)
+        visitor.settle()
+        assert said == ["the run is waiting", "the book is open"]
+        expect(page.locator(".rotunda")).to_have_attribute("data-space", "7")
+    finally:
+        page.close()
+
+
 def test_the_soak_does_not_pass_where_nothing_was_drawn_in_3d(site):
     """The soak tool (tests/browser/museum_soak.py), run as its own command in a browser without WebGL 2, sees only the
     guide. That is reported as a failure, not as a clean run."""
@@ -8794,6 +8865,38 @@ def test_museum_floors_reflect_the_room_and_nothing_else_changes(site):
     floor = changes("floor")
     assert sum(floor) / len(floor) > 4, sum(floor) / len(floor)
     assert max(changes("sky")) <= 3, max(changes("sky"))
+
+
+def test_the_hall_medallion_is_drawn_without_lines(site):
+    """One pale tile in the middle of the hall's floor, seen close. The finishing pass works at half size and used to take
+    its depth from the wrong row now and then, which drew dark bands across the floor; and the sides of the old tiles
+    under the medallion showed through it as hairlines. Neither a row nor a column stands out from those beside it."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, device_scale_factor=2)
+    try:
+        page.goto(base + "404.html")
+        seen = page.evaluate("""async () => {
+          document.body.innerHTML = '<div class="rotunda"><select class="quality"><option value="auto"></select><canvas style="display:block;width:1280px;height:800px"></canvas></div>';
+          const { renderer } = await import(new URL('assets/emergence/walk.js', document.baseURI));
+          const canvas = document.querySelector('canvas'), clear = Object.assign(document.createElement('canvas'), { width: 1, height: 1 });
+          const draw = await renderer(canvas, Array(6).fill(clear), () => [], new AbortController().signal);
+          draw(0, -1.9, 0, -1, 1, false, 0, false, .75);
+          const gl = canvas.getContext('webgl2'), x = 1250, top = 1115, w = 60, h = 80, pixels = new Uint8Array(w*h*4);
+          gl.readPixels(x, canvas.height-top-h, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+          const light = (c, r) => (pixels[4*(r*w+c)]+pixels[4*(r*w+c)+1]+pixels[4*(r*w+c)+2])/3;
+          const range = n => Array.from({ length: n }, (_, i) => i), mean = values => values.reduce((a, b) => a+b)/values.length;
+          const rows = range(h).map(r => mean(range(w).map(c => light(c, r))));
+          // Hairlines come and go along their length, so columns are taken twenty rows at a time.
+          const columns = range(4).map(k => range(w).map(c => mean(range(20).map(r => light(c, 20*k+r)))));
+          const dip = (line, by) => Math.max(...line.slice(by, -by).map((v, i) => (line[i]+line[i+2*by])/2-v));
+          return { size: [canvas.width, canvas.height], error: gl.getError(), pale: mean(rows), row: dip(rows, 10), column: Math.max(...columns.map(line => dip(line, 3))) };
+        }""")
+        assert seen["size"] == [2560, 1600] and seen["error"] == 0, seen
+        assert seen["pale"] > 110, f"the tile is in view: {seen}"
+        assert seen["row"] < 4, f"a band across the floor: {seen}"
+        assert seen["column"] < 4, f"a hairline down the tile: {seen}"
+    finally:
+        page.close()
 
 
 LIVE_ROOM = """
@@ -9706,7 +9809,7 @@ def test_the_monitor_on_the_review_desk_runs_the_mailroom_s_own_terminal(site, w
         expect(terminal.locator(".place", has_text="Glass garden")).to_be_visible()
         # The papers on the desk, dealt from here, and back.
         terminal.get_by_role("button", name="Review papers").click()
-        review = page.get_by_role("dialog", name="The review desk")
+        review = page.get_by_role("dialog", name="The review desk", exact=True)
         expect(review).to_be_visible(timeout=20000)
         expect(terminal).to_be_hidden()
         page.keyboard.press("Escape")
@@ -9772,7 +9875,7 @@ def test_a_visitor_decides_the_papers_on_the_review_desk(site, width, height, mo
         dialog = _open_museum(page, base)
         _enter(page, dialog, 8)
         page.wait_for_function("window.at && at[3] === 8 && at[1] > -4.5", timeout=20000)
-        sail, review = dialog.locator(".sail"), page.get_by_role("dialog", name="The review desk")
+        sail, review = dialog.locator(".sail"), page.get_by_role("dialog", name="The review desk", exact=True)
         expect(sail).to_have_text("Review desk")
         sail.click()
         expect(review).to_be_visible(timeout=30000)

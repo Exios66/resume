@@ -131,6 +131,8 @@ Only a change to the architecture needs Blender. The normal site build uses the 
 | `ambience.js`, `scores.js`, `instruments.js` | the sound: every space's bed and its places; the music of the study rooms; the instruments it is played on |
 | `aquarium.js`, `bones.js`, `glass.js`, `chandelier.js`, `places.js` | the aquarium's plan, walls, seats and signs; the skeletons that hang in it; its glass; the crystal chandelier under its dome; where its sounds come from |
 | `compass.js`, `floor-plan.js` | the small map of the space a visitor is in, and the plan of the whole museum |
+| `materials.js` | every material a mesh can name, by number: the first 37, and the library of cut stone and bronze (from 256), with its colours, finish and shader. A number never changes its meaning; a new material goes at the end |
+| `hallwork.js`, `joinery.js`, `penrose.js`, `inscription.js` | the hall's stonework over its Blender mesh: the plinths, the medallion and words in the floor, the bronze grilles; the tools it is made with: turned mouldings and inlays, the Penrose tiling, letters cut for a floor |
 | `reef.js`, `jellies.js`, `skins.js`, `field-guide.js` | the animals, their skins and their cards |
 | `garden.js`, `flora.js`, `pond.js`, `fauna.js` | the garden's plan, planting, koi and other animals |
 | `poolroom.js`, `ripples.js`, `waveroom.js` | the wave room: its plan, seats, bells and four hours; the water, simulated; the shader that draws it and the screen saver on its old computer |
