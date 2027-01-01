@@ -443,11 +443,12 @@ void main() {
   if (material>=256) {
     // The plinths are turned (hallwork.js): they are lit as round though they are built of flats, and their grain runs
     // round them. It closes at the back, toward the mural.
-    float bay=round(atan(world.x,world.y)/1.0471976)*1.0471976;
-    vec2 front=-vec2(sin(bay),cos(bay)), away=world.xy+5.4*front;
+    // The bays are counted from 0 to 5, so that the south one is the same on both sides of the turn's end.
+    float bay=mod(round(atan(world.x,world.y)/1.0471976),6.), turn=bay*1.0471976;
+    vec2 front=-vec2(sin(turn),cos(turn)), away=world.xy+5.4*front;
     if (dot(away,away)<2.6) {
       n.xy=normalize(away+1e-6)*length(n.xy)*sign(dot(away,n.xy));
-      if (side.z<.9) p=vec2(1.25*atan(front.x*away.y-front.y*away.x,dot(front,away)),world.z)+2.3*float(int(round(bay*3.)));
+      if (side.z<.9) p=vec2(1.25*atan(front.x*away.y-front.y*away.x,dot(front,away)),world.z)+2.3*bay;
     }
   }
 #endif
@@ -1196,6 +1197,9 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
   gl.bindBuffer(gl.ARRAY_BUFFER,gallery);
   // The hall's own mesh, and after it the letter chute, the lectern and the lift, which have no inside to hide.
   const hallMesh=new Int16Array(bytes,4,(offset-4)/2), added=hallAdditions(), extra=welded(added);
+  // The medallion covers the joints of the four middle tiles. Their sides, nearly edge-on from above, would show through it
+  // as hairlines where an edge is smoothed, so the corners beneath it lose their depth.
+  for (let i=0;i<hallMesh.length;i+=4) if (hallMesh[i+2]===-105 && Math.hypot(hallMesh[i],hallMesh[i+1])<1000) hallMesh[i+2]=-5;
   const vertices=new Int16Array(hallMesh.length+extra.vertices.length);
   vertices.set(hallMesh); vertices.set(extra.vertices,hallMesh.length);
   gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);

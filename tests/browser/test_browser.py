@@ -8940,6 +8940,38 @@ def test_museum_floors_reflect_the_room_and_nothing_else_changes(site):
     assert max(changes("sky")) <= 3, max(changes("sky"))
 
 
+def test_the_hall_medallion_is_drawn_without_lines(site):
+    """One pale tile in the middle of the hall's floor, seen close. The finishing pass works at half size and used to take
+    its depth from the wrong row now and then, which drew dark bands across the floor; and the sides of the old tiles
+    under the medallion showed through it as hairlines. Neither a row nor a column stands out from those beside it."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, device_scale_factor=2)
+    try:
+        page.goto(base + "404.html")
+        seen = page.evaluate("""async () => {
+          document.body.innerHTML = '<div class="rotunda"><select class="quality"><option value="auto"></select><canvas style="display:block;width:1280px;height:800px"></canvas></div>';
+          const { renderer } = await import(new URL('assets/emergence/walk.js', document.baseURI));
+          const canvas = document.querySelector('canvas'), clear = Object.assign(document.createElement('canvas'), { width: 1, height: 1 });
+          const draw = await renderer(canvas, Array(6).fill(clear), () => [], new AbortController().signal);
+          draw(0, -1.9, 0, -1, 1, false, 0, false, .75);
+          const gl = canvas.getContext('webgl2'), x = 1250, top = 1115, w = 60, h = 80, pixels = new Uint8Array(w*h*4);
+          gl.readPixels(x, canvas.height-top-h, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+          const light = (c, r) => (pixels[4*(r*w+c)]+pixels[4*(r*w+c)+1]+pixels[4*(r*w+c)+2])/3;
+          const range = n => Array.from({ length: n }, (_, i) => i), mean = values => values.reduce((a, b) => a+b)/values.length;
+          const rows = range(h).map(r => mean(range(w).map(c => light(c, r))));
+          // Hairlines come and go along their length, so columns are taken twenty rows at a time.
+          const columns = range(4).map(k => range(w).map(c => mean(range(20).map(r => light(c, 20*k+r)))));
+          const dip = (line, by) => Math.max(...line.slice(by, -by).map((v, i) => (line[i]+line[i+2*by])/2-v));
+          return { size: [canvas.width, canvas.height], error: gl.getError(), pale: mean(rows), row: dip(rows, 10), column: Math.max(...columns.map(line => dip(line, 3))) };
+        }""")
+        assert seen["size"] == [2560, 1600] and seen["error"] == 0, seen
+        assert seen["pale"] > 110, f"the tile is in view: {seen}"
+        assert seen["row"] < 4, f"a band across the floor: {seen}"
+        assert seen["column"] < 4, f"a hairline down the tile: {seen}"
+    finally:
+        page.close()
+
+
 LIVE_ROOM = """
       document.body.innerHTML = '<div class="rotunda"><select class="quality"><option value="auto"></select><canvas style="display:block;width:480px;height:300px"></canvas></div>';
       const { renderer } = await import(new URL('assets/emergence/walk.js', document.baseURI));
