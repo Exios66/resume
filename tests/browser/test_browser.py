@@ -9058,9 +9058,9 @@ _DOORWAYS = [0, 1, 2, 3, 4, 5, 7, 8]
 
 @pytest.mark.parametrize("width,height", [(375, 812), (1280, 800)])
 @pytest.mark.parametrize("space", _DOORWAYS)
-def test_a_doorways_passage_is_dim_and_the_world_beyond_it_is_in_view(site, space, width, height):
+def test_a_doorways_passage_is_dimmer_than_the_world_beyond_it(site, space, width, height):
     """What a visitor sees first. A pixel is stone when its line of sight misses the opening at the wall's face. Hardly
-    any of the stone is burnt out, and it stays darker than a lit page would be, so that the eye goes out to the world."""
+    any of the stone is burnt out, and the world past it is the brighter of the two."""
     browser, base = site
     page = browser.new_page(viewport={"width": width, "height": height})
     try:

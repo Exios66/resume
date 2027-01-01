@@ -734,9 +734,9 @@ void main() {
     // The museum's own doorway is dim, so that the eye goes out to the world. The passage begins behind the wall's face,
     // not at it, where rounding would choose between the two.
     bool within=world.y<front-.02;
-    if (within) { rgb*=.40; warm=vec3(1.,.71,.43); }
+    if (within) { rgb*=.22; warm=vec3(1.,.74,.49); }
     else if (material>=256 && side.z>.9) rgb*=.62;
-    float strength=within ? 1.2 : 2.6*(1.-smoothstep(.25,.75,spread))*(material>=256 ? .45 : 1.);
+    float strength=within ? .46 : 2.6*(1.-smoothstep(.25,.75,spread))*(material>=256 ? .45 : 1.);
 #else
     float strength=world.y>front ? 2.6*(1.-smoothstep(.25,.75,spread)) : 3.2;
 #endif
@@ -744,7 +744,8 @@ void main() {
   }
 #endif
 #if hall==8
-  vec3 lamps_=lamplight(world,n);
+  // Little of the lamps' light reaches into the passage at the door.
+  vec3 lamps_=lamplight(world,n)*(world.y<${(door.at(8)-.02).toFixed(2)} ? .25 : 1.);
   // Brass keeps its reflections and only warms to the lamps; everything else is lit by them.
   rgb=material==0 ? rgb*.80+vec3(.80,.56,.30)*min(lamps_,vec3(1.1))*.20 : mix(rgb,base*lamps_*ease,.62);
   if (material==34 || material==35) {

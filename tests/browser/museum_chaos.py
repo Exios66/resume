@@ -240,9 +240,6 @@ def by_a_panel(space, x, y):
 
 def in_a_room(space, x, y):
     width, end = LIMITS[space]
-    # The passage of the Tide hall's doorway, south to the lit doors.
-    if space == 3 and abs(x) < .62 and -8.55 < y <= -5.86:
-        return True
     return abs(x) < width and -5.86 < y < end and not in_the_way(space, x, y) and not by_a_panel(space, x, y)
 
 
@@ -260,6 +257,9 @@ FLOORS = {-1: in_the_hall, 6: in_the_aquarium, 7: in_the_garden, 8: in_the_sorti
 
 def walkable(space, x, y):
     """The walkable area of each space, written out independently of walk.js's inside()."""
+    # The passage of a room's doorway, south to the lit doors.
+    if space in (0, 1, 2, 3, 4, 5, 7, 8) and abs(x) < .62 and -8.55 < y <= -5.86:
+        return True
     return FLOORS[space](x, y) if space in FLOORS else in_a_room(space, x, y)
 
 
