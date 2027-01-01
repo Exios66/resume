@@ -39,6 +39,9 @@ PAGES = sorted(path.relative_to(ROOT / "docs").as_posix()
 # A visitor who saves data: the front of the museum stays a picture, and no 3D is fetched until they ask for it.
 _SAVING = "Object.defineProperty(navigator, 'connection', { value: { saveData: true } })"
 
+# The hall's own picture. The 3D view may already wait behind it, hidden, and the map and the compass are canvases too.
+_DIAL = "canvas[role=img]:not(.walk-view)"
+
 
 def _into_the_hall(page):
     """Open the museum, which begins before its own front, and go in. A second press goes in at once."""
@@ -3764,7 +3767,7 @@ def test_rotunda(site, width):
         command.press("Enter")
         _through_the_doors(page)
         expect(gallery.locator(".caption")).to_contain_text("Drag")
-        canvas = gallery.locator("canvas")
+        canvas = gallery.locator(_DIAL)
         floor = canvas.evaluate("c => c.toDataURL()")
         page.mouse.move(width * .75, 350)
         page.mouse.down()
@@ -3849,7 +3852,7 @@ def test_rotunda_walk(site, width):
         _into_the_hall(page)
         expect(page.locator(".caption").filter(has_text="Drag to turn")).to_be_visible()
         # The projection must cover the wall outside the transparent exhibit tiles.
-        assert page.locator(".rotunda canvas").evaluate("""canvas => {
+        assert page.locator(".rotunda " + _DIAL).evaluate("""canvas => {
           const ctx=canvas.getContext("2d");
           const rgba=ctx.getImageData(0,0,canvas.width,canvas.height).data;
           const colors=new Set();
@@ -4012,10 +4015,10 @@ def test_a_failed_download_is_still_explained_once_the_hall_is_painted(site):
         expect(caption).to_have_text("Lighting the gallery…")
         page.locator(".walk").click()
         expect(caption).to_contain_text("did not load")
-        dark = page.locator(".rotunda canvas").evaluate("c => c.toDataURL()")
+        dark = page.locator(".rotunda " + _DIAL).evaluate("c => c.toDataURL()")
         for route in held:
             route.continue_()
-        page.wait_for_function("dark => document.querySelector('.rotunda canvas').toDataURL() !== dark", arg=dark, timeout=20000)
+        page.wait_for_function(f"dark => document.querySelector('.rotunda {_DIAL}').toDataURL() !== dark", arg=dark, timeout=20000)
         expect(caption).to_contain_text("did not load")
         page.locator(".gallery-nav > button").last.click()
         expect(caption).to_contain_text("Drag to turn")
@@ -4058,7 +4061,7 @@ def test_museum_rooms_and_living_collections(site):
         dialog.locator(".plan").click()
         # A pool tap is ignored while the rooms load (the buttons are disabled then too), so wait for them.
         expect(dialog.locator(".walk")).to_be_enabled(timeout=ROOM_OPENS)
-        dialog.locator("canvas").click(position={"x": 187, "y": 344})
+        dialog.locator(_DIAL).click(position={"x": 187, "y": 344})
         expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
         page.evaluate("""() => {
           const gl=document.querySelector('.walk-view').getContext('webgl2');
@@ -5283,7 +5286,7 @@ def test_museum_ignores_right_clicks_and_quiets_sound_while_it_loads(site):
     held = []
     try:
         dialog = _open_museum(page, base)
-        box = dialog.locator("canvas").first.bounding_box()
+        box = dialog.locator(_DIAL).bounding_box()
         # A tap in the hall steps up to the exhibit; a right click must not.
         spot = (box["x"] + box["width"] / 2, box["y"] + box["height"] * .45)
         page.mouse.click(*spot, button="right")
@@ -5740,7 +5743,7 @@ def test_museum_map_names_and_aquarium_label(site):
     page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
     try:
         dialog = _open_museum(page, base)
-        canvas = dialog.locator("canvas").first
+        canvas = dialog.locator(_DIAL)
         first_person = canvas.get_attribute("aria-label")
         dialog.locator(".plan").click()
         expect(canvas).to_have_attribute("aria-label", re.compile(r"^Floor plan of the rotunda"))
@@ -5848,7 +5851,7 @@ def test_the_mailroom_is_the_seventh_exhibit(site):
         expect(dialog.locator(".collection")).to_have_text("Spiral pavilion")
         dialog.locator(".plan").click()
         # The middle of the round room west of the rotunda, from floor-plan.js.
-        x, y = dialog.locator("canvas").first.evaluate("""c => {
+        x, y = dialog.locator(_DIAL).evaluate("""c => {
           const w = c.width, h = c.height, size = Math.min(w*.88, h*.57), k = c.clientWidth/w, r = c.getBoundingClientRect();
           return [r.left + (w/2 - size*.438)*k, r.top + h*.43*k];
         }""")
@@ -7250,7 +7253,7 @@ def test_museum_map_visitor_tap_selects_the_room_beneath(site):
         expect(dialog.locator(".ordinal")).to_have_text("2 of 7")
         dialog.locator(".plan").click()
         # The visitor's head at bay 1, from rotunda.js floorPlan, in CSS pixels.
-        hit = dialog.locator("canvas").first.evaluate("""c => {
+        hit = dialog.locator(_DIAL).evaluate("""c => {
           const w = c.width, h = c.height, size = Math.min(w*.88, h*.57), r = size*.38;
           const cx = w/2, cy = h*.43, turn = Math.PI/3, scale = Math.max(1, Math.round(size/105));
           const vx = Math.round(cx - r*.48*Math.sin(turn)), vy = Math.round(cy + r*.48*Math.cos(turn));
@@ -7583,10 +7586,10 @@ def test_museum_close_up_clears_while_loading(site):
         dialog = _open_museum(page, base)
         dialog.locator(".approach").click()
         expect(dialog.locator(".caption")).to_contain_text("Lorenz")
-        page.wait_for_function("document.querySelector('.rotunda canvas').getContext('2d').getImageData(640,300,1,1).data[0] !== 9")
+        page.wait_for_function(f"document.querySelector('.rotunda {_DIAL}').getContext('2d').getImageData(640,300,1,1).data[0] !== 9")
         dialog.locator(".gallery-nav button").last.click()
         expect(dialog.locator(".caption")).to_have_text("Lighting the gallery…")
-        pixel = dialog.locator("canvas").first.evaluate("c => Array.from(c.getContext('2d').getImageData(c.width/2,c.height*.4,1,1).data)")
+        pixel = dialog.locator(_DIAL).evaluate("c => Array.from(c.getContext('2d').getImageData(c.width/2,c.height*.4,1,1).data)")
         assert pixel == [9, 14, 33, 255], pixel
         assert held, "the next close-up was requested"
         held[0].continue_()
@@ -7779,7 +7782,7 @@ def test_rotunda_mouse_drag_release(site, return_to_start):
         if return_to_start:
             page.mouse.move(1, 360)
             # Paint the next bay, then move back and release in the same task.
-            dialog.locator("canvas.can-open").evaluate("""async canvas => {
+            dialog.locator(_DIAL).evaluate("""async canvas => {
                 await new Promise(requestAnimationFrame);
                 for (const type of ["pointermove", "pointerup"])
                     canvas.dispatchEvent(new PointerEvent(type, {pointerId:1, pointerType:"mouse",
