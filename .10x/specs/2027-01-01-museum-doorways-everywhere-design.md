@@ -28,12 +28,22 @@ room is made of. Nothing else varies, or the building is lost.
 | Planetarium | Dark walnut set with the stars of one constellation | Each point belongs to its nearest star |
 | Hall of mirrors | Old silver, the right one the left one's reflection | One figure repeated between two mirrors |
 
+## The skies
+
+The owner wants the new night skies and skylines in every exhibit, in place of the painted skies and the pixel skylines. #303 makes them: real stars and
+constellations, the Milky Way, an aurora, and a horizon of its own for each room. They are not made again here. **The doorways are built on #306's branch,
+which holds #303**, and everything is judged under the new skies. [All eight doorways beneath them](../../reviews/museum-doorways-new-skies/doorways-under-the-new-skies.webp).
+
+- Every room open to the sky, or with glass, must show the new one. Painted skies or pixel skylines that are left anywhere, also in the hall's windows,
+  the baked pictures and the still pictures, are found and replaced, and a test says that none is left.
+- The moon stands where the room's light comes from, and the doorway's stone is lit from there too.
+
 ## Outside and the entrance
 
 #306 already builds the front from travertine, green marble, bronze, gilt and copper, with pierced doors, a tiled portico and a plaque. It is
 the standard for the rest, and is not built again. To join it to what is inside:
 
-1. **The ivory becomes one stone.** #306's is paler than the doorways'. The doorways take its colour; the passage stays dim but less brown.
+1. **The ivory is one stone.** On #306's branch the doorways already take the entrance's paler colour.
 2. **The way in shows what is to come.** Sixteen round inlays in the court's path, in eight pairs, carry the sixteen rooms' patterns: twelve for
    the rooms above and four for the halls below.
 3. **The back of the entrance doors**, in the hall, gets the same bronze panels and green marble surround as their front.
@@ -59,7 +69,7 @@ The four halls stay marked as being built. What is shown in them, and opening th
 
 ## Order, each its own pull request
 
-1. Eight rooms with the full doorway. 2. The four variants. 3. The lower level. 4. Hall and entrance, once #303 and #306 have landed.
+1. Eight rooms with the full doorway. 2. The four variants. 3. The lower level. 4. Hall and entrance.
 5. The small changes to single rooms from the architecture's table of materials.
 
 ## How each is accepted
