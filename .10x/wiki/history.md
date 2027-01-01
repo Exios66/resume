@@ -26,8 +26,7 @@ updated: 2027-01-01
 - #275: the museum's card on About and Research has pictures of its rooms, clearer wording and a layout for phones and wide screens.
 - #280: the Render copy keeps hashed files for a year by type of file, and has the short links `/cv`, `/museum`, `/github` and `/linkedin`.
 - #277: the racks wake a chatbot in the Hermes film, with a flat pixel Hermes dancing while it loads, screens that boot and power
-  down like the museum's terminal, a stone kitchen, and Japanese signs on the skyline. The loop runs 30 seconds. Its live files match `main`.
-- #276: Hermes's wings spread, fold and hold his cup.
+  down like the museum's terminal, a stone kitchen, and Japanese signs on the skyline. The loop runs 30 seconds. Its live files match `main`. #276: his wings spread, fold and hold his cup.
 - #269: the MORNINGSTAR pages cite only commits on LLM_Personas `main`, after its restructure merged as `5849fc9`; the 125 tests
   were run again there (issue #265).
 - #270 moves `.10x/` and `.autoresearch/` from `main` to the `evidence` branch; `scripts/evidence/notes.py` fetches and publishes them.
