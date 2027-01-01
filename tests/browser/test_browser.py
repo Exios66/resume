@@ -4901,6 +4901,8 @@ def test_walk_reopen_and_second_pointer(site):
     page = browser.new_page(reduced_motion="reduce")
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
+    # Only the hall's own walk downloads the mesh here: the court before the doors would do so first.
+    page.add_init_script(_SAVING)
     try:
         page.goto(base + "emergence.html")
         page.locator(".login").click()

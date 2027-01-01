@@ -623,7 +623,7 @@ export function createGallery(dialog, models, portrait, observe) {
     if (map) { map = false; plan.textContent = "Map"; plan.setAttribute("aria-pressed","false"); canvas.setAttribute("aria-label",panoramaName); }
     show();
   }
-  // The visitor is no longer outside: whatever was on its way for that is called off.
+  // The visitor is no longer outside: the court no longer opens by itself.
   function goneIn() {
     if (!outside) return;
     outside = false;
@@ -651,6 +651,17 @@ export function createGallery(dialog, models, portrait, observe) {
     unavailable(error.again && "download");
     if (outside) find(".caption").textContent = said;
   }
+  // The 3D view on its way, of which there is one at a time. Whoever goes in, or to a room, before the court is there keeps
+  // what has come so far. Only closing the museum stops it.
+  let making;
+  function build(createWalk) {
+    if (making) return making.view;
+    const stop = new AbortController(), own = making = { stop };
+    own.view = createWalk(dialog,tiles,updateWalk,unavailable,portrait,stop.signal)
+      // Kept from here on, so closing the museum lets go of it like any other.
+      .then(ready => walk = ready).finally(() => { if (making === own) making = null; });
+    return own.view;
+  }
   // The court comes by itself while its picture is up. Whoever saves data, or has no 3D, keeps the picture.
   async function goOutside() {
     if (loading || flat || walkButton.disabled || navigator.connection?.saveData) return;
@@ -658,8 +669,7 @@ export function createGallery(dialog, models, portrait, observe) {
     try {
       const { createWalk } = await import("./walk.js").catch(error => { throw Object.assign(error,{ again:true }); });
       if (gone()) return;
-      const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
-      walk = ready;
+      const ready = walk || await build(createWalk);
       if (gone()) return;
       await ready.prepare(entrance);
       await read();
@@ -705,9 +715,7 @@ export function createGallery(dialog, models, portrait, observe) {
     try {
       const { createWalk } = await import("./walk.js").catch(error => { throw Object.assign(error,{ again:true }); });
       if (request.signal.aborted) return;
-      const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
-      // Kept from here on, so closing the museum lets go of it like any other.
-      walk = ready;
+      const ready = walk || await build(createWalk);
       const gone = () => request.signal.aborted || !dialog.open || walk !== ready;
       const furnished = await ready.prepare(destination).then(() => true,error => { console.warn("Unable to go upstairs",error); });
       if (!gone() && !furnished) {
@@ -774,6 +782,8 @@ export function createGallery(dialog, models, portrait, observe) {
       setLoading(false);
       walkButton.textContent = "Free walk";
     }
+    making?.stop.abort();
+    making = null;
     leaveWalk();
     drop();
     // Close-ups are quick to fetch again. The 3D rooms and the panorama are not, so they wait a
