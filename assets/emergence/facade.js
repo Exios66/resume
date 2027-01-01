@@ -32,7 +32,7 @@ float noise(vec2 p) {
   return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1)),f.x),f.y);
 }`;
 
-const built = [`${shared}
+const corners = `${shared}
 layout(location=0) in vec3 at;
 layout(location=1) in vec4 normal;
 layout(location=2) in float kind;
@@ -62,15 +62,17 @@ void main() {
     world.xy=hinge+r*q; facing.xy=r*normal.xy; towards.xy=r*towards.xy;
   }
   gl_Position=lensed(world);
-}`,`${shared}
+}`;
+// The building is drawn in three parts, each with a program of its own: the stone and metal, what lives or glows, and the few pieces
+// with a picture on them. A card that works through every branch of a program then pays only for the part it draws.
+const front = `${shared}
 uniform sampler2D grains, naming, plaque_, inside_;
 in vec3 world, facing, lamps, towards;
 in float sky, along, sunk, inset;
 flat in int m;
 out vec4 color;
-${chance}
-${firmament(entrance)}
-${stonework}
+${chance}`;
+const built = `
 vec3 shown(vec3 c) { c*=.94; c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14); return pow(clamp(c,0.,1.),vec3(.4545)); }
 // The hall seen through the doors: its own picture, on a ball about its middle.
 vec3 hallSeen(vec3 d, float soft) {
@@ -79,6 +81,70 @@ vec3 hallSeen(vec3 d, float soft) {
   vec3 s=normalize(o+d*t);
   return textureLod(inside_,vec2(.5+atan(s.x,s.y)*.1591549,.5-asin(clamp(s.z,-1.,1.))*.3183099),soft).rgb;
 }
+`;
+const laid = `#define NO_GRILLE
+${stonework}
+// The stone and metal of the register.
+vec3 worked(vec3 view, vec3 n, vec3 from, vec3 light, vec3 low, float wide, inout float glow) {
+  Place at=placed(m,world,n,along,sunk,wide);
+  vec3 t=n, base=quarried(at.id,at.cut,at.p,abs(n),wide,t)*at.tone;
+  // The edges of a block are worn round, along the wall and up it.
+  if (abs(at.lean.x)+abs(at.lean.y)>0.) t=normalize(t+normalize(vec3(-n.y,n.x,1e-5))*at.lean.x*.7+vec3(0.,0.,at.lean.y*.7));
+  light*=tilted(n,t,from)*(1.-.58*at.joint);
+  // Rain and dust settle where nothing shelters the stone.
+  if (at.id==IVORY && abs(n.z)<.7) base*=1.-.14*smoothstep(-.6,.8,sin(along*2.3+sin(along*5.1+world.z*.4)))*smoothstep(.1,.5,sky);
+  vec2 sheen=finishes[at.id].yz;
+  // Out of doors bronze is left to darken.
+  if (at.id==BRONZE) base*=.64;
+  if (at.id==GILT) glow=.08*min(1.,max(light.r,light.g));
+  if (${is(plan.leftDoor,plan.rightDoor)}) base*=mix(1.10,.62,inset);
+  vec3 rgb=metals[at.id] ? metal(base,view,t,from,light,low,sheen) : polished(base,view,t,from,light,low,sheen);
+  // Light goes a little way into travertine: its shadows are never cold.
+  if (at.id==IVORY) rgb+=base*vec3(.012,.007,.004);
+  if (at.line>0.) rgb=mix(rgb,metal(grounds[BRONZE]*1.15,view,n,from,light,low,vec2(40.,.5)),at.line*.9);
+  // It rained earlier: the court's stone is dark and shines where it lies low.
+  if (${is(plan.paving)} && world.z<1.9) {
+    float wet=smoothstep(.40,.72,soft(world.xy*.45)), graze=pow(1.-clamp(-dot(view,n),0.,1.),4.);
+    rgb=rgb*(1.-.28*wet)+(low*.55+light*vec3(.10,.09,.08))*graze*(.25+.75*wet)*.5;
+  }
+  return rgb;
+}
+`;
+const alive = `
+${stonework}
+// Lit rooms behind glass. Bronze bars hold the panes, and the room lies some way behind them, so it moves as the visitor does.
+vec3 window_(vec3 view, vec3 n, vec3 light, float wide, inout float glow) {
+  vec3 side=normalize(vec3(-n.y,n.x,1e-5));
+  float across=dot(world.xy,side.xy), own=hash(floor(world.xy*.34)+11.), deep=.9/max(.25,abs(dot(view,n)));
+  vec2 pane=vec2(across,world.z)/vec2(.34,.42), b=min(fract(pane),1.-fract(pane))*vec2(.34,.42), q=vec2(across,world.z)+vec2(dot(view,side),view.z)*deep;
+  float bar=max(ruled(b.x,.016,wide),ruled(b.y,.016,wide)), edge=1.-smoothstep(0.,.05,min(b.x,b.y)-.016);
+  vec3 warm=mix(vec3(1.,.47,.13),vec3(1.,.62,.27),own);
+  // A lamp hangs in each room, and its walls fall off into shade.
+  float lamp=.42+.62*exp(-pow(abs(fract(q.y*.24+own)-.55)*2.6,2.))*(.75+.25*cos(q.x*1.9+own*40.));
+  lamp*=.86+.20*soft(q*vec2(7.,.8)+own*30.);
+  vec3 rgb=warm*lamp*(.62+.22*own)*(1.-.30*edge)*(.94+.10*hash(floor(pane)+own));
+  glow=.18*(1.-bar);
+  return mix(rgb,vec3(.12,.075,.04)*(light+.15),bar);
+}
+// Clipped sprays: clumps, and the points of leaves on them.
+vec3 leaves(vec3 n, vec3 from, vec3 light, float wide) {
+  vec3 w=n*n, t=pitted(n,world,7.5,1.1);
+  vec2 p=world.yz, q=world.xz, r=world.xy;
+  float near=1.-smoothstep(.01,.05,wide), clump=noise3(world*4.3)*.6+noise3(world*9.7)*.4;
+  if (near>0.) t=normalize(mix(t,pitted(t,world,38.,.9),near));
+  float tips=dot(w,vec3(soft(p*vec2(33.,21.)),soft(q*vec2(33.,21.)),soft(r*27.)));
+  return mix(vec3(.010,.024,.013),vec3(.070,.112,.046),smoothstep(.22,.80,clump*.55+tips*.45))*(light*tilted(n,t,from)*1.25+.012)*(.45+.95*clump);
+}
+vec3 burning(vec3 view, vec3 n) {
+  float edge=abs(dot(view,n));
+  if (abs(abs(world.x)-9.32)>=.5 || world.z<=3.9) return mix(vec3(1.15,.72,.36),vec3(1.7,1.42,1.02),edge);
+  float f=noise(vec2(atan(world.x,world.y)*9.+world.z*5.,world.z*4.-clockTime*3.1));
+  return mix(vec3(1.5,.44,.08),vec3(1.7,1.05,.42),f*edge);
+}
+`;
+const pictured = `
+${firmament(entrance)}
+${stonework}
 // Letters in relief: how high the metal stands at a place on a sheet, and how its face leans there.
 vec3 raised(sampler2D sheet, vec2 uv, vec2 size) {
   vec2 e=vec2(1.2)/size, p=vec2(uv.x,1.-uv.y);
@@ -86,7 +152,7 @@ vec3 raised(sampler2D sheet, vec2 uv, vec2 size) {
   return vec3(h,texture(sheet,p+vec2(e.x,0.)).r-texture(sheet,p-vec2(e.x,0.)).r,texture(sheet,p-vec2(0.,e.y)).r-texture(sheet,p+vec2(0.,e.y)).r);
 }
 // The two lines on the front: the name gilded on green marble, and under it the museum's words let into the travertine in bronze.
-vec3 lettered(vec3 base, vec3 view, vec3 n, vec3 from, vec3 light, vec3 low, float wide, inout float glow) {
+vec3 lettered(vec3 view, vec3 n, vec3 from, vec3 light, vec3 low, float wide, inout float glow) {
   bool name=${is(plan.letters)};
   float foot=name ? ${n(plan.words.name.low)} : ${n(plan.words.thesis.low)}, tall=name ? ${n(plan.words.name.tall)} : ${n(plan.words.thesis.tall)}, up=(world.z-foot)/tall;
   vec2 uv=vec2((world.x+${n(plan.words.name.half)})/${n(2*plan.words.name.half)},name ? ${n(1-bands.split)}+${n(bands.split)}*up : ${n(1-bands.split)}*up);
@@ -98,7 +164,10 @@ vec3 lettered(vec3 base, vec3 view, vec3 n, vec3 from, vec3 light, vec3 low, flo
   vec3 t=normalize(n-vec3(cut.y,0.,cut.z)*.85), tone=name ? vec3(1.,.70,.28) : vec3(.085,.055,.034);
   vec3 let=name ? metal(tone,view,t,from,light*tilted(n,t,from)*1.15,low,vec2(30.,.5))+tone*.10 : tone*light*tilted(n,t,from)*1.2;
   glow=name ? cut.x*.10 : 0.;
-  vec3 ground=polished(base,view,n,from,light,low,name ? finishes[VERDE].yz : finishes[IVORY].yz);
+  int id=name ? VERDE : IVORY;
+  vec2 p=vec2(along,world.z);
+  vec3 plain=n, base=quarried(id,0,p,abs(n),wide,plain)*(name ? .66 : 1.);
+  vec3 ground=polished(base,view,plain,from,light,low,finishes[id].yz);
   return mix(ground,let,smoothstep(.15,.75,cut.x));
 }
 // The plaque: words standing in polished bronze on a darker ground.
@@ -133,31 +202,8 @@ vec3 mosaic(vec3 view, vec3 n, vec3 from, vec3 light, vec3 low, float wide, inou
   glow=.10*lit;
   return mix(rgb,grounds[GILT]*(light*1.1+.03),lit);
 }
-// Lit rooms behind glass. Bronze bars hold the panes, and the room lies some way behind them, so it moves as the visitor does.
-vec3 window_(vec3 view, vec3 n, vec3 light, float wide, inout float glow) {
-  vec3 side=normalize(vec3(-n.y,n.x,1e-5));
-  float across=dot(world.xy,side.xy), own=hash(floor(world.xy*.34)+11.), deep=.9/max(.25,abs(dot(view,n)));
-  vec2 pane=vec2(across,world.z)/vec2(.34,.42), b=min(fract(pane),1.-fract(pane))*vec2(.34,.42), q=vec2(across,world.z)+vec2(dot(view,side),view.z)*deep;
-  float bar=max(ruled(b.x,.016,wide),ruled(b.y,.016,wide)), edge=1.-smoothstep(0.,.05,min(b.x,b.y)-.016);
-  vec3 warm=mix(vec3(1.,.47,.13),vec3(1.,.62,.27),own);
-  // A lamp hangs in each room, and its walls fall off into shade.
-  float lamp=.42+.62*exp(-pow(abs(fract(q.y*.24+own)-.55)*2.6,2.))*(.75+.25*cos(q.x*1.9+own*40.));
-  lamp*=.86+.20*soft(q*vec2(7.,.8)+own*30.);
-  vec3 rgb=warm*lamp*(.62+.22*own)*(1.-.30*edge)*(.94+.10*hash(floor(pane)+own));
-  glow=.18*(1.-bar);
-  return mix(rgb,vec3(.12,.075,.04)*(light+.15),bar);
-}
-// Clipped sprays: clumps, and the points of leaves on them.
-vec3 leaves(vec3 n, vec3 from, vec3 light, float wide) {
-  vec3 w=n*n, t=pitted(n,world,7.5,1.1);
-  vec2 p=world.yz, q=world.xz, r=world.xy;
-  float near=1.-smoothstep(.01,.05,wide), clump=noise3(world*4.3)*.6+noise3(world*9.7)*.4;
-  if (near>0.) t=normalize(mix(t,pitted(t,world,38.,.9),near));
-  float tips=dot(w,vec3(soft(p*vec2(33.,21.)),soft(q*vec2(33.,21.)),soft(r*27.)));
-  return mix(vec3(.010,.024,.013),vec3(.070,.112,.046),smoothstep(.22,.80,clump*.55+tips*.45))*(light*tilted(n,t,from)*1.25+.012)*(.45+.95*clump);
-}
+// Black water that gives the sky back, with lamps under it.
 vec4 pool(vec3 view, vec3 bounce) {
-  // Black water that gives the sky back, with lamps under it.
   vec2 p=world.xy;
   vec2 a=texture(grains,p*.09+vec2(.006,-.009)*clockTime).rg-.5, b=texture(grains,p*.31+vec2(-.017,.012)*clockTime).rg-.5, tip=(a*.6+b*.4)*.12;
   // Rings run out from each jet.
@@ -170,39 +216,8 @@ vec4 pool(vec3 view, vec3 bounce) {
   vec4 above=heavens(up);
   return vec4(shown(bed*(1.-graze))+above.rgb*(.30+.70*graze),above.a*.3);
 }
-vec3 burning(vec3 view, vec3 n) {
-  float edge=abs(dot(view,n));
-  if (abs(abs(world.x)-9.32)>=.5 || world.z<=3.9) return mix(vec3(1.15,.72,.36),vec3(1.7,1.42,1.02),edge);
-  float f=noise(vec2(atan(world.x,world.y)*9.+world.z*5.,world.z*4.-clockTime*3.1));
-  return mix(vec3(1.5,.44,.08),vec3(1.7,1.05,.42),f*edge);
-}
-// The stone and metal of the register.
-vec3 worked(vec3 view, vec3 n, vec3 from, vec3 light, vec3 low, float wide, inout float glow) {
-  Place at=placed(m,world,n,along,sunk,wide);
-  vec3 t=n, base=quarried(at.id,at.cut,at.p,abs(n),wide,t)*at.tone;
-  if (at.id==IVORY) base=bedded(base,at.p,wide);
-  // The edges of a block are worn round, along the wall and up it.
-  if (abs(at.lean.x)+abs(at.lean.y)>0.) t=normalize(t+normalize(vec3(-n.y,n.x,1e-5))*at.lean.x*.7+vec3(0.,0.,at.lean.y*.7));
-  light*=tilted(n,t,from)*(1.-.58*at.joint);
-  // Rain and dust settle where nothing shelters the stone.
-  if (at.id==IVORY && abs(n.z)<.7) base*=1.-.16*smoothstep(.45,.85,soft(vec2(along*1.7,world.z*.22)))*smoothstep(.1,.5,sky);
-  if (${is(plan.letters,plan.thesis)}) return lettered(base,view,n,from,light,low,wide,glow);
-  vec2 sheen=finishes[at.id].yz;
-  // Out of doors bronze is left to darken.
-  if (at.id==BRONZE) base*=.64;
-  if (at.id==GILT) glow=.08*min(1.,max(light.r,light.g));
-  if (${is(plan.leftDoor,plan.rightDoor)}) base*=mix(1.10,.62,inset);
-  vec3 rgb=metals[at.id] ? metal(base,view,t,from,light,low,sheen) : polished(base,view,t,from,light,low,sheen);
-  // Light goes a little way into travertine: its shadows are never cold.
-  if (at.id==IVORY) rgb+=base*vec3(.012,.007,.004);
-  if (at.line>0.) rgb=mix(rgb,metal(grounds[BRONZE]*1.15,view,n,from,light,low,vec2(40.,.5)),at.line*.9);
-  // It rained earlier: the court's stone is dark and shines where it lies low.
-  if (${is(plan.paving)} && world.z<1.9) {
-    float wet=smoothstep(.40,.72,soft(world.xy*.33)*.6+soft(world.xy*1.1+4.)*.4), graze=pow(1.-clamp(-dot(view,n),0.,1.),4.);
-    rgb=rgb*(1.-.28*wet)+(low*.55+light*vec3(.10,.09,.08))*graze*(.25+.75*wet)*.5;
-  }
-  return rgb;
-}
+`;
+const drawn = surface => `
 void main() {
   vec3 view=world-vec3(eye.xy,stature), n=normalize(facing), from=normalize(towards+1e-4);
   float far=length(view);
@@ -217,23 +232,36 @@ void main() {
     float r=length(q);
     light+=open*vec3(1.,.66,.36)*2.3*max(0.,-q.y/r)*max(.12,dot(n,-q/r))/(1.+r*r*.10)*(1.-smoothstep(1.,2.6,abs(q.x)/(1.-q.y*.7)));
   }
-  if (${is(plan.water)}) { color=pool(view,reflect(view,n)); return; }
-  if (${is(plan.within)}) { vec3 c=hallSeen(view,0.); color=vec4(c*1.08+vec3(.05,.03,.015),.10+.25*smoothstep(.7,1.,c.r)); return; }
+  ${surface}
+  // The night air between.
+  rgb=mix(rgb,low*low*1.2,1.-exp(-far*.0022));
+  color=vec4(shown(rgb),glow);
+}`;
+const parts = [
+  { own:laid, pixel:true, surface:"rgb=worked(view,n,from,light,low,wide,glow);" },
+  { own:alive, pixel:true, kinds:[plan.leaf,plan.lawn,plan.glass,plan.lamp,plan.within], surface:`if (${is(plan.within)}) { vec3 c=hallSeen(view,0.); color=vec4(c*1.08+vec3(.05,.03,.015),.10+.25*smoothstep(.7,1.,c.r)); return; }
   if (${is(plan.lawn)}) {
     float blade=soft(world.xy*vec2(23.,17.))*.5+soft(world.xy*61.)*.5, mown=step(.5,fract(world.x/2.4));
     rgb=vec3(.075,.130,.040)*(.55+.9*blade)*(.86+.24*mown)*(light*1.5+.010);
   }
   else if (${is(plan.leaf)}) rgb=leaves(n,from,light,wide);
   else if (${is(plan.glass)}) rgb=window_(view,n,light,wide,glow);
-  else if (${is(plan.lamp)}) { rgb=burning(view,n); glow=.85; }
-  else if (${is(plan.lapis)}) rgb=mosaic(view,n,from,light,low,wide,glow);
-  else if (${is(plan.grille,plan.leftGrille,plan.rightGrille)}) rgb=pierced(view,n,from,light,low,wide,glow);
+  else { rgb=burning(view,n); glow=.85; }` },
+  { own:pictured, kinds:[plan.letters,plan.thesis,plan.plaque,plan.lapis,plan.grille,plan.leftGrille,plan.rightGrille,plan.water], surface:`if (${is(plan.water)}) { color=pool(view,reflect(view,n)); return; }
+  if (${is(plan.lapis)}) rgb=mosaic(view,n,from,light,low,wide,glow);
   else if (${is(plan.plaque)}) rgb=read(view,n,from,light,low);
-  else rgb=worked(view,n,from,light,low,wide,glow);
-  // The night air between.
-  rgb=mix(rgb,low*low*1.2,1.-exp(-far*.0022));
-  color=vec4(shown(rgb),glow);
-}`];
+  else if (${is(plan.letters,plan.thesis)}) rgb=lettered(view,n,from,light,low,wide,glow);
+  else rgb=pierced(view,n,from,light,low,wide,glow);` }
+];
+const sourceOf = ({ own, pixel, surface }) => [corners,front+(pixel ? "\nuniform float pixel;\n" : "")+built+own+drawn(surface)];
+// The triangles of each part, one part after another, in the order they were built.
+function sorted({ index, material }) {
+  const of = new Uint8Array(128), lists = parts.map(() => []);
+  parts.forEach(({ kinds = [] },k) => kinds.forEach(kind => of[kind] = k));
+  for (let i=0;i<index.length;i+=3) lists[of[material[index[i]]]].push(index[i],index[i+1],index[i+2]);
+  let from = 0;
+  return { index:Uint32Array.from(lists.flat()), runs:lists.map(({ length }) => { const run = [length,4*from]; from += length; return run; }) };
+}
 
 const above = [`${shared}
 out vec2 ndc;
@@ -293,7 +321,7 @@ void main() { float r=length(gl_PointCoord*2.-1.); if (r>1.) discard; color=vec4
 export const facadePass = ({ light, hall, sky }) => gl => {
   const set = (source, own = []) => { const program = compile(gl,...source), at = { program }; for (const name of ["eye","stature","lift","scale","extent","clockTime","open","grains",...own]) at[name] = gl.getUniformLocation(program,name); return at; };
   const heavenly = ["turned","vista","galaxy","vantage","pixel","drifting"];
-  const stones = set(built,["daylight","half_","naming","plaque_","grown","inside_",...heavenly]), over = set(above,heavenly), halo = set(haloed), spray = set(jets);
+  const stones = parts.map(part => set(sourceOf(part),["daylight","half_","naming","plaque_","grown","inside_",...heavenly])), over = set(above,heavenly), halo = set(haloed), spray = set(jets);
   const picture = (unit, source, smooth, format = gl.RGBA) => {
     gl.activeTexture(gl.TEXTURE0+unit);
     gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
@@ -307,7 +335,7 @@ export const facadePass = ({ light, hall, sky }) => gl => {
     source.close?.();
     gl.activeTexture(gl.TEXTURE0);
   };
-  const model = plan.entranceModel(), rows = Math.ceil(model.count/512);
+  const model = plan.entranceModel(), { index, runs } = sorted(model), rows = Math.ceil(model.count/512);
   picture(lightUnit,light,false); picture(namingUnit,inscribed(),true,gl.RED); picture(plaqueUnit,engraved(),true,gl.RED); picture(insideUnit,hall,true);
   const before = gl.getParameter(gl.ARRAY_BUFFER_BINDING);
   const buffer = data => { gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW); };
@@ -316,7 +344,7 @@ export const facadePass = ({ light, hall, sky }) => gl => {
   gl.bindVertexArray(body);
   [[model.at,3,gl.FLOAT,false],[four,4,gl.BYTE,true],[model.material,1,gl.UNSIGNED_BYTE,false],[model.along,1,gl.FLOAT,false]].forEach(([data,size,type,whole],k) => { buffer(data); gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k,size,type,whole,0,0); });
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,model.index,gl.STATIC_DRAW);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,index,gl.STATIC_DRAW);
   const halos = plan.halos();
   gl.bindVertexArray(lights);
   buffer(new Float32Array(halos.flat()));
@@ -345,10 +373,13 @@ export const facadePass = ({ light, hall, sky }) => gl => {
       gl.viewport(0,0,shot.w,shot.h);
       gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
-      common(stones,shot); sky.bind(stones,entrance,shot);
-      gl.uniform1i(stones.daylight,lightUnit); gl.uniform1i(stones.half_,rows); gl.uniform1i(stones.naming,namingUnit); gl.uniform1i(stones.inside_,insideUnit); gl.uniform1i(stones.plaque_,plaqueUnit); gl.uniform1i(stones.grown,grownUnit);
-      gl.bindVertexArray(body);
-      gl.drawElements(gl.TRIANGLES,model.index.length,gl.UNSIGNED_INT,0);
+      stones.forEach((part,k) => {
+        common(part,shot); sky.bind(part,entrance,shot);
+        for (const [name,unit] of [["daylight",lightUnit],["naming",namingUnit],["inside_",insideUnit],["plaque_",plaqueUnit],["grown",grownUnit]]) gl.uniform1i(part[name],unit);
+        gl.uniform1i(part.half_,rows);
+        gl.bindVertexArray(body);
+        gl.drawElements(gl.TRIANGLES,runs[k][0],gl.UNSIGNED_INT,runs[k][1]);
+      });
       common(over,shot); sky.bind(over,entrance,shot);
       gl.bindVertexArray(bare);
       gl.drawArrays(gl.TRIANGLES,0,3);

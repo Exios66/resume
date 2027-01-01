@@ -139,16 +139,6 @@ Place placed(int m, vec3 world, vec3 n, float along, float sunk, float wide) {
   return at;
 }
 
-// Close to, travertine shows its beds: pale and dark bands a hand's breadth apart, and along them the rows of small holes that
-// water left. p lies in the block, with the beds level.
-vec3 bedded(vec3 base, vec2 p, float wide) {
-  float near=1.-smoothstep(.004,.016,wide), sway=sin(p.x*2.1+sin(p.x*.83)*2.)*.018, bed=soft(vec2(p.x*.45,(p.y+sway)*19.));
-  base*=1.-.15*bed*(1.-.5*smoothstep(.02,.06,wide));
-  if (near<=0.) return base;
-  float hole=soft(vec2(p.x*46.,(p.y+sway)*150.));
-  return base*(1.-near*(.05*soft(vec2(p.x*1.7,(p.y+sway)*73.))+.22*smoothstep(.55,.95,hole)*smoothstep(.45,.8,bed)));
-}
-
 // What stands round a polished thing at night: the lit court below, the glow at the horizon and the dark above.
 vec3 mirrored(vec3 way, vec3 light, vec3 low) {
   float up=way.z, flash=exp(-pow(abs(up+.10)*3.2,2.))*.85+.30*(1.-smoothstep(-.7,.15,up))+.10*max(0.,up);

@@ -49,6 +49,12 @@ ${list("vec4","finishes",names.map(k => { const { scale, sheen, relief } = libra
 ${list("bool","metals",names.map(k => library[k].metal))}
 const int ${names.map((name,i) => name.toUpperCase()+"="+i).join(", ")};
 uniform sampler2D grown;
+// Where the grain is read smoothly, the card finds its own level of detail, which is many times cheaper without a graphics card.
+#ifdef SMOOTH_GRAIN
+#define grained(place,right,down) texture(grains,place)
+#else
+#define grained(place,right,down) textureGrad(grains,place,right,down)
+#endif
 // The colour of a library material at p, a place on its face in metres. Tilts n by its relief.
 vec3 quarried(int id, int cut, vec2 p, vec3 side, float wide, inout vec3 n) {
   vec4 how=finishes[id];
@@ -63,6 +69,7 @@ vec3 quarried(int id, int cut, vec2 p, vec3 side, float wide, inout vec3 n) {
 #endif
   vec2 right=sawn*dFdx(p)*how.x, down=sawn*dFdy(p)*how.x;
   vec3 base=grounds[id], vein=veins[id];
+#ifndef NO_GRILLE
   if (id==GRILLE) {
     // Pierced bronze. The pattern is grown, not drawn (skins.js): each cell backs its neighbours and holds back those
     // a little farther off. It is the rule behind the maze of a brain coral. Far away it settles into its own mean.
@@ -72,35 +79,54 @@ vec3 quarried(int id, int cut, vec2 p, vec3 side, float wide, inout vec3 n) {
     vec3 a, b;
     faceAxes(side,a,b);
     n=normalize(n-(a*tilt.x+b*tilt.y)*how.w*(1.-far));
-    return mix(vein,base*(.72+.45*textureGrad(grains,texel,right,down).r),metal);
+    return mix(vein,base*(.72+.45*grained(texel,right,down).r),metal);
   }
-  vec4 grain=textureGrad(grains,texel,right,down), broad=textureGrad(grains,texel*.37+.3,right*.37,down*.37);
+#endif
+  vec4 grain=grained(texel,right,down), broad=grained(texel*.37+.3,right*.37,down*.37);
+#ifdef SMOOTH_GRAIN
+  // One more reading, stretched along the beds of travertine or down the runs of old copper.
+  float sway=sin(q.x*2.1+sin(q.x*.83)*2.)*.018+.06*(broad.r-.5);
+  float drawn=texture(grains,id==COPPER ? texel*vec2(6.,.35) : vec2(q.x*.007,(q.y+sway)*.297)).b;
+#endif
+  // Which parts of the grain stand up from the face.
+  vec4 proud=vec4(0.,.2,.8,0.);
   if (id==VERDE) {
     // Serpentine: dark cloud on cloud, and pale veins at two scales that break and join.
     base*=.55+.95*broad.r*(.6+.4*grain.g);
     base=mix(base,vein,clamp(broad.a*1.05+grain.a*.35*broad.g,0.,1.)*.72);
-    n=relief(n,side,q,how.x,vec4(0.,0.,.2,.8),how.w,wide);
+    proud=vec4(0.,0.,.2,.8);
   } else if (id==IVORY) {
     // Travertine lies in beds, and water has left rows of small holes along them, filled and honed.
+#ifdef SMOOTH_GRAIN
+    // Close to, the beds are a hand's breadth apart, and the holes can be told one from the next.
+    float near=1.-smoothstep(.004,.016,wide), bed=smoothstep(.22,.78,drawn), hole=texture(grains,vec2(q.x*.72,(q.y+sway)*2.34)).b;
+    base*=(.97+.10*(broad.r-.5)+.06*grain.b)*(1.-.15*bed*(1.-.5*smoothstep(.02,.06,wide)));
+    base*=1.-near*.24*smoothstep(.53,.74,hole)*smoothstep(.45,.8,bed);
+#else
     vec2 bed=vec2(.22,1.);
-    float layer=textureGrad(grains,texel*bed,right*bed,down*bed).r, hole=textureGrad(grains,texel*bed*2.3+.4,right*bed*2.3,down*bed*2.3).b;
+    float layer=grained(texel*bed,right*bed,down*bed).r, hole=grained(texel*bed*2.3+.4,right*bed*2.3,down*bed*2.3).b;
     base*=.86+.20*layer+.06*grain.b;
     base=mix(base,vein,smoothstep(.70,.92,hole)*smoothstep(.35,.75,layer)*.55);
-    n=relief(n,side,q,how.x,vec4(.2,0.,.5,.3),how.w,wide);
+#endif
+    proud=vec4(.2,0.,.5,.3);
   } else if (id==GILT) {
     // Leaf laid by hand over bronze, thin where the weather has worked at it.
     base=mix(base*(.86+.20*grain.b),vein,smoothstep(.72,.95,broad.r*.7+grain.g*.4)*.45);
-    n=relief(n,side,q,how.x,vec4(.2,0.,.8,0.),how.w,wide);
+    proud=vec4(.2,0.,.8,0.);
   } else if (id==COPPER) {
     // Copper a century old: green where rain has run down it, brown where it has not.
+#ifdef SMOOTH_GRAIN
+    float streak=smoothstep(.2,.8,drawn);
+#else
     vec2 run=vec2(6.,.35);
-    float streak=textureGrad(grains,texel*run,right*run,down*run).r;
+    float streak=grained(texel*run,right*run,down*run).r;
+#endif
     base*=.72+.52*streak;
     base=mix(base,vein,smoothstep(.60,.90,broad.g*.75+grain.b*.25)*.75);
-    n=relief(n,side,q,how.x,vec4(.5,0.,.5,0.),how.w,wide);
+    proud=vec4(.5,0.,.5,0.);
   } else if (id==SLATE) {
     base=mix(base*(.72+.55*broad.r),vein,grain.a*.35*broad.g);
-    n=relief(n,side,q,how.x,vec4(.3,0.,.5,.2),how.w,wide);
+    proud=vec4(.3,0.,.5,.2);
   } else if (id==GLAZE) {
     // Glass over a coloured ground: it pools darker in the middle of a tile and thins at the edges.
     base=mix(base*(.60+.80*broad.r),vein,.16*grain.g);
@@ -109,7 +135,16 @@ vec3 quarried(int id, int cut, vec2 p, vec3 side, float wide, inout vec3 n) {
     float worn=broad.r, damp=smoothstep(.56,.86,broad.g*.7+grain.r*.4);
     base*=.70+.42*worn+.10*grain.b;
     base=mix(base,vein,damp*.42);
-    n=relief(n,side,q,how.x,vec4(0.,.2,.8,0.),how.w,wide);
   }
+#ifdef SMOOTH_GRAIN
+  // The same tilt as relief() gives, from the grain that has been read already.
+  vec2 e=vec2(1.5/256.,0.);
+  vec2 slope=vec2(dot(texture(grains,texel+e),proud),dot(texture(grains,texel+e.yx),proud))-dot(grain,proud);
+  vec3 across, upward;
+  faceAxes(side,across,upward);
+  n=normalize(n-(across*slope.x+upward*slope.y)*how.w*(1.-smoothstep(1.5,3.,wide*how.x*256.)));
+#else
+  n=relief(n,side,q,how.x,proud,how.w,wide);
+#endif
   return base;
 }`;
