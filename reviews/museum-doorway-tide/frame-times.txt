@@ -1,6 +1,8 @@
-Time to draw a frame in the Tide hall, 480 x 300 on a software renderer. The parent (#304) is timed twice, as a control.
-25 rounds, the trees in a shuffled order; medians. Measured on b4f04c15.
+Time to draw a frame in the Tide hall, 480 x 300 on a software renderer. parent is #304, main is main at 261ec360.
+The trees are drawn in a shuffled order and the figures are medians. 'again' is the parent a second time, as a control.
+The drawing code is the same in every doorway tree here: what changed after b4f04c15 is how the walk behaves, and the small plan.
 
+Run 1, 25 rounds, head = b4f04c15
 tide     parent   83.2 ms 0.0%
 tide     head     83.7 ms 0.6%
 tide     again    82.4 ms -1.0%
@@ -13,3 +15,57 @@ door     again    56.6 ms 0.7%
 apron    parent   89.7 ms 0.0%
 apron    head     93.9 ms 4.7%
 apron    again    89.7 ms 0.0%
+
+Run 2, 25 rounds, head = 7f01d3f5
+tide     parent   82.5 ms 0.0%
+tide     head     84.8 ms 2.8%
+tide     again    82.5 ms 0.0%
+arrival  parent   81.8 ms 0.0%
+arrival  head     86.8 ms 6.1%
+arrival  again    81.4 ms -0.5%
+door     parent   56.2 ms 0.0%
+door     head     58.4 ms 3.9%
+door     again    56.2 ms -0.0%
+apron    parent   90.1 ms 0.0%
+apron    head     95.5 ms 6.0%
+apron    again    90.0 ms -0.1%
+
+Run 3, 25 rounds, head and head2 = 7f01d3f5 (a mislabelled sixth tree left out)
+arrival  parent   82.0 ms 0.0%
+arrival  head     85.5 ms 4.3%
+arrival  again    82.1 ms 0.1%
+arrival  head2    85.1 ms 3.8%
+door     parent   56.4 ms 0.0%
+door     head     57.1 ms 1.2%
+door     again    56.7 ms 0.5%
+door     head2    56.8 ms 0.7%
+apron    parent   90.4 ms 0.0%
+apron    head     94.0 ms 4.0%
+apron    again    90.3 ms -0.1%
+apron    head2    94.0 ms 4.0%
+
+Run 4, 31 rounds, final and final2 = 7f01d3f5
+arrival  parent   81.9 ms 0.0%
+arrival  main     81.8 ms -0.1%
+arrival  b4f04c15 85.6 ms 4.5%
+arrival  final    85.3 ms 4.2%
+arrival  again    82.2 ms 0.4%
+arrival  final2   85.6 ms 4.5%
+apron    parent   90.3 ms 0.0%
+apron    main     89.5 ms -0.9%
+apron    b4f04c15 94.1 ms 4.2%
+apron    final    94.2 ms 4.3%
+apron    again    91.1 ms 0.9%
+apron    final2   94.2 ms 4.3%
+door     parent   56.9 ms 0.0%
+door     main     56.2 ms -1.2%
+door     b4f04c15 57.1 ms 0.4%
+door     final    56.8 ms -0.2%
+door     again    56.7 ms -0.4%
+door     final2   54.6 ms -4.0%
+tide     parent   83.9 ms 0.0%
+tide     main     82.4 ms -1.8%
+tide     b4f04c15 83.6 ms -0.4%
+tide     final    83.9 ms 0.0%
+tide     again    83.3 ms -0.7%
+tide     final2   83.6 ms -0.4%
