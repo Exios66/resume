@@ -1,21 +1,26 @@
 // The computer in the far corner of the Tide hall's pier, on which the owner's Wave Laboratory runs (wavelab.js): its place, its
-// model, and the pass that draws its screen.
-import { compile } from "./render-passes.js";
+// model, and what its screen shows (tube.js draws it).
 const { sin, cos } = Math;
 // turn: the way someone faces to use it. clear: how close to its middle nobody can walk. z: the middle of the screen.
 export const helm = { x:-1.12, y:4.05, turn:-.42, clear:.66, z:1.17 };
 const [s,c] = [sin(helm.turn),cos(helm.turn)];
 // The glass: half its width and height, and how far it stands out before the middle of the stand.
-const glass = [.235,.176], out = .205;
+export const glass = [.235,.176];
+const out = .205;
 helm.screen = [helm.x-out*s,helm.y-out*c,helm.z];
 helm.keys = { x:helm.x-1.12*s, y:helm.y-1.12*c, face:helm.turn };
 
 // Built about its own middle with its reader on the near side, along -y; tideHall() turns it into place.
-export function helmModel({ box, quad, rod }) {
+export function helmModel(kit) {
+  const { box } = kit;
   // A stand of the pier's own wood, bound in brass, and a shelf with a rail.
   box(0,0,.045,.50,.44,.07,12); box(0,0,.42,.27,.25,.72,12); box(0,0,.12,.31,.29,.03,0); box(0,0,.74,.31,.29,.03,0);
   box(0,-.04,.80,.76,.60,.045,12); box(0,-.343,.80,.78,.012,.06,0);
   for (const side of [-1,1]) box(side*.384,-.04,.80,.012,.60,.06,0);
+  machine(kit);
+}
+// The machine itself, whose shelf is .82 high: a keyboard, and a case that narrows behind the tube.
+export function machine({ box, quad, rod }) {
   // The keyboard, in rows of keys.
   box(.0,-.255,.835,.44,.13,.026,2);
   for (let row=0;row<4;row++) for (let k=0;k<12;k++) box(-.187+k*.034,-.297+row*.028,.852,.026,.020,.012,10);
@@ -39,6 +44,7 @@ export function helmModel({ box, quad, rod }) {
 }
 
 const setting = { width:320, height:240 };
+helm.tube = { at:helm.screen, turn:helm.turn, glass, setting, show:sea, light:[.16,.75,1] };
 // Its screen shows a sea: rows of swell, one behind another, and a small ship that rides them.
 const swell = (x, row, time) => Math.sin(x*.021+row*.9-time*.9)*.62+Math.sin(x*.047-row*1.7+time*1.25)*.28+Math.sin(x*.011+row*.37+time*.5)*.5;
 export function sea(ctx, time, awake) {
@@ -69,93 +75,4 @@ function ship(ctx, x, at, time) {
   ctx.fillStyle = "#f7f3e6"; ctx.fillRect(-26,-27,13,17);
   ["#ffc857","#5fd0c5","#e98ab8","#ffc857"].forEach((colour,k) => { ctx.fillStyle = colour; ctx.fillRect(-10+k*10,-18,9,8); });
   ctx.restore();
-}
-
-
-const n = v => v.toFixed(4), v3 = v => "vec3("+v.map(n).join()+")";
-const vertex = `#version 300 es
-uniform vec4 eye;
-uniform float stature, lift;
-uniform vec2 scale;
-out vec2 uv;
-out float dist;
-void main() {
-  uv=vec2(gl_VertexID%2,gl_VertexID/2);
-  vec3 at=${v3(helm.screen)}+vec3(${n(c*glass[0])},${n(-s*glass[0])},0.)*(uv.x*2.-1.)+vec3(0.,0.,${n(glass[1])})*(uv.y*2.-1.);
-  vec2 delta=at.xy-eye.xy;
-  float z=dot(delta,eye.zw);
-  dist=z;
-  gl_Position=vec4(vec2(dot(delta,vec2(eye.w,-eye.z)),at.z-stature)*scale+vec2(0.,lift*z),z*1.002-.1,z);
-}`;
-const fragment = `#version 300 es
-precision highp float;
-uniform sampler2D screen;
-in vec2 uv;
-in float dist;
-out vec4 color;
-void main() {
-  vec2 s=uv*2.-1.;
-  // The tube bulges: its picture draws in toward the corners.
-  s*=1.+.035*dot(s.yx,s.yx);
-  vec3 picture=texture(screen,vec2(.5+.5*s.x,.5-.5*s.y)).rgb;
-  float lines=uv.y*120., scan=1.-.16*(.5+.5*cos(lines*6.2832))*(1.-smoothstep(.25,.6,fwidth(lines)));
-  vec2 rim=1.-smoothstep(.93,1.01,abs(s));
-  // Its glass gives back a little of the evening above the sea.
-  float sheen=.05*smoothstep(.2,1.,uv.y-.35*uv.x);
-  vec3 rgb=(vec3(.004,.030,.045)+picture*1.12)*scan*rim.x*rim.y+vec3(.55,.80,1.)*sheen;
-  color=vec4(rgb,.34*dot(picture,vec3(.3,.5,.2))*rim.x*rim.y*(1.-smoothstep(5.,16.,dist)));
-}`;
-export const helmSources = [vertex, fragment];
-// Its light on whatever stands before it, for the hall's own shader.
-export const helmLight = `{
-    vec3 to=${v3(helm.screen)}-world;
-    float far=dot(to,to), before=dot(to.xy,vec2(${n(s)},${n(c)}));
-    rgb+=base*vec3(.16,.75,1.)*max(0.,.2+dot(n,to*inversesqrt(far)))*smoothstep(-.02,.12,before)*.055/(.05+far);
-  }`;
-
-// A texture unit no other pass touches.
-const unit = 19;
-export function helmPass(gl, scene) {
-  const program = compile(gl,vertex,fragment), vao = gl.createVertexArray(), sheet = document.createElement("canvas"), page = sheet.getContext("2d");
-  Object.assign(sheet,setting);
-  const [eye,stature,lift,scale,screen] = ["eye","stature","lift","scale","screen"].map(name => gl.getUniformLocation(program,name));
-  let texture, shown, awake = false;
-  gl.useProgram(program);
-  gl.uniform1i(screen,unit);
-  gl.useProgram(scene.program);
-  function picture(time) {
-    gl.activeTexture(gl.TEXTURE0+unit);
-    if (!texture) {
-      texture = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D,texture);
-      for (const side of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D,side,gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
-    }
-    gl.bindTexture(gl.TEXTURE_2D,texture);
-    // Fifteen pictures a second are enough for an old tube.
-    const beat = Math.floor(time*15)*2+awake;
-    if (shown!==beat) {
-      sea(page,time,awake);
-      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sheet);
-      gl.generateMipmap(gl.TEXTURE_2D);
-      shown = beat;
-    }
-    gl.activeTexture(gl.TEXTURE0);
-  }
-  return {
-    // Whether somebody is at it.
-    wake(on) { awake = on; },
-    draw(time, view, zoom, raise) {
-      picture(time);
-      gl.useProgram(program);
-      gl.uniform4f(eye,...view.slice(0,4));
-      gl.uniform1f(stature,view[4]);
-      gl.uniform1f(lift,raise);
-      gl.uniform2f(scale,...zoom);
-      gl.bindVertexArray(vao);
-      gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-      gl.bindVertexArray(null);
-      gl.useProgram(scene.program);
-    }
-  };
 }

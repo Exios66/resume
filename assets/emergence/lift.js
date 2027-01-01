@@ -1,13 +1,14 @@
-// The way upstairs: a lift of brass and glass by the northeast pier. It rises through the hall to a gallery under the
-// painted night, and stops inside the balustrade that runs round the hall's cornice. This file is its plan, its model
+// The way upstairs and down: a lift of brass and glass by the northeast pier. It rises through the hall to a gallery under
+// the painted night, and stops inside the balustrade that runs round the hall's cornice. It also goes down through the
+// floor to the lower level, whose own shaft and pictures are in cellar.js. This file is its plan, its model
 // in the hall's own materials, and the pass that lays its glass over the picture. The gallery itself is in upper.js.
 import { compile } from "./render-passes.js";
 const { sin, cos, PI, hypot, min, max } = Math;
 const tau = PI*2;
 
 // turn and r: its place, out from the middle of the hall. shaft and cab: how wide they are, from the middle. up: how high
-// the gallery's floor is. door: half the opening, as a turn about the shaft. stand: where someone waits for it below.
-export const lift = { turn:PI/6, r:4.95, shaft:.84, cab:.75, up:8.6, tall:2.45, top:11.3, door:.68, stand:3.3, clear:1.28 };
+// the gallery's floor is, and deep: how far down the lower level's is. door: half the opening, as a turn about the shaft. stand: where someone waits for it below.
+export const lift = { turn:PI/6, r:4.95, shaft:.84, cab:.75, up:8.6, tall:2.45, top:11.3, door:.68, stand:3.3, clear:1.28, deep:5.7 };
 lift.x = lift.r*sin(lift.turn);
 lift.y = lift.r*cos(lift.turn);
 // The gallery's floor, from its balustrade out to its wall.
@@ -32,6 +33,15 @@ export function journey(up, t) {
   return { hoist:up ? [ground,shut,open] : [ground,open,shut], ground, inward:!up || t>doors*.7 && t<doors+travel-2.6, done:t>=2*doors+travel };
 }
 
+// The same trip between the hall and the lower level. ground: how high the floor under them is over the lower one. The
+// fourth part of hoist is the pair of doors down there.
+export function descent(up, t) {
+  const { doors, travel } = ride, along = risen(t-doors), shut = 1-eased(t/doors), open = eased((t-doors-travel)/doors), ground = lift.deep*(up ? along : 1-along);
+  return { hoist:[ground-lift.deep,up ? open : shut,0,up ? shut : open], ground, done:t>=2*doors+travel };
+}
+// From here down the hall is out of sight, and the picture is of the shaft and the room below: the eye passes the floor.
+export const parting = lift.deep-1.62;
+
 // The parts that move are told apart by what is added to their material, 32 for each: the cab, the two leaves of the
 // doors below, the two above, and the hand of the dial over the entrance.
 const cab = 32, leaves = [64,96,128,160], hand = 192;
@@ -44,7 +54,7 @@ function shaft(kit) {
 }
 const { r, shaft:R, tall, top, up, door } = lift;
 // What a round thing is made of: hoops, bands and discs about the shaft's middle.
-function turned({ curve, quad, tri }) {
+export function turned({ curve, quad, tri }) {
   // a: a turn about the shaft, 0 where its entrance faces the hall.
   const at = (a,z,wide = R) => [wide*sin(a),r-wide*cos(a),z];
   const hoop = (z,thick,m,wide = R,from = 0,to = tau) => curve(Math.ceil((to-from)*5),t => at(from+(to-from)*t,z,wide),thick,m);
@@ -89,7 +99,7 @@ function dial({ box, quad, tri, bead }) {
     quad(p(a,.315,face-.02),p(b,.315,face-.02),p(b,.315,face+.12),p(a,.315,face+.12),0);
   }
   box(0,face,dialAt-.022,.66,.05,.044,0);
-  for (const a of [.16,.84]) box(.215*cos(PI*a),face-.012,dialAt+.215*sin(PI*a),.034,.014,.034,13);
+  for (const a of [.16,.84,.965]) box(.215*cos(PI*a),face-.012,dialAt+.215*sin(PI*a),.034,.014,.034,13);
   for (let k=1;k<6;k++) { const a = PI*(.16+.68*k/6); box(.225*cos(a),face-.010,dialAt+.225*sin(a),.012,.012,.012,2); }
   // It is drawn pointing at the ground floor's mark.
   const low = PI*.84, tip = [.20*cos(low),face-.022,dialAt+.20*sin(low)];
@@ -110,7 +120,7 @@ function crown({ rod, curve, limb, at, hoop, band }) {
   for (const s of sides) rod([s*.02,r,2.62],[s*.02,r,top+.42],.006,[2+cab,2]);
 }
 // The cab: an inlaid floor, a rail to hold, slim posts and a roof with a lamp in it.
-function cabin({ box, rod, tri, bead, at, hoop, band, disc }) {
+export function cabin({ box, rod, tri, bead, at, hoop, band, disc }) {
   const C = lift.cab;
   disc(.05,C,2+cab); band(-.06,.05,0+cab,C); disc(-.06,C,2+cab);
   for (const [wide,m] of [[.60,0],[.24,0]]) hoop(.052,.008,m+cab,wide);
@@ -190,7 +200,7 @@ vec3 hoisted(vec3 p, int piece) {
   else if (piece==6) {
     // The hand turns in the plane of its dial, which faces the middle of the hall.
     const vec2 side=vec2(${cos(lift.turn).toFixed(5)},${(-sin(lift.turn)).toFixed(5)}), foot=vec2(${(lift.r*sin(lift.turn)).toFixed(5)},${(lift.r*cos(lift.turn)).toFixed(5)});
-    float across=dot(p.xy-foot,side), high=p.z-${dialAt.toFixed(2)}, a=-hoist.x*${(PI*.68/lift.up).toFixed(5)}, c=cos(a), s=sin(a);
+    float across=dot(p.xy-foot,side), high=p.z-${dialAt.toFixed(2)}, a=-hoist.x*(hoist.x<0. ? ${(PI*.125/lift.deep).toFixed(5)} : ${(PI*.68/lift.up).toFixed(5)}), c=cos(a), s=sin(a);
     p.xy+=side*(across*c-high*s-across);
     p.z=${dialAt.toFixed(2)}+across*s+high*c;
   } else if (piece>1) {
@@ -201,6 +211,8 @@ vec3 hoisted(vec3 p, int piece) {
   }
   return p;
 }`;
+// The floor is open under the cab while it is below, for the hall's own shader.
+export const liftWell = `if (hoist.x<-.01 && world.z<.02 && world.z>-.005 && distance(world.xy,vec2(${lift.x.toFixed(4)},${lift.y.toFixed(4)}))<${(lift.shaft-.03).toFixed(2)}) discard;`;
 // The cab's lamp on what stands round it, for the hall's own shader.
 export const cabLight = `{
     vec3 to=vec3(${lift.x.toFixed(4)},${lift.y.toFixed(4)},hoist.x+2.2)-world;
@@ -219,28 +231,30 @@ export const galleryLight = `if (world.z>${(lift.up-.3).toFixed(2)}) {
   }`;
 
 const n = v => v.toFixed(4);
+// The camera is called seer here, not eye as elsewhere: on the lower level the glass is drawn in the hall's measure and the rest
+// of the room in its own.
 const vertex = `#version 300 es
 layout(location=0) in vec4 point;
-uniform vec4 eye;
+uniform vec4 seer;
 uniform float stature, lift;
 uniform vec2 scale;
 out vec3 world;
 ${hoisted}
 void main() {
   world=hoisted(point.xyz,int(point.w));
-  vec2 delta=world.xy-eye.xy;
-  float z=dot(delta,eye.zw);
-  gl_Position=vec4(vec2(dot(delta,vec2(eye.w,-eye.z)),world.z-stature)*scale+vec2(0.,lift*z),z*1.002-.1,z);
+  vec2 delta=world.xy-seer.xy;
+  float z=dot(delta,seer.zw);
+  gl_Position=vec4(vec2(dot(delta,vec2(seer.w,-seer.z)),world.z-stature)*scale+vec2(0.,lift*z),z*1.002-.1,z);
 }`;
 const fragment = `#version 300 es
 precision highp float;
 in vec3 world;
-uniform vec4 eye;
+uniform vec4 seer;
 uniform float stature;
 uniform vec3 hoist;
 out vec4 color;
 void main() {
-  vec3 view=normalize(vec3(eye.xy,stature)-world), side=vec3(world.xy-vec2(${n(lift.x)},${n(lift.y)}),0.);
+  vec3 view=normalize(vec3(seer.xy,stature)-world), side=vec3(world.xy-vec2(${n(lift.x)},${n(lift.y)}),0.);
   vec3 N=normalize(side);
   N*=sign(dot(N,view)+1e-5);
   float face=clamp(dot(N,view),0.,1.), graze=pow(1.-face,4.);
@@ -255,22 +269,25 @@ void main() {
   vec3 rgb=seen*(.055+.60*graze)+vec3(1.,.90,.72)*gleam+vec3(1.,.72,.42)*.035*exp(-near*near*.7);
   float cover=.045+.42*graze;
   // From inside the cab the panes a hand's breadth away all but vanish.
-  float close=smoothstep(.2,1.1,length(vec3(eye.xy,stature)-world));
+  float close=smoothstep(.2,1.1,length(vec3(seer.xy,stature)-world));
   color=vec4(rgb,cover)*mix(.45,1.,close);
 }`;
 export const liftSources = [vertex, fragment];
 
-// The panes: between the standards the whole way up, but for the two entrances, whose doors have panes of their own.
-function panes() {
-  const { shaft:R, door, tall, up, top, r } = lift, data = [];
-  const at = (a,z,wide) => { const u = wide*sin(a), v = r-wide*cos(a); return [...byLift(u,v),z]; };
-  const pane = (from,to,low,high,part,wide = R) => {
+// Lays panes round the shaft from one turn to another. part: what they move with.
+export const paned = data => {
+  const at = (a,z,wide) => { const u = wide*sin(a), v = lift.r-wide*cos(a); return [...byLift(u,v),z]; };
+  return (from,to,low,high,part,wide = lift.shaft) => {
     const count = Math.ceil(Math.abs(to-from)*8);
     for (let i=0;i<count;i++) {
       const a = from+(to-from)*i/count, b = from+(to-from)*(i+1)/count, c = [at(a,low,wide),at(b,low,wide),at(b,high,wide),at(a,high,wide)];
       for (const k of [0,1,2,0,2,3]) data.push(...c[k],part);
     }
   };
+};
+// Between the standards the whole way up, but for the two entrances, whose doors have panes of their own.
+function panes() {
+  const { shaft:R, door, tall, up, top } = lift, data = [], pane = paned(data);
   for (const s of sides) pane(s*door,s*(PI-door),.04,top,0);
   // Over the lower entrance and under the upper one.
   pane(-door,door,tall+.1,top,0); pane(PI-door,PI+door,.04,up-.02,0); pane(PI-door,PI+door,up+tall+.1,top,0);
@@ -278,9 +295,10 @@ function panes() {
   return new Float32Array(data);
 }
 
-export function liftPass(gl, scene) {
-  const program = compile(gl,vertex,fragment), mesh = panes(), vao = gl.createVertexArray();
-  const at = Object.fromEntries(["eye","stature","lift","scale","hoist"].map(name => [name,gl.getUniformLocation(program,name)]));
+// mesh: the panes, unless they are those of the hall. Each corner is a place in the hall and the part it moves with.
+export function liftPass(gl, scene, mesh = panes()) {
+  const program = compile(gl,vertex,fragment), vao = gl.createVertexArray();
+  const at = Object.fromEntries(["seer","stature","lift","scale","hoist"].map(name => [name,gl.getUniformLocation(program,name)]));
   gl.bindVertexArray(vao);
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.STATIC_DRAW);
@@ -292,11 +310,11 @@ export function liftPass(gl, scene) {
   // Blending is on already, and nothing here hides what stands behind it.
   return (camera, zoom, raise, hoist) => {
     gl.useProgram(program);
-    gl.uniform4f(at.eye,...camera.slice(0,4));
+    gl.uniform4f(at.seer,...camera.slice(0,4));
     gl.uniform1f(at.stature,camera[4]);
     gl.uniform1f(at.lift,raise);
     gl.uniform2f(at.scale,...zoom);
-    gl.uniform3f(at.hoist,...hoist);
+    gl.uniform3f(at.hoist,...hoist.slice(0,3));
     gl.bindVertexArray(vao);
     gl.drawArrays(gl.TRIANGLES,0,mesh.length/4);
     gl.bindVertexArray(null);
