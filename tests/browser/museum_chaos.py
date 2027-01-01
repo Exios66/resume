@@ -532,6 +532,9 @@ class MuseumChaos:
             self.page.keyboard.up(self._key(code))
         self.held.clear()
         self.page.mouse.up()
+        # A book opened while a room is on its way comes first: the room waits until it is put away.
+        if self.page.evaluate("() => document.querySelector('.rotunda .walk')?.textContent === 'Loading…' && !!document.querySelector('dialog.reader[open], dialog.book[open]')"):
+            self.page.keyboard.press("Escape")
         # A room still loading opens later and puts the visitor at its door. That is an entry, not a drift, so let it open first.
         try:
             self.page.wait_for_function("() => document.querySelector('.rotunda .walk')?.textContent !== 'Loading…'", timeout=ROOM_OPENS)

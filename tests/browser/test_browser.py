@@ -7967,6 +7967,28 @@ def test_museum_survives_a_seeded_chaos_run(site, engines, engine, seed, options
         context.close()
 
 
+def test_the_random_visitor_puts_a_late_book_away_before_waiting_for_a_room(site, monkeypatch):
+    """A room waits for as long as a book is open. On a slow network the guest book can open while a room is on its way,
+    and the run then has to put it away as a visitor would, or it waits for ever."""
+    import museum_chaos
+    monkeypatch.setattr(museum_chaos, "ROOM_OPENS", 20000)
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1024, "height": 640}, reduced_motion="reduce")
+    try:
+        visitor = museum_chaos.MuseumChaos(page, base, 3)
+        visitor.install()
+        visitor.start()
+        page.locator(".museum-entry").click()
+        page.wait_for_function("document.querySelector('.rotunda').open")
+        page.evaluate("""() => { const press = name => document.querySelector('.rotunda '+name).click(); press('.guest-book'); press('.garden'); }""")
+        expect(page.locator("dialog.book")).to_have_attribute("open", "", timeout=ROOM_OPENS)
+        assert page.locator(".rotunda .walk").text_content() == "Loading…"
+        visitor.settle()
+        expect(page.locator(".rotunda")).to_have_attribute("data-space", "7")
+    finally:
+        page.close()
+
+
 def test_the_soak_does_not_pass_where_nothing_was_drawn_in_3d(site):
     """The soak tool (tests/browser/museum_soak.py), run as its own command in a browser without WebGL 2, sees only the
     guide. That is reported as a failure, not as a clean run."""

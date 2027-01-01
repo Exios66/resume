@@ -27,6 +27,9 @@
 #   hc.sh segment "<name>" [--metric name --gate name=limit]
 #                                             start a new segment; --metric scores that metric, --gate refuses
 #                                             keeps that exceed the limit (for example polish_defects=0)
+#   hc.sh museum [museum.cjs options]         measure the opened museum on the current docs/ (no render); --root <checkout>
+#                                             measures another build, --spaces tide,hall a few rooms, --shots <folder> keeps
+#                                             the pictures a person judges
 #   hc.sh probe [--pages a,b]                 discovery probes beyond the audit; appends to autoresearch.probes.jsonl
 #   hc.sh next [--json]                       rank improvement areas from outcomes, probes and weight (Bayesian)
 #   hc.sh verify-evidence [N|all] [--strict]  re-check evidence: commits, check stamps, hashes, verify records
@@ -324,6 +327,10 @@ for line in open(sys.argv[1]):
       { echo "AUDIT FAILED (see audit.details.json)"; exit 1; }
     cut -f4 "$out" | sort | uniq -c | sort -rn
     echo "every finding (width, theme, page, kind, where): $out" ;;
+  museum)
+    shift; AXE="$ROOT/.autoresearch-tools/node_modules/axe-core/axe.min.js"
+    [ -f "$AXE" ] || npm install --silent --prefix .autoresearch-tools axe-core@4.10.2 >/dev/null
+    AXE_PATH="$AXE" node "$HERE/museum.cjs" "$@" ;;
   segment) shift; ledger segment "$@" ;;
   probe) shift; node "$HERE/probes.cjs" --append autoresearch.probes.jsonl "$@" ;;
   next) shift; python3 "$HERE/priorities.py" "$@" ;;
