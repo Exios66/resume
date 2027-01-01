@@ -14,6 +14,7 @@
   ledger.py table                          print every run as a Markdown table
   ledger.py next                           print the number the next logged run will get
   ledger.py best                           print the best kept metric in the current segment
+  ledger.py uses <prefix>                  succeed when the current segment scores or gates a metric named <prefix>…
 
 The log is append-only. Run numbers climb across segments; counts and streaks use the current segment only.
 Each segment's config names its scored metric (`metricName`); `polish_defects` is the default for
@@ -222,13 +223,19 @@ def cmd_best():
     print(min(kept) if kept else "none")
 
 
+def cmd_uses(prefix):
+    """Exit 0 when the current segment needs a metric that starts so, so that the benchmark measures it, and 1 when not."""
+    config = current_config(records()) or {}
+    sys.exit(0 if any(name.startswith(prefix) for name in [config.get("metricName", ""), *config.get("gates", {})]) else 1)
+
+
 def main(argv):
     if not argv or argv[0] in ("-h", "--help"):
         print(__doc__)
         return
     command, args = argv[0], argv[1:]
     handlers = {"log": cmd_log, "segment": cmd_segment, "pause": cmd_pause, "status": cmd_status, "table": cmd_table,
-                "next": cmd_next, "best": cmd_best}
+                "next": cmd_next, "best": cmd_best, "uses": cmd_uses}
     if command not in handlers:
         sys.exit(__doc__)
     handlers[command](*args)
