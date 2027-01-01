@@ -14,6 +14,8 @@ import { helm, helmModel } from "./helm.js";
 import { lift, liftModel } from "./lift.js";
 import { entrance } from "./bays.js";
 import { doorway, landmark } from "./landmarks.js";
+import { built, threshold, apron, inPassage } from "./threshold.js";
+import { patterns } from "./patterns.js";
 import { parting, runsOf, tracePoint } from "./exhibits.js";
 import { hallwork } from "./hallwork.js";
 const { cos, sin, PI } = Math;
@@ -38,7 +40,7 @@ export const spaces = [
 spaces[entrance] = ["Museum of Emergence", "Tonight’s sky stands over the forecourt. Go up the steps and in through the bronze doors."];
 // The way through each space that is more than one room deep, for its chart and for the museum's computers.
 export const routes = {
-  3:"A pier runs out to the boat. The computer at its end, on the left, is the museum's guide and runs the Wave Laboratory.",
+  3:"A pier runs out to the boat. The computer at its end, on the left, is the museum's guide and runs the Wave Laboratory. The floor at the door shows a group of waves: each crest runs through it at twice its speed.",
   5:"A walk of tiles leads to the ant's highway between two walls of blocks. The computer beside the door, on the right as you come in, is the museum's guide and runs Langton’s ant.",
   6:"A glass tunnel leads north through the tank, under a dome half way, to the gallery of jellies. A second gallery returns along the east side. Identify names what is in view.",
   7:"Three paths lead north past the lily pools. A bridge crosses the koi pond to the terrace and the tea pavilion, and wisteria tunnels run along both sides.",
@@ -56,7 +58,7 @@ export const limits = [[3.34,1],[4,1],[2.76,.99],[1.46,4.12],[3,.95],[2.13,4]];
 // The helix stands in a ring of columns, x and y. The bay in front of the door is open.
 export const columns = Array.from({length:20},(_,i) => [5*Math.cos(i*Math.PI/10),5*Math.sin(i*Math.PI/10)]).filter((_,i) => i !== 15);
 // Whether a visitor can stand here in one of the six project rooms.
-export const roomPath = (room,x,y) => Math.abs(x)<limits[room][0] && y>-5.86 && y<limits[room][1] &&
+export const roomPath = (room,x,y) => inPassage(room,x,y) || Math.abs(x)<limits[room][0] && y>-5.86 && y<limits[room][1] &&
   (room !== 4 || columns.every(([a,b]) => Math.hypot(a-x,b-y)>.62)) &&
   // The computer in the corner at the end of the pier.
   (room !== 3 || Math.hypot(x-helm.x,y-helm.y)>helm.clear) &&
@@ -501,7 +503,12 @@ function pier(kit) {
     quad(wave(x,y),wave(u,y),wave(u,y+.25),wave(x,y+.25),11);
   }
   for (const s of sides) { swell(kit,s); pierSide(kit,s); }
-  for(let i=-26;i<=20;i++) box(0,i*.25,.008,3.55,.018,.01,2);
+  // The seams between its lengths of board. Beside the apron at the door only their ends show.
+  for(let i=-26;i<=20;i++) {
+    const y=i*.25, wide=1.775-apron.half-.03;
+    if (y>apron.to) box(0,y,.008,3.55,.018,.01,2);
+    else for (const s of sides) box(s*(1.775-wide/2),y,.008,wide,.018,.01,2);
+  }
   // A beam closes the end, on two piles.
   box(0,5.15,-.04,3.58,.12,.14,12);
   for(const s of sides) limb([[s*1.55,5.12,-2],[s*1.55,5.12,-.02]],[.12,.12],12,8);
@@ -654,7 +661,8 @@ export function interior(id, portrait, kelp = []) {
   if ([0,2,4].includes(id)) traces(kit,id,portrait);
   builders[id](kit,kelp);
   panel(id,kit);
-  doorway(id,kit);
+  if (built.has(id)) threshold({ name:spaces[id][0], pattern:patterns[id] },kit);
+  else doorway(id,kit);
   landmark(id,kit);
   // The sky encloses everything a visitor can see; the garden and the airfield are longer than the other wings, and the
   // aquarium's halls have walls and ceilings of their own.

@@ -1,271 +1,298 @@
-import{compile as Y}from"./render-passes.js?v=1b2231f693";import{firmament as F}from"./firmament.js?v=6714cd3fdd";import*as t from"./portico.js?v=01ae7bf480";import{stonework as A}from"./stonework.js?v=01a51d842a";import{inscribed as j,engraved as W,bands as b}from"./carving.js?v=9ceb5e26b0";import{entrance as x}from"./bays.js?v=fdb1d84f5f";const{max:P,min:V,exp:Z}=Math;export const lightUnit=23,namingUnit=24,insideUnit=25,plaqueUnit=27,grownUnit=12;const r=n=>"("+Number(n).toFixed(4)+")",l=(...n)=>"("+n.map(h=>"m=="+h).join(" || ")+")",w=`#version 300 es
+import{compile as M}from"./render-passes.js?v=7a321dd52e";import{firmament as q}from"./firmament.js?v=e110d22ea1";import*as o from"./portico.js?v=2faa5078c1";import{entrance as u}from"./bays.js?v=2a7f6f0d49";const{max:I,min:F,exp:O}=Math;export const lightUnit=23,namingUnit=24,insideUnit=25;const a=s=>"("+Number(s).toFixed(4)+")",r=s=>"m=="+s,m=`#version 300 es
 precision highp float;
 precision highp int;
 uniform vec4 eye;
 uniform float stature, lift, clockTime, open;
-uniform vec2 scale, extent;`,$=`
+uniform vec2 scale, extent;`,_=`
 vec4 lensed(vec3 p) {
   vec3 q=p-vec3(eye.xy,stature);
   float z=dot(q.xy,eye.zw);
   return vec4(vec2(dot(q.xy,vec2(eye.w,-eye.z)),q.z)*scale+vec2(0.,lift*z),z*1.002-.2,z);
-}`,G=`
+}`,U=`
 float hash(vec2 p) { return fract(sin(dot(p,vec2(127.1,311.7)))*43758.54); }
 float noise(vec2 p) {
   vec2 f=fract(p), i=floor(p);
   f=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1)),f.x),f.y);
-}`,H=`${w}
+}`,C=[`${m}
 layout(location=0) in vec3 at;
 layout(location=1) in vec4 normal;
 layout(location=2) in float kind;
-layout(location=3) in float along_;
 uniform highp sampler2D daylight;
 uniform int half_;
-out vec3 world, facing, lamps, towards;
-out float sky, along, sunk, inset;
+out vec3 world, facing, lamps;
+out float sky, sunk;
 flat out int m;
-${$}
+${_}
 void main() {
-  m=int(kind+.5); along=along_; sunk=normal.w;
+  m=int(kind+.5);
   int k=gl_VertexID, third=k/3;
-  // The lamps' light on this corner, where it comes from, and the corner's share of the sky (make-entrance.mjs).
+  // The lamps' light on this corner, and its share of the sky (make-entrance.mjs).
   vec3 c=texelFetch(daylight,ivec2(k%512,k/512),0).rgb;
   lamps=c*c*3.;
-  towards=texelFetch(daylight,ivec2(k%512,half_+k/512),0).rgb*2.-1.;
-  sky=texelFetch(daylight,ivec2(third%512,2*half_+third/512),0)[k%3];
+  sky=texelFetch(daylight,ivec2(third%512,half_+third/512),0)[k%3];
   world=at; facing=normal.xyz;
   // How deep in its frame a panel of the doors lies.
-  inset=clamp((at.y-${r(t.door.y+.42-.07)})/.07,0.,1.);
-  if (${l(t.leftDoor,t.rightDoor,t.leftGrille,t.rightGrille)}) {
+  sunk=clamp((at.y-${a(o.door.y+.42-.07)})/.07,0.,1.);
+  if (${r(o.leftDoor)} || ${r(o.rightDoor)}) {
     // The leaves turn inward on their hinges.
-    float s=${l(t.leftDoor,t.leftGrille)} ? -1. : 1., a=-s*open*1.52;
-    vec2 hinge=vec2(s*${r(t.door.half)},${r(t.door.y+.52)}), q=at.xy-hinge;
+    float s=${r(o.leftDoor)} ? -1. : 1., a=-s*open*1.52;
+    vec2 hinge=vec2(s*${a(o.door.half)},${a(o.door.y+.52)}), q=at.xy-hinge;
     mat2 r=mat2(cos(a),sin(a),-sin(a),cos(a));
-    world.xy=hinge+r*q; facing.xy=r*normal.xy; towards.xy=r*towards.xy;
+    world.xy=hinge+r*q; facing.xy=r*normal.xy;
   }
   gl_Position=lensed(world);
-}`,K=`${w}
-uniform sampler2D grains, naming, plaque_, inside_;
-in vec3 world, facing, lamps, towards;
-in float sky, along, sunk, inset;
+}`,`${m}
+uniform sampler2D grains, naming, inside_;
+in vec3 world, facing, lamps;
+in float sky, sunk;
 flat in int m;
 out vec4 color;
-${G}`,Q=`
+${U}
+${q(u)}
+// How strongly a line w wide shows at a distance d from its middle, for a pixel p across.
+float ruled(float d, float w, float p) { return (1.-smoothstep(w-p*.5,w+p*.7,abs(d)))*min(1.,w*1.6/p); }
 vec3 shown(vec3 c) { c*=.94; c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14); return pow(clamp(c,0.,1.),vec3(.4545)); }
-// The hall seen through the doors: its own picture, on a ball about its middle.
-vec3 hallSeen(vec3 d, float soft) {
-  vec3 c=vec3(0.,${r(t.door.y+t.door.deep+8.4)},${r(t.podium+1.75)}), o=world-c;
-  float b=dot(o,d), t=-b+sqrt(max(0.,b*b-dot(o,o)+81.));
-  vec3 s=normalize(o+d*t);
-  return textureLod(inside_,vec2(.5+atan(s.x,s.y)*.1591549,.5-asin(clamp(s.z,-1.,1.))*.3183099),soft).rgb;
+float star(vec2 p, float points, float inner, float outer) {
+  float a=atan(p.x,p.y)*points/6.28318, k=abs(fract(a+.5)-.5)*2.;
+  return length(p)-mix(outer,inner,pow(k,.72));
 }
-`,J=`#define NO_GRILLE
-${A}
-// The stone and metal of the register.
-vec3 worked(vec3 view, vec3 n, vec3 from, vec3 light, vec3 low, float wide, inout float glow) {
-  Place at=placed(m,world,n,along,sunk,wide);
-  vec3 t=n, base=quarried(at.id,at.cut,at.p,abs(n),wide,t)*at.tone;
-  // The edges of a block are worn round, along the wall and up it.
-  if (abs(at.lean.x)+abs(at.lean.y)>0.) t=normalize(t+normalize(vec3(-n.y,n.x,1e-5))*at.lean.x*.7+vec3(0.,0.,at.lean.y*.7));
-  light*=tilted(n,t,from)*(1.-.58*at.joint);
-  // Rain and dust settle where nothing shelters the stone.
-  if (at.id==IVORY && abs(n.z)<.7) base*=1.-.14*smoothstep(-.6,.8,sin(along*2.3+sin(along*5.1+world.z*.4)))*smoothstep(.1,.5,sky);
-  vec2 sheen=finishes[at.id].yz;
-  // Out of doors bronze is left to darken.
-  if (at.id==BRONZE) base*=.64;
-  if (at.id==GILT) glow=.08*min(1.,max(light.r,light.g));
-  if (${l(t.leftDoor,t.rightDoor)}) base*=mix(1.10,.62,inset);
-  vec3 rgb=metals[at.id] ? metal(base,view,t,from,light,low,sheen) : polished(base,view,t,from,light,low,sheen);
-  // Light goes a little way into travertine: its shadows are never cold.
-  if (at.id==IVORY) rgb+=base*vec3(.012,.007,.004);
-  if (at.line>0.) rgb=mix(rgb,metal(grounds[BRONZE]*1.15,view,n,from,light,low,vec2(40.,.5)),at.line*.9);
-  // It rained earlier: the court's stone is dark and shines where it lies low.
-  if (${l(t.paving)} && world.z<1.9) {
-    float wet=smoothstep(.40,.72,soft(world.xy*.45)), graze=pow(1.-clamp(-dot(view,n),0.,1.),4.);
-    rgb=rgb*(1.-.28*wet)+(low*.55+light*vec3(.10,.09,.08))*graze*(.25+.75*wet)*.5;
-  }
-  return rgb;
+// The carpet that runs up the steps to the doors: crimson, with two gold bands on either side.
+vec3 carpet(float x) {
+  float a=abs(x), weave=.80+.40*noise(world.xy*vec2(90.,70.)+world.z*60.);
+  float band=max(step(1.30,a)*step(a,1.42),step(1.20,a)*step(a,1.235));
+  return mix(vec3(.215,.012,.024),vec3(.70,.44,.15),band)*weave;
 }
-`,ee=`
-${A}
-// Lit rooms behind glass. Bronze bars hold the panes, and the room lies some way behind them, so it moves as the visitor does.
-vec3 window_(vec3 view, vec3 n, vec3 light, float wide, inout float glow) {
-  vec3 side=normalize(vec3(-n.y,n.x,1e-5));
-  float across=dot(world.xy,side.xy), own=hash(floor(world.xy*.34)+11.), deep=.9/max(.25,abs(dot(view,n)));
-  vec2 pane=vec2(across,world.z)/vec2(.34,.42), b=min(fract(pane),1.-fract(pane))*vec2(.34,.42), q=vec2(across,world.z)+vec2(dot(view,side),view.z)*deep;
-  float bar=max(ruled(b.x,.016,wide),ruled(b.y,.016,wide)), edge=1.-smoothstep(0.,.05,min(b.x,b.y)-.016);
-  vec3 warm=mix(vec3(1.,.47,.13),vec3(1.,.62,.27),own);
-  // A lamp hangs in each room, and its walls fall off into shade.
-  float lamp=.42+.62*exp(-pow(abs(fract(q.y*.24+own)-.55)*2.6,2.))*(.75+.25*cos(q.x*1.9+own*40.));
-  lamp*=.86+.20*soft(q*vec2(7.,.8)+own*30.);
-  vec3 rgb=warm*lamp*(.62+.22*own)*(1.-.30*edge)*(.94+.10*hash(floor(pane)+own));
-  glow=.18*(1.-bar);
-  return mix(rgb,vec3(.12,.075,.04)*(light+.15),bar);
-}
-// Clipped sprays: clumps, and the points of leaves on them.
-vec3 leaves(vec3 n, vec3 from, vec3 light, float wide) {
-  vec3 w=n*n, t=pitted(n,world,7.5,1.1);
-  vec2 p=world.yz, q=world.xz, r=world.xy;
-  float near=1.-smoothstep(.01,.05,wide), clump=noise3(world*4.3)*.6+noise3(world*9.7)*.4;
-  if (near>0.) t=normalize(mix(t,pitted(t,world,38.,.9),near));
-  float tips=dot(w,vec3(soft(p*vec2(33.,21.)),soft(q*vec2(33.,21.)),soft(r*27.)));
-  return mix(vec3(.010,.024,.013),vec3(.070,.112,.046),smoothstep(.22,.80,clump*.55+tips*.45))*(light*tilted(n,t,from)*1.25+.012)*(.45+.95*clump);
-}
-vec3 burning(vec3 view, vec3 n) {
-  float edge=abs(dot(view,n));
-  if (abs(abs(world.x)-9.32)>=.5 || world.z<=3.9) return mix(vec3(1.15,.72,.36),vec3(1.7,1.42,1.02),edge);
-  float f=noise(vec2(atan(world.x,world.y)*9.+world.z*5.,world.z*4.-clockTime*3.1));
-  return mix(vec3(1.5,.44,.08),vec3(1.7,1.05,.42),f*edge);
-}
-`,te=`
-${F(x)}
-${A}
-// Letters in relief: how high the metal stands at a place on a sheet, and how its face leans there.
-vec3 raised(sampler2D sheet, vec2 uv, vec2 size) {
-  vec2 e=vec2(1.2)/size, p=vec2(uv.x,1.-uv.y);
-  float h=texture(sheet,p).r;
-  return vec3(h,texture(sheet,p+vec2(e.x,0.)).r-texture(sheet,p-vec2(e.x,0.)).r,texture(sheet,p-vec2(0.,e.y)).r-texture(sheet,p+vec2(0.,e.y)).r);
-}
-// The two lines on the front: the name gilded on green marble, and under it the museum's words let into the travertine in bronze.
-vec3 lettered(vec3 view, vec3 n, vec3 from, vec3 light, vec3 low, float wide, inout float glow) {
-  bool name=${l(t.letters)};
-  float foot=name ? ${r(t.words.name.low)} : ${r(t.words.thesis.low)}, tall=name ? ${r(t.words.name.tall)} : ${r(t.words.thesis.tall)}, up=(world.z-foot)/tall;
-  vec2 uv=vec2((world.x+${r(t.words.name.half)})/${r(2*t.words.name.half)},name ? ${r(1-b.split)}+${r(b.split)}*up : ${r(1-b.split)}*up);
-  vec3 cut=raised(naming,uv,vec2(${r(b.wide)},${r(b.high)}));
-  if (name) {
-    vec2 rim=min(vec2(world.x+${r(t.words.name.half)},world.z-foot),vec2(${r(t.words.name.half)}-world.x,foot+tall-world.z));
-    cut.x=max(cut.x,ruled(min(rim.x,rim.y)-.030,.011,wide));
-  }
-  vec3 t=normalize(n-vec3(cut.y,0.,cut.z)*.85), tone=name ? vec3(1.,.70,.28) : vec3(.085,.055,.034);
-  vec3 let=name ? metal(tone,view,t,from,light*tilted(n,t,from)*1.15,low,vec2(30.,.5))+tone*.10 : tone*light*tilted(n,t,from)*1.2;
-  glow=name ? cut.x*.10 : 0.;
-  int id=name ? VERDE : IVORY;
-  vec2 p=vec2(along,world.z);
-  vec3 plain=n, base=quarried(id,0,p,abs(n),wide,plain)*(name ? .66 : 1.);
-  vec3 ground=polished(base,view,plain,from,light,low,finishes[id].yz);
-  return mix(ground,let,smoothstep(.15,.75,cut.x));
-}
-// The plaque: words standing in polished bronze on a darker ground.
-vec3 read(vec3 view, vec3 n, vec3 from, vec3 light, vec3 low) {
-  vec2 uv=vec2(world.x-${r(t.sign.x-t.sign.wide/2)},world.z-${r(t.sign.z-t.sign.tall/2)})/vec2(${r(t.sign.wide)},${r(t.sign.tall)});
-  vec3 cut=raised(plaque_,uv,vec2(textureSize(plaque_,0))), t=normalize(n-vec3(cut.y,0.,cut.z)*.5);
-  vec3 ground=vec3(.050,.040,.030)*(.8+.4*texture(grains,uv*3.).b);
-  return mix(metal(ground,view,n,from,light*.8,low,vec2(20.,.1)),vec3(.98,.76,.46)*light*tilted(n,t,from)*.95,smoothstep(.2,.8,cut.x));
-}
-// Bronze grown into a maze, with what lies behind it showing between.
-vec3 pierced(vec3 view, vec3 n, vec3 from, vec3 light, vec3 low, float wide, inout float glow) {
-  bool leaf=!${l(t.grille)};
-  vec2 p=vec2(along,world.z)*(leaf ? .42 : .40)+.17;
-  vec3 t=n, tone=quarried(GRILLE,0,p,abs(n),wide,t);
-  float solid=texture(grown,p*finishes[GRILLE].x).b, e=max(fwidth(solid),.02), bar=mix(smoothstep(.5-e,.5+e,solid),.52,smoothstep(.006,.030,wide*.6));
-  vec3 bronze=metal(grounds[BRONZE]*(.75+.4*texture(grains,p).r),view,t,from,light*tilted(n,t,from)*(leaf ? .55 : 1.),low,finishes[GRILLE].yz);
-  vec3 behind=leaf ? vec3(1.,.60,.26)*(.34+.60*dot(hallSeen(view,4.),vec3(.3,.5,.2))) : vec3(.016,.018,.024)+light*.02;
-  glow=leaf ? .10*(1.-bar) : 0.;
-  return mix(behind,bronze,bar);
-}
-// A mosaic of glazed night, with a star here and there. Every tile lies a little out of true, so each catches the lamps by itself.
-vec3 mosaic(vec3 view, vec3 n, vec3 from, vec3 light, vec3 low, float wide, inout float glow) {
-  vec2 q=abs(n.z)>.7 ? world.xy : world.xz, g=q*9.5, c=floor(g), b=.5-abs(fract(g)-.5), s=q*2.1, k=floor(s);
-  float near=1.-smoothstep(.02,.06,wide), grout=ruled(min(b.x,b.y),.035,wide*9.5), own=hash(c);
-  vec2 lean=(vec2(own,hash(c+5.))-.5)*.16+sign(fract(g)-.5)*(1.-smoothstep(.04,.16,b))*.35*near;
-  vec3 t=normalize(n+(abs(n.z)>.7 ? vec3(lean,0.) : vec3(lean.x,0.,lean.y)));
-  vec3 base=quarried(GLAZE,0,q+own*3.,abs(n),wide,t)*(.55+.95*own)*(.75+.5*soft(q*.9));
-  vec2 o=fract(s)-.3-.4*vec2(hash(k),hash(k+3.));
-  float lit=step(.45,hash(k+8.))*(1.-smoothstep(.02,.05,star(o,5.,.035,.10)));
-  vec3 rgb=polished(base,view,t,from,light*tilted(n,t,from)*1.25,low,finishes[GLAZE].yz);
-  rgb=mix(rgb,vec3(.10,.10,.11)*light,grout*.85);
-  glow=.10*lit;
-  return mix(rgb,grounds[GILT]*(light*1.1+.03),lit);
-}
-// Black water that gives the sky back, with lamps under it.
-vec4 pool(vec3 view, vec3 bounce) {
-  vec2 p=world.xy;
-  vec2 a=texture(grains,p*.09+vec2(.006,-.009)*clockTime).rg-.5, b=texture(grains,p*.31+vec2(-.017,.012)*clockTime).rg-.5, tip=(a*.6+b*.4)*.12;
-  // Rings run out from each jet.
-  float mid=abs(p.x)-${r((t.pools.inner+t.pools.outer)/2)}, step_=${r((t.pools.north-t.pools.south-4.4)/5)}, j=clamp(floor((p.y-${r(t.pools.south+2.2)})/step_+.5),0.,5.);
-  vec2 q=vec2(mid,p.y-${r(t.pools.south+2.2)}-j*step_); float r=length(q);
-  tip+=normalize(q+1e-4)*sin(r*17.-clockTime*6.)*.050*exp(-r*1.7);
-  vec3 up=normalize(vec3(bounce.xy+tip*2.,abs(bounce.z)+.02));
-  float graze=.05+.95*pow(1.-clamp(-view.z,0.,1.),4.);
-  vec3 bed=vec3(.055,.15,.19)*(lamps*1.0+.02)*(.7+.6*texture(grains,p*.55+tip*2.).b);
-  vec4 above=heavens(up);
-  return vec4(shown(bed*(1.-graze))+above.rgb*(.30+.70*graze),above.a*.3);
-}
-`,oe=n=>`
 void main() {
-  vec3 view=world-vec3(eye.xy,stature), n=normalize(facing), from=normalize(towards+1e-4);
+  vec3 view=world-vec3(eye.xy,stature), n=normalize(facing);
   float far=length(view);
   view/=far;
   // Which wall it is seen from does not matter: thin pieces are lit alike on both sides.
   if (dot(n,view)>.35) n=-n;
-  float wide=far*pixel, glow=0.;
+  float wide=far*pixel;
   vec3 low=vec3(.070,.098,.180), ambient=vec3(.030,.042,.082)*sky*(.75+.35*n.z), light=lamps+ambient, rgb;
   // The hall's light falls out through the open doors.
-  if (open>0. && world.z>1.9 && world.y<${r(t.door.y+.2)}) {
-    vec3 q=world-vec3(0.,${r(t.door.y)},${r(t.podium+2.6)});
+  if (open>0. && world.z>1.9 && world.y<${a(o.door.y+.2)}) {
+    vec3 q=world-vec3(0.,${a(o.door.y)},${a(o.podium+2.6)});
     float r=length(q);
     light+=open*vec3(1.,.66,.36)*2.3*max(0.,-q.y/r)*max(.12,dot(n,-q/r))/(1.+r*r*.10)*(1.-smoothstep(1.,2.6,abs(q.x)/(1.-q.y*.7)));
   }
-  ${n}
+  float glow=0.;
+  vec4 grain=texture(grains,world.xy*.23+world.z*vec2(.19,.27)), broad=texture(grains,world.xy*.041+world.z*vec2(.05,.033));
+  vec3 bounce=reflect(view,n);
+  if (${r(o.stone)} || ${r(o.tread)} || ${r(o.letters)} || ${r(o.ashlar)}) {
+    vec3 body=mix(vec3(.80,.72,.59),vec3(.70,.63,.53),broad.b)*(.90+.16*grain.b);
+    body*=1.-.16*grain.a-.10*smoothstep(.55,.9,noise(vec2(dot(world.xy,vec2(1.3,.9)),world.z*.35)));
+    float gloss=0.;
+    if (${r(o.ashlar)}) {
+      // Dressed blocks in courses, each its own shade, with a fine sunk joint.
+      vec2 mid=world.xy-vec2(0.,22.5);
+      float round_=length(mid);
+      float along=world.z>18.5 ? atan(mid.x,mid.y)*8.55 : dot(world.xy,normalize(vec2(-n.y,n.x)+1e-5)), row=(world.z-.05)/.535, course=floor(row);
+      float block=along/1.18+.5*mod(course,2.), up=abs(fract(row)-.5), side=abs(fract(block)-.5);
+      float joint=max(ruled((.5-up)*.535,.013,wide),ruled((.5-side)*1.18,.012,wide));
+      body*=.86+.24*hash(vec2(floor(block),course));
+      light*=1.-.62*joint;
+      // The upper edge of each block catches a little light from below, its lower edge the shade.
+      light*=1.+.20*ruled(fract(row)*.535-.030,.014,wide)-.12*ruled((1.-fract(row))*.535-.030,.014,wide);
+    }
+    if (${r(o.tread)}) { gloss=n.z>.5 ? .10 : 0.; float y=fract((world.y-${a(o.steps.foot)})/${a(o.steps.deep)}); if (n.z>.5) light*=1.+.35*ruled(y*${a(o.steps.deep)}-.02,.018,wide); body*=1.-.25*ruled(fract(world.x/1.72+.5*mod(floor((world.y-${a(o.steps.foot)})/${a(o.steps.deep)}+.01),2.))*1.72,.008,wide); }
+    if (${r(o.letters)}) {
+      vec2 uv=vec2((world.x+8.4)/16.8,(world.z-${a(10.7+2*.35)})/.6), e=vec2(.0007,-.022);
+      float ink=texture(naming,vec2(uv.x,1.-uv.y)).a, above=texture(naming,vec2(uv.x,1.-uv.y)-e).a, shade=texture(naming,vec2(uv.x,1.-uv.y)+e*1.6).a;
+      // Gold on lapis, in a gilded border.
+      vec2 rim=min(vec2(world.x+8.4,world.z-11.4),vec2(8.4-world.x,12.-world.z));
+      ink=max(ink,ruled(min(rim.x,rim.y)-.035,.014,wide));
+      rgb=vec3(.030,.055,.170)*(.7+.9*grain.b)*(1.-.5*max(0.,above-ink))*light;
+      vec3 gold=vec3(1.,.70,.28)*(light*1.2+.12)*(1.+.7*max(0.,ink-shade));
+      rgb=mix(rgb,gold,ink);
+      glow=ink*.12;
+    } else rgb=body*light;
+    // Light goes a little way into limestone: its shadows are never cold.
+    rgb+=body*vec3(.012,.007,.004);
+    if (${r(o.tread)}) rgb=mix(rgb,carpet(world.x)*light*(n.z>.5 ? 1. : .72),1.-smoothstep(1.55-wide*.5,1.55+wide*.5,abs(world.x)));
+  } else if (${r(o.paving)}) {
+    vec2 p=world.xy;
+    vec3 warm=vec3(.44,.38,.32), dark=vec3(.115,.115,.135), pale=vec3(.66,.60,.51), body;
+    float brass=0., edge;
+    if (world.z>1.9) {
+      // The portico's floor: squares set on their corners in a border.
+      vec2 q=vec2(p.x+p.y,p.x-p.y)*.72, c=floor(q);
+      body=mix(pale,dark,mod(c.x+c.y,2.));
+      vec2 b=min(fract(q),1.-fract(q));
+      edge=ruled(min(b.x,b.y)/.72,.006,wide);
+      float rim=min(9.3-abs(p.x),p.y-${a(o.stairHead+.25)});
+      if (rim<.62) { body=rim<.10 || rim>.52 ? dark : pale*.8; edge=0.; }
+      brass=max(ruled(rim-.10,.012,wide),ruled(rim-.52,.012,wide));
+    } else {
+      // The court: long slabs on either side of a carpet of stone that leads from a compass of stars to the steps.
+      float a=abs(p.x);
+      vec2 s=p/vec2(1.24,.62), row=vec2(0.,floor(s.y));
+      s.x+=.5*mod(row.y,2.);
+      vec2 cell=vec2(floor(s.x),row.y), b=min(fract(s),1.-fract(s))*vec2(1.24,.62);
+      body=mix(warm,warm*vec3(.80,.84,.92),hash(cell))*(.84+.3*hash(cell+7.));
+      edge=ruled(min(b.x,b.y),.007,wide);
+      if (a<3.3 && p.y>-37.) {
+        vec2 q=p/.86, c=floor(q+.5), f=abs(fract(q+.5)-.5);
+        body=mix(pale,warm*.85,mod(c.x+c.y,2.))*(.9+.16*hash(c));
+        edge=ruled((.5-max(f.x,f.y))*.86,.006,wide);
+        // A small dark stone where four corners meet.
+        float d=(1.-f.x-f.y)*.86;
+        if (a<2.6) { if (d<.13) { body=dark; edge=0.; } brass=max(brass,ruled(d-.13,.007,wide)); }
+        if (a>2.75) { body=dark; edge=0.; }
+        brass=max(brass,max(ruled(a-2.75,.016,wide),ruled(a-3.26,.016,wide)));
+        // The compass: sixteen points of two stones on a night-blue ground, with the houses of the sky round it.
+        vec2 o=p-vec2(0.,-23.4); float r=length(o);
+        if (r<2.62) {
+          float t=atan(o.x,o.y);
+          body=vec3(.045,.060,.135)*(1.+.6*grain.b); edge=0.; brass=0.;
+          float small=star(vec2(o.x*cos(.3927)-o.y*sin(.3927),o.x*sin(.3927)+o.y*cos(.3927)),8.,.62,1.55), main=star(o,4.,.40,2.02), diag=star(vec2(o.x-o.y,o.x+o.y)*.7071,4.,.40,1.72);
+          float half_=step(0.,sin(t*8.));
+          if (small<0.) body=mix(warm*.7,dark,half_);
+          if (diag<0.) body=mix(pale*.8,vec3(.30,.12,.09),step(0.,sin(4.*t+3.14159)));
+          if (main<0.) body=mix(pale*1.08,vec3(.10,.13,.24),step(0.,sin(4.*t)));
+          brass=max(ruled(small,.010,wide)*step(0.,min(diag,main)),max(ruled(diag,.012,wide)*step(0.,main),ruled(main,.014,wide)));
+          brass=max(brass,max(ruled(r-2.10,.018,wide),max(ruled(r-2.50,.020,wide),ruled(r-.34,.016,wide))));
+          float hour=abs(fract(t*24./6.28318+.5)-.5)*6.28318/24.*r;
+          if (r>2.10 && r<2.50) brass=max(brass,ruled(hour,.010,wide));
+          if (r<.34) body=vec3(.80,.55,.22)*.7;
+        }
+      }
+    }
+    body*=.82+.34*grain.b;
+    // It rained earlier: the stone is dark and shines where it lies low.
+    float wet=world.z<1.9 ? smoothstep(.40,.72,noise(p*.33)*.6+noise(p*1.1+4.)*.4) : .4;
+    if (world.z>1.9 && abs(p.x)<1.55) { body=carpet(p.x); wet=brass=edge=0.; }
+    light*=1.-.55*edge;
+    rgb=body*light*(1.-.28*wet);
+    float graze=pow(1.-clamp(-dot(view,n),0.,1.),4.);
+    rgb=mix(rgb,vec3(.78,.50,.20)*(light*.9+.035)+vec3(.9,.6,.25)*light*pow(max(0.,1.-abs(bounce.x)),3.)*.3,brass*.85);
+    rgb+=(low*.55+light*vec3(.10,.09,.08))*graze*(.25+.75*wet)*.5;
+  } else if (${r(o.lapis)}) {
+    // A mosaic of night in the gable, with a star here and there.
+    vec2 g=world.xz*9.5, c=floor(g), b=abs(fract(g)-.5), s=world.xz*2.1, k=floor(s);
+    rgb=vec3(.026,.052,.170)*(.55+.9*hash(c))*(.7+.5*noise(world.xz*.9));
+    rgb*=1.-.5*ruled(.5-max(b.x,b.y),.045,wide*9.5);
+    vec2 o=fract(s)-.3-.4*vec2(hash(k),hash(k+3.));
+    float lit=step(.45,hash(k+8.))*(1.-smoothstep(.02,.05,star(o,5.,.035,.10)));
+    rgb=mix(rgb,vec3(.95,.66,.27),lit)*(light*1.1+.03);
+    glow=.12*lit;
+  } else if (${r(o.lawn)}) {
+    float blade=noise(world.xy*vec2(23.,17.))*.5+noise(world.xy*61.)*.5, mown=step(.5,fract(world.x/2.4));
+    rgb=vec3(.075,.130,.040)*(.55+.9*blade)*(.86+.24*mown)*(light*1.5+.010);
+  } else if (${r(o.leaf)}) {
+    // Clipped sprays: clumps, and the points of leaves on them.
+    vec3 w=n*n; vec2 p=world.yz, q=world.xz, r=world.xy;
+    float clump=dot(w,vec3(noise(p*4.3),noise(q*4.3),noise(r*4.3)))*.6+dot(w,vec3(noise(p*9.7),noise(q*9.7),noise(r*9.7)))*.4;
+    float tips=dot(w,vec3(noise(p*vec2(33.,21.)),noise(q*vec2(33.,21.)),noise(r*27.)))*.55+dot(w,vec3(noise(p*vec2(71.,49.)),noise(q*vec2(71.,49.)),noise(r*60.)))*.45;
+    float a=clump*.55+tips*.45;
+    rgb=mix(vec3(.010,.026,.012),vec3(.085,.135,.050),smoothstep(.22,.80,a))*(light*1.35+.012)*(.45+.95*clump);
+  } else if (${r(o.copper)}) {
+    // Copper gone green, streaked by the rain, with its seams drawn from foot to crown.
+    vec2 mid=world.xy-(abs(world.x)>20. ? vec2(sign(world.x)*30.4,14.1) : vec2(0.,22.5));
+    float t=atan(mid.x,mid.y), streak=noise(vec2(t*46.,world.z*.42))*.6+noise(vec2(t*130.,world.z*1.3))*.4;
+    vec3 green=mix(vec3(.17,.36,.31),vec3(.36,.58,.49),streak), brown=vec3(.21,.13,.08);
+    vec3 body=mix(green,brown,smoothstep(.62,.92,noise(vec2(t*19.,world.z*.9))+.18*grain.b)*.75);
+    float sheet=world.z>20. || abs(world.x)>20. ? ruled(fract(world.z/.78)*.78,.010,wide)*.8 : 0.;
+    light*=1.-.4*sheet;
+    float rim=pow(1.-min(1.,abs(dot(view,n))),3.);
+    rgb=body*light*1.18+rim*(low*.42+light*.10);
+  } else if (${r(o.gilt)} || ${r(o.relief)} || ${r(o.bronze)} || ${r(o.leftDoor)} || ${r(o.rightDoor)}) {
+    // Metal shows what stands round it: the lit court below, the glow at the horizon, the dark above.
+    bool gold=${r(o.gilt)} || ${r(o.relief)};
+    vec3 tone=gold ? vec3(1.,.69,.27) : ${r(o.bronze)} ? vec3(.34,.22,.13) : vec3(.60,.35,.17);
+    float up=bounce.z, flash=exp(-pow(abs(up+.10)*3.2,2.))*.85+.30*(1.-smoothstep(-.7,.15,up))+.10*max(0.,up);
+    float e=max(light.r,max(light.g,light.b));
+    rgb=tone*(light*(.42+1.35*flash)+low*.30*exp(-up*up*9.));
+    rgb+=mix(tone,vec3(1.),.35)*e*pow(1.-min(1.,abs(dot(view,n))),4.)*.45;
+    if (${r(o.leftDoor)} || ${r(o.rightDoor)}) rgb*=mix(1.12,.66,sunk);
+    if (!gold) rgb=mix(rgb,vec3(.10,.19,.15)*light,.20*smoothstep(.5,.8,broad.b+.3*grain.b));
+    glow=gold ? .10*min(1.,e) : 0.;
+  } else if (${r(o.glass)}) {
+    // Lit rooms behind leaded panes. Every window has its own evening.
+    float along=dot(world.xy,normalize(vec2(-n.y,n.x)+1e-5)), own=hash(floor(world.xy*.34)+11.);
+    vec2 pane=vec2(along,world.z)/vec2(.34,.42), b=min(fract(pane),1.-fract(pane))*vec2(.34,.42);
+    float lead=max(ruled(b.x,.014,wide),ruled(b.y,.014,wide));
+    vec3 warm=mix(vec3(1.,.47,.13),vec3(1.,.62,.27),own);
+    float deep=.60+.40*noise(vec2(along*1.1+own*30.,world.z*.7))+.10*hash(floor(pane)+own);
+    rgb=warm*deep*(.52+.26*own)*(1.-.86*lead);
+    glow=.20*(1.-lead);
+  } else if (${r(o.lamp)}) {
+    float edge=abs(dot(view,n));
+    bool fire=abs(abs(world.x)-9.32)<.5 && world.z>3.9;
+    if (fire) { float f=noise(vec2(atan(world.x,world.y)*9.+world.z*5.,world.z*4.-clockTime*3.1)); rgb=mix(vec3(1.5,.44,.08),vec3(1.7,1.05,.42),f*edge); }
+    else rgb=mix(vec3(1.15,.72,.36),vec3(1.7,1.42,1.02),edge);
+    glow=.85;
+  } else if (${r(o.water)}) {
+    // Black water that gives the sky back, with lamps under it.
+    vec2 p=world.xy;
+    vec2 a=texture(grains,p*.09+vec2(.006,-.009)*clockTime).rg-.5, b=texture(grains,p*.31+vec2(-.017,.012)*clockTime).rg-.5, tip=(a*.6+b*.4)*.12;
+    // Rings run out from each jet.
+    float mid=abs(p.x)-${a((o.pools.inner+o.pools.outer)/2)}, step_=${a((o.pools.north-o.pools.south-4.4)/5)}, j=clamp(floor((p.y-${a(o.pools.south+2.2)})/step_+.5),0.,5.);
+    vec2 q=vec2(mid,p.y-${a(o.pools.south+2.2)}-j*step_); float r=length(q);
+    tip+=normalize(q+1e-4)*sin(r*17.-clockTime*6.)*.050*exp(-r*1.7);
+    vec3 up=normalize(vec3(bounce.xy+tip*2.,abs(bounce.z)+.02));
+    float graze=.05+.95*pow(1.-clamp(-view.z,0.,1.),4.);
+    vec3 bed=vec3(.055,.15,.19)*(lamps*1.0+.02)*(.7+.6*texture(grains,p*.55+tip*2.).b);
+    vec4 above=heavens(up);
+    color=vec4(shown(bed*(1.-graze))+above.rgb*(.30+.70*graze),above.a*.3);
+    return;
+  } else if (${r(o.within)}) {
+    // Through the doors one looks into the hall itself: its own picture, on a ball about its middle.
+    vec3 c=vec3(0.,${a(o.door.y+o.door.deep+8.4)},${a(o.podium+1.75)}), o=world-c, d=view;
+    float b=dot(o,d), t=-b+sqrt(max(0.,b*b-dot(o,o)+81.));
+    vec3 s=normalize(o+d*t);
+    vec2 uv=vec2(.5+atan(s.x,s.y)*.1591549,.5-asin(clamp(s.z,-1.,1.))*.3183099);
+    vec3 hall=textureLod(inside_,uv,0.).rgb;
+    color=vec4(hall*1.08+vec3(.05,.03,.015),.10+.25*smoothstep(.7,1.,hall.r));
+    return;
+  } else rgb=mix(vec3(.16,.15,.16),vec3(.26,.24,.22),broad.b)*light;
   // The night air between.
   rgb=mix(rgb,low*low*1.2,1.-exp(-far*.0022));
   color=vec4(shown(rgb),glow);
-}`,k=[{own:J,pixel:!0,surface:"rgb=worked(view,n,from,light,low,wide,glow);"},{own:ee,pixel:!0,kinds:[t.leaf,t.lawn,t.glass,t.lamp,t.within],surface:`if (${l(t.within)}) { vec3 c=hallSeen(view,0.); color=vec4(c*1.08+vec3(.05,.03,.015),.10+.25*smoothstep(.7,1.,c.r)); return; }
-  if (${l(t.lawn)}) {
-    float blade=soft(world.xy*vec2(23.,17.))*.5+soft(world.xy*61.)*.5, mown=step(.5,fract(world.x/2.4));
-    rgb=vec3(.075,.130,.040)*(.55+.9*blade)*(.86+.24*mown)*(light*1.5+.010);
-  }
-  else if (${l(t.leaf)}) rgb=leaves(n,from,light,wide);
-  else if (${l(t.glass)}) rgb=window_(view,n,light,wide,glow);
-  else { rgb=burning(view,n); glow=.85; }`},{own:te,kinds:[t.letters,t.thesis,t.plaque,t.lapis,t.grille,t.leftGrille,t.rightGrille,t.water],surface:`if (${l(t.water)}) { color=pool(view,reflect(view,n)); return; }
-  if (${l(t.lapis)}) rgb=mosaic(view,n,from,light,low,wide,glow);
-  else if (${l(t.plaque)}) rgb=read(view,n,from,light,low);
-  else if (${l(t.letters,t.thesis)}) rgb=lettered(view,n,from,light,low,wide,glow);
-  else rgb=pierced(view,n,from,light,low,wide,glow);`}],re=({own:n,pixel:h,surface:f})=>[H,K+(h?`
-uniform float pixel;
-`:"")+Q+n+oe(f)];function ie({index:n,material:h}){const f=new Uint8Array(128),e=k.map(()=>[]);k.forEach(({kinds:s=[]},u)=>s.forEach(y=>f[y]=u));for(let s=0;s<n.length;s+=3)e[f[h[n[s]]]].push(n[s],n[s+1],n[s+2]);let m=0;return{index:Uint32Array.from(e.flat()),runs:e.map(({length:s})=>{const u=[s,4*m];return m+=s,u})}}const ne=[`${w}
+}`],G=[`${m}
 out vec2 ndc;
-void main() { ndc=vec2(gl_VertexID==1 ? 3. : -1.,gl_VertexID==2 ? 3. : -1.); gl_Position=vec4(ndc,1.,1.); }`,`${w}
+void main() { ndc=vec2(gl_VertexID==1 ? 3. : -1.,gl_VertexID==2 ? 3. : -1.); gl_Position=vec4(ndc,1.,1.); }`,`${m}
 uniform sampler2D grains;
 in vec2 ndc;
 out vec4 color;
-${G}
-${F(x)}
+${U}
+${q(u)}
 void main() {
   vec2 q=(ndc-vec2(0.,lift))/scale;
   color=heavens(normalize(vec3(eye.zw+vec2(eye.w,-eye.z)*q.x,q.y)));
-}`],ae=[`${w}
+}`],j=[`${m}
 layout(location=0) in vec4 at;
 layout(location=1) in vec3 hue;
 out vec2 q;
 out vec3 tone;
-${$}
+${_}
 void main() {
   q=vec2(gl_VertexID%2,gl_VertexID/2)*2.-1.;
   vec4 p=lensed(at.xyz);
   float flick=1.-.10*step(3.9,at.z)*step(at.z,5.)*sin(clockTime*9.+at.x*3.)*sin(clockTime*5.3+at.x);
   tone=hue*flick;
   // Drawn a little nearer than its lamp, so the lamp does not cut it.
-  gl_Position=p+vec4(q*at.w*scale,-.5,0.);
-}`,`${w}
+  gl_Position=p+vec4(q*at.w*scale,-1.4,0.);
+}`,`${m}
 in vec2 q;
 in vec3 tone;
 out vec4 color;
-void main() { float r=length(q); if (r>1.) discard; float k=1.-r; color=vec4(tone*(.34*k*k*k+.10*exp(-r*r*22.)),0.); }`],q=110,se=[`${w}
+void main() { float r=length(q); if (r>1.) discard; float k=1.-r; color=vec4(tone*(.34*k*k*k+.10*exp(-r*r*22.)),0.); }`],k=110,X=[`${m}
 out float tone;
-${$}
+${_}
 float hash1(float k) { return fract(sin(k*91.73+3.1)*47453.5); }
 void main() {
-  int jet=gl_VertexID/${q}, k=gl_VertexID%${q};
+  int jet=gl_VertexID/${k}, k=gl_VertexID%${k};
   float s=jet<6 ? -1. : 1., own=float(gl_VertexID), life=1.02+.10*hash1(own), t=fract(clockTime/life*.62+hash1(own+.5))*life;
   float out_=.05+.20*hash1(own+9.)*hash1(own+4.), a=6.28318*hash1(own+2.), fast=4.35+.55*hash1(own+7.);
-  vec3 p=vec3(s*${r((t.pools.inner+t.pools.outer)/2)},${r(t.pools.south+2.2)}+float(jet%6)*${r((t.pools.north-t.pools.south-4.4)/5)},.17);
+  vec3 p=vec3(s*${a((o.pools.inner+o.pools.outer)/2)},${a(o.pools.south+2.2)}+float(jet%6)*${a((o.pools.north-o.pools.south-4.4)/5)},.17);
   p+=vec3(vec2(cos(a),sin(a))*out_*t*1.5,fast*t-4.9*t*t);
   gl_Position=p.z<-.16 ? vec4(2.,2.,2.,1.) : lensed(p);
   float size=.050*scale.y*extent.y/max(1.,gl_Position.w);
   gl_PointSize=clamp(size,1.,9.);
   tone=.42*min(1.,size)*(1.-.35*t/life)*(.5+.5*exp(-p.z*.7));
-}`,`${w}
+}`,`${m}
 in float tone;
 out vec4 color;
-void main() { float r=length(gl_PointCoord*2.-1.); if (r>1.) discard; color=vec4(vec3(.72,.88,1.)*tone*(1.-r*r),tone*.12); }`];export const facadePass=({light:n,hall:h,sky:f})=>e=>{const m=(o,c=[])=>{const i=Y(e,...o),a={program:i};for(const d of["eye","stature","lift","scale","extent","clockTime","open","grains",...c])a[d]=e.getUniformLocation(i,d);return a},s=["turned","vista","galaxy","vantage","pixel","drifting"],u=k.map(o=>m(re(o),["daylight","half_","naming","plaque_","grown","inside_",...s])),y=m(ne,s),O=m(ae),S=m(se),g=(o,c,i,a=e.RGBA)=>{e.activeTexture(e.TEXTURE0+o),e.bindTexture(e.TEXTURE_2D,e.createTexture()),e.pixelStorei(e.UNPACK_COLORSPACE_CONVERSION_WEBGL,e.NONE),e.texImage2D(e.TEXTURE_2D,0,a===e.RED?e.R8:a,a,e.UNSIGNED_BYTE,c),e.pixelStorei(e.UNPACK_COLORSPACE_CONVERSION_WEBGL,e.BROWSER_DEFAULT_WEBGL),i&&e.generateMipmap(e.TEXTURE_2D),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_MIN_FILTER,i?e.LINEAR_MIPMAP_LINEAR:e.NEAREST),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_MAG_FILTER,i?e.LINEAR:e.NEAREST),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_WRAP_T,e.CLAMP_TO_EDGE),c.close?.(),e.activeTexture(e.TEXTURE0)},v=t.entranceModel(),{index:M,runs:D}=ie(v),C=Math.ceil(v.count/512);g(lightUnit,n,!1),g(namingUnit,j(),!0,e.RED),g(plaqueUnit,W(),!0,e.RED),g(insideUnit,h,!0);const X=e.getParameter(e.ARRAY_BUFFER_BINDING),I=o=>{e.bindBuffer(e.ARRAY_BUFFER,e.createBuffer()),e.bufferData(e.ARRAY_BUFFER,o,e.STATIC_DRAW)},L=e.createVertexArray(),N=e.createVertexArray(),U=e.createVertexArray(),z=new Int8Array(4*v.count);for(let o=0;o<v.count;o++)z.set(v.normal.subarray(3*o,3*o+3),4*o),z[4*o+3]=v.sunk[o];e.bindVertexArray(L),[[v.at,3,e.FLOAT,!1],[z,4,e.BYTE,!0],[v.material,1,e.UNSIGNED_BYTE,!1],[v.along,1,e.FLOAT,!1]].forEach(([o,c,i,a],d)=>{I(o),e.enableVertexAttribArray(d),e.vertexAttribPointer(d,c,i,a,0,0)}),e.bindBuffer(e.ELEMENT_ARRAY_BUFFER,e.createBuffer()),e.bufferData(e.ELEMENT_ARRAY_BUFFER,M,e.STATIC_DRAW);const B=t.halos();e.bindVertexArray(U),I(new Float32Array(B.flat())),[[4,0],[3,16]].forEach(([o,c],i)=>{e.enableVertexAttribArray(i),e.vertexAttribPointer(i,o,e.FLOAT,!1,28,c),e.vertexAttribDivisor(i,1)}),e.bindVertexArray(null),e.bindBuffer(e.ARRAY_BUFFER,X);const p={open:0,wanted:0};let _=null;function E(o,{camera:c,zoom:i,lift:a,time:d,w:T,h:R}){e.useProgram(o.program),e.uniform4f(o.eye,...c.slice(0,4)),e.uniform1f(o.stature,c[4]),e.uniform1f(o.lift,a),e.uniform2f(o.scale,...i),e.uniform2f(o.extent,T,R),e.uniform1f(o.clockTime,d),e.uniform1f(o.open,p.open),e.uniform1i(o.grains,5)}return{state:p,sheen:.34,raised:o=>-.34*P(0,V(1,(3-o)/14)),halved:({camera:o})=>({eye:[o[0]/2,o[1]/2,o[2],o[3],o[4]/2],pools:!0}),draw(o,c){const i=_===null?0:P(0,V(.15,(performance.now()-_)/1e3));_=performance.now(),p.open+=(p.wanted-p.open)*(1-Z(-i*1.7)),e.bindFramebuffer(e.FRAMEBUFFER,c),e.viewport(0,0,o.w,o.h),e.clear(e.DEPTH_BUFFER_BIT),e.disable(e.BLEND),e.enable(e.DEPTH_TEST),e.depthFunc(e.LEQUAL),u.forEach((a,d)=>{E(a,o),f.bind(a,x,o);for(const[T,R]of[["daylight",lightUnit],["naming",namingUnit],["inside_",insideUnit],["plaque_",plaqueUnit],["grown",grownUnit]])e.uniform1i(a[T],R);e.uniform1i(a.half_,C),e.bindVertexArray(L),e.drawElements(e.TRIANGLES,D[d][0],e.UNSIGNED_INT,D[d][1])}),E(y,o),f.bind(y,x,o),e.bindVertexArray(N),e.drawArrays(e.TRIANGLES,0,3),f.draw(x,o,void 0,o.still),e.enable(e.BLEND),e.blendFunc(e.ONE,e.ONE),e.depthMask(!1),E(O,o),e.bindVertexArray(U),e.drawArraysInstanced(e.TRIANGLE_STRIP,0,4,B.length),E(S,o),e.bindVertexArray(N),e.drawArrays(e.POINTS,0,12*q),e.depthMask(!0),e.disable(e.BLEND),e.depthFunc(e.LESS),e.bindVertexArray(null),e.activeTexture(e.TEXTURE0)}}};
+void main() { float r=length(gl_PointCoord*2.-1.); if (r>1.) discard; color=vec4(vec3(.72,.88,1.)*tone*(1.-r*r),tone*.12); }`];function Y(){const s=Object.assign(document.createElement("canvas"),{width:2688,height:96}),v=s.getContext("2d"),p="MVSEVM · OF · EMERGENCE";v.fillStyle="#fff",v.textBaseline="alphabetic",v.font="600 100px Newsreader, 'Times New Roman', serif";const e=[...p].map(d=>v.measureText(d).width),c=34,y=e.reduce((d,b)=>d+b+c,-c);let l=(s.width-y)/2;return[...p].forEach((d,b)=>{v.fillText(d,l,82),l+=e[b]+c}),s}export const facadePass=({light:s,hall:v,sky:p})=>e=>{const c=(t,n=[])=>{const i=M(e,...t),w={program:i};for(const h of["eye","stature","lift","scale","extent","clockTime","open","grains",...n])w[h]=e.getUniformLocation(i,h);return w},y=["turned","vista","galaxy","vantage","pixel","drifting"],l=c(C,["daylight","half_","naming","inside_",...y]),d=c(G,y),b=c(j),B=c(X),E=(t,n,i)=>{e.activeTexture(e.TEXTURE0+t),e.bindTexture(e.TEXTURE_2D,e.createTexture()),e.pixelStorei(e.UNPACK_COLORSPACE_CONVERSION_WEBGL,e.NONE),e.texImage2D(e.TEXTURE_2D,0,e.RGBA,e.RGBA,e.UNSIGNED_BYTE,n),e.pixelStorei(e.UNPACK_COLORSPACE_CONVERSION_WEBGL,e.BROWSER_DEFAULT_WEBGL),i&&e.generateMipmap(e.TEXTURE_2D),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_MIN_FILTER,i?e.LINEAR_MIPMAP_LINEAR:e.NEAREST),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_MAG_FILTER,i?e.LINEAR:e.NEAREST),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_WRAP_T,e.CLAMP_TO_EDGE),n.close?.(),e.activeTexture(e.TEXTURE0)},f=o.entranceModel(),L=Math.ceil(f.count/512);E(lightUnit,s,!1),E(namingUnit,Y(),!0),E(insideUnit,v,!0);const P=e.getParameter(e.ARRAY_BUFFER_BINDING),z=t=>{e.bindBuffer(e.ARRAY_BUFFER,e.createBuffer()),e.bufferData(e.ARRAY_BUFFER,t,e.STATIC_DRAW)},$=e.createVertexArray(),A=e.createVertexArray(),R=e.createVertexArray(),D=new Int8Array(4*f.count);for(let t=0;t<f.count;t++)D.set(f.normal.subarray(3*t,3*t+3),4*t);e.bindVertexArray($),[[f.at,3,e.FLOAT,!1],[D,4,e.BYTE,!0],[f.material,1,e.UNSIGNED_BYTE,!1]].forEach(([t,n,i,w],h)=>{z(t),e.enableVertexAttribArray(h),e.vertexAttribPointer(h,n,i,w,0,0)}),e.bindBuffer(e.ELEMENT_ARRAY_BUFFER,e.createBuffer()),e.bufferData(e.ELEMENT_ARRAY_BUFFER,f.index,e.STATIC_DRAW);const N=o.halos();e.bindVertexArray(R),z(new Float32Array(N.flat())),[[4,0],[3,16]].forEach(([t,n],i)=>{e.enableVertexAttribArray(i),e.vertexAttribPointer(i,t,e.FLOAT,!1,28,n),e.vertexAttribDivisor(i,1)}),e.bindVertexArray(null),e.bindBuffer(e.ARRAY_BUFFER,P);const x={open:0,wanted:0};let T=null;function g(t,{camera:n,zoom:i,lift:w,time:h,w:V,h:S}){e.useProgram(t.program),e.uniform4f(t.eye,...n.slice(0,4)),e.uniform1f(t.stature,n[4]),e.uniform1f(t.lift,w),e.uniform2f(t.scale,...i),e.uniform2f(t.extent,V,S),e.uniform1f(t.clockTime,h),e.uniform1f(t.open,x.open),e.uniform1i(t.grains,5)}return{state:x,sheen:.34,raised:t=>-.34*I(0,F(1,(3-t)/14)),halved:({camera:t})=>({eye:[t[0]/2,t[1]/2,t[2],t[3],t[4]/2],pools:!0}),draw(t,n){const i=T===null?0:I(0,F(.15,(performance.now()-T)/1e3));T=performance.now(),x.open+=(x.wanted-x.open)*(1-O(-i*1.7)),e.bindFramebuffer(e.FRAMEBUFFER,n),e.viewport(0,0,t.w,t.h),e.clear(e.DEPTH_BUFFER_BIT),e.disable(e.BLEND),e.enable(e.DEPTH_TEST),e.depthFunc(e.LEQUAL),g(l,t),p.bind(l,u,t),e.uniform1i(l.daylight,lightUnit),e.uniform1i(l.half_,L),e.uniform1i(l.naming,namingUnit),e.uniform1i(l.inside_,insideUnit),e.bindVertexArray($),e.drawElements(e.TRIANGLES,f.index.length,e.UNSIGNED_INT,0),g(d,t),p.bind(d,u,t),e.bindVertexArray(A),e.drawArrays(e.TRIANGLES,0,3),p.draw(u,t,void 0,t.still),e.enable(e.BLEND),e.blendFunc(e.ONE,e.ONE),e.depthMask(!1),g(b,t),e.bindVertexArray(R),e.drawArraysInstanced(e.TRIANGLE_STRIP,0,4,N.length),g(B,t),e.bindVertexArray(A),e.drawArrays(e.POINTS,0,12*k),e.depthMask(!0),e.disable(e.BLEND),e.depthFunc(e.LESS),e.bindVertexArray(null),e.activeTexture(e.TEXTURE0)}}};

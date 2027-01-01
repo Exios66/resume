@@ -71,3 +71,12 @@ export function around(text, { ring, tall, bold, z, material, turn = 0 }, { quad
     along += wide(character)+between+spare;
   }
 }
+// Lays the words in a straight line about its middle. at(u, v): the point that lies u metres to the right of the middle and
+// v metres over the letters' feet, as their reader sees it.
+export function along(text, { at, tall, bold, material }, { quad }) {
+  let from = -(length(text)-between)/2;
+  for (const character of text) {
+    for (const stroke of letters[character]?.slice(1) ?? []) for (const four of ribbon(stroke,bold/tall/2)) quad(...four.map(([x,y]) => at((from+x)*tall,y*tall)),material);
+    from += wide(character)+between;
+  }
+}

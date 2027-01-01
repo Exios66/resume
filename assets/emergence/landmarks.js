@@ -8,14 +8,15 @@ const tau = PI*2;
 export const door = { at:room => room===6 ? -6.36 : -7.05, half:1.08, spring:2.15 };
 // Whether a line of sight from an eye that many metres up, going (dx,dy,dz), passes through the door of a room.
 export function throughDoor(room, x, y, dx, dy, dz, eye = 1.8) {
-  const t = (door.at(room)-y)/dy, u = x+dx*t, z = eye+dz*t;
-  return dy < 0 && t > 0 && Math.abs(u) < door.half && z > 0 && (z < door.spring || Math.hypot(u,z-door.spring) < door.half);
+  // Inside the passage only the lit doors at its end are left to go through.
+  const deep = y<=door.at(room), t = (door.at(room)-(deep ? 1.95 : 0)-y)/dy, half = door.half-(deep ? .2 : 0), u = x+dx*t, z = eye+dz*t;
+  return dy < 0 && t > 0 && Math.abs(u) < half && z > 0 && (z < door.spring || Math.hypot(u,z-door.spring) < half);
 }
 const sides = [-1,1], leaves = 14;
 // An arch at depth v, half h across: the points of its edge from the left foot to the right one.
 const arch = (v,h,s = door.spring) => [[-h,v,0],...Array.from({ length:leaves+1 },(_,i) => { const a = PI-i*PI/leaves; return [h*cos(a),v,s+h*sin(a)]; }),[h,v,0]];
 // Beyond the door the hall is bright. A fan of brass bars holds the glass.
-function glazing({ rod, quad, tri, bud }, y) {
+export function glazing({ rod, quad, tri, bud }, y) {
   const { half, spring } = door, n = leaves;
   const pane = arch(y-2.0,half-.2), mid = [0,y-2.0,spring];
   for (let i=1;i<pane.length-2;i++) tri(mid,pane[i],pane[i+1],5);

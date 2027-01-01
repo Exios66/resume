@@ -19,6 +19,7 @@ const { parseArgs } = require("node:util");
 const places = {
   hall:[0,-4.5,0,-1,0], "hall-floor":[0,-1.9,0,-1,.75], "hall-plinth":[0,1.6,12,-1,.1], "hall-lift":[0,0,30,-1,0], "hall-up":[0,-4,0,-1,-.35],
   twin:[0,-5.5,0,0,0], flight:[0,-5.5,0,1,0], axon:[0,-5.5,0,2,0], tide:[0,-5.5,0,3,0], spiral:[0,-5.5,0,4,0], lattice:[0,-5.5,0,5,0],
+  "tide-arrival":[0,-8.5,0,3,0], "tide-apron":[0,-7.4,0,3,.45], "tide-door":[0,-4.4,180,3,0],
   garden:[0,-5.5,0,7,0], mailroom:[0,-5.5,0,8,0], gallery:[3.8,-6.6,-30,10,.70], swatches:[0,-2.3,0,-1,.40]
 };
 // The views asked for, as { name, at }: names from the list, places spelled out, or the hall's own when nothing is asked.

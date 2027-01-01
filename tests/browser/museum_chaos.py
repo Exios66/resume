@@ -242,6 +242,9 @@ def by_a_panel(space, x, y):
 
 def in_a_room(space, x, y):
     width, end = LIMITS[space]
+    # The passage of the Tide hall's doorway, south to the lit doors.
+    if space == 3 and abs(x) < .62 and -8.55 < y <= -5.86:
+        return True
     return abs(x) < width and -5.86 < y < end and not in_the_way(space, x, y) and not by_a_panel(space, x, y)
 
 
@@ -334,7 +337,7 @@ def entry_points(space):
     if space == 12:
         return [(0, -2.7), (0, -5.8)]
     if space >= 0:
-        return [(0, -5.3 if space == 6 else -4.4), (0, -5.8)]      # with motion on, a visitor walks in from the door
+        return [(0, -5.3 if space == 6 else -4.4), (0, -8.5 if space == 3 else -5.8)]      # with motion on, a visitor walks in from the door
     return [(0, 0), *STOPS, LIFT, (3 * .5, 3 * math.cos(math.pi / 6))]      # the last two: down again in the lift
 
 

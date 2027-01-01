@@ -82,6 +82,16 @@ vec3 quarried(int id, int cut, vec2 p, vec3 side, float wide, inout vec3 n) {
     return mix(vein,base*(.72+.45*grained(texel,right,down).r),metal);
   }
 #endif
+#if hall>=0 && !defined(SMOOTH_GRAIN)
+  if (id==IVORY) {
+    // In a room, where the world itself takes most of the time, one reading of the grain gives the beds and the
+    // holes, and the stone is honed smooth.
+    vec2 bed=vec2(.33,1.5);
+    vec4 laid=grained(texel*bed,right*bed,down*bed);
+    base*=.89+.20*laid.r;
+    return mix(base,vein,smoothstep(.70,.92,laid.b)*smoothstep(.35,.75,laid.r)*.55);
+  }
+#endif
   vec4 grain=grained(texel,right,down), broad=grained(texel*.37+.3,right*.37,down*.37);
 #ifdef SMOOTH_GRAIN
   // One more reading, stretched along the beds of travertine or down the runs of old copper.
