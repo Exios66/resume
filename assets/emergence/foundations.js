@@ -64,7 +64,8 @@ export function gateway(kit, k) {
   along(name,{ at:(u,v) => on(u/(radius+band/2),radius+(band-tall)/2+v,F-.003), tall, bold:.019, material:verde(0) },kit);
   own.block(0,A-.10,.009,2*arch.half,.36,.018,bronze,.006);
   own.block(0,A+.08+(arch.thick-.06)/2,.006,2*arch.half,arch.thick-.06,.014,ivory(9),.004);
-  along(name,{ at:(u,v) => [u,A-.235+v,.0195], tall:.15, bold:.022, material:ivory(0) },kit);
+  // A little to the left, clear of the label that stands at the right.
+  along(name,{ at:(u,v) => [u-.34,A-.235+v,.0195], tall:.15, bold:.022, material:ivory(0) },kit);
   floors[k](kit);
 }
 // How wide a name is on its band, and how much room there is.
