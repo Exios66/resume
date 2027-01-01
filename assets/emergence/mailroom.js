@@ -10,27 +10,51 @@ const tau = PI*2;
 // (projects/digital-mailroom/appendix.qmd). Together they fill 127 columns of 26 exactly.
 export const kinds = [["Contracts",600],["Correspondence",1000],["Merger agreements",152],["Insurance claims",1100],["Corporate records",450]];
 export const wall = { columns:127, rows:26, step:.175, low:.98, y:1.4, r:7.2 };
+export const middleOf = k => middle(k);
 const { y:cy, r:R } = wall, pitch = wall.step/R, top = wall.low+wall.rows*wall.step;
-const tints = [[.56,.93,1.],[1.,.74,.38],[1.,.42,.68],[.25,.80,.62],[.66,.52,1.]];
+export const tints = [[.56,.93,1.],[1.,.74,.38],[1.,.42,.68],[.25,.80,.62],[.66,.52,1.]];
 const starts = kinds.map((_,k) => kinds.slice(0,k).reduce((n,v) => n+v[1],0));
 const bearing = column => (column-wall.columns/2)*pitch;
 const middle = k => bearing((starts[k]+kinds[k][1]/2)/wall.rows);
 
 // The desk where a person decides, and the gate the letters drop to.
 export const desk = [2.75,-.15], gate = [0,cy,4.15];
+// On the desk, the tray that doubtful letters come down to; before it the chair a visitor can sit on.
+const tray = [desk[0]-.44,desk[1]+.13];
+export const seat = { x:desk[0]+.05, y:desk[1]-.78, eye:1.20 };
 const inlet = 9.5;
 // The way from the gate to the end of each tube, and to the desk's tray, as four control points.
 const ways = [...kinds.map((_,k) => {
   const a = middle(k), at = (r,z) => [r*sin(a),cy+r*cos(a),z];
   return [at(.25,4.05),at(1.5,6.1),at(4.4,5.7),at(5.5,3.3)];
-}),[[.1,cy-.2,4.0],[.9,cy-.4,5.3],[2.75,.35,3.9],[desk[0],desk[1]+.12,.93]]];
+}),[[.1,cy-.2,4.0],[.9,cy-.4,5.3],[tray[0],.35,3.9],[...tray,.93]]];
 const bezier = (p,t) => { const s = 1-t; return [0,1,2].map(c => s*s*s*p[0][c]+3*s*s*t*p[1][c]+3*s*t*t*p[2][c]+t*t*t*p[3][c]); };
 
-// Where a visitor may walk: the hall and the round of the wall, but not through the desk, its chair or the tree.
+// What else stands on the floor (mailpieces.js): the middle of each piece and how far round it nobody can walk, both ways.
+export const standing = { record:[-3.75,-1.55,1.05,.72] };
+// Where a visitor may walk: the hall and the round of the wall, but not through the desk, its chair, the tree or the cases.
 export function mailroomPath(x,y) {
   if (y <= -5.86 || hypot(x,y-cy) < 1.45 || abs(x-desk[0]) < 1.15 && abs(y-desk[1]) < .9 ||
-    hypot(x-desk[0]-.05,y-desk[1]+.78) < .45) return false;
+    hypot(x-seat.x,y-seat.y) < .45) return false;
+  if (Object.values(standing).some(([u,v,w,d]) => abs(x-u) < w && abs(y-v) < d)) return false;
   return y < cy ? abs(x) < 6.2 : hypot(x,y-cy) < 6.2;
+}
+
+// The desk's chair: whether somebody is near enough to take it, and whether a point is on it, or on the desk before it.
+export const chairBy = (x, y, within = 1.35) => hypot(x-seat.x,y-seat.y) < within ? { x:seat.x, y:seat.y+.02, eye:seat.eye, face:0, aim:.60 } : null;
+export const onChair = (x, y) => hypot(x-seat.x,y-seat.y) < .34;
+export const onDesk = (x, y) => abs(x-desk[0]) < .72 && abs(y-desk[1]) < .42;
+// The way on foot from one place to another, round what stands between them: straight on if nothing does, and otherwise by
+// one or two of the corners that can be turned.
+const corners = [[0,-1],[-2.1,.2],[-1.6,3.4],[1.6,3.4],[1.35,-1.3],[4.3,-1.6],[4.2,1.2],[-2.2,-3],[-5.3,-1.6]];
+export function mailroomWay(x, y, u, v) {
+  const clear = ([a,b],[c,d]) => { for (let k=0;k<=40;k++) if (!mailroomPath(a+(c-a)*k/40,b+(d-b)*k/40)) return false; return true; };
+  const long = stops => stops.reduce((sum,[a,b],i) => i ? sum+hypot(a-stops[i-1][0],b-stops[i-1][1]) : 0,0);
+  const from = [x,y], to = [u,v];
+  if (clear(from,to)) return [to];
+  const near = corners.filter(p => clear(from,p)), far = corners.filter(p => clear(p,to));
+  const ways = near.flatMap(p => far.map(q => p===q ? [p,to] : clear(p,q) ? [p,q,to] : null)).filter(Boolean);
+  return ways.length ? ways.reduce((a,b) => long([from,...b]) < long([from,...a]) ? b : a) : null;
 }
 
 // --- The letters ---
@@ -77,7 +101,7 @@ function letter(k, s, out, hold) {
     size = 1-.35*u;
   } else {
     // It lies in the tray under the lamp, and is taken up when the round ends.
-    at = [desk[0]-.12,desk[1]+.1,.93]; ahead = [.3,-1,0];
+    at = [...tray,.93]; ahead = [.3,-1,0];
     glow = .4; size = min(1,(arrives+hold-sent)*3);
   }
   out.set([...at,atan2(ahead[0],ahead[1]),atan2(ahead[2],hypot(ahead[0],ahead[1])),roll,size,glow],o);
@@ -314,23 +338,31 @@ function deskAndLamp({ box, quad, tri, lathe }) {
   const [dx,dy] = desk;
   box(dx,dy,.76,1.42,.80,.05,12); box(dx,dy,.79,1.10,.56,.012,3); box(dx,dy,.70,1.34,.72,.09,12);
   for (const s of sides) { box(dx+s*.50,dy,.34,.34,.68,.62,12); for (let j=0;j<3;j++) { box(dx+s*.50,dy-.345,.14+j*.19,.29,.02,.16,12); box(dx+s*.50,dy-.36,.14+j*.19,.08,.02,.02,0); } }
-  // The tray, two letters already dealt with, a stamp and an open book.
-  box(dx-.12,dy+.1,.81,.40,.30,.015,0);
-  for (const s of sides) { box(dx-.12+s*.2,dy+.1,.84,.012,.30,.06,0); box(dx-.12,dy+.1+s*.15,.84,.40,.012,.06,0); }
-  for (let j=0;j<3;j++) box(dx-.13+j*.012,dy+.1-j*.01,.828+j*.014,.29,.19,.010,18);
-  box(dx-.50,dy-.12,.803,.22,.30,.012,18); box(dx-.27,dy-.12,.803,.22,.30,.012,18); box(dx-.385,dy-.12,.798,.50,.33,.012,19);
-  lathe(dx+.12,dy-.16,[[0,.79],[.035,.79],[.035,.82],[.012,.84],[.016,.90],[.024,.93],[0,.95]],12,10);
-  // A banker's lamp: a brass stem, a green glass shade and the light under it.
+  // The tray, and the stamp and its pad. The paper under review lies in the middle (mailpieces.js), and the monitor stands
+  // behind it with its keyboard pushed aside (mailscreen.js).
+  const [tx,ty] = tray;
+  box(tx,ty,.81,.40,.30,.015,0);
+  for (const s of sides) { box(tx+s*.2,ty,.84,.012,.30,.06,0); box(tx,ty+s*.15,.84,.40,.012,.06,0); }
+  for (let j=0;j<3;j++) box(tx-.01+j*.012,ty-j*.01,.828+j*.014,.29,.19,.010,18);
+  box(dx+.42,dy-.24,.803,.17,.12,.018,2); box(dx+.42,dy-.24,.813,.14,.09,.004,13);
+  lathe(dx+.285,dy-.17,[[.030,.796],[.030,.803,13],[.033,.806,0],[.033,.813,0],[.028,.818],[.012,.828],[.010,.842],[.017,.858],[.021,.872],[.018,.886],[.009,.894],[0,.896]],12,28);
+  // A banker's lamp: a turned brass stem, a green glass shade with closed ends, and the light under it.
   const lx = dx+.42, ly = dy+.16;
-  lathe(lx,ly,[[0,.79],[.11,.79],[.10,.815],[.03,.83],[.014,.86],[.014,1.28],[.03,1.30],[0,1.34]],0,14);
-  const shade = (u,a,q=.105) => [lx+u,ly+q*cos(a),1.32+q*.95*sin(a)];
-  for (let j=0;j<8;j++) { const a = -.15+j*(PI+.3)/8, b = -.15+(j+1)*(PI+.3)/8; quad(shade(-.21,a),shade(.21,a),shade(.21,b),shade(-.21,b),14); for (const s of sides) tri(shade(s*.21,a),shade(s*.21,b),[lx+s*.21,ly,1.32],14); }
-  box(lx,ly,1.325,.36,.07,.03,5);
+  lathe(lx,ly,[[0,.79],[.105,.79],[.107,.80],[.098,.812],[.060,.822],[.034,.836],[.020,.860],[.013,.90],[.013,1.10],[.022,1.112],[.013,1.124],[.013,1.29],[.024,1.30],[.024,1.33],[0,1.345]],0,32);
+  const shade = (u,a,q=1) => [lx+u,ly+q*.105*cos(a),1.315+q*.092*sin(a)], turns = 20, cap = .21;
+  for (let j=0;j<turns;j++) {
+    const a = -.12+j*(PI+.24)/turns, b = -.12+(j+1)*(PI+.24)/turns;
+    quad(shade(-cap,a),shade(cap,a),shade(cap,b),shade(-cap,b),14);
+    // The ends are rounded in three steps.
+    for (const e of sides) for (const [u,q,v,r] of [[0,1,.018,.86],[.018,.86,.028,.55]]) quad(shade(e*(cap+u),a,q),shade(e*(cap+u),b,q),shade(e*(cap+v),b,r),shade(e*(cap+v),a,r),14);
+    for (const e of sides) tri(shade(e*(cap+.028),a,.55),shade(e*(cap+.028),b,.55),[lx+e*(cap+.03),ly,1.325],14);
+  }
+  box(lx,ly,1.322,.36,.06,.02,5);
 }
 
 // Pushed back a little from the desk.
 function chair({ rod, curve, lathe }) {
-  const sx = desk[0]+.05, sy = desk[1]-.78;
+  const { x:sx, y:sy } = seat;
   lathe(sx,sy,[[0,.0],[.24,0],[.22,.03],[.03,.06],[.025,.42]],0,12); lathe(sx,sy,[[0,.42],[.22,.42],[.23,.47],[.20,.50],[0,.51]],3,18);
   for (let k=0;k<7;k++) { const a = PI+(k-3)*.32; rod([sx+.21*sin(a),sy+.21*cos(a),.46],[sx+.24*sin(a),sy+.24*cos(a),.84],.010,12); }
   curve(12,t => { const a = PI+(t-.5)*2.1; return [sx+.24*sin(a),sy+.24*cos(a),.85]; },.022,12);

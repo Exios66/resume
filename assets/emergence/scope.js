@@ -166,8 +166,8 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     const mx = w * (small ? .83 : .74);
     const card = get(dawn ? ".star-card" : ".owl-card");
-    // On a phone the light sits beside its title card: the owl level with the banner, the star level with its ASCII twin.
-    const my = small ? card.offsetTop + (dawn ? 30 : card.offsetHeight / 2) : h * .31;
+    // On a phone the light sits beside its title card: the owl level with the banner, the star level with its drawn twin.
+    const my = small ? card.offsetTop + (dawn ? 22 : card.offsetHeight / 2) : h * .31;
     const radius = Math.min(w * .078, 57);
     ctx.globalAlpha = 1;
     if (dawn) drawStar(w, h, mx, my, radius);
@@ -381,9 +381,9 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     }
     // With a case study open beside an exhibit, Back is one page back in it, or back to the exhibit.
     // It closes the guest book the same way.
-    const beside = document.querySelector(".reader[open],.book[open],.terminal[open],.lab[open]");
+    const beside = document.querySelector(".reader[open],.book[open],.terminal[open],.lab[open],.label-reader[open]");
     if (beside) {
-      beside.querySelector(".reader-bar button:not([hidden]),.book-close,.terminal-close,.lab-close").click();
+      beside.querySelector(".reader-bar button:not([hidden]),.book-close,.terminal-close,.lab-close,.label-close").click();
       remember();
       return;
     }

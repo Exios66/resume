@@ -15,8 +15,8 @@ const solid = [...bays,lectern.foot,lift];
 export const hallPath = (x,y) => Math.hypot(x,y) <= 5.65 && solid.every(at => Math.hypot(x-at.x,y-at.y) >= at.clear);
 // The order they are met in, walking round clockwise from the north.
 export const tour = bays.map((_,i) => i).sort((a,b) => bays[a].turn-bays[b].turn);
-// The spaces reached by themselves and not through an exhibit: the aquarium, the garden and the wave room, and upstairs
-// the gallery and its planetarium.
+// The spaces reached by themselves and not through an exhibit: the aquarium, the garden and the wave room, upstairs
+// the gallery and its rooms, and the lower level.
 export const isGallery = room => room===6 || room===7 || room>=9;
 // The number of the court before the doors, where a visit begins. 13 is kept for the floor below the hall.
 export const entrance = 14;

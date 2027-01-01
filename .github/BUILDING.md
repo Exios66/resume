@@ -121,6 +121,12 @@ Only a change to the architecture needs Blender. The normal site build uses the 
 | `reader.js` | the reading panel: a project's own page, or a study's notes, beside its exhibit |
 | `lectern.js`, `guestbook.js`, `guestbook-rules.js`, `room-marks.js` | the lectern in the hall, the guest book on it, the mark each room adds to a signature, and what may be written there (kept by `scripts/guestbook/`, see its README) |
 | `mailroom.js` | the sorting hall: its letters, pigeonholes, tree and desk, and the chute in the hall |
+| `undercroft.js`, `worksites.js`, `siteboards.js` | the lower level under the hall: its plan, its words and the Loss Ledger's worked example; the four halls being built there, one to a project (the ledger's columns, the car under its sheet, the island's model, the casino's sign and slot machine); what is printed on their boards |
+| `cellar.js`, `lowerroom.js` | how the lower level is drawn (brick vaults, lamps and the shadows they cast, the lift's own shaft), and what a visitor does there. Both load the first time somebody takes the lift down |
+| `mailpieces.js`, `cases.js`, `review.js` | what the sorting hall shows of its project: the wall plates, the reading case, the safe and the lens; the six made-up papers on the review desk; the dialog in which a visitor decides them |
+| `mailscreen.js`, `mailshell.js` | the monitor on the review desk and what it shows while nobody uses it; the terminal it runs, which is Mailroom Reloaded's look and boot, with commands about the mailroom, round the guide in `terminal.js` |
+| `panels.js` | the panel in each of the Flight deck, the Tide hall and the lattice, which draws one result of its project |
+| `prints.js`, `lettering.js`, `casework.js` | the pass that lays drawn pictures and papers in a room; the typefaces, inks and ruled lines they are drawn with; frames, cases and stands with bevelled edges |
 | `airport.js`, `lights.js` | the Flight deck's airfield, its airliners and their timetable; the soft points of light over it |
 | `ambience.js`, `scores.js`, `instruments.js` | the sound: every space's bed and its places; the music of the study rooms; the instruments it is played on |
 | `aquarium.js`, `bones.js`, `glass.js`, `chandelier.js`, `places.js` | the aquarium's plan, walls, seats and signs; the skeletons that hang in it; its glass; the crystal chandelier under its dome; where its sounds come from |
@@ -133,8 +139,10 @@ Only a change to the architecture needs Blender. The normal site build uses the 
 | `lift.js`, `upper.js`, `drawings.js` | the lift by the northeast pier; the gallery it leads to, round the hall's vault; the line drawings in its arches |
 | `planetarium.js`, `dome.js`, `starroom.js` | the planetarium: its plan, sky and words; the shaders that draw it; what its console does and the recordings it fetches (`atlas/`) |
 | `mirrors.js`, `mirror-data.js`, `glasshouse.js`, `mirrorroom.js` | the hall of mirrors: its plan and words; the published numbers (made by `scripts/build/make-mirrors.py`); the shaders that draw it; what a visitor can do in it |
-| `terminal.js` | the Morningstar terminal on both computers, the wave room's and the Tide hall's: the museum's guide, its commands and how it finds a place |
-| `helm.js`, `wavelab.js` | the computer on the Tide hall's pier and its screen; the live Wave Laboratory it runs, in a frame made when it is used and removed afterwards |
+| `terminal.js` | the terminal on the museum's computers: the guide, its commands and how it finds a place. It is Morningstar's in the wave room, the Tide hall and the lattice, and wears the mailroom's skin on the review desk |
+| `tube.js` | the glass of the computers in the project rooms: a picture drawn on a canvas, lit as a curved screen, and its glow on what stands round it |
+| `helm.js`, `anthill.js`, `wavelab.js` | the computers on the Tide hall's pier and beside the lattice's door, and their screens; the live simulators they run (the Wave Laboratory and Langton's ant), in a frame made when it is used and removed afterwards |
+| `blockletters.js` | the block letters of the MAILROOM and MORNINGSTAR banners. After changing them, run `node scripts/build/make-morningstar.cjs`, which draws the title card in `partials/emergence/_morningstar.html` |
 | `firmament.js` | the night over every room open to the sky: where each one stands and when, the shader for its air, moon, Milky Way and horizon, and the stars and constellations drawn over it (`firmament/`, sources in its `NOTICE.txt`) |
 | `portico.js`, `facade.js`, `forecourt.js` | the entrance, where a visit begins: its plan and stone; the shaders that draw it; the way in through its doors |
 | `water.js`, `surfaces.js`, `motes.js`, `ceiling.js` | light in water, reflections, drifting motes and the hall's painted vault |

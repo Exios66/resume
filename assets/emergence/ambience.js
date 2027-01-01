@@ -184,8 +184,9 @@ export function createAmbience(ctx) {
     } };
   }
   // Slow chords, each handing over to the next while both still sound. notes: a list of chords, low to high.
-  function chords({ notes, level, every = [13,13], voice = "pad", open = 800, rise = 5, stay = 3.5, fall = 8, echo = .5 }) {
-    let k = random()*notes.length|0;
+  // first: the one to open on, for a room that always opens on the same one.
+  function chords({ notes, level, every = [13,13], voice = "pad", open = 800, rise = 5, stay = 3.5, fall = 8, echo = .5, first }) {
+    let k = first ?? random()*notes.length|0;
     return { every, echo, build(to) {
       this.lid = filter("lowpass", open, .5);
       sway(this.lid.frequency, .041, open*.3);
@@ -518,7 +519,13 @@ export function createAmbience(ctx) {
     if (walked > .72) { walked = 0; steps[on](beds[current].gain, ctx.currentTime+.01); }
   }
   // Something the visitor can see has made its sound.
+  // What a visitor's own hands do at the review desk: a stamp coming down on paper, and a sheet turned over.
+  const hands = {
+    stamp(to, at) { note(to, at, 150, 86, .15, .026, .014); puff(to, at, .09, .005, .5); },
+    sheet(to, at) { puff(to, at, .20, .0045, .6); }
+  };
   function cue(name) {
+    if (awake() && Object.hasOwn(hands,name)) return hands[name](beds[current].gain, ctx.currentTime+.01);
     if (awake()) for (const v of beds[current].voices) if (v.cue === name) v.event(v.gain, ctx.currentTime+.01);
   }
   function scene(name) {
