@@ -64,7 +64,18 @@ vec3 quarried(int id, int cut, vec2 p, vec3 side, float wide, inout vec3 n) {
     n=normalize(n-(a*tilt.x+b*tilt.y)*how.w*(1.-far));
     return mix(vein,base*(.72+.45*textureGrad(grains,texel,right,down).r),metal);
   }
-  vec4 grain=textureGrad(grains,texel,right,down), broad=textureGrad(grains,texel*.37+.3,right*.37,down*.37);
+#if hall>=0
+  if (id==IVORY) {
+    // In a room, where the world itself takes most of the time, one reading of the grain gives the beds and the holes.
+    vec2 bed=vec2(.33,1.5);
+    vec4 laid=textureGrad(grains,texel*bed,right*bed,down*bed);
+    base*=.89+.20*laid.r;
+    base=mix(base,vein,smoothstep(.70,.92,laid.b)*smoothstep(.35,.75,laid.r)*.55);
+    n=relief(n,side,q,how.x,vec4(.2,0.,.5,.3),how.w,wide);
+    return base;
+  }
+#endif
+  vec4 grain=textureGrad(grains,texel,right,down), broad=id==IVORY ? vec4(0.) : textureGrad(grains,texel*.37+.3,right*.37,down*.37);
   if (id==VERDE) {
     // Serpentine: dark cloud on cloud, and pale veins at two scales that break and join.
     base*=.55+.95*broad.r*(.6+.4*grain.g);

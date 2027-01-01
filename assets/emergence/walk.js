@@ -541,7 +541,12 @@ void main() {
   // Snap the grain to 11 mm texels, but filter it by the smooth coordinate: derivatives of
   // the snapped one are zero or huge, which turned every distant floor to static.
   vec2 texel=floor(p*88.)/88.*.21, right=dFdx(p)*.21, down=dFdy(p)*.21;
+#if STONE
+  // The library's stones read their own.
+  vec4 grain=material<256 ? textureGrad(grains,texel,right,down) : vec4(0.);
+#else
   vec4 grain=textureGrad(grains,texel,right,down);
+#endif
   float wide=sqrt(max(dot(right,right),dot(down,down)))/.21;
   vec3 base=palette[material<256 ? material : 0];
   float glow=0.;
