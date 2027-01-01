@@ -1,8 +1,7 @@
 # The Museum of Emergence: architecture, second edition
 
-Status (1 January 2027): proposed, waiting for the owner's yes. It revises the masterplan in #302 and replaces it once approved.
-Nothing in it is built except where it says so. **Decided by the owner:** the building reaches as far as the threshold of each
-world. Everything else is the agent's proposal.
+Status: approved by the owner on 1 January 2027. It replaces the masterplan in #302. Nothing in it is built except where it says so.
+The Tide hall's doorway has [its own plan](2027-01-01-museum-doorway-tide-plan.md).
 
 ## What it is for
 
