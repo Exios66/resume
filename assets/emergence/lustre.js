@@ -31,7 +31,7 @@ export function seeds(count = 233) {
 }
 
 export function lustreMesh() {
-  const kit = jeweller([lustre.x,lustre.y,lustre.top],crystal), { data, stone, tube, turned, strand } = kit;
+  const kit = jeweller([lustre.x,lustre.y,lustre.top],crystal,lustre.size), { data, stone, tube, turned, strand } = kit;
   // The rose on the beam, and the chain.
   turned([0,0],[[.135,0],[.135,-.03],[.115,-.045],[.10,-.075],[.045,-.10],[.03,-.13],[0,-.135]],24,gilt);
   for (let i=0;i<11;i++) {
@@ -41,31 +41,33 @@ export function lustreMesh() {
   stem(kit);
   // The crown: a gilded band, and ten plumes that curl out from it, each with a drop.
   banded(kit,crown.r,crown.z-.055,crown.z+.035,20);
+  for (let k=0;k<20;k++) leaf(kit,k*tau/20,crown.r+.012,crown.z+.03,k%2 ? .15 : .25,k%2 ? .036 : .050);
   for (let k=0;k<10;k++) {
-    const a = k*tau/10, curl = Array.from({ length:13 },(_,i) => { const t = i/12, b = t*t*4.1; return round(crown.r+.07*t+.055*(1-cos(b)),a,crown.z+.17*t+.045*sin(b)); });
-    tube(curl,t => .013-.008*t,6,gilt); tube([round(.05,a,crown.z-.02),round(crown.r-.01,a,crown.z-.015)],.008,5,gilt);
-    const [x,y,z] = curl.at(-1);
-    stone([x,y,z-.040],.013,.075,6,.25,k);
+    const a = k*tau/10;
+    tube([round(.05,a,crown.z-.02),round(crown.r-.01,a,crown.z-.015)],.008,5,gilt);
+    const [x,y] = round(crown.r+.14,a,0);
+    stone([x,y,crown.z+.13],.015,.085,6,.25,k);
   }
   for (const arm of arms) branch(kit,arm);
   // The hoop that the bowl hangs from, with a band of gilt between two wires and a fringe of prisms.
   banded(kit,hoop.r,hoop.z-.050,hoop.z+.050,40);
+  for (let k=0;k<30;k++) leaf(kit,k*tau/30,hoop.r+.010,hoop.z+.05,k%3 ? .075 : .13,k%3 ? .030 : .042);
   for (let k=0;k<55;k++) {
     const [x,y] = round(hoop.r+.016,(k+.5)*tau/55,0), long = k%2 ? .085 : .125;
     stone([x,y,hoop.z-.066-long*.22],.0125,long,6,.22,k);
   }
   // Strings of crystal fall from the crown to the hoop, close at first and then wide, like a tent.
-  for (let k=0;k<34;k++) {
-    const a = (k+.5)*tau/34, from = crown.z-.045, drop = from-hoop.z-.04;
-    strand(t => round(crown.r-.01+(hoop.r-crown.r)*t**2.3,a,from-drop*(1-(1-t)**1.25)),27,t => .0135+.0075*t);
+  for (let k=0;k<40;k++) {
+    const a = (k+.5)*tau/40, from = crown.z-.045, drop = from-hoop.z-.04;
+    strand(t => round(crown.r-.01+(hoop.r-crown.r)*t**2.3,a,from-drop*(1-(1-t)**1.25)),23,t => .0155+.0090*t);
   }
   garlands(kit);
   // The bowl.
-  seeds().forEach(([x,y,z],i) => { const t = hypot(x,y)/bowl.r; stone([x,y,z],.027-.005*t,.075+.02*(1-t),6,.36,i*.7); });
+  seeds().forEach(([x,y,z],i) => { const t = hypot(x,y)/bowl.r; stone([x,y,z],.032-.005*t,.085+.02*(1-t),6,.36,i*.7); });
   // Under it a gilded cone, and the last drop.
   const foot = bowl.z-bowl.deep;
   turned([0,0],[[0,foot-.145],[.030,foot-.135],[.045,foot-.110],[.030,foot-.085],[.060,foot-.065],[.080,foot-.035],[.050,foot-.010],[0,foot]],16,gilt);
-  const end = lustre.tip-lustre.top, high = foot-.14-end;
+  const end = (lustre.tip-lustre.top)/lustre.size, high = foot-.14-end;
   stone([0,0,end+high*.66],.058,high,10,.34);
   return new Float32Array(data);
 }
@@ -89,8 +91,8 @@ function stem({ turned, stone }) {
 function branch({ turned, tube, stone }, { r, z, a }) {
   const big = r>.7, k = big ? 1 : .8, c = cos(a), s = sin(a), out = (u, h) => [u*c,u*s,h], [x,y] = out(r,0);
   const P = [[.06,z-.02],[r*.34,z-.44*k],[r*1.06,z-.50*k],[r,z-.05]], at = t => { const q = 1-t, w = [q*q*q,3*q*q*t,3*q*t*t,t*t*t]; return [0,1].map(i => P.reduce((sum,p,j) => sum+w[j]*p[i],0)); };
-  tube(Array.from({ length:19 },(_,i) => out(...at(i/18))),t => (.020-.009*t)*(big ? 1 : .85),7,gilt);
-  const curl = (from, size, way) => { const [u,h] = at(from); tube(Array.from({ length:22 },(_,i) => { const t = i/21, b = t*6.6, q = size*(1-.82*t); return out(u+way*(size-q*cos(b)),h+q*sin(b)+size*.3*t); }),t => .0115-.006*t,5,gilt); };
+  tube(Array.from({ length:15 },(_,i) => out(...at(i/14))),t => (.020-.009*t)*(big ? 1 : .85),7,gilt);
+  const curl = (from, size, way) => { const [u,h] = at(from); tube(Array.from({ length:18 },(_,i) => { const t = i/17, b = t*6.6, q = size*(1-.82*t); return out(u+way*(size-q*cos(b)),h+q*sin(b)+size*.3*t); }),t => .0115-.006*t,5,gilt); };
   curl(.30,.085*k,1); curl(.62,.060*k,-1);
   // Leaves of gilt where it leaves the stem and where it turns.
   for (const t of [.12,.46,.80]) { const [u,h] = at(t); turned(out(u,h),[[0,h-.022],[.024*k,h-.008],[.024*k,h+.008],[0,h+.022]],8,gilt); }
@@ -128,6 +130,17 @@ function garlands({ strand, stone }) {
   }
 }
 
+// A gilded acanthus leaf: it stands on its foot and rolls outward to its tip, with a groove down its middle and notches along its
+// edges. a: the way it faces. r, z: where its foot is. high, wide: its size.
+function leaf({ sheet }, a, r, z, high, wide) {
+  const steps = 8, across = [-1,-.5,0,.5,1];
+  const rows = Array.from({ length:steps+1 },(_,i) => {
+    const t = i/steps, b = t*t*3.4, u = r+high*(.06*t+.17*(1-cos(b))), h = z+high*(.80*t+.17*sin(b)), w = wide*(.55+.45*sin(PI*min(1,.15+.95*t)))*(1-.9*t**6)*(i%2 ? 1.14 : .88);
+    return across.map(s => { const out = u+wide*(.55*s*s-.16*(1-abs(s))); return [out*cos(a)-w*s*sin(a),out*sin(a)+w*s*cos(a),h-wide*.5*s*s*t]; });
+  });
+  sheet(rows,gilt,[0,0,z-high]);
+}
+
 // --- Its light and its look ---
 // shared and lens: what every program of the entrance begins with, and how it turns a place into a point of the picture (facade.js).
 export const lustreSources = (shared, lens) => [`${shared}
@@ -142,7 +155,7 @@ in vec3 world, facing;
 flat in vec3 cut;
 flat in int kind;
 out vec4 color;
-const vec3 middle=vec3(${[lustre.x,lustre.y,lustre.top+tiers[1].z].map(v => v.toFixed(3)).join(",")});
+const vec3 middle=vec3(${[lustre.x,lustre.y,lustre.top+lustre.size*tiers[1].z].map(v => v.toFixed(3)).join(",")});
 // What stands in a direction from it: coffers overhead, pale stone and the lit doors to the north, the night beyond the columns to the
 // south, and the floor.
 vec3 about(vec3 d) {
@@ -166,7 +179,7 @@ void main() {
   float near=.55+.45*exp(-3.*abs(world.z-middle.z));
   if (kind==0) {
     vec3 gold=vec3(1.,.735,.36);
-    rgb=gold*(about(R)*1.05+vec3(1.,.86,.64)*candles(R)*.80+.10*near)+vec3(1.,.90,.70)*.20*pow(edge,4.);
+    rgb=gold*(about(R)*1.10+vec3(1.,.86,.64)*candles(R)*.90+vec3(.40,.35,.30)*near)+vec3(1.,.90,.70)*.20*pow(edge,4.);
     glow=.05+.16*candles(R);
   } else if (kind==1) {
     // A ray bends in at this facet and out at another, whose tilt is guessed from this one's. Blue bends more than red.
@@ -174,7 +187,7 @@ void main() {
     vec3 seen=vec3(about(normalize(into-split)).r,about(into).g,about(normalize(into+split)).b);
     float inner=max(candles(away),candles(into)), fresnel=.06+.94*pow(edge,5.);
     vec3 fire=vec3(pow(max(0.,dot(away,normalize(vec3(.30,.42,.86)))),18.),pow(max(0.,dot(away,normalize(vec3(.34,.40,.85)))),18.),pow(max(0.,dot(away,normalize(vec3(.38,.38,.84)))),18.));
-    rgb=mix(vec3(dot(seen,vec3(.32,.48,.20))),seen,.55)*.58+vec3(.20,.175,.15)*near+mix(vec3(1.),about(R),.5)*fresnel*.7+vec3(1.,.88,.68)*inner*.70+fire*1.1;
+    rgb=mix(vec3(dot(seen,vec3(.32,.48,.20))),seen,.55)*.70+vec3(.30,.268,.225)*near+mix(vec3(1.),about(R),.5)*fresnel*.8+vec3(1.,.90,.72)*inner*.95+fire*1.5;
     glow=.04+.40*min(1.,inner*.6+fire.g);
   } else if (kind==4) {
     // Green marble, polished: dark cloud, and a pale vein where two of them meet.

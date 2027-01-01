@@ -354,7 +354,7 @@ export const facadePass = ({ light, hall, sky }) => gl => {
   gl.bindVertexArray(jewels);
   buffer(cutting);
   [[4,0],[3,16]].forEach(([size,from],k) => { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k,size,gl.FLOAT,false,28,from); });
-  const { lustre } = plan, halos = [...plan.halos(),...candles().map(([x,y,z]) => [lustre.x+x,lustre.y+y,lustre.top+z,.34,1,.74,.42])];
+  const { lustre } = plan, halos = [...plan.halos(),...candles().map(([x,y,z]) => [lustre.x+lustre.size*x,lustre.y+lustre.size*y,lustre.top+lustre.size*z,.38,1,.74,.42])];
   gl.bindVertexArray(lights);
   buffer(new Float32Array(halos.flat()));
   [[4,0],[3,16]].forEach(([size,from],k) => { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k,size,gl.FLOAT,false,28,from); gl.vertexAttribDivisor(k,1); });

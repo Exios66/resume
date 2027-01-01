@@ -10,8 +10,8 @@ test("the chandelier hangs from the portico's middle beam, in line with the lant
   const { lustre, podium, lamps, columns } = await load("portico"), { lustreMesh } = await load("lustre"), all = corners(lustreMesh());
   const low = all.reduce((a,p) => min(a,p[2]),99), high = all.reduce((a,p) => max(a,p[2]),0), wide = all.reduce((a,p) => max(a,hypot(p[0]-lustre.x,p[1]-lustre.y)),0);
   assert.ok(abs(high-lustre.top) < .001 && abs(low-lustre.tip) < .001,low+" to "+high);
-  assert.ok(low > podium+4.5,"nobody under it can reach it: "+(low-podium).toFixed(2)+" m");
-  assert.ok(wide < 1.25,wide+" m");
+  assert.ok(low > podium+4.3,"nobody under it can reach it: "+(low-podium).toFixed(2)+" m");
+  assert.ok(wide < 1.4,wide+" m");
   for (const [x,y] of columns) assert.ok(hypot(x-lustre.x,y-lustre.y) > wide+.7,"a column at "+x+", "+y);
   // The lanterns' own lamps hang in the same row, and there is light in the middle of it.
   const row = lamps().filter(({ at }) => at[1]===7 && at[2]>7);

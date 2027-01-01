@@ -3,10 +3,10 @@
 import { cross, dot, unit, sub, add, mul } from "./mesh.js";
 const { cos, sin, PI, hypot } = Math, tau = 2*PI;
 
-// at: where the middle of the piece is. cut: the number of the material that stones are cut from.
-export function jeweller(at, cut) {
+// at: where the middle of the piece is. cut: the number of the material that stones are cut from. size: how large it is made.
+export function jeweller(at, cut, size = 1) {
   const data = [];
-  const put = (p,m,n) => data.push(p[0]+at[0],p[1]+at[1],p[2]+at[2],m,...n);
+  const put = (p,m,n) => data.push(p[0]*size+at[0],p[1]*size+at[1],p[2]*size+at[2],m,...n);
   // A flat facet, facing away from the middle of its piece.
   function facet(a,b,c,m,middle) {
     let n = unit(cross(sub(b,a),sub(c,a)));
@@ -41,5 +41,13 @@ export function jeweller(at, cut) {
   function strand(path,count,size) {
     for (let i=0;i<count;i++) { const t = (i+.5)/count, r = size(t); stone(path(t),r,r*2.5,5,.5,i*1.3); }
   }
-  return { data, facet, stone, tube, turned, strand };
+  // A beaten sheet: rows of points, lit as smooth. Its light side is the one that faces away from a point behind it.
+  function sheet(rows,m,behind) {
+    const lean = rows.map((row,i) => row.map((p,j) => {
+      const n = unit(cross(sub(rows[Math.min(rows.length-1,i+1)][j],rows[Math.max(0,i-1)][j]),sub(row[Math.min(row.length-1,j+1)],row[Math.max(0,j-1)])));
+      return dot(n,sub(p,behind))<0 ? mul(n,-1) : n;
+    }));
+    for (let i=1;i<rows.length;i++) for (let j=1;j<rows[i].length;j++) for (const [a,b] of [[i-1,j-1],[i-1,j],[i,j],[i-1,j-1],[i,j],[i,j-1]]) put(rows[a][b],m,lean[a][b]);
+  }
+  return { data, facet, stone, tube, turned, strand, sheet };
 }
