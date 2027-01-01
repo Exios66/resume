@@ -54,7 +54,7 @@ export const routes = {
   11:"The console stands before the star projector in the middle. Benches along the wall look up at the dome. The door behind leads back to the gallery.",
   12:"A long hall leads north, with mirrors and benches on both sides. A wooden figure stands at its end before two tall mirrors. The door behind leads back to the gallery.",
   13:"The lift stands in the middle of a round brick vault. From the left, the halls being built are Loss Ledger, the Telematics Risk Model, LLM Island and The Mandalay Bay.",
-  [entrance]:"The court lies south of the museum, between two long pools. Fourteen steps lead north to the portico, and bronze doors open into the hall."
+  [entrance]:"The court lies south of the museum, between two long pools. Sixteen round stones in the path each show a pattern from one of the rooms inside. Fourteen steps lead north to the portico, and bronze doors open into the hall."
 };
 
 // How far a visitor may walk in each of the first six: either side of the middle, and north of it.

@@ -96,3 +96,25 @@ test("the five rings are as wide as what the five fifths of drivers pay", async 
   const { collar } = await museum("foundations"), { tiers } = await museum("undercroft");
   tiers.forEach((tier,i) => near(collar(i)/collar(0),Number(tier.slice(1))/.7,1e-9,tier));
 });
+
+test("what is drawn only when its ground is in view stands wholly on that ground", async () => {
+  // cellar.js leaves out a part when this box is outside the view, so nothing of the part may reach out of it.
+  const { reaches, cellarParts } = await museum("cellar"), { pieces, closed } = await museum("worksites"), { cellar, arch } = await museum("undercroft"), inner = cellar.wall+arch.thick;
+  const holds = async (name, build, out = 0) => {
+    const [half,from,to] = reaches[name];
+    for (const tri of await built(build)) for (const [x,y] of tri.slice(0,3)) assert.ok(abs(x) <= half+1e-6 && y+out >= from-1e-6 && y+out <= to+1e-6,name+" reaches "+[x,y+out]);
+  };
+  await holds("slice",cellarParts.slice); await holds("post",cellarParts.post); await holds("works",closed,cellar.wall);
+  for (let k=0;k<4;k++) { await holds("front",cellarParts.front(k)); await holds("works",pieces[k],inner); }
+});
+
+test("each material of the lower level is drawn by one of its three programs, and that program knows it", async () => {
+  const { partOf, cellarSources } = await museum("cellar"), { stuff, pieces, closed } = await museum("worksites"), { cellarParts } = await museum("cellar");
+  const used = new Set(); for (const build of [...pieces,closed,cellarParts.slice,cellarParts.post,...[0,1,2,3].map(cellarParts.front)]) for (const tri of await built(build)) used.add(tri[3]);
+  assert.ok(used.size > 25);
+  for (const w of used) {
+    const part = partOf(w); assert.ok([0,1,2].includes(part)); if (w >= 64) { assert.equal(part,1); continue; }
+    const source = cellarSources[part][1], own = part===2 ? source.slice(source.indexOf("#elif PART==2"),source.indexOf("#else",source.indexOf("#elif PART==2"))) : source.slice(source.indexOf("#else",source.indexOf("#elif PART==2")));
+    assert.ok(own.includes("m=="+w+")"),"no program draws "+(Object.keys(stuff).find(name => stuff[name]===w) ?? w));
+  }
+});
