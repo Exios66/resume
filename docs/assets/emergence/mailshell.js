@@ -1,4 +1,4 @@
-import{banner as f}from"./mailscreen.js?v=db165a7478";import{outline as y}from"./blockletters.js?v=ae678e7dc5";import{kinds as g,wall as k}from"./mailroom.js?v=1a5439c3b1";import{sorters as C}from"./mailpieces.js?v=fa3cee038c";import{cases as S}from"./cases.js?v=845240b6ef";const L=`
+import{banner as f}from"./mailscreen.js?v=f9a719e720";import{outline as y}from"./blockletters.js?v=ae678e7dc5";import{kinds as g,wall as k}from"./mailroom.js?v=6179922e32";import{sorters as C}from"./mailpieces.js?v=ee796222fb";import{cases as S}from"./cases.js?v=845240b6ef";const L=`
 .terminal.mail {
   --fg: #d8d4ce; --fg-dim: #989590; --rule: #1d2530; --soft: #0e1217; --tube: #ffb86c; --bright: #ffd09b; --halo: #ffb86c59;
   --gold: var(--tube); --rose: var(--tube); --violet: #4ade80; --green: #4ade80; --cyan: #67e8f9; --red: #ff7b72;

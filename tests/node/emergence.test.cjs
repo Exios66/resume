@@ -756,7 +756,9 @@ test("the garden crossings join all three paths without letting visitors enter t
     for (let i=-45;i<=75;i++) assert.ok(gardenPath(x,i/10));
   for (const x of [-3.35,3.35])
     for (const y of [-1.5,4.5]) assert.ok(!gardenPath(x,y));
-  for (const [x,y] of [[0,22.7],[0,-6],[7.1,1.5],[-7.1,1.5]]) assert.ok(!gardenPath(x,y));
+  for (const [x,y] of [[0,22.7],[1,-6],[-1,-6],[0,-8.7],[7.1,1.5],[-7.1,1.5]]) assert.ok(!gardenPath(x,y));
+  // South of the walk there is the doorway's passage, and nothing else.
+  const { inPassage } = await import("../../assets/emergence/threshold.js");
   // The walk's chart draws the paths from these bounds, so it shows exactly where a visitor can stand.
   const { gardenChart } = await import("../../assets/emergence/rooms.js");
   const rects = gardenChart();
@@ -765,8 +767,8 @@ test("the garden crossings join all three paths without letting visitors enter t
   // The pavilion's two front posts stand on the terrace and a stone of the cascade juts over the shore path: a visitor
   // goes round them, and nowhere else is barred.
   const post = (x,y) => Math.hypot(Math.abs(x)-1.95,y-20.7)<=.4 || Math.hypot(x-4.9,y-19.1)<=.4;
-  for (let x=-7.53; x<7.6; x+=.05) for (let y=-6.53; y<23.6; y+=.05)
-    assert.equal(charted(x,y) && !post(x,y), gardenPath(x,y), `x=${x.toFixed(2)} y=${y.toFixed(2)}`);
+  for (let x=-7.53; x<7.6; x+=.05) for (let y=-9.53; y<23.6; y+=.05)
+    assert.equal(charted(x,y) && !post(x,y) || inPassage(7,x,y), gardenPath(x,y), `x=${x.toFixed(2)} y=${y.toFixed(2)}`);
   assert.ok(!gardenPath(1.95,20.7) && !gardenPath(-1.95,20.7));
   assert.ok(!charted(3,8.3) && !gardenPath(3,8.3));
   // From the entrance a visitor can walk the bridge, the terrace and both wisteria tunnels round again.
@@ -991,7 +993,7 @@ test("the sorting hall holds one pigeonhole for each document the case study cou
   assert.ok(posted(0, 8).some(v => v > 0), "a hole lights as its letter goes in");
   // A visitor can go round the tree and along the wall, but not through the tree, the desk or the wall.
   for (const [x, y] of [[0, -4.4], [-1.7, 1.4], [0, 3.4], [0, 7.2], [-5.8, 1.4], [5.8, 3]]) assert.ok(mailroomPath(x, y), `${x}, ${y}`);
-  for (const [x, y] of [[0, 1.4], desk, [0, 7.8], [-6.4, -3], [0, -6]]) assert.ok(!mailroomPath(x, y), `${x}, ${y}`);
+  for (const [x, y] of [[0, 1.4], desk, [0, 7.8], [-6.4, -3], [1, -6], [-1, -6], [0, -8.7]]) assert.ok(!mailroomPath(x, y), `${x}, ${y}`);
 });
 
 test("the hall's seven exhibits are met in order, and each is stood before from open floor", async () => {
@@ -1320,7 +1322,7 @@ test("nobody walks through the desk chair, the ant's step or the cascade's stone
     for (const [i,j] of queue) for (const [a,b] of [[i+1,j],[i-1,j],[i,j+1],[i,j-1]])
       if (!seen.has(key(a,b)) && path(a/10,b/10)) { seen.add(key(a,b)); queue.push([a,b]); }
     let floor=0;
-    for (let i=-80;i<=80;i++) for (let j=-60;j<=260;j++) if (path(i/10,j/10)) floor++;
+    for (let i=-80;i<=80;i++) for (let j=-90;j<=260;j++) if (path(i/10,j/10)) floor++;
     assert.equal(seen.size,floor);
   }
 });
@@ -1336,7 +1338,7 @@ test("nobody can stand inside the pavilion's columns, and the way in and round s
   for (const [i,j] of queue) for (const [a,b] of [[i+1,j],[i-1,j],[i,j+1],[i,j-1]])
     if (!seen.has(key(a,b)) && roomPath(4,a*step,b*step)) { seen.add(key(a,b)); queue.push([a,b]); }
   let floor=0;
-  for (let i=-30;i<=30;i++) for (let j=-59;j<=10;j++) if (roomPath(4,i*step,j*step)) floor++;
+  for (let i=-30;i<=30;i++) for (let j=-90;j<=10;j++) if (roomPath(4,i*step,j*step)) floor++;
   assert.equal(seen.size,floor);
   // The other rooms keep their plain floors.
   for (const room of [0,1,2,3,5]) assert.equal(roomPath(room,0,0),true);
