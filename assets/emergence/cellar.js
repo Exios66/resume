@@ -55,6 +55,8 @@ const front = k => kit => {
     quad([v,inner,max(0,openingAt(v))],[u,inner,max(0,openingAt(u))],[u,inner,z],[v,inner,y],m.brick);
   });
 }
+// The ground that each part which is not always drawn stands on, as half its breadth and how far out it begins and ends.
+export const reaches = { post:[1.3,.9,pier+.9], slice:[half(inner+bay.deep)+.2,0,inner+bay.deep+.2], front:[2.95,field.from-.1,inner+bay.deep+.1], works:[bay.half+.3,A-.5,inner+bay.deep+.1] };
 // A pier where two walls meet, the rib that springs from it, its lamp, and the line of brass that runs from it to the lift.
 function post(kit) {
   const { quad } = kit, own = joiner(kit), w = .60, r = pier;
@@ -151,7 +153,11 @@ void main() {
 }`,`#version 300 es
 precision mediump float;
 void main() {}`];
-const solid = [`#version 300 es
+// It is drawn in three parts, each with a program of its own: what stands about, the dressed and the rough stone, and the brick with
+// the paving. A card that works through every branch of a program then pays only for the part it draws. What stands in front comes first.
+const things_ = 0, stones_ = 1, brick_ = 2, plain = [m.brick,m.vault,m.barrel,m.stone,m.paving,m.screed];
+export const partOf = w => w >= 64 ? stones_ : plain.includes(w) ? brick_ : things_;
+const solid = part => [`#version 300 es
 ${seen}
 ${setting}
 out vec3 world;
@@ -165,6 +171,7 @@ void main() {
   facing=normal.xyz;
   gl_Position=seen(world);
 }`,`#version 300 es
+#define PART ${part}
 #define SMOOTH_GRAIN
 #define NO_GRILLE
 #define hall -2
@@ -235,6 +242,7 @@ void main() {
   float metal=0., gloss=0., sharp=30., glow=0., wrap=0., up=0.;
   vec3 base=vec3(.4), own=vec3(0.);
   float wide=max(length(fwidth(at.xy)),fwidth(at.z));
+#if PART==1
   if (m>=256) {
     int id=(m-256)&15;
     base=quarried(id,(m-256)>>4,q,flatN,wide,n);
@@ -243,13 +251,14 @@ void main() {
     // A metal that lies in the floor has only the dark vault to mirror, so it shows more of its own colour.
     metal=metals[id] ? mix(.85,.58,smoothstep(.7,.95,n.z)) : 0.; sharp=finishes[id].y; gloss=metals[id] ? 0. : finishes[id].z*.9;
   }
-  else if (m>=64) {
+  else {
     // Ivory as it was broken from the rock: the grain stands out in lumps and chisel marks.
     vec2 at_=q+float(m)*.37; vec4 broad=texture(grains,at_*.31), fine=texture(grains,at_*1.7);
     base=vec3(.690,.585,.460)*(.62+.50*broad.r+.22*fine.r)*(1.-.30*smoothstep(.62,.9,fine.b));
     n=relief(n,flatN,at_,1.15,vec4(.7,.5,.3,0.),1.05,wide);
   }
-  else if (m==${m.brick}) { base=bricks(q,up); }
+#elif PART==2
+  if (m==${m.brick}) { base=bricks(q,up); }
   else if (m==${m.vault}) { float a=acos(clamp((at.y-${number(well)})/${number(A-well)},0.,1.)); base=bricks(vec2(at.x+.05,a*${number((A-well+crown-spring)/2*1.12)}),up); }
   else if (m==${m.barrel}) { base=bricks(vec2(at.y,atan(at.x,at.z-(${number(bay.spring+bay.rise-(bay.half**2+bay.rise**2)/(2*bay.rise))}))*${number((bay.half**2+bay.rise**2)/(2*bay.rise))}),up); }
   else if (m==${m.stone}) { base=vec3(.560,.515,.450)*(.84+.24*cloudy(q*5.)+.10*noise(q*46.)); base*=1.-.10*smoothstep(.62,.80,noise(q*vec2(9.,21.)+5.)); gloss=.05; }
@@ -261,11 +270,14 @@ void main() {
     vec2 off=min(f,1.-f)*size;
     bool whole=world.y>0. && abs(at.x)<${number(field.half+.06)} && at.y>${number(field.from-.05)} && at.y<${number(field.to+.05)};
     float a=whole ? .5 : hash(abs(id+vec2(.5*mod(row,2.),0.))*vec2(1.,3.)+3.), line=whole ? 0. : (1.-smoothstep(.0022,.0022+max(wide,.0012),min(off.x,off.y)))*min(1.,.006/wide);
-    base=quarried(SLATE,whole ? 2 : int(a*9.99),at.xy,flatN,wide,n)*vec3(1.55,1.50,1.62)*(.86+.28*a);
+    // Each from another part of the quarry: cloud on cloud, and a pale vein here and there.
+    vec2 cut=at.xy+a*vec2(37.1,19.3); vec4 broad=texture(grains,cut*.078+.3), fine_=texture(grains,cut*.21);
+    base=mix(grounds[SLATE]*(.62+.62*broad.r+.18*fine_.b),veins[SLATE],clamp(broad.a*.8+fine_.a*.30*broad.g,0.,1.)*.5)*vec3(1.55,1.50,1.62)*(.86+.28*a);
     base*=1.-.55*line; gloss=.55; sharp=60.;
   }
   else if (m==${m.screed}) { base=vec3(.345,.325,.300)*(.74+.40*cloudy(at.xy*1.7)+.12*noise(at.xy*38.)); base*=1.-.16*smoothstep(.55,.75,noise(at.xy*vec2(1.3,5.)+2.)); }
-  else if (m==${m.asphalt}) { base=vec3(.095,.097,.108)*(.78+.5*noise(at.xy*95.))*(.85+.3*cloudy(at.xy*2.)); }
+#else
+  if (m==${m.asphalt}) { base=vec3(.095,.097,.108)*(.78+.5*noise(at.xy*95.))*(.85+.3*cloudy(at.xy*2.)); }
   else if (m==${m.brass}) { base=vec3(.80,.62,.36); metal=.85; }
   else if (m==${m.inlay}) { base=vec3(.86,.58,.235)*(.84+.30*cloudy(q*7.)); gloss=.50; sharp=44.; }
   else if (m==${m.wire}) { base=vec3(.95,.70,.38); metal=.55; wrap=.5; own=vec3(.20,.13,.06); }
@@ -302,6 +314,7 @@ void main() {
   }
   else if (m==${m.dark}) { base=vec3(.185,.195,.225); gloss=.95; sharp=60.; }
   else if (m==${m.spent}) { base=vec3(.330,.325,.330); gloss=.9; sharp=60.; }
+#endif
   float ndv=max(0.,dot(n,view)), graze=pow(1.-min(1.,ndv),4.);
   // The light that comes from everywhere: least in the bays, in the corners and high in the shaft.
   float inside=smoothstep(${number(A-.1)},${number(A+1.1)},at.y), open=1.;
@@ -313,22 +326,24 @@ void main() {
   vec3 light=mix(vec3(.310,.262,.252),vec3(.400,.368,.410),n.z*.5+.5)*mix(1.,.60,inside)*open;
   // Whole slices are lit where they stand, so the lamps are weighed in the room's measure.
   vec3 N=vec3(n.xy*mat2(place.x,place.y,-place.y,place.x),n.z), V=vec3(view.xy*mat2(place.x,place.y,-place.y,place.x),view.z), shine=vec3(0.);
+  // Brick, cloth and rough stone give nothing back, and nothing is worked out for it.
+  bool bright=gloss>0. || metal>0.;
   for (int i=-2;i<3;i++) {
     float a=float(i)*${number(PI/4)};
     vec3 d=vec3(sin(a)*${number(pier-.20)},cos(a)*${number(pier-.20)},2.50)-world; float f=dot(d,d); d*=inversesqrt(f);
     float k=1./(.42+f)*mix(1.,.10,inside);
     light+=vec3(1.,.69,.39)*k*2.05*max(0.,(dot(N,d)+wrap)/(1.+wrap)+.10);
-    shine+=vec3(1.,.72,.44)*k*1.4*pow(max(0.,dot(N,normalize(d+V))),sharp);
+    if (bright) shine+=vec3(1.,.72,.44)*k*1.4*pow(max(0.,dot(N,normalize(d+V))),sharp);
   }
-  { vec3 d=vec3(0.,0.,cab+2.15)-world; float f=dot(d,d); d*=inversesqrt(f); float k=smoothstep(-.35,.15,d.z+.55)/(.5+f)*(1.-inside); light+=vec3(1.,.76,.48)*k*1.9*max(0.,dot(N,d)*.8+.2); shine+=vec3(1.,.76,.48)*k*.8*pow(max(0.,dot(N,normalize(d+V))),sharp); }
-  if (site>=0) {
+  { vec3 d=vec3(0.,0.,cab+2.15)-world; float f=dot(d,d); d*=inversesqrt(f); float k=smoothstep(-.35,.15,d.z+.55)/(.5+f)*(1.-inside); light+=vec3(1.,.76,.48)*k*1.9*max(0.,dot(N,d)*.8+.2); if (bright) shine+=vec3(1.,.76,.48)*k*.8*pow(max(0.,dot(N,normalize(d+V))),sharp); }
+  if (site>=0 && at.y>${number(A-.1)}) {
     vec3 d=lamp-at; float f=dot(d,d); d*=inversesqrt(f);
     vec3 beam=inBeam(at+n*.012);
     float k=beam.z>near ? (1.-smoothstep(.45,1.,length(beam.xy)))/(.62+f)*step(${number(A-.02)},at.y) : 0.;
     if (k>.001) {
       k*=shaded(beam);
       light+=vec3(1.,.86,.66)*k*8.2*max(0.,(dot(n,d)+wrap)/(1.+wrap));
-      shine+=vec3(1.,.90,.74)*k*4.2*pow(max(0.,dot(n,normalize(d+view))),sharp);
+      if (bright) shine+=vec3(1.,.90,.74)*k*4.2*pow(max(0.,dot(n,normalize(d+view))),sharp);
     }
     // The lamp's light comes back off the floor and the walls of its bay.
     light+=vec3(.36,.29,.22)*inside*(.55+.45*max(0.,-n.z))*1.05*open;
@@ -346,15 +361,19 @@ void main() {
   vec3 rgb=base*light*(1.-metal)+own*light;
   vec3 r=reflect(-view,n);
   if (metal>0.) rgb+=base*given(r)*metal*mix(.75,1.15,open)+base*shine*.9;
-  rgb+=(given(r)*(.05+.75*graze)*.7+shine)*gloss*mix(.6,1.,open);
+  if (gloss>0.) rgb+=(given(r)*(.05+.75*graze)*.7+shine)*gloss*mix(.6,1.,open);
+#if PART==0
   if (m==${m.glow}) { float face=pow(ndv,.7); rgb=mix(vec3(1.,.62,.27),vec3(1.,.93,.76),face)*1.02; glow=.55*face; }
   // The lamps on the barriers glow and sink, each in its own time. Round the casino's sign the light runs along the bulbs.
   if (m==${m.bulb}) { float face=pow(ndv,.6), beat=at.y>${number(inner+1.8)} ? .5+.5*sin(clockTime*2.1-at.x*3.4+at.z*2.) : .5+.5*sin(clockTime*1.5+float(site)*1.9); rgb=mix(vec3(.98,.45,.12),vec3(1.,.90,.64),face)*mix(.62,1.,beat); glow=.42*face*mix(.35,1.,beat); }
   if (m==${m.pink}) { rgb=mix(vec3(1.,.12,.42),vec3(1.,.80,.88),pow(ndv,2.2)); glow=.62*(.93+.07*sin(clockTime*2.7)); }
   if (m==${m.cyan}) { rgb=mix(vec3(.05,.62,.95),vec3(.80,.98,1.),pow(ndv,2.2)); glow=.52; }
+#endif
   color=vec4(rgb,glow);
 }`];
-export const cellarSources = [solid,shade];
+// For the tests: the parts that are drawn only where they can be seen.
+export const cellarParts = { post, slice, front };
+export const cellarSources = [solid(things_),solid(stones_),solid(brick_),shade];
 
 const cross = (a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], unit = v => { const d = hypot(...v); return v.map(c => c/d); };
 // The beam of each site's lamp, in the measure of its slice.
@@ -367,18 +386,24 @@ const shadeUnit = 18, size = 2048, tiles = [[.5,.5,-.5,-.5],[.5,.5,.5,-.5],[.5,.
 export function cellarPass(gl) {
   const located = ([vertex,fragment], names) => { const program = compile(gl,vertex,fragment); return Object.fromEntries([["program",program],...names.map(name => [name,gl.getUniformLocation(program,name)])]); };
   const beam = ["lamp","lampSide","lampUp","lampWay","tile","place"];
-  const things = located(solid,[...beam,"eye","stature","lift","scale","cab","clockTime","site","fine","shadows","grains"]), casting = located(shade,beam);
+  const things = [things_,stones_,brick_].map(part => located(solid(part),[...beam,"eye","stature","lift","scale","cab","clockTime","site","fine","shadows","grains"])), casting = located(shade,beam);
   const keep = gl.getParameter(gl.ARRAY_BUFFER_BINDING);
   const body = build => {
-    const raw = meshed(build), made = gl.createVertexArray();
+    const mixed = meshed(build), raw = new Float32Array(mixed.length), made = gl.createVertexArray();
     // The cab and the hall's lift share a model; the parts that move there carry it in their material.
-    if (build===lifted) for (let i=3;i<raw.length;i+=4) { raw[i] %= 32; if (raw[i]===13) raw[i] = m.rose; if (raw[i]===5) raw[i] = m.glow; }
+    if (build===lifted) for (let i=3;i<mixed.length;i+=4) { mixed[i] %= 32; if (mixed[i]===13) mixed[i] = m.rose; if (mixed[i]===5) mixed[i] = m.glow; }
+    const runs = []; let filled = 0;
+    for (const part of [things_,stones_,brick_]) {
+      const first = filled;
+      for (let i=0;i<mixed.length;i+=12) if (partOf(Math.floor(mixed[i+3]+.5))===part) { raw.set(mixed.subarray(i,i+12),filled); filled += 12; }
+      runs.push([first/4,(filled-first)/4]);
+    }
     gl.bindVertexArray(made);
     [[raw,4,gl.FLOAT,false],[creased(raw),4,gl.BYTE,true]].forEach(([data,count,type,whole],k) => {
       gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
       gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k,count,type,whole,0,0);
     });
-    return { made, corners:raw.length/4 };
+    return { made, runs, corners:raw.length/4 };
   };
   const lifted = kit => cabin({ ...kit, ...turned(kit) });
   const parts = { slice:body(slice), fronts:sites.map((_,k) => body(front(k))), post:body(post), rear:body(rear), cage:body(cage), stands:body(kit => { stands.forEach(stand => panelStand(kit,stand)); noticeBack(kit); collarRound(kit); }), cab:body(lifted), left:body(leaf(-1)), right:body(leaf(1)), closed:body(closed) }, works = pieces.map(body);
@@ -386,10 +411,11 @@ export function cellarPass(gl) {
   gl.bindBuffer(gl.ARRAY_BUFFER,keep);
   const prints = printPass(gl,{ program:null },{ 13:boards }), panes = liftPass(gl,{ program:null },glazing());
 
-  function put(set, { made, corners }, turn = 0, inset = 0, high = 0) {
+  function put(set, { made, corners }, turn = 0, inset = 0, high = 0, [first,count] = [0,corners]) {
+    if (!count) return;
     gl.uniform4f(set.place,cos(turn),sin(turn),inset,high);
     gl.bindVertexArray(made);
-    gl.drawArrays(gl.TRIANGLES,0,corners);
+    gl.drawArrays(gl.TRIANGLES,first,count);
   }
   function aim(set, k) {
     const { from, way, side, up } = beams[k];
@@ -423,22 +449,33 @@ export function cellarPass(gl) {
   // How the lift stands: how high the cab's floor is, and how far its doors are open.
   const state = { cab:0, doors:1 };
   function opaque({ camera, zoom, lift:raise, time }, deep) {
-    gl.useProgram(things.program);
-    gl.uniform4f(things.eye,...camera.slice(0,4)); gl.uniform1f(things.stature,camera[4]); gl.uniform1f(things.lift,raise); gl.uniform2f(things.scale,...zoom);
-    gl.uniform1f(things.cab,state.cab); gl.uniform1f(things.clockTime,time); gl.uniform1i(things.fine,+deep); gl.uniform1i(things.shadows,shadeUnit); gl.uniform1i(things.grains,5);
     gl.activeTexture(gl.TEXTURE0+shadeUnit); gl.bindTexture(gl.TEXTURE_2D,shadows); gl.activeTexture(gl.TEXTURE0);
-    gl.uniform1i(things.site,-1);
-    // The view is no wider than this on either side: what is wholly behind the visitor is not drawn.
-    const angle = Math.atan2(camera[2],camera[3]), wide = Math.atan(1/zoom[0])+.55, facing = turn => cos(turn-angle) > cos(min(PI,wide+PI/8));
-    for (let k=0;k<8;k++) put(things,parts.slice,(2*k-3)*eighth);
-    for (let k=-2;k<3;k++) put(things,parts.post,k*PI/4);
-    put(things,parts.rear); put(things,parts.stands); put(things,parts.cage,0,-out); put(things,parts.cab,0,-out,state.cab);
-    const swung = state.doors*(door+.03);
-    put(things,parts.left,swung,-out); put(things,parts.right,-swung,-out);
+    // What lies wholly outside the view is not drawn. within: whether any of a turned box can be seen, from its breadth and its depth.
+    const [ex,ey,fx,fy] = camera, edge = 1/zoom[0];
+    const within = (turn, half, from, to) => {
+      const c = cos(turn), s = sin(turn), at = [[-half,from],[half,from],[half,to],[-half,to]].map(([x,y]) => { const u = x*c+y*s-ex, v = y*c-x*s-ey; return [u*fy-v*fx,u*fx+v*fy]; });
+      return at.some(([,z]) => z > 0) && at.some(([x,z]) => x < z*edge+.05) && at.some(([x,z]) => x > -z*edge-.05);
+    };
+    // What there is to draw, the nearest first, so that no light is worked out for the brick behind it: the part, its site or -1, and how
+    // it is set.
+    const swung = state.doors*(door+.03), list = [[parts.stands,-1],[parts.cage,-1,0,-out],[parts.cab,-1,0,-out,state.cab],[parts.left,-1,swung,-out],[parts.right,-1,-swung,-out]];
     sites.forEach(({ turn },k) => {
-      if (!facing(turn) && hypot(camera[0],camera[1])<A-2.6) return;
-      gl.uniform1i(things.site,k); aim(things,k);
-      put(things,parts.fronts[k],turn); put(things,parts.closed,turn,A); put(things,works[k],turn,inner);
+      if (within(turn,...reaches.works)) list.push([parts.closed,k,turn,A],[works[k],k,turn,inner]);
+      if (within(turn,...reaches.front)) list.push([parts.fronts[k],k,turn]);
+    });
+    for (let k=-2;k<3;k++) if (within(k*PI/4,...reaches.post)) list.push([parts.post,-1,k*PI/4]);
+    list.push([parts.rear,-1]);
+    for (let k=0;k<8;k++) if (within((2*k-3)*eighth,...reaches.slice)) list.push([parts.slice,-1,(2*k-3)*eighth]);
+    things.forEach((set,part) => {
+      gl.useProgram(set.program);
+      gl.uniform4f(set.eye,...camera.slice(0,4)); gl.uniform1f(set.stature,camera[4]); gl.uniform1f(set.lift,raise); gl.uniform2f(set.scale,...zoom);
+      gl.uniform1f(set.cab,state.cab); gl.uniform1f(set.clockTime,time); gl.uniform1i(set.fine,+deep); gl.uniform1i(set.shadows,shadeUnit); gl.uniform1i(set.grains,5);
+      let here;
+      for (const [body,site,...where] of list) {
+        if (!body.runs[part][1]) continue;
+        if (site!==here) { here = site; gl.uniform1i(set.site,site); if (site>=0) aim(set,site); }
+        put(set,body,where[0],where[1],where[2],body.runs[part]);
+      }
     });
   }
   return {
