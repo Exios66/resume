@@ -87,7 +87,7 @@ test("the way in leads from the court up the steps to the doors, and nowhere thr
 
 test("the lamplight's picture has a place for every corner of the entrance", async () => {
   const { entranceModel } = await museum("portico"), { count } = entranceModel(), png = fs.readFileSync(file("entrance.png"));
-  // First each corner's light, a pixel each, then three corners' share of the sky to a pixel.
-  const wide = 512, rows = Math.ceil(count/wide)+Math.ceil(Math.ceil(count/3)/wide);
+  // First each corner's light and then where it comes from, a pixel each, then three corners' share of the sky to a pixel.
+  const wide = 512, rows = 2*Math.ceil(count/wide)+Math.ceil(Math.ceil(count/3)/wide);
   assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)], [wide,rows], count+" corners do not fit their light: run scripts/build/make-entrance.mjs");
 });

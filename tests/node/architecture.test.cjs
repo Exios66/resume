@@ -25,15 +25,15 @@ test("a material keeps its number, and the library's numbers are clear of the li
   // The numbers the hall's mesh and the rooms have always used.
   for (const [i,name] of [[0,"brass"],[1,"pale stone"],[2,"lapis"],[3,"malachite"],[4,"cool light"],[5,"warm light"],[11,"water"],[24,"glass"],[36,"walnut"]]) assert.equal(palette[i].name,name);
   assert.equal(paletteSource.match(/vec3\(/g).length,37);
-  assert.deepEqual(Object.keys(library),["verde","ivory","bronze","grille"]);
+  assert.deepEqual(Object.keys(library),["verde","ivory","bronze","grille","gilt","copper","slate","glaze"]);
   const numbers = Object.keys(library).flatMap(name => Array.from({ length:10 },(_,cut) => made(name,cut)));
-  assert.equal(new Set(numbers).size,40);
+  assert.equal(new Set(numbers).size,80);
   // A vertex holds its material in 16 signed bits, and the lift marks its parts with the numbers from 32 to 255.
-  for (const n of numbers) assert(n>=256 && n<32768 && isMade(n) && (n&15)<4,n);
+  for (const n of numbers) assert(n>=256 && n<32768 && isMade(n) && (n&15)<8,n);
   assert.equal(made("ivory",12),made("ivory",2));
   assert.equal(made("ivory",-1),made("ivory",9));
   assert.throws(() => made("marble"),/No such material: marble/);
-  assert.match(librarySource,/const bool metals\[4\]=bool\[4\]\(false,false,true,true\)/);
+  assert.match(librarySource,/const bool metals\[8\]=bool\[8\]\(false,false,true,true,true,false,false,false\)/);
   const walk = readFileSync(path.join(ROOT,"assets/emergence/walk.js"),"utf8");
   assert.match(walk,/if \(material>31 && material<256\) \{ world = hoisted/);
 });

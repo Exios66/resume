@@ -18,8 +18,11 @@ const { chromium } = require("playwright");
 
 const root = path.resolve(__dirname, "../..");
 const out = path.resolve(process.argv[2] || path.join(root, "assets/emergence"));
-const types = { ".js": "text/javascript", ".webp": "image/webp", ".png": "image/png", ".json": "application/json", ".bin": "application/octet-stream" };
-const page = `<!doctype html><body class="rotunda"><select class="quality"><option value="uhd">UHD</option></select>
+const types = { ".woff2": "font/woff2", ".js": "text/javascript", ".webp": "image/webp", ".png": "image/png", ".json": "application/json", ".bin": "application/octet-stream" };
+// The words on the entrance are cut in the site's own typefaces.
+const faces = [["Newsreader", "newsreader-core"], ["Newsreader", "newsreader-latin-opsz-normal"], ["Inter", "inter-latin-wght"]].map(([name, file]) =>
+  `@font-face{font-family:${name};font-weight:200 900;src:url(/assets/fonts/${file}.woff2)}`).join("");
+const page = `<!doctype html><style>${faces}</style><body class="rotunda"><select class="quality"><option value="uhd">UHD</option></select>
 <canvas style="display:block;width:1100px;height:3840px"></canvas>`;
 
 const server = http.createServer((request, response) => {
