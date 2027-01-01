@@ -1,4 +1,4 @@
-import{towerClock as I,sortingClock as V,hourHand as H,minuteHand as W}from"./clock.js?v=7834006b44";import{acts as Y,begun as j,berth as X}from"./exhibits.js?v=17ba77bcad";import{carry as Q,tags as N}from"./airport.js?v=41571452c5";import{tank as v}from"./aquarium.js?v=0eebe71f5e";import{sea as G}from"./water.js?v=4099e10017";import{spout as K,spoutBeat as J}from"./places.js?v=2b56a22585";import{pivots as Z}from"./landmarks.js?v=8dc741919d";export const netUnit=13;const D=new WeakMap;export function begin(e,s,i){D.has(e)||D.set(e,new Map);const a=D.get(e),o=s+i;if(!a.has(o)){const c=e.createProgram(),f=[[e.VERTEX_SHADER,s],[e.FRAGMENT_SHADER,i]].map(([u,x])=>{const T=e.createShader(u);return e.shaderSource(T,x),e.compileShader(T),e.attachShader(c,T),T});e.linkProgram(c),a.set(o,{program:c,shaders:f})}return o}export function compile(e,s,i){const a=begin(e,s,i),{program:o,shaders:c}=D.get(e).get(a);if(D.get(e).delete(a),!e.getProgramParameter(o,e.LINK_STATUS))throw Error(c.map(u=>e.getShaderInfoLog(u)).find(Boolean)||e.getProgramInfoLog(o));for(const u of c)e.deleteShader(u);const f=e.getUniformLocation(o,"net");if(f){const u=e.getParameter(e.CURRENT_PROGRAM);e.useProgram(o),e.uniform1i(f,netUnit),e.useProgram(u)}return o}export function returnable(e){const s=["Framebuffer","Renderbuffer","Texture","VertexArray","Buffer","Program","Shader"].map(a=>{const o=new Set,c=e["create"+a],f=e["delete"+a];return e["create"+a]=(...u)=>{const x=c.apply(e,u);return x&&o.add(x),x},e["delete"+a]=u=>{o.delete(u),f.call(e,u)},{things:o,drop:e["delete"+a]}});function i(){if(e.isContextLost())return;let a=4;for(const{things:o,drop:c}of s)for(const f of o)a&&(a--,c(f));if(a===4)return void e.getExtension("WEBGL_lose_context")?.loseContext();e.flush(),requestAnimationFrame(i)}return()=>{e.isContextLost()||(e.bindFramebuffer(e.FRAMEBUFFER,null),e.bindVertexArray(null),e.useProgram(null),e.canvas.width=e.canvas.height=1,requestAnimationFrame(i))}}function M(e,s,i,a,o,c=e.NEAREST){const f=e.createTexture();return e.activeTexture(e.TEXTURE0+s),e.bindTexture(e.TEXTURE_2D,f),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_MIN_FILTER,c),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_MAG_FILTER,c),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_WRAP_S,e.CLAMP_TO_EDGE),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_WRAP_T,e.CLAMP_TO_EDGE),e.texStorage2D(e.TEXTURE_2D,1,i?e.DEPTH_COMPONENT24:e.RGBA8,a,o),e.framebufferTexture2D(e.FRAMEBUFFER,i?e.DEPTH_ATTACHMENT:e.COLOR_ATTACHMENT0,e.TEXTURE_2D,f,0),f}export function complete(e){const s=e.checkFramebufferStatus(e.FRAMEBUFFER)===e.FRAMEBUFFER_COMPLETE;if(e.bindFramebuffer(e.FRAMEBUFFER,null),e.activeTexture(e.TEXTURE0),!s)throw Error("Incomplete render target")}export const sunlight=`
+import{towerClock as I,sortingClock as V,hourHand as H,minuteHand as W}from"./clock.js?v=7834006b44";import{acts as Y,begun as j,berth as S}from"./exhibits.js?v=17ba77bcad";import{carry as Q,tags as X}from"./airport.js?v=41571452c5";import{tank as v}from"./aquarium.js?v=0eebe71f5e";import{sea as G}from"./water.js?v=4099e10017";import{spout as K,spoutBeat as J}from"./places.js?v=2b56a22585";import{pivots as Z}from"./landmarks.js?v=8dc741919d";export const netUnit=13;const D=new WeakMap;export function begin(e,s,i){D.has(e)||D.set(e,new Map);const o=D.get(e),a=s+i;if(!o.has(a)){const c=e.createProgram(),f=[[e.VERTEX_SHADER,s],[e.FRAGMENT_SHADER,i]].map(([u,x])=>{const T=e.createShader(u);return e.shaderSource(T,x),e.compileShader(T),e.attachShader(c,T),T});e.linkProgram(c),o.set(a,{program:c,shaders:f})}return a}export function compile(e,s,i){const o=begin(e,s,i),{program:a,shaders:c}=D.get(e).get(o);if(D.get(e).delete(o),!e.getProgramParameter(a,e.LINK_STATUS))throw Error(c.map(u=>e.getShaderInfoLog(u)).find(Boolean)||e.getProgramInfoLog(a));for(const u of c)e.deleteShader(u);const f=e.getUniformLocation(a,"net");if(f){const u=e.getParameter(e.CURRENT_PROGRAM);e.useProgram(a),e.uniform1i(f,netUnit),e.useProgram(u)}return a}export function returnable(e){const s=["Framebuffer","Renderbuffer","Texture","VertexArray","Buffer","Program","Shader"].map(o=>{const a=new Set,c=e["create"+o],f=e["delete"+o];return e["create"+o]=(...u)=>{const x=c.apply(e,u);return x&&a.add(x),x},e["delete"+o]=u=>{a.delete(u),f.call(e,u)},{things:a,drop:e["delete"+o]}});function i(){if(e.isContextLost())return;let o=4;for(const{things:a,drop:c}of s)for(const f of a)o&&(o--,c(f));if(o===4)return void e.getExtension("WEBGL_lose_context")?.loseContext();e.flush(),requestAnimationFrame(i)}return()=>{e.isContextLost()||(e.bindFramebuffer(e.FRAMEBUFFER,null),e.bindVertexArray(null),e.useProgram(null),e.canvas.width=e.canvas.height=1,requestAnimationFrame(i))}}function M(e,s,i,o,a,c=e.NEAREST){const f=e.createTexture();return e.activeTexture(e.TEXTURE0+s),e.bindTexture(e.TEXTURE_2D,f),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_MIN_FILTER,c),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_MAG_FILTER,c),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_WRAP_S,e.CLAMP_TO_EDGE),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_WRAP_T,e.CLAMP_TO_EDGE),e.texStorage2D(e.TEXTURE_2D,1,i?e.DEPTH_COMPONENT24:e.RGBA8,o,a),e.framebufferTexture2D(e.FRAMEBUFFER,i?e.DEPTH_ATTACHMENT:e.COLOR_ATTACHMENT0,e.TEXTURE_2D,f,0),f}export function complete(e){const s=e.checkFramebufferStatus(e.FRAMEBUFFER)===e.FRAMEBUFFER_COMPLETE;if(e.bindFramebuffer(e.FRAMEBUFFER,null),e.activeTexture(e.TEXTURE0),!s)throw Error("Incomplete render target")}export const sunlight=`
 uniform vec4 sunFrame;
 vec3 lightSpace(vec3 p) {
   return vec3((p.xy-sunFrame.xy*p.z-vec2(0.,sunFrame.z))/sunFrame.w,-p.z*.113);
@@ -20,7 +20,7 @@ float sea(vec2 p) {
 }
 // The boat floats: the water under its middle and either side of it sets its height, pitch and roll.
 vec3 afloat() {
-  const vec2 at = vec2(0.,${X.toFixed(1)});
+  const vec2 at = vec2(0.,${S.toFixed(1)});
   float bow = sea(at+vec2(1.1,0.)), stern = sea(at-vec2(1.1,0.)), far = sea(at+vec2(0.,.5)), near = sea(at-vec2(0.,.5));
   return vec3((2.*sea(at)+bow+stern+far+near)/6., clamp((bow-stern)*.36,-.3,.3)+.02*sin(clockTime*.62+.7), clamp((far-near)*.55,-.3,.3)+.03*sin(clockTime*.8));
 }
@@ -30,7 +30,7 @@ float lapping(vec2 p) {
   float z = sea(p), free = clearOf(p);
   if (free >= 1.) return z;
   vec3 lie = afloat();
-  return mix(lie.x+p.x*lie.y+(p.y-${X.toFixed(1)})*lie.z, z, free);
+  return mix(lie.x+p.x*lie.y+(p.y-${S.toFixed(1)})*lie.z, z, free);
 }
 bool clockHand(float w) {
   float phase = fract(w);
@@ -61,9 +61,9 @@ vec3 moved(vec3 p, float w) {
   // The aircraft waits on its stand until it is sent.
   if (hall == 1 && phase == .75) return flown(p);
   // The airliners are wherever the timetable has them. No shadow falls so far out: the shadow pass is given no fleet.
-  if (hall == 1 && phase == ${N[0]}) return taken(0,p);
-  if (hall == 1 && phase == ${N[1]}) return taken(1,p);
-  if (hall == 1 && phase == ${N[2]}) return taken(2,p);
+  if (hall == 1 && phase == ${X[0]}) return taken(0,p);
+  if (hall == 1 && phase == ${X[1]}) return taken(1,p);
+  if (hall == 1 && phase == ${X[2]}) return taken(2,p);
   // Tiles the ant has yet to turn are folded away out of sight.
   if (hall == 5 && phase > 0. && since >= 0. && phase > since/${(Y[5].lasts-1).toFixed(1)}) return vec3(0.,0.,-9.);
   if (hall == 3) {
@@ -72,7 +72,7 @@ vec3 moved(vec3 p, float w) {
       vec3 lie = afloat(), q = p-vec3(0.,5.,.95);
       q.yz += vec2(-q.z,q.y)*lie.z;
       q.xz += vec2(-q.z,q.x)*lie.y;
-      p = q+vec3(0.,${X.toFixed(1)},lie.x);
+      p = q+vec3(0.,${S.toFixed(1)},lie.x);
     }
   }
   if (hall == 7) {
@@ -116,7 +116,7 @@ vec3 moved(vec3 p, float w) {
   in float phase;
   flat in int material;
   ${j}
-  void main() { if (undrawn(place,phase,material)) discard; }`),a=e.createFramebuffer();e.bindFramebuffer(e.FRAMEBUFFER,a),e.drawBuffers([e.NONE]),e.readBuffer(e.NONE),M(e,2,!0,1536,1536,e.LINEAR),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_COMPARE_MODE,e.COMPARE_REF_TO_TEXTURE),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_COMPARE_FUNC,e.LEQUAL),complete(e);const o=e.getUniformLocation(i,"sunFrame"),[c,f,u]=["hall","clockTime","since"].map(n=>e.getUniformLocation(i,n));let x,T;return(n,m,w,E,d=-1)=>{const F=[0,1,3].includes(n)?E:n===7?Math.floor(E*15)/15:n===4||n===5?d:0;x===n&&T===F||(T=F,e.useProgram(i),e.uniform4f(o,...w),e.uniform1i(c,n),e.uniform1f(f,F),e.uniform1f(u,d),e.bindFramebuffer(e.FRAMEBUFFER,a),e.viewport(0,0,1536,1536),e.clear(e.DEPTH_BUFFER_BIT),e.enable(e.POLYGON_OFFSET_FILL),e.polygonOffset(1.5,3),m(),e.disable(e.POLYGON_OFFSET_FILL),e.bindFramebuffer(e.FRAMEBUFFER,null),e.useProgram(s.program),x=n)}}export const waterLight=`
+  void main() { if (undrawn(place,phase,material)) discard; }`),o=e.createFramebuffer();e.bindFramebuffer(e.FRAMEBUFFER,o),e.drawBuffers([e.NONE]),e.readBuffer(e.NONE),M(e,2,!0,1536,1536,e.LINEAR),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_COMPARE_MODE,e.COMPARE_REF_TO_TEXTURE),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_COMPARE_FUNC,e.LEQUAL),complete(e);const a=e.getUniformLocation(i,"sunFrame"),[c,f,u]=["hall","clockTime","since"].map(n=>e.getUniformLocation(i,n));let x,T;return(n,m,w,E,d=-1)=>{const y=[0,1,3].includes(n)?E:n===7?Math.floor(E*15)/15:n===4||n===5?d:0;x===n&&T===y||(T=y,e.useProgram(i),e.uniform4f(a,...w),e.uniform1i(c,n),e.uniform1f(f,y),e.uniform1f(u,d),e.bindFramebuffer(e.FRAMEBUFFER,o),e.viewport(0,0,1536,1536),e.clear(e.DEPTH_BUFFER_BIT),e.enable(e.POLYGON_OFFSET_FILL),e.polygonOffset(1.5,3),m(),e.disable(e.POLYGON_OFFSET_FILL),e.bindFramebuffer(e.FRAMEBUFFER,null),e.useProgram(s.program),x=n)}}export const waterLight=`
 float hash(vec2 p) { return fract(sin(dot(p,vec2(127.1,311.7)))*43758.54); }
 float noise(vec2 p) {
   vec2 f = fract(p), i = floor(p);
@@ -160,7 +160,7 @@ float occlusion(vec3 p) {
     lit *= 1.-b.z*(1.-smoothstep(.3,1.,length(q/(b.xy*spread))))/spread;
   }
   return lit;
-}`;export function reefPass(e,s){const i=e.createFramebuffer(),a=compile(e,`#version 300 es
+}`;export function reefPass(e,s){const i=e.createFramebuffer(),o=compile(e,`#version 300 es
   void main(){
     gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);
   }`,`#version 300 es
@@ -224,23 +224,26 @@ float occlusion(vec3 p) {
       rgb+=light*up*up*shade*caustic(at-vec2(.10,.30)*(world.z-${v.top.toFixed(2)}),clockTime)*exp(-l*vec3(.075,.05,.045))*(.35+cached.rgb*1.9);
     }
     color=vec4(shade<1. || light.g>0. ? pixelate(rgb) : rgb,0.);
-  }`);e.useProgram(a),e.uniform1i(e.getUniformLocation(a,"still"),3),e.uniform1i(e.getUniformLocation(a,"depths"),4);const[o,c,f,u,x,T]=["eye","scale","clockTime","lift","casters","stature"].map(p=>e.getUniformLocation(a,p));e.useProgram(s.program);let n,m,w,E,d;const F=(p,_,A,q,z,k,L,P,O,h)=>{(p!==n||_!==m)&&(e.bindFramebuffer(e.FRAMEBUFFER,i),w&&(e.deleteTexture(w),e.deleteTexture(E)),w=M(e,3,!1,p,_),E=M(e,4,!0,p,_),complete(e),n=p,m=_,d=null),A!==d&&(e.bindFramebuffer(e.FRAMEBUFFER,i),e.clearColor(0,0,0,0),e.clear(e.COLOR_BUFFER_BIT|e.DEPTH_BUFFER_BIT),q(),e.clearColor(.045,.06,.13,1),d=A),e.bindFramebuffer(e.FRAMEBUFFER,h),e.useProgram(a),e.uniform4f(o,...z.slice(0,4)),e.uniform1f(T,z[4]),e.uniform2f(c,...k),e.uniform1f(f,P),e.uniform1f(u,L),e.uniform4fv(x,O),e.depthFunc(e.ALWAYS),e.drawArrays(e.TRIANGLES,0,3),e.depthFunc(e.LESS),e.useProgram(s.program)};return F.release=()=>{w&&(e.bindFramebuffer(e.FRAMEBUFFER,i),e.deleteTexture(w),e.deleteTexture(E),e.bindFramebuffer(e.FRAMEBUFFER,null)),w=E=n=m=d=void 0},F}export function finishPass(e,s){const i=`#version 300 es
+  }`);e.useProgram(o),e.uniform1i(e.getUniformLocation(o,"still"),3),e.uniform1i(e.getUniformLocation(o,"depths"),4);const[a,c,f,u,x,T]=["eye","scale","clockTime","lift","casters","stature"].map(p=>e.getUniformLocation(o,p));e.useProgram(s.program);let n,m,w,E,d;const y=(p,_,A,q,z,k,L,P,O,h)=>{(p!==n||_!==m)&&(e.bindFramebuffer(e.FRAMEBUFFER,i),w&&(e.deleteTexture(w),e.deleteTexture(E)),w=M(e,3,!1,p,_),E=M(e,4,!0,p,_),complete(e),n=p,m=_,d=null),A!==d&&(e.bindFramebuffer(e.FRAMEBUFFER,i),e.clearColor(0,0,0,0),e.clear(e.COLOR_BUFFER_BIT|e.DEPTH_BUFFER_BIT),q(),e.clearColor(.045,.06,.13,1),d=A),e.bindFramebuffer(e.FRAMEBUFFER,h),e.useProgram(o),e.uniform4f(a,...z.slice(0,4)),e.uniform1f(T,z[4]),e.uniform2f(c,...k),e.uniform1f(f,P),e.uniform1f(u,L),e.uniform4fv(x,O),e.depthFunc(e.ALWAYS),e.drawArrays(e.TRIANGLES,0,3),e.depthFunc(e.LESS),e.useProgram(s.program)};return y.release=()=>{w&&(e.bindFramebuffer(e.FRAMEBUFFER,i),e.deleteTexture(w),e.deleteTexture(E),e.bindFramebuffer(e.FRAMEBUFFER,null)),w=E=n=m=d=void 0},y}export function finishPass(e,s){const i=`#version 300 es
   void main(){
     gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);
-  }`,a=`#version 300 es
+  }`,o=`#version 300 es
   precision highp float;
   uniform sampler2D image, wide;
   uniform vec2 texel;
   out vec4 color;
-  `,o=`
+  `,a=`
   uniform highp sampler2D depths;
   uniform vec2 scale;
   uniform float lift, pools, top;
   uniform vec4 eye;
   uniform float stature;
-  float far(vec2 uv) { return .1/(2.002-2.*textureLod(depths,uv,0.).r); }
+  // A pass at half size looks exactly between two of the depth's texels, where rounding would pick one or the other
+  // row by row. A quarter of a texel settles it, and a point is then placed where its depth was measured.
+  vec2 texelAt(vec2 uv) { vec2 size=vec2(textureSize(depths,0)); return (floor(uv*size+.25)+.5)/size; }
+  float far(vec2 uv) { return .1/(2.002-2.*textureLod(depths,texelAt(uv),0.).r); }
   vec3 point(vec2 uv, float z) { return vec3(((uv*2.-1.)-vec2(0.,lift))*z/scale,z); }
-  vec3 at(vec2 uv) { return point(uv,far(uv)); }
+  vec3 at(vec2 uv) { return point(texelAt(uv),far(uv)); }
   float grain(vec2 p) { return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }
   // 1 on the polished floor, 2 on open water (whose bed is what the depth holds), 0 elsewhere.
   float floorAt(vec2 uv, float z, out float level) {
@@ -254,7 +257,7 @@ float occlusion(vec3 p) {
       return height<(koi ? -.096-.0008*z : -.079+.0008*z) ? 2. : 0.;
     }
     return abs(height-top)<.012+.0012*z ? 1. : 0.;
-  }`,c={bright:a+`void main(){
+  }`,c={bright:o+`void main(){
       vec2 uv=gl_FragCoord.xy*texel*4.;
       vec3 sum=vec3(0.);
       for (int i=0;i<4;i++) {
@@ -263,22 +266,21 @@ float occlusion(vec3 p) {
         sum+=c.rgb*max(c.a,.55*smoothstep(.86,1.,light));
       }
       color=vec4(sum*.25,1.);
-    }`,shrink:a+`void main(){
+    }`,shrink:o+`void main(){
       vec2 uv=gl_FragCoord.xy*texel*4.;
       vec3 sum=vec3(0.);
       for (int i=0;i<4;i++) sum+=texture(image,uv+(vec2(i%2,i/2)*2.-1.)*texel).rgb;
       color=vec4(sum*.25,1.);
-    }`,blur:a+`void main(){
+    }`,blur:o+`void main(){
       vec2 uv=gl_FragCoord.xy/vec2(textureSize(image,0));
       vec3 sum=texture(image,uv).rgb*.227;
       sum+=(texture(image,uv+texel*1.385).rgb+texture(image,uv-texel*1.385).rgb)*.3162;
       sum+=(texture(image,uv+texel*3.231).rgb+texture(image,uv-texel*3.231).rgb)*.0703;
       color=vec4(sum,1.);
-    }`,contact:a+o+`void main(){
+    }`,contact:o+a+`void main(){
       vec2 uv=gl_FragCoord.xy*texel;
-      float z=far(uv);
-      vec3 p=point(uv,z);
-      float light=1.;
+      vec3 p=at(uv);
+      float z=p.z, light=1.;
       if (z<14. && !(pools>0. && p.y<-1.88)) {
         // Take each slope from the nearer neighbour, so an edge does not bend the face beside it.
         vec2 dx=vec2(texel.x,0.), dy=vec2(0.,texel.y);
@@ -296,7 +298,7 @@ float occlusion(vec3 p) {
       }
       float code=min(z,49.9)/50.;
       color=vec4(light,floor(code*255.)/255.,fract(code*255.),1.);
-    }`,calm:a+`void main(){
+    }`,calm:o+`void main(){
       ivec2 p=ivec2(gl_FragCoord.xy), edge=textureSize(image,0)-1;
       vec3 own=texelFetch(image,p,0).rgb;
       float z=own.g+own.b/255., sum=0., all=0.;
@@ -307,11 +309,11 @@ float occlusion(vec3 p) {
         all+=w;
       }
       color=vec4(vec3(sum/all),1.);
-    }`,settle:a+`void main(){
+    }`,settle:o+`void main(){
       vec2 uv=gl_FragCoord.xy/vec2(textureSize(image,0));
       color=vec4(0.);
       for (int i=0;i<4;i++) color+=.25*texture(image,uv+(vec2(i%2,i/2)*2.-1.)*texel);
-    }`,mirror:a+o+`uniform float polish, clockTime;
+    }`,mirror:o+a+`uniform float polish, clockTime;
     void main(){
       color=vec4(0.);
       vec2 uv=gl_FragCoord.xy*texel;
@@ -353,7 +355,7 @@ float occlusion(vec3 p) {
       float share=kind>1. ? (reach>16. ? 0. : .20+.62*graze*graze) : polish*(.30+.70*graze*graze);
       share*=1.-smoothstep(.93,1.,y);
       color=vec4(rgb*share/3.,share);
-    }`,beams:a+o+waterLight+G+`uniform float clockTime;
+    }`,beams:o+a+waterLight+G+`uniform float clockTime;
     void main(){
       vec2 uv=gl_FragCoord.xy*texel;
       vec3 viewer=vec3(eye.xy,stature), p=point(uv,min(far(uv),40.));
@@ -379,7 +381,7 @@ float occlusion(vec3 p) {
       }
       float toward=max(0.,dot(d,sunward));
       color=vec4(vec3(.32,.86,1.)*sum*step1*.21*(.55+1.1*toward*toward),1.);
-    }`,finish:a+o+`uniform sampler2D close, mirrored, contacts, sunbeams;
+    }`,finish:o+a+`uniform sampler2D close, mirrored, contacts, sunbeams;
     uniform float deep, sunny;
     void main(){
       vec4 own=texelFetch(image,ivec2(gl_FragCoord.xy),0);
@@ -402,4 +404,4 @@ float occlusion(vec3 p) {
       rgb=1.-(1.-rgb)*(1.-min(glow,vec3(1.))*.72);
       float grain=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
       color=vec4(rgb+(grain-.5)/255.,1.);
-    }`};for(const t of Object.values(c))begin(e,i,t);const f=Object.fromEntries(Object.entries(c).map(([t,r])=>[t,compile(e,i,r)])),u={},x={};for(const[t,r]of Object.entries(f))e.useProgram(r),u[t]=e.getUniformLocation(r,"texel"),e.uniform1i(e.getUniformLocation(r,"image"),6),e.uniform1i(e.getUniformLocation(r,"wide"),7),e.uniform1i(e.getUniformLocation(r,"close"),8),e.uniform1i(e.getUniformLocation(r,"depths"),9),e.uniform1i(e.getUniformLocation(r,"mirrored"),10),e.uniform1i(e.getUniformLocation(r,"contacts"),11),e.uniform1i(e.getUniformLocation(r,"sunbeams"),14),x[t]=Object.fromEntries(["scale","lift","pools","eye","stature","polish","clockTime","deep","top","sunny"].map(l=>[l,e.getUniformLocation(r,l)]));e.useProgram(s.program);const T=e.getInternalformatParameter(e.RENDERBUFFER,e.RGBA8,e.SAMPLES)?.[0]??0;let n,m,w,E=[],d,F,p,_,A,q;const z=(t,r)=>(E.push(()=>e["delete"+t](r)),r);function k(){for(const t of E)t();E=[],n=m=void 0}function L(t,r,l,b){e.bindRenderbuffer(e.RENDERBUFFER,z("Renderbuffer",e.createRenderbuffer())),e.renderbufferStorageMultisample(e.RENDERBUFFER,w,t,r,l),e.framebufferRenderbuffer(e.FRAMEBUFFER,b,e.RENDERBUFFER,e.getParameter(e.RENDERBUFFER_BINDING))}function P(t,r){const l=z("Framebuffer",e.createFramebuffer());e.bindFramebuffer(e.FRAMEBUFFER,l);const b=z("Texture",M(e,6,!1,t,r,e.LINEAR));return{buffer:l,tex:b,w:t,h:r}}function O(t,r){k(),w=Math.min(T,t*r<=27e5?4:t*r<=5e6?2:0),p=P(t,r),F=p.buffer,A=z("Texture",M(e,9,!0,t,r)),w>1?(d=z("Framebuffer",e.createFramebuffer()),e.bindFramebuffer(e.FRAMEBUFFER,d),L(e.RGBA8,t,r,e.COLOR_ATTACHMENT0),L(e.DEPTH_COMPONENT24,t,r,e.DEPTH_ATTACHMENT)):(w=0,d=F),complete(e),q=[0,1,2,3].map(()=>P(Math.ceil(t/2),Math.ceil(r/2))),_=[4,16].map(l=>[0,1].map(()=>P(Math.max(1,Math.ceil(t/l)),Math.max(1,Math.ceil(r/l))))),e.bindFramebuffer(e.FRAMEBUFFER,null),e.activeTexture(e.TEXTURE0),n=t,m=r}function h(t,r,l,b,C){e.useProgram(f[t]),e.uniform2f(u[t],b,C),e.bindTexture(e.TEXTURE_2D,r.tex),e.bindFramebuffer(e.FRAMEBUFFER,l?.buffer??null),e.viewport(0,0,l?.w??n,l?.h??m),e.drawArrays(e.TRIANGLES,0,3)}return{release:k,begin(t,r,l){return l?((t!==n||r!==m)&&O(t,r),d):(k(),null)},end(t){d!==F&&(e.bindFramebuffer(e.READ_FRAMEBUFFER,d),e.bindFramebuffer(e.DRAW_FRAMEBUFFER,F),e.blitFramebuffer(0,0,n,m,0,0,n,m,e.COLOR_BUFFER_BIT|e.DEPTH_BUFFER_BIT,e.NEAREST),e.invalidateFramebuffer(e.READ_FRAMEBUFFER,[e.COLOR_ATTACHMENT0,e.DEPTH_ATTACHMENT])),e.disable(e.DEPTH_TEST),e.activeTexture(e.TEXTURE6);for(const $ of[...t.deep?["contact","mirror"]:[],...t.sea?["beams"]:[],"finish"]){const R=x[$];e.useProgram(f[$]),e.uniform2f(R.scale,...t.scale),e.uniform1f(R.lift,t.lift),e.uniform4f(R.eye,...t.eye.slice(0,4)),e.uniform1f(R.stature,t.eye[4]),e.uniform1f(R.pools,t.pools?1:0),e.uniform1f(R.polish,t.polish),e.uniform1f(R.top,t.floor),e.uniform1f(R.clockTime,t.time),e.uniform1f(R.deep,t.deep?1:0),e.uniform1f(R.sunny,t.sea?1:0)}const[[r,l],[b,C]]=_,[y,S,U,B]=q;e.activeTexture(e.TEXTURE9),e.bindTexture(e.TEXTURE_2D,A),e.activeTexture(e.TEXTURE6),t.deep&&(h("contact",p,y,1/y.w,1/y.h),h("calm",y,S,0,0),h("mirror",p,y,1/U.w,1/U.h),h("settle",y,U,1/U.w,1/U.h),e.activeTexture(e.TEXTURE10),e.bindTexture(e.TEXTURE_2D,U.tex),e.activeTexture(e.TEXTURE11),e.bindTexture(e.TEXTURE_2D,S.tex),e.activeTexture(e.TEXTURE6)),t.sea&&(h("beams",p,y,1/y.w,1/y.h),h("settle",y,B,1/B.w,1/B.h),e.activeTexture(e.TEXTURE14),e.bindTexture(e.TEXTURE_2D,B.tex),e.activeTexture(e.TEXTURE6)),h("bright",p,r,1/n,1/m),h("blur",r,l,1/r.w,0),h("blur",l,r,0,1/r.h),h("shrink",r,b,1/r.w,1/r.h),h("blur",b,C,1/b.w,0),h("blur",C,b,0,1/b.h),e.activeTexture(e.TEXTURE7),e.bindTexture(e.TEXTURE_2D,b.tex),e.activeTexture(e.TEXTURE8),e.bindTexture(e.TEXTURE_2D,r.tex),e.activeTexture(e.TEXTURE6),h("finish",p,null,1/n,1/m);for(const $ of[6,7,8,9,10,11,14])e.activeTexture(e.TEXTURE0+$),e.bindTexture(e.TEXTURE_2D,null);e.activeTexture(e.TEXTURE0),e.enable(e.DEPTH_TEST),e.useProgram(s.program)}}}
+    }`};for(const t of Object.values(c))begin(e,i,t);const f=Object.fromEntries(Object.entries(c).map(([t,r])=>[t,compile(e,i,r)])),u={},x={};for(const[t,r]of Object.entries(f))e.useProgram(r),u[t]=e.getUniformLocation(r,"texel"),e.uniform1i(e.getUniformLocation(r,"image"),6),e.uniform1i(e.getUniformLocation(r,"wide"),7),e.uniform1i(e.getUniformLocation(r,"close"),8),e.uniform1i(e.getUniformLocation(r,"depths"),9),e.uniform1i(e.getUniformLocation(r,"mirrored"),10),e.uniform1i(e.getUniformLocation(r,"contacts"),11),e.uniform1i(e.getUniformLocation(r,"sunbeams"),14),x[t]=Object.fromEntries(["scale","lift","pools","eye","stature","polish","clockTime","deep","top","sunny"].map(l=>[l,e.getUniformLocation(r,l)]));e.useProgram(s.program);const T=e.getInternalformatParameter(e.RENDERBUFFER,e.RGBA8,e.SAMPLES)?.[0]??0;let n,m,w,E=[],d,y,p,_,A,q;const z=(t,r)=>(E.push(()=>e["delete"+t](r)),r);function k(){for(const t of E)t();E=[],n=m=void 0}function L(t,r,l,b){e.bindRenderbuffer(e.RENDERBUFFER,z("Renderbuffer",e.createRenderbuffer())),e.renderbufferStorageMultisample(e.RENDERBUFFER,w,t,r,l),e.framebufferRenderbuffer(e.FRAMEBUFFER,b,e.RENDERBUFFER,e.getParameter(e.RENDERBUFFER_BINDING))}function P(t,r){const l=z("Framebuffer",e.createFramebuffer());e.bindFramebuffer(e.FRAMEBUFFER,l);const b=z("Texture",M(e,6,!1,t,r,e.LINEAR));return{buffer:l,tex:b,w:t,h:r}}function O(t,r){k(),w=Math.min(T,t*r<=27e5?4:t*r<=5e6?2:0),p=P(t,r),y=p.buffer,A=z("Texture",M(e,9,!0,t,r)),w>1?(d=z("Framebuffer",e.createFramebuffer()),e.bindFramebuffer(e.FRAMEBUFFER,d),L(e.RGBA8,t,r,e.COLOR_ATTACHMENT0),L(e.DEPTH_COMPONENT24,t,r,e.DEPTH_ATTACHMENT)):(w=0,d=y),complete(e),q=[0,1,2,3].map(()=>P(Math.ceil(t/2),Math.ceil(r/2))),_=[4,16].map(l=>[0,1].map(()=>P(Math.max(1,Math.ceil(t/l)),Math.max(1,Math.ceil(r/l))))),e.bindFramebuffer(e.FRAMEBUFFER,null),e.activeTexture(e.TEXTURE0),n=t,m=r}function h(t,r,l,b,C){e.useProgram(f[t]),e.uniform2f(u[t],b,C),e.bindTexture(e.TEXTURE_2D,r.tex),e.bindFramebuffer(e.FRAMEBUFFER,l?.buffer??null),e.viewport(0,0,l?.w??n,l?.h??m),e.drawArrays(e.TRIANGLES,0,3)}return{release:k,begin(t,r,l){return l?((t!==n||r!==m)&&O(t,r),d):(k(),null)},end(t){d!==y&&(e.bindFramebuffer(e.READ_FRAMEBUFFER,d),e.bindFramebuffer(e.DRAW_FRAMEBUFFER,y),e.blitFramebuffer(0,0,n,m,0,0,n,m,e.COLOR_BUFFER_BIT|e.DEPTH_BUFFER_BIT,e.NEAREST),e.invalidateFramebuffer(e.READ_FRAMEBUFFER,[e.COLOR_ATTACHMENT0,e.DEPTH_ATTACHMENT])),e.disable(e.DEPTH_TEST),e.activeTexture(e.TEXTURE6);for(const $ of[...t.deep?["contact","mirror"]:[],...t.sea?["beams"]:[],"finish"]){const R=x[$];e.useProgram(f[$]),e.uniform2f(R.scale,...t.scale),e.uniform1f(R.lift,t.lift),e.uniform4f(R.eye,...t.eye.slice(0,4)),e.uniform1f(R.stature,t.eye[4]),e.uniform1f(R.pools,t.pools?1:0),e.uniform1f(R.polish,t.polish),e.uniform1f(R.top,t.floor),e.uniform1f(R.clockTime,t.time),e.uniform1f(R.deep,t.deep?1:0),e.uniform1f(R.sunny,t.sea?1:0)}const[[r,l],[b,C]]=_,[F,N,U,B]=q;e.activeTexture(e.TEXTURE9),e.bindTexture(e.TEXTURE_2D,A),e.activeTexture(e.TEXTURE6),t.deep&&(h("contact",p,F,1/F.w,1/F.h),h("calm",F,N,0,0),h("mirror",p,F,1/U.w,1/U.h),h("settle",F,U,1/U.w,1/U.h),e.activeTexture(e.TEXTURE10),e.bindTexture(e.TEXTURE_2D,U.tex),e.activeTexture(e.TEXTURE11),e.bindTexture(e.TEXTURE_2D,N.tex),e.activeTexture(e.TEXTURE6)),t.sea&&(h("beams",p,F,1/F.w,1/F.h),h("settle",F,B,1/B.w,1/B.h),e.activeTexture(e.TEXTURE14),e.bindTexture(e.TEXTURE_2D,B.tex),e.activeTexture(e.TEXTURE6)),h("bright",p,r,1/n,1/m),h("blur",r,l,1/r.w,0),h("blur",l,r,0,1/r.h),h("shrink",r,b,1/r.w,1/r.h),h("blur",b,C,1/b.w,0),h("blur",C,b,0,1/b.h),e.activeTexture(e.TEXTURE7),e.bindTexture(e.TEXTURE_2D,b.tex),e.activeTexture(e.TEXTURE8),e.bindTexture(e.TEXTURE_2D,r.tex),e.activeTexture(e.TEXTURE6),h("finish",p,null,1/n,1/m);for(const $ of[6,7,8,9,10,11,14])e.activeTexture(e.TEXTURE0+$),e.bindTexture(e.TEXTURE_2D,null);e.activeTexture(e.TEXTURE0),e.enable(e.DEPTH_TEST),e.useProgram(s.program)}}}

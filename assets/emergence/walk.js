@@ -1256,6 +1256,9 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
   gl.bindBuffer(gl.ARRAY_BUFFER,gallery);
   // The hall's own mesh, and after it the letter chute, the lectern and the lift, which have no inside to hide.
   const hallMesh=new Int16Array(bytes,4,(offset-4)/2), added=hallAdditions(), extra=welded(added);
+  // The medallion covers the joints of the four middle tiles. Their sides, nearly edge-on from above, would show through it
+  // as hairlines where an edge is smoothed, so the corners beneath it lose their depth.
+  for (let i=0;i<hallMesh.length;i+=4) if (hallMesh[i+2]===-105 && Math.hypot(hallMesh[i],hallMesh[i+1])<1000) hallMesh[i+2]=-5;
   const vertices=new Int16Array(hallMesh.length+extra.vertices.length);
   vertices.set(hallMesh); vertices.set(extra.vertices,hallMesh.length);
   gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
