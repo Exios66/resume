@@ -131,6 +131,7 @@ case "${1:-}" in
     check "npm (axe-core install)" "command -v npm" "comes with Node.js"
     check "python3" "command -v python3" "install Python 3.10+"
     check ".venv with pytest + xdist + playwright + pypdf" ".venv/bin/python -c 'import pytest, xdist, playwright, pypdf'" "python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt (see .github/BUILDING.md)"
+    check "evidence and accessibility tools" "node -e 'require(\"./.autoresearch-tools/node_modules/pngjs\"); require(\"./.autoresearch-tools/node_modules/axe-core\")'" "run bash scripts/setup-agent.sh"
     check "node playwright" "node -e 'require(\"playwright\")'" "npm install --no-save playwright (match the Python playwright version)"
     for engine in chromium firefox webkit; do
       check "node $engine" "node -e 'require(\"playwright\").$engine.launch().then(b=>b.close())'" "npx playwright install $engine, or set PLAYWRIGHT_BROWSERS_PATH to preinstalled browsers"
@@ -319,7 +320,7 @@ for line in open(sys.argv[1]):
   findings)
     out=${2:-findings.tsv}; [[ "$out" = /* ]] || out="$ROOT/$out"
     AXE="$ROOT/.autoresearch-tools/node_modules/axe-core/axe.min.js"
-    [ -f "$AXE" ] || npm install --silent --prefix .autoresearch-tools axe-core@4.10.2 >/dev/null
+    node -e 'process.exit(require("./.autoresearch-tools/node_modules/axe-core/package.json").version === "4.14.1" ? 0 : 1)' 2>/dev/null || npm install --silent --prefix .autoresearch-tools axe-core@4.14.1 >/dev/null
     AXE_PATH="$AXE" AUDIT_LIST="$out" node autoresearch.audit.cjs 2>audit.details.json | grep '^METRIC polish' ||
       { echo "AUDIT FAILED (see audit.details.json)"; exit 1; }
     cut -f4 "$out" | sort | uniq -c | sort -rn

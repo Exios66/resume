@@ -95,6 +95,15 @@ main() {
     npm install --no-save --no-package-lock "playwright@$playwright_version"
   fi
   [ "$(node -p 'require("playwright/package.json").version')" = "$playwright_version" ]
+  npm install --silent --prefix "$tools" --ignore-scripts --no-audit --no-fund axe-core@4.14.1 pngjs@7.0.0
+  # Limited evidence capture on hosts where browser downloads are blocked. Never mark this as full setup.
+  if [ "${SETUP_EVIDENCE_ONLY:-0}" = 1 ]; then
+    [ -x "${VERIFY_CHROMIUM:-}" ] || { say "set VERIFY_CHROMIUM to an executable Chromium path" >&2; return 1; }
+    node -e 'const pw=require("playwright"); pw.chromium.launch({executablePath:process.env.VERIFY_CHROMIUM})
+      .then(async b=>{console.log("Evidence only: Chromium "+b.version());await b.close()})'
+    say "Limited setup only. Quarto and the full three-engine doctor were not run."
+    return 0
+  fi
   if ! node_browsers >/dev/null 2>&1; then
     npx --no-install playwright install chromium firefox webkit
   fi

@@ -6,13 +6,36 @@ Notes for working on the source of this portfolio. For the human side, see the [
 
 `bash scripts/setup-agent.sh` synchronizes the pinned Python dependencies in `.venv`, installs the same Node Playwright version in the ignored root `node_modules/`, verifies Chromium, Firefox and WebKit launches for both clients, installs Quarto 1.10.19 in `.autoresearch-tools/` when needed, and writes `.autoresearch-tools/env.sh`. Playwright browsers use the user cache by default (`~/Library/Caches/ms-playwright` on macOS, `~/.cache/ms-playwright` on Linux), outside the worktree; set `PLAYWRIGHT_BROWSERS_PATH` before setup and validation to use another cache. Local dependencies are excluded from Quarto rendering and published resources.
 
+### Before and after evidence
+
+After setup, run this from the repository root with the new build in `docs/`. Fetch the base revision first if the clone is shallow.
+
+```bash
+VERIFY_DIFF=1 node scripts/hillclimb/verify.cjs --compare origin/main \
+  --pages index.html --widths 375,1280 --themes light,dark --at .field-index \
+  --shots --name research-links --expect 'overflow max <= 0'
+```
+
+Each pair has the same engine, browser version, page, viewport and theme. The record in `.hillclimb-evidence/verify/research-links.json` links the two screenshots to a transparent mask in `.hillclimb-shots/`. Pink pixels changed, including any added or removed area. The count includes animation and font differences. Inspect the pair and use a behavior-specific `--expect` with `--expect-fail-before` to prove a fix. Use `--steps` for interactive states. Copy reviewed evidence to `.10x/evidence/<task>/` for publication. Keep screenshots out of the deployed site.
+
+If browser downloads are blocked, use a trusted local Chromium executable for limited Node verification of existing builds.
+
+```bash
+export VERIFY_CHROMIUM=/absolute/path/to/chromium
+SETUP_EVIDENCE_ONLY=1 bash scripts/setup-agent.sh
+# Run the comparison above, then clear the override.
+unset VERIFY_CHROMIUM
+```
+
+The record labels this engine `chromium-custom` and includes its actual version. This mode skips Quarto setup, browser downloads and doctor. Run normal setup before full validation. The comparison uses pngjs 7.0.0 under the ignored tools directory.
+
 ### Requirements
 
 | Need | Version | Where it comes from |
 | --- | --- | --- |
 | git, curl, bash | any recent | the host |
 | Python | 3.10+ | the host; packages are pinned in `requirements-test.txt` (pytest, pytest-xdist, playwright, pypdf) |
-| Node.js and npm | 20.19+ or 22.7+ (the museum tests import its ES modules, so Node must detect module syntax) | the host; setup installs `playwright` at the Python client's version, and `hc.sh` installs `axe-core@4.10.2` into `.autoresearch-tools/` |
+| Node.js and npm | 20.19+ or 22.7+ (the museum tests import its ES modules, so Node must detect module syntax) | the host; setup installs `playwright` at the Python client's version, and setup installs `axe-core@4.14.1` into `.autoresearch-tools/` |
 | Quarto | 1.10.19 | setup downloads it when no matching copy is found |
 | Chromium, Firefox, WebKit | Playwright's revisions | setup downloads them into the Playwright cache |
 | Browser system libraries (Linux) | distribution packages | not installed by default. If a browser downloads but fails to launch, run `npx --no-install playwright install-deps chromium firefox webkit` as root, or rerun setup with `SETUP_INSTALL_BROWSER_DEPS=1` |

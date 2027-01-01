@@ -32,7 +32,7 @@ elif name=='node':
   ok=libs and engines and all((state/('node-'+e)).exists() for e in engines)
   if not ok:print('fake launch error: libgtk-4.so.1 missing',file=sys.stderr)
   sys.exit(0 if ok else 1)
-elif name=='npm':(state/'node-version').write_text('1.64.1')
+elif name=='npm':(state/'node-version').write_text('1.66.1')
 elif name=='npx':
  if 'install-deps' in args:(state/'system-deps').touch()
  else:
@@ -52,7 +52,7 @@ elif name in ('python','python3'):
   missing=os.environ.get('SETUP_TEST_IMPORT_FAIL')
   if missing and missing in re.split(r'[ ,]+',args[1]):print('ModuleNotFoundError: '+missing,file=sys.stderr);sys.exit(1)
   sys.exit(0 if (state/'dependencies').exists() else 1)
- elif 'importlib.metadata' in ' '.join(args):print('1.64.1')
+ elif 'importlib.metadata' in ' '.join(args):print('1.66.1')
  elif 'sync_playwright' in ' '.join(args):
   engines=re.findall(r'p\.(chromium|firefox|webkit)', ' '.join(args))
   libs=not os.environ.get('SETUP_TEST_NO_SYSLIBS') or (state/'system-deps').exists()
@@ -91,7 +91,7 @@ def setup_tree(tmp_path):
     p = venv / 'python'
     p.write_text(executable)
     p.chmod(0o755)
-    (root / 'requirements-test.txt').write_text('playwright==1.64.1\npypdf==7.0.0\n')
+    (root / 'requirements-test.txt').write_text('playwright==1.66.1\npypdf==7.0.0\n')
     # The old cache wildcard would mistake this incomplete revision for readiness.
     (root / 'stale-cache/chromium_headless_shell-obsolete').mkdir(parents=True)
     doctor = root / 'scripts/hillclimb/hc.sh'
@@ -107,6 +107,7 @@ def setup_tree(tmp_path):
     env.pop('QUARTO', None)
     # An opt-in exported by the caller must not leak into tests that expect it off.
     env.pop('SETUP_INSTALL_BROWSER_DEPS', None)
+    env.pop('SETUP_EVIDENCE_ONLY', None)
     return root, env
 
 
@@ -129,7 +130,8 @@ def test_existing_venv_stale_cache_and_sourced_locale_are_repaired(setup_tree):
     assert result.returncode == 0, result.stdout + result.stderr
     calls = (root / 'state/calls').read_text()
     assert "'pip', 'install'" in calls
-    assert 'playwright@1.64.1' in calls
+    assert 'playwright@1.66.1' in calls
+    assert 'axe-core@4.14.1' in calls and 'pngjs@7.0.0' in calls
     assert "npx ['--no-install', 'playwright', 'install', 'chromium', 'firefox', 'webkit']" in calls
     assert "python ['-m', 'playwright', 'install', 'chromium', 'firefox', 'webkit']" in calls
     assert 'All tools present.' in result.stdout
@@ -332,3 +334,16 @@ def test_session_hook_refreshes_the_agent_notes_and_never_fails_the_session(tmp_
     out = _run_hook(tmp_path, tmp_path / 'claude-env')
     assert 'ran pull' in out
     assert ('were not refreshed' in out) is not works
+
+def test_evidence_only_requires_an_explicit_browser_and_never_reports_full_readiness(setup_tree):
+    root, env = setup_tree
+    env.update(SETUP_EVIDENCE_ONLY='1', VERIFY_CHROMIUM='')
+    missing = run_setup(root, env)
+    assert missing.returncode and 'VERIFY_CHROMIUM' in missing.stderr
+    (root / 'state/node-chromium').touch()
+    env['VERIFY_CHROMIUM'] = str(root / 'tools/node')
+    limited = run_setup(root, env)
+    assert limited.returncode == 0, limited.stderr
+    assert 'Limited setup only' in limited.stdout
+    assert 'All tools present.' not in limited.stdout
+    assert not (root / '.autoresearch-tools/env.sh').exists()
