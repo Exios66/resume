@@ -28,3 +28,15 @@ test("paired shots count exact changes, including a resized edge, and reject sta
   sample("a.png",2,1);
   assert.throws(() => compare(a,b,root),/Screenshot changed/);
 });
+
+test("only complete pairs contribute a mask, in either direction", () => {
+  const empty = {engine:"chromium", shots:[]};
+  const captured = {...empty, shots:[{file:"unused.png"}]};
+  const crashed = {...empty, crash:"Page closed"};
+  for (const [left,right] of [[empty,captured],[captured,empty]]) {
+    assert.throws(() => compare([left],[left,right]),/Unpaired browser cases/);
+    assert.throws(() => compare([left],[right]),/Unpaired screenshots/);
+  }
+  assert.deepEqual(compare([captured],[crashed]),[]);
+  assert.deepEqual(compare([crashed],[captured]),[]);
+});
