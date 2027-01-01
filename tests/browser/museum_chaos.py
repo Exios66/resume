@@ -91,7 +91,8 @@ BAYS = [(5.4 * math.sin(i * math.pi / 3), 5.4 * math.cos(i * math.pi / 3), 1.82)
 # The lectern with the guest book closes off the corner between the first two plinths.
 LECTERN = (-4.9 * .5, 4.9 * math.cos(math.pi / 6), 1.6)
 STOPS = [(2.9 * math.sin(i * math.pi / 3), 2.9 * math.cos(i * math.pi / 3)) for i in range(6)] + [(-4.25, 0)]
-PANELS = {1: (-1, 3.42, -2.55), 3: (1, .98, -1.30), 5: (-1, 1.60, -2.40)}      # which side, how far in it reaches, its middle
+# The panel in each of the first six rooms: which side it stands at, how far in it reaches, and its middle.
+PANELS = {0: (-1, 2.84, -1.86), 1: (-1, 3.42, -2.55), 2: (-1, 2.34, -1.86), 3: (1, .98, -1.30), 4: (-1, 2.62, -1.86), 5: (-1, 1.60, -2.40)}
 LIMITS = [(3.34, 1), (4, 1), (2.76, .99), (1.46, 4.12), (3, .95), (2.13, 4)]
 # The aquarium's loop: the south hall, the tunnel (which widens to a dome), the north gallery, and the two
 # passages and the long gallery that lead back. Its seats, columns and the bathysphere stand in the way.
@@ -143,6 +144,11 @@ def boarding(x, y):
 def leaving_the_lift(x, y):
     """On the lower level, on the way between the cab and the floor before it."""
     return abs(x) < .35 and -.2 < y < 2.06
+
+
+def stepping(space, x, y):
+    """On the step between a floor and the lift's cab, in the hall or on the lower level."""
+    return space == -1 and boarding(x, y) or space == 13 and leaving_the_lift(x, y)
 
 
 def by_the_computer(x, y):
@@ -210,7 +216,7 @@ def in_the_way(space, x, y):
 
 
 def by_a_panel(space, x, y):
-    """The panel at one side of the walk on the Flight deck, on the pier and in the lattice."""
+    """The panel at one side of the walk in each of the first six rooms."""
     if space not in PANELS:
         return False
     side, inner, middle = PANELS[space]
@@ -479,8 +485,8 @@ class MuseumChaos:
                 self.fail(f"camera is not finite: {(x, y, sine, cosine)}")
             if abs(math.hypot(sine, cosine) - 1) > 1e-3:
                 self.fail(f"camera heading is not a unit vector: {(sine, cosine)}")
-            if seated and space == -1 and boarding(x, y):
-                seated = False                   # the step between the hall's floor and the cab goes by itself, at a walk
+            if seated and stepping(space, x, y):
+                seated = False                   # the step between a floor and the cab goes by itself, at a walk
             if seated:                           # on a seat, or on the way down or up
                 if space not in (6, 8, 9, 10, 11, 12) or not (walkable(space, x, y) or on_seats(space, x, y)):
                     self.fail(f"a seated camera at ({x:.3f}, {y:.3f}) in space {space} is nowhere near a seat")

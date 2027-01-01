@@ -91,6 +91,11 @@ export function filled(triangle) {
 }
 // The price for each fifth of drivers, from the safest, in the plan an insurer would file.
 export const tiers = ["×0.70","×0.70","×0.75","×1.20","×1.25"];
+// How high the opening of a site is at a place across it. Beyond its sides there is none.
+export const openingAt = across => {
+  const { half, spring, rise } = arch, R = (half*half+rise*rise)/(2*rise);
+  return abs(across)<half ? spring+rise-R+sqrt(R*R-across*across) : 0;
+};
 export const archAt = ({ half, spring, rise }, n = 24, grow = 0) => {
   const R = (half*half+rise*rise)/(2*rise), middle = spring+rise-R, turn = Math.asin(half/R);
   return Array.from({ length:n+1 },(_,i) => { const a = -turn+2*turn*i/n; return [(R+grow)*sin(a),middle+(R+grow)*cos(a)]; });

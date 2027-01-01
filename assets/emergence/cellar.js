@@ -7,7 +7,7 @@ import { creased } from "./surfaces.js";
 import { joiner, panelStand } from "./casework.js";
 import { printPass } from "./prints.js";
 import { lift, turned, cabin, liftPass, paned, byLift } from "./lift.js";
-import { cellar, arch, bay, vaultAt, archAt, sites } from "./undercroft.js";
+import { cellar, arch, bay, vaultAt, archAt, openingAt, sites } from "./undercroft.js";
 import { pieces, closed, island, lamps, stuff as m } from "./worksites.js";
 import { boards, stands } from "./siteboards.js";
 const { sin, cos, tan, PI, min, max, hypot } = Math;
@@ -57,10 +57,9 @@ function front(kit) {
     quad([v,inner,y],[u,inner,z],[u,back,z],[v,back,y],m.barrel);
     quad([v,back,0],[u,back,0],[u,back,z],[v,back,y],m.brick);
     // What of the wall can be seen from behind it.
-    quad([v,inner,max(0,vaultInside(v))],[u,inner,max(0,vaultInside(u))],[u,inner,z],[v,inner,y],m.brick);
+    quad([v,inner,max(0,openingAt(v))],[u,inner,max(0,openingAt(u))],[u,inner,z],[v,inner,y],m.brick);
   });
 }
-const vaultInside = u => { if (Math.abs(u)>=arch.half) return 0; const R = (arch.half**2+arch.rise**2)/(2*arch.rise); return arch.spring+arch.rise-R+Math.sqrt(R*R-u*u); };
 // A pier where two walls meet, the rib that springs from it, its lamp, and the line of brass that runs from it to the lift.
 function post(kit) {
   const { quad } = kit, own = joiner(kit), w = .60, r = pier;

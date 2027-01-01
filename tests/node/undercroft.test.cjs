@@ -57,8 +57,28 @@ test("the whole floor can be walked, never through the lift, a wall or a barrier
   }
 });
 
+test("a tap inside an arch goes up to its barrier, and one on the brick round it does not", async () => {
+  const { lowerroom } = await museum("lowerroom"), { sites, lookout, inSite, arch } = await museum("undercroft"), went = [];
+  const room = await lowerroom({ furnish:() => ({ state:{} }) },{ go:spot => went.push(spot), ride:() => assert.fail("rode the lift") });
+  for (const site of sites) {
+    const [x,y] = lookout(site), eye = [x,y,1.6];
+    // Aimed at a place on the face of the arch's stones.
+    const at = (across,high) => {
+      const [u,v] = inSite(site,across,-.05);
+      went.length = 0;
+      return room.tap(0,0,eye,[u-x,v-y,high-eye[2]]);
+    };
+    for (const [across,high] of [[0,1],[0,2.7],[1.7,1],[-1.7,1],[1.2,2.3]]) {
+      assert.ok(at(across,high),site.slug+" "+across+", "+high);
+      assert.deepEqual([went[0].x,went[0].y,went[0].face],[x,y,site.turn]);
+    }
+    for (const [across,high] of [[2,1],[-2,1],[0,3],[1.7,2.6],[-1.7,2.6],[0,arch.spring+arch.rise+.03]]) assert.ok(!at(across,high) && !went.length,site.slug+" "+across+", "+high);
+  }
+});
+
 test("the pieces stand inside their halls, behind the barrier, and every point of them is somewhere", async () => {
   const { pieces, closed } = await museum("worksites"), { bay, arch } = await museum("undercroft"), { meshed } = await museum("rooms");
+  assert.equal(pieces.length,4);
   pieces.concat(closed).forEach((piece,k) => {
     const mesh = meshed(piece);
     assert.ok(mesh.length > 6000 && mesh.length%12 === 0 && mesh.every(Number.isFinite),"piece "+k);

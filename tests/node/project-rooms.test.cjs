@@ -13,11 +13,18 @@ function pen(w, h) {
   const words = [], gradient = { addColorStop() {} };
   let depth = 0, moved = [0,0,1];
   const stack = [], own = { font:"16px x" };
+  // There are no fonts here. Half the size of the type is about what a letter takes, and its spacing comes on top.
+  const wide = text => text.length*(.5*parseFloat(own.font.match(/([\d.]+)px/)[1])+(parseFloat(own.letterSpacing) || 0));
   const calls = { createLinearGradient:() => gradient, createRadialGradient:() => gradient,
     save() { depth++; stack.push([...moved]); }, restore() { depth--; moved = stack.pop(); },
     translate(x,y) { moved = [moved[0]+x*moved[2],moved[1]+y*moved[2],moved[2]]; }, scale(k) { moved[2] *= k; },
-    measureText:text => ({ width:text.length*7, actualBoundingBoxAscent:10, actualBoundingBoxDescent:3 }),
-    fillText(text,x,y) { words.push(text); const [a,b] = [moved[0]+x*moved[2],moved[1]+y*moved[2]]; assert.ok(a >= -1 && a <= w+1 && b >= 0 && b <= h, text+" at "+a+", "+b); } };
+    measureText:text => ({ width:wide(text), actualBoundingBoxAscent:10, actualBoundingBoxDescent:3 }),
+    fillText(text,x,y) {
+      words.push(text);
+      const long = wide(text), from = x-long*({ center:.5, right:1, end:1 }[own.textAlign] ?? 0);
+      const [a,b,c] = [moved[0]+from*moved[2],moved[0]+(from+long)*moved[2],moved[1]+y*moved[2]];
+      assert.ok(a >= -1 && b <= w+1 && c >= 0 && c <= h, text+" from "+a+" to "+b+", at "+c);
+    } };
   const ctx = new Proxy({}, { get:(_,name) => calls[name] ?? own[name] ?? (() => {}), set:(_,name,value) => { own[name] = value; return true; } });
   return { ctx, words, level:() => depth };
 }

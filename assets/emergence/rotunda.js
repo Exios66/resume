@@ -953,7 +953,7 @@ export function createGallery(dialog, models, portrait, observe) {
   // The papers on the sorting hall's review desk, once a visitor sits there.
   let openPapers;
   dialog.addEventListener("papers",async ({ detail }) => {
-    const visit = arrivals;
+    const visit = arrivals, here = () => dialog.open && walking && arrivals === visit && dialog.dataset.space === "8";
     try {
       openPapers ??= import("./review.js").then(({ createReview }) => {
         let desk;
@@ -961,10 +961,11 @@ export function createGallery(dialog, models, portrait, observe) {
         return at => { desk = at; open(); };
       });
       const open = await openPapers;
-      if (dialog.open && walking && arrivals === visit && dialog.dataset.space === "8") open(detail);
+      if (here()) open(detail);
     } catch {
       openPapers = undefined;
-      find(".caption").textContent = "The papers did not come. Check the connection and try again.";
+      // Somebody who has left meanwhile is not told in the next room.
+      if (here()) find(".caption").textContent = "The papers did not come. Check the connection and try again.";
     }
   });
   link.onpointerenter = link.onfocus = () => { if (link.href) reader.expect(link.href); };

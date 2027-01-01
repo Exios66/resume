@@ -6094,6 +6094,8 @@ class _Hands:
             shown |= {"Upstairs", "Downstairs"}
         if self.room:
             shown.add("pause")
+        if self.room and self.space != 10:      # the gallery has no labels
+            shown.add("Labels")
         own = {
             **dict.fromkeys((3, 5), {"Case study", "begin", "Use the computer"}),
             8: {"Case study", "begin", "Use the computer", "Review desk"},
@@ -6261,6 +6263,13 @@ class _Hands:
             expect(opened).to_be_hidden()
             expect(dialog.locator(button)).to_be_focused()
             self.rest()
+        if self.room and self.space != 10:
+            dialog.locator(".labels").click()
+            expect(page.locator(".label-reader h2")).not_to_be_empty()
+            page.keyboard.press("Escape")
+            expect(page.locator(".label-reader")).to_have_count(0)
+            expect(dialog.locator(".labels")).to_be_focused()
+            self.rest()
         if self.space in (7, 9):
             before = dialog.locator(".caption").inner_text()
             dialog.locator(".feed").click()
@@ -6379,6 +6388,9 @@ _ROUTES = {
     12: [(-1.9, -4), (-1.2, 0), (-1.9, 2.6), (-1.8, 5.6), (0, 5.8), (1.8, 5.6), (1.9, 2.6), (1.2, 0), (1.9, -4), (0, -5.6)],
     8: [(-4.6, -3), (-4.9, 1.4), (-3.5, 4.9), (0, 6.4), (3.5, 4.9), (4.9, 1.4), (4.6, -3), (0, -3)],
     **{i: [(-w, -5.4), (-w, end), (w, end), (w, -5.4)] for i, (w, end) in enumerate((w - .3, end - .3) for w, end in museum_chaos.LIMITS)},
+    # In each of these two a study's panel stands at the west edge.
+    0: [(-3.04, -5.4), (-3.04, -3.2), (-2.4, -1.86), (-3.04, -.5), (-3.04, .7), (3.04, .7), (3.04, -5.4)],
+    2: [(-2.46, -5.4), (-2.46, -3.2), (-1.9, -1.86), (-2.46, -.5), (-2.46, .69), (2.46, .69), (2.46, -5.4)],
     # Up to the computer in the far corner of the pier, across before it, and back.
     # The panel stands at the east edge.
     3: [(-1.16, -5.4), (-1.16, 3), (0, 3.8), (1.16, 3.82), (1.16, 0), (.5, -1.3), (1.16, -2.6), (1.16, -5.4)],
@@ -9716,6 +9728,33 @@ def test_the_monitor_on_the_review_desk_runs_the_mailroom_s_own_terminal(site, w
         assert not terminal.evaluate("t => t.classList.contains('mail')")
         expect(terminal.locator(".terminal-card .star")).to_have_count(1)
         assert not errors, errors
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("stays", [True, False], ids=["stays", "leaves"])
+def test_papers_that_do_not_come_are_missed_only_at_the_desk(site, stays):
+    """The review desk's papers fail to load. A visitor still at the desk is told; one who has gone to the garden is not."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    held = []
+    page.route("**/review.js*", lambda route: held.append(route))
+    try:
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, 8)
+        caption = dialog.locator(".caption")
+        with page.expect_request("**/review.js*"):
+            dialog.locator(".sail").click()
+        if not stays:
+            _enter(page, dialog, 7)
+            said = caption.inner_text()
+        with page.expect_event("requestfailed"):
+            held.pop().abort()
+        page.wait_for_timeout(300)
+        if stays:
+            expect(caption).to_contain_text("The papers did not come")
+        else:
+            assert caption.inner_text() == said
     finally:
         page.close()
 

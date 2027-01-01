@@ -1,6 +1,6 @@
 // What a visitor does on the lower level (undercroft.js): walks round the lift, looks over the four barriers, and is told
 // what each site will be. The walk (walk.js) loads this the first time somebody takes the lift down.
-import { sites, landing, lookout, cellarPath, cellarWay, siteBefore } from "./undercroft.js";
+import { sites, landing, lookout, cellarPath, cellarWay, siteBefore, openingAt } from "./undercroft.js";
 import { lift } from "./lift.js";
 import { siteLabels } from "./siteboards.js";
 import { cellarPass } from "./cellar.js";
@@ -33,7 +33,7 @@ export async function lowerroom(draw, visitor) {
       // The sites: where the line of sight meets the wall of each, inside its arch.
       const k = sites.findIndex(({ turn }) => {
         const toward = a*sin(turn)+b*cos(turn), t = (6.55-x*sin(turn)-y*cos(turn))/toward, across = (x+a*t)*cos(turn)-(y+b*t)*sin(turn), high = z+c*t;
-        return toward>1e-4 && t>0 && Math.abs(across)<2.1 && high>.15 && high<3.3;
+        return toward>1e-4 && t>0 && high>.15 && high<openingAt(across);
       });
       if (k<0) return false;
       const [p,q] = lookout(sites[k]);
