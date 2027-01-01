@@ -1,4 +1,4 @@
-import{hallPath as f,hallWay as h,hallSeat as x,onHallSeat as u,onTwin as y,view as k,seesMirrors as S,told as o,gathered as b}from"./mirrors.js?v=a2429c10bc";import{glassPass as T}from"./glasshouse.js?v=04aedbab00";const L=`
+import{hallPath as f,hallWay as h,hallSeat as x,onHallSeat as u,onTwin as y,view as k,seesMirrors as S,told as o,gathered as b}from"./mirrors.js?v=a2429c10bc";import{glassPass as T}from"./glasshouse.js?v=ae47ad5b5c";const L=`
 .rotunda.walking[data-space="12"] .gallery-nav {
   row-gap: 4px;
   &::before { content: ""; order: -1; flex: 0 0 100%; }
