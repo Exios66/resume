@@ -251,7 +251,7 @@ test("a path keeps its shape when it is laid with fewer points", async () => {
 });
 test("the small plan shows the whole passage of every doorway, over the ground of the room's own plan", async () => {
   const { compass } = await load("compass"), { passage } = await load("threshold"), { built:rooms } = await load("threshold");
-  assert.equal(rooms.length,8);
+  assert.equal([...rooms].length,8);
   const fills = [], sheet = new Proxy({ fillRect(...at) { fills.push({ at, tone:this.fillStyle }); } },{ get:(own, k) => own[k] ?? (() => ({ width:10 })), set:(own, k, v) => { own[k] = v; return true; } });
   const element = () => ({ setAttribute() {}, append() {}, remove() {}, getClientRects:() => [], getContext:() => sheet, classList:{ add() {}, toggle() {} } }), was = globalThis.document;
   globalThis.document = { createElement:element };
