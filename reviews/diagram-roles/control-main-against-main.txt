@@ -1,0 +1,3 @@
+PIXELS DIFFER projects/psychometric-digital-twin/report.html 375 dark 0
+PIXELS DIFFER projects/psychometric-digital-twin/report.html 1280 light 0
+{ pages: 18, compared: 84, differ: 2, unnamed: 84 }
