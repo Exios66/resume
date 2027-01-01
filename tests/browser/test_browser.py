@@ -6916,12 +6916,18 @@ def test_a_room_on_its_way_waits_for_what_is_being_read(site, panel):
     page.add_init_script(_BRISK + _UNDRAWN)
     held = []
     try:
+        # Held from the start: the court outside comes by itself, may ask for the hall first, and a room takes over what it began.
+        page.route("**/rotunda.bin*", lambda route: held.append(route))
         dialog, book, _ = _guest_book(page, base, _visitors(2))
         dialog.locator(".gallery-nav > button").last.click()
         expect(dialog.locator("strong")).to_have_text("AeroGlobe")
-        page.route("**/rotunda.bin*", lambda route: held.append(route))
-        with page.expect_request("**/rotunda.bin*"):
-            dialog.locator(".enter-room").click()
+        dialog.locator(".enter-room").click()
+        expect(dialog.get_by_role("button", name="Loading…")).to_be_visible()
+        for _ in range(100):
+            if held:
+                break
+            page.wait_for_timeout(100)
+        assert held, "nothing was asked for, so nothing was on its way"
         dialog.locator(".guest-book" if panel == "guest book" else ".gallery-nav a").click()
         reading = book if panel == "guest book" else page.locator(".reader")
         expect(reading).to_be_visible()
