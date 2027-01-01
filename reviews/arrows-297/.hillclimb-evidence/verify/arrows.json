@@ -1,0 +1,533 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "arrows",
+ "created": "2027-01-01T01:07:45.265Z",
+ "commit": "0ccb923c624eb0bafbd245f8ad69c75ac59a35f3",
+ "dirty": true,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.64",
+  "arch": "x64",
+  "node": "24.24.0",
+  "playwright": "1.66.1"
+ },
+ "command": [
+  "--before-docs",
+  "docs",
+  "--docs",
+  "../297/docs",
+  "--pages",
+  "index.html",
+  "--widths",
+  "375,1280",
+  "--themes",
+  "light,dark",
+  "--at",
+  ".field-index",
+  "--forced-colors",
+  "--shots",
+  "--name",
+  "arrows",
+  "--expect",
+  "overflow max <= 0"
+ ],
+ "options": {
+  "pages": [
+   "index.html"
+  ],
+  "widths": [
+   375,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": true,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/index.html": "993aafd5944ec04d158f268a37da4d7bd97c53f02df82144eb5e5cb5bfc21952",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=f76c1de6c4": "f76c1de6c4af2f43f7e28d1b3d0ee749e82388eaa51a03984b63cbea63885f9f",
+    "/resume/assets/js/site.js?v=bbe7e46cbc": "bbe7e46cbc7f532dbf736d04db639951b043414ad08dd80578c1caedf3e1621f"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "../297/docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/index.html": "03e849a367c05e2fc9c0faf50008106f3509c8d99771b9ea6772e7a0d10ffc34",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=984fb63f30": "984fb63f303737ab50d03115716a4f43000f8977bee90b5cc4427d924be9382e",
+    "/resume/assets/js/site.js?v=bbe7e46cbc": "bbe7e46cbc7f532dbf736d04db639951b043414ad08dd80578c1caedf3e1621f"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium-custom",
+   "browserVersion": "158.0.8127.0",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:34291/resume/index.html",
+   "attached": false,
+   "forcedColors": true,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/arrows-before-chromium-custom-index-375-light-01.png",
+     "sha256": "dcdd624e362b69d853880ad8294fa7382f47f15da470643e143534a0331932f0"
+    }
+   ]
+  },
+  {
+   "source": "before",
+   "engine": "chromium-custom",
+   "browserVersion": "158.0.8127.0",
+   "view": "375",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:34291/resume/index.html",
+   "attached": false,
+   "forcedColors": true,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/arrows-before-chromium-custom-index-375-dark-01.png",
+     "sha256": "9a71ff90f64994999ff1cc51053de0cf0ea27e91471606799f81604e6f77cb0c"
+    }
+   ]
+  },
+  {
+   "source": "before",
+   "engine": "chromium-custom",
+   "browserVersion": "158.0.8127.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:34291/resume/index.html",
+   "attached": false,
+   "forcedColors": true,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/arrows-before-chromium-custom-index-1280-light-01.png",
+     "sha256": "000c129b798aec7e1859b969366bda2a448cc0aa0dd5b0895ee89dc2c1e95db3"
+    }
+   ]
+  },
+  {
+   "source": "before",
+   "engine": "chromium-custom",
+   "browserVersion": "158.0.8127.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:34291/resume/index.html",
+   "attached": false,
+   "forcedColors": true,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/arrows-before-chromium-custom-index-1280-dark-01.png",
+     "sha256": "f36ca9bc28b7ada66d2d9533328bdb48b8e49372602c58ba0b8bdd40a76443cb"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium-custom",
+   "browserVersion": "158.0.8127.0",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:34809/resume/index.html",
+   "attached": false,
+   "forcedColors": true,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/arrows-after-chromium-custom-index-375-light-01.png",
+     "sha256": "2c3d7f327db1d991676969781bf1ac7c05d83ffaacf2b9e9a3f12b6164340c7d"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium-custom",
+   "browserVersion": "158.0.8127.0",
+   "view": "375",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:34809/resume/index.html",
+   "attached": false,
+   "forcedColors": true,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/arrows-after-chromium-custom-index-375-dark-01.png",
+     "sha256": "7ea9e308fb7f197cedd4e501dbd0f5b662bb37a8ecf79eda28c096946418c3aa"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium-custom",
+   "browserVersion": "158.0.8127.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:34809/resume/index.html",
+   "attached": false,
+   "forcedColors": true,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/arrows-after-chromium-custom-index-1280-light-01.png",
+     "sha256": "e79e5905703cd6c51e714f793982cb23c70e1fa78cede0bcdf79a1c885860bce"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium-custom",
+   "browserVersion": "158.0.8127.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:34809/resume/index.html",
+   "attached": false,
+   "forcedColors": true,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/arrows-after-chromium-custom-index-1280-dark-01.png",
+     "sha256": "41700893ac108ae4212e3e1a0775f97b2c8d034b7473f307dcc6b301fba62e87"
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "cases": 4,
+  "expectations": 4,
+  "failed": 0,
+  "before_failed": 0,
+  "before_crashed": 0,
+  "ok": true
+ },
+ "differences": [
+  {
+   "before": ".hillclimb-shots/arrows-before-chromium-custom-index-375-light-01.png",
+   "after": ".hillclimb-shots/arrows-after-chromium-custom-index-375-light-01.png",
+   "file": ".hillclimb-shots/arrows-after-chromium-custom-index-375-light-01-diff.png",
+   "sha256": "c52037eac037552dbfd2622b7936dd56806391432983753a79196e8c178a3aa2",
+   "width": 375,
+   "height": 900,
+   "changed": 970
+  },
+  {
+   "before": ".hillclimb-shots/arrows-before-chromium-custom-index-375-dark-01.png",
+   "after": ".hillclimb-shots/arrows-after-chromium-custom-index-375-dark-01.png",
+   "file": ".hillclimb-shots/arrows-after-chromium-custom-index-375-dark-01-diff.png",
+   "sha256": "c52037eac037552dbfd2622b7936dd56806391432983753a79196e8c178a3aa2",
+   "width": 375,
+   "height": 900,
+   "changed": 970
+  },
+  {
+   "before": ".hillclimb-shots/arrows-before-chromium-custom-index-1280-light-01.png",
+   "after": ".hillclimb-shots/arrows-after-chromium-custom-index-1280-light-01.png",
+   "file": ".hillclimb-shots/arrows-after-chromium-custom-index-1280-light-01-diff.png",
+   "sha256": "62ac1fafbe1a1945c8dab4d7ec3bc9505b180c567d08f7fdbeaa8cd36a3d3079",
+   "width": 1280,
+   "height": 900,
+   "changed": 970
+  },
+  {
+   "before": ".hillclimb-shots/arrows-before-chromium-custom-index-1280-dark-01.png",
+   "after": ".hillclimb-shots/arrows-after-chromium-custom-index-1280-dark-01.png",
+   "file": ".hillclimb-shots/arrows-after-chromium-custom-index-1280-dark-01-diff.png",
+   "sha256": "62ac1fafbe1a1945c8dab4d7ec3bc9505b180c567d08f7fdbeaa8cd36a3d3079",
+   "width": 1280,
+   "height": 900,
+   "changed": 970
+  }
+ ]
+}
