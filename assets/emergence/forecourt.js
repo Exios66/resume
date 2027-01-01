@@ -13,7 +13,9 @@ async function decoded(name, options) {
 
 // draw: the walk's renderer. visitor: where they stand, the clock, and how to say, sound and show something.
 export async function forecourt(draw, visitor) {
-  const [light, hall] = await Promise.all([decoded("firmament/entrance.png",{ colorSpaceConversion:"none", premultiplyAlpha:"none" }),decoded("atrium.webp",{ resizeWidth:2048, resizeHeight:1024, resizeQuality:"high" })]);
+  // The hall's picture is asked for as the guided hall asks (panorama() in rotunda.js), without the version the build
+  // writes after a whole name. At two addresses a browser would fetch it twice.
+  const [light, hall] = await Promise.all([decoded("firmament/entrance.png",{ colorSpaceConversion:"none", premultiplyAlpha:"none" }),decoded(["atrium","webp"].join("."),{ resizeWidth:2048, resizeHeight:1024, resizeQuality:"high" })]);
   const front = draw.furnish(entrance,facadePass({ light, hall, sky:draw.sky }));
   // Whether the visitor is on the way in, and whether they have gone.
   let going = false, gone = false;

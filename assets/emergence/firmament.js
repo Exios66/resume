@@ -392,6 +392,8 @@ void main() {
   if (strength<.01) return;
   vec4 p=seen(d);
   if (p.w<=.4) return;
+  // Names hang a third nearer than the box, whose walls slant away from them and would cut off an end.
+  if (boxHalf.x>0.) p.z-=.054;
   gl_Position=p+vec4((corner*2.-1.)*vec2(cells.z/cells.w,1.)*tall/extent*p.w,0.,0.);
 }`,`#version 300 es
 precision mediump float;

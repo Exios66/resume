@@ -10094,6 +10094,96 @@ def test_the_milky_way_crosses_the_whole_ceiling_of_twin_orbits(site):
     assert sum(light > 1.2 * dark for light in band) > .8 * len(band), found
 
 
+@pytest.mark.parametrize("width, height", [(375, 812), (1280, 800)])
+def test_the_entrance_s_words_stand_clear_of_its_pale_paving(site, width, height):
+    """What is behind the placard is the court's paving, floodlit. Nineteen twentieths of it must leave the words AAA contrast,
+    and the ways out above keep 14 px on a phone without leaving the screen."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        expect(page.locator(".rotunda")).to_have_attribute("data-space", "14", timeout=60000)
+        page.wait_for_timeout(500)
+        ways = page.locator(".ways button:visible, .tools > :visible").evaluate_all(
+            "all => all.map(el => { const r = el.getBoundingClientRect(); return [parseFloat(getComputedStyle(el).fontSize), r.left, r.right, el.scrollWidth-el.clientWidth]; })")
+        assert len(ways) > 3 and all(size >= 14 and left >= 0 and right <= width and over <= 1 for size, left, right, over in ways), ways
+        page.add_style_tag(content="#museum * { -webkit-text-fill-color: transparent !important; }")
+        behind = page.evaluate("""async png => {
+          const picture = await createImageBitmap(await (await fetch('data:image/png;base64,'+png)).blob());
+          const pen = new OffscreenCanvas(picture.width, picture.height).getContext('2d');
+          pen.drawImage(picture, 0, 0);
+          const light = ([r, g, b]) => [r, g, b].map(v => v/255).map(v => v <= .04045 ? v/12.92 : ((v+.055)/1.055)**2.4).reduce((sum, v, k) => sum+v*[.2126, .7152, .0722][k], 0);
+          return ['.collection', '.placard strong', '.placard .caption'].map(name => {
+            const el = document.querySelector('#museum '+name), range = document.createRange(), s = getComputedStyle(el), ratios = [];
+            range.selectNodeContents(el);
+            const r = range.getBoundingClientRect(), ink = light(s.color.match(/[\\d.]+/g).map(Number));
+            const { data } = pen.getImageData(Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height));
+            for (let i = 0; i < data.length; i += 4) { const back = light(data.subarray(i, i+3)); ratios.push((Math.max(ink, back)+.05)/(Math.min(ink, back)+.05)); }
+            return { name, reached: ratios.sort((a, b) => a-b)[Math.floor(ratios.length/20)], asked: parseFloat(s.fontSize) >= 24 ? 4.5 : 7 };
+          });
+        }""", base64.b64encode(page.screenshot(scale="css")).decode())
+        assert all(words["reached"] >= words["asked"] for words in behind), behind
+    finally:
+        page.close()
+
+
+def test_opening_the_museum_fetches_no_picture_twice(site):
+    """The build writes a version after the names it can see in a module. A picture asked for with it in one place and without
+    it in another is two addresses to a browser, and was 393 KB downloaded again on the way in."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 640, "height": 400}, reduced_motion="reduce")
+    fetched = {}
+    page.on("request", lambda request: fetched.setdefault(request.url.split("?")[0], set()).add(request.url))
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        expect(page.locator(".rotunda")).to_have_attribute("data-space", "14", timeout=60000)
+        _through_the_doors(page)
+        page.wait_for_timeout(1500)
+        assert any(url.endswith("atrium.webp") for url in fetched), fetched
+        assert not {url: every for url, every in fetched.items() if len(every) > 1}
+    finally:
+        page.close()
+
+
+def test_the_names_of_the_constellations_are_whole_on_every_wall_of_the_sky(site):
+    """A name lies flat on the box its sky is painted on, and a wall that slants away used to cut off an end of it ("gnus" for
+    Cygnus). Drawn with and without regard to what stands in front, most of their ink must be the same: a fifth of it is
+    behind the rooms' own beams and blocks, and with the walls in the way it was over a third."""
+    browser, base = site
+    found = _sky(browser, base, """
+      const { canvas, draw, look, read } = await rig(), gl = canvas.getContext('webgl2'), out = {};
+      const { length } = (await (await fetch(at('firmament/figures.json'))).json()), asked = gl.drawArraysInstanced.bind(gl);
+      let through = false, names = 0;
+      // With motion off the names stand at once at their full strength.
+      draw.still = true;
+      gl.drawArraysInstanced = (kind, first, count, copies) => {
+        const named = gl.getUniformLocation(gl.getParameter(gl.CURRENT_PROGRAM), 'tall');
+        if (named) { names++; if (through === null) return; if (through) gl.disable(gl.DEPTH_TEST); }
+        asked(kind, first, count, copies);
+        if (named && through) gl.enable(gl.DEPTH_TEST);
+      };
+      for (const room of [1, 3]) {
+        await draw.sky.prepare(nightOver(room));
+        draw.sky.look(-1, 1);
+        let whole = 0, lost = 0;
+        for (const turn of [0, 1, 2, 3, 4, 5]) {
+          const shot = mode => { through = mode; look(room, 0, -4, turn, -1.1); return read(0, 0, canvas.width, canvas.height); };
+          const none = shot(null), seen = shot(false), all = shot(true);
+          for (let i = 1; i < all.length; i += 4) if (all[i]-none[i] > 12) { whole++; if (seen[i]-none[i] < (all[i]-none[i])/3) lost++; }
+        }
+        out[room] = { whole, lost: lost/whole };
+      }
+      return { out, names };
+    """)
+    assert found["names"] > 0, found
+    for room, ink in found["out"].items():
+        assert ink["whole"] > 300 and ink["lost"] < .28, found
+
+
 def test_the_sky_shows_through_the_glass_of_the_indoor_rooms(site):
     """The sorting hall and the wave room have a real sky over their glass: looking up, part of the view is different once
     it has arrived, where two pictures without it are the same to the last pixel."""
