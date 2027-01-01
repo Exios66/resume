@@ -1263,15 +1263,22 @@ a.chip:focus-visible {
 .about-portrait figcaption:has(.photo-more) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; }
 @media (max-width: 720px) { .photo-more { min-height: 44px; } }
 .viewer { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; color: #fff; touch-action: pan-y pinch-zoom; }
-.viewer[open] { display: grid; place-items: center; }
+/* Let the toolbar and caption grow with text zoom. Only the space left between them belongs to the photo. */
+.viewer[open] {
+  display: grid; place-items: center; grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(68px, auto) minmax(0, 1fr) minmax(68px, auto);
+  --photo-width: calc(100vw - 24px);
+}
 .viewer::backdrop { background: none; }
 .viewer::before { content: ""; position: absolute; inset: 0; background: #040e11; }
-.viewer img { position: relative; display: block; width: min(100vw - 24px, (100dvh - 136px) * var(--ratio), var(--most)); aspect-ratio: var(--ratio); height: auto; background: 0 0 / 100% 100% no-repeat; user-select: none; }
-@media (min-width: 721px) { .viewer img { width: min(100vw - 176px, (100dvh - 128px) * var(--ratio), var(--most)); } }
-.viewer-bar { position: absolute; inset: 8px 12px auto; z-index: 1; display: flex; align-items: center; gap: 12px; font: 500 .9rem/1.4 var(--sans); }
-.viewer-bar span { margin-right: auto; padding-left: 8px; font-variant-numeric: tabular-nums; }
+.viewer img { position: relative; display: block; grid-area: 2 / 1;
+  height: min(100%, min(var(--photo-width), var(--most)) / var(--ratio));
+  width: auto; aspect-ratio: var(--ratio); background: 0 0 / 100% 100% no-repeat; user-select: none; }
+@media (min-width: 721px) { .viewer[open] { --photo-width: calc(100vw - 176px); grid-template-rows: minmax(64px, auto) minmax(0, 1fr) minmax(64px, auto); } }
+.viewer-bar { grid-area: 1 / 1; justify-self: stretch; margin: 8px 12px; z-index: 1; display: flex; align-items: center; gap: 12px; font: 500 .9rem/1.4 var(--sans); }
+.viewer-bar span { white-space: nowrap; margin-right: auto; padding-left: 8px; font-variant-numeric: tabular-nums; }
 .viewer-bar a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; color: inherit; }
-.viewer button { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .12); color: inherit; cursor: pointer; }
+.viewer button { flex-shrink: 0; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .12); color: inherit; cursor: pointer; }
 .viewer button:hover { background: rgba(255, 255, 255, .24); }
 .viewer :is(a, button):focus-visible { outline: 2px solid #83efcf; outline-offset: 2px; }
 .viewer svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -1279,7 +1286,7 @@ a.chip:focus-visible {
 .viewer-turn.is-back { left: 12px; }
 .viewer-turn.is-on { right: 12px; }
 @media (min-width: 721px) { .viewer-turn { top: calc(50% - 24px); bottom: auto; } .viewer-turn.is-back { left: 20px; } .viewer-turn.is-on { right: 20px; } }
-.viewer p { position: absolute; bottom: 22px; left: 72px; right: 72px; margin: 0; text-align: center; font: 400 .9rem/1.4 var(--sans); }
+.viewer p { position: relative; grid-area: 3 / 1; margin: 10px 72px; overflow-wrap: anywhere; text-align: center; font: 400 .9rem/1.4 var(--sans); }
 @media (forced-colors: active) { .viewer button { border: 1px solid ButtonText; } .viewer::before { background: Canvas; } }
 .about-signoff {
   margin: 48px auto 0;
@@ -1958,7 +1965,10 @@ span[translate="no"] { display: contents; }
   text-decoration: none; font: 450 clamp(1.45rem, 2.2vw, 1.9rem)/1.14 var(--serif); color: var(--ink);
 }
 .field-index span { display: block; color: var(--accent); margin-bottom: 8px; }
-.field-index a::after { content: '↗'; position: absolute; right: 2px; top: 22px; font: 1.25rem var(--sans); }
+.field-index a::after { content: ""; position: absolute; right: 3px; top: 24px; width: 12px; height: 12px;
+  border-top: 2px solid; border-right: 2px solid; }
+.field-index a::before { content: ""; position: absolute; right: 4px; top: 24px; width: 16px;
+  border-top: 2px solid; transform-origin: right center; transform: rotate(-45deg); }
 .field-index a:is(:hover,:focus-visible) { color: var(--accent); text-decoration: underline; }
 @media (min-width: 880px) {
   .fieldwork { grid-template-columns: 1.1fr 1fr; gap: 6%; margin-top: 64px; }
