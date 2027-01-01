@@ -18,7 +18,7 @@ import { chandelierPass, chandelierSources, chandelierLight } from "./chandelier
 import { creased, surfaces } from "./surfaces.js";
 import { made, paletteSource, librarySource } from "./materials.js";
 import { tiles, tilesSource } from "./tiles.js";
-import { built, passage } from "./threshold.js";
+import { built, passageOf } from "./threshold.js";
 import { sea, caustics, net } from "./water.js";
 import { motesPass, motesSources } from "./motes.js";
 import { paving, spoutBeat } from "./places.js";
@@ -171,7 +171,11 @@ vec3 lamplight(vec3 p, vec3 n) {
 }
 #endif
 #if hall==6
-uniform sampler2D grown, lettering;
+uniform sampler2D lettering;
+#if !STONE
+// The stone library brings its own.
+uniform sampler2D grown;
+#endif
 ${sea}
 ${chandelierLight}
 // The halls are lit by the sea: whatever window a surface can see, and the sconces between them.
@@ -1018,6 +1022,14 @@ void main() {
   }
   // Pale bone faces the sea's light. Seen across the tank it would shine like a lamp, so it dims and greys with the water.
   if (material==18) rgb=mix(rgb,vec3(.50,.54,.52)*dot(rgb,vec3(.3,.5,.2)),.85*smoothstep(.5,6.,wet(vec3(eye.xy,stature),world)));
+#if STONE
+  // The sea's light hardly reaches into the passage at the door, which the lit doors warm as they do every other.
+  if (world.y<${(door.at(6)-.02).toFixed(2)} && material!=5) {
+    vec3 to=vec3(0.,${(door.at(6)-.6).toFixed(2)},1.5)-world;
+    float far=dot(to,to);
+    rgb=rgb*.20+base*vec3(1.,.80,.60)*(.25+.75*max(0.,dot(n,to*inversesqrt(far))))*.40/(1.6+far);
+  }
+#endif
   // Whatever lies between the visitor and this point is seen through that much water.
   rgb=through(rgb,vec3(eye.xy,stature),world);
 #endif
@@ -2496,8 +2508,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (calm.matches) return leave();
     const face = v.angle+Math.atan2(Math.sin(Math.PI-v.angle),Math.cos(Math.PI-v.angle));
     // Somebody who asks for less motion on the way there has left.
-    const last = speed => calm.matches ? leave() : walkTo({ x:0, y:passage.start, face, speed, arrived:leave });
-    if (!built.has(room)) return walkTo({ x:0, y:-5.8, face, arrived:leave });
+    const passage = passageOf(room), last = speed => calm.matches ? leave() : walkTo({ x:0, y:passage.start, face, speed, arrived:leave });
+    if (!passage) return walkTo({ x:0, y:-5.8, face, arrived:leave });
     // To the mouth of the passage first, so that nobody walks into the shafts beside it.
     if (y > passage.mouth) walkTo({ x:0, y:-5.8, face, passing:true, arrived:last });
     else last();
@@ -3434,7 +3446,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       if (room >= 0) {
         x = angle = 0;
         // With motion on, the visitor walks in from the door, or out of the passage behind it.
-        y = calm.matches ? stop : built.has(room) ? passage.start : opened[room]?.start ?? -5.8;
+        y = calm.matches ? stop : passageOf(room)?.start ?? opened[room]?.start ?? -5.8;
       }
       tilt(0);
       gaze.hidden = false;
@@ -3448,7 +3460,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       // The room comes up out of the dark, like eyes adjusting at the door.
       if (active && !calm.matches) {
         canvas.animate([{opacity:0},{opacity:1}],{duration:520,easing:"cubic-bezier(.3,0,.2,1)"});
-        if (room >= 0 && !byRide()) walkTo({ x:0, y:stop, arriving:built.has(room) });
+        if (room >= 0 && !byRide()) walkTo({ x:0, y:stop, arriving:!!passageOf(room) });
       }
       wake();
     },

@@ -13,8 +13,8 @@ import { lectern, lecternModel } from "./lectern.js";
 import { helm, helmModel } from "./helm.js";
 import { lift, liftModel } from "./lift.js";
 import { entrance } from "./bays.js";
-import { doorway, landmark } from "./landmarks.js";
-import { built, threshold, inPassage } from "./threshold.js";
+import { landmark } from "./landmarks.js";
+import { threshold, inPassage } from "./threshold.js";
 import { patterns } from "./patterns.js";
 import { parting, runsOf, tracePoint } from "./exhibits.js";
 import { hallwork } from "./hallwork.js";
@@ -49,10 +49,10 @@ export const routes = {
   6:"A glass tunnel leads north through the tank, under a dome half way, to the gallery of jellies. A second gallery returns along the east side. Identify names what is in view.",
   7:"Three paths lead north past the lily pools. A bridge crosses the koi pond to the terrace and the tea pavilion, and wisteria tunnels run along both sides. The floor at the door is laid like a sunflower: each seed is turned on from the last by the same angle.",
   8:"The sorting tree stands in the middle, before a round wall of pigeonholes. The desk is on its right. Sit there to decide the papers the mailroom was not sure of. The mailroom's own terminal, with the museum's guide in it, runs on the desk. The floor at the door shows three questions, and the way one letter takes through them to its box.",
-  9:"A long pool lies ahead, with a walk all round it. Sit on its near edge over the steps, or on a bench in an alcove. The old computer stands to the left. It keeps the hour, and a guide to the museum.",
+  9:"A long pool lies ahead, with a walk all round it. Sit on its near edge over the steps, or on a bench in an alcove. The old computer stands to the left. It keeps the hour, and a guide to the museum. The floor at the door shows rings from two touches on still water, which cross and leave each other as they were.",
   10:"The gallery runs all the way round above the hall. The lift is at the northeast, the door to the planetarium at the east, and the door to the hall of mirrors at the west.",
-  11:"The console stands before the star projector in the middle. Benches along the wall look up at the dome. The door behind leads back to the gallery.",
-  12:"A long hall leads north, with mirrors and benches on both sides. A wooden figure stands at its end before two tall mirrors. The door behind leads back to the gallery.",
+  11:"The console stands before the star projector in the middle. Benches along the wall look up at the dome. The floor at the door is a chart: each piece of it is the ground that has one star nearest. The door behind leads back to the gallery.",
+  12:"A long hall leads north, with mirrors and benches on both sides. A wooden figure stands at its end before two tall mirrors. The floor at the door shows one scroll between two mirrors, and the images that they give back. The door behind leads back to the gallery.",
   13:"The lift stands in the middle of a round brick vault. From the left, the halls being built are Loss Ledger, the Telematics Risk Model, LLM Island and The Mandalay Bay.",
   [entrance]:"The court lies south of the museum, between two long pools. Sixteen round stones in the path each show a pattern from one of the rooms inside. Fourteen steps lead north to the portico, and bronze doors open into the hall."
 };
@@ -661,8 +661,7 @@ export function interior(id, portrait, kelp = []) {
   if ([0,2,4].includes(id)) traces(kit,id,portrait);
   builders[id](kit,kelp);
   panel(id,kit);
-  if (built.has(id)) threshold({ room:id, name:spaces[id][0], pattern:patterns[id] },kit);
-  else doorway(id,kit);
+  threshold({ room:id, name:spaces[id][0], pattern:patterns[id] },kit);
   landmark(id,kit);
   // The sky encloses everything a visitor can see; the garden and the airfield are longer than the other wings, and the
   // aquarium's halls have walls and ceilings of their own.

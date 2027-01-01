@@ -3,6 +3,7 @@
 // averages of the owner's study (projects/psychometric-digital-twin.qmd). Nobody's own answers are here.
 // This file is the room's plan and what it says. glasshouse.js draws it.
 import { data } from "./mirror-data.js";
+import { inPassage } from "./threshold.js";
 const { PI, hypot, abs, max, min } = Math;
 
 // How far each wall is from the middle, where the vault springs, and the two ends.
@@ -20,7 +21,7 @@ export const seats = { places:benches, ...bench };
 
 // What one walks round, and how far from its middle.
 const round = [figure,...plinths.map(p => ({ ...p, clear:.78 }))];
-export const hallPath = (x, y) => abs(x) <= 2.28 && y >= -6.2 && y <= 6.35 && round.every(o => hypot(x-o.x,y-o.y) >= o.clear);
+export const hallPath = (x, y) => inPassage(12,x,y) || abs(x) <= 2.28 && y >= -6.2 && y <= 6.35 && round.every(o => hypot(x-o.x,y-o.y) >= o.clear);
 // The bench within reach. Whoever sits looks across the hall, and a little toward its end.
 export function hallSeat(x, y, within = 1.9) {
   const near = benches.reduce((a,b) => hypot(b.s*bench.x-x,b.y-y) < hypot(a.s*bench.x-x,a.y-y) ? b : a);

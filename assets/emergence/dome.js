@@ -2,8 +2,11 @@
 // the room is a mesh; the stars are points of light laid over both, and again in the polished floor. What is written hangs
 // upright in the air before whoever reads it, so that no line of it bends.
 import { compile } from "./render-passes.js";
-import { doorway } from "./landmarks.js";
-import { meshed } from "./rooms.js";
+import { threshold } from "./threshold.js";
+import { patterns, chart } from "./patterns.js";
+import { masonry, grainUnit } from "./masonry.js";
+import { door } from "./landmarks.js";
+import { meshed, spaces } from "./rooms.js";
 import { creased } from "./surfaces.js";
 import { firmament } from "./firmament.js";
 import { room, desk, controls, seats, projector, onDesk, layers, neurons, turning, starAt, laid } from "./planetarium.js";
@@ -94,8 +97,8 @@ function pilaster({ block, bead, limb }) {
 }
 const pilasters = [0,1,2,4,5,7,8,10,11,12].map(k => (k+.5)*tau/13+PI);
 export const pilasterTurns = pilasters.filter(a => abs(Math.atan2(sin(a-PI),cos(a-PI))) > .5);
-function furniture(kit) {
-  doorway(11,kit); workbench(kit); turned(turnedBy,starProjector)(kit);
+export function furniture(kit) {
+  threshold({ room:11, name:spaces[11][0], pattern:patterns[11] },kit); workbench(kit); turned(turnedBy,starProjector)(kit);
   for (const turn of seats.turns) turned(turn,reclining)(kit);
   for (const turn of pilasterTurns) turned(turn,pilaster)(kit);
 }
@@ -170,10 +173,17 @@ vec3 wall(vec3 p, out float glow) {
   glow=lamps*.35;
   return rgb;
 }
+// Whether a place on the wall is behind the stone round the door, and whether it is in the opening.
+bool stoned(vec3 p) { return p.y<0. && abs(p.x)<1.72 && p.z<4.05; }
+bool ajar(vec3 p) { return p.y<0. && (p.z<${number(door.spring)} ? abs(p.x) : length(vec2(p.x,p.z-${number(door.spring)})))<${number(door.half-.14)}; }
 vec3 enclosure(vec3 from, vec3 d, out float t, out float glow) {
   float a=dot(d.xy,d.xy), b=dot(from.xy,d.xy), c=dot(from.xy,from.xy)-R*R;
   t=(-b+sqrt(max(0.,b*b-a*c)))/max(a,1e-6);
   vec3 p=from+d*t;
+  // From the passage, whatever lies to the south is stone.
+  if (t<=0.) { t=1e3; glow=0.; return vec3(0.); }
+  // The wall is open at the door: what stands there is a mesh. In the floor the lit doors show.
+  if (stoned(p)) { glow=0.; if (ajar(p)) t=1e3; return ajar(p) ? vec3(1.,.72,.42)*.42 : vec3(.16,.14,.13); }
   if (p.z<=spring) return wall(p,glow);
   vec3 u=from-vec3(0.,0.,spring);
   float A=dot(d,d), B=dot(u,d), C=dot(u,u)-R*R;
@@ -196,6 +206,9 @@ void main() {
     stone*=.82+.36*mod(tile.x+tile.y,2.);
     float ring=abs(fract(r/.78+.5)-.5)*.78;
     float inlay=1.-smoothstep(.010,.010+wide,ring);
+    // At the door the floor is a chart of its own (patterns.js), on one slab.
+    bool charted=abs(p.x)<${number(chart.half)} && p.y<${number(chart.to)};
+    if (charted) { inlay=0.; stone=vec3(.030,.036,.078)*(.8+.5*cloud(p.xy*2.3))*1.05; }
     float point=abs(fract(az*${number(8/tau)}+.5)-.5)*${number(tau/8)}*r;
     inlay=max(inlay,step(r,2.9)*step(1.0,r)*(1.-smoothstep(0.,wide,point-.10*(2.9-r)/1.9)));
     vec3 brass=vec3(.50,.29,.10);
@@ -226,7 +239,9 @@ const float slope=${number(desk.slope)};
 vec3 about(vec3 v, vec3 axis, float a) { float c=cos(a), s=sin(a); return v*c+cross(axis,v)*s+axis*dot(axis,v)*(1.-c); }
 void main() {
   int code=int(point.w), piece=code>>5;
-  material=code&31;
+  // The museum's own stone keeps its number, and never moves.
+  if (code>=256) piece=0;
+  material=code>=256 ? code : code&31;
   vec3 p=point.xyz*.001, n=normal.xyz;
   const vec3 out_=vec3(0.,-sin(slope),cos(slope)), across=vec3(1.,0.,0.);
   if (piece==1) {
@@ -253,10 +268,13 @@ flat in int material;
 uniform vec3 tone;
 uniform float flare;
 out vec4 color;
+${masonry(11,.19)}
 void main() {
   vec3 to=vec3(eye.xy,stature)-world, view=normalize(to), n=normalize(facing);
   if (dot(n,view)<0.) n=-n;
-  vec3 base=material==0 ? vec3(.86,.50,.17) : material==1 ? vec3(.74,.66,.60) : material==2 ? vec3(.045,.060,.13) : material==3 ? vec3(.03,.24,.24) :
+  bool stone=isStone(material);
+  float wide=max(length(fwidth(world.xy)),fwidth(world.z));
+  vec3 base=stone ? masoned(material,world,wide,n) : material==0 ? vec3(.86,.50,.17) : material==1 ? vec3(.74,.66,.60) : material==2 ? vec3(.045,.060,.13) : material==3 ? vec3(.03,.24,.24) :
     material==12 ? vec3(.30,.135,.065)*(.88+.12*sin((world.x-world.y)*95.+sin(world.z*6.+world.x*9.)*1.6)+.06*sin((world.x+world.y)*41.+sin(world.z*11.))) : material==19 ? vec3(.44,.045,.050) : material==21 ? vec3(.030,.034,.060) : vec3(.5);
   // The sky lights it from above, the cove from all round, and the reading lamp and the chosen star from where they are.
   vec3 light=vec3(.20,.25,.46)*(.55+.45*n.z)+vec3(1.,.58,.28)*(.20+.55*house)*(.55-.25*n.z);
@@ -273,6 +291,8 @@ void main() {
   float graze=pow(max(0.,1.-max(0.,dot(n,view))),4.);
   vec3 mirrored=mix(vec3(.05,.07,.18),vec3(.02,.03,.10),smoothstep(0.,.9,r.z))+vec3(1.,.60,.26)*exp(-squared((r.z-.16)*7.))*(.30+.55*house)+vec3(1.,.72,.42)*pow(max(0.,dot(r,normalize(lamp))),60.)*1.3/(1.+far*.5);
   if (material==0) rgb=rgb*.55+mirrored*vec3(1.,.70,.36)*.95;
+  if (stone) rgb=metals[(material-256)&15] ? rgb*.75+mirrored*base*1.3 : rgb+mirrored*(.02+.10*graze);
+  rgb=passaged(rgb,base,world,n);
   if (material==21) rgb+=mirrored*(.14+.6*graze);
   if (material==1 || material==12 || material==19) rgb+=mirrored*(.03+.22*graze);
   float glow=0.;
@@ -477,7 +497,7 @@ export function domePass(gl, night) {
     return at;
   };
   const bind = (unit, made) => { gl.activeTexture(gl.TEXTURE0+unit); gl.bindTexture(gl.TEXTURE_2D,made); };
-  const inside = located(domeSources[0],["extent","turned","vista","galaxy","vantage","pixel","drifting"]), things = located(solid,["pose","tone","flare"]), label = located(plate,["engraving"]);
+  const inside = located(domeSources[0],["extent","turned","vista","galaxy","vantage","pixel","drifting"]), things = located(solid,["pose","tone","flare","grains"]), label = located(plate,["engraving"]);
   const points = located(stars,["sift","high","mirror","since","strength","origin","chosen"]), ray = located(beam,["target","extent","kind","tone","strength"]);
   const hung = located(pane,["middle","way","margin","shown","tone","writing"]);
   function texture(source, mip) {
@@ -589,6 +609,7 @@ export function domePass(gl, night) {
       gl.drawArrays(gl.TRIANGLES,0,3);
       gl.depthFunc(gl.LESS);
       common(things,shot);
+      gl.uniform1i(things.grains,grainUnit);
       gl.uniform1fv(things.pose,state.pose);
       gl.uniform3f(things.tone,...tone);
       gl.uniform1f(things.flare,since>=0 ? 1.1*exp(-since*1.4)*min(1,since*6) : 0);

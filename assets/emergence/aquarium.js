@@ -4,6 +4,7 @@
 // stand and what they can see from there (walk.js), what the chart draws, how much water a sight line
 // crosses (tankShape, in every shader that draws the tank) and where the animals may swim (reef.js).
 import { skeletons } from "./bones.js";
+import { inPassage } from "./threshold.js";
 const { cos, sin, PI, abs, min, max, hypot, sqrt, asin, atan2 } = Math;
 const tau = PI*2;
 
@@ -53,6 +54,7 @@ export const onSeat = (x,y) => seats.some(([l,r,b,t]) => x>l && x<r && y>b && y<
 // Where a visitor who has just come in stops: far enough back to take in the whale over the great window.
 export const arrival = -5.3;
 export function aquariumPath(x,y) {
+  if (inPassage(6,x,y)) return true;
   if (hypot(x,y-dome.y) < 2.2) return true;
   if (!decks.some(([l,r,b,t]) => x>l && x<r && y>b && y<t)) return false;
   // The nook behind the bathysphere cannot be reached, so nobody is sent there.

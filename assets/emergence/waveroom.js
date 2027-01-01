@@ -7,6 +7,10 @@ import { water, across, along } from "./ripples.js";
 import { throughGlass, overheadUnit } from "./firmament.js";
 
 const f = v => Number(v).toFixed(4), v2 = (...v) => "vec2("+v.map(f).join()+")", v3 = (...v) => "vec3("+v.map(f).join()+")", v4 = (...v) => "vec4("+v.map(f).join()+")";
+// The floor at the door, a field of small tiles: rings spread from two touches on still water, and cross. Where two crests
+// meet, the water stands highest. touches: where. rings: how fast a wave turns over along its way, in radians to the metre.
+export const touches = [[-.6,-6.0],[.6,-6.0]], rings = 2*Math.PI/.27;
+const field = { half:1.2, from:-6.9, to:-5.1 };
 const nooks = [...alcoves,doorway], count = nooks.length, walls = { n:0, w:1, e:2, s:3 };
 const colours = ["tile","floor","grout","plaster","ceiling","basin","water","absorb","warm","cool","accent","air","haze","lamp","high","low","dusk","glowing","pink","blue","desk","screen"];
 const amounts = ["cove","alcove","sun","neon","lamps","shimmer","mist","sky","bright","cloud","stars"];
@@ -334,6 +338,14 @@ vec3 evening(vec2 p, vec3 d, float blur, inout float glow) {
   return sky;
 }
 // The rotunda beyond the door: warm light through brass bars.
+// The museum's ivory and bronze round the door, as at every other (threshold.js). p: along the wall from the middle of the opening and up.
+vec3 dressed(vec2 p, float spring, float gap, float blur) {
+  float e=blur+.0015, up=p.y<spring ? p.y/spring*5. : 5.+atan(p.y-spring,p.x)*${f(9/Math.PI)}, tall=p.y<spring ? spring/5. : length(vec2(p.x,p.y-spring))*${f(Math.PI/9)};
+  float cell=floor(up)+step(0.,p.x)*17., joint=(.5-abs(fract(up)-.5))*tall;
+  vec3 stone=vec3(.93,.80,.63)*(.90+.14*hash(vec2(cell,3.))+.07*(noise(vec2(p.x*3.+cell,p.y*26.+noise(p*5.)*2.))-.5));
+  stone=mix(vec3(.10,.22,.16),stone,smoothstep(.0025,.0025+e,joint));
+  return mix(vec3(.66,.42,.19),stone,smoothstep(.030,.030+e,gap));
+}
 vec3 beyond(vec2 p, vec4 b, float blur, inout float glow) {
   float e=blur+.004;
   vec2 q=vec2(p.x,p.y-b.z);
@@ -388,6 +400,18 @@ Look look(vec3 o, vec3 d, Hit h, float spread) {
     base=mix(c_floor,c_tile,.35);
     if (rim<${f(pool.coping)}) { t=tiled(p.xy,.10,.008,blur); base=c_tile*1.04; }
     if (rim>.20 && rim<${f(pool.coping)}) base=mix(base,c_basin,.75);
+    vec2 at_=abs(p.xy-vec2(0.,${f((field.from+field.to)/2)}))-vec2(${f(field.half)},${f((field.to-field.from)/2)});
+    float in_=max(at_.x,at_.y);
+    if (in_<0.) {
+      t=tiled(p.xy,.05,.005,blur);
+      vec2 waves=cos(${f(rings)}*vec2(distance(p.xy,vec2(${touches[0].map(f).join()})),distance(p.xy,vec2(${touches[1].map(f).join()})))), crest;
+      float soft=.06+blur*${f(rings*.8)};
+      crest=mix(smoothstep(.52-soft,.52+soft,waves),vec2(.32),smoothstep(.8,2.4,blur*${f(rings)}));
+      base=mix(c_tile*1.06,mix(c_basin,c_water,.3)*.80,max(crest.x,crest.y));
+      base=mix(base,c_basin*.40,max(crest.x*crest.y,smoothstep(-.050-blur,-.050+blur,in_)));
+    }
+    // The sill.
+    if (abs(p.x)<${f(doorway.half+.23)} && p.y<-6.95) { base=vec3(.66,.42,.19); t.joint=0.; t.lean*=0.; }
     up=vec3(0.,1.,0.);
     k.gloss=.62;
   } else if (h.kind==KERB) {
@@ -423,8 +447,10 @@ Look look(vec3 o, vec3 d, Hit h, float spread) {
     base=mix(base,c_basin*.9+.08,rail); t.joint*=1.-rail;
     float band=1.-smoothstep(.23-e,.23+e,gap);
     base=mix(base,c_tile*1.02,band); t.joint*=1.-band; t.lean*=1.-band;
-    base*=1.-.30*band*(1.-smoothstep(.0,.018+e,abs(gap-.215)))-.16*band*(1.-smoothstep(0.,.02+e,abs(gap-.10)));
+    if (w==3 && near==${count-1}) base=mix(base,dressed(vec2(q.x-nook[near].x,q.y),nook[near].z,gap,blur),band);
+    base*=1.-.30*band*(1.-smoothstep(.0,.018+e,abs(gap-.215)))-.16*band*(w==3 ? 0. : 1.)*(1.-smoothstep(0.,.02+e,abs(gap-.10)));
     // The moulding under the ceiling.
+    bool ours=w==3 && near==${count-1};
     float m=hi.z-q.y;
     if (m<.42) { base=mix(c_plaster,c_ceiling,.5)*(1.05-.35*(1.-smoothstep(.0,.10,abs(fract(m/.14)-.5)*.14-.045))); t.joint=0.; }
     vec3 r=reflect(d,n);
@@ -434,6 +460,8 @@ Look look(vec3 o, vec3 d, Hit h, float spread) {
       float g=abs(gap-.34), on=a_neon*(w==3 ? 0. : 1.), core=1.-smoothstep(.016-blur*.5,.026+blur,g);
       vec3 wash=tube*on*(.030/(.012+g*g*1.6+g*.10))*.16;
       light=lit(p,n,r,k.gloss,spark)+wash*3.2;
+      // The museum's stone keeps its own colour at every hour.
+      if (ours) light=mix(light,vec3(1.75*dot(light,vec3(.34,.40,.26))),.72*band);
       k.n=normalize(n+along1*t.lean.x+up*t.lean.y);
       k.rgb=mix(base*t.shade,c_grout,t.joint)*light+spark*k.gloss*.4+wash*.10;
       k.rgb=mix(k.rgb,tube*2.6+on*.5,core*on);
@@ -481,7 +509,8 @@ Look look(vec3 o, vec3 d, Hit h, float spread) {
     if (h.kind==BACK) t=tiled(q.xz,.20,.012,blur);
     else if (h.kind==CUSHION || h.kind==BENCH) t=tiled(h.kind==BENCH ? q.xz : q.xy,h.kind==BENCH ? .15 : .56,.012,blur);
     else { float a=q.z>b.z ? b.z+atan(q.z-b.z,abs(q.x))*b.y : q.z; t=tiled(vec2(q.y,a),.15,.012,blur); }
-    base=door ? vec3(.75,.62,.50) : mix(c_tile,vec3(.92,.91,.88),.5);
+    if (door && h.kind==INNER) { t.joint=0.; t.lean*=0.; }
+    base=door ? dressed(q.xz,b.z,.2,blur) : mix(c_tile,vec3(.92,.91,.88),.5);
     k.gloss=.35;
     if (h.kind==CUSHION) { base=mix(c_accent,c_desk,.45); t.lean*=.4; t.joint*=.5; k.gloss=0.; }
     light=door ? vec3(1.1,.75,.40)*(.35+.65*q.y/b.w) : nookLight(q,m,i);

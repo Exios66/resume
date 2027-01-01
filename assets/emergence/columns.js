@@ -73,4 +73,8 @@ function turnedPost(kit, x, y) {
   drum(kit,x,y,[[.19,.24],[.19,.50,12],[.13,.62,12],[.13,.66,0],[.17,.80,12],[.185,1.15,12],[.15,1.75,12],[.115,2.45,12],[.115,2.50,0],[.155,2.62,12],[.155,2.78,12],[.115,2.90,12],[.115,2.95,0],[.14,3.62,12]],16);
   head(kit,x,y,12);
 }
-export const columns = { 0:orbits, 1:mast, 2:trunk, 3:pile, 4:twisted, 5:stacked, 7:climbed, 8:turnedPost };
+// Planetarium: a telescope stood on end. Each tube of walnut slides out of the one below it, through a ring of brass.
+function telescope(kit, x, y) {
+  foot(kit,x,y); drum(kit,x,y,[[.215,.24],[.215,1.34,12],[.238,1.34,0],[.238,1.42,0],[.172,1.42,0],[.172,2.46,12],[.194,2.46,0],[.194,2.54,0],[.130,2.54,0],[.130,3.62,0]],20); head(kit,x,y);
+}
+export const columns = { 0:orbits, 1:mast, 2:trunk, 3:pile, 4:twisted, 5:stacked, 7:climbed, 8:turnedPost, 11:telescope };

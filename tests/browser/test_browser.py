@@ -9204,8 +9204,11 @@ LIVE_ROOM = """
 """
 
 
-# The doorway between the hall and a world (assets/emergence/threshold.js), and the rooms that have it.
-_DOORWAYS = [0, 1, 2, 3, 4, 5, 7, 8]
+# The doorway between the hall and a world (assets/emergence/threshold.js), and the rooms that have it: where a visitor
+# first stands in each, where the walk in ends, and where the door's face is. The wave room's door is only a hand and a
+# half deep, and what there is of it is drawn by the room itself.
+_DOORS = {**{space: (-8.5, -4.4, -7.05) for space in (0, 1, 2, 3, 4, 5, 7, 8)}, 6: (-7.81, -5.3, -6.36), 9: (-7.2, -4.4, -7.02), 11: (-8.5, -4, -7.05), 12: (-8.43, -2.7, -6.98)}
+_DOORWAYS = [space for space in _DOORS if space != 9]
 
 
 @pytest.mark.parametrize("width,height", [(375, 812), (1280, 800)])
@@ -9218,11 +9221,11 @@ def test_a_doorways_passage_is_dimmer_than_the_world_beyond_it(site, space, widt
     try:
         page.goto(base + "404.html")
         seen = page.evaluate("""async ([width, height, space]) => {""" + LIVE_ROOM.replace("width:480px;height:300px", "width:${width}px;height:${height}px").replace("'<div", "`<div").replace("</div>'", "</div>`") + """
-          const { door } = await import(new URL('assets/emergence/landmarks.js', document.baseURI)), { passage } = await import(new URL('assets/emergence/threshold.js', document.baseURI));
+          const { door } = await import(new URL('assets/emergence/landmarks.js', document.baseURI)), { passageOf } = await import(new URL('assets/emergence/threshold.js', document.baseURI));
           const { nightOver } = await import(new URL('assets/emergence/firmament.js', document.baseURI));
           if (nightOver(space) !== undefined) await draw.sky.prepare(nightOver(space));
-          draw(0, passage.start, 0, space, 1, false, 0, false, 0);
-          const { w, h, data } = read(canvas), zoom = Math.min(w*1.24, h*1.16)/2, far = door.at(3)-passage.start;
+          draw(0, passageOf(space).start, 0, space, 1, false, 0, false, 0);
+          const { w, h, data } = read(canvas), zoom = Math.min(w*1.24, h*1.16)/2, far = door.at(space)-passageOf(space).start;
           const sum = { stone: [0, 0, 0], world: [0, 0, 0] };
           for (let j = 0; j < h; j += 2) for (let i = 0; i < w; i += 2) {
             // The same picture plane as the walk's: the horizon lies .035 of the height over the middle.
@@ -9261,17 +9264,18 @@ def _into_a_doorway(browser, base, motion="no-preference", pace=1000 / 60, space
     return page, dialog
 
 
-@pytest.mark.parametrize("space,pace", [(space, 1000 / 60) for space in _DOORWAYS] + [(3, 250)])
+@pytest.mark.parametrize("space,pace", [(space, 1000 / 60) for space in _DOORS] + [(3, 250)])
 def test_a_visitor_arrives_inside_a_rooms_doorway_and_walks_out_of_it(site, space, pace):
     """The first picture is from inside the passage. Within two and a half seconds of it, by the clock and not by the
     number of frames, the visitor stands where the room begins."""
     browser, base = site
     page, _ = _into_a_doorway(browser, base, pace=pace, space=space)
+    start, stop, _ = _DOORS[space]
     try:
-        page.wait_for_function("way.at(-1)[2] > -4.43", timeout=30000)
+        page.wait_for_function(f"way.at(-1)[2] > {stop - .03}", timeout=30000)
         way = page.evaluate("way")
-        assert way[0][2] == pytest.approx(-8.5, abs=.06 if pace < 100 else .6) and way[0][1] == 0, way[:3]
-        took = next(t for t, x, y, h in way if y > -4.43)
+        assert way[0][2] == pytest.approx(start, abs=.06 if pace < 100 else .6) and way[0][1] == 0, way[:3]
+        took = next(t for t, x, y, h in way if y > stop - .03)
         assert .8e3 < took <= 2.5e3 + pace, f"{took} ms"
         assert all(a[2] <= b[2] + 1e-6 for a, b in zip(way, way[1:])), "never back"
         assert all(abs(x) < .01 and abs(h) < .01 for _, x, _, h in way)
@@ -9418,7 +9422,7 @@ _SPOT = """([u, v, w]) => { const c = document.querySelector('.walk-view').getBo
   return [c.left+(1+(dx*cos-dy*sin)*f/c.width/far)/2*c.width, c.top+(1-((w-1.8)*f/c.height/far+.07))/2*c.height]; }"""
 
 
-@pytest.mark.parametrize("space,start", [(3, (0, -4.4)), (3, (1.1, -5)), (3, (0, 3))] + [(space, (0, -4.4)) for space in _DOORWAYS if space != 3])
+@pytest.mark.parametrize("space,start", [(3, (1.1, -5)), (3, (0, 3))] + [(space, None) for space in _DOORS])
 def test_leaving_a_room_goes_through_its_passage(site, space, start):
     """A tap on the door walks the visitor into the passage, from the side of the pier round the shaft that stands there,
     and the hall comes back."""
@@ -9426,18 +9430,19 @@ def test_leaving_a_room_goes_through_its_passage(site, space, start):
     page, dialog = _into_a_doorway(browser, base, space=space)
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
+    first, stop, door = _DOORS[space]
     try:
-        page.wait_for_function("way.at(-1)[2] > -4.43", timeout=30000)
-        if start != (0, -4.4):
+        page.wait_for_function(f"way.at(-1)[2] > {stop - .03}", timeout=30000)
+        if start:
             _walk_to(page, *start, near=.35)
         page.keyboard.down("ArrowLeft")
         page.wait_for_function("Math.cos(pose()[2]) < -.97", timeout=20000)
         page.keyboard.up("ArrowLeft")
         page.wait_for_timeout(500)
-        page.mouse.click(*page.evaluate(_SPOT, [0, -7.05, 1.4]))
+        page.mouse.click(*page.evaluate(_SPOT, [0, door, 1.4]))
         expect(dialog).not_to_have_attribute("data-space", str(space), timeout=ROOM_OPENS)
         south = page.evaluate("Math.min(...way.slice(-60).map(p => p[2]))")
-        assert south < -8, f"the visitor turned back at {south}"
+        assert south < first + .5, f"the visitor turned back at {south}"
         assert not errors, errors
     finally:
         page.close()

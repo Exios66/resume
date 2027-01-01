@@ -10,7 +10,7 @@ import { wall, desk } from "./mailroom.js";
 import { helm } from "./helm.js";
 import { anthill } from "./anthill.js";
 import { lift, ring } from "./lift.js";
-import { built, passage, inPassage } from "./threshold.js";
+import { passageOf, inPassage } from "./threshold.js";
 import { room as sky, projector, desk as controls, seats } from "./planetarium.js";
 import { hall as mirrored, bays as glasses, side, ends, figure, plinths, seats as settles } from "./mirrors.js";
 import { door, pools, steps, stairHead, columns as shafts, drum } from "./portico.js";
@@ -271,7 +271,8 @@ export function compass(dialog,poses) {
     g.fillStyle="#081526";g.fillRect(0,0,320,320);
     view.draw(plan);
     // Over the plan, whose ground can reach under it.
-    if(built.has(room)) plan.rect(0,(passage.end+passage.mouth)/2,2*passage.half,passage.mouth-passage.end+.1,path);
+    const passage=passageOf(room);
+    if(passage) plan.rect(0,(passage.end+passage.mouth)/2,2*passage.half,passage.mouth-passage.end+.1,path);
     visitorMark(plan,x,y,angle);
     plan.label("N",shift,middle+(large?142:128)/zoom,large?18:44);
   }

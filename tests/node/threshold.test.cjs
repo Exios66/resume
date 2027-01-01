@@ -8,34 +8,35 @@ const { min, max, abs, sin, cos, hypot } = Math;
 // A stand-in for the studies' runs, which the Tide hall does not use.
 const line = () => [Array.from({ length:400 },(_,k) => [.4*sin(k*.1),.4*cos(k*.13),.3*sin(k*.07)])];
 // A room's triangles in metres: [a, b, c, material].
+// The planetarium and the hall of mirrors keep theirs in files of their own.
 async function built(room) {
-  const { interior } = await load("rooms"), mesh = interior(room,line,[]), tris = [];
+  const { interior, meshed } = await load("rooms"), own = { 11:"dome", 12:"glasshouse" }[room], mesh = own ? meshed((await load(own)).furniture) : interior(room,line,[]), tris = [];
   for (let i=0;i<mesh.length;i+=12) tris.push([...[0,4,8].map(k => [mesh[i+k]/1000,mesh[i+k+1]/1000,mesh[i+k+2]/1000]),Math.floor(mesh[i+3])]);
   return tris;
 }
 const across = (tri, k) => { const v = tri.slice(0,3).map(p => p[k]); return [min(...v),max(...v)]; };
-const atTheDoor = tris => tris.filter(t => across(t,1)[1] < -4.8 && across(t,0)[0] > -2.6 && across(t,0)[1] < 2.6);
+const atTheDoor = (tris, north = -4.8) => tris.filter(t => across(t,1)[1] < north && across(t,0)[0] > -2.6 && across(t,0)[1] < 2.6);
 
-test("every room whose door stands free has the doorway of jointed ivory and bronze, and the rooms with a door cut in a wall do not", async () => {
+test("every room has the doorway of jointed ivory and bronze, whether its door stands free or is cut in a wall", async () => {
   const { library } = await load("materials"), names = Object.keys(library);
   const used = async room => [...new Set(atTheDoor(await built(room)).map(t => t[3]).filter(m => m >= 256).map(m => names[(m-256)&15]))].sort();
-  const free = [0,1,2,3,4,5,7,8], { built:rooms } = await load("threshold"), { columns } = await load("columns"), { patterns } = await load("patterns");
-  assert.deepEqual([...rooms],free);
-  for (const room of free) assert.deepEqual(await used(room),["bronze","ivory","verde"],"room "+room);
-  assert.deepEqual(await used(6),[]);
-  // Each has columns and a floor of its own.
-  for (const own of [columns,patterns]) { assert.deepEqual(Object.keys(own).map(Number),free); assert.equal(new Set(Object.values(own)).size,free.length); }
+  const free = [0,1,2,3,4,5,7,8,11], cut = [6,12], { built:rooms } = await load("threshold"), { columns } = await load("columns"), { patterns } = await load("patterns");
+  assert.deepEqual([...rooms].sort((a,b) => a-b),[...free,...cut].sort((a,b) => a-b));
+  for (const room of rooms) assert.deepEqual(await used(room),["bronze","ivory","verde"],"room "+room);
+  // Each that stands free has columns of its own, and each has a floor of its own but the aquarium, whose floor is one spiral.
+  for (const [own,all] of [[columns,free],[patterns,[...free,12]]]) { assert.deepEqual(Object.keys(own).map(Number),all); assert.equal(new Set(Object.values(own)).size,all.length); }
 });
 test("the doorway's opening stays 2.16 m wide and 3.23 m high at its face, and clear behind it", async () => {
-  const { door } = await load("landmarks"), { built:rooms } = await load("threshold"), y = door.at(3);
+  const { door } = await load("landmarks"), { built:rooms } = await load("threshold");
   for (const room of rooms) {
+  const y = door.at(room), end = y-1.85;
   const tris = atTheDoor(await built(room));
   const reaching = (north, south, wide) => tris.filter(t => across(t,1)[0] < north && across(t,1)[1] > south && across(t,2)[1] > .02 &&
     t.slice(0,3).some(([u,,w]) => w > .02 && (w < door.spring ? abs(u) : hypot(u,w-door.spring)) < wide));
   // A centimetre wider, and the stones on either side are in the way: the doorway is there to be looked at.
-  assert.ok(reaching(y+.04,y-.85,1.08+.01).length > 20 && reaching(y-.95,-8.9,.94+.01).length > 20);
+  assert.ok(reaching(y+.04,y-.85,1.08+.01).length > 20 && reaching(y-.95,end,.94+.01).length > 20);
   assert.equal(reaching(y+.04,y-.85,1.08-.004).length,0,"room "+room);
-  assert.equal(reaching(y-.95,-8.9,.94-.004).length,0,"room "+room);
+  assert.equal(reaching(y-.95,end,.94-.004).length,0,"room "+room);
   }
 });
 test("the bronze sill runs on to the feet of the shafts, with no gap beside it", async () => {
@@ -156,21 +157,26 @@ test("the Lattice has one floor of tiles, from the sill to the far end and from 
   assert.ok(tilesSource.includes("pitch="+tiles.pitch) && tilesSource.includes("reach="+(tiles.pitch*tiles.across/2).toFixed(5)));
 });
 test("the room's directions say what the floor at the door shows", async () => {
-  const { routes } = await load("rooms"), says = { 0:/start almost together, and then part/, 1:/shortest ways.*curves/, 2:/branches thin out/, 3:/crest.*twice/, 4:/thrown up and folded back/, 5:/squares are the kind of grid the ant walks on/, 7:/turned on from the last by the same angle/, 8:/three questions/ };
+  const { routes } = await load("rooms"), says = { 0:/start almost together, and then part/, 1:/shortest ways.*curves/, 2:/branches thin out/, 3:/crest.*twice/, 4:/thrown up and folded back/, 5:/squares are the kind of grid the ant walks on/, 7:/turned on from the last by the same angle/, 8:/three questions/, 9:/rings from two touches/, 11:/star nearest/, 12:/between two mirrors/ };
   for (const [room,words] of Object.entries(says)) { assert.match(routes[room],room==='5' ? /^A floor of ivory and night-blue marble/ : /floor at the door/,room); assert.match(routes[room],words); }
 });
 
 test("the passage can be walked from the lit doors to the pier, and nobody can step into its stone", async () => {
-  const { roomPath } = await load("rooms"), { passage } = await load("threshold");
+  const { roomPath } = await load("rooms"), { passage, passageOf, built:rooms } = await load("threshold"), { wavePath } = await load("poolroom");
+  const { aquariumPath } = await load("aquarium"), { skyPath } = await load("planetarium"), { hallPath } = await load("mirrors");
   const { gardenPath } = await load("garden"), { mailroomPath } = await load("mailroom");
-  for (const room of [0,1,2,3,4,5,7,8]) {
-    const path = room===7 ? gardenPath : room===8 ? mailroomPath : (x, y) => roomPath(room,x,y);
-    for (let y=passage.start;y<-4.4;y+=.05) for (const x of [-.6,0,.6]) assert.ok(path(x,y),`room ${room}: ${x}, ${y.toFixed(2)}`);
-    for (const [x,y] of [[.7,-7],[-.7,-6],[0,-8.6],[1.2,-5.9]]) assert.ok(!path(x,y),`room ${room}: ${x}, ${y}`);
+  for (const room of [...rooms,9]) {
+    const path = { 6:aquariumPath, 7:gardenPath, 8:mailroomPath, 9:wavePath, 11:skyPath, 12:hallPath }[room] ?? ((x, y) => roomPath(room,x,y)), { start, end } = passageOf(room);
+    for (let y=start;y<-4.4;y+=.05) for (const x of [-.6,0,.6]) assert.ok(path(x,y),`room ${room}: ${x}, ${y.toFixed(2)}`);
+    for (const [x,y] of [[.7,end+.3],[-.7,end+.1],[0,end-.05]]) assert.ok(!path(x,y),`room ${room}: ${x}, ${y}`);
   }
   // Shoulders keep clear of the jambs all the way in.
   const { door } = await load("landmarks");
   assert.ok(passage.half+.25 < door.half-.14);
+  // The wave room's door is a hand and a half deep: a visitor starts in the opening itself. Everywhere else it is in the passage.
+  const { doorway, hall } = await load("poolroom"), { start } = passageOf(9);
+  assert.ok(start < hall.y[0] && start > hall.y[0]-doorway.deep+.1);
+  for (const room of rooms) assert.ok(abs(passageOf(room).start-door.at(room)+1.45) < 1e-9,room);
 });
 
 test("from inside the passage the way back to the hall is the lit doors, and from the pier it is the whole opening", async () => {
@@ -244,14 +250,40 @@ test("in the floor of the Sorting hall the lit way goes from one answer to the n
   assert.equal(taken.length,4); assert.equal(taken[0],0);
   for (let n=1;n<4;n++) assert.equal(taken[n]>>1,taken[n-1]);
 });
+test("in the planetarium's floor every point belongs to its nearest star", async () => {
+  const { starField, cells } = await load("patterns"), inside = (poly, [x,y]) => { let odd = false; poly.forEach(([a,b],i) => { const [c,d] = poly[(i+1)%poly.length]; if (b>y !== d>y && x < a+(c-a)*(y-b)/(d-b)) odd = !odd; }); return odd; };
+  const area = { half:1.3, from:-6.9, to:-4.9 }, stars = starField(area), polys = cells(stars,area);
+  assert.ok(stars.length > 24 && stars.every(([x,y]) => abs(x) < area.half && y > area.from && y < area.to));
+  for (let n=1;n<600;n++) {
+    const p = [(n*.754877666%1*2-1)*area.half,area.from+(n*.569840291%1)*(area.to-area.from)], own = polys.findIndex(poly => inside(poly,p)), off = stars.map(([x,y]) => hypot(x-p[0],y-p[1]));
+    assert.ok(own >= 0 && off[own]-min(...off) < 1e-9,p+" lies in the cell of star "+own);
+  }
+});
+test("in the hall of mirrors one figure is repeated between two mirrors", async () => {
+  const { reflected, between } = await load("patterns"), figure = reflected(0), same = (p, q) => hypot(p[0]-q[0],p[1]-q[1]) < 1e-9;
+  // It is not its own mirror image, or nobody could see that the next one is turned round.
+  assert.ok(figure.flat().some(([x,y]) => !figure.flat().some(q => abs(q[0]+x) < .004 && abs(q[1]-y) < .004)));
+  // Each image is the one before it, seen in the mirror between the two; and two mirrors make them all.
+  for (let n=-2;n<3;n++) {
+    const line = (2*n+1)*between, next = reflected(n+1).flat();
+    reflected(n).flat().forEach(([x,y],i) => assert.ok(same([2*line-x,y],next[i]),"image "+(n+1)));
+  }
+});
+test("in the wave room rings spread from two touches and cross", async () => {
+  const { touches, rings } = await load("waveroom"), high = (x, y) => touches.reduce((sum,[u,v]) => sum+cos(rings*hypot(x-u,y-v)),0);
+  assert.equal(touches.length,2);
+  const [[a,b],[c,d]] = touches;
+  assert.ok(b===d && a===-c,"the two lie side by side");
+  // On the line between them the two are always in step; where one is half a wave farther off they cancel.
+  for (let y=-6.9;y<-4.9;y+=.1) assert.ok(abs(high(0,y)-2*cos(rings*hypot(a,y-b))) < 1e-9);
+});
 test("a path keeps its shape when it is laid with fewer points", async () => {
   const { lean } = await load("patterns"), path = Array.from({ length:400 },(_,i) => [cos(i*.02)*(1+i*.002),sin(i*.02)*(1+i*.002)]), few = lean(path,.003);
   assert.ok(few.length < 80 && few.length > 20,few.length);
   for (const [x,y] of path) assert.ok(few.slice(1).some(([u,v],i) => { const [a,b] = few[i], dx = u-a, dy = v-b, t = max(0,min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy))); return hypot(a+t*dx-x,b+t*dy-y) < .0031; }));
 });
 test("the small plan shows the whole passage of every doorway, over the ground of the room's own plan", async () => {
-  const { compass } = await load("compass"), { passage } = await load("threshold"), { built:rooms } = await load("threshold");
-  assert.equal([...rooms].length,8);
+  const { compass } = await load("compass"), { passageOf } = await load("threshold"), rooms = [0,1,2,3,4,5,6,7,8,9,11,12];
   const fills = [], sheet = new Proxy({ fillRect(...at) { fills.push({ at, tone:this.fillStyle }); } },{ get:(own, k) => own[k] ?? (() => ({ width:10 })), set:(own, k, v) => { own[k] = v; return true; } });
   const element = () => ({ setAttribute() {}, append() {}, remove() {}, getClientRects:() => [], getContext:() => sheet, classList:{ add() {}, toggle() {} } }), was = globalThis.document;
   globalThis.document = { createElement:element };
@@ -260,7 +292,7 @@ test("the small plan shows the whole passage of every doorway, over the ground o
     for (const room of rooms) {
       fills.length = 0; plan.draw(room,0,0,0,0);
       // The passage is the one strip as wide and as long as that, whatever the plan's scale. Nothing may be drawn on it after.
-      const shape = (passage.mouth-passage.end+.1)/(2*passage.half), k = fills.findLastIndex(({ at:[,,w,h] }) => abs(h/w-shape) < .02);
+      const passage = passageOf(room), shape = (passage.mouth-passage.end+.1)/(2*passage.half), k = fills.findLastIndex(({ at:[,,w,h] }) => abs(h/w-shape) < .02);
       assert.ok(k >= 0,"room "+room+" has no passage on its plan");
       const [x,y,w,h] = fills[k].at;
       assert.ok(x > 0 && y > 0 && x+w < 320 && y+h < 320,"room "+room+": off the paper");
