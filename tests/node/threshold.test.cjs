@@ -179,7 +179,7 @@ test("inside the passage there is stone or a lit door wherever one looks, except
 // Each pattern is checked against its rule, worked out here another way.
 test("in the floor of Twin orbits two paths of the same system run as one, and then part", async () => {
   const { pair } = await load("patterns"), apart = pair[0].map((p,i) => hypot(...p.map((v,k) => v-pair[1][i][k])));
-  assert.ok(apart[0] < .021 && max(...apart.slice(0,400)) < .6 && apart.at(-1) > 25,[apart[0],max(...apart.slice(0,400)),apart.at(-1)].join());
+  assert.ok(apart[0] < .021 && max(...apart.slice(0,400)) < .6 && apart.at(-1) > 20 && pair[0].at(-1)[0]*pair[1].at(-1)[0] < 0,[apart[0],max(...apart.slice(0,400)),apart.at(-1)].join());
   // Lorenz's equations hold along the way, by the differences between the points themselves.
   for (const path of pair) for (let i=1;i<path.length-1;i+=37) {
     const [x,y,z] = path[i], rate = [10*(y-x),x*(28-z)-y,x*y-8/3*z];

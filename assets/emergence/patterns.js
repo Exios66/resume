@@ -35,7 +35,7 @@ const [low,mid,high] = [.015,.0155,.016], ivory = made("ivory",1), verde = made(
 const brass = 0;
 const field = ({ quad }, { half, from, to }, m) => quad([-half,from,low],[half,from,low],[half,to,low],[-half,to,low],m);
 const stroke = ({ quad }, points, broad, z, m) => { for (const four of ribbon(points,broad)) quad(...four.map(([x,y]) => [x,y,z]),m); };
-const disc = ({ tri }, [x,y], r, z, m, n = 12) => { const on = j => [x+r*cos(j*tau/n),y+r*sin(j*tau/n),z]; for (let j=0;j<n;j++) tri([x,y,z],on(j),on(j+1),m); };
+const disc = ({ tri }, [x,y], r, z, m, n = 10) => { const on = j => [x+r*cos(j*tau/n),y+r*sin(j*tau/n),z]; for (let j=0;j<n;j++) tri([x,y,z],on(j),on(j+1),m); };
 // Keeps as few points of a path as leave every one of them within so many metres of it, so that a stroke costs what its bends ask.
 export function lean(path, off) {
   const kept = [path[0]], strays = (i, j) => { const [a,b] = path[i], u = path[j][0]-a, v = path[j][1]-b, long = hypot(u,v) || 1; for (let k=i+1;k<j;k++) if (Math.abs((path[k][0]-a)*v-(path[k][1]-b)*u)/long>off || long<hypot(path[k][0]-a,path[k][1]-b)) return true; return false; };
@@ -54,7 +54,7 @@ const lorenz = ([x,y,z]) => [10*(y-x),x*(28-z)-y,x*y-8/3*z];
 export const pair = [0,.02].map(d => flow(lorenz,[-7.6+d,-11.2,17.2],1715,.005));
 function parting(kit, area) {
   field(kit,area,verde); const k = .0395, up = ([x,,z]) => [x*k*1.55,area.from+.02+z*k];
-  stroke(kit,lean(pair[1].map(up),.0035),.0145,mid,ivory); stroke(kit,lean(pair[0].map(up),.0035),.0115,high,brass);
+  stroke(kit,lean(pair[1].map(up),.005),.0145,mid,ivory); stroke(kit,lean(pair[0].map(up),.005),.0115,high,brass);
   disc(kit,up(pair[1].at(-1)),.045,high+.0004,ivory); disc(kit,up(pair[0].at(-1)),.045,high+.0004,brass);
 }
 // Flight deck: great circles between airports, on Mercator's map, where a straight line keeps one heading and the shortest way bends.

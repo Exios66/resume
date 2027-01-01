@@ -60,11 +60,11 @@ function stacked({ box }, x, y, s) {
 function climbed(kit, x, y, s) {
   foot(kit,x,y); drum(kit,x,y,[[.17,.24],[.15,3.62,ivory(s>0 ? 1 : 9)]],14); head(kit,x,y);
   const at = t => { const a = s*(t*tau*2.2)+.6; return [x+(.20-.02*t)*cos(a),y+(.20-.02*t)*sin(a),.06+3.3*t,a]; };
-  kit.curve(30,t => at(t).slice(0,3),.019,12);
-  for (let i=0;i<44;i++) {
-    const [a,b,c,w] = at(.10+.88*i/44), u = -sin(w), v = cos(w), k = i%2 ? 1 : -1, r = .055+.02*(i%3);
+  kit.curve(20,t => at(t).slice(0,3),.019,12);
+  for (let i=0;i<36;i++) {
+    const [a,b,c,w] = at(.10+.88*i/36), u = -sin(w), v = cos(w), k = i%2 ? 1 : -1, r = .055+.02*(i%3);
     kit.quad([a,b,c],[a+r*.5*cos(w)+k*r*u,b+r*.5*sin(w)+k*r*v,c+r*.4],[a+r*.9*cos(w)+k*r*1.3*u,b+r*.9*sin(w)+k*r*1.3*v,c-r*.5],[a+r*.5*cos(w)+k*r*.3*u,b+r*.5*sin(w)+k*r*.3*v,c-r*.9],i%3 ? 14 : 15);
-    if (i%6===4) for (let j=0;j<2;j++) kit.bud(a+.04*cos(w),b+.04*sin(w),c-.05-.06*j,.034-.008*j,j ? 17 : 31);
+    if (i%6===4) { kit.bud(a+.04*cos(w),b+.04*sin(w),c-.05,.036,31); kit.bead(a+.04*cos(w),b+.04*sin(w),c-.115,.026,17); }
   }
 }
 // Sorting hall: a post of turned walnut with brass collars, as on the sorting tree.
