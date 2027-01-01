@@ -2,11 +2,21 @@
 // eight Corinthian columns. Behind it stand a drum ringed with columns and a copper dome, and a wing runs out on either side to
 // a domed pavilion. Everything is measured in metres, with y running north, in through the door. facade.js draws it and
 // forecourt.js says what a visitor does here. Its light is worked out beforehand (scripts/build/make-entrance.mjs).
-const { sin, cos, PI, hypot, abs, min, max, floor, ceil, atan2, sqrt, acos } = Math;
+import { rhombs, lie } from "./penrose.js";
+import { mason } from "./mason.js";
+const { sin, cos, PI, hypot, abs, min, max, floor, ceil, atan2, sqrt } = Math;
 const tau = 2*PI;
 
+// What each corner belongs to. From tiles on, they are the floor's rhombs: one number for each of their two shapes and ten ways to lie.
 export const stone = 1, ashlar = 2, paving = 3, tread = 4, bronze = 5, gilt = 6, copper = 7, glass = 8, lamp = 9, water = 10, leaf = 11, lawn = 12,
-  leftDoor = 13, rightDoor = 14, letters = 15, within = 16, dark = 17, relief = 18, lapis = 19;
+  leftDoor = 13, rightDoor = 14, letters = 15, within = 16, dark = 17, relief = 18, lapis = 19, shaft = 20, verde = 21, thesis = 22, plaque = 23, grille = 24,
+  leftGrille = 25, rightGrille = 26, tiles = 64;
+// What each is made of, by its name in the museum's register (materials.js). What grows, burns or flows is not in it.
+export const materials = { [stone]:"ivory", [ashlar]:"ivory", [shaft]:"ivory", [thesis]:"ivory", [paving]:"ivory", [tread]:"ivory", [verde]:"verde", [letters]:"verde",
+  [bronze]:"bronze", [leftDoor]:"bronze", [rightDoor]:"bronze", [plaque]:"bronze", [grille]:"grille", [leftGrille]:"grille", [rightGrille]:"grille",
+  [gilt]:"gilt", [relief]:"gilt", [copper]:"copper", [dark]:"slate", [lapis]:"glaze" };
+export const living = [glass,lamp,water,leaf,lawn,within];
+export const made = kind => kind >= tiles ? kind%2 ? "verde" : "ivory" : materials[kind];
 
 // --- The plan ---
 export const steps = { foot:-1.9, count:14, rise:.15, deep:.36, half:8.6 };
@@ -57,107 +67,38 @@ export function onDoors([x,y,z], [dx,dy,dz]) {
 }
 
 // --- The stone ---
-// A mesh of shared corners. Every corner keeps its own light, so whatever is broad is cut into pieces.
-function mason() {
-  const at = [], normal = [], material = [], index = [];
-  const corner = (p, n, m) => { at.push(...p); normal.push(...n); material.push(m); return at.length/3-1; };
-  // A net of rows of corners. closed: the last column joins the first.
-  function net(rows, m, normals, closed = false) {
-    const wide = rows[0].length, first = at.length/3;
-    rows.forEach((row,j) => row.forEach((p,i) => corner(p,normals(j,i),m)));
-    for (let j=0;j<rows.length-1;j++) for (let i=0;i<wide-(closed ? 0 : 1);i++) {
-      const a = first+j*wide+i, b = first+j*wide+(i+1)%wide;
-      index.push(a,b,b+wide,a,b+wide,a+wide);
-    }
-  }
-  // A flat piece: a corner, its two sides, which way it faces, and how large a part of it may be.
-  function slab(p, u, v, n, m, cell = .9) {
-    const a = max(1,ceil(hypot(...u)/cell-1e-6)), b = max(1,ceil(hypot(...v)/cell-1e-6));
-    net(Array.from({ length:b+1 },(_,j) => Array.from({ length:a+1 },(_,i) => p.map((c,k) => c+u[k]*i/a+v[k]*j/b))),m,() => n);
-  }
-  // A block between two corners. sides: which faces it needs, of west, east, south, north, below and top.
-  function block([x0,y0,z0], [x1,y1,z1], m, cell = .9, sides = "wesnt") {
-    const X = x1-x0, Y = y1-y0, Z = z1-z0;
-    if (sides.includes("w")) slab([x0,y0,z0],[0,Y,0],[0,0,Z],[-1,0,0],m,cell);
-    if (sides.includes("e")) slab([x1,y0,z0],[0,Y,0],[0,0,Z],[1,0,0],m,cell);
-    if (sides.includes("s")) slab([x0,y0,z0],[X,0,0],[0,0,Z],[0,-1,0],m,cell);
-    if (sides.includes("n")) slab([x0,y1,z0],[X,0,0],[0,0,Z],[0,1,0],m,cell);
-    if (sides.includes("t")) slab([x0,y0,z1],[X,0,0],[0,Y,0],[0,0,1],m,cell);
-    if (sides.includes("b")) slab([x0,y0,z0],[X,0,0],[0,Y,0],[0,0,-1],m,cell);
-  }
-  // The faces of a profile, each with the way it looks. A bend sharper than 40 degrees is an edge, a softer one is round.
-  function faced(profile) {
-    const ways = profile.slice(1).map(([r,z],i) => { const a = r-profile[i][0], b = z-profile[i][1], l = hypot(a,b) || 1; return [b/l,-a/l]; }), out = [];
-    ways.forEach((way,i) => {
-      const with_ = other => { if (!other || way[0]*other[0]+way[1]*other[1] < .76) return way; const s = [way[0]+other[0],way[1]+other[1]], l = hypot(...s); return s.map(c => c/l); };
-      out.push([[...profile[i],...with_(ways[i-1])],[...profile[i+1],...with_(ways[i+1])]]);
-    });
-    return out;
-  }
-  // Something turned about an upright axis from a profile of [radius, height].
-  function turned(x, y, profile, count, m, from = 0, to = tau) {
-    const whole = to-from > tau-.001, n = whole ? count : count+1;
-    for (const [[r,z,a,b],[s,w,c,d]] of faced(profile)) {
-      const turn = i => from+(to-from)*i/count;
-      net([[r,z,a,b],[s,w,c,d]].map(([r_,z_]) => Array.from({ length:n },(_,i) => [x+r_*sin(turn(i)),y+r_*cos(turn(i)),z_])),m,(j,i) => { const [p,q] = j ? [c,d] : [a,b]; return [p*sin(turn(i)),p*cos(turn(i)),q]; },whole);
-    }
-  }
-  // A moulding, or a whole wall, carried round a plan of straight walls. The profile is [how far out, height]. Going round with
-  // the building on the left, out is to the right.
-  function carried(plan, profile, m, closed = true, cell = .9) {
-    const n = plan.length, last = closed ? n : n-1, edge = i => { const [a,b] = plan[(i+n)%n], [c,d] = plan[(i+1)%n], l = hypot(c-a,d-b); return [(d-b)/l,-(c-a)/l]; };
-    // How far a corner moves when both walls that meet there move out by one.
-    const mitre = i => {
-      const e = closed || i > 0 ? edge(i-1) : edge(i), f = closed || i < n-1 ? edge(i) : edge(i-1), k = 1+e[0]*f[0]+e[1]*f[1];
-      return [(e[0]+f[0])/k,(e[1]+f[1])/k];
-    };
-    for (let i=0;i<last;i++) {
-      const [a,b] = plan[i], [c,d] = plan[(i+1)%n], s = mitre(i), t = mitre((i+1)%n), [u,v] = edge(i), parts = max(1,ceil(hypot(c-a,d-b)/cell-1e-6));
-      for (const [[r,z,p,q],[r2,z2,p2,q2]] of faced(profile)) {
-        const tall = max(1,ceil(hypot(r2-r,z2-z)/cell-1e-6));
-        net(Array.from({ length:tall+1 },(_,j) => Array.from({ length:parts+1 },(_,k) => {
-          const h = j/tall, w = k/parts, o = r+(r2-r)*h;
-          return [(a+s[0]*o)*(1-w)+(c+t[0]*o)*w,(b+s[1]*o)*(1-w)+(d+t[1]*o)*w,z+(z2-z)*h];
-        })),m,j => { const h = j/tall; return [u*(p+(p2-p)*h),v*(p+(p2-p)*h),q+(q2-q)*h]; });
-      }
-    }
-  }
-  // A round bar along a line of points.
-  function bar(points, r, count, m, closed = false) {
-    const n = points.length, rows = [], ways = [];
-    points.forEach((p,i) => {
-      const a = points[closed ? (i-1+n)%n : max(0,i-1)], b = points[closed ? (i+1)%n : min(n-1,i+1)], d = p.map((_,k) => b[k]-a[k]), l = hypot(...d) || 1, t = d.map(c => c/l);
-      const u = abs(t[2]) > .9 ? [1,0,0] : [0,0,1], v = [t[1]*u[2]-t[2]*u[1],t[2]*u[0]-t[0]*u[2],t[0]*u[1]-t[1]*u[0]], k = hypot(...v), e = v.map(c => c/k), f = [t[1]*e[2]-t[2]*e[1],t[2]*e[0]-t[0]*e[2],t[0]*e[1]-t[1]*e[0]];
-      const wide = typeof r==="function" ? r(i/(n-1)) : r, round = Array.from({ length:count },(_,j) => { const h = j*tau/count; return e.map((c,q) => c*cos(h)+f[q]*sin(h)); });
-      ways.push(round); rows.push(round.map(o => p.map((c,q) => c+o[q]*wide)));
-    });
-    if (closed) { rows.push(rows[0]); ways.push(ways[0]); }
-    net(rows,m,(j,i) => ways[j][i],true);
-  }
-  const ball = (x, y, z, r, m, count = 14) => turned(x,y,Array.from({ length:count/2+1 },(_,i) => { const a = -PI/2+i*PI/(count/2); return [r*cos(a),z+r*sin(a)]; }),count,m);
-  const hoop = (x, y, z, r, wide, m, tilt = [0,0], count = 40) => bar(Array.from({ length:count },(_,i) => {
-    const a = i*tau/count, u = r*cos(a), v = r*sin(a), [p,q] = tilt, w = v*cos(p), h = v*sin(p);
-    return [x+u*cos(q)-h*sin(q),y+w,z+u*sin(q)+h*cos(q)];
-  }),wide,6,m,true);
-  return { at, normal, material, index, corner, net, slab, block, turned, carried, bar, ball, hoop };
-}
-
 // A Corinthian column: how thick it is at the foot, and how high. detail 1 cuts its flutes and leaves.
-function column({ turned, net, bar, block, slab }, x, y, foot, r, high, detail) {
-  const round = detail ? 28 : 12, base = r*1.0, cap = r*2.3, top = foot+high;
-  if (detail) block([x-r*1.42,y-r*1.42,foot],[x+r*1.42,y+r*1.42,foot+r*.30],stone,.7);
-  const torus = (out, z, h) => [0,1,2,3,4].map(k => [out-h*.5+h*.5*sin(k*PI/4)*1,z+h*(1-cos(k*PI/4))/2]);
-  turned(x,y,detail ? [...torus(r*1.40,foot+r*.30,r*.30),[r*1.20,foot+r*.62],[r*1.14,foot+r*.72],[r*1.20,foot+r*.80],...torus(r*1.26,foot+r*.80,r*.18),[r*1.04,foot+base]] : [[r*1.35,foot],[r*1.35,foot+r*.5],[r*1.05,foot+base]],round,stone);
-  // The shaft swells a little on its way up, and thins toward the top.
-  const flutes = 20, across = detail ? 4 : 1, n = detail ? flutes*across : 12, rows = detail ? 11 : 3, low = foot+base, tall = top-cap-low;
-  const width = t => r*(1-.155*t**1.9);
-  const cut = i => detail ? [0,.052,.075,.052][i%across] : 0, tip = i => detail ? [0,-.62,0,.62][i%across] : 0;
+function column(kit, x, y, foot, r, high, detail) {
+  shaftOf(kit,x,y,foot,r,high,detail);
+  capital(kit,x,y,foot,r,high,detail);
+}
+// The square block of green marble under a column, its upper edge taken off.
+function plinth({ carried, slab }, x, y, z, half, high) {
+  carried(rect(x-half,y-half,x+half,y+half),[[0,z],[0,z+high-.022],[-.022,z+high]],verde,true,.7);
+  slab([x-half+.022,y-half+.022,z+high],[2*half-.044,0,0],[0,2*half-.044,0],[0,0,1],verde,.5);
+}
+function shaftOf(kit, x, y, foot, r, high, detail) {
+  const { turned, net } = kit;
+  const round = detail ? 28 : 12, base = r, cap = r*2.3, top = foot+high;
+  if (detail) plinth(kit,x,y,foot,r*1.42,r*.30);
+  const torus = (out, z, h) => [0,1,2,3,4,5,6].map(k => [out-h*.5+h*.5*sin(k*PI/6),z+h*(1-cos(k*PI/6))/2]);
+  turned(x,y,detail ? [...torus(r*1.40,foot+r*.30,r*.30),[r*1.22,foot+r*.60],[r*1.22,foot+r*.625],[r*1.15,foot+r*.66],[r*1.135,foot+r*.71],[r*1.17,foot+r*.765],[r*1.17,foot+r*.79],...torus(r*1.26,foot+r*.79,r*.17),[r*1.09,foot+r*.96],[r*1.09,foot+r*.985],[r*1.01,foot+base]] : [[r*1.35,foot],[r*1.35,foot+r*.5],[r*1.05,foot+base]],detail ? 36 : round,stone);
+  // Twenty flutes, hollowed out between flat fillets and rounded off where they end.
+  const flutes = 20, across = detail ? 5 : 1, n = detail ? flutes*across : 12, rows = detail ? 13 : 3, low = foot+base, tall = top-cap-low;
+  const cut = [0,0,.78,1,.78], place = [0,.2,.38,.6,.82], tip = [0,.1,.72,0,-.72];
+  const turn = i => detail ? (floor(i/across)+place[i%across])*tau/flutes : i*tau/n, height = j => detail ? [0,.012,.03,.1,.2,.32,.44,.56,.68,.8,.9,.985,1][j] : j/(rows-1);
+  const deep = (j, i) => detail && j>0 && j<rows-1 ? cut[i%across] : 0;
   net(Array.from({ length:rows },(_,j) => Array.from({ length:n },(_,i) => {
-    const t = j/(rows-1), a = i*tau/n, end = detail ? min(1,min(t,1-t)*26) : 1, w = width(t)*(1-cut(i)*end*1.35);
+    const t = height(j), a = turn(i), w = swell(r,t)*(1-.105*deep(j,i));
     return [x+w*sin(a),y+w*cos(a),low+tall*t];
-  })),stone,(j,i) => { const a = i*tau/n+tip(i); return [sin(a),cos(a),0]; },true);
+  })),shaft,(j,i) => { const a = turn(i)+(deep(j,i) ? tip[i%across] : 0); return [sin(a),cos(a),0]; },true,deep);
+}
+// The shaft swells a little on its way up, and thins toward the top.
+const swell = (r, t) => r*(1-.155*t**1.9);
+function capital({ turned, net, bar }, x, y, foot, r, high, detail) {
+  const top = foot+high, cap = r*2.3;
   // The capital: a bell in two rows of leaves, a scroll at each corner, and a slab hollowed on its four sides.
-  const z = top-cap, s = width(1), bell = [[s*1.12,z],[s*1.12,z+r*.10],[s*1.0,z+r*.12],[s*1.02,z+cap*.5],[s*1.22,z+cap*.78],[s*1.42,z+cap*.86]];
+  const z = top-cap, s = swell(r,1), bell = [[s*1.12,z],[s*1.12,z+r*.10],[s*1.0,z+r*.12],[s*1.02,z+cap*.5],[s*1.22,z+cap*.78],[s*1.42,z+cap*.86]];
   turned(x,y,bell,detail ? 20 : 10,stone);
   if (detail) {
     for (const [row,count,tallLeaf,out] of [[0,8,.44,.34],[1,8,.70,.40]]) for (let k=0;k<count;k++) {
@@ -206,7 +147,7 @@ function window_({ corner, index, net }, x, y, z, turn, half, spring, frame = .2
 
 // The entablature: architrave in two bands, frieze, and a cornice. low is where it starts and high how tall it is.
 const crowned = (low, high, out = 1) => { const h = k => low+high*k; return [[0,h(0)],[0,h(.14)],[.05*out,h(.14)],[.05*out,h(.29)],[.12*out,h(.32)],[.02*out,h(.34)],[.02*out,h(.66)],[.14*out,h(.70)],[.14*out,h(.76)],[.62*out,h(.79)],[.62*out,h(.88)],[.72*out,h(.92)],[.80*out,h(.99)],[.80*out,h(1)],[0,h(1.03)]]; };
-const rect = (x0, y0, x1, y1) => [[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
+function rect(x0, y0, x1, y1) { return [[x0,y0],[x1,y0],[x1,y1],[x0,y1]]; }
 // Small blocks under a cornice, along a straight line that faces south, west or east.
 function dentils({ block }, from, to, y, z, size = .15) {
   const n = floor((to-from)/(size*1.75)+1e-6), gap = (to-from)/n;
@@ -225,27 +166,53 @@ export function butterfly(count = 1900) {
 }
 
 const ceiling = 10.7, high = 2.0, eaves = ceiling+high, half = 9.45, front = 3.72;
+// The two lines of words on the front: the name in the frieze, and under it what the museum says, in the upper band of the architrave.
+export const words = { name:{ text:"MVSEVM · OF · EMERGENCE", half:8.4, low:ceiling+high*.35, tall:high*.30 }, thesis:{ text:"EMERGENCE IS A PATTERN THAT SIMPLE RULES MAKE TOGETHER", half:8.4, low:ceiling+high*.14, tall:high*.15 } };
 function portico(kit) {
   const { slab, block, carried, net } = kit, wall = door.y;
   for (const [x,y] of columns) column(kit,x,y,podium,.50,ceiling-podium,1);
   // Flat columns answer them on the wall behind.
   for (const x of [-8.75,-3.95,3.95,8.75]) {
     block([x-.46,wall-.16,podium],[x+.46,wall,ceiling-1.0],stone,.6,"wes");
-    block([x-.60,wall-.26,podium],[x+.60,wall,podium+.42],stone,.6,"west");
+    block([x-.60,wall-.26,podium],[x+.60,wall,podium+.15],verde,.6,"west");
+    carried([[x-.46,wall],[x-.46,wall-.16],[x+.46,wall-.16],[x+.46,wall]],[[.10,podium+.15],[.10,podium+.24],[.06,podium+.28],[.06,podium+.33],[.02,podium+.38],[0,podium+.42]],stone,false,.6);
     net([[[x-.46,wall-.17,ceiling-1.05],[x+.46,wall-.17,ceiling-1.05]],[[x-.70,wall-.34,ceiling],[x+.70,wall-.34,ceiling]]],stone,() => [0,-.96,-.2]);
   }
   carried([[-half,wall],[-half,front],[half,front],[half,wall]],crowned(ceiling,high),stone,false,.7);
   slab([-half,front,ceiling],[2*half,0,0],[0,.95,0],[0,0,-1],stone,.6);
-  // A coffered ceiling hangs between the beams.
-  slab([-half,front+.95,ceiling+.75],[2*half,0,0],[0,wall-front-.95,0],[0,0,-1],dark,.6);
-  slab([-half,front+.95,ceiling],[2*half,0,0],[0,0,.75],[0,1,0],stone,.8);
-  for (let i=0;i<=8;i++) block([-half+i*2*half/8-.14,front+.95,ceiling+.16],[-half+i*2*half/8+.14,wall,ceiling+.75],stone,.8,"web");
-  for (const y of [6.3,8.3]) block([-half,y-.13,ceiling+.16],[half,y+.13,ceiling+.75],stone,.8,"snb");
+  coffers(kit);
+  dado(kit);
   dentils(kit,-half-.1,half+.1,front-.14,eaves-.60);
-  // The name, along the frieze.
-  slab([-8.4,front-.035,ceiling+high*.35],[16.8,0,0],[0,0,high*.30],[0,-1,0],letters,.7);
+  const { name, thesis:said } = words;
+  slab([-name.half,front-.035,name.low],[2*name.half,0,0],[0,0,name.tall],[0,-1,0],letters,.7);
+  slab([-said.half,front-.0505,said.low],[2*said.half,0,0],[0,0,said.tall],[0,-1,0],thesis,.7);
   gable(kit);
   lanterns(kit);
+}
+// The ceiling between the beams: eight coffers by three, each stepped twice, with a field of night tiles and a gilded star. A lamp
+// behind the lip of the inner step washes each field and is never seen (lamps()).
+const deepest = ceiling+.92, across = [-half,...Array.from({ length:7 },(_,i) => (i-3)*2*half/8),half], rows = [[front+.95,6.17],[6.43,8.17],[8.43,door.y]];
+export const coffered = across.slice(1).flatMap((x,i) => rows.map(([a,b]) => [(x+across[i])/2,(a+b)/2,(x-across[i])/2-.14,(b-a)/2]));
+function coffers({ slab, block, carried, turned }) {
+  const wall = door.y;
+  slab([-half,front+.95,ceiling],[2*half,0,0],[0,0,.92],[0,1,0],stone,.8);
+  for (const x of across) block([x-.14,front+.95,ceiling+.10],[x+.14,wall,deepest],stone,.6,"web");
+  for (const y of [6.3,8.3]) block([-half,y-.13,ceiling+.10],[half,y+.13,deepest],stone,.6,"snb");
+  for (const [x,y,a,b] of coffered) {
+    // Going round against the sun, out is toward the beams; each step runs inward and up.
+    const plan = rect(x-a,y-b,x+a,y+b);
+    carried(plan,[[-.04,deepest],[-.04,ceiling+.60],[-.26,ceiling+.60],[-.26,ceiling+.54],[-.22,ceiling+.50],[-.14,ceiling+.50],[-.14,ceiling+.38],[-.09,ceiling+.32],[0,ceiling+.32]],stone,true,.6);
+    slab([x-a+.04,y-b+.04,deepest],[2*a-.08,0,0],[0,2*b-.08,0],[0,0,-1],lapis,.3);
+    turned(x,y,[[.0,deepest-.15],[.05,deepest-.14],[.09,deepest-.10],[.07,deepest-.06],[.17,deepest-.05],[.20,deepest-.02],[.20,deepest]],12,gilt);
+  }
+}
+// The foot of the wall behind the columns: green marble under a moulding, from the door to the flat columns and on to the corners.
+function dado({ carried }) {
+  for (const s of [-1,1]) for (const [a,b] of [[door.half+.42,3.35],[4.55,8.15]]) {
+    const line = s<0 ? [[-b,door.y],[-a,door.y]] : [[a,door.y],[b,door.y]];
+    carried(line,[[.07,podium],[.07,podium+.46]],verde,false,.5);
+    carried(line,[[.07,podium+.46],[.10,podium+.48],[.10,podium+.53],[.06,podium+.56],[.03,podium+.62],[0,podium+.64]],stone,false,.5);
+  }
 }
 
 function gable({ bar, ball, turned, net, hoop }) {
@@ -288,50 +255,89 @@ function lanterns({ bar, turned }) {
   }
 }
 
+// Where the plaque hangs, at the height of a reader's eyes, and how large it is.
+export const sign = { x:2.76, z:podium+1.58, wide:.84, tall:1.12 };
 function doorway(kit) {
-  const { slab, block, net, bar, turned, ball } = kit, y = door.y, w = door.half, top = podium+door.high, wallTop = 10.7;
-  // The wall round the opening, and the depth of it.
+  doorWall(kit); surround(kit);
+  for (const s of [-1,1]) leaf_(kit,s);
+  const { x, z, wide, tall } = sign, y = door.y;
+  kit.block([x-wide/2-.035,y-.05,z-tall/2-.035],[x+wide/2+.035,y,z+tall/2+.035],bronze,.5,"wesbt");
+  kit.slab([x-wide/2,y-.056,z-tall/2],[wide,0,0],[0,0,tall],[0,-1,0],plaque,.3);
+}
+function doorWall(kit) {
+  const { slab } = kit, y = door.y, w = door.half, top = podium+door.high, wallTop = 10.7;
   for (const s of [-1,1]) {
     slab(s<0 ? [-9.6,y,podium] : [w,y,podium],[9.6-w,0,0],[0,0,wallTop+.75-podium],[0,-1,0],ashlar,.42);
     slab([s*w,y,podium],[0,door.deep,0],[0,0,door.high],[-s,0,0],stone,.45);
-    block([s<0 ? -w-.42 : w,y-.14,podium],[s<0 ? -w : w+.42,y,top+.42],stone,.4,"wes");
-    block([s<0 ? -w-.30 : w+.12,y-.20,podium],[s<0 ? -w-.12 : w+.30,y,top+.30],stone,.4,"wes");
-    // Scrolled brackets hold the cornice over it.
-    bar(Array.from({ length:16 },(_,i) => { const t = i/15; return [s*(w+.62),y-.10-.34*(1-t)**.7-.05*sin(t*9),top+.95-1.15*t]; }),t => .13-.06*t,6,stone);
     window_(kit,s*6.35,y,podium+1.35,PI,.82,2.75,.26);
     window_(kit,s*6.35,y,podium+6.0,PI,.62,.62,.2,false);
   }
   slab([-w,y,top],[2*w,0,0],[0,0,wallTop+.75-top],[0,-1,0],ashlar,.42);
   slab([-w,y,top],[2*w,0,0],[0,door.deep,0],[0,0,-1],stone,.45);
-  block([-w-.42,y-.14,top],[w+.42,y,top+.42],stone,.4,"wesb");
-  block([-w-.55,y-.12,top+.42],[w+.55,y,top+.95],stone,.4,"wes");
-  block([-w-.95,y-.62,top+.95],[w+.95,y,top+1.10],stone,.4,"westb");
-  block([-w-1.02,y-.70,top+1.10],[w+1.02,y,top+1.22],stone,.4,"westb");
-  bar([[-w-.4,y-.16,top+.68],[-.8,y-.16,top+.68]],.03,5,gilt); bar([[w+.4,y-.16,top+.68],[.8,y-.16,top+.68]],.03,5,gilt);
-  kit.hoop(0,y-.17,top+.68,.20,.028,gilt,[PI/2,0],20); ball(0,y-.17,top+.68,.08,gilt,8);
-  slab([-w,y,podium],[2*w,0,0],[0,door.deep+.02,0],[0,0,1],paving,.4);
+}
+// The frame of the doors: two mouldings of travertine with a band of green marble between them, a frieze of the same marble, and a
+// cornice on two scrolled brackets. The threshold is green too.
+function surround(kit) {
+  const { slab, block, carried } = kit, y = door.y, w = door.half, top = podium+door.high;
+  const round_ = out => [[-w-out,y],[-w-out,y-.001],[w+out,y-.001],[w+out,y]];
+  for (const s of [-1,1]) {
+    const from = (a, b) => s<0 ? [-w-b,-w-a] : [w+a,w+b];
+    for (const [a,b,out,m] of [[0,.10,.10,stone],[.10,.28,.13,verde],[.28,.42,.18,stone]]) { const [x0,x1] = from(a,b); block([x0,y-out,podium],[x1,y,top+b],m,.4,"wes"); }
+    scroll(kit,s*(w+.60),y,top+.99,.15);
+  }
+  for (const [a,b,out,m] of [[0,.10,.10,stone],[.10,.28,.13,verde],[.28,.42,.18,stone]]) block([-w-b,y-out,top+a],[w+b,y,top+b],m,.4,"stb");
+  block([-w-.42,y-.11,top+.42],[w+.42,y,top+.95],verde,.4,"wes");
+  carried(round_(.46),[[0,top+.92],[.10,top+.95],[.12,top+1.0],[.50,top+1.03],[.50,top+1.13],[.56,top+1.16],[.62,top+1.24],[.62,top+1.27],[0,top+1.33]],stone,false,.5);
+  slab([-w,y-.10,podium+.006],[2*w,0,0],[0,door.deep+.12,0],[0,0,1],verde,.4);
   // What is seen through the open doors is the hall itself (facade.js).
   slab([-w,y+door.deep+.02,podium],[2*w,0,0],[0,0,door.high],[0,-1,0],within,1.2);
-  // Two leaves of bronze, each with ten panels, studs and a ring to pull.
-  const face = y+.42;
-  for (const [s,m] of [[-1,leftDoor],[1,rightDoor]]) {
-    const x0 = s<0 ? -w+.01 : .012, wide = w-.022, piece = (a,b,z0,z1,out,sides) => block([x0+a,face-out,podium+z0],[x0+b,face,podium+z1],m,.6,sides);
-    piece(0,wide,.02,door.high-.02,.0,"s"); slab([x0,face+.10,podium],[wide,0,0],[0,0,door.high-.02],[0,1,0],m,.6);
-    slab([s<0 ? x0+wide : x0,face,podium],[0,.10,0],[0,0,door.high-.02],[-s,0,0],m,.9);
-    const rows = 5, cols = 2, edge = .13, gapX = (wide-edge)/cols, gapZ = (door.high-.04-edge)/rows;
-    for (let i=0;i<=cols;i++) piece(i*gapX,i*gapX+edge,.02,door.high-.02,.075,"wes");
-    for (let j=0;j<=rows;j++) piece(0,wide,.02+j*gapZ,.02+j*gapZ+edge,.072,"stb");
-    for (let i=0;i<cols;i++) for (let j=0;j<rows;j++) {
-      const a = x0+i*gapX+edge, b = x0+(i+1)*gapX, c = podium+.02+j*gapZ+edge, d = podium+.02+(j+1)*gapZ, cx = (a+b)/2, cz = (c+d)/2, r = (b-a)*.30;
-      // In each panel a rosette: a raised ring about a boss.
-      const around = 24, profile = [[1,0],[.97,.030],[.88,.042],[.79,.030],[.74,.008],[.52,.010],[.46,.034],[.30,.058],[.13,.070],[0,.073]];
-      net(profile.map(([k,o]) => Array.from({ length:around },(_,l) => { const t = l*tau/around, w = r*k*(k < .6 && k > .2 ? 1+.16*cos(6*t) : 1); return [cx+w*cos(t),face-o,cz+w*sin(t)]; })),m,(l,k) => {
-        const [p,q] = [profile[max(0,l-1)],profile[min(profile.length-1,l+1)]], t = k*tau/around, out = -(p[1]-q[1])*1, along = (p[0]-q[0])*r, e = hypot(out,along) || 1; return [out/e*cos(t),-along/e,out/e*sin(t)]; },true);
-    }
-    for (let i=0;i<=cols;i++) for (let j=0;j<=rows;j++) { const p = x0+min(wide-edge/2,i*gapX+edge/2), q = podium+.02+j*gapZ+edge/2; net([[.045,.075],[.032,.10],[0,.115]].map(([r,o]) => Array.from({ length:6 },(_,k) => [p+r*cos(k*tau/6),face-o,q+r*sin(k*tau/6)])),m,(l,k) => { const e = [.9,.6,0][l]; return [e*cos(k*tau/6),-sqrt(1-e*e),e*sin(k*tau/6)]; },true); }
-    const hx = s*.24, hz = podium+1.12;
-    bar(Array.from({ length:18 },(_,k) => [hx+.13*cos(k*tau/18),face-.15,hz-.12+.13*sin(k*tau/18)]),.026,6,m,true);
+}
+// A bracket in the shape of an S, curling out under the cornice it holds and in at its foot.
+function scroll({ net, turned, bar }, x, y, top, half_) {
+  const line = Array.from({ length:25 },(_,i) => { const t = i/24; return [.09+.33*(1-t)**1.6+.055*sin(t*2*PI*.92+.5),top-1.12*t]; });
+  const way = i => { const [a,b] = [line[max(0,i-1)],line[min(24,i+1)]], u = b[0]-a[0], v = b[1]-a[1], l = hypot(u,v); return [-v/l,u/l]; };
+  net(line.map(([o,z]) => [-half_,half_].map(w => [x+w,y-o,z])),stone,j => { const [o,z] = way(j); return [0,-o,z]; });
+  for (const s of [-1,1]) {
+    net(line.map(([o,z]) => [0,o].map(d => [x+s*half_,y-d,z])),stone,() => [s,0,0]);
+    // The eye of each curl.
+    for (const [d,z,r] of [[.30,top-.15,.085],[.13,top-.98,.055]]) bar(Array.from({ length:22 },(_,i) => { const t = i/21, a = t*3.6*PI, q = r*(1-.8*t); return [x+s*(half_+.006),y-d-q*cos(a),z+q*sin(a)]; }),.012,5,stone);
   }
+  // A raised rib runs down its face.
+  net(line.map(([o,z],j) => [-.05,-.03,.03,.05].map((w,i) => [x+w,y-o-(i%3 ? .018 : 0)*way(j)[0],z+(i%3 ? .018 : 0)*way(j)[1]])),stone,(j,i) => { const [o,z] = way(j), e = [-.7,0,0,.7][i], k = sqrt(1-e*e); return [e,-o*k,z*k]; });
+}
+// One leaf of the doors: a cast rosette at the foot, and above it two tall panels of pierced bronze, with the hall's light behind them.
+function leaf_(kit, s) {
+  const { net, bar, slab, block, turned } = kit, w = door.half, face = door.y+.42, m = s<0 ? leftDoor : rightDoor, pierced = s<0 ? leftGrille : rightGrille;
+  const x0 = s<0 ? -w+.01 : .012, wide = w-.022, high_ = door.high-.04, edge = .15, z0 = podium+.02, sill = [0,1.34,3.66,high_-edge];
+  const piece = (a, b, c, d, out, sides) => block([x0+a,face-out,z0+c],[x0+b,face,z0+d],m,.6,sides);
+  slab([x0,face+.10,podium],[wide,0,0],[0,0,door.high-.02],[0,1,0],m,.6);
+  slab([s<0 ? x0+wide : x0,face,podium],[0,.10,0],[0,0,door.high-.02],[-s,0,0],m,.9);
+  for (const a of [0,wide-edge]) piece(a,a+edge,0,high_,.075,"wes");
+  for (const c of sill) piece(edge,wide-edge,c,c+edge,.075,"stb");
+  for (let k=0;k<3;k++) {
+    const a = x0+edge, b = x0+wide-edge, c = z0+sill[k]+edge, d = z0+sill[k+1];
+    // A moulding steps down from the frame to the panel.
+    const inset = [[0,.060],[.022,.066],[.050,.050],[.062,.022],[.075,.016]], ring = q => [[a+q,c+q],[b-q,c+q],[b-q,d-q],[a+q,d-q]];
+    for (let j=0;j<4;j++) {
+      const [q,o] = inset[j], [u,v] = inset[j+1], l = hypot(u-q,v-o), lean = (o-v)/l, out = (u-q)/l, [p,r] = [ring(q),ring(u)];
+      [[0,1],[1,0],[0,-1],[-1,0]].map(([i,e]) => [i,e]).forEach(([e,f],side) => { const t = (side+1)%4, n = [f*lean,-out,e*lean]; net([[p[side],p[t]],[r[side],r[t]]].map((line,g) => line.map(([x,z]) => [x,face-(g ? v : o),z])),m,() => n); });
+    }
+    slab([a+.07,face-.016,c+.07],[b-a-.14,0,0],[0,0,d-c-.14],[0,-1,0],k ? pierced : m,.5);
+    if (!k) rosette(kit,(a+b)/2,face-.016,(c+d)/2,min(b-a,d-c)*.36,m);
+  }
+  // Studs where the rails cross, and a ring to pull.
+  for (const c of sill) for (const a of [edge/2,wide-edge/2]) net([[.042,.075],[.036,.094],[.020,.106],[0,.110]].map(([r,o]) => Array.from({ length:10 },(_,k) => [x0+a+r*cos(k*tau/10),face-o,z0+c+edge/2+r*sin(k*tau/10)])),m,(l,k) => { const e = [.9,.7,.4,0][l]; return [e*cos(k*tau/10),-sqrt(1-e*e),e*sin(k*tau/10)]; },true);
+  const hx = s*.115, hz = z0+sill[1]+edge/2;
+  bar(Array.from({ length:24 },(_,k) => [hx+s*.03+.115*sin(k*tau/24),face-.13,hz-.115+.115*cos(k*tau/24)]),.016,8,m,true);
+  bar([[hx+s*.03,face-.06,hz],[hx+s*.03,face-.15,hz]],.024,8,m);
+}
+// Sixteen petals in two rows round a boss.
+function rosette({ net }, x, y, z, r, m) {
+  const around = 64, rings = [[1,0],[.975,.022],[.93,.030],[.885,.022],[.86,.004],[.82,.006],[.66,.034],[.50,.022],[.47,.012],[.40,.040],[.27,.052],[.20,.034],[.17,.052],[.09,.068],[0,.072]];
+  const petal = (k, t) => k > .46 && k < .86 ? [8,.5+.5*abs(cos(4*t))] : k > .2 && k <= .46 ? [8,.5+.5*abs(sin(4*t))] : [0,1];
+  const at = (l, k) => { const [q,o] = rings[max(0,min(rings.length-1,l))], t = k*tau/around, [,h] = petal(q,t), w = r*q; return [x+w*cos(t),y-o*h*r/.24*.6,z+w*sin(t)]; };
+  const up = (l, k) => { const a = at(l-1,k), b = at(l+1,k), c = at(l,k-1), d = at(l,k+1), p = b.map((v,i) => v-a[i]), q = d.map((v,i) => v-c[i]), n = [p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]], e = hypot(...n); return e < 1e-9 ? [0,-1,0] : n.map(v => v/e*(n[1] > 0 ? -1 : 1)); };
+  net(rings.map((_,l) => Array.from({ length:around },(_,k) => at(l,k))),m,up,true);
 }
 
 function court_(kit) {
@@ -374,9 +380,9 @@ function planting({ turned, net }) {
 }
 
 // Lamp posts of three globes.
-function posted({ block, turned, bar, ball }) {
+function posted({ carried, slab, turned, bar, ball }) {
   for (const [x,y] of posts) {
-    block([x-.30,y-.30,0],[x+.30,y+.30,.30],stone,.4);
+    carried(rect(x-.30,y-.30,x+.30,y+.30),[[0,0],[0,.27],[-.03,.30],[-.10,.30]],verde,true,.4); slab([x-.20,y-.20,.30],[.40,0,0],[0,.40,0],[0,0,1],verde,.4);
     turned(x,y,[[.24,.30],[.24,.38],[.15,.46],[.11,.80],[.13,.86],[.075,.98],[.06,3.0],[.09,3.05],[.05,3.12]],10,bronze);
     for (const [u,h] of [[0,3.86],[-.52,3.42],[.52,3.42]]) {
       if (u) bar(Array.from({ length:9 },(_,i) => { const t = i/8; return [x+u*t,y,3.02-.16*sin(PI*t)+.16*t]; }),.024,5,bronze);
@@ -388,35 +394,74 @@ function posted({ block, turned, bar, ball }) {
   }
 }
 
-// The steps, between walls that carry a sphere of rings and an urn of fire.
-function stairs({ slab, block, turned, bar, ball, hoop }) {
-  for (let k=0;k<steps.count;k++) {
-    const y = steps.foot+k*steps.deep, z = k*steps.rise;
-    slab([-steps.half,y,z],[2*steps.half,0,0],[0,0,steps.rise],[0,-1,0],tread,.7);
-    slab([-steps.half,y,z+steps.rise],[2*steps.half,0,0],[0,k===steps.count-1 ? .02 : steps.deep,0],[0,0,1],tread,.7);
+// The steps, between walls that carry a sphere of rings and an urn of fire. Each tread is rounded at its edge and throws a line of shade
+// on the riser under it.
+function stairs(kit) {
+  const { slab, block, turned, bar, ball, hoop, net } = kit, { foot, count, rise, deep, half:wide } = steps, edge = [[0,-.034],[-.020,-.031],[-.026,-.018],[-.020,-.005],[-.004,0]];
+  for (let k=0;k<count;k++) {
+    const y = foot+k*deep, z = k*rise, n = ceil(2*wide/.7);
+    slab([-wide,y,z],[2*wide,0,0],[0,0,rise-.034],[0,-1,0],tread,.7);
+    net(edge.map(([o,h]) => Array.from({ length:n+1 },(_,i) => [-wide+2*wide*i/n,y+o,z+rise+h])),tread,j => [[0,-.1,-.99],[0,-.8,-.6],[0,-1,0],[0,-.75,.66],[0,-.2,.98]][j]);
+    slab([-wide,y-.004,z+rise],[2*wide,0,0],[0,(k===count-1 ? .02 : deep)+.004,0],[0,0,1],tread,.7);
   }
+  for (const s of [-1,1]) { handrail(kit,s*(wide-.17)); balustrade(kit,s*9.82,stairHead+.72,door.y-.10); }
   for (const s of [-1,1]) {
     const a = s<0 ? -10.05 : steps.half, b = s<0 ? -steps.half : 10.05, mid = (a+b)/2;
     block([a,steps.foot-.9,0],[b,1.0,1.18],ashlar,.5); block([a-.08,steps.foot-.98,1.18],[b+.08,1.0,1.32],stone,.5,"wesntb");
     block([a,1.0,0],[b,stairHead+.6,podium+.42],ashlar,.5); block([a-.08,.92,podium+.42],[b+.08,stairHead+.6,podium+.56],stone,.5,"wesntb");
     // The rings of the heavens: horizon, meridian, equator and the sun's path.
     const y = steps.foot-.15, z = 1.32;
-    turned(mid,y,[[.44,z],[.44,z+.10],[.30,z+.16],[.12,z+.34],[.16,z+.44],[.07,z+.56],[.07,z+.72]],14,bronze);
+    turned(mid,y,[[.56,z],[.56,z+.07],[.53,z+.10],[.44,z+.10]],20,verde);
+    turned(mid,y,[[.44,z],[.44,z+.14],[.30,z+.18],[.12,z+.34],[.16,z+.44],[.07,z+.56],[.07,z+.72]],14,bronze);
     for (const [p,q,r,m] of [[0,0,.72,gilt],[PI/2,0,.70,bronze],[PI/2,PI/2,.68,bronze],[.75,0,.66,gilt],[1.15,0,.64,bronze]]) hoop(mid,y,z+1.42,r,.026,m,[p,q],44);
     bar([[mid-.62,y,z+.92],[mid+.62,y,z+1.92]],.016,5,gilt);
     ball(mid,y,z+1.42,.17,lamp,12);
     // Higher up, a tall lamp on a tripod.
     const v = 2.3, w = podium+.56;
-    turned(mid,v,[[.46,w],[.46,w+.12],[.30,w+.18],[.20,w+.42],[.12,w+.60],[.09,w+1.30],[.16,w+1.38],[.12,w+1.44],[.46,w+1.74],[.52,w+1.86],[.44,w+1.86],[.30,w+1.80]],14,bronze);
+    turned(mid,v,[[.58,w],[.58,w+.07],[.55,w+.10],[.46,w+.10]],20,verde);
+    turned(mid,v,[[.46,w],[.46,w+.14],[.30,w+.20],[.20,w+.42],[.12,w+.60],[.09,w+1.30],[.16,w+1.38],[.12,w+1.44],[.46,w+1.74],[.52,w+1.86],[.44,w+1.86],[.30,w+1.80]],14,bronze);
     turned(mid,v,[[.36,w+1.80],[.32,w+1.96],[.20,w+2.16],[.08,w+2.36],[0,w+2.48]],10,lamp);
+  }
+}
+
+// The portico's floor is a Penrose tiling, grown by the same rule as the medallion in the hall (penrose.js), inside a border that the
+// shader draws. A tile is fanned from its middle, which lies one whole tile deep, so the shader can tell how far its edge is.
+export const pavement_ = { west:-8.1, east:8.1, south:3.62, north:9.60, side:.46 };
+function pavement({ slab, corner, index }) {
+  const { west, east, south, north, side } = pavement_, z = podium, mid = [0,(south+north)/2+.9], up = [0,0,1];
+  for (const [x,y,w,h] of [[-10.05,stairHead,20.10,south-stairHead],[-10.05,north,20.10,door.y-north],[-10.05,south,west+10.05,north-south],[east,south,10.05-east,north-south]]) slab([x,y,z],[w,0,0],[0,h,0],up,paving,.45);
+  for (const tile of rhombs(9.5,side)) {
+    const all = tile.corners.map(([x,y]) => [x+mid[0],y+mid[1]]), inside = all.some(([x,y]) => x>west && x<east && y>south && y<north);
+    if (!inside) continue;
+    const m = tiles+2*lie(tile)+(tile.thin ? 1 : 0), first = corner([(all[0][0]+all[2][0])/2,(all[0][1]+all[2][1])/2,z],up,m,0,1);
+    for (const [x,y] of all) corner([x,y,z],up,m);
+    for (let k=0;k<4;k++) index.push(first,first+1+k,first+1+(k+1)%4);
+  }
+}
+// A bronze rail beside the steps, for whoever wants a hand on the way up. It ends in a turned-down curl at either end.
+function handrail({ bar, turned }, x) {
+  const { foot, count, rise, deep } = steps, over = y => .92+rise*(1+(y-foot)/deep), last = foot+(count-1)*deep, end = (y, z, out) => [[x,y+out*.20,z-.16],[x,y+out*.30,z-.12],[x,y+out*.32,z-.03],[x,y+out*.22,z]];
+  bar([...end(foot,over(foot),-1),[x,foot,over(foot)],[x,last,over(last)],...end(last,over(last),1).reverse()],.030,8,bronze);
+  for (let k=0;k<count;k+=3) {
+    const y = foot+(k+.5)*deep, z = (k+1)*rise, top = over(y)-.02;
+    turned(x,y,[[.055,z],[.055,z+.02],[.030,z+.05],[.020,z+.12],[.018,z+.42],[.034,z+.46],[.034,z+.50],[.018,z+.54],[.016,top]],10,bronze);
+  }
+}
+// Bronze uprights between two rails along the open side of the portico, where the ground is two metres down.
+function balustrade({ bar, turned, ball }, x, from, to) {
+  const z = podium, count = 36, step = (to-from)/count;
+  for (const [h,r] of [[.10,.018],[.84,.018],[1.0,.032]]) bar([[x,from,z+h],[x,(from+to)/2,z+h],[x,to,z+h]],r,8,bronze);
+  for (let k=0;k<=count;k++) {
+    const y = from+k*step;
+    if (k%12) turned(x,y,[[.013,z+.10],[.013,z+.40],[.026,z+.44],[.026,z+.50],[.013,z+.54],[.013,z+.84]],6,bronze);
+    else { turned(x,y,[[.06,z],[.06,z+.04],[.035,z+.07],[.035,z+.98],[.055,z+1.02],[.055,z+1.05],[.02,z+1.07]],10,bronze); ball(x,y,z+1.12,.055,bronze,10); }
   }
 }
 
 function body(kit) {
   const { slab, block, carried, turned, net, bar, hoop } = kit, top = 12.7, x = 12.4, wall = door.y;
   // The podium, and the great block behind the portico.
-  slab([-steps.half,stairHead,podium],[2*steps.half,0,0],[0,wall-stairHead,0],[0,0,1],paving,.5);
-  slab([-10.05,stairHead+.6,podium],[1.45,0,0],[0,wall-stairHead-.6,0],[0,0,1],paving,.6); slab([steps.half,stairHead+.6,podium],[1.45,0,0],[0,wall-stairHead-.6,0],[0,0,1],paving,.6);
+  pavement(kit);
   for (const s of [-1,1]) slab([s*10.05,stairHead+.6,0],[0,wall-stairHead-.6,0],[0,0,podium],[s,0,0],ashlar,.7);
   const shell = [[-9.6,wall],[-x,wall],[-x,38],[x,38],[x,wall],[9.6,wall]].reverse();
   const plinth = [[.16,0],[.16,podium-.18],[.22,podium-.10],[.22,podium],[0,podium+.10]];
@@ -430,7 +475,7 @@ function body(kit) {
   const attic = [[-11.2,16],[-7.6,12.6],[7.6,12.6],[11.2,16],[11.2,29],[7.6,32.4],[-7.6,32.4],[-11.2,29]];
   carried(attic,[[.12,base],[.12,base+.5],[0,base+.6],[0,17.35]],ashlar,true,.8); carried(attic,crowned(17.35,1.0,.7),stone,true,.8);
   slab([-11.2,12.6,18.3],[22.4,0,0],[0,19.8,0],[0,0,1],dark,1.6);
-  for (const s of [-1,0,1]) { block([s*4.9-1.55,12.5,15.35],[s*4.9+1.55,12.6,16.85],stone,.5,"wesb"); bar([[s*4.9-1.2,12.44,16.1],[s*4.9+1.2,12.44,16.1]],.05,6,gilt); hoop(s*4.9,12.44,16.1,.42,.045,gilt,[PI/2,0],24); }
+  for (const s of [-1,0,1]) screen(kit,s*4.9,12.5,16.1);
   turned(u,v,[[r+1.15,18.2],[r+1.15,foot-.45],[r+.95,foot-.38],[r+.95,foot],[r-1.7,foot]],64,stone);
   turned(u,v,[[r-1.65,foot],[r-1.65,head]],72,ashlar);
   for (let i=0;i<count;i++) {
@@ -444,6 +489,13 @@ function body(kit) {
   turned(u,v,[[r-.45,head],[r-1.65,head]].reverse(),48,dark);
   for (let i=0;i<72;i++) { const a = i*tau/72; if (cos(a) > .3) continue; const q = r+.56; net([[-.10,0],[.10,0]].map(([w]) => [0,.17].map(h => [u+q*sin(a)+w*cos(a),v+q*cos(a)-w*sin(a),head+.90+h])),stone,() => [sin(a),cos(a),0]); }
   dome(kit);
+}
+
+// A raised panel with a screen of pierced bronze in a rounded frame, like those under the murals in the hall.
+function screen({ block, slab, bar }, x, y, z) {
+  block([x-1.55,y,z-.75],[x+1.55,y+.1,z+.75],stone,.5,"wesb");
+  slab([x-1.28,y-.012,z-.50],[2.56,0,0],[0,0,1],[0,-1,0],grille,.5);
+  bar([[x-1.28,y-.02,z-.5],[x+1.28,y-.02,z-.5],[x+1.28,y-.02,z+.5],[x-1.28,y-.02,z+.5]],.035,6,bronze,true);
 }
 
 // A balustrade, then the dome on its own low drum.
@@ -513,12 +565,12 @@ function wings(kit) {
   }
 }
 
-// Everything, with the corners of each triangle. marks is where the doors begin.
+// Everything, with the corners of each triangle.
 export function entranceModel() {
   const kit = mason();
   court_(kit); body(kit); wings(kit); portico(kit); doorway(kit);
-  const { at, normal, material, index } = kit;
-  return { at:Float32Array.from(at), normal:Int8Array.from(normal,v => Math.round(127*max(-1,min(1,v)))), material:Uint8Array.from(material), index:Uint32Array.from(index), count:material.length };
+  const { at, normal, material, index, along, sunk } = kit, whole = v => Math.round(127*max(-1,min(1,v)));
+  return { at:Float32Array.from(at), normal:Int8Array.from(normal,whole), sunk:Int8Array.from(sunk,whole), along:Float32Array.from(along), material:Uint8Array.from(material), index:Uint32Array.from(index), count:material.length };
 }
 
 // The lamps that light it, for the light's own calculation: place, colour, how strong, and for a beam the way it points and how narrow.
@@ -533,6 +585,7 @@ function lightFront(add) {
   for (const [x,y] of columns.slice(0,8)) { add([x,y+.95,podium+.10],warm,5.4,[0,-.16,1],3); add([x,y-.92,podium+.06],pale,2.3,[0,.20,1],4); }
   for (const x of [-8.75,-6.35,-3.95,-2.5,2.5,3.95,6.35,8.75]) add([x,door.y-.95,podium+.10],amber,3.6,[0,.34,1],3);
   for (const x of [-6.35,-2.72,2.72,6.35]) add([x,7.0,8.3],warm,7.5);
+  for (const [x,y,a] of coffered) for (const s of [-1,1]) add([x+s*(a-.12),y,ceiling+.68],amber,.16);
   // Floodlights in the court light the gable and the front of the frieze.
   for (const x of [-9.4,-4.8,4.8,9.4]) add([x,-3.4,.35],pale,150,[-.18*x/9,7.2,13.6],26);
   for (const x of [-7,-3.5,0,3.5,7]) add([x,3.0,12.86],pale,2.6,[-.06*x,.5,1],3);
