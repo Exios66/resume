@@ -51,8 +51,8 @@ void ashlar(inout Place at, float along, float z, float wide) {
 // A column is a stack of drums, each turned from a block of its own.
 void drums(inout Place at, vec3 world, float sunk, float wide) {
   float which=floor(world.x/2.4)*2.+step(5.5,world.y), row=(world.z-${n(podium+.5)})/1.737, drum=floor(row), own=hash(vec2(which,drum));
-  at.joint=ruled((.5-abs(fract(row)-.5))*1.737,.0035,wide)*.8;
-  at.tone*=(.93+.12*own)*(1.-.16*sunk);
+  at.joint=ruled((.5-abs(fract(row)-.5))*1.737,.0025,wide)*.45;
+  at.tone*=(.93+.12*own)*(1.-.34*sunk);
   at.p+=vec2(own*5.1,own*9.7);
 }
 // The two green bands, edged in bronze, that lead from the compass across the court, up the steps and to the floor before the doors.
@@ -130,6 +130,8 @@ Place placed(int m, vec3 world, vec3 n, float along, float sunk, float wide) {
   else if (${is(plan.shaft)}) drums(at,world,sunk,wide);
   else if (${is(plan.tread)}) treads(at,world,level,wide);
   else if (${is(plan.paving)}) { if (world.z>1.9) border(at,world.xy,wide); else court(at,world.xy,wide); }
+  // Green marble is dark under a night sky.
+  if (at.id==VERDE) at.tone*=.66;
   return at;
 }
 

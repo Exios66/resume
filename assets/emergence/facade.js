@@ -73,11 +73,11 @@ ${firmament(entrance)}
 ${stonework}
 vec3 shown(vec3 c) { c*=.94; c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14); return pow(clamp(c,0.,1.),vec3(.4545)); }
 // The hall seen through the doors: its own picture, on a ball about its middle.
-vec3 hallSeen(vec3 d) {
+vec3 hallSeen(vec3 d, float soft) {
   vec3 c=vec3(0.,${n(plan.door.y+plan.door.deep+8.4)},${n(plan.podium+1.75)}), o=world-c;
   float b=dot(o,d), t=-b+sqrt(max(0.,b*b-dot(o,o)+81.));
   vec3 s=normalize(o+d*t);
-  return textureLod(inside_,vec2(.5+atan(s.x,s.y)*.1591549,.5-asin(clamp(s.z,-1.,1.))*.3183099),0.).rgb;
+  return textureLod(inside_,vec2(.5+atan(s.x,s.y)*.1591549,.5-asin(clamp(s.z,-1.,1.))*.3183099),soft).rgb;
 }
 // Letters in relief: how high the metal stands at a place on a sheet, and how its face leans there.
 vec3 raised(sampler2D sheet, vec2 uv, vec2 size) {
@@ -111,11 +111,11 @@ vec3 read(vec3 view, vec3 n, vec3 from, vec3 light, vec3 low) {
 // Bronze grown into a maze, with what lies behind it showing between.
 vec3 pierced(vec3 view, vec3 n, vec3 from, vec3 light, vec3 low, float wide, inout float glow) {
   bool leaf=!${is(plan.grille)};
-  vec2 p=vec2(along,world.z)*(leaf ? .66 : .50)+.17;
+  vec2 p=vec2(along,world.z)*(leaf ? .42 : .40)+.17;
   vec3 t=n, tone=quarried(GRILLE,0,p,abs(n),wide,t);
   float solid=texture(grown,p*finishes[GRILLE].x).b, e=max(fwidth(solid),.02), bar=mix(smoothstep(.5-e,.5+e,solid),.52,smoothstep(.006,.030,wide*.6));
-  vec3 bronze=metal(grounds[BRONZE]*(.75+.4*texture(grains,p).r),view,t,from,light*tilted(n,t,from),low,finishes[GRILLE].yz);
-  vec3 behind=leaf ? hallSeen(view)*.62+vec3(.30,.17,.07) : vec3(.016,.018,.024)+light*.02;
+  vec3 bronze=metal(grounds[BRONZE]*(.75+.4*texture(grains,p).r),view,t,from,light*tilted(n,t,from)*(leaf ? .55 : 1.),low,finishes[GRILLE].yz);
+  vec3 behind=leaf ? vec3(1.,.60,.26)*(.34+.60*dot(hallSeen(view,4.),vec3(.3,.5,.2))) : vec3(.016,.018,.024)+light*.02;
   glow=leaf ? .10*(1.-bar) : 0.;
   return mix(behind,bronze,bar);
 }
@@ -218,7 +218,7 @@ void main() {
     light+=open*vec3(1.,.66,.36)*2.3*max(0.,-q.y/r)*max(.12,dot(n,-q/r))/(1.+r*r*.10)*(1.-smoothstep(1.,2.6,abs(q.x)/(1.-q.y*.7)));
   }
   if (${is(plan.water)}) { color=pool(view,reflect(view,n)); return; }
-  if (${is(plan.within)}) { vec3 c=hallSeen(view); color=vec4(c*1.08+vec3(.05,.03,.015),.10+.25*smoothstep(.7,1.,c.r)); return; }
+  if (${is(plan.within)}) { vec3 c=hallSeen(view,0.); color=vec4(c*1.08+vec3(.05,.03,.015),.10+.25*smoothstep(.7,1.,c.r)); return; }
   if (${is(plan.lawn)}) {
     float blade=noise(world.xy*vec2(23.,17.))*.5+noise(world.xy*61.)*.5, mown=step(.5,fract(world.x/2.4));
     rgb=vec3(.075,.130,.040)*(.55+.9*blade)*(.86+.24*mown)*(light*1.5+.010);

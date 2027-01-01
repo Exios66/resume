@@ -89,7 +89,7 @@ function shaftOf(kit, x, y, foot, r, high, detail) {
   const turn = i => detail ? (floor(i/across)+place[i%across])*tau/flutes : i*tau/n, height = j => detail ? [0,.012,.03,.1,.2,.32,.44,.56,.68,.8,.9,.985,1][j] : j/(rows-1);
   const deep = (j, i) => detail && j>0 && j<rows-1 ? cut[i%across] : 0;
   net(Array.from({ length:rows },(_,j) => Array.from({ length:n },(_,i) => {
-    const t = height(j), a = turn(i), w = swell(r,t)*(1-.105*deep(j,i));
+    const t = height(j), a = turn(i), w = swell(r,t)*(1-.118*deep(j,i));
     return [x+w*sin(a),y+w*cos(a),low+tall*t];
   })),shaft,(j,i) => { const a = turn(i)+(deep(j,i) ? tip[i%across] : 0); return [sin(a),cos(a),0]; },true,deep);
 }
@@ -574,7 +574,7 @@ export function entranceModel() {
 }
 
 // The lamps that light it, for the light's own calculation: place, colour, how strong, and for a beam the way it points and how narrow.
-const warm = [1,.66,.36], amber = [1,.56,.26], pale = [1,.84,.64], cool = [.70,.86,1];
+const warm = [1,.72,.45], amber = [1,.64,.36], pale = [1,.86,.68], cool = [.70,.86,1];
 export function lamps() {
   const list = [], add = (at, colour, power, aim, narrow = 1) => list.push({ at, colour, power, aim:aim ?? null, narrow });
   lightFront(add); lightDome(add); lightCourt(add);
@@ -583,8 +583,8 @@ export function lamps() {
 function lightFront(add) {
   // Between the columns and behind them, washing up the shafts and the wall.
   for (const [x,y] of columns.slice(0,8)) { add([x,y+.95,podium+.10],warm,5.4,[0,-.16,1],3); add([x,y-.92,podium+.06],pale,2.3,[0,.20,1],4); }
-  for (const x of [-8.75,-6.35,-3.95,-2.5,2.5,3.95,6.35,8.75]) add([x,door.y-.95,podium+.10],amber,3.6,[0,.34,1],3);
-  for (const x of [-6.35,-2.72,2.72,6.35]) add([x,7.0,8.3],warm,7.5);
+  for (const x of [-8.75,-6.35,-3.95,-2.5,2.5,3.95,6.35,8.75]) add([x,door.y-.95,podium+.10],amber,1.9,[0,.34,1],3);
+  for (const x of [-6.35,-2.72,2.72,6.35]) add([x,7.0,8.3],warm,5.6);
   for (const [x,y,a] of coffered) for (const s of [-1,1]) add([x+s*(a-.12),y,ceiling+.68],amber,.16);
   // Floodlights in the court light the gable and the front of the frieze.
   for (const x of [-9.4,-4.8,4.8,9.4]) add([x,-3.4,.35],pale,150,[-.18*x/9,7.2,13.6],26);
