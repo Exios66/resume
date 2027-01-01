@@ -48,8 +48,8 @@ services:
     headers:
       # Cache rules. No file matches two with different times, because Render's docs don't say which would win.
       # tests/python/test_render_blueprint.py checks that against every published file.
-      # Render keeps a rule that is taken out of this file. Delete it in the Render Dashboard too, or it still applies:
-      # the ten-minute rule for every file (/*), here until #280, went on overriding many of the rules below.
+      # Render preserves header rules omitted from the Blueprint. Check the Dashboard for the old
+      # ten-minute /* rule removed in #280 and delete it if present. Its precedence is undocumented.
       #
       # One year: scripts, styles and museum data. The pages ask for these with a content hash
       # (?v=... or in the file name), so a new deploy uses a new address.
