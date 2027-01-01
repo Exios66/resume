@@ -10024,6 +10024,145 @@ def test_each_sky_has_one_moon_where_it_says(site):
         page.close()
 
 
+_SKY_RIG = """
+  const at = name => new URL('assets/emergence/'+name, document.baseURI);
+  // The walk's own copy of the sky: the page's files carry a version, and another address would be another copy.
+  const walk = await (await fetch(at('walk.js'))).text(), { renderer } = await import(at('walk.js'));
+  const firmament = await import(at(walk.match(/firmament\\.js(?:\\?v=\\w+)?/)[0]));
+  const { places, nightOver } = firmament, rad = Math.PI/180;
+  async function rig() {
+    const box = document.createElement('div');
+    box.className = 'rotunda';
+    box.innerHTML = '<select class="quality"><option value="auto"></select><canvas style="display:block;width:640px;height:400px"></canvas>';
+    document.body.append(box);
+    const canvas = box.querySelector('canvas'), clear = Object.assign(document.createElement('canvas'), { width: 1, height: 1 });
+    const draw = await renderer(canvas, Array(6).fill(clear), () => [], new AbortController().signal), gl = canvas.getContext('webgl2');
+    return { canvas, draw, look(room, x, y, turn, up) { draw(x, y, turn, room, 4, false, 0, false, up); },
+      read(left, low, wide, high) { const pixels = new Uint8Array(4*wide*high); gl.readPixels(left, low, wide, high, gl.RGBA, gl.UNSIGNED_BYTE, pixels); return pixels; } };
+  }
+"""
+
+
+def _sky(browser, base, script):
+    page = browser.new_page(viewport={"width": 640, "height": 400})
+    try:
+        page.goto(base + "404.html")
+        return page.evaluate("async () => {" + _SKY_RIG + script + "}")
+    finally:
+        page.close()
+
+
+def test_the_milky_way_crosses_the_whole_ceiling_of_twin_orbits(site):
+    """The galaxy's own plane, found from its pole and its centre in the star atlases, is the bright band overhead: from one
+    side of the sky to the other, and well above the sky far from it."""
+    browser, base = site
+    found = _sky(browser, base, """
+      const { canvas, draw, look, read } = await rig();
+      await draw.sky.prepare(nightOver(0));
+      const sphere = (a, b) => [Math.cos(b*rad)*Math.cos(a*rad), Math.cos(b*rad)*Math.sin(a*rad), Math.sin(b*rad)];
+      // J2000: the pole at 192.859, 27.128 and the centre at 266.405, -28.936 degrees.
+      const pole = sphere(192.859, 27.128), centre = sphere(266.405, -28.936);
+      const side = [pole[1]*centre[2]-pole[2]*centre[1], pole[2]*centre[0]-pole[0]*centre[2], pole[0]*centre[1]-pole[1]*centre[0]];
+      const sky = firmament.skyOver(0), out = { on: [], off: [] };
+      const bright = (l, b) => {
+        const [p, q, r] = sphere(l, b), d = firmament.apply(sky, [0,1,2].map(i => centre[i]*p+side[i]*q+pole[i]*r));
+        const high = Math.asin(d[2]);
+        if (high < 25*rad || high > 80*rad) return;
+        for (const up of [-.2, -.6, -1, -1.4, -1.8]) {
+          look(0, 0, -2, Math.atan2(d[0], d[1]), up);
+          const row = Math.round(canvas.height/2*(1+Math.tan(high)*draw.view.sy+draw.view.lift));
+          if (row < 20 || row > canvas.height-20) continue;
+          const pixels = read(canvas.width/2-8, row-8, 16, 16), light = [];
+          for (let i = 0; i < pixels.length; i += 4) light.push(pixels[i]+pixels[i+1]+pixels[i+2]);
+          return light.sort((m, n) => m-n)[light.length >> 1];
+        }
+      };
+      for (let l = -180; l < 180; l += 6) { const light = bright(l, 0); if (light !== undefined) out.on.push([l, light]); }
+      for (const b of [-60, -45, 45, 60]) for (let l = -180; l < 180; l += 15) { const light = bright(l, b); if (light !== undefined) out.off.push(light); }
+      return out;
+    """)
+    band, rest = sorted(light for _, light in found["on"]), sorted(found["off"])
+    dark = rest[len(rest) // 2]
+    along = [place for place, _ in found["on"]]
+    assert len(rest) > 15 and max(along) - min(along) >= 96, found
+    assert band[len(band) // 2] > 1.8 * dark, found
+    assert sum(light > 1.2 * dark for light in band) > .8 * len(band), found
+
+
+def test_the_sky_shows_through_the_glass_of_the_indoor_rooms(site):
+    """The sorting hall and the wave room have a real sky over their glass: looking up, part of the view is different once
+    it has arrived, where two pictures without it are the same to the last pixel."""
+    browser, base = site
+    changed = _sky(browser, base, """
+      const out = {};
+      for (const [room, x, y, up] of [[8, 0, -3, -1.1], [9, 0, -4.4, -.9]]) {
+        const { canvas, draw, look, read } = await rig();
+        const all = () => read(0, 0, canvas.width, canvas.height);
+        look(room, x, y, 0, up); look(room, x, y, 0, up);
+        const before = all();
+        look(room, x, y, 0, up);
+        const again = all();
+        await draw.sky.prepare(nightOver(room));
+        look(room, x, y, 0, up);
+        const after = all(), share = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) n += Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]) > 9; return 4*n/a.length; };
+        out[room] = [share(before, again), share(before, after)];
+      }
+      return out;
+    """)
+    for still, sky in changed.values():
+        assert still == 0 and sky > .02, changed
+
+
+def test_each_of_the_hall_s_windows_looks_out_on_its_own_room_s_night(site):
+    """The picture behind each bay has the colours of that room's sky, and not those of another's."""
+    browser, base = site
+    off = _sky(browser, base, """
+      const image = new Image();
+      image.src = at('murals.webp');
+      await image.decode();
+      const { rooms, pixels } = firmament.windows, canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height });
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(image, 0, 0);
+      const across = Math.round(image.width/pixels), hue = ([r, g, b]) => { const sum = r+g+b; return [r/sum, g/sum, b/sum]; };
+      const seen = rooms.map((_, i) => {
+        const data = ctx.getImageData(i%across*pixels+pixels*.1, Math.floor(i/across)*pixels+pixels*.05, pixels*.8, pixels*.4).data, sum = [0, 0, 0];
+        for (let k = 0; k < data.length; k += 4) for (let c = 0; c < 3; c++) sum[c] += (data[k+c]/255)**2.2;
+        return hue(sum);
+      });
+      return { size: [image.width, image.height, pixels], seen };
+    """)
+    seen = off["seen"]
+    assert len(seen) == 6
+    for a, b in itertools.combinations(seen, 2):
+        assert math.dist(a, b) > .02, off
+    # The aurora's green, the grove's magenta and the evening's orange stand out in their own windows.
+    assert max(range(6), key=lambda i: seen[i][1] - seen[i][0]) in (3, 5), off
+    assert max(range(6), key=lambda i: seen[i][0]) == 4, off
+
+
+def test_the_tide_hall_s_water_mirrors_its_aurora(site):
+    """The same waves at the same moment, under the same sky with its aurora and without: the water near the pier turns
+    greener under it, so it is that sky it gives back."""
+    browser, base = site
+    water = _sky(browser, base, """
+      const out = {};
+      for (const lit of [true, false]) {
+        places[3].aurora = lit;
+        const { canvas, draw, look, read } = await rig();
+        await draw.sky.prepare(nightOver(3));
+        look(3, 0, -2, .9, 0);
+        const pixels = read(0, 0, canvas.width, Math.round(canvas.height*.35)), sum = [0, 0, 0];
+        for (let i = 0; i < pixels.length; i += 4) for (let c = 0; c < 3; c++) sum[c] += pixels[i+c];
+        out[lit] = sum.map(v => 4*v/pixels.length);
+      }
+      return out;
+    """)
+    lit, dark = water["true"], water["false"]
+    gain = [a - b for a, b in zip(lit, dark)]
+    # Nothing else differs between the two pictures, so any gain at all is the aurora's.
+    assert gain[1] > .2 and gain[1] > gain[0] and gain[1] > gain[2], water
+
+
 @pytest.mark.parametrize("name,motion", [("about", "reduce"), ("research", "no-preference")])
 def test_the_museum_button_leads_from_the_page_into_the_museum(site, name, motion):
     """About and Research end in a door to the museum. Its button plays the terminal's login and opens the museum
