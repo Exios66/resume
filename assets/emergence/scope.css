@@ -739,10 +739,17 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .rotunda:not(.walking) .gallery-nav :is(a,.observe,.approach) { padding-inline: 8px; }
 }
 /* The hall's tools need the room that the word Outside would take on all but the widest phones. */
-@media (max-width: 400px) { .rotunda .ways button { font-size: 14px; padding-inline: 2px; } }
+@media (max-width: 400px) {
+  .rotunda .ways button { font-size: 14px; padding-inline: 2px; }
+  .rotunda:not(.in-room) .ways .guest-book { width: min-content; white-space: normal; line-height: 1.15; }
+}
 /* Where there is less room the two floors are Up and Down. Whoever listens still hears the whole word. */
 /* So that they do, the museum's name over the view gives up its place first. */
-@media (max-width: 1179px) { .museum-name { display: none; } .rotunda :is(.upstairs,.below) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+@media (max-width: 1240px) { .museum-name { display: none; } }
+@media (max-width: 1179px) { .rotunda :is(.upstairs,.below) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+/* A guest book that is open takes as much as the name does. */
+@media (max-width: 1320px) { .gallery-top:has(.guest-book:not([hidden])) .museum-name { display: none; } }
+@media (min-width: 761px) { .gallery-top .tools { margin-left: auto; } }
 /* Between a phone and a tablet the tools keep to one row by standing closer. */
 @media (min-width: 601px) and (max-width: 760px) {
   .gallery-top { padding-inline: 10px; gap: 8px; }
@@ -762,7 +769,12 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .rotunda:not(.in-room) :is(.compass,.hud) { top: 112px; }
 }
 /* In one row they stand as far apart as the width lets them, each word in the middle of its own button. */
-@media (min-width: 761px) and (max-width: 940px) { .rotunda:not(.in-room) .tools > * { padding-inline: calc(6px + (100vw - 761px) * .055); } }
+@media (min-width: 761px) and (max-width: 940px) {
+  .rotunda:not(.in-room) .tools > * { padding-inline: calc(4px + (100vw - 761px) * .055); }
+  .rotunda:not(.in-room) .ways { gap: 6px; }
+  .rotunda:not(.in-room) .ways button { padding-inline: 8px; }
+  .rotunda:not(.in-room) .gallery-top { padding-inline: 16px; gap: 8px; }
+}
 /* A tablet centres its rows, so there the steering always has one to itself. */
 @media (min-width: 601px) and (max-width: 1020px) and (min-height: 511px) {
   .rotunda.walking[data-space] .gallery-nav { justify-content: center; row-gap: 4px; &::before { content: ""; order: 0; flex: 0 0 100%; } }
@@ -775,7 +787,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .rotunda .ways button { font-size: 13px; padding-inline: 6px; }
 }
 /* Two ways out are as many as a small screen has room for. The map and the computers lead outside too. */
-@media (max-width: 760px), (max-height: 510px) { .rotunda .guest-book:not([hidden]) ~ .forecourt { display: none; } }
+@media (max-width: 1020px), (max-height: 510px) { .rotunda .guest-book:not([hidden]) ~ .forecourt { display: none; } }
 /* On a small screen a study room's own tools come first. The hall leads to the wave room and the lift from there. */
 @media (max-width: 600px), (max-height: 510px) {
   .rotunda.in-room:not([data-space="6"],[data-space="7"]) .tools .waves, .rotunda.in-room .tools :is(.upstairs,.below) { display: none; }

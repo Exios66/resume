@@ -4703,7 +4703,7 @@ def test_museum_sound_stays_gentle(site):
         music = {}
         for name, pitches in heard.pop("music").items():
             music.setdefault(name.split()[0], []).append(pitches)
-        assert len(music) == 15 and all(len(both) == 2 for both in music.values())
+        assert len(music) == 16 and all(len(both) == 2 for both in music.values())
 
         def like(a, b):
             return sum(v * w for v, w in zip(a, b)) / math.sqrt(sum(v * v for v in a) * sum(v * v for v in b))
@@ -4717,7 +4717,7 @@ def test_museum_sound_stays_gentle(site):
         levels = [place["loud"] for place in places.values()]
         assert len(places) == 30 and len(heard["marks"]) == 7 and len(heard["upstairs"]) == 11
         assert abs(heard["again"]["loud"] - places["hall 0,0"]["loud"]) < .001, "one seed must give one performance"
-        assert len(alike) == 105 and alike[0][0] < .78, "every space has music of its own: " + str(alike[:3])
+        assert len(alike) == 120 and alike[0][0] < .78, "every space has music of its own: " + str(alike[:3])
         # The garden is the quietest place of all, and the wave room, where water is what one comes to hear, the fullest.
         garden, waves = ([place for name, place in places.items() if name.startswith(room)] for room in ("garden", "waves"))
         others = [place for name, place in places.items() if not name.startswith(("garden", "waves"))]
@@ -11692,7 +11692,9 @@ def test_the_hall_s_tools_fit_side_by_side_on_every_phone(site):
     page = browser.new_page(viewport={"width": 320, "height": 700}, reduced_motion="reduce")
     try:
         dialog = _open_museum(page, base)
-        for map_open in (False, True):
+        for map_open, book in ((False, False), (False, True), (True, False)):
+            # The guest book is there only once its own service answers, and takes room from the tools.
+            dialog.locator(".guest-book").evaluate("(button, shown) => { button.hidden = !shown; }", book)
             if map_open:
                 dialog.locator(".plan").click()
             for width in (320, 344, 360, 375, 389, 390, 412, 430, 600, 601, 700, 760, 761, 820, 940, 941, 1020, 1021, 1179, 1180, 1280):
