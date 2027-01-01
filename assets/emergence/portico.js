@@ -244,6 +244,8 @@ function gable({ bar, ball, turned, net, hoop }) {
   }
 }
 
+// The chandelier (lustre.js) hangs in the middle of their row, from the beam between the coffers: where it is, and its highest and lowest points.
+export const lustre = { x:0, y:7, top:ceiling+.10, tip:7.12 };
 // The lanterns that hang in the portico.
 function lanterns({ bar, turned }) {
   for (const x of [-6.35,-2.72,2.72,6.35]) {
@@ -586,6 +588,8 @@ function lightFront(add) {
   for (const [x,y] of columns.slice(0,8)) { add([x,y+.95,podium+.10],warm,5.4,[0,-.16,1],3); add([x,y-.92,podium+.06],pale,2.3,[0,.20,1],4); }
   for (const x of [-8.75,-6.35,-3.95,-2.5,2.5,3.95,6.35,8.75]) add([x,door.y-.95,podium+.10],amber,1.9,[0,.34,1],3);
   for (const x of [-6.35,-2.72,2.72,6.35]) add([x,7.0,8.3],warm,5.6);
+  // The chandelier's fifteen candles, as five lights: what hangs between them lets the light by.
+  for (let k=0;k<5;k++) { const a = PI/2+k*tau/5; add([lustre.x+.8*cos(a),lustre.y+.8*sin(a),lustre.top-2.1],warm,2.6); }
   for (const [x,y,a] of coffered) for (const s of [-1,1]) add([x+s*(a-.12),y,ceiling+.68],amber,.16);
   // Floodlights in the court light the gable and the front of the frieze.
   for (const x of [-9.4,-4.8,4.8,9.4]) add([x,-3.4,.35],pale,150,[-.18*x/9,7.2,13.6],26);
@@ -623,6 +627,7 @@ export function halos() {
   const list = [], warm = [1,.62,.28], pale = [1,.80,.54];
   for (const [x,y] of posts) for (const a of [-.52,0,.52]) list.push([x+a,y,a ? 3.42 : 3.86,1.05,...pale]);
   for (const x of [-6.35,-2.72,2.72,6.35]) list.push([x,7,8.3,1.25,...warm]);
+  list.push([lustre.x,lustre.y,lustre.top-2.3,2.3,1,.70,.40]);
   for (const s of [-1,1]) list.push([s*9.32,2.3,podium+2.75,1.9,1,.48,.16],[s*9.32,steps.foot-.15,2.74,.9,...pale]);
   list.push([drum.x,drum.y,drum.crown+1.9,3.4,...pale]);
   return list;

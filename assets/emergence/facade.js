@@ -7,6 +7,7 @@ import { stonework } from "./stonework.js";
 import { inscribed, engraved, bands } from "./carving.js";
 import { pathSheet } from "./inlays.js";
 import { entrance } from "./bays.js";
+import { lustreMesh, lustreSources, candles } from "./lustre.js";
 const { max, min, exp } = Math;
 
 // Texture units nothing else in the museum uses.
@@ -324,7 +325,7 @@ void main() { float r=length(gl_PointCoord*2.-1.); if (r>1.) discard; color=vec4
 export const facadePass = ({ light, hall, sky }) => gl => {
   const set = (source, own = []) => { const program = compile(gl,...source), at = { program }; for (const name of ["eye","stature","lift","scale","extent","clockTime","open","grains",...own]) at[name] = gl.getUniformLocation(program,name); return at; };
   const heavenly = ["turned","vista","galaxy","vantage","pixel","drifting"];
-  const stones = parts.map(part => set(sourceOf(part),["daylight","half_","naming","pathway","plaque_","grown","inside_",...heavenly])), over = set(above,heavenly), halo = set(haloed), spray = set(jets);
+  const stones = parts.map(part => set(sourceOf(part),["daylight","half_","naming","pathway","plaque_","grown","inside_",...heavenly])), over = set(above,heavenly), halo = set(haloed), spray = set(jets), jewel = set(lustreSources(shared,lens));
   const picture = (unit, source, smooth, format = gl.RGBA) => {
     gl.activeTexture(gl.TEXTURE0+unit);
     gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
@@ -348,7 +349,12 @@ export const facadePass = ({ light, hall, sky }) => gl => {
   [[model.at,3,gl.FLOAT,false],[four,4,gl.BYTE,true],[model.material,1,gl.UNSIGNED_BYTE,false],[model.along,1,gl.FLOAT,false]].forEach(([data,size,type,whole],k) => { buffer(data); gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k,size,type,whole,0,0); });
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,index,gl.STATIC_DRAW);
-  const halos = plan.halos();
+  // The chandelier: a place, a material and a direction to each corner. Its candles are the last of the halos.
+  const jewels = gl.createVertexArray(), cutting = lustreMesh();
+  gl.bindVertexArray(jewels);
+  buffer(cutting);
+  [[4,0],[3,16]].forEach(([size,from],k) => { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k,size,gl.FLOAT,false,28,from); });
+  const { lustre } = plan, halos = [...plan.halos(),...candles().map(([x,y,z]) => [lustre.x+x,lustre.y+y,lustre.top+z,.34,1,.74,.42])];
   gl.bindVertexArray(lights);
   buffer(new Float32Array(halos.flat()));
   [[4,0],[3,16]].forEach(([size,from],k) => { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k,size,gl.FLOAT,false,28,from); gl.vertexAttribDivisor(k,1); });
@@ -383,6 +389,9 @@ export const facadePass = ({ light, hall, sky }) => gl => {
         gl.bindVertexArray(body);
         gl.drawElements(gl.TRIANGLES,runs[k][0],gl.UNSIGNED_INT,runs[k][1]);
       });
+      common(jewel,shot);
+      gl.bindVertexArray(jewels);
+      gl.drawArrays(gl.TRIANGLES,0,cutting.length/7);
       common(over,shot); sky.bind(over,entrance,shot);
       gl.bindVertexArray(bare);
       gl.drawArrays(gl.TRIANGLES,0,3);
