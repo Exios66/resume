@@ -79,6 +79,22 @@ function hit({ bounds, links, corners }, ox, oy, oz, dx, dy, dz, far, any, found
   return best;
 }
 
+// A corner inside the stone is dark, and its darkness would spread over the face it belongs to. It takes after its neighbours instead.
+function unbury(index, n, light, bounced, from, sky) {
+  for (let turn=0;turn<4;turn++) {
+    const sums = new Map();
+    for (let i=0;i<index.length;i+=3) for (let a=0;a<3;a++) if (sky[index[i+a]] < 0) for (let b=0;b<3;b++) {
+      const k = index[i+a], j = index[i+b];
+      if (sky[j] < 0) continue;
+      const sum = sums.get(k) ?? sums.set(k,new Float64Array(8)).get(k);
+      for (let c=0;c<3;c++) { sum[c] += light[3*j+c]+bounced[3*j+c]; sum[3+c] += from[3*j+c]; }
+      sum[6] += sky[j]; sum[7]++;
+    }
+    for (const [k,sum] of sums) { for (let c=0;c<3;c++) { light[3*k+c] = sum[c]/sum[7]; bounced[3*k+c] = 0; from[3*k+c] = sum[3+c]/sum[7]; } sky[k] = sum[6]/sum[7]; }
+  }
+  for (let k=0;k<n;k++) sky[k] = max(0,sky[k]);
+}
+
 if (isMainThread) {
   const started = Date.now(), made = model.entranceModel(), n = made.count, share = new SharedArrayBuffer(n*44), light = new Float32Array(share,0,3*n), sky = new Float32Array(share,12*n,n), bounced = new Float32Array(share,16*n,3*n), from = new Float32Array(share,28*n,3*n), accel = tree(made);
   const crew = min(4,cpus().length), workers = Array.from({ length:crew },(_,k) => new Worker(fileURLToPath(import.meta.url),{ workerData:{ made, accel, share, k, crew } }));
@@ -86,6 +102,7 @@ if (isMainThread) {
   await all("lamps");
   await all("bounce");
   for (const w of workers) await w.terminate();
+  unbury(made.index,n,light,bounced,from,sky);
   const rows = ceil(n/wide), low = ceil(n/3/wide), high = 2*rows+low, pixels = Buffer.alloc((3*wide+1)*high);
   const put = (i, c, v) => { pixels[(3*wide+1)*floor(i/wide)+1+3*(i%wide)+c] = max(0,min(255,Math.round(v))); };
   for (let i=0;i<n;i++) {
@@ -134,7 +151,7 @@ if (isMainThread) {
     const found = { i:-1 }, rays = 44;
     for (let i=0;i<n;i++) if (mine(i)) {
       const [a,b,c] = places(i), x = at[3*i]+a*off, y = at[3*i+1]+b*off, z = at[3*i+2]+c*off, s = c<0 ? -1 : 1, p = -1/(s+c), q = a*b*p, u = [1+s*a*a*p,s*q,-s*a], v = [q,s+b*b*p,-b], turn = random();
-      let open = 0;
+      let open = 0, behind = 0;
       const sum = [0,0,0];
       for (let r=0;r<rays;r++) {
         const h = (r+random())/rays, e = 2*PI*((r*.618034+turn)%1), l = sqrt(h), up = sqrt(1-h), f = l*cos(e), g = l*sin(e), dx = f*u[0]+g*v[0]+up*a, dy = f*u[1]+g*v[1]+up*b, dz = f*u[2]+g*v[2]+up*c;
@@ -145,10 +162,11 @@ if (isMainThread) {
         const albedo = back(material[j]); if (!albedo) continue;
         // Its back faces show nothing.
         const e1 = [0,1,2].map(k_ => (light[3*index[3*m]+k_]+light[3*index[3*m+1]+k_]+light[3*index[3*m+2]+k_])/3);
-        if (dx*normal[3*j]+dy*normal[3*j+1]+dz*normal[3*j+2] > 20) continue;
+        if (dx*normal[3*j]+dy*normal[3*j+1]+dz*normal[3*j+2] > 20) { behind++; continue; }
         for (let k_=0;k_<3;k_++) { sum[k_] += min(3,e1[k_])*albedo[k_]; from[3*i+k_] += min(3,e1[1])*albedo[1]*[dx,dy,dz][k_]/rays; }
       }
-      sky[i] = open/rays;
+      // Below 0: most of what it sees is the inside of something.
+      sky[i] = behind > rays*.6 ? -1 : open/rays;
       for (let k_=0;k_<3;k_++) bounced[3*i+k_] = sum[k_]/rays*1.35;
     }
   }
