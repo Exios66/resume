@@ -1,4 +1,4 @@
-import{surfaces as d}from"./surfaces.js?v=76a735b4b6";import{library as c,librarySource as f}from"./materials.js?v=618d702723";import*as t from"./portico.js?v=01ae7bf480";const e=a=>"("+Number(a).toFixed(4)+")",r=(...a)=>"("+a.map(i=>"m=="+i).join(" || ")+")",w=Object.keys(c),l=t.rightGrille,{pavement_:o,steps:n,door:p,podium:h,words:v}=t,s=[72,36].map(a=>o.side*Math.sin(a*Math.PI/180)/2);export const stonework=`
+import{surfaces as d}from"./surfaces.js?v=76a735b4b6";import{library as c,librarySource as f}from"./materials.js?v=54bcc9dbd9";import*as t from"./portico.js?v=01ae7bf480";const e=a=>"("+Number(a).toFixed(4)+")",r=(...a)=>"("+a.map(i=>"m=="+i).join(" || ")+")",w=Object.keys(c),l=t.rightGrille,{pavement_:o,steps:n,door:p,podium:h,words:v}=t,s=[72,36].map(a=>o.side*Math.sin(a*Math.PI/180)/2);export const stonework=`
 #define SMOOTH_GRAIN
 #define hall -1
 // The register's number for each kind of corner, or -1 for what grows, burns or flows.

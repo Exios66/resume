@@ -1,10 +1,10 @@
-export const palette=[["brass",[.95,.58,.21]],["pale stone",[.88,.78,.68]],["lapis",[.12,.16,.255]],["malachite",[.07,.38,.37]],["cool light",[.56,1,1]],["warm light",[1,.86,.5]],["sky or mural",[0,0,0]],["dial",[0,0,0]],["rose light",[1,.35,.65]],["sea beyond glass",[0,0,0]],["slate",[.42,.57,.72]],["water",[.04,.4,.53]],["timber",[.47,.25,.145]],["blush",[1,.55,.66]],["leaf",[.21,.58,.29]],["new leaf",[.42,.73,.43]],["kelp's shadow",[0,0,0]],["violet",[.6,.42,.9]],["ivory",[.97,.92,.82]],["vermilion",[.78,.16,.1]],["ultramarine",[.2,.36,.92]],["bottle green",[.09,.36,.2]],["gravel",[.52,.47,.4]],["moss",[.16,.32,.13]],["glass",[.62,.85,.9]],["petals in the air",[0,0,0]],["lit window",[1,.74,.38]],["amber",[1,.5,.1]],["white paint",[.96,.95,.92]],["steel",[.4,.41,.42]],["red pine",[.72,.16,.08]],["blossom",[1,.7,.79]],["maple",[.72,.16,.08]],["bamboo",[.56,.62,.27]],["paper",[.95,.88,.76]],["seal",[1,.7,.3]],["walnut",[.3,.165,.09]]].map(([e,a])=>({name:e,colour:a})),library={verde:{colour:[.045,.2,.145],vein:[.66,.86,.7],scale:1.9,sheen:[52,.42],relief:.1,metal:!1},ivory:{colour:[.89,.735,.56],vein:[.52,.37,.23],scale:1.3,sheen:[20,.16],relief:.34,metal:!1},bronze:{colour:[.64,.4,.19],vein:[.2,.4,.34],scale:.95,sheen:[36,.55],relief:.16,metal:!0},grille:{colour:[.64,.4,.19],vein:[.01,.016,.024],scale:.8,sheen:[36,.4],relief:.9,metal:!0},gilt:{colour:[1,.69,.27],vein:[.5,.29,.1],scale:.6,sheen:[44,.7],relief:.1,metal:!0},copper:{colour:[.27,.47,.4],vein:[.21,.13,.08],scale:2.4,sheen:[14,.1],relief:.22,metal:!1},slate:{colour:[.115,.118,.132],vein:[.3,.3,.33],scale:1.1,sheen:[30,.22],relief:.2,metal:!1},glaze:{colour:[.022,.048,.17],vein:[.16,.3,.55],scale:1,sheen:[90,.6],relief:.05,metal:!1}};const t=Object.keys(library),n=256,i=10;export function made(e,a=0){const r=t.indexOf(e);if(r<0)throw new Error("No such material: "+e);return n+r+16*((a%i+i)%i)}export const isMade=e=>e>=n;const d=e=>{const a=String(+e.toFixed(4));return a.includes(".")?a:a+"."},s=e=>"vec"+e.length+"("+e.map(d).join(",")+")",o=(e,a,r)=>`const ${e} ${a}[${r.length}]=${e}[${r.length}](${r.join(",")});`;export const paletteSource=o("vec3","palette",palette.map(({colour:e})=>s(e))),librarySource=`
-${o("vec3","grounds",t.map(e=>s(library[e].colour)))}
-${o("vec3","veins",t.map(e=>s(library[e].vein)))}
+export const palette=[["brass",[.95,.58,.21]],["pale stone",[.88,.78,.68]],["lapis",[.12,.16,.255]],["malachite",[.07,.38,.37]],["cool light",[.56,1,1]],["warm light",[1,.86,.5]],["sky or mural",[0,0,0]],["dial",[0,0,0]],["rose light",[1,.35,.65]],["sea beyond glass",[0,0,0]],["slate",[.42,.57,.72]],["water",[.04,.4,.53]],["timber",[.47,.25,.145]],["blush",[1,.55,.66]],["leaf",[.21,.58,.29]],["new leaf",[.42,.73,.43]],["kelp's shadow",[0,0,0]],["violet",[.6,.42,.9]],["ivory",[.97,.92,.82]],["vermilion",[.78,.16,.1]],["ultramarine",[.2,.36,.92]],["bottle green",[.09,.36,.2]],["gravel",[.52,.47,.4]],["moss",[.16,.32,.13]],["glass",[.62,.85,.9]],["petals in the air",[0,0,0]],["lit window",[1,.74,.38]],["amber",[1,.5,.1]],["white paint",[.96,.95,.92]],["steel",[.4,.41,.42]],["red pine",[.72,.16,.08]],["blossom",[1,.7,.79]],["maple",[.72,.16,.08]],["bamboo",[.56,.62,.27]],["paper",[.95,.88,.76]],["seal",[1,.7,.3]],["walnut",[.3,.165,.09]]].map(([e,a])=>({name:e,colour:a})),library={verde:{colour:[.045,.2,.145],vein:[.66,.86,.7],scale:1.9,sheen:[52,.42],relief:.1,metal:!1},ivory:{colour:[.89,.735,.56],vein:[.52,.37,.23],scale:1.3,sheen:[20,.16],relief:.34,metal:!1},bronze:{colour:[.64,.4,.19],vein:[.2,.4,.34],scale:.95,sheen:[36,.55],relief:.16,metal:!0},grille:{colour:[.64,.4,.19],vein:[.01,.016,.024],scale:.8,sheen:[36,.4],relief:.9,metal:!0},gilt:{colour:[1,.69,.27],vein:[.5,.29,.1],scale:.6,sheen:[44,.7],relief:.1,metal:!0},copper:{colour:[.27,.47,.4],vein:[.21,.13,.08],scale:2.4,sheen:[14,.1],relief:.22,metal:!1},slate:{colour:[.115,.118,.132],vein:[.3,.3,.33],scale:1.1,sheen:[30,.22],relief:.2,metal:!1},glaze:{colour:[.022,.048,.17],vein:[.16,.3,.55],scale:1,sheen:[90,.6],relief:.05,metal:!1}};const r=Object.keys(library),n=256,i=10;export function made(e,a=0){const t=r.indexOf(e);if(t<0)throw new Error("No such material: "+e);return n+t+16*((a%i+i)%i)}export const isMade=e=>e>=n;const d=e=>{const a=String(+e.toFixed(4));return a.includes(".")?a:a+"."},s=e=>"vec"+e.length+"("+e.map(d).join(",")+")",o=(e,a,t)=>`const ${e} ${a}[${t.length}]=${e}[${t.length}](${t.join(",")});`;export const paletteSource=o("vec3","palette",palette.map(({colour:e})=>s(e))),librarySource=`
+${o("vec3","grounds",r.map(e=>s(library[e].colour)))}
+${o("vec3","veins",r.map(e=>s(library[e].vein)))}
 // Tiles of grain to the metre, the two halves of the sheen, and the relief.
-${o("vec4","finishes",t.map(e=>{const{scale:a,sheen:r,relief:l}=library[e];return s([1/a,...r,l])}))}
-${o("bool","metals",t.map(e=>library[e].metal))}
-const int ${t.map((e,a)=>e.toUpperCase()+"="+a).join(", ")};
+${o("vec4","finishes",r.map(e=>{const{scale:a,sheen:t,relief:l}=library[e];return s([1/a,...t,l])}))}
+${o("bool","metals",r.map(e=>library[e].metal))}
+const int ${r.map((e,a)=>e.toUpperCase()+"="+a).join(", ")};
 uniform sampler2D grown;
 // Where the grain is read smoothly, the card finds its own level of detail, which is many times cheaper without a graphics card.
 #ifdef SMOOTH_GRAIN
@@ -37,6 +37,16 @@ vec3 quarried(int id, int cut, vec2 p, vec3 side, float wide, inout vec3 n) {
     faceAxes(side,a,b);
     n=normalize(n-(a*tilt.x+b*tilt.y)*how.w*(1.-far));
     return mix(vein,base*(.72+.45*grained(texel,right,down).r),metal);
+  }
+#endif
+#if hall>=0 && !defined(SMOOTH_GRAIN)
+  if (id==IVORY) {
+    // In a room, where the world itself takes most of the time, one reading of the grain gives the beds and the
+    // holes, and the stone is honed smooth.
+    vec2 bed=vec2(.33,1.5);
+    vec4 laid=grained(texel*bed,right*bed,down*bed);
+    base*=.89+.20*laid.r;
+    return mix(base,vein,smoothstep(.70,.92,laid.b)*smoothstep(.35,.75,laid.r)*.55);
   }
 #endif
   vec4 grain=grained(texel,right,down), broad=grained(texel*.37+.3,right*.37,down*.37);

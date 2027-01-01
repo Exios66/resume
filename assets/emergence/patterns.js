@@ -54,7 +54,7 @@ const lorenz = ([x,y,z]) => [10*(y-x),x*(28-z)-y,x*y-8/3*z];
 export const pair = [0,.02].map(d => flow(lorenz,[-7.6+d,-11.2,17.2],1715,.005));
 function parting(kit, area) {
   field(kit,area,verde); const k = .0395, up = ([x,,z]) => [x*k*1.55,area.from+.02+z*k];
-  stroke(kit,lean(pair[1].map(up),.005),.0145,mid,ivory); stroke(kit,lean(pair[0].map(up),.005),.0115,high,brass);
+  stroke(kit,lean(pair[1].map(up),.0036),.0145,mid,ivory); stroke(kit,lean(pair[0].map(up),.0036),.0115,high,brass);
   disc(kit,up(pair[1].at(-1)),.045,high+.0004,ivory); disc(kit,up(pair[0].at(-1)),.045,high+.0004,brass);
 }
 // Flight deck: great circles between airports, on Mercator's map, where a straight line keeps one heading and the shortest way bends.
