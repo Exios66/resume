@@ -15,6 +15,7 @@ import { lift, liftModel } from "./lift.js";
 import { entrance } from "./bays.js";
 import { doorway, landmark } from "./landmarks.js";
 import { parting, runsOf, tracePoint } from "./exhibits.js";
+import { hallwork } from "./hallwork.js";
 const { cos, sin, PI } = Math;
 const tau = PI*2;
 
@@ -206,11 +207,11 @@ function workshop() {
   return { data, random, box, rod, limb, curve, quad, tri, bud, bead, rock, voxels };
 }
 // What has been added to the hall since its mesh was made, as triangles in the same millimetres, each turned to
-// its place: the mailroom's letter chute on the west pier, the lectern with the guest book, and the lift. The lift comes
-// last and casts no shadow: solid says how many corners there are before it.
+// its place: its plinths, floor and grilles, the mailroom's letter chute on the west pier, the lectern with the guest
+// book, and the lift. The lift comes last and casts no shadow: solid says how many corners there are before it.
 export function hallAdditions() {
   let solid = 0;
-  const parts = [[letterChute,chute.turn],[lecternModel,lectern.turn],[liftModel,lift.turn]].map(([build,turn]) => {
+  const parts = [[hallwork,0],[letterChute,chute.turn],[lecternModel,lectern.turn],[liftModel,lift.turn]].map(([build,turn]) => {
     const { data, ...kit }=workshop(), s=sin(turn), c=cos(turn);
     build(kit);
     for (let i=0;i<data.length;i+=4) {

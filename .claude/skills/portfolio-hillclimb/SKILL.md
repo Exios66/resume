@@ -25,6 +25,11 @@ WebKit runs. Start such a segment with `hc.sh segment "<name>" --metric excellen
 --gate experience_gaps=5`; bars, baseline and milestones (reset at segment 27: E1 ≤ 100 … E4 = 0) are in `.10x/metrics.md`. Its "How to raise each metric" section names the source of each gap and
 the change that closes it.
 
+For work inside the Museum of Emergence, score `museum_gaps` instead (`hc.sh museum`): the other metrics see its page with the
+museum closed, so they stay flat whatever happens in its rooms. Start with `hc.sh segment "<name>" --metric museum_gaps
+--gate polish_defects=2 --gate experience_gaps=0 --gate excellence_gaps=8`, with each gate at its value on `main` that day. A count cannot tell a fine room from a plain one,
+so a visual change also needs the judged indicators under "The museum" in `.10x/metrics.md`.
+
 `AGENTS.md` applies throughout: `docs/` is generated (render, never hand-edit), run the real-browser
 suite, review screenshots for visual changes, and report exact commands, results and what was not checked.
 
@@ -35,6 +40,7 @@ suite, review screenshots for visual changes, and report exact commands, results
 | `autoresearch.sh` | Benchmark: Quarto render, then the audit. Prints `METRIC` lines. | Only by starting a new segment |
 | `autoresearch.audit.cjs` | The audit (axe-core, layout, structure, typography, errors, lints) | Only by starting a new segment |
 | `scripts/hillclimb/excellence.cjs` | The excellence bar: stricter browser-measured standards scored as `excellence_gaps` | Only by starting a new segment |
+| `scripts/hillclimb/museum.cjs` | The museum bar: every space of the opened museum, scored as `museum_gaps` in a museum segment | Only by starting a new segment |
 | `autoresearch.checks.sh` | Correctness gate: Lua, Node, Python and Chromium; targeted Firefox/WebKit cases | No |
 | `scripts/hillclimb/hc.sh` | Helper for every step below | Fix bugs only |
 | `scripts/hillclimb/ledger.py` | Append-only run log, status, segments | Fix bugs only |

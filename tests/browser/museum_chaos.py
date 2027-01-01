@@ -18,6 +18,7 @@ The same seed replays the same actions, so a failure prints the seed and the las
 
 import math
 import random
+import time
 
 from playwright.sync_api import TimeoutError
 
@@ -553,14 +554,21 @@ class MuseumChaos:
         self.held.clear()
         self.page.mouse.up()
         # A room still loading opens later and puts the visitor at its door. That is an entry, not a drift, so let it open first.
-        try:
-            # Before the doors the court opens by itself, without a word, where there is 3D. Where it could not, it offers another try.
-            self.page.wait_for_function("""() => {
-                const d = document.querySelector('.rotunda'), walk = d?.querySelector('.walk')?.textContent;
-                return walk !== 'Loading…' && !(d?.open && d.classList.contains('outside') && !d.classList.contains('walking') && walk !== 'Walk offline' && !d.querySelector('.approach').checkVisibility() && !document.querySelector('dialog.reader[open], dialog.book[open]'));
-            }""", timeout=ROOM_OPENS)
-        except TimeoutError:
-            self.fail(f"a room was still loading after {ROOM_OPENS // 1000} seconds")
+        # What was opened to read meanwhile comes before it: the room waits until every book is put away, however late one
+        # came. The guest book can open over a case study, so each press puts away the one on top and then looks again.
+        # Before the doors the court opens by itself, without a word, where there is 3D. Where it could not, it offers another try.
+        loading = """(() => {
+            const d = document.querySelector('.rotunda'), walk = d?.querySelector('.walk')?.textContent;
+            return walk === 'Loading…' || !!(d?.open && d.classList.contains('outside') && !d.classList.contains('walking') && walk !== 'Walk offline' && !d.querySelector('.approach').checkVisibility());
+        })()"""
+        reading = "!!document.querySelector('dialog.reader[open], dialog.book[open]')"
+        begun = time.monotonic()
+        while self.page.evaluate(loading):
+            if time.monotonic() - begun > ROOM_OPENS / 1000:
+                self.fail(f"a room was still loading after {ROOM_OPENS // 1000} seconds")
+            if self.page.evaluate(reading):
+                self.page.keyboard.press("Escape")
+            self.page.wait_for_timeout(50)
         self.page.wait_for_timeout(350)
         state = self.check()
         if self.eased or not self.calm():
