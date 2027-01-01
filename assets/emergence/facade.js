@@ -125,7 +125,7 @@ vec3 mosaic(vec3 view, vec3 n, vec3 from, vec3 light, vec3 low, float wide, inou
   float near=1.-smoothstep(.02,.06,wide), grout=ruled(min(b.x,b.y),.035,wide*9.5), own=hash(c);
   vec2 lean=(vec2(own,hash(c+5.))-.5)*.16+sign(fract(g)-.5)*(1.-smoothstep(.04,.16,b))*.35*near;
   vec3 t=normalize(n+(abs(n.z)>.7 ? vec3(lean,0.) : vec3(lean.x,0.,lean.y)));
-  vec3 base=quarried(GLAZE,0,q+own*3.,abs(n),wide,t)*(.55+.95*own)*(.75+.5*noise(q*.9));
+  vec3 base=quarried(GLAZE,0,q+own*3.,abs(n),wide,t)*(.55+.95*own)*(.75+.5*soft(q*.9));
   vec2 o=fract(s)-.3-.4*vec2(hash(k),hash(k+3.));
   float lit=step(.45,hash(k+8.))*(1.-smoothstep(.02,.05,star(o,5.,.035,.10)));
   vec3 rgb=polished(base,view,t,from,light*tilted(n,t,from)*1.25,low,finishes[GLAZE].yz);
@@ -142,7 +142,7 @@ vec3 window_(vec3 view, vec3 n, vec3 light, float wide, inout float glow) {
   vec3 warm=mix(vec3(1.,.47,.13),vec3(1.,.62,.27),own);
   // A lamp hangs in each room, and its walls fall off into shade.
   float lamp=.42+.62*exp(-pow(abs(fract(q.y*.24+own)-.55)*2.6,2.))*(.75+.25*cos(q.x*1.9+own*40.));
-  lamp*=.86+.20*noise(q*vec2(7.,.8)+own*30.);
+  lamp*=.86+.20*soft(q*vec2(7.,.8)+own*30.);
   vec3 rgb=warm*lamp*(.62+.22*own)*(1.-.30*edge)*(.94+.10*hash(floor(pane)+own));
   glow=.18*(1.-bar);
   return mix(rgb,vec3(.12,.075,.04)*(light+.15),bar);
@@ -153,7 +153,7 @@ vec3 leaves(vec3 n, vec3 from, vec3 light, float wide) {
   vec2 p=world.yz, q=world.xz, r=world.xy;
   float near=1.-smoothstep(.01,.05,wide), clump=noise3(world*4.3)*.6+noise3(world*9.7)*.4;
   if (near>0.) t=normalize(mix(t,pitted(t,world,38.,.9),near));
-  float tips=dot(w,vec3(noise(p*vec2(33.,21.)),noise(q*vec2(33.,21.)),noise(r*27.)))*.55+dot(w,vec3(noise(p*vec2(71.,49.)),noise(q*vec2(71.,49.)),noise(r*60.)))*.45;
+  float tips=dot(w,vec3(soft(p*vec2(33.,21.)),soft(q*vec2(33.,21.)),soft(r*27.)));
   return mix(vec3(.010,.024,.013),vec3(.070,.112,.046),smoothstep(.22,.80,clump*.55+tips*.45))*(light*tilted(n,t,from)*1.25+.012)*(.45+.95*clump);
 }
 vec4 pool(vec3 view, vec3 bounce) {
@@ -185,7 +185,7 @@ vec3 worked(vec3 view, vec3 n, vec3 from, vec3 light, vec3 low, float wide, inou
   if (abs(at.lean.x)+abs(at.lean.y)>0.) t=normalize(t+normalize(vec3(-n.y,n.x,1e-5))*at.lean.x*.7+vec3(0.,0.,at.lean.y*.7));
   light*=tilted(n,t,from)*(1.-.58*at.joint);
   // Rain and dust settle where nothing shelters the stone.
-  if (at.id==IVORY && abs(n.z)<.7) base*=1.-.16*smoothstep(.45,.85,noise(vec2(along*1.7,world.z*.22)))*smoothstep(.1,.5,sky);
+  if (at.id==IVORY && abs(n.z)<.7) base*=1.-.16*smoothstep(.45,.85,soft(vec2(along*1.7,world.z*.22)))*smoothstep(.1,.5,sky);
   if (${is(plan.letters,plan.thesis)}) return lettered(base,view,n,from,light,low,wide,glow);
   vec2 sheen=finishes[at.id].yz;
   // Out of doors bronze is left to darken.
@@ -198,14 +198,12 @@ vec3 worked(vec3 view, vec3 n, vec3 from, vec3 light, vec3 low, float wide, inou
   if (at.line>0.) rgb=mix(rgb,metal(grounds[BRONZE]*1.15,view,n,from,light,low,vec2(40.,.5)),at.line*.9);
   // It rained earlier: the court's stone is dark and shines where it lies low.
   if (${is(plan.paving)} && world.z<1.9) {
-    float wet=smoothstep(.40,.72,noise(world.xy*.33)*.6+noise(world.xy*1.1+4.)*.4), graze=pow(1.-clamp(-dot(view,n),0.,1.),4.);
+    float wet=smoothstep(.40,.72,soft(world.xy*.33)*.6+soft(world.xy*1.1+4.)*.4), graze=pow(1.-clamp(-dot(view,n),0.,1.),4.);
     rgb=rgb*(1.-.28*wet)+(low*.55+light*vec3(.10,.09,.08))*graze*(.25+.75*wet)*.5;
   }
   return rgb;
 }
 void main() {
-  // The rhombs run on under their border, which covers them.
-  if (m>=${plan.tiles} && (world.x<${n(plan.pavement_.west)} || world.x>${n(plan.pavement_.east)} || world.y<${n(plan.pavement_.south)} || world.y>${n(plan.pavement_.north)})) discard;
   vec3 view=world-vec3(eye.xy,stature), n=normalize(facing), from=normalize(towards+1e-4);
   float far=length(view);
   view/=far;
@@ -222,7 +220,7 @@ void main() {
   if (${is(plan.water)}) { color=pool(view,reflect(view,n)); return; }
   if (${is(plan.within)}) { vec3 c=hallSeen(view,0.); color=vec4(c*1.08+vec3(.05,.03,.015),.10+.25*smoothstep(.7,1.,c.r)); return; }
   if (${is(plan.lawn)}) {
-    float blade=noise(world.xy*vec2(23.,17.))*.5+noise(world.xy*61.)*.5, mown=step(.5,fract(world.x/2.4));
+    float blade=soft(world.xy*vec2(23.,17.))*.5+soft(world.xy*61.)*.5, mown=step(.5,fract(world.x/2.4));
     rgb=vec3(.075,.130,.040)*(.55+.9*blade)*(.86+.24*mown)*(light*1.5+.010);
   }
   else if (${is(plan.leaf)}) rgb=leaves(n,from,light,wide);

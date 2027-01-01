@@ -14,7 +14,9 @@ export const stonework = `
 #define hall -1
 // The register's number for each kind of corner, or -1 for what grows, burns or flows.
 const int kinds[${last+1}]=int[${last+1}](${Array.from({ length:last+1 },(_,k) => names.indexOf(plan.made(k))).join(",")});
-float noise3(vec3 p) { float z=floor(p.z), f=p.z-z; return mix(noise(p.xy+z*vec2(37.,17.)),noise(p.xy+(z+1.)*vec2(37.,17.)),f*f*(3.-2.*f)); }
+// Smooth noise, one cell to a unit, read from the grain that every room shares instead of worked out at each point.
+float soft(vec2 p) { return smoothstep(.22,.78,texture(grains,p*.015625).b); }
+float noise3(vec3 p) { float z=floor(p.z), f=p.z-z; return mix(soft(p.xy+z*vec2(37.,17.)),soft(p.xy+(z+1.)*vec2(37.,17.)),f*f*(3.-2.*f)); }
 ${surfaces}
 ${librarySource}
 // How strongly a line w wide shows at a distance d from its middle, for a pixel p across.
@@ -106,10 +108,12 @@ void court(inout Place at, vec2 p, float wide) {
   if (a<2.6) { if (d<.13) { at.id=VERDE; at.tone=1.; at.joint=0.; } at.line=ruled(d-.13,.006,wide); }
   banded(at,a,wide);
 }
+// How far outside the tiling a place on the portico's floor is.
+float beyond(vec2 p) { vec2 far=max(vec2(${n(floor_.west)},${n(floor_.south)})-p,p-vec2(${n(floor_.east)},${n(floor_.north)})); return max(far.x,far.y); }
 // Round the portico's tiling runs a border: green marble between two bronze lines, in a field of travertine slabs.
 void border(inout Place at, vec2 p, float wide) {
   vec2 far=max(vec2(${n(floor_.west)},${n(floor_.south)})-p,p-vec2(${n(floor_.east)},${n(floor_.north)}));
-  float d=max(far.x,far.y);
+  float d=beyond(p);
   at.line=max(ruled(d-.018,.016,wide),ruled(d-.30,.014,wide));
   if (d<.30) { at.id=VERDE; at.cut=far.x>far.y ? 5 : 0; return; }
   float block=(far.x>far.y ? p.y : p.x)/1.3;
@@ -125,7 +129,7 @@ void rhomb(inout Place at, int m, float sunk, float wide) {
 Place placed(int m, vec3 world, vec3 n, float along, float sunk, float wide) {
   bool level=abs(n.z)>.7;
   Place at=Place(m>=${plan.tiles} ? ((m&1)==1 ? VERDE : IVORY) : kinds[m],0,level ? world.xy : vec2(along,world.z),1.,0.,0.,vec2(0.));
-  if (m>=${plan.tiles}) rhomb(at,m,sunk,wide);
+  if (m>=${plan.tiles}) { if (beyond(world.xy)>0.) { at.id=IVORY; border(at,world.xy,wide); } else rhomb(at,m,sunk,wide); }
   else if (${is(plan.ashlar)}) ashlar(at,world.z>18.5 ? along : dot(world.xy,normalize(vec2(-n.y,n.x)+1e-5)),world.z,wide);
   else if (${is(plan.shaft)}) drums(at,world,sunk,wide);
   else if (${is(plan.tread)}) treads(at,world,level,wide);
@@ -138,10 +142,11 @@ Place placed(int m, vec3 world, vec3 n, float along, float sunk, float wide) {
 // Close to, travertine shows its beds: pale and dark bands a hand's breadth apart, and along them the rows of small holes that
 // water left. p lies in the block, with the beds level.
 vec3 bedded(vec3 base, vec2 p, float wide) {
-  float near=1.-smoothstep(.004,.016,wide), sway=noise(p*vec2(.9,1.6))*.10, bed=noise(vec2(p.x*.45,(p.y+sway)*19.)), fine=noise(vec2(p.x*1.7,(p.y+sway)*73.));
-  base*=1.-.15*smoothstep(.35,.85,bed)*(1.-.5*smoothstep(.02,.06,wide))-.06*near*fine;
-  float hole=noise(vec2(p.x*46.,(p.y+sway)*150.))*.6+noise(vec2(p.x*120.,p.y*260.))*.4;
-  return base*(1.-.24*near*smoothstep(.60,.78,hole)*smoothstep(.50,.72,bed));
+  float near=1.-smoothstep(.004,.016,wide), sway=sin(p.x*2.1+sin(p.x*.83)*2.)*.018, bed=soft(vec2(p.x*.45,(p.y+sway)*19.));
+  base*=1.-.15*bed*(1.-.5*smoothstep(.02,.06,wide));
+  if (near<=0.) return base;
+  float hole=soft(vec2(p.x*46.,(p.y+sway)*150.));
+  return base*(1.-near*(.05*soft(vec2(p.x*1.7,(p.y+sway)*73.))+.22*smoothstep(.55,.95,hole)*smoothstep(.45,.8,bed)));
 }
 
 // What stands round a polished thing at night: the lit court below, the glow at the horizon and the dark above.

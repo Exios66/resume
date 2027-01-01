@@ -426,7 +426,7 @@ function stairs(kit) {
 
 // The portico's floor is a Penrose tiling, grown by the same rule as the medallion in the hall (penrose.js), inside a border that the
 // shader draws. A tile is fanned from its middle, which lies one whole tile deep, so the shader can tell how far its edge is.
-export const pavement_ = { west:-8.1, east:8.1, south:3.62, north:9.60, side:.46 };
+export const pavement_ = { west:-8.1, east:8.1, south:3.92, north:9.60, side:.46 };
 function pavement({ slab, corner, index }) {
   const { west, east, south, north, side } = pavement_, z = podium, mid = [0,(south+north)/2+.9], up = [0,0,1];
   for (const [x,y,w,h] of [[-10.05,stairHead,20.10,south-stairHead],[-10.05,north,20.10,door.y-north],[-10.05,south,west+10.05,north-south],[east,south,10.05-east,north-south]]) slab([x,y,z],[w,0,0],[0,h,0],up,paving,.45);
@@ -565,10 +565,10 @@ function wings(kit) {
   }
 }
 
-// Everything, with the corners of each triangle.
+// Everything, with the corners of each triangle. What stands in front is built first, so that less is drawn to be covered over.
 export function entranceModel() {
   const kit = mason();
-  court_(kit); body(kit); wings(kit); portico(kit); doorway(kit);
+  portico(kit); doorway(kit); court_(kit); wings(kit); body(kit);
   const { at, normal, material, index, along, sunk } = kit, whole = v => Math.round(127*max(-1,min(1,v)));
   return { at:Float32Array.from(at), normal:Int8Array.from(normal,whole), sunk:Int8Array.from(sunk,whole), along:Float32Array.from(along), material:Uint8Array.from(material), index:Uint32Array.from(index), count:material.length };
 }
