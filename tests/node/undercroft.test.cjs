@@ -91,10 +91,10 @@ test("each site says what its case study says, that it is not open, and claims n
   assert.equal(all.match(/Not open yet/g).length,4);
   const ledger = study("loss-ledger"), drive = study("telematics-risk"), island = study("llm-island"), casino = study("degen-llms");
   const figures = [
-    [[/76%/,/76%/],[/332/,/332 real US insurer books/]],
-    [[/60%/,/60%/]],
-    [[/7 kinds of shock/,/\b(7|seven)\b/i],[/10 questionnaires/,/\b(10|ten)\b/i]],
-    [[/37 slot machines/,/\b37\b/]]
+    [[/76%/,/intervals caught 76% of what was actually paid/],[/332/,/332 real US insurer books/]],
+    [[/60%/,/discounts 60% of drivers/]],
+    [[/7 kinds of shock/,/\[7\]\{.stat-value\} \[kinds of shock/],[/10 questionnaires/,/\[10\]\{.stat-value\} \[questionnaires/]],
+    [[/37 slot machines/,/37 slot machines/]]
   ];
   for (const [i,source] of [ledger,drive,island,casino].entries()) {
     const board = painted[boards.prints.indexOf(stands[i])];
@@ -107,8 +107,9 @@ test("each site says what its case study says, that it is not open, and claims n
   const firstPrice = boards.prints.indexOf(stands.at(-1))+1;
   for (const [i,tier] of tiers.entries()) {
     assert.ok(painted[firstPrice+i].includes(tier),tier);
-    assert.ok(drive.includes(tier.slice(1)),tier);
+
   }
+  assert.ok(drive.includes("It files "+tiers.slice(0,-1).join(", ")+" and "+tiers.at(-1)));
   const every = all+JSON.stringify(sites);
   assert.match(every,/Not affiliated with (MGM|the real Mandalay Bay)/);
   assert.match(every,/no findings/);
