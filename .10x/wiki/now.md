@@ -28,10 +28,6 @@ phone had restarted at that moment; whether the change cures it waits for a try 
 #288 (smaller downloads, quiet idle pages, softer pool water) merged on 30 December as `9b513c93`. All 113 of its files on the live site
 match, eight pages open there at 375 and 1280 px without an error, and the museum still empties itself in Chromium and WebKit.
 
-#284 (a project's title and drawing carry over to its live site), #290 (a readable moment in the LLM Island picture) and #292 (a shorter
-RVL-CDIP report, and Mailroom-ML spelled so on the résumé and its PDF) merged the same day. The five files checked for #292 match on
-the live site.
-
 #291 (the owner's photographs on Home, About and Research, and a photo viewer) merged on 30 December as `70e679f1`. All 101 of its files on
 the live site match, and there Chromium, Firefox and WebKit show each photo, open it whole and put it back. Release `v3.0.1` is the site
 without photographs. Minutes after the merge the Render copy gave scripts, fonts and some WebP pictures the cache time in `render.yaml`,
@@ -40,25 +36,26 @@ but AVIF, JPEG, PNG and SVG ones ten minutes instead of an hour. The cause is no
 #293 (the project write-ups say each point once) merged on 31 December as `5f18a128`; its 29 files on the live site match. CodeRabbit had
 no free review left, so only CodeAnt reviewed it.
 
-#295 (CodeAnt's file filters, now strings it accepts) and #296 (each project once under "Document intelligence") merged on 31 December as
-`928b4a4a` and `4e3a98ae`. CodeRabbit had no free review left for #296; CodeAnt reviewed both. All 52 changed files on the
-live site match, and Chromium, Firefox and WebKit show the section as laid out, at 375 and 1280 px.
-
 #299 (the museum's project rooms and its lower level) merged on 1 January as `8d98f8a6`, after #294, #297 and #298. All 53 of its files on the live
 site match. Its full browser run passed (754 tests, Chromium for the 3D rooms). What it added and how it is built: [The lower level and the
 project rooms](areas/lower-level.md).
 
 #305 (a score for the opened museum, `hc.sh museum`) merged on 1 January as `261ec360`. It changes tools only, not the site.
 
+#304 (the hall's stonework), #309 (diagrams without the role HTML forbids) and #303 (night skies and the entrance, room 14) merged on
+1 January as `efc8943e`, `19674236` and `6093c027`. The full gate passed on the tree of #303 (1,663 tests and the four seeded museum runs), all 55
+of its changed files on the live site match, and Chromium opens the entrance and the hall there at 375 and 1280 px without an error.
+CodeRabbit had no free review left for the last commits of #303 or for #309.
+
 ## Numbers on main
 
 | Metric | Value | Bar |
 | --- | ---: | --- |
-| `polish_defects` | 0 | gate, must stay 0 |
+| `polish_defects` | 2 | gate; two tap targets, measured on the tree of #303 |
 | `experience_gaps` | 0 | regression guard; since #230 it counts project cards, not projects, without a cover (three projects have no card by design) |
 | `excellence_gaps` | 0 | was 3 before #230 |
 | `pages_over_budget` | 0 | gate |
-| `museum_gaps` | 12 | lower is better, target 0; measured at `8d98f8a6`, the last change to the museum on `main` |
+| `museum_gaps` | 12 | lower is better, target 0; measured at `8d98f8a6`, before #304 and #303. #303's branch read 16 before #304 was in it; not measured since |
 
 See [Quality bars](quality-bars.md) for what each counts.
 
@@ -66,12 +63,17 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| #304 | The hall's stonework, first package of #302 | sources merge cleanly with #299; render `docs/` again |
-| #303 | Night skies and a grand entrance (room 14) | conflicts with #299 in eleven files outside `docs/` |
-| #300 | Room addresses, pictures without 3D, a calmer bar | conflicts with #299 in five; needs room 13 in Places, the addresses and the pictures, and stills baked after #303 and #304 |
-| #302 | Masterplan for the museum's architecture (design RFC) | for the owner to read |
-| #301 | Browser evidence tools | open |
+| #306 | The museum's entrance from the shared materials | conflicts with #303 as merged; bake `entrance.png` and the front again. It takes #303's review fixes from `main` |
+| #307 | The Tide hall's doorway | being worked on by the doorways session; no full gate on its current head |
+| #308 | Eight rooms' doorways, on top of #306 | the same session; no full gate yet |
+| #310 | Lower level, path and hall in the museum's stone, on top of #308 | the same session; no full gate yet |
+| #300 | Room addresses, pictures without 3D, a calmer bar | source conflicts with `main`; needs the lower level (13) and the entrance (14) in Places, the addresses and the pictures, and its stills baked again |
+| #301 | Browser evidence tools | standard setup and doctor pass, and since #309 the audit finds nothing with its axe 4.14.1. Playwright 1.66.1 still fails two browser tests, see below |
 | #234 | The Mandalay Bay pages rewritten for the rebuilt game | conflicts with `main`; waits for the game's version 2.0 |
+
+#301: in Chromium 161 `test_every_page_layout_and_resources` fails every time, because leaving Langton's Ant while its film downloads is
+reported as a failed request (`net::ERR_ABORTED`). `test_aquarium_drag_release_keys_and_failed_target` takes three to four times as long and
+ran out of time in a full gate. The cause of that is not known.
 
 `main` carries the finished Hermes film (#276, #277), merged on 30 December and live. Its flicker in the light theme measures 45.2%
 by a strict per-dot method, over the 25% limit; the pull request says how it was measured. #280, #275, #279, #281 and #282 merged the same day,
