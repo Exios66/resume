@@ -26,3 +26,8 @@ python3 scripts/hillclimb/kpi.py
 # The excellence bar (stricter contrast, targets, text size, measure, sentences, first load, speed, snippets
 # and other engines; .10x/metrics.md) appends its failing pages to the same AUDIT_LIST.
 AXE_PATH="$TOOLS/node_modules/axe-core/axe.min.js" node scripts/hillclimb/excellence.cjs
+# The museum bar (scripts/hillclimb/museum.cjs) opens every room of the Museum of Emergence, which takes minutes, so it
+# runs only in a segment that scores or gates a museum_ metric: hc.sh segment "<name>" --metric museum_gaps …
+if python3 scripts/hillclimb/ledger.py uses museum_; then
+  AXE_PATH="$TOOLS/node_modules/axe-core/axe.min.js" node scripts/hillclimb/museum.cjs
+fi

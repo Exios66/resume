@@ -98,6 +98,19 @@ class LedgerSession(unittest.TestCase):
         self.out(ledger.cmd_log, "keep", "scored after the crash")
         self.assertEqual(self.records()[-1]["confidence"], ledger.confidence([7, 6, 6, 5]))
 
+    def test_the_benchmark_learns_whether_a_segment_needs_a_museum_metric(self):
+        def uses():
+            with self.assertRaises(SystemExit) as done:
+                ledger.cmd_uses("museum_")
+            return done.exception.code == 0
+        self.assertFalse(uses(), "no segment yet")
+        self.out(ledger.cmd_segment, "scored", "--metric", "museum_gaps", "--gate", "polish_defects=0")
+        self.assertTrue(uses())
+        self.out(ledger.cmd_segment, "gated", "--metric", "excellence_gaps", "--gate", "museum_gaps=20")
+        self.assertTrue(uses())
+        self.out(ledger.cmd_segment, "neither", "--metric", "excellence_gaps", "--gate", "polish_defects=0")
+        self.assertFalse(uses())
+
     def test_segment_option_and_status_use_the_segment_metric(self):
         with self.assertRaises(SystemExit) as bad:
             self.out(ledger.cmd_segment, "experience", "--primary", "experience_gaps")
