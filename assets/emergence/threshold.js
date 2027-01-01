@@ -84,14 +84,22 @@ function floor({ quad }, y) {
   // In front of the wall it runs on to the feet of the shafts.
   for (const s of sides) flat(min(s*half,s*1.40),max(s*half,s*1.40),y,sill.to,level.stone,bronze);
 }
+// The apron in front of it: the room's own pattern, in a frame of bronze that comes up through the floor of the world.
+export const apron = { half:1.37, from:sill.to+.03, to:-4.88 };
+function laid(kit, pattern) {
+  const { half, from, to } = apron, wide = .03, low = -.006, tall = level.stone-low, z = low+tall/2, long = to-from+2*wide;
+  for (const s of sides) kit.box(s*(half+wide/2),(from+to)/2,z,wide,long,tall,bronze);
+  for (const y of [from-wide/2,to+wide/2]) kit.box(0,y,z,2*half,wide,tall,bronze);
+  pattern(kit,apron);
+}
 // The museum's name over the door, for whoever turns round to it, and the room's in its sill, for whoever walks in.
 export const named = name => name.toUpperCase();
 function words(kit, y, name) {
   along("MUSEUM OF EMERGENCE",{ at:(u,v) => [-u,y+.092,4.1225+v], tall:.135, bold:.021, material:mortar },kit);
   along(named(name),{ at:(u,v) => [u,sill.from+.05+v,level.words], tall:sill.tall, bold:.022, material:ivory(0) },kit);
 }
-// name: what the room is called.
-export function threshold({ name }, kit) {
+// name: what the room is called. pattern: what is laid in its apron (patterns.js).
+export function threshold({ name, pattern }, kit) {
   const y = door.at(0), { half } = door;
   face(kit,y);
   frame(kit,y);
@@ -102,6 +110,7 @@ export function threshold({ name }, kit) {
   ring(kit,inner,y-deep,y-deep-1,1);
   band(kit,[inner,y-deep-1],[inner-.08,y-deep-1],bronze);
   floor(kit,y);
+  laid(kit,pattern);
   words(kit,y,name);
   glazing(kit,y);
 }

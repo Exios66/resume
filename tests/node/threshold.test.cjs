@@ -71,3 +71,30 @@ test("the door says the museum's name over it and the room's in its sill, each t
   const left = min(...under.map(t => across(t,0)[0])), bar = under.filter(t => across(t,0)[0] < left+.02);
   assert.ok(bar.every(t => across(t,1)[0] > -7.08),"the T's bar is at the far side");
 });
+
+test("in the Tide hall's floor the crests run twice as fast as their group, as they do in deep water", async () => {
+  const { waveGroup, crest, swelling } = await load("patterns"), { length, speed, widest } = waveGroup;
+  const near = (a, b) => assert.ok(abs(a-b) < 1e-9,a+" is not "+b);
+  for (const t of [-1.4,0,1.4]) near(crest(3,t)-crest(2,t),length);
+  near((crest(0,1)-crest(0,0))/speed,2);
+  // A crest is broadest where it meets the middle of the group. It grows before that and dies away after it.
+  near(swelling(0,0),widest);
+  assert.ok(swelling(0,1.4) < swelling(0,.7) && swelling(0,.7) < widest && swelling(0,-1.4) < swelling(0,-.7));
+  // The next crest behind takes its place a little later: the group goes on while its crests pass through it.
+  near(swelling(-1,length/speed),widest);
+  assert.ok(2*widest < length,"crests never touch");
+});
+test("the pattern fills its frame and stays inside it, and no seam of the pier shows through", async () => {
+  const { patterns } = await load("patterns"), { made } = await load("materials"), { apron } = await load("threshold"), tris = [];
+  const tri = (a, b, c, m) => tris.push([a,b,c,m]);
+  patterns[3]({ tri, quad:(a, b, c, d, m) => { tri(a,b,c,m); tri(a,c,d,m); } },apron);
+  for (const t of tris) for (const [x,y,z] of t.slice(0,3)) assert.ok(abs(x) <= apron.half+1e-6 && y >= apron.from-1e-6 && y <= apron.to+1e-6 && z >= .0140 && z <= .0165,[x,y,z].join(", "));
+  const crests = tris.filter(t => t[3]===made("verde"));
+  assert.ok(crests.length > 100);
+  assert.ok(max(...crests.map(t => across(t,0)[1])) > apron.half-.01 && min(...crests.map(t => across(t,0)[0])) < .01-apron.half);
+  const seams = (await built(3)).filter(t => t[3]===2 && across(t,2)[1] < .02 && across(t,1)[0] > apron.from && across(t,1)[1] < apron.to);
+  assert.ok(seams.length > 0 && seams.every(t => across(t,0)[0] > 1.39 || across(t,0)[1] < -1.39),"a seam lies under the apron");
+});
+test("the room's directions say what the floor at the door shows", async () => {
+  assert.match((await load("rooms")).routes[3],/floor at the door.*crest.*twice/);
+});
