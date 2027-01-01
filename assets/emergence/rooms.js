@@ -13,6 +13,7 @@ import { lectern, lecternModel } from "./lectern.js";
 import { helm, helmModel } from "./helm.js";
 import { lift, liftModel } from "./lift.js";
 import { doorway, landmark } from "./landmarks.js";
+import { built, threshold } from "./threshold.js";
 import { parting, runsOf, tracePoint } from "./exhibits.js";
 import { hallwork } from "./hallwork.js";
 const { cos, sin, PI } = Math;
@@ -646,7 +647,8 @@ export function interior(id, portrait, kelp = []) {
   if ([0,2,4].includes(id)) traces(kit,id,portrait);
   builders[id](kit,kelp);
   panel(id,kit);
-  doorway(id,kit);
+  if (built.has(id)) threshold(kit);
+  else doorway(id,kit);
   landmark(id,kit);
   // The sky encloses everything a visitor can see; the garden and the airfield are longer than the other wings, and the
   // aquarium's halls have walls and ceilings of their own.

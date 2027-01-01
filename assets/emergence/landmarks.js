@@ -15,7 +15,7 @@ const sides = [-1,1], leaves = 14;
 // An arch at depth v, half h across: the points of its edge from the left foot to the right one.
 const arch = (v,h,s = door.spring) => [[-h,v,0],...Array.from({ length:leaves+1 },(_,i) => { const a = PI-i*PI/leaves; return [h*cos(a),v,s+h*sin(a)]; }),[h,v,0]];
 // Beyond the door the hall is bright. A fan of brass bars holds the glass.
-function glazing({ rod, quad, tri, bud }, y) {
+export function glazing({ rod, quad, tri, bud }, y) {
   const { half, spring } = door, n = leaves;
   const pane = arch(y-2.0,half-.2), mid = [0,y-2.0,spring];
   for (let i=1;i<pane.length-2;i++) tri(mid,pane[i],pane[i+1],5);
