@@ -152,12 +152,12 @@ const moonlit = ({ bearing, high, r, lit, side }, place) => {
 
 // Curtains of light over the pole: a few fetches of the grain's smooth waves, taken on the way up through them.
 const curtains = `
-  if (d.z>.06) {
+  if (d.z>.06 && d.z<.95) {
     vec2 way=d.xy/(d.z+.12);
     vec3 sum=vec3(0.);
     float t=clockTime*.006, shift=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))));
-    for (int i=0;i<22;i++) {
-      float high=(float(i)+.5+(shift-.5)*.7)/22.;
+    for (int i=0;i<folds;i++) {
+      float high=(float(i)+.5+(shift-.5)*.3)/float(folds);
       vec2 p=way*(1.+high*.85);
       vec2 bend=texture(grains,p*.031+vec2(t,-t*.7)).rg-.5;
       float fold=texture(grains,vec2(p.x*.043+bend.x*.30+t*.6,p.y*.10+bend.y*.34)).r;
@@ -165,7 +165,7 @@ const curtains = `
       sum+=band*exp(-high*2.7)*mix(vec3(.10,1.,.56),vec3(.42,.20,.86),smoothstep(.12,.85,high));
     }
     // Strongest over the north, and never so bright as to drown the stars.
-    rgb+=sum*.067*smoothstep(.06,.24,d.z)*(1.-smoothstep(.62,.95,d.z))*(.30+.70*smoothstep(-.35,.75,d.y/length(d.xy)));
+    rgb+=sum*1.47/float(folds)*smoothstep(.06,.24,d.z)*(1.-smoothstep(.62,.95,d.z))*(.30+.70*smoothstep(-.35,.75,d.y/length(d.xy)));
   }`;
 
 // The cells of the lattice climb a little way up its sky, some of them switching as the ant would leave them.
@@ -206,6 +206,8 @@ export function firmament(room, ground = places[room].under) {
 uniform sampler2D galaxy;
 uniform mat3 turned;
 ${veiled(place)}
+// How finely the aurora is looked through. Rippled water, which blurs it, asks for less.
+int folds=26;
 vec4 heavens(vec3 true_) {
   vec3 d=true_, low=${three(low)}, deep=${three(low.map((c,i) => .16*c+.10*top[i]))};
   float down=min(0.,true_.z), crest=0.;

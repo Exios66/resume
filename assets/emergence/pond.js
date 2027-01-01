@@ -1,6 +1,7 @@
 // Life in the glass garden: koi that come to be fed, butterflies, dragonflies, hummingbirds and
 // fireflies. Every position is a function of the clock, so a paused garden holds still and an
 // opened one always begins the same way; only feeding the koi adds a moment of its own.
+import { moonOver } from "./firmament.js";
 import { compile, sunlight, waterLight, swell } from "./render-passes.js";
 import { builder, stations, spine, weld } from "./mesh.js";
 import { pads, pond, pondField, pondBed } from "./garden.js";
@@ -323,7 +324,7 @@ vec3 pool(vec3 at, vec3 eye, float shade, float t) {
   // Leaves of light on the skin itself.
   float facing=.02+.98*pow(1.-clamp(-dot(ray,wave),0.,1.),4.);
   vec3 back=reflect(ray,wave);
-  float moon=pow(max(0.,dot(back,normalize(vec3(-.58,.37,1.)))),140.)*shade;
+  float moon=pow(max(0.,dot(back,${moonOver(7)})),140.)*shade;
   return mix(rgb,heavens(back).rgb,facing)+vec3(1.,.88,.66)*moon*.8;
 }`;
 

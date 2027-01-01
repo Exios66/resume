@@ -350,6 +350,7 @@ void main() {
     // back into the next wave; there the water stays teal instead of mirroring sky.
     vec3 r=reflect(-ray,n);
     float skyWeight=smoothstep(-.04,.23,r.z);
+    folds=6;
     vec3 sky=skyWeight>0. ? heavens(normalize(vec3(r.xy,max(r.z,.012)))).rgb : vec3(0.);
     base+=vec3(.14,.29,.36)*grazing*grazing*smoothstep(-.5,.1,toward);
     base=mix(base,sky,(.085+.48*fresnel)*skyWeight);
@@ -388,7 +389,7 @@ void main() {
     vec3 wave=normalize(vec3(-slope,1.));
     float facing=.02+.98*pow(1.-clamp(-dot(ray,wave),0.,1.),4.);
     vec3 mirror=heavens(reflect(ray,wave)).rgb;
-    float moon=pow(max(0.,dot(reflect(ray,wave),normalize(vec3(-.58,.37,1.)))),140.)*lit(vec3(0,0,1));
+    float moon=pow(max(0.,dot(reflect(ray,wave),${moonOver(7)})),140.)*lit(vec3(0,0,1));
     // The falls whiten the water where they land, in cells that open and drift away.
     float d=length(world.xy-vec2(3.62,18.42)), cells=lightNet(world.xy*.52-vec2(.06,-.09)*clockTime,clockTime*3.,.6);
     float foam=smoothstep(.10,.62,cells+.9*exp(-d*2.6)-.25)*exp(-1.55*max(0.,d-.25));
