@@ -1,0 +1,858 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  9%]
+........................................................................ [ 18%]
+........................................................................ [ 28%]
+..........................................F............................. [ 37%]
+........................................................................ [ 46%]
+........................................................................ [ 56%]
+............................................................F........... [ 65%]
+..............F..F...................................................... [ 75%]
+........................................................................ [ 84%]
+........................................................................ [ 93%]
+...................................F.F.....F....                         [100%]
+=================================== FAILURES ===================================
+______________________ test_walk_downloads_overlap[1280] _______________________
+[gw2] linux -- Python 3.13.18 /tmp/claude-0/s/821764491480/scratchpad/join/.venv/bin/python
+
+site = (<Browser type=<BrowserType name=chromium executable_path=/opt/pw-browsers/chromium-1248/chrome-linux64/chrome> version=156.0.8078.4>, 'http://127.0.0.1:33181/docs/')
+width = 1280
+
+    @pytest.mark.parametrize("width", [375, 1280])
+    def test_walk_downloads_overlap(site, width):
+        browser, base = site
+        page = browser.new_page(viewport={"width": width, "height": 800}, reduced_motion="reduce")
+        held, images = [], set()
+        needed = {"murals.webp", "signs.webp"}
+        page.route("**/rotunda.bin*", lambda route: held.append(route))
+        page.on("request", lambda request: images.add(request.url.split("?")[0].split("/")[-1]))
+        try:
+            page.goto(base + "emergence.html")
+            page.locator(".login").click()
+            _into_the_hall(page)
+            expect(page.locator(".caption").filter(has_text="Drag to turn")).to_be_visible()
+>           assert not held and needed.isdisjoint(images)
+E           AssertionError: assert (not [<Route request=<Request url='http://127.0.0.1:33181/docs/assets/emergence/rotunda.bin?v=55d413daa3' method='GET'>>])
+
+tests/browser/test_browser.py:3828: AssertionError
+__________ test_museum_survives_a_seeded_chaos_run[chromium-3-faults] __________
+[gw3] linux -- Python 3.13.18 /tmp/claude-0/s/821764491480/scratchpad/join/.venv/bin/python
+
+site = (<Browser type=<BrowserType name=chromium executable_path=/opt/pw-browsers/chromium-1248/chrome-linux64/chrome> version=156.0.8078.4>, 'http://127.0.0.1:39193/docs/')
+engines = <function engines.<locals>.get at 0x7f9f708ef2e0>, engine = 'chromium'
+seed = 3, options = {'faults': True}
+
+    @pytest.mark.parametrize("engine,seed,options", CHAOS, ids=[f"{e}-{s}{'-' + '-'.join(o) if o else ''}" for e, s, o in CHAOS])
+    def test_museum_survives_a_seeded_chaos_run(site, engines, engine, seed, options):
+        """Random visitor input, faults, context loss, resizes and hidden tabs never break the museum's
+        invariants (tests/browser/museum_chaos.py). A failure names its seed and last actions to replay."""
+        from museum_chaos import MuseumChaos
+        _, base = site
+        touch = options.get("touch", False)
+        # Keep the desktop viewport affordable on software renderers. The soak
+        # (tests/browser/museum_soak.py) covers 1280 px on the GPU.
+        context = engines(engine).new_context(viewport={"width": 375, "height": 760} if touch else {"width": 1024, "height": 640},
+                                              has_touch=touch, is_mobile=touch, reduced_motion="reduce")
+        try:
+>           result = MuseumChaos(context.new_page(), base, seed, touch=touch, faults=options.get("faults", False)).run(100)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/browser/test_browser.py:8098: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/browser/museum_chaos.py:924: in run
+    self.check()
+tests/browser/museum_chaos.py:456: in check
+    self._check_eyes(state)
+tests/browser/museum_chaos.py:516: in _check_eyes
+    self._check_step(t, x, y, sitting=self.sat and space, pace=HASTE if space == OUTSIDE else 1)
+tests/browser/museum_chaos.py:536: in _check_step
+    self.fail(f"camera moved {moved:.3f} m in {t - t0:.0f} ms to ({x:.3f}, {y:.3f})")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <museum_chaos.MuseumChaos object at 0x7f9f70124410>
+message = 'camera moved 33.742 m in 2694 ms to (2.449, 4.152)'
+
+    def fail(self, message):
+        tail = "\n  ".join(self.history[-15:])
+>       raise ChaosFailure(f"seed {self.seed}: {message}\n last actions:\n  {tail}")
+E       museum_chaos.ChaosFailure: seed 3: camera moved 33.742 m in 2694 ms to (2.449, 4.152)
+E        last actions:
+E         entry
+E         (skipped: TimeoutError)
+E         drag3d 754->247
+E         lose context lost
+E         .below
+E         wait
+E         .guest-book
+E         wait
+E         leaf
+E         blur
+E         hide
+E         sign
+E         leaf
+E         leaf
+E         beside
+
+tests/browser/museum_chaos.py:438: ChaosFailure
+______ test_every_control_answers_in_every_space[museum-of-emergence-375] ______
+[gw1] linux -- Python 3.13.18 /tmp/claude-0/s/821764491480/scratchpad/join/.venv/bin/python
+
+site = (<Browser type=<BrowserType name=chromium executable_path=/opt/pw-browsers/chromium-1248/chrome-linux64/chrome> version=156.0.8078.4>, 'http://127.0.0.1:41825/docs/')
+space = 14, width = 375
+
+    @pytest.mark.parametrize("width", [375, 1280])
+    @pytest.mark.parametrize("space", list(_SPACES), ids=lambda s: _SPACES[s].replace(" ", "-").lower())
+    def test_every_control_answers_in_every_space(site, space, width):
+        """Every button a space shows is one listed here, and every one of them, every key and every drag does its work.
+        Then the way out: the map, the hall and Escape."""
+        browser, base = site
+        page = browser.new_page(viewport={"width": width, "height": 800}, reduced_motion="no-preference")
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.add_init_script(_BRISK + _UNDRAWN)
+        try:
+            dialog = _open_museum(page, base)
+            _enter(page, dialog, space)
+            page.mouse.move(width * .5, 330)
+            hands = _Hands(page, dialog, space, width)
+            hands.rest()
+>           hands.find_every_button()
+
+tests/browser/test_browser.py:6454: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_browser._Hands object at 0x7fe529c0f890>
+
+    def find_every_button(self):
+        """Every button a space shows is one listed here, large enough to press and wholly on the screen."""
+        dialog, width = self.dialog, self.width
+        named = dialog.evaluate("""d => [...d.querySelectorAll('button, a, select')].filter(e => e.checkVisibility()).map(e =>
+          e.matches('.begin') ? 'begin' : e.matches('.species') ? 'identify' : e.matches('.pause-reef') ? 'pause' :
+          e.getAttribute('aria-label') || e.textContent.trim())""")
+>       assert sorted(named) == sorted(self.names())
+E       AssertionError: assert ['Aquarium', ...ontrols', ...] == ['Aquarium', ...ontrols', ...]
+E         
+E         At index 14 diff: '← Sky' != '← Hall'
+E         Right contains one more item: '← Sky'
+E         Use -v to get more diff
+
+tests/browser/test_browser.py:6182: AssertionError
+_____ test_every_control_answers_in_every_space[museum-of-emergence-1280] ______
+[gw1] linux -- Python 3.13.18 /tmp/claude-0/s/821764491480/scratchpad/join/.venv/bin/python
+
+site = (<Browser type=<BrowserType name=chromium executable_path=/opt/pw-browsers/chromium-1248/chrome-linux64/chrome> version=156.0.8078.4>, 'http://127.0.0.1:41825/docs/')
+space = 14, width = 1280
+
+    @pytest.mark.parametrize("width", [375, 1280])
+    @pytest.mark.parametrize("space", list(_SPACES), ids=lambda s: _SPACES[s].replace(" ", "-").lower())
+    def test_every_control_answers_in_every_space(site, space, width):
+        """Every button a space shows is one listed here, and every one of them, every key and every drag does its work.
+        Then the way out: the map, the hall and Escape."""
+        browser, base = site
+        page = browser.new_page(viewport={"width": width, "height": 800}, reduced_motion="no-preference")
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.add_init_script(_BRISK + _UNDRAWN)
+        try:
+            dialog = _open_museum(page, base)
+            _enter(page, dialog, space)
+            page.mouse.move(width * .5, 330)
+            hands = _Hands(page, dialog, space, width)
+            hands.rest()
+>           hands.find_every_button()
+
+tests/browser/test_browser.py:6454: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_browser._Hands object at 0x7fe529c0d4f0>
+
+    def find_every_button(self):
+        """Every button a space shows is one listed here, large enough to press and wholly on the screen."""
+        dialog, width = self.dialog, self.width
+        named = dialog.evaluate("""d => [...d.querySelectorAll('button, a, select')].filter(e => e.checkVisibility()).map(e =>
+          e.matches('.begin') ? 'begin' : e.matches('.species') ? 'identify' : e.matches('.pause-reef') ? 'pause' :
+          e.getAttribute('aria-label') || e.textContent.trim())""")
+>       assert sorted(named) == sorted(self.names())
+E       AssertionError: assert ['Aquarium', ...ontrols', ...] == ['Aquarium', ...ontrols', ...]
+E         
+E         At index 15 diff: '← Sky' != '← Hall'
+E         Right contains one more item: '← Sky'
+E         Use -v to get more diff
+
+tests/browser/test_browser.py:6182: AssertionError
+_ test_the_monitor_on_the_review_desk_runs_the_mailroom_s_own_terminal[320-640-reduce] _
+[gw0] linux -- Python 3.13.18 /tmp/claude-0/s/821764491480/scratchpad/join/.venv/bin/python
+
+site = (<Browser type=<BrowserType name=chromium executable_path=/opt/pw-browsers/chromium-1248/chrome-linux64/chrome> version=156.0.8078.4>, 'http://127.0.0.1:38199/docs/')
+width = 320, height = 640, motion = 'reduce'
+
+    @pytest.mark.parametrize("width,height,motion", [(320, 640, "reduce"), (375, 812, "reduce"), (1280, 800, "no-preference")])
+    def test_the_monitor_on_the_review_desk_runs_the_mailroom_s_own_terminal(site, width, height, motion):
+        """The visitor takes the desk's chair, and the monitor before them runs Mailroom Reloaded's terminal: its banner, its
+        prompt and its colours. It tells of the mailroom in the case study's numbers, and is the museum's guide as well."""
+        browser, base = site
+        page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion=motion)
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.add_init_script(_CUES)
+        study = (ROOT / "projects/digital-mailroom.qmd").read_text(encoding="utf-8")
+        try:
+            dialog = _open_museum(page, base)
+            _enter(page, dialog, 8)
+            page.wait_for_function("window.at && at[3] === 8 && at[1] > -4.5", timeout=20000)
+            feed, terminal, reader = dialog.locator(".feed"), page.locator(".terminal"), page.locator(".reader")
+            log, command = terminal.locator(".terminal-log"), terminal.get_by_label("Terminal command")
+            expect(feed).to_have_text("Use the computer")
+    
+            def use():
+                feed.click()
+                expect(terminal).to_be_visible(timeout=30000)
+                page.wait_for_function("document.querySelector('.terminal').getAnimations().length === 0")
+    
+            def ask(words):
+                command.fill(words)
+                command.press("Enter")
+    
+            use()
+            expect(dialog.locator(".rest")).to_have_text("Stand up")
+            page.wait_for_function("at => Math.hypot(window.at[0]-at[0], window.at[1]-at[1]) < .05", arg=list(museum_chaos.DESK_CHAIR))
+            assert terminal.evaluate("t => t.classList.contains('mail') && getComputedStyle(t).getPropertyValue('--tube').trim()") == "#ffb86c"
+            expect(terminal.locator(".host")).to_have_text("mailroom@floor")
+            expect(terminal.locator("form label")).to_have_text("mailroom@floor:~ $")
+            expect(log).to_contain_text("[ ok ] pigeonholes · 3,302 documents")
+            expect(log).to_contain_text("[ ok ] review desk · 6 papers waiting")
+            expect(log).not_to_contain_text("Morningstar")
+            banner, glass = terminal.locator(".terminal-card svg").bounding_box(), terminal.locator(".terminal-screen").bounding_box()
+            assert banner["width"] > min(560, glass["width"] - 60) and banner["x"] + banner["width"] <= glass["x"] + glass["width"], (banner, glass)
+            # What it knows by itself. Everything fits the glass, and every figure is the case study's.
+            for words, answer in (("help", "station by station"), ("route", "0.95"), ("kinds", "Merger agreements"), ("sorters", "qwen3.7-flash"), ("hall", "pigeonhole"), ("neofetch", "LangGraph"), ("theme", "amber"), ("crt off", "crt: off")):
+                ask(words)
+                expect(log).to_contain_text(answer)
+                assert terminal.locator(".terminal-screen").evaluate("e => e.scrollWidth <= e.clientWidth"), words
+                assert log.locator(".wide").evaluate_all("all => all.every(e => e.scrollWidth <= e.clientWidth)"), words
+            rows = log.locator("table").last.locator("tr").all_inner_texts()[1:]
+            table = re.findall(r"^\| ([^|]+?)(?: \([^|]*\))? \| ([\d.]+) \| ([\d.]+)% \| (\d+) \| (\d+) \|", study, re.M)
+            assert len(rows) == len(table) == 4
+            for name, dollars, _, sent, wrong in table:
+                assert any(re.fullmatch(rf"{re.escape(name)}(?: ◂ in use)?\s+\${re.escape(dollars)}\s+{sent}\s+{wrong}", row.strip()) for row in rows), (name, rows)
+            ask("theme cyan")
+            assert terminal.evaluate("t => getComputedStyle(t).getPropertyValue('--tube').trim()") == "#67e8f9"
+            ask("theme amber")
+            for button in terminal.locator("button").all():
+                assert button.bounding_box()["height"] >= 43.9, button.inner_text()
+            # The museum's guide, as on the others.
+            for words, answer in (("search koi", "A bridge crosses the koi pond"), ("map", "of 15 seen"), ("go atlantis", "No place here answers"), ("hour noon", "not a command here"), ("lab", "runs the Wave Laboratory"), ("crt on", "crt: on")):
+                ask(words)
+>               expect(log).to_contain_text(answer)
+E               AssertionError: Locator expected to contain text 'of 15 seen'
+E               Actual value: mailroom@floor — sorting hall, museum of emergenceboot: tty · crt on · theme amber[ ok ] pigeonholes · 3,302 documents[ ok ] kinds · 5[ ok ] review desk · 6 papers waiting[ ok ] museum guide · mountedtype 'help' to begin. “review” deals the papers, and “map” lists the museum.mailroom@floor:~ $ helpreview the papers on this desk: decide where each one goesroute  the way a letter goes, station by stationkinds  the five kinds of document, and how many of eachsortersfour models, one test: who sorted best, and for how muchhall   what stands in this hall, and what it is forstudiesthe case studies of the mailroom’s projectsneofetchthe mailroom at a glancetheme  the tube: amber, green or cyancrt    the scan lines, on or offmap    every place in the museumabout  what a place is, by name or numbergo     leave the computer and go thereread   what is written about an exhibitsound  the water and the music, on or offclear  an empty screenexit   back to the roommailroom@floor:~ $ routeHow a letter finds its place— sortingintakeIt arrives, and its text is read out.sorterA language model names its kind, one of five, and says how sure it is. At 0.95 or above it goes straight on.againBelow that it is read a second time.reviewerStill in doubt, a second model gives its opinion.— factsspecialistA step made for its kind takes out the facts: names, dates, amounts.judgeFacts it is less than 0.85 sure of are checked against the page.— the endarchiveThe record is written, and the letter is filed with its own kind.reviewWhatever is still in doubt comes here, to this desk, and a person decides.The two marks, 0.95 and 0.85, are the defaults. A kind can have its own.mailroom@floor:~ $ kindsThe Mailroom DatasetkinddocumentsInsurance claims1,100Correspondence1,000Contracts600Corporate records450Merger agreements1523,302 documents, all from public sources: one pigeonhole on the wall for each.The project’s partner company gave none of them.mailroom@floor:~ $ sortersOne test, four modelsmodelcostto a personwrong, unnoticedHaiku 5.5$5.025930Luna$1.25651jev-1.14$0.52262qwen3.7-flash ◂ in use$0.8372The same 1,000 documents went to all four models. The thresholds were tuned for qwen3.7-flash. It sent seven for review and let two errors through.jev-1.14 refused one long contract. Its cost uses list price. The other costs are billed amounts.mailroom@floor:~ $ hallThe sorting hallthe wall a pigeonhole for every document, in blocks as large as the five kindsthe tree the gate in the middle reads each letter that drops from the roof, and sends it to its kind or round againthis desk where the letters nobody was sure of come down, into the tray on your leftthe plates by the door: how a letter is sorted, and which ones still needed a personthe case one claim, and the facts the mailroom writes down from itthe safe the 323 documents kept out of trainingthe lens a check that no file’s name gives its kind awaymailroom@floor:~ $ neofetchproject Digital Mailroom 0.10.0what reads a business document, decides what it is, notes its facts and files itwhy to spend a large model only on the pages that need onebuilt on LangGraph, in five Python packagesdocuments 3,302, public sources onlysorted right 99.8% of 1,000, by the model in usemade as a master’s capstone at UW–Madison, 2026terminal mailroom-reloaded, amber tubemailroom@floor:~ $ themeThe tube is amber.mailroom@floor:~ $ crt offcrt: offmailroom@floor:~ $ theme cyantheme: cyanmailroom@floor:~ $ theme ambertheme: ambermailroom@floor:~ $ search koiGlass gardenFollow the lily pools to the koi pond and the tea pavilion.Three paths lead north past the lily pools. A bridge crosses the koi pond to the terrace and the tea pavilion, and wisteria tunnels run along both sides.mailroom@floor:~ $ map01Rotunda✦02Twin orbitsThe Eternal Return03Flight deckAeroGlobe04Axon groveBetween bursts05Tide hallWave Laboratory06Spiral pavilionA fold in time07Sorting hallDigital Mailroom✦08The latticeLangton’s Ant09Grand aquarium10Glass garden11Wave room12The gallery13Planetarium14Hall of mirrors15The lower level16Museum of Emergence✦ 2 of 16 seen on this visit 
+E               Call log:
+E                 - Expect "to_contain_text" locator(".terminal").locator(".terminal-log") with timeout 5000ms
+E                 - waiting for locator(".terminal").locator(".terminal-log")
+E                   14 × locator resolved to <div role="log" class="terminal-log" aria-label="Terminal output">…</div>
+E                      - unexpected value "mailroom@floor — sorting hall, museum of emergenceboot: tty · crt on · theme amber[ ok ] pigeonholes · 3,302 documents[ ok ] kinds · 5[ ok ] review desk · 6 papers waiting[ ok ] museum guide · mountedtype 'help' to begin. “review” deals the papers, and “map” lists the museum.mailroom@floor:~ $ helpreview the papers on this desk: decide where each one goesroute  the way a letter goes, station by stationkinds  the five kinds of document, and how many of eachsortersfour models, one test: who sorted best, and for how muchhall   what stands in this hall, and what it is forstudiesthe case studies of the mailroom’s projectsneofetchthe mailroom at a glancetheme  the tube: amber, green or cyancrt    the scan lines, on or offmap    every place in the museumabout  what a place is, by name or numbergo     leave the computer and go thereread   what is written about an exhibitsound  the water and the music, on or offclear  an empty screenexit   back to the roommailroom@floor:~ $ routeHow a letter finds its place— sortingintakeIt arrives, and its text is read out.sorterA language model names its kind, one of five, and says how sure it is. At 0.95 or above it goes straight on.againBelow that it is read a second time.reviewerStill in doubt, a second model gives its opinion.— factsspecialistA step made for its kind takes out the facts: names, dates, amounts.judgeFacts it is less than 0.85 sure of are checked against the page.— the endarchiveThe record is written, and the letter is filed with its own kind.reviewWhatever is still in doubt comes here, to this desk, and a person decides.The two marks, 0.95 and 0.85, are the defaults. A kind can have its own.mailroom@floor:~ $ kindsThe Mailroom DatasetkinddocumentsInsurance claims1,100Correspondence1,000Contracts600Corporate records450Merger agreements1523,302 documents, all from public sources: one pigeonhole on the wall for each.The project’s partner company gave none of them.mailroom@floor:~ $ sortersOne test, four modelsmodelcostto a personwrong, unnoticedHaiku 5.5$5.025930Luna$1.25651jev-1.14$0.52262qwen3.7-flash ◂ in use$0.8372The same 1,000 documents went to all four models. The thresholds were tuned for qwen3.7-flash. It sent seven for review and let two errors through.jev-1.14 refused one long contract. Its cost uses list price. The other costs are billed amounts.mailroom@floor:~ $ hallThe sorting hallthe wall a pigeonhole for every document, in blocks as large as the five kindsthe tree the gate in the middle reads each letter that drops from the roof, and sends it to its kind or round againthis desk where the letters nobody was sure of come down, into the tray on your leftthe plates by the door: how a letter is sorted, and which ones still needed a personthe case one claim, and the facts the mailroom writes down from itthe safe the 323 documents kept out of trainingthe lens a check that no file’s name gives its kind awaymailroom@floor:~ $ neofetchproject Digital Mailroom 0.10.0what reads a business document, decides what it is, notes its facts and files itwhy to spend a large model only on the pages that need onebuilt on LangGraph, in five Python packagesdocuments 3,302, public sources onlysorted right 99.8% of 1,000, by the model in usemade as a master’s capstone at UW–Madison, 2026terminal mailroom-reloaded, amber tubemailroom@floor:~ $ themeThe tube is amber.mailroom@floor:~ $ crt offcrt: offmailroom@floor:~ $ theme cyantheme: cyanmailroom@floor:~ $ theme ambertheme: ambermailroom@floor:~ $ search koiGlass gardenFollow the lily pools to the koi pond and the tea pavilion.Three paths lead north past the lily pools. A bridge crosses the koi pond to the terrace and the tea pavilion, and wisteria tunnels run along both sides.mailroom@floor:~ $ map01Rotunda✦02Twin orbitsThe Eternal Return03Flight deckAeroGlobe04Axon groveBetween bursts05Tide hallWave Laboratory06Spiral pavilionA fold in time07Sorting hallDigital Mailroom✦08The latticeLangton’s Ant09Grand aquarium10Glass garden11Wave room12The gallery13Planetarium14Hall of mirrors15The lower level16Museum of Emergence✦ 2 of 16 seen on this visit"
+E               
+E               Aria snapshot:
+E               - log "Terminal output":
+E                 - paragraph: mailroom@floor — sorting hall, museum of emergence
+E                 - paragraph: "boot: tty · crt on · theme amber"
+E                 - paragraph: "[ ok ] pigeonholes · 3,302 documents"
+E                 - paragraph: "[ ok ] kinds · 5"
+E                 - paragraph: "[ ok ] review desk · 6 papers waiting"
+E                 - paragraph: "[ ok ] museum guide · mounted"
+E                 - paragraph: type 'help' to begin. “review” deals the papers, and “map” lists the museum.
+E                 - paragraph: mailroom@floor:~ $ help
+E                 - paragraph: "review the papers on this desk: decide where each one goes"
+E                 - paragraph: route the way a letter goes, station by station
+E                 - paragraph: kinds the five kinds of document, and how many of each
+E                 - paragraph: "sorters four models, one test: who sorted best, and for how much"
+E                 - paragraph: hall what stands in this hall, and what it is for
+E                 - paragraph: studies the case studies of the mailroom’s projects
+E                 - paragraph: neofetch the mailroom at a glance
+E                 - paragraph: "theme the tube: amber, green or cyan"
+E                 - paragraph: crt the scan lines, on or off
+E                 - paragraph: map every place in the museum
+E                 - paragraph: about what a place is, by name or number
+E                 - paragraph: go leave the computer and go there
+E                 - paragraph: read what is written about an exhibit
+E                 - paragraph: sound the water and the music, on or off
+E                 - paragraph: clear an empty screen
+E                 - paragraph: exit back to the room
+E                 - paragraph: mailroom@floor:~ $ route
+E                 - heading "How a letter finds its place" [level=3]
+E                 - list:
+E                   - listitem: — sorting
+E                   - listitem: intake It arrives, and its text is read out.
+E                   - listitem: sorter A language model names its kind, one of five, and says how sure it is. At 0.95 or above it goes straight on.
+E                   - listitem: again Below that it is read a second time.
+E                   - listitem: reviewer Still in doubt, a second model gives its opinion.
+E                   - listitem: — facts
+E                   - listitem: "specialist A step made for its kind takes out the facts: names, dates, amounts."
+E                   - listitem: judge Facts it is less than 0.85 sure of are checked against the page.
+E                   - listitem: — the end
+E                   - listitem: archive The record is written, and the letter is filed with its own kind.
+E                   - listitem: review Whatever is still in doubt comes here, to this desk, and a person decides.
+E                 - paragraph: The two marks, 0.95 and 0.85, are the defaults. A kind can have its own.
+E                 - paragraph: mailroom@floor:~ $ kinds
+E                 - heading "The Mailroom Dataset" [level=3]
+E                 - table:
+E                   - row "kind documents":
+E                     - columnheader "kind"
+E                     - columnheader "documents"
+E                     - columnheader
+E                   - row "Insurance claims 1,100":
+E                     - cell "Insurance claims"
+E                     - cell "1,100"
+E                     - cell
+E                   - row "Correspondence 1,000":
+E                     - cell "Correspondence"
+E                     - cell "1,000"
+E                     - cell
+E                   - row "Contracts 600":
+E                     - cell "Contracts"
+E                     - cell "600"
+E                     - cell
+E                   - row "Corporate records 450":
+E                     - cell "Corporate records"
+E                     - cell "450"
+E                     - cell
+E                   - row "Merger agreements 152":
+E                     - cell "Merger agreements"
+E                     - cell "152"
+E                     - cell
+E                 - paragraph: "3,302 documents, all from public sources: one pigeonhole on the wall for each."
+E                 - paragraph: The project’s partner company gave none of them.
+E                 - paragraph: mailroom@floor:~ $ sorters
+E                 - heading "One test, four models" [level=3]
+E                 - table:
+E                   - row "model cost to a person wrong, unnoticed":
+E                     - columnheader "model"
+E                     - columnheader "cost"
+E                     - columnheader "to a person"
+E                     - columnheader "wrong, unnoticed"
+E                   - row "Haiku 5.5 $5.02 593 0":
+E                     - cell "Haiku 5.5"
+E                     - cell "$5.02"
+E                     - cell "593"
+E                     - cell "0"
+E                   - row "Luna $1.25 65 1":
+E                     - cell "Luna"
+E                     - cell "$1.25"
+E                     - cell "65"
+E                     - cell "1"
+E                   - row "jev-1.14 $0.52 26 2":
+E                     - cell "jev-1.14"
+E                     - cell "$0.52"
+E                     - cell "26"
+E                     - cell "2"
+E                   - row "qwen3.7-flash ◂ in use $0.83 7 2":
+E                     - cell "qwen3.7-flash ◂ in use"
+E                     - cell "$0.83"
+E                     - cell "7"
+E                     - cell "2"
+E                 - paragraph: The same 1,000 documents went to all four models. The thresholds were tuned for qwen3.7-flash. It sent seven for review and let two errors through.
+E                 - paragraph: jev-1.14 refused one long contract. Its cost uses list price. The other costs are billed amounts.
+E                 - paragraph: mailroom@floor:~ $ hall
+E                 - heading "The sorting hall" [level=3]
+E                 - paragraph: the wall a pigeonhole for every document, in blocks as large as the five kinds
+E                 - paragraph: the tree the gate in the middle reads each letter that drops from the roof, and sends it to its kind or round again
+E                 - paragraph: this desk where the letters nobody was sure of come down, into the tray on your left
+E                 - paragraph: "the plates by the door: how a letter is sorted, and which ones still needed a person"
+E                 - paragraph: the case one claim, and the facts the mailroom writes down from it
+E                 - paragraph: the safe the 323 documents kept out of training
+E                 - paragraph: the lens a check that no file’s name gives its kind away
+E                 - paragraph: mailroom@floor:~ $ neofetch
+E                 - paragraph: project Digital Mailroom 0.10.0
+E                 - paragraph: what reads a business document, decides what it is, notes its facts and files it
+E                 - paragraph: why to spend a large model only on the pages that need one
+E                 - paragraph: built on LangGraph, in five Python packages
+E                 - paragraph: documents 3,302, public sources only
+E                 - paragraph: sorted right 99.8% of 1,000, by the model in use
+E                 - paragraph: made as a master’s capstone at UW–Madison, 2026
+E                 - paragraph: terminal mailroom-reloaded, amber tube
+E                 - paragraph: mailroom@floor:~ $ theme
+E                 - paragraph: The tube is amber.
+E                 - paragraph: mailroom@floor:~ $ crt off
+E                 - paragraph: "crt: off"
+E                 - paragraph: mailroom@floor:~ $ theme cyan
+E                 - paragraph: "theme: cyan"
+E                 - paragraph: mailroom@floor:~ $ theme amber
+E                 - paragraph: "theme: amber"
+E                 - paragraph: mailroom@floor:~ $ search koi
+E                 - paragraph: Glass garden
+E                 - paragraph: Follow the lily pools to the koi pond and the tea pavilion.
+E                 - paragraph: Three paths lead north past the lily pools. A bridge crosses the koi pond to the terrace and the tea pavilion, and wisteria tunnels run along both sides.
+E                 - paragraph: mailroom@floor:~ $ map
+E                 - button "1, Rotunda, visited": 01 Rotunda ✦
+E                 - button "2, Twin orbits, The Eternal Return": 02 Twin orbits The Eternal Return
+E                 - button "3, Flight deck, AeroGlobe": 03 Flight deck AeroGlobe
+E                 - button "4, Axon grove, Between bursts": 04 Axon grove Between bursts
+E                 - button "5, Tide hall, Wave Laboratory": 05 Tide hall Wave Laboratory
+E                 - button "6, Spiral pavilion, A fold in time": 06 Spiral pavilion A fold in time
+E                 - button "7, Sorting hall, Digital Mailroom, visited": 07 Sorting hall Digital Mailroom ✦
+E                 - button "8, The lattice, Langton’s Ant": 08 The lattice Langton’s Ant
+E                 - button "9, Grand aquarium": 09 Grand aquarium
+E                 - button "10, Glass garden": 10 Glass garden
+E                 - button "11, Wave room": 11 Wave room
+E                 - button "12, The gallery": 12 The gallery
+E                 - button "13, Planetarium": 13 Planetarium
+E                 - button "14, Hall of mirrors": 14 Hall of mirrors
+E                 - button "15, The lower level": 15 The lower level
+E                 - button "16, Museum of Emergence": 16 Museum of Emergence
+E                 - paragraph: ✦ 2 of 16 seen on this visit
+
+tests/browser/test_browser.py:9847: AssertionError
+_ test_the_monitor_on_the_review_desk_runs_the_mailroom_s_own_terminal[375-812-reduce] _
+[gw0] linux -- Python 3.13.18 /tmp/claude-0/s/821764491480/scratchpad/join/.venv/bin/python
+
+site = (<Browser type=<BrowserType name=chromium executable_path=/opt/pw-browsers/chromium-1248/chrome-linux64/chrome> version=156.0.8078.4>, 'http://127.0.0.1:38199/docs/')
+width = 375, height = 812, motion = 'reduce'
+
+    @pytest.mark.parametrize("width,height,motion", [(320, 640, "reduce"), (375, 812, "reduce"), (1280, 800, "no-preference")])
+    def test_the_monitor_on_the_review_desk_runs_the_mailroom_s_own_terminal(site, width, height, motion):
+        """The visitor takes the desk's chair, and the monitor before them runs Mailroom Reloaded's terminal: its banner, its
+        prompt and its colours. It tells of the mailroom in the case study's numbers, and is the museum's guide as well."""
+        browser, base = site
+        page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion=motion)
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.add_init_script(_CUES)
+        study = (ROOT / "projects/digital-mailroom.qmd").read_text(encoding="utf-8")
+        try:
+            dialog = _open_museum(page, base)
+            _enter(page, dialog, 8)
+            page.wait_for_function("window.at && at[3] === 8 && at[1] > -4.5", timeout=20000)
+            feed, terminal, reader = dialog.locator(".feed"), page.locator(".terminal"), page.locator(".reader")
+            log, command = terminal.locator(".terminal-log"), terminal.get_by_label("Terminal command")
+            expect(feed).to_have_text("Use the computer")
+    
+            def use():
+                feed.click()
+                expect(terminal).to_be_visible(timeout=30000)
+                page.wait_for_function("document.querySelector('.terminal').getAnimations().length === 0")
+    
+            def ask(words):
+                command.fill(words)
+                command.press("Enter")
+    
+            use()
+            expect(dialog.locator(".rest")).to_have_text("Stand up")
+            page.wait_for_function("at => Math.hypot(window.at[0]-at[0], window.at[1]-at[1]) < .05", arg=list(museum_chaos.DESK_CHAIR))
+            assert terminal.evaluate("t => t.classList.contains('mail') && getComputedStyle(t).getPropertyValue('--tube').trim()") == "#ffb86c"
+            expect(terminal.locator(".host")).to_have_text("mailroom@floor")
+            expect(terminal.locator("form label")).to_have_text("mailroom@floor:~ $")
+            expect(log).to_contain_text("[ ok ] pigeonholes · 3,302 documents")
+            expect(log).to_contain_text("[ ok ] review desk · 6 papers waiting")
+            expect(log).not_to_contain_text("Morningstar")
+            banner, glass = terminal.locator(".terminal-card svg").bounding_box(), terminal.locator(".terminal-screen").bounding_box()
+            assert banner["width"] > min(560, glass["width"] - 60) and banner["x"] + banner["width"] <= glass["x"] + glass["width"], (banner, glass)
+            # What it knows by itself. Everything fits the glass, and every figure is the case study's.
+            for words, answer in (("help", "station by station"), ("route", "0.95"), ("kinds", "Merger agreements"), ("sorters", "qwen3.7-flash"), ("hall", "pigeonhole"), ("neofetch", "LangGraph"), ("theme", "amber"), ("crt off", "crt: off")):
+                ask(words)
+                expect(log).to_contain_text(answer)
+                assert terminal.locator(".terminal-screen").evaluate("e => e.scrollWidth <= e.clientWidth"), words
+                assert log.locator(".wide").evaluate_all("all => all.every(e => e.scrollWidth <= e.clientWidth)"), words
+            rows = log.locator("table").last.locator("tr").all_inner_texts()[1:]
+            table = re.findall(r"^\| ([^|]+?)(?: \([^|]*\))? \| ([\d.]+) \| ([\d.]+)% \| (\d+) \| (\d+) \|", study, re.M)
+            assert len(rows) == len(table) == 4
+            for name, dollars, _, sent, wrong in table:
+                assert any(re.fullmatch(rf"{re.escape(name)}(?: ◂ in use)?\s+\${re.escape(dollars)}\s+{sent}\s+{wrong}", row.strip()) for row in rows), (name, rows)
+            ask("theme cyan")
+            assert terminal.evaluate("t => getComputedStyle(t).getPropertyValue('--tube').trim()") == "#67e8f9"
+            ask("theme amber")
+            for button in terminal.locator("button").all():
+                assert button.bounding_box()["height"] >= 43.9, button.inner_text()
+            # The museum's guide, as on the others.
+            for words, answer in (("search koi", "A bridge crosses the koi pond"), ("map", "of 15 seen"), ("go atlantis", "No place here answers"), ("hour noon", "not a command here"), ("lab", "runs the Wave Laboratory"), ("crt on", "crt: on")):
+                ask(words)
+>               expect(log).to_contain_text(answer)
+E               AssertionError: Locator expected to contain text 'of 15 seen'
+E               Actual value: mailroom@floor — sorting hall, museum of emergenceboot: tty · crt on · theme amber[ ok ] pigeonholes · 3,302 documents[ ok ] kinds · 5[ ok ] review desk · 6 papers waiting[ ok ] museum guide · mountedtype 'help' to begin. “review” deals the papers, and “map” lists the museum.mailroom@floor:~ $ helpreview the papers on this desk: decide where each one goesroute  the way a letter goes, station by stationkinds  the five kinds of document, and how many of eachsortersfour models, one test: who sorted best, and for how muchhall   what stands in this hall, and what it is forstudiesthe case studies of the mailroom’s projectsneofetchthe mailroom at a glancetheme  the tube: amber, green or cyancrt    the scan lines, on or offmap    every place in the museumabout  what a place is, by name or numbergo     leave the computer and go thereread   what is written about an exhibitsound  the water and the music, on or offclear  an empty screenexit   back to the roommailroom@floor:~ $ routeHow a letter finds its place— sortingintakeIt arrives, and its text is read out.sorterA language model names its kind, one of five, and says how sure it is. At 0.95 or above it goes straight on.againBelow that it is read a second time.reviewerStill in doubt, a second model gives its opinion.— factsspecialistA step made for its kind takes out the facts: names, dates, amounts.judgeFacts it is less than 0.85 sure of are checked against the page.— the endarchiveThe record is written, and the letter is filed with its own kind.reviewWhatever is still in doubt comes here, to this desk, and a person decides.The two marks, 0.95 and 0.85, are the defaults. A kind can have its own.mailroom@floor:~ $ kindsThe Mailroom DatasetkinddocumentsInsurance claims1,100Correspondence1,000Contracts600Corporate records450Merger agreements1523,302 documents, all from public sources: one pigeonhole on the wall for each.The project’s partner company gave none of them.mailroom@floor:~ $ sortersOne test, four modelsmodelcostto a personwrong, unnoticedHaiku 5.5$5.025930Luna$1.25651jev-1.14$0.52262qwen3.7-flash ◂ in use$0.8372The same 1,000 documents went to all four models. The thresholds were tuned for qwen3.7-flash. It sent seven for review and let two errors through.jev-1.14 refused one long contract. Its cost uses list price. The other costs are billed amounts.mailroom@floor:~ $ hallThe sorting hallthe wall a pigeonhole for every document, in blocks as large as the five kindsthe tree the gate in the middle reads each letter that drops from the roof, and sends it to its kind or round againthis desk where the letters nobody was sure of come down, into the tray on your leftthe plates by the door: how a letter is sorted, and which ones still needed a personthe case one claim, and the facts the mailroom writes down from itthe safe the 323 documents kept out of trainingthe lens a check that no file’s name gives its kind awaymailroom@floor:~ $ neofetchproject Digital Mailroom 0.10.0what reads a business document, decides what it is, notes its facts and files itwhy to spend a large model only on the pages that need onebuilt on LangGraph, in five Python packagesdocuments 3,302, public sources onlysorted right 99.8% of 1,000, by the model in usemade as a master’s capstone at UW–Madison, 2026terminal mailroom-reloaded, amber tubemailroom@floor:~ $ themeThe tube is amber.mailroom@floor:~ $ crt offcrt: offmailroom@floor:~ $ theme cyantheme: cyanmailroom@floor:~ $ theme ambertheme: ambermailroom@floor:~ $ search koiGlass gardenFollow the lily pools to the koi pond and the tea pavilion.Three paths lead north past the lily pools. A bridge crosses the koi pond to the terrace and the tea pavilion, and wisteria tunnels run along both sides.mailroom@floor:~ $ map01Rotunda✦02Twin orbitsThe Eternal Return03Flight deckAeroGlobe04Axon groveBetween bursts05Tide hallWave Laboratory06Spiral pavilionA fold in time07Sorting hallDigital Mailroom✦08The latticeLangton’s Ant09Grand aquarium10Glass garden11Wave room12The gallery13Planetarium14Hall of mirrors15The lower level16Museum of Emergence✦ 2 of 16 seen on this visit 
+E               Call log:
+E                 - Expect "to_contain_text" locator(".terminal").locator(".terminal-log") with timeout 5000ms
+E                 - waiting for locator(".terminal").locator(".terminal-log")
+E                   14 × locator resolved to <div role="log" class="terminal-log" aria-label="Terminal output">…</div>
+E                      - unexpected value "mailroom@floor — sorting hall, museum of emergenceboot: tty · crt on · theme amber[ ok ] pigeonholes · 3,302 documents[ ok ] kinds · 5[ ok ] review desk · 6 papers waiting[ ok ] museum guide · mountedtype 'help' to begin. “review” deals the papers, and “map” lists the museum.mailroom@floor:~ $ helpreview the papers on this desk: decide where each one goesroute  the way a letter goes, station by stationkinds  the five kinds of document, and how many of eachsortersfour models, one test: who sorted best, and for how muchhall   what stands in this hall, and what it is forstudiesthe case studies of the mailroom’s projectsneofetchthe mailroom at a glancetheme  the tube: amber, green or cyancrt    the scan lines, on or offmap    every place in the museumabout  what a place is, by name or numbergo     leave the computer and go thereread   what is written about an exhibitsound  the water and the music, on or offclear  an empty screenexit   back to the roommailroom@floor:~ $ routeHow a letter finds its place— sortingintakeIt arrives, and its text is read out.sorterA language model names its kind, one of five, and says how sure it is. At 0.95 or above it goes straight on.againBelow that it is read a second time.reviewerStill in doubt, a second model gives its opinion.— factsspecialistA step made for its kind takes out the facts: names, dates, amounts.judgeFacts it is less than 0.85 sure of are checked against the page.— the endarchiveThe record is written, and the letter is filed with its own kind.reviewWhatever is still in doubt comes here, to this desk, and a person decides.The two marks, 0.95 and 0.85, are the defaults. A kind can have its own.mailroom@floor:~ $ kindsThe Mailroom DatasetkinddocumentsInsurance claims1,100Correspondence1,000Contracts600Corporate records450Merger agreements1523,302 documents, all from public sources: one pigeonhole on the wall for each.The project’s partner company gave none of them.mailroom@floor:~ $ sortersOne test, four modelsmodelcostto a personwrong, unnoticedHaiku 5.5$5.025930Luna$1.25651jev-1.14$0.52262qwen3.7-flash ◂ in use$0.8372The same 1,000 documents went to all four models. The thresholds were tuned for qwen3.7-flash. It sent seven for review and let two errors through.jev-1.14 refused one long contract. Its cost uses list price. The other costs are billed amounts.mailroom@floor:~ $ hallThe sorting hallthe wall a pigeonhole for every document, in blocks as large as the five kindsthe tree the gate in the middle reads each letter that drops from the roof, and sends it to its kind or round againthis desk where the letters nobody was sure of come down, into the tray on your leftthe plates by the door: how a letter is sorted, and which ones still needed a personthe case one claim, and the facts the mailroom writes down from itthe safe the 323 documents kept out of trainingthe lens a check that no file’s name gives its kind awaymailroom@floor:~ $ neofetchproject Digital Mailroom 0.10.0what reads a business document, decides what it is, notes its facts and files itwhy to spend a large model only on the pages that need onebuilt on LangGraph, in five Python packagesdocuments 3,302, public sources onlysorted right 99.8% of 1,000, by the model in usemade as a master’s capstone at UW–Madison, 2026terminal mailroom-reloaded, amber tubemailroom@floor:~ $ themeThe tube is amber.mailroom@floor:~ $ crt offcrt: offmailroom@floor:~ $ theme cyantheme: cyanmailroom@floor:~ $ theme ambertheme: ambermailroom@floor:~ $ search koiGlass gardenFollow the lily pools to the koi pond and the tea pavilion.Three paths lead north past the lily pools. A bridge crosses the koi pond to the terrace and the tea pavilion, and wisteria tunnels run along both sides.mailroom@floor:~ $ map01Rotunda✦02Twin orbitsThe Eternal Return03Flight deckAeroGlobe04Axon groveBetween bursts05Tide hallWave Laboratory06Spiral pavilionA fold in time07Sorting hallDigital Mailroom✦08The latticeLangton’s Ant09Grand aquarium10Glass garden11Wave room12The gallery13Planetarium14Hall of mirrors15The lower level16Museum of Emergence✦ 2 of 16 seen on this visit"
+E               
+E               Aria snapshot:
+E               - log "Terminal output":
+E                 - paragraph: mailroom@floor — sorting hall, museum of emergence
+E                 - paragraph: "boot: tty · crt on · theme amber"
+E                 - paragraph: "[ ok ] pigeonholes · 3,302 documents"
+E                 - paragraph: "[ ok ] kinds · 5"
+E                 - paragraph: "[ ok ] review desk · 6 papers waiting"
+E                 - paragraph: "[ ok ] museum guide · mounted"
+E                 - paragraph: type 'help' to begin. “review” deals the papers, and “map” lists the museum.
+E                 - paragraph: mailroom@floor:~ $ help
+E                 - paragraph: "review the papers on this desk: decide where each one goes"
+E                 - paragraph: route the way a letter goes, station by station
+E                 - paragraph: kinds the five kinds of document, and how many of each
+E                 - paragraph: "sorters four models, one test: who sorted best, and for how much"
+E                 - paragraph: hall what stands in this hall, and what it is for
+E                 - paragraph: studies the case studies of the mailroom’s projects
+E                 - paragraph: neofetch the mailroom at a glance
+E                 - paragraph: "theme the tube: amber, green or cyan"
+E                 - paragraph: crt the scan lines, on or off
+E                 - paragraph: map every place in the museum
+E                 - paragraph: about what a place is, by name or number
+E                 - paragraph: go leave the computer and go there
+E                 - paragraph: read what is written about an exhibit
+E                 - paragraph: sound the water and the music, on or off
+E                 - paragraph: clear an empty screen
+E                 - paragraph: exit back to the room
+E                 - paragraph: mailroom@floor:~ $ route
+E                 - heading "How a letter finds its place" [level=3]
+E                 - list:
+E                   - listitem: — sorting
+E                   - listitem: intake It arrives, and its text is read out.
+E                   - listitem: sorter A language model names its kind, one of five, and says how sure it is. At 0.95 or above it goes straight on.
+E                   - listitem: again Below that it is read a second time.
+E                   - listitem: reviewer Still in doubt, a second model gives its opinion.
+E                   - listitem: — facts
+E                   - listitem: "specialist A step made for its kind takes out the facts: names, dates, amounts."
+E                   - listitem: judge Facts it is less than 0.85 sure of are checked against the page.
+E                   - listitem: — the end
+E                   - listitem: archive The record is written, and the letter is filed with its own kind.
+E                   - listitem: review Whatever is still in doubt comes here, to this desk, and a person decides.
+E                 - paragraph: The two marks, 0.95 and 0.85, are the defaults. A kind can have its own.
+E                 - paragraph: mailroom@floor:~ $ kinds
+E                 - heading "The Mailroom Dataset" [level=3]
+E                 - table:
+E                   - row "kind documents":
+E                     - columnheader "kind"
+E                     - columnheader "documents"
+E                     - columnheader
+E                   - row "Insurance claims 1,100":
+E                     - cell "Insurance claims"
+E                     - cell "1,100"
+E                     - cell
+E                   - row "Correspondence 1,000":
+E                     - cell "Correspondence"
+E                     - cell "1,000"
+E                     - cell
+E                   - row "Contracts 600":
+E                     - cell "Contracts"
+E                     - cell "600"
+E                     - cell
+E                   - row "Corporate records 450":
+E                     - cell "Corporate records"
+E                     - cell "450"
+E                     - cell
+E                   - row "Merger agreements 152":
+E                     - cell "Merger agreements"
+E                     - cell "152"
+E                     - cell
+E                 - paragraph: "3,302 documents, all from public sources: one pigeonhole on the wall for each."
+E                 - paragraph: The project’s partner company gave none of them.
+E                 - paragraph: mailroom@floor:~ $ sorters
+E                 - heading "One test, four models" [level=3]
+E                 - table:
+E                   - row "model cost to a person wrong, unnoticed":
+E                     - columnheader "model"
+E                     - columnheader "cost"
+E                     - columnheader "to a person"
+E                     - columnheader "wrong, unnoticed"
+E                   - row "Haiku 5.5 $5.02 593 0":
+E                     - cell "Haiku 5.5"
+E                     - cell "$5.02"
+E                     - cell "593"
+E                     - cell "0"
+E                   - row "Luna $1.25 65 1":
+E                     - cell "Luna"
+E                     - cell "$1.25"
+E                     - cell "65"
+E                     - cell "1"
+E                   - row "jev-1.14 $0.52 26 2":
+E                     - cell "jev-1.14"
+E                     - cell "$0.52"
+E                     - cell "26"
+E                     - cell "2"
+E                   - row "qwen3.7-flash ◂ in use $0.83 7 2":
+E                     - cell "qwen3.7-flash ◂ in use"
+E                     - cell "$0.83"
+E                     - cell "7"
+E                     - cell "2"
+E                 - paragraph: The same 1,000 documents went to all four models. The thresholds were tuned for qwen3.7-flash. It sent seven for review and let two errors through.
+E                 - paragraph: jev-1.14 refused one long contract. Its cost uses list price. The other costs are billed amounts.
+E                 - paragraph: mailroom@floor:~ $ hall
+E                 - heading "The sorting hall" [level=3]
+E                 - paragraph: the wall a pigeonhole for every document, in blocks as large as the five kinds
+E                 - paragraph: the tree the gate in the middle reads each letter that drops from the roof, and sends it to its kind or round again
+E                 - paragraph: this desk where the letters nobody was sure of come down, into the tray on your left
+E                 - paragraph: "the plates by the door: how a letter is sorted, and which ones still needed a person"
+E                 - paragraph: the case one claim, and the facts the mailroom writes down from it
+E                 - paragraph: the safe the 323 documents kept out of training
+E                 - paragraph: the lens a check that no file’s name gives its kind away
+E                 - paragraph: mailroom@floor:~ $ neofetch
+E                 - paragraph: project Digital Mailroom 0.10.0
+E                 - paragraph: what reads a business document, decides what it is, notes its facts and files it
+E                 - paragraph: why to spend a large model only on the pages that need one
+E                 - paragraph: built on LangGraph, in five Python packages
+E                 - paragraph: documents 3,302, public sources only
+E                 - paragraph: sorted right 99.8% of 1,000, by the model in use
+E                 - paragraph: made as a master’s capstone at UW–Madison, 2026
+E                 - paragraph: terminal mailroom-reloaded, amber tube
+E                 - paragraph: mailroom@floor:~ $ theme
+E                 - paragraph: The tube is amber.
+E                 - paragraph: mailroom@floor:~ $ crt off
+E                 - paragraph: "crt: off"
+E                 - paragraph: mailroom@floor:~ $ theme cyan
+E                 - paragraph: "theme: cyan"
+E                 - paragraph: mailroom@floor:~ $ theme amber
+E                 - paragraph: "theme: amber"
+E                 - paragraph: mailroom@floor:~ $ search koi
+E                 - paragraph: Glass garden
+E                 - paragraph: Follow the lily pools to the koi pond and the tea pavilion.
+E                 - paragraph: Three paths lead north past the lily pools. A bridge crosses the koi pond to the terrace and the tea pavilion, and wisteria tunnels run along both sides.
+E                 - paragraph: mailroom@floor:~ $ map
+E                 - button "1, Rotunda, visited": 01 Rotunda ✦
+E                 - button "2, Twin orbits, The Eternal Return": 02 Twin orbits The Eternal Return
+E                 - button "3, Flight deck, AeroGlobe": 03 Flight deck AeroGlobe
+E                 - button "4, Axon grove, Between bursts": 04 Axon grove Between bursts
+E                 - button "5, Tide hall, Wave Laboratory": 05 Tide hall Wave Laboratory
+E                 - button "6, Spiral pavilion, A fold in time": 06 Spiral pavilion A fold in time
+E                 - button "7, Sorting hall, Digital Mailroom, visited": 07 Sorting hall Digital Mailroom ✦
+E                 - button "8, The lattice, Langton’s Ant": 08 The lattice Langton’s Ant
+E                 - button "9, Grand aquarium": 09 Grand aquarium
+E                 - button "10, Glass garden": 10 Glass garden
+E                 - button "11, Wave room": 11 Wave room
+E                 - button "12, The gallery": 12 The gallery
+E                 - button "13, Planetarium": 13 Planetarium
+E                 - button "14, Hall of mirrors": 14 Hall of mirrors
+E                 - button "15, The lower level": 15 The lower level
+E                 - button "16, Museum of Emergence": 16 Museum of Emergence
+E                 - paragraph: ✦ 2 of 16 seen on this visit
+
+tests/browser/test_browser.py:9847: AssertionError
+_ test_the_monitor_on_the_review_desk_runs_the_mailroom_s_own_terminal[1280-800-no-preference] _
+[gw0] linux -- Python 3.13.18 /tmp/claude-0/s/821764491480/scratchpad/join/.venv/bin/python
+
+site = (<Browser type=<BrowserType name=chromium executable_path=/opt/pw-browsers/chromium-1248/chrome-linux64/chrome> version=156.0.8078.4>, 'http://127.0.0.1:38199/docs/')
+width = 1280, height = 800, motion = 'no-preference'
+
+    @pytest.mark.parametrize("width,height,motion", [(320, 640, "reduce"), (375, 812, "reduce"), (1280, 800, "no-preference")])
+    def test_the_monitor_on_the_review_desk_runs_the_mailroom_s_own_terminal(site, width, height, motion):
+        """The visitor takes the desk's chair, and the monitor before them runs Mailroom Reloaded's terminal: its banner, its
+        prompt and its colours. It tells of the mailroom in the case study's numbers, and is the museum's guide as well."""
+        browser, base = site
+        page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion=motion)
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.add_init_script(_CUES)
+        study = (ROOT / "projects/digital-mailroom.qmd").read_text(encoding="utf-8")
+        try:
+            dialog = _open_museum(page, base)
+            _enter(page, dialog, 8)
+            page.wait_for_function("window.at && at[3] === 8 && at[1] > -4.5", timeout=20000)
+            feed, terminal, reader = dialog.locator(".feed"), page.locator(".terminal"), page.locator(".reader")
+            log, command = terminal.locator(".terminal-log"), terminal.get_by_label("Terminal command")
+            expect(feed).to_have_text("Use the computer")
+    
+            def use():
+                feed.click()
+                expect(terminal).to_be_visible(timeout=30000)
+                page.wait_for_function("document.querySelector('.terminal').getAnimations().length === 0")
+    
+            def ask(words):
+                command.fill(words)
+                command.press("Enter")
+    
+            use()
+            expect(dialog.locator(".rest")).to_have_text("Stand up")
+            page.wait_for_function("at => Math.hypot(window.at[0]-at[0], window.at[1]-at[1]) < .05", arg=list(museum_chaos.DESK_CHAIR))
+            assert terminal.evaluate("t => t.classList.contains('mail') && getComputedStyle(t).getPropertyValue('--tube').trim()") == "#ffb86c"
+            expect(terminal.locator(".host")).to_have_text("mailroom@floor")
+            expect(terminal.locator("form label")).to_have_text("mailroom@floor:~ $")
+            expect(log).to_contain_text("[ ok ] pigeonholes · 3,302 documents")
+            expect(log).to_contain_text("[ ok ] review desk · 6 papers waiting")
+            expect(log).not_to_contain_text("Morningstar")
+            banner, glass = terminal.locator(".terminal-card svg").bounding_box(), terminal.locator(".terminal-screen").bounding_box()
+            assert banner["width"] > min(560, glass["width"] - 60) and banner["x"] + banner["width"] <= glass["x"] + glass["width"], (banner, glass)
+            # What it knows by itself. Everything fits the glass, and every figure is the case study's.
+            for words, answer in (("help", "station by station"), ("route", "0.95"), ("kinds", "Merger agreements"), ("sorters", "qwen3.7-flash"), ("hall", "pigeonhole"), ("neofetch", "LangGraph"), ("theme", "amber"), ("crt off", "crt: off")):
+                ask(words)
+                expect(log).to_contain_text(answer)
+                assert terminal.locator(".terminal-screen").evaluate("e => e.scrollWidth <= e.clientWidth"), words
+                assert log.locator(".wide").evaluate_all("all => all.every(e => e.scrollWidth <= e.clientWidth)"), words
+            rows = log.locator("table").last.locator("tr").all_inner_texts()[1:]
+            table = re.findall(r"^\| ([^|]+?)(?: \([^|]*\))? \| ([\d.]+) \| ([\d.]+)% \| (\d+) \| (\d+) \|", study, re.M)
+            assert len(rows) == len(table) == 4
+            for name, dollars, _, sent, wrong in table:
+                assert any(re.fullmatch(rf"{re.escape(name)}(?: ◂ in use)?\s+\${re.escape(dollars)}\s+{sent}\s+{wrong}", row.strip()) for row in rows), (name, rows)
+            ask("theme cyan")
+            assert terminal.evaluate("t => getComputedStyle(t).getPropertyValue('--tube').trim()") == "#67e8f9"
+            ask("theme amber")
+            for button in terminal.locator("button").all():
+                assert button.bounding_box()["height"] >= 43.9, button.inner_text()
+            # The museum's guide, as on the others.
+            for words, answer in (("search koi", "A bridge crosses the koi pond"), ("map", "of 15 seen"), ("go atlantis", "No place here answers"), ("hour noon", "not a command here"), ("lab", "runs the Wave Laboratory"), ("crt on", "crt: on")):
+                ask(words)
+>               expect(log).to_contain_text(answer)
+E               AssertionError: Locator expected to contain text 'of 15 seen'
+E               Actual value: mailroom@floor — sorting hall, museum of emergenceboot: tty · crt on · theme amber[ ok ] pigeonholes · 3,302 documents[ ok ] kinds · 5[ ok ] review desk · 6 papers waiting[ ok ] museum guide · mountedtype 'help' to begin. “review” deals the papers, and “map” lists the museum.mailroom@floor:~ $ helpreview the papers on this desk: decide where each one goesroute  the way a letter goes, station by stationkinds  the five kinds of document, and how many of eachsortersfour models, one test: who sorted best, and for how muchhall   what stands in this hall, and what it is forstudiesthe case studies of the mailroom’s projectsneofetchthe mailroom at a glancetheme  the tube: amber, green or cyancrt    the scan lines, on or offmap    every place in the museumabout  what a place is, by name or numbergo     leave the computer and go thereread   what is written about an exhibitsound  the water and the music, on or offclear  an empty screenexit   back to the roommailroom@floor:~ $ routeHow a letter finds its place— sortingintakeIt arrives, and its text is read out.sorterA language model names its kind, one of five, and says how sure it is. At 0.95 or above it goes straight on.againBelow that it is read a second time.reviewerStill in doubt, a second model gives its opinion.— factsspecialistA step made for its kind takes out the facts: names, dates, amounts.judgeFacts it is less than 0.85 sure of are checked against the page.— the endarchiveThe record is written, and the letter is filed with its own kind.reviewWhatever is still in doubt comes here, to this desk, and a person decides.The two marks, 0.95 and 0.85, are the defaults. A kind can have its own.mailroom@floor:~ $ kindsThe Mailroom DatasetkinddocumentsInsurance claims1,100Correspondence1,000Contracts600Corporate records450Merger agreements1523,302 documents, all from public sources: one pigeonhole on the wall for each.The project’s partner company gave none of them.mailroom@floor:~ $ sortersOne test, four modelsmodelcostto a personwrong, unnoticedHaiku 5.5$5.025930Luna$1.25651jev-1.14$0.52262qwen3.7-flash ◂ in use$0.8372The same 1,000 documents went to all four models. The thresholds were tuned for qwen3.7-flash. It sent seven for review and let two errors through.jev-1.14 refused one long contract. Its cost uses list price. The other costs are billed amounts.mailroom@floor:~ $ hallThe sorting hallthe wall a pigeonhole for every document, in blocks as large as the five kindsthe tree the gate in the middle reads each letter that drops from the roof, and sends it to its kind or round againthis desk where the letters nobody was sure of come down, into the tray on your leftthe plates by the door: how a letter is sorted, and which ones still needed a personthe case one claim, and the facts the mailroom writes down from itthe safe the 323 documents kept out of trainingthe lens a check that no file’s name gives its kind awaymailroom@floor:~ $ neofetchproject Digital Mailroom 0.10.0what reads a business document, decides what it is, notes its facts and files itwhy to spend a large model only on the pages that need onebuilt on LangGraph, in five Python packagesdocuments 3,302, public sources onlysorted right 99.8% of 1,000, by the model in usemade as a master’s capstone at UW–Madison, 2026terminal mailroom-reloaded, amber tubemailroom@floor:~ $ themeThe tube is amber.mailroom@floor:~ $ crt offcrt: offmailroom@floor:~ $ theme cyantheme: cyanmailroom@floor:~ $ theme ambertheme: ambermailroom@floor:~ $ search koiGlass gardenFollow the lily pools to the koi pond and the tea pavilion.Three paths lead north past the lily pools. A bridge crosses the koi pond to the terrace and the tea pavilion, and wisteria tunnels run along both sides.mailroom@floor:~ $ map01Rotunda✦02Twin orbitsThe Eternal Return03Flight deckAeroGlobe04Axon groveBetween bursts05Tide hallWave Laboratory06Spiral pavilionA fold in time07Sorting hallDigital Mailroom✦08The latticeLangton’s Ant09Grand aquarium10Glass garden11Wave room12The gallery13Planetarium14Hall of mirrors15The lower level16Museum of Emergence✦ 2 of 16 seen on this visit 
+E               Call log:
+E                 - Expect "to_contain_text" locator(".terminal").locator(".terminal-log") with timeout 5000ms
+E                 - waiting for locator(".terminal").locator(".terminal-log")
+E                   14 × locator resolved to <div role="log" class="terminal-log" aria-label="Terminal output">…</div>
+E                      - unexpected value "mailroom@floor — sorting hall, museum of emergenceboot: tty · crt on · theme amber[ ok ] pigeonholes · 3,302 documents[ ok ] kinds · 5[ ok ] review desk · 6 papers waiting[ ok ] museum guide · mountedtype 'help' to begin. “review” deals the papers, and “map” lists the museum.mailroom@floor:~ $ helpreview the papers on this desk: decide where each one goesroute  the way a letter goes, station by stationkinds  the five kinds of document, and how many of eachsortersfour models, one test: who sorted best, and for how muchhall   what stands in this hall, and what it is forstudiesthe case studies of the mailroom’s projectsneofetchthe mailroom at a glancetheme  the tube: amber, green or cyancrt    the scan lines, on or offmap    every place in the museumabout  what a place is, by name or numbergo     leave the computer and go thereread   what is written about an exhibitsound  the water and the music, on or offclear  an empty screenexit   back to the roommailroom@floor:~ $ routeHow a letter finds its place— sortingintakeIt arrives, and its text is read out.sorterA language model names its kind, one of five, and says how sure it is. At 0.95 or above it goes straight on.againBelow that it is read a second time.reviewerStill in doubt, a second model gives its opinion.— factsspecialistA step made for its kind takes out the facts: names, dates, amounts.judgeFacts it is less than 0.85 sure of are checked against the page.— the endarchiveThe record is written, and the letter is filed with its own kind.reviewWhatever is still in doubt comes here, to this desk, and a person decides.The two marks, 0.95 and 0.85, are the defaults. A kind can have its own.mailroom@floor:~ $ kindsThe Mailroom DatasetkinddocumentsInsurance claims1,100Correspondence1,000Contracts600Corporate records450Merger agreements1523,302 documents, all from public sources: one pigeonhole on the wall for each.The project’s partner company gave none of them.mailroom@floor:~ $ sortersOne test, four modelsmodelcostto a personwrong, unnoticedHaiku 5.5$5.025930Luna$1.25651jev-1.14$0.52262qwen3.7-flash ◂ in use$0.8372The same 1,000 documents went to all four models. The thresholds were tuned for qwen3.7-flash. It sent seven for review and let two errors through.jev-1.14 refused one long contract. Its cost uses list price. The other costs are billed amounts.mailroom@floor:~ $ hallThe sorting hallthe wall a pigeonhole for every document, in blocks as large as the five kindsthe tree the gate in the middle reads each letter that drops from the roof, and sends it to its kind or round againthis desk where the letters nobody was sure of come down, into the tray on your leftthe plates by the door: how a letter is sorted, and which ones still needed a personthe case one claim, and the facts the mailroom writes down from itthe safe the 323 documents kept out of trainingthe lens a check that no file’s name gives its kind awaymailroom@floor:~ $ neofetchproject Digital Mailroom 0.10.0what reads a business document, decides what it is, notes its facts and files itwhy to spend a large model only on the pages that need onebuilt on LangGraph, in five Python packagesdocuments 3,302, public sources onlysorted right 99.8% of 1,000, by the model in usemade as a master’s capstone at UW–Madison, 2026terminal mailroom-reloaded, amber tubemailroom@floor:~ $ themeThe tube is amber.mailroom@floor:~ $ crt offcrt: offmailroom@floor:~ $ theme cyantheme: cyanmailroom@floor:~ $ theme ambertheme: ambermailroom@floor:~ $ search koiGlass gardenFollow the lily pools to the koi pond and the tea pavilion.Three paths lead north past the lily pools. A bridge crosses the koi pond to the terrace and the tea pavilion, and wisteria tunnels run along both sides.mailroom@floor:~ $ map01Rotunda✦02Twin orbitsThe Eternal Return03Flight deckAeroGlobe04Axon groveBetween bursts05Tide hallWave Laboratory06Spiral pavilionA fold in time07Sorting hallDigital Mailroom✦08The latticeLangton’s Ant09Grand aquarium10Glass garden11Wave room12The gallery13Planetarium14Hall of mirrors15The lower level16Museum of Emergence✦ 2 of 16 seen on this visit"
+E               
+E               Aria snapshot:
+E               - log "Terminal output":
+E                 - paragraph: mailroom@floor — sorting hall, museum of emergence
+E                 - paragraph: "boot: tty · crt on · theme amber"
+E                 - paragraph: "[ ok ] pigeonholes · 3,302 documents"
+E                 - paragraph: "[ ok ] kinds · 5"
+E                 - paragraph: "[ ok ] review desk · 6 papers waiting"
+E                 - paragraph: "[ ok ] museum guide · mounted"
+E                 - paragraph: type 'help' to begin. “review” deals the papers, and “map” lists the museum.
+E                 - paragraph: mailroom@floor:~ $ help
+E                 - paragraph: "review the papers on this desk: decide where each one goes"
+E                 - paragraph: route the way a letter goes, station by station
+E                 - paragraph: kinds the five kinds of document, and how many of each
+E                 - paragraph: "sorters four models, one test: who sorted best, and for how much"
+E                 - paragraph: hall what stands in this hall, and what it is for
+E                 - paragraph: studies the case studies of the mailroom’s projects
+E                 - paragraph: neofetch the mailroom at a glance
+E                 - paragraph: "theme the tube: amber, green or cyan"
+E                 - paragraph: crt the scan lines, on or off
+E                 - paragraph: map every place in the museum
+E                 - paragraph: about what a place is, by name or number
+E                 - paragraph: go leave the computer and go there
+E                 - paragraph: read what is written about an exhibit
+E                 - paragraph: sound the water and the music, on or off
+E                 - paragraph: clear an empty screen
+E                 - paragraph: exit back to the room
+E                 - paragraph: mailroom@floor:~ $ route
+E                 - heading "How a letter finds its place" [level=3]
+E                 - list:
+E                   - listitem: — sorting
+E                   - listitem: intake It arrives, and its text is read out.
+E                   - listitem: sorter A language model names its kind, one of five, and says how sure it is. At 0.95 or above it goes straight on.
+E                   - listitem: again Below that it is read a second time.
+E                   - listitem: reviewer Still in doubt, a second model gives its opinion.
+E                   - listitem: — facts
+E                   - listitem: "specialist A step made for its kind takes out the facts: names, dates, amounts."
+E                   - listitem: judge Facts it is less than 0.85 sure of are checked against the page.
+E                   - listitem: — the end
+E                   - listitem: archive The record is written, and the letter is filed with its own kind.
+E                   - listitem: review Whatever is still in doubt comes here, to this desk, and a person decides.
+E                 - paragraph: The two marks, 0.95 and 0.85, are the defaults. A kind can have its own.
+E                 - paragraph: mailroom@floor:~ $ kinds
+E                 - heading "The Mailroom Dataset" [level=3]
+E                 - table:
+E                   - row "kind documents":
+E                     - columnheader "kind"
+E                     - columnheader "documents"
+E                     - columnheader
+E                   - row "Insurance claims 1,100":
+E                     - cell "Insurance claims"
+E                     - cell "1,100"
+E                     - cell
+E                   - row "Correspondence 1,000":
+E                     - cell "Correspondence"
+E                     - cell "1,000"
+E                     - cell
+E                   - row "Contracts 600":
+E                     - cell "Contracts"
+E                     - cell "600"
+E                     - cell
+E                   - row "Corporate records 450":
+E                     - cell "Corporate records"
+E                     - cell "450"
+E                     - cell
+E                   - row "Merger agreements 152":
+E                     - cell "Merger agreements"
+E                     - cell "152"
+E                     - cell
+E                 - paragraph: "3,302 documents, all from public sources: one pigeonhole on the wall for each."
+E                 - paragraph: The project’s partner company gave none of them.
+E                 - paragraph: mailroom@floor:~ $ sorters
+E                 - heading "One test, four models" [level=3]
+E                 - table:
+E                   - row "model cost to a person wrong, unnoticed":
+E                     - columnheader "model"
+E                     - columnheader "cost"
+E                     - columnheader "to a person"
+E                     - columnheader "wrong, unnoticed"
+E                   - row "Haiku 5.5 $5.02 593 0":
+E                     - cell "Haiku 5.5"
+E                     - cell "$5.02"
+E                     - cell "593"
+E                     - cell "0"
+E                   - row "Luna $1.25 65 1":
+E                     - cell "Luna"
+E                     - cell "$1.25"
+E                     - cell "65"
+E                     - cell "1"
+E                   - row "jev-1.14 $0.52 26 2":
+E                     - cell "jev-1.14"
+E                     - cell "$0.52"
+E                     - cell "26"
+E                     - cell "2"
+E                   - row "qwen3.7-flash ◂ in use $0.83 7 2":
+E                     - cell "qwen3.7-flash ◂ in use"
+E                     - cell "$0.83"
+E                     - cell "7"
+E                     - cell "2"
+E                 - paragraph: The same 1,000 documents went to all four models. The thresholds were tuned for qwen3.7-flash. It sent seven for review and let two errors through.
+E                 - paragraph: jev-1.14 refused one long contract. Its cost uses list price. The other costs are billed amounts.
+E                 - paragraph: mailroom@floor:~ $ hall
+E                 - heading "The sorting hall" [level=3]
+E                 - paragraph: the wall a pigeonhole for every document, in blocks as large as the five kinds
+E                 - paragraph: the tree the gate in the middle reads each letter that drops from the roof, and sends it to its kind or round again
+E                 - paragraph: this desk where the letters nobody was sure of come down, into the tray on your left
+E                 - paragraph: "the plates by the door: how a letter is sorted, and which ones still needed a person"
+E                 - paragraph: the case one claim, and the facts the mailroom writes down from it
+E                 - paragraph: the safe the 323 documents kept out of training
+E                 - paragraph: the lens a check that no file’s name gives its kind away
+E                 - paragraph: mailroom@floor:~ $ neofetch
+E                 - paragraph: project Digital Mailroom 0.10.0
+E                 - paragraph: what reads a business document, decides what it is, notes its facts and files it
+E                 - paragraph: why to spend a large model only on the pages that need one
+E                 - paragraph: built on LangGraph, in five Python packages
+E                 - paragraph: documents 3,302, public sources only
+E                 - paragraph: sorted right 99.8% of 1,000, by the model in use
+E                 - paragraph: made as a master’s capstone at UW–Madison, 2026
+E                 - paragraph: terminal mailroom-reloaded, amber tube
+E                 - paragraph: mailroom@floor:~ $ theme
+E                 - paragraph: The tube is amber.
+E                 - paragraph: mailroom@floor:~ $ crt off
+E                 - paragraph: "crt: off"
+E                 - paragraph: mailroom@floor:~ $ theme cyan
+E                 - paragraph: "theme: cyan"
+E                 - paragraph: mailroom@floor:~ $ theme amber
+E                 - paragraph: "theme: amber"
+E                 - paragraph: mailroom@floor:~ $ search koi
+E                 - paragraph: Glass garden
+E                 - paragraph: Follow the lily pools to the koi pond and the tea pavilion.
+E                 - paragraph: Three paths lead north past the lily pools. A bridge crosses the koi pond to the terrace and the tea pavilion, and wisteria tunnels run along both sides.
+E                 - paragraph: mailroom@floor:~ $ map
+E                 - button "1, Rotunda, visited": 01 Rotunda ✦
+E                 - button "2, Twin orbits, The Eternal Return": 02 Twin orbits The Eternal Return
+E                 - button "3, Flight deck, AeroGlobe": 03 Flight deck AeroGlobe
+E                 - button "4, Axon grove, Between bursts": 04 Axon grove Between bursts
+E                 - button "5, Tide hall, Wave Laboratory": 05 Tide hall Wave Laboratory
+E                 - button "6, Spiral pavilion, A fold in time": 06 Spiral pavilion A fold in time
+E                 - button "7, Sorting hall, Digital Mailroom, visited": 07 Sorting hall Digital Mailroom ✦
+E                 - button "8, The lattice, Langton’s Ant": 08 The lattice Langton’s Ant
+E                 - button "9, Grand aquarium": 09 Grand aquarium
+E                 - button "10, Glass garden": 10 Glass garden
+E                 - button "11, Wave room": 11 Wave room
+E                 - button "12, The gallery": 12 The gallery
+E                 - button "13, Planetarium": 13 Planetarium
+E                 - button "14, Hall of mirrors": 14 Hall of mirrors
+E                 - button "15, The lower level": 15 The lower level
+E                 - button "16, Museum of Emergence": 16 Museum of Emergence
+E                 - paragraph: ✦ 2 of 16 seen on this visit
+
+tests/browser/test_browser.py:9847: AssertionError
+=========================== short test summary info ============================
+FAILED tests/browser/test_browser.py::test_walk_downloads_overlap[1280] - Ass...
+FAILED tests/browser/test_browser.py::test_museum_survives_a_seeded_chaos_run[chromium-3-faults]
+FAILED tests/browser/test_browser.py::test_every_control_answers_in_every_space[museum-of-emergence-375]
+FAILED tests/browser/test_browser.py::test_every_control_answers_in_every_space[museum-of-emergence-1280]
+FAILED tests/browser/test_browser.py::test_the_monitor_on_the_review_desk_runs_the_mailroom_s_own_terminal[320-640-reduce]
+FAILED tests/browser/test_browser.py::test_the_monitor_on_the_review_desk_runs_the_mailroom_s_own_terminal[375-812-reduce]
+FAILED tests/browser/test_browser.py::test_the_monitor_on_the_review_desk_runs_the_mailroom_s_own_terminal[1280-800-no-preference]
+7 failed, 761 passed in 1214.76s (0:20:14)
