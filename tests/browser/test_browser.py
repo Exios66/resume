@@ -8262,6 +8262,7 @@ def test_the_random_visitor_puts_a_late_book_away_before_waiting_for_a_room(site
     monkeypatch.setattr(museum_chaos, "ROOM_OPENS", 20000)
     browser, base = site
     page = browser.new_page(viewport={"width": 1024, "height": 640}, reduced_motion="reduce")
+    page.add_init_script(_SAVING)   # else the entrance asks for the room's files by itself
     # The room's files come once the book is open, so the book is always first.
     room = []
     page.route("**/walk.js*", lambda route: room.append(route))
@@ -8269,8 +8270,7 @@ def test_the_random_visitor_puts_a_late_book_away_before_waiting_for_a_room(site
         visitor = museum_chaos.MuseumChaos(page, base, 3)
         visitor.install()
         visitor.start()
-        page.locator(".museum-entry").click()
-        page.wait_for_function("document.querySelector('.rotunda').open")
+        _into_the_hall(page)
         with page.expect_request("**/walk.js*"):
             page.evaluate("""() => { const press = name => document.querySelector('.rotunda '+name).click(); press('.guest-book'); press('.garden'); }""")
         expect(page.locator("dialog.book")).to_have_attribute("open", "", timeout=ROOM_OPENS)
@@ -8290,6 +8290,7 @@ def test_the_random_visitor_puts_away_a_book_that_opens_while_it_waits_for_a_roo
     monkeypatch.setattr(museum_chaos, "ROOM_OPENS", 20000)
     browser, base = site
     page = browser.new_page(viewport={"width": 1024, "height": 640}, reduced_motion="reduce")
+    page.add_init_script(_SAVING)   # else the entrance asks for the room's files by itself
     book, room, said = [], [], []
     # The book's files come a while after the run has begun to wait, and the room's only once the book is open.
     page.route("**/guestbook.js*", lambda route: book.append(route))
@@ -8304,8 +8305,7 @@ def test_the_random_visitor_puts_away_a_book_that_opens_while_it_waits_for_a_roo
         visitor = museum_chaos.MuseumChaos(page, base, 3)
         visitor.install()
         visitor.start()
-        page.locator(".museum-entry").click()
-        page.wait_for_function("document.querySelector('.rotunda').open")
+        _into_the_hall(page)
         with page.expect_request("**/guestbook.js*"), page.expect_request("**/walk.js*"):
             page.evaluate("""() => { const press = name => document.querySelector('.rotunda '+name).click(); press('.guest-book'); press('.garden'); }""")
         if beneath:
