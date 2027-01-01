@@ -3,18 +3,23 @@
 // The plan repeats, so a wall, a pier and a slice of the vault are each built once and drawn wherever they stand.
 import { compile } from "./render-passes.js";
 import { meshed } from "./rooms.js";
-import { creased } from "./surfaces.js";
+import { creased, faces } from "./surfaces.js";
 import { joiner, panelStand } from "./casework.js";
 import { printPass } from "./prints.js";
 import { lift, turned, cabin, liftPass, paned, byLift } from "./lift.js";
 import { cellar, arch, bay, vaultAt, archAt, openingAt, sites } from "./undercroft.js";
 import { pieces, closed, island, lamps, stuff as m } from "./worksites.js";
-import { boards, stands } from "./siteboards.js";
+import { boards, stands, noticeBack } from "./siteboards.js";
+import { gateway, courses, collarRound, field } from "./foundations.js";
+import { librarySource, made } from "./materials.js";
 const { sin, cos, tan, PI, min, max, hypot } = Math;
 const tau = PI*2, sides = [-1,1], number = v => v.toFixed(4);
 const { wall:A, eighth, south, spring, crown, well, pier } = cellar, half = d => d*tan(eighth), inner = A+arch.thick;
 // How far up the shaft can be seen from the cab as it comes down.
 const shaftTop = 9.6;
+const ivory = made("ivory");
+// The slabs of the floor, and how far out their first course begins.
+const slab = { wide:1.12, deep:.81, from:field.to-3*.81 };
 
 // --- What the room is built of. A slice of it looks along y, away from the lift ---
 const arcs = Array.from({ length:29 },(_,i) => { const a = i*PI/56; return [well+(A-well)*sin(a),spring+(crown-spring)*cos(a)]; });
@@ -24,10 +29,10 @@ function slice({ quad, tri }) {
   arcs.slice(1).forEach(([d,z],i) => { const [e,y] = arcs[i]; quad([-half(e),e,y],[half(e),e,y],[half(d),d,z],[-half(d),d,z],m.vault); });
   const edge = (d,z) => [[-half(d),d,z],[half(d),d,z]], band = (d,z,e,y,w) => { const [a,b] = edge(d,z), [c,f] = edge(e,y); quad(a,b,f,c,w); };
   band(well,crown+.10,well,shaftTop,m.brick);
-  for (const [d,z,e,y] of [[well,crown+.10,well,crown-.16],[well,crown-.16,well+.05,crown-.20],[well+.05,crown-.20,well+.24,crown-.20],[well+.24,crown-.20,well+.28,crown-.15],[well+.28,crown-.15,well+.28,crown+.02]]) band(d,z,e,y,m.stone);
+  for (const [d,z,e,y] of [[well,crown+.10,well,crown-.16],[well,crown-.16,well+.05,crown-.20],[well+.05,crown-.20,well+.24,crown-.20],[well+.24,crown-.20,well+.28,crown-.15],[well+.28,crown-.15,well+.28,crown+.02]]) band(d,z,e,y,ivory);
 }
 // The wall of a site with its arch, and the bay behind it.
-function front(kit) {
+const front = k => kit => {
   const { quad } = kit, own = joiner(kit), edge = archAt(arch), W = half(A), top = spring+.02, w = bay.half, back = inner+bay.deep;
   for (const s of sides) quad([s*arch.half,A,0],[s*W,A,0],[s*W,A,top],[s*arch.half,A,top],m.brick);
   edge.slice(1).forEach(([u,z],i) => {
@@ -36,18 +41,7 @@ function front(kit) {
     quad([v,A-.04,y],[u,A-.04,z],[u,inner,z],[v,inner,y],m.stone);
   });
   for (const s of sides) quad([s*arch.half,A-.04,0],[s*arch.half,inner,0],[s*arch.half,inner,arch.spring],[s*arch.half,A-.04,arch.spring],m.stone);
-  // The stones of the arch, each cut to its place, and the quoins under it.
-  const n = 17, ring = archAt(arch,n), far = archAt(arch,n,.20);
-  for (let i=0;i<n;i++) {
-    const key = i===(n-1)/2, out = A-(key ? .085 : .055), mix = (p,q,t) => p.map((v,k) => v+(q[k]-v)*t);
-    const lift2 = key ? .05 : 0, a = mix(ring[i],ring[i+1],.03), b = mix(ring[i+1],ring[i],.03), c = mix(far[i+1],far[i],.03).map((v,k) => k ? v+lift2 : v), d = mix(far[i],far[i+1],.03).map((v,k) => k ? v+lift2 : v), at = ([u,z],y) => [u,y,z];
-    const mid = [0,1].map(k => (a[k]+b[k]+c[k]+d[k])/4), inset = p => mix(p,mid,.07);
-    quad(...[a,b,c,d].map(p => at(inset(p),out)),m.stone);
-    [[a,b],[b,c],[c,d],[d,a]].forEach(([p,q]) => { quad(at(inset(p),out),at(inset(q),out),at(q,out+.012),at(p,out+.012),m.stone); quad(at(p,out+.012),at(q,out+.012),at(q,A+.01),at(p,A+.01),m.stone); });
-  }
-  for (const s of sides) for (let k=0;k<5;k++) { const long = k%2 ? .24 : .34, high = arch.spring/5; own.block(s*(arch.half+long/2),A-.02,(k+.5)*high,long,.07,high-.008,m.stone,.010); }
-  for (const s of sides) { const a = arch.half+.36, b = W-.02; own.block(s*(a+b)/2,A-.012,.16,b-a,.05,.32,m.stone,.012); }
-  own.block(0,A+arch.thick/2-.03,.006,2*arch.half,arch.thick+.10,.014,m.stone,.004);
+  gateway(kit,k);
   // The bay, a barrel vault of its own.
   const over = archAt(bay,20);
   quad([-w,inner,0],[w,inner,0],[w,back,0],[-w,back,0],m.screed);
@@ -63,9 +57,8 @@ function front(kit) {
 // A pier where two walls meet, the rib that springs from it, its lamp, and the line of brass that runs from it to the lift.
 function post(kit) {
   const { quad } = kit, own = joiner(kit), w = .60, r = pier;
-  quad([-w,r,0],[w,r,0],[w,r,spring],[-w,r,spring],m.stone);
-  own.block(0,r-.02,.17,2*w+.02,.10,.34,m.stone,.016); own.block(0,r-.015,.39,2*w,.07,.09,m.stone,.014);
-  own.block(0,r-.02,spring-.19,2*w,.08,.07,m.stone,.012); own.block(0,r-.05,spring-.08,2*w+.05,.15,.13,m.stone,.016); own.block(0,r-.075,spring+.02,2*w+.08,.21,.07,m.stone,.014);
+  courses(kit,w);
+  own.block(0,r-.02,spring-.19,2*w,.10,.07,made("bronze"),.012); own.block(0,r-.05,spring-.08,2*w+.05,.15,.13,ivory,.016); own.block(0,r-.075,spring+.02,2*w+.08,.21,.07,ivory,.014);
   own.block(0,(r+1.35)/2,.002,.034,r-1.35,.007,m.brass,.002);
   // The rib follows the vault, square to it all the way.
   const n = 34, k = cos(eighth), at = i => { const a = i*PI/(2*n); return [(well+.10+(A-well-.10)*sin(a))/k,vaultAt(well+.10+(A-well-.10)*sin(a))]; };
@@ -74,7 +67,7 @@ function post(kit) {
     const [p,q] = [at(max(0,i-1)),at(min(n,i+1))], t = hypot(q[0]-p[0],q[1]-p[1]), [a,z] = at(i), side = [(q[1]-p[1])/t,-(q[0]-p[0])/t];
     return profile.map(([u,v]) => [u,a+side[0]*v,z+side[1]*v]);
   };
-  for (let i=0;i<n;i++) { const [a,b] = [row(i),row(i+1)]; for (let j=0;j<5;j++) quad(a[j],a[j+1],b[j+1],b[j],m.stone); }
+  for (let i=0;i<n;i++) { const [a,b] = [row(i),row(i+1)]; for (let j=0;j<5;j++) quad(a[j],a[j+1],b[j+1],b[j],ivory); }
   // The lamp: a globe in a cage of brass on a bracket.
   const y = r-.20, z = 2.50, turnedAt = rows => rows.map(([s,h,w2]) => [s,z+h,w2]);
   own.block(0,r-.012,z-.02,.17,.035,.30,m.brass,.010); own.limb([[0,r-.02,z-.14],[0,r-.12,z-.17],[0,y,z-.13]],[.014,.013,.016],m.brass,10);
@@ -88,7 +81,7 @@ function post(kit) {
 function rear(kit) {
   const { quad } = kit, own = joiner(kit), W = A/cos(eighth), a = 5*eighth;
   quad([-W-.1,south,0],[W+.1,south,0],[W+.1,south,crown+.3],[-W-.1,south,crown+.3],m.brick);
-  own.block(0,south+.012,.16,2*W,.05,.32,m.stone,.012); own.block(0,south+.02,.34,2*W,.05,.05,m.stone,.012);
+  own.block(0,south+.012,.16,2*W,.05,.32,made("verde",2),.012); own.block(0,south+.02,.345,2*W,.06,.05,ivory,.012);
   for (const s of sides) {
     const at = (u,z) => [s*(A*sin(a)+u*cos(a)),A*cos(a)-u*sin(a),z];
     quad(at(-half(A),0),at(half(A),0),at(half(A),spring+.02),at(-half(A),spring+.02),m.brick);
@@ -171,8 +164,12 @@ void main() {
   facing=normal.xyz;
   gl_Position=seen(world);
 }`,`#version 300 es
+#define SMOOTH_GRAIN
+#define NO_GRILLE
+#define hall -2
 precision highp float;
 precision highp sampler2DShadow;
+uniform sampler2D grains;
 in vec3 world;
 in vec3 home;
 in vec3 facing;
@@ -191,6 +188,8 @@ float noise(vec2 p) {
   vec2 i=floor(p), f=fract(p); f*=f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
 }
+${faces}
+${librarySource}
 float cloudy(vec2 p) { return noise(p)*.55+noise(p*2.13+7.)*.29+noise(p*4.7+3.)*.16; }
 // Bricks in stretcher courses, q in metres. up: how the edges of each one turn the light.
 vec3 bricks(vec2 q, out float up) {
@@ -234,19 +233,40 @@ void main() {
   int m=material;
   float metal=0., gloss=0., sharp=30., glow=0., wrap=0., up=0.;
   vec3 base=vec3(.4), own=vec3(0.);
-  if (m==${m.brick}) { base=bricks(q,up); }
+  float wide=max(length(fwidth(at.xy)),fwidth(at.z));
+  if (m>=256) {
+    int id=(m-256)&15;
+    base=quarried(id,(m-256)>>4,q,flatN,wide,n);
+    // Under these lamps the beds of the travertine would look like the grain of a plank.
+    if (id==IVORY) base=mix(base,vec3(.700,.590,.465),.55);
+    // A metal that lies in the floor has only the dark vault to mirror, so it shows more of its own colour.
+    metal=metals[id] ? mix(.85,.58,smoothstep(.7,.95,n.z)) : 0.; sharp=finishes[id].y; gloss=metals[id] ? 0. : finishes[id].z*.9;
+  }
+  else if (m>=64) {
+    // Ivory as it was broken from the rock: the grain stands out in lumps and chisel marks.
+    vec2 at_=q+float(m)*.37; vec4 broad=texture(grains,at_*.31), fine=texture(grains,at_*1.7);
+    base=vec3(.690,.585,.460)*(.62+.50*broad.r+.22*fine.r)*(1.-.30*smoothstep(.62,.9,fine.b));
+    n=relief(n,flatN,at_,1.15,vec4(.7,.5,.3,0.),1.05,wide);
+  }
+  else if (m==${m.brick}) { base=bricks(q,up); }
   else if (m==${m.vault}) { float a=acos(clamp((at.y-${number(well)})/${number(A-well)},0.,1.)); base=bricks(vec2(at.x+.05,a*${number((A-well+crown-spring)/2*1.12)}),up); }
   else if (m==${m.barrel}) { base=bricks(vec2(at.y,atan(at.x,at.z-(${number(bay.spring+bay.rise-(bay.half**2+bay.rise**2)/(2*bay.rise))}))*${number((bay.half**2+bay.rise**2)/(2*bay.rise))}),up); }
   else if (m==${m.stone}) { base=vec3(.560,.515,.450)*(.84+.24*cloudy(q*5.)+.10*noise(q*46.)); base*=1.-.10*smoothstep(.62,.80,noise(q*vec2(9.,21.)+5.)); gloss=.05; }
   else if (m==${m.paving}) {
-    vec2 g=at.xy/vec2(.94,.60); float row=floor(g.y); g.x+=.5*mod(row,2.); vec2 id=floor(g), f=fract(g), w=fwidth(g);
-    vec2 inn=vec2(smoothstep(.006-w.x*.5,.012+w.x,f.x)*smoothstep(.006-w.x*.5,.012+w.x,1.-f.x),smoothstep(.010-w.y*.5,.018+w.y,f.y)*smoothstep(.010-w.y*.5,.018+w.y,1.-f.y));
-    float a=hash(id+3.);
-    base=mix(vec3(.255,.258,.300),vec3(.360,.350,.365),a)*(.80+.36*cloudy(at.xy*3.1+id*7.))*(.94+.10*noise(at.xy*70.)); base=mix(vec3(.140,.130,.138),base,inn.x*inn.y); gloss=.34*(.6+.4*a); sharp=26.;
+    // Honed slate in courses round the lift, every one laid from the middle of its side outward. Where a hall's pattern is let in
+    // (foundations.js) the stone is whole.
+    const vec2 size=vec2(${number(slab.wide)},${number(slab.deep)});
+    vec2 g=at.xy/size+vec2(0.,${number(-slab.from/slab.deep)}); float row=floor(g.y); g.x+=.5*mod(row,2.); vec2 id=floor(g), f=fract(g);
+    vec2 off=min(f,1.-f)*size;
+    bool whole=world.y>0. && abs(at.x)<${number(field.half+.06)} && at.y>${number(field.from-.05)} && at.y<${number(field.to+.05)};
+    float a=whole ? .5 : hash(abs(id+vec2(.5*mod(row,2.),0.))*vec2(1.,3.)+3.), line=whole ? 0. : (1.-smoothstep(.0022,.0022+max(wide,.0012),min(off.x,off.y)))*min(1.,.006/wide);
+    base=quarried(SLATE,whole ? 2 : int(a*9.99),at.xy,flatN,wide,n)*vec3(1.55,1.50,1.62)*(.86+.28*a);
+    base*=1.-.55*line; gloss=.55; sharp=60.;
   }
   else if (m==${m.screed}) { base=vec3(.345,.325,.300)*(.74+.40*cloudy(at.xy*1.7)+.12*noise(at.xy*38.)); base*=1.-.16*smoothstep(.55,.75,noise(at.xy*vec2(1.3,5.)+2.)); }
   else if (m==${m.asphalt}) { base=vec3(.095,.097,.108)*(.78+.5*noise(at.xy*95.))*(.85+.3*cloudy(at.xy*2.)); }
   else if (m==${m.brass}) { base=vec3(.80,.62,.36); metal=.85; }
+  else if (m==${m.inlay}) { base=vec3(.86,.58,.235)*(.84+.30*cloudy(q*7.)); gloss=.50; sharp=44.; }
   else if (m==${m.wire}) { base=vec3(.95,.70,.38); metal=.55; wrap=.5; own=vec3(.20,.13,.06); }
   else if (m==${m.chrome}) { base=vec3(.74,.77,.82); metal=.92; }
   else if (m==${m.steel}) { base=vec3(.085,.098,.125); gloss=.35; sharp=40.; }
@@ -289,7 +309,7 @@ void main() {
   if (m==${m.vault}) open*=.55+.45*smoothstep(${number(well)},${number(well+1.6)},at.y);
   if (world.z>${number(crown)}) open*=.22;
   if (m==${m.screed}) open*=.55+.45*(1.-smoothstep(${number(bay.half-.7)},${number(bay.half)},abs(at.x)))*(1.-smoothstep(${number(inner+bay.deep-.8)},${number(inner+bay.deep)},at.y));
-  vec3 light=mix(vec3(.250,.205,.200),vec3(.330,.300,.345),n.z*.5+.5)*mix(1.,.60,inside)*open;
+  vec3 light=mix(vec3(.310,.262,.252),vec3(.400,.368,.410),n.z*.5+.5)*mix(1.,.60,inside)*open;
   // Whole slices are lit where they stand, so the lamps are weighed in the room's measure.
   vec3 N=vec3(n.xy*mat2(place.x,place.y,-place.y,place.x),n.z), V=vec3(view.xy*mat2(place.x,place.y,-place.y,place.x),view.z), shine=vec3(0.);
   for (int i=-2;i<3;i++) {
@@ -346,7 +366,7 @@ const shadeUnit = 18, size = 2048, tiles = [[.5,.5,-.5,-.5],[.5,.5,.5,-.5],[.5,.
 export function cellarPass(gl) {
   const located = ([vertex,fragment], names) => { const program = compile(gl,vertex,fragment); return Object.fromEntries([["program",program],...names.map(name => [name,gl.getUniformLocation(program,name)])]); };
   const beam = ["lamp","lampSide","lampUp","lampWay","tile","place"];
-  const things = located(solid,[...beam,"eye","stature","lift","scale","cab","clockTime","site","fine","shadows"]), casting = located(shade,beam);
+  const things = located(solid,[...beam,"eye","stature","lift","scale","cab","clockTime","site","fine","shadows","grains"]), casting = located(shade,beam);
   const keep = gl.getParameter(gl.ARRAY_BUFFER_BINDING);
   const body = build => {
     const raw = meshed(build), made = gl.createVertexArray();
@@ -360,7 +380,7 @@ export function cellarPass(gl) {
     return { made, corners:raw.length/4 };
   };
   const lifted = kit => cabin({ ...kit, ...turned(kit) });
-  const parts = { slice:body(slice), front:body(front), post:body(post), rear:body(rear), cage:body(cage), stands:body(kit => stands.forEach(stand => panelStand(kit,stand))), cab:body(lifted), left:body(leaf(-1)), right:body(leaf(1)), closed:body(closed) }, works = pieces.map(body);
+  const parts = { slice:body(slice), fronts:sites.map((_,k) => body(front(k))), post:body(post), rear:body(rear), cage:body(cage), stands:body(kit => { stands.forEach(stand => panelStand(kit,stand)); noticeBack(kit); collarRound(kit); }), cab:body(lifted), left:body(leaf(-1)), right:body(leaf(1)), closed:body(closed) }, works = pieces.map(body);
   gl.bindVertexArray(null);
   gl.bindBuffer(gl.ARRAY_BUFFER,keep);
   const prints = printPass(gl,{ program:null },{ 13:boards }), panes = liftPass(gl,{ program:null },glazing());
@@ -404,7 +424,7 @@ export function cellarPass(gl) {
   function opaque({ camera, zoom, lift:raise, time }, deep) {
     gl.useProgram(things.program);
     gl.uniform4f(things.eye,...camera.slice(0,4)); gl.uniform1f(things.stature,camera[4]); gl.uniform1f(things.lift,raise); gl.uniform2f(things.scale,...zoom);
-    gl.uniform1f(things.cab,state.cab); gl.uniform1f(things.clockTime,time); gl.uniform1i(things.fine,+deep); gl.uniform1i(things.shadows,shadeUnit);
+    gl.uniform1f(things.cab,state.cab); gl.uniform1f(things.clockTime,time); gl.uniform1i(things.fine,+deep); gl.uniform1i(things.shadows,shadeUnit); gl.uniform1i(things.grains,5);
     gl.activeTexture(gl.TEXTURE0+shadeUnit); gl.bindTexture(gl.TEXTURE_2D,shadows); gl.activeTexture(gl.TEXTURE0);
     gl.uniform1i(things.site,-1);
     // The view is no wider than this on either side: what is wholly behind the visitor is not drawn.
@@ -417,11 +437,11 @@ export function cellarPass(gl) {
     sites.forEach(({ turn },k) => {
       if (!facing(turn) && hypot(camera[0],camera[1])<A-2.6) return;
       gl.uniform1i(things.site,k); aim(things,k);
-      put(things,parts.front,turn); put(things,parts.closed,turn,A); put(things,works[k],turn,inner);
+      put(things,parts.fronts[k],turn); put(things,parts.closed,turn,A); put(things,works[k],turn,inner);
     });
   }
   return {
-    state, sheen:0,
+    state, sheen:.42,
     draw(shot, target, deep) {
       if (!shadows) cast();
       gl.bindFramebuffer(gl.FRAMEBUFFER,target);

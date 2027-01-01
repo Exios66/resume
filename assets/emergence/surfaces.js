@@ -47,7 +47,8 @@ export function creased(mesh, crease = .62) {
 }
 
 // Relief: how the height of a pattern tilts a normal. The pattern is read along the face it lies on.
-export const surfaces = `
+// What a flat face needs by itself.
+export const faces = `
 // The two directions along a face, to match the way its texture is laid.
 void faceAxes(vec3 side, out vec3 across, out vec3 along) {
   if (side.z>max(side.x,side.y)) { across=vec3(1.,0.,0.); along=vec3(0.,1.,0.); }
@@ -67,7 +68,8 @@ vec3 relief(vec3 n, vec3 side, vec2 p, float scale, vec4 which, float depth, flo
   faceAxes(side,a,b);
   return normalize(n-(a*g.x+b*g.y)*depth);
 }
-// The same for a solid pattern that has no direction: rock, coral, bone.
+`;
+export const surfaces = faces+`// The same for a solid pattern that has no direction: rock, coral, bone.
 vec3 pitted(vec3 n, vec3 p, float size, float depth) {
   float h=noise3(p*size);
   vec3 g=vec3(noise3(p*size+vec3(.35,0.,0.)),noise3(p*size+vec3(0.,.35,0.)),noise3(p*size+vec3(0.,0.,.35)))-h;

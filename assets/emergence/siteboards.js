@@ -4,6 +4,8 @@
 import { origin } from "./origins.js";
 import { cellar, arch, sites, inSite, tiers, paid } from "./undercroft.js";
 import { ledger, gantry, slot, crates } from "./worksites.js";
+import { joiner } from "./casework.js";
+import { made } from "./materials.js";
 import { serif, inks, line, lines, slab, rule, enamel } from "./lettering.js";
 const { PI, sin, cos } = Math;
 
@@ -31,10 +33,6 @@ const board = ({ name }, [section,big,what,rest], index) => (ctx, w, h) => {
   rule(ctx,64,h-109,w-128,"#e4b26688",2);
   line(ctx,"LOWER LEVEL",64,h-62,23,{ color:brass, weight:600, apart:3 });
   line(ctx,"Not open yet",w-64,h-61,29,{ weight:500, color:inks.cream, align:"right" });
-};
-const plate = ({ name }) => (ctx, w, h) => {
-  enamel(ctx,w,h);
-  line(ctx,name,w/2,h/2+24,71,{ font:serif, weight:500, color:inks.cream, align:"center", wide:880 });
 };
 function notice(ctx, w, h) {
   enamel(ctx,w,h);
@@ -112,9 +110,11 @@ export const stands = sites.map((site,k) => hung(site,board0.x,board0.y,board0.z
 const histories = sites.map(site => origin(site.slug,{
   at:[...inSite(site,board0.x,board0.y+.035),.43], face:site.turn+PI, w:.8
 }));
+// The notice hangs clear of the rough stone of its pier, on a plate of bronze.
+const hangs = .085;
+export const noticeBack = kit => joiner(kit).block(0,cellar.pier-hangs/2+.004,1.52,.90,hangs,.634,made("bronze"),.012);
 export const boards = { tint:[1,.93,.83], prints:[
-  { at:[0,cellar.pier-.012,1.52], face:PI, w:.98, h:.67, draw:notice, light:1.05 },
-  ...sites.map(site => hung(site,0,-.062,3.135,1.62,.215,plate(site),{ light:.95 })),
+  { at:[0,cellar.pier-hangs,1.52], face:PI, w:.84, h:.574, draw:notice, light:1.05 },
   ...histories.map(label => label.print),
   ...stands,
   ...tiers.map((_,k) => hung(sites[1],(k-2)*gantry.apart,back+gantry.y-.020,gantry.z,...gantry.plate,price(k),{ light:1.05, glow:.10 })),

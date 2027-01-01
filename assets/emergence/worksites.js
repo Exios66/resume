@@ -6,7 +6,7 @@ import { paid, filled, tiers } from "./undercroft.js";
 const { sin, cos, PI, abs, min, max, hypot, exp } = Math;
 const tau = PI*2, sides = [-1,1];
 export const stuff = { brass:0, stone:1, slate:2, teal:3, glow:5, brick:10, vault:11, walnut:12, pine:13, card:18, red:19, cloth:20, leaf:21, rubber:22, steel:24, stripes:27, paving:28, screed:29, barrel:16, sea:30, sand:31, asphalt:32, paint:33,
-  pink:34, cyan:35, dark:36, bulb:37, spent:38, lacquer:39, chrome:40, orange:41, wire:42, rose:43, ochre:44, sky:45, roof:46, cream:47, reel:48, grass:49 };
+  pink:34, cyan:35, dark:36, bulb:37, spent:38, lacquer:39, chrome:40, orange:41, wire:42, rose:43, ochre:44, sky:45, roof:46, cream:47, reel:48, grass:49, inlay:50 };
 const m = stuff;
 
 // The same workshop, set down somewhere else and turned.
