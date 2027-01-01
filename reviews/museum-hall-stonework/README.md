@@ -12,8 +12,9 @@ describe the intended final state, not results.
 Building is on hold until the owner approves a revised plan. `survey-rooms-today.webp` shows every space as it is (the wave room,
 planetarium and hall of mirrors are from earlier captures), `survey-open-pull-requests.webp` what #303 and #299 would add.
 
-What the survey found in #302: it predates the entrance (#303) and the lower level (#299); eight spaces are worlds of their own
-with nothing at the door to say they belong to the museum; and a period style for nearly every room works against one signature look.
+What the survey found in #302: it predates the entrance (#303) and the lower level (#299); eight spaces are worlds of their own.
+(An earlier version of this note said nothing at their doors shows they belong to the museum. That was wrong: each has the
+same stone doorway, but a visitor arrives with their back to it. See `reviews/museum-thresholds/`.) Also, a period style for nearly every room works against one signature look.
 
 How far the building reaches into those worlds: the owner chose the first of these on 1 January 2027.
 
