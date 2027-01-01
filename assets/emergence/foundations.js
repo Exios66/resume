@@ -1,21 +1,20 @@
 // The stone of the lower level (undercroft.js). It is the ivory of the rooms above before it was dressed: rough-faced, with deep
 // joints, over green marble and under bronze. Each hall has a portal, whose columns and the pattern in the floor before it
-// belong to what the hall will show. Every pattern is worked out from its rule. Everything is modelled as cellar.js models a
+// belong to what the hall will show. Everything is modelled as cellar.js models a
 // slice: y leads away from the lift, and the wall of the hall is at y = cellar.wall.
 import { made } from "./materials.js";
 import { joiner } from "./casework.js";
 import { along, length } from "./inscription.js";
-import { cellar, arch, sites, paid, filled, tiers } from "./undercroft.js";
+import { cellar, arch, sites, tiers } from "./undercroft.js";
+import { chance, floors, mid, high } from "./inlays.js";
 import { stuff as m } from "./worksites.js";
-const { sin, cos, tan, PI, sqrt, asin, min, max, hypot } = Math;
+const { sin, cos, PI, asin } = Math;
 const tau = PI*2, sides = [-1,1];
 const { wall:A, pier, spring } = cellar;
 
 // Rough-faced stone, by the turn of its grain. The library's own numbers (materials.js) are for stone that has been honed.
 export const hewn = cut => 64+(cut%10+10)%10;
 const ivory = cut => made("ivory",cut), verde = cut => made("verde",cut), bronze = made("bronze");
-// Something that looks thrown but is the same on every visit.
-export const chance = seed => () => { seed = (seed*48271)%2147483647; return seed/2147483647; };
 
 // --- The portal ---
 // The arch is part of a circle: its middle, its radius and how far it turns to either side.
@@ -119,82 +118,6 @@ function lacquerColumn(kit, x, y, s) {
   }
 }
 export const shafts = [ledgerColumn,steelColumn,harbourColumn,lacquerColumn];
-
-// --- The patterns in the floor: ivory and brass let into the slate before each portal ---
-// Where there is room for one: half its breadth, from where to where. mid and high: how far what is inlaid lies clear of the slate.
-export const field = { half:1.12, from:3.35, to:5.78 };
-const mid = .002, high = .003;
-const flat = ({ quad }, x, y, u, v, z, w) => quad([x,y,z],[u,y,z],[u,v,z],[x,v,z],w);
-const outline = (kit, x, y, u, v, b, z, w) => { flat(kit,x,y,u,y+b,z,w); flat(kit,x,v-b,u,v,z,w); flat(kit,x,y+b,x+b,v-b,z,w); flat(kit,u-b,y+b,u,v-b,z,w); };
-const pale = ivory(1), gold = m.inlay;
-// Loss Ledger: the run-off triangle of the worked example on its table. Years of accidents stand side by side, the oldest on the
-// left, and the years since lead toward the hall. A square is as large as the share of the year's whole cost that is paid by
-// then: filled where it is known, and an outline where it has to be worked out.
-export const shares = filled(paid).map(row => row.map(sum => sum/row.at(-1)));
-function runoff(kit) {
-  const pitch = 2*field.half/10, start = (field.from+field.to)/2-5*pitch;
-  shares.forEach((row,year) => row.forEach((share,age) => {
-    const r = (pitch/2-.014)*sqrt(share), x = (year-4.5)*pitch, y = start+(age+.5)*pitch;
-    if (age<paid[year].length) flat(kit,x-r,y-r,x+r,y+r,mid,pale); else outline(kit,x-r,y-r,x+r,y+r,.011,mid,gold);
-  }));
-}
-// Telematics Risk Model: how far a car goes before it stands. Each strip is a speed, the fastest in the middle. Brass is the second
-// that passes before the foot is on the brake, which grows as the speed does. Ivory is the braking, which grows with its square.
-export const stopping = { each:5, strips:8, wait:1, slows:7 };
-export const distances = v => [v*stopping.wait,v*v/(2*stopping.slows)];
-function braking(kit) {
-  const { strips, each } = stopping, wide = 2*field.half/(2*strips-1), long = (field.to-field.from)/distances(each*strips).reduce((a,b) => a+b);
-  for (let i=1-strips;i<strips;i++) {
-    const [think,brake] = distances((strips-Math.abs(i))*each).map(d => d*long), x = (i-.5)*wide+.018, u = (i+.5)*wide-.018;
-    flat(kit,x,field.from,u,field.from+think-.008,mid,gold); flat(kit,x,field.from+think+.008,u,field.from+think+brake,mid,pale);
-  }
-}
-// LLM Island: Thomas Schelling's town of 1971. Two kinds of neighbour live in it, and some plots are empty. All that anybody asks is
-// that at least half of those next door are like themselves. Whoever is not content moves to the nearest empty plot where they would
-// be. Nobody wants a divided town, and it divides. This is where it comes to rest.
-export const town = { wide:23, deep:25, empty:.24, asks:.5 };
-export const content = (plots, x, y, kind = plots[y][x], from = []) => {
-  let same = 0, all = 0;
-  for (let b=-1;b<=1;b++) for (let a=-1;a<=1;a++) {
-    const near = a || b ? plots[y+b]?.[x+a] : 0;
-    if (near && !(x+a===from[0] && y+b===from[1])) { all++; same += near===kind; }
-  }
-  return !all || same/all >= town.asks;
-};
-const count = town.wide*town.deep, plotsOf = list => Array.from({ length:town.deep },(_,y) => list.slice(y*town.wide,(y+1)*town.wide));
-export const mixed = (() => {
-  const throws = chance(1971), homes = Math.round(count*(1-town.empty)), list = Array.from({ length:count },(_,i) => i<homes ? 1+i%2 : 0);
-  for (let i=count-1;i>0;i--) { const j = Math.floor(throws()*(i+1)); [list[i],list[j]] = [list[j],list[i]]; }
-  return plotsOf(list);
-})();
-export const settled = (() => {
-  const plots = mixed.map(row => [...row]), each = Array.from({ length:count },(_,i) => [i%town.wide,Math.floor(i/town.wide)]);
-  for (let round=0, moved=1;moved && round<60;round++) {
-    moved = 0;
-    for (const [x,y] of each) {
-      const kind = plots[y][x]; if (!kind || content(plots,x,y)) continue;
-      const to = each.filter(([a,b]) => !plots[b][a] && content(plots,a,b,kind,[x,y])).sort(([a,b],[c,d]) => hypot(a-x,b-y)-hypot(c-x,d-y))[0];
-      if (to) { plots[to[1]][to[0]] = kind; plots[y][x] = 0; moved++; }
-    }
-  }
-  return plots;
-})();
-function neighbours(kit) {
-  const pitch = min(2*field.half/town.wide,(field.to-field.from)/town.deep), r = pitch/2-.006, middle = (field.from+field.to)/2;
-  settled.forEach((row,j) => row.forEach((kind,i) => { if (!kind) return; const x = (i-(town.wide-1)/2)*pitch, y = middle+(j-(town.deep-1)/2)*pitch; flat(kit,x-r,y-r,x+r,y+r,mid,kind>1 ? gold : pale); }));
-}
-// The Mandalay Bay: a fair game. Each ivory line is one visitor's chips, a step up or down for each round, from the same start. The
-// two brass lines are where luck alone takes them, which grows with the square root of the rounds played.
-// every: the line has a point after so many rounds.
-export const game = { players:10, rounds:200, every:5 };
-export const fortunes = (() => { const throws = chance(37); return Array.from({ length:game.players },() => { const sums = [0]; for (let i=0;i<game.rounds;i++) sums.push(sums.at(-1)+(throws()<.5 ? -1 : 1)); return sums; }); })();
-function luck(kit) {
-  const { rounds, every } = game, deep = (field.to-field.from)/rounds*every, wide = field.half/(2.2*sqrt(rounds)), y = i => field.from+i*deep, turns = Array.from({ length:rounds/every+1 },(_,i) => i*every);
-  const line = (xs, z, w, b) => xs.slice(1).forEach((u,i) => { const x = xs[i], far = hypot(u-x,deep), p = b*deep/far, q = b*(u-x)/far; kit.quad([x-p,y(i)+q,z],[x+p,y(i)-q,z],[u+p,y(i+1)-q,z],[u-p,y(i+1)+q,z],w); });
-  for (const sums of fortunes) line(turns.map(i => max(-field.half,min(field.half,sums[i]*wide))),mid,pale,.0085);
-  for (const s of sides) line(turns.map(i => s*sqrt(i)*wide),high,gold,.014);
-}
-export const floors = [runoff,braking,neighbours,luck];
 
 // --- What the halls share ---
 // A pier of rough courses on a foot of green marble.

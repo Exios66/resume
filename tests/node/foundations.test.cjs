@@ -38,7 +38,7 @@ test("the name over each arch fits its band and is the name in the sill", async 
 });
 
 test("what is inlaid lies flat in the slate, inside its field", async () => {
-  const { floors, field } = await museum("foundations"), { cellar } = await museum("undercroft");
+  const { floors, field } = await museum("inlays"), { cellar } = await museum("undercroft");
   assert.ok(field.half < field.from*tan(cellar.eighth),"the field is inside the floor of its own hall");
   for (const [k,floor] of floors.entries()) {
     const tris = await built(floor); assert.ok(tris.length > 40);
@@ -51,7 +51,7 @@ test("what is inlaid lies flat in the slate, inside its field", async () => {
 });
 
 test("the ledger's floor and its columns fill what has been paid and outline what has not", async () => {
-  const { floors, shares, field, paidDiscs, discs } = await museum("foundations"), { paid } = await museum("undercroft"), { made } = await museum("materials"), { stuff } = await museum("worksites");
+  const { floors, shares, field } = await museum("inlays"), { paidDiscs, discs } = await museum("foundations"), { paid } = await museum("undercroft"), { made } = await museum("materials"), { stuff } = await museum("worksites");
   for (const row of shares) { assert.equal(row.at(-1),1); for (let i=1;i<row.length;i++) assert.ok(row[i] > row[i-1]); }
   const tris = await built(floors[0]), solid = tris.filter(t => t[3]===made("ivory",1)), wire = tris.filter(t => t[3]===stuff.inlay);
   assert.equal(solid.length/2,paid.flat().length); assert.equal(wire.length/8,100-paid.flat().length);
@@ -62,7 +62,7 @@ test("the ledger's floor and its columns fill what has been paid and outline wha
 });
 
 test("a car's stopping distance: the wait grows with its speed and the braking with its square", async () => {
-  const { distances, floors, stopping } = await museum("foundations"), { stuff } = await museum("worksites");
+  const { distances, floors, stopping } = await museum("inlays"), { stuff } = await museum("worksites");
   const [a,b] = distances(10), [c,d] = distances(20);
   near(c/a,2,1e-9,"the wait"); near(d/b,4,1e-9,"the braking");
   near(distances(30)[1],30*30/14,1e-9,"v squared over twice the braking");
@@ -72,7 +72,7 @@ test("a car's stopping distance: the wait grows with its speed and the braking w
 });
 
 test("the town comes to rest with everybody content, divided, and nobody lost", async () => {
-  const { mixed, settled, content, town } = await museum("foundations"), each = plots => plots.flatMap((row,y) => row.map((kind,x) => [kind,x,y])).filter(([kind]) => kind);
+  const { mixed, settled, content, town } = await museum("inlays"), each = plots => plots.flatMap((row,y) => row.map((kind,x) => [kind,x,y])).filter(([kind]) => kind);
   const alike = plots => { let same = 0, all = 0; for (const [kind,x,y] of each(plots)) for (const [a,b] of [[1,0],[0,1]]) { const other = plots[y+b]?.[x+a]; if (other) { all++; same += other===kind; } } return same/all; };
   for (const kind of [1,2]) assert.equal(each(settled).filter(([k]) => k===kind).length,each(mixed).filter(([k]) => k===kind).length);
   assert.ok(each(mixed).filter(([,x,y]) => !content(mixed,x,y)).length > 100);
@@ -81,7 +81,7 @@ test("the town comes to rest with everybody content, divided, and nobody lost", 
 });
 
 test("every player plays a fair game, one chip a round, and luck's reach grows with the root of the rounds", async () => {
-  const { fortunes, game, floors } = await museum("foundations"), { stuff } = await museum("worksites");
+  const { fortunes, game, floors } = await museum("inlays"), { stuff } = await museum("worksites");
   assert.equal(fortunes.length,game.players);
   for (const sums of fortunes) { assert.equal(sums.length,game.rounds+1); assert.equal(sums[0],0); for (let i=1;i<sums.length;i++) assert.equal(abs(sums[i]-sums[i-1]),1); }
   const ends = fortunes.map(sums => sums.at(-1)), up = fortunes.flatMap(sums => sums.slice(1).map((v,i) => v-sums[i])).filter(v => v>0).length;
