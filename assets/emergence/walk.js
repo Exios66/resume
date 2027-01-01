@@ -16,7 +16,7 @@ import { skins, skinSize } from "./skins.js";
 import { glassPass, glassSources } from "./glass.js";
 import { chandelierPass, chandelierSources, chandelierLight } from "./chandelier.js";
 import { creased, surfaces } from "./surfaces.js";
-import { paletteSource, librarySource } from "./materials.js";
+import { made, paletteSource, librarySource } from "./materials.js";
 import { tiles, tilesSource } from "./tiles.js";
 import { built, passage } from "./threshold.js";
 import { sea, caustics, net } from "./water.js";
@@ -101,6 +101,8 @@ void main() {
 #if hall<0
     // The lift's cab, its doors and its dial (lift.js). From 256 on are the library's materials (materials.js).
     if (material>31 && material<256) { world = hoisted(world,material>>5); material &= 31; }
+    // The hall's piers, benches and cornices are cut from the entrance's travertine, each pier from a block of its own.
+    else if (material==1) material = ${made("ivory")}+16*((int(floor(atan(world.x,world.y)*${(3/Math.PI).toFixed(6)}+6.))*3)%10);
 #endif
     // What an exhibit has moved is lit by its faces: its smooth normals describe it at rest.
     if (distance(world,point.xyz*.001)<1e-4) soft = smoothed.xyz;
@@ -521,7 +523,15 @@ void main() {
 #if STONE
   if (material>=256) {
     int id=material&15;
+#if hall<0
+    // A pier is built of drums. Each begins at another place in the stone, and a fine joint shows where it lies on the next.
+    float drum=world.z/1.02, on=step(.9,world.z)*step(side.z,.7);
+    if (id==IVORY) p+=floor(drum)*on*vec2(1.37,.53);
     base=quarried(id,(material-256)>>4,p,side,wide,n);
+    if (id==IVORY) base*=1.-.42*on*(1.-smoothstep(.003,.003+max(wide,.002),(.5-abs(fract(drum)-.5))*1.02))*min(1.,.008/wide);
+#else
+    base=quarried(id,(material-256)>>4,p,side,wide,n);
+#endif
     metal=metals[id];
     sheen=finishes[id].yz;
   }
