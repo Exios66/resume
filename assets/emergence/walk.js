@@ -431,12 +431,14 @@ void main() {
     // into the next wave; there the water stays teal instead of mirroring sky.
     vec3 r=reflect(-ray,n);
     float skyWeight=smoothstep(-.04,.23,r.z);
-    // Keep the cube projection off its pole and out of the star field.
-    vec2 wall=dot(r.xy,r.xy)>1e-6 ? r.xy : vec2(0.,.001);
-    float up=min(max(r.z,.012),1.25*max(abs(wall.x),abs(wall.y)));
-    vec3 sky=paintedSky(vec3(wall,up)).rgb;
     base+=vec3(.14,.29,.36)*grazing*grazing*smoothstep(-.5,.1,toward);
-    base=mix(base,sky,(.085+.48*fresnel)*skyWeight);
+    if(skyWeight>0.) {
+      // Keep the cube projection off its pole and out of the star field.
+      vec2 wall=dot(r.xy,r.xy)>1e-6 ? r.xy : vec2(0.,.001);
+      float up=min(max(r.z,.012),1.25*max(abs(wall.x),abs(wall.y)));
+      vec3 sky=paintedSky(vec3(wall,up)).rgb;
+      base=mix(base,sky,(.085+.48*fresnel)*skyWeight);
+    }
     vec3 moon=normalize(vec3(0.,1.,.34));
     float gleam=clamp(dot(r,moon),0.,1.);
     float sun=.32*pow(gleam,24.)+.83*pow(gleam,112.);
