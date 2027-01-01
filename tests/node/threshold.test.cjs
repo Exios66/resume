@@ -233,3 +233,9 @@ test("a path keeps its shape when it is laid with fewer points", async () => {
   assert.ok(few.length < 80 && few.length > 20,few.length);
   for (const [x,y] of path) assert.ok(few.slice(1).some(([u,v],i) => { const [a,b] = few[i], dx = u-a, dy = v-b, t = max(0,min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy))); return hypot(a+t*dx-x,b+t*dy-y) < .0031; }));
 });
+
+test("the Lattice's floor mirrors itself across and along", async () => {
+  const { sticks } = await load("patterns"), laid = sticks(20), key = ([x,y,up,n]) => [x,y,up,n].join(), all = new Set(laid.map(key));
+  assert.ok(laid.length > 200,laid.length+" sticks");
+  for (const [x,y,up,n] of laid) { assert.ok(all.has(key([0-x,y,up,n])),"across: "+key([x,y,up,n])); assert.ok(all.has(key([x,0-y,up,n])),"along: "+key([x,y,up,n])); }
+});

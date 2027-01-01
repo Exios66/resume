@@ -94,7 +94,7 @@ function folded(kit, area) {
   lay();
 }
 // The Lattice: one stick, and then, step after step, a new one laid square across every end that no other stick touches. Nobody
-// draws the whole, yet it is the same on all four sides, and it closes into a block whenever the steps come to a power of two.
+// draws the whole, yet each half mirrors the other, across and along, and it closes into a block whenever the steps come to a power of two.
 // A stick is two units long: [x, y of its middle, whether it lies along y, the step that laid it].
 export function sticks(steps) {
   const touched = new Map(), all = [], key = (x, y) => x+","+y, ends = ([x,y,up]) => [-1,1].map(k => up ? [x,y+k] : [x+k,y]);
@@ -105,12 +105,12 @@ export function sticks(steps) {
   }
   return all;
 }
-// The steps that finish a block. Their sticks across the way are in gold, each pair of bars twice as far out as the one before.
+// The steps that finish a block. Their sticks are in brass.
 export const closing = [0,1,3,7,15];
 function lattice(kit, area) {
   field(kit,area,verde); const unit = area.half/14.5, { half } = area, rise = (area.to-area.from)/2, y0 = (area.from+area.to)/2, rows = new Map(), edges = new Set();
   const inside = (v, most) => max(-most,min(most,v)), flat = (x, u, y, v, z, m) => { [x,u] = [inside(x,half),inside(u,half)]; [y,v] = [inside(y,rise),inside(v,rise)]; if (u-x>1e-4 && v-y>1e-4) kit.quad([x,y0+y,z],[u,y0+y,z],[u,y0+v,z],[x,y0+v,z],m); };
-  // Sticks that lie end to end are one strip.
+  // Sticks that lie end to end are one strip. edges holds every unit of every stick, to find the cells they close.
   for (const [x,y,up,n] of sticks(32)) for (const k of [-1,0]) {
     const gold = closing.includes(n), line = [up,up ? x : y,gold].join(), a = (up ? y : x)+k;
     rows.set(line,(rows.get(line) ?? new Set()).add(a)); edges.add([up,up ? x : y,a].join());
@@ -130,12 +130,12 @@ function lattice(kit, area) {
 // Glass garden: seed after seed, each turned on from the last by the golden angle, and as far out as the root of its number.
 export const golden = PI*(3-sqrt(5)), seed = n => [sqrt(n)*cos(n*golden),sqrt(n)*sin(n*golden)];
 function seeds(kit, area) {
-  field(kit,area,ivory); const k = .0745, mx = 0, my = (area.from+area.to)/2;
-  for (let n=1;n<520;n++) { const [a,b] = seed(n).map(v => v*k), r = hypot(a,b), u = a/r, v = b/r, s = .036+.014*min(1,r), at = (p,q) => [mx+a+u*p-v*q,my+b+v*p+u*q,mid];
+  field(kit,area,ivory); const k = .0745, middle = (area.from+area.to)/2;
+  for (let n=1;n<520;n++) { const [a,b] = seed(n).map(v => v*k), r = hypot(a,b), u = a/r, v = b/r, s = .036+.014*min(1,r), at = (p,q) => [a+u*p-v*q,middle+b+v*p+u*q,mid];
     if (Math.abs(a)>area.half-.06 || Math.abs(b)>(area.to-area.from)/2-.06) continue;
     kit.quad(at(-s*1.15,0),at(0,-s*.8),at(s*1.15,0),at(0,s*.8),n%13===0 ? brass : verde); }
 }
-// Sorting hall: three questions, each with two answers, and the eight boxes they lead to. One letter's way is in bronze.
+// Sorting hall: three questions, each with two answers, and the eight boxes they lead to. One letter's way is in ivory.
 // Which of the places in each row it passes.
 export const taken = [0,1,2,5];
 function decisions(kit, area) {
