@@ -214,6 +214,90 @@ run 228 (`2887fe1`): `gz_home` 11,366; `gz_projects_index` 25,032; `gz_case_stud
 Limits since 30 Dec 2026: CSS 24,000; JavaScript 10,000. `kpi.py` prints an `INFO heaviest_…` line naming the page behind each
 `gz_*` size.
 
+## The museum: `museum_gaps` (lower is better, target 0)
+
+The three scores above load `emergence.html` with the museum closed. Main and #303, which redraws every sky and adds an entrance,
+score the same on all of them: `polish_defects` 2, `experience_gaps` 0, `excellence_gaps` 8. `hc.sh museum`
+(`scripts/hillclimb/museum.cjs`) opens the museum as a visitor does, goes to every space (the guided hall, the walked hall, each
+room, the entrance), and counts the spaces that miss each bar at 375 x 812 and 1280 x 800. Ten parts are summed, so none swamps
+another; `museum_*_items` beside each shows progress before a space clears.
+
+| Part | Bar | Why this bar |
+| --- | --- | --- |
+| `museum_axe_spaces` | 0 WCAG A/AA or best-practice violations | The site's own gate, which never saw the open museum |
+| `museum_target_spaces` | 44 x 44 px controls on a phone | The excellence bar |
+| `museum_text_spaces` | 14 px words on a phone (monospace 13 px) | The excellence bar |
+| `museum_contrast_spaces` | 7:1 (large 4.5:1) against 95% of the pixels really behind the words | The excellence bar reads flat backgrounds, and here the background is a room |
+| `museum_dark_spaces` | at most 5% of a picture pure black | Crushed blacks (#302): detail nobody can see |
+| `museum_glare_spaces` | at most 1% burnt out to white | Lamps may burn out; floors, skies and façades may not |
+| `museum_heavy_spaces` | 2,000 KB from login to standing in the hall; 400 KB to enter a room | 10 s and 2 s on the slow phone network of the excellence bar (1.6 Mbps) |
+| `museum_dense_spaces` | 1,000,000 corners and 100 draw calls a frame | Above every space but the garden on 1 January 2027; keeps the next room from being the second |
+| `museum_slow_spaces` | a frame costs at most 15 times a fixed drawing timed beside it | Most rooms, the traced water of the wave room included, cost 8 to 11; half as much again is an outlier. Timing beside a yardstick cancels most of the machine, not all of it |
+| `museum_error_spaces` | 0 exceptions, console or WebGL errors, failed requests | Guard |
+
+### Baselines (1 January 2027, software WebGL in headless Chromium)
+
+| Part | `main` (`c7c98c6a`) | #303 as opened (`2618e461`) | #303 after its first fixes (`8abeab3e`) |
+| --- | ---: | ---: | ---: |
+| `museum_axe_spaces` | 0 | 0 | 0 |
+| `museum_target_spaces` | 0 | 0 | 0 |
+| `museum_text_spaces` | 1 | 16 | 1 |
+| `museum_contrast_spaces` | 7 | 8 | 7 |
+| `museum_dark_spaces` | 1 | 1 | 1 |
+| `museum_glare_spaces` | 0 | 0 | 0 |
+| `museum_heavy_spaces` | 0 | 3 | 3 |
+| `museum_dense_spaces` | 1 | 1 | 1 |
+| `museum_slow_spaces` | 2 | 3 | 3 |
+| `museum_error_spaces` | 0 | 0 | 0 |
+| **`museum_gaps`** | **12** (15 spaces) | **32** (16 spaces) | **16** (16 spaces) |
+
+With #299 merged, which adds the lower level, both stay where they were: `main` (`8d98f8a6`) **12** over 16 spaces, #303 (`d450c569`, and `47523e0a` after its review) **16** over 17. The
+lower level misses no bar.
+
+The first reading paid for itself: #303 had set the ways out at 13 px on phones in every space, put brass words on pale paving, and
+downloaded the hall's 393 KB picture twice. Its four gaps over `main` are what it costs: 2,207 KB to the hall (1,733 on `main`),
+Twin Orbits 528 KB, Axon Grove 641 KB, and a Tide hall frame at 20 yardsticks (8 on `main`).
+
+Run twice, the same build gave the same count in every part. The frame cost moved by at most 1.0 yardstick between runs.
+
+### Goals
+
+| Milestone | `museum_gaps` | Levers |
+| --- | ---: | --- |
+| **M1** | ≤ 9 | Nearly full shade where the placard's words begin, in the rooms as at the entrance (contrast, 7 spaces) |
+| **M2** | ≤ 5 | Opening: what the hall alone needs (`rotunda.bin` 399 KB, `murals.webp` 225 KB) fetched once a visitor goes in; the entrance's light packed smaller (418 KB). `grove.webp` (641 KB) and Twin Orbits' sky (528 KB) below 400 KB |
+| **M3** | ≤ 2 | Tide hall's water and sky, and the hall, under 15 yardsticks; the guided hall's hint at 14 px |
+| **M4** | **0** | The garden's planting instanced (corners, draw calls, cost); light in the aquarium's upper water |
+
+### Judged indicators of the museum
+
+A count cannot tell a fine room from a plain one. Judge each space from `hc.sh museum --shots <folder>`, before and after, at both
+sizes, arriving and looking up. Give each row 0 to 3: **0** broken or missing, **1** plain or repeats another room, **2** finished,
+**3** a visitor would stop and look. Write who judged it and one sentence of what was seen. Do not add the marks to `museum_gaps`.
+
+| Indicator | What a 3 needs | What makes it a 0 |
+| --- | --- | --- |
+| Sky and horizon | True to its place and hour: real constellations whole and named, depth from near land to far, no seam where the two meet | A cut-off name, a repeated tile, a visible edge or banding |
+| Architecture | The language of #302 (arch, column, cornice, inlay) with joints, edges and thickness at arm's length | Gaps between blocks, things that float, a wall with no thickness |
+| Materials | Stone, metal, wood and water each told apart without their colour, at the right scale | One texture for everything; grain that swims as the view turns |
+| Light | The exhibit is the brightest thing that matters; objects stand on their shadows | Light from nowhere, objects that hover |
+| Focus and sightlines | The exhibit, the way on and the way out can be found from the arrival point | Words or a beam across the exhibit |
+| Arrival | The step from one space to the next reads as one place | A flash, a jump, an empty frame |
+
+### Keep rules for a museum segment
+
+1. Start with `hc.sh segment "<name>" --metric museum_gaps --gate polish_defects=2 --gate experience_gaps=0 --gate excellence_gaps=8`
+   (each gate at its value on `main` that day).
+2. Keep a change only if `museum_gaps` and every `museum_*_items` do not rise, and one of them falls or a judged indicator rises by a
+   mark with both pictures as evidence. No indicator may fall in any space.
+3. Count a `museum_slow_spaces` change only when two runs on an idle machine agree. It is a CPU renderer: check a real phone before
+   calling a room fast.
+4. Do not meet a bar by taking away: no fewer stars, no dimmer skies, no smaller picture to save bytes that a visitor would miss.
+5. A new room joins the count by itself (`ROOMS` in `guestbook-rules.js`). Say in the pull request what it added.
+
+Tried and rejected: a part for "empty" pictures, the share of patches with no texture. It marked the clear skies of #303 worst (47% of
+the Lattice's view upward, against 0% for the clouds it replaced), so it would have paid for clouding them over.
+
 ## Page transfer budgets
 
 Refreshed 31 December 2026 after #296. Sizes are gzipped HTML

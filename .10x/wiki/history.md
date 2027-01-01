@@ -7,6 +7,7 @@ updated: 2027-01-01
 
 # History
 
+- #305: `hc.sh museum` opens the museum and scores every space as `museum_gaps` (12 on `main`); bars, goals and keep rules are in `.10x/metrics.md`.
 - #299: the museum's project rooms get pieces, a review desk to sit at, MAILROOM and MORNINGSTAR computers and a Labels button, and the lift goes
   down to a lower level with four halls under construction.
 - #298: finer water in the Tide hall. #297: captions keep clear of photos. #294: Render's cache rules. #293, #296: each write-up says a point once (28 pages, 54,218 to 50,205 words), and so does the Projects page. #295: CodeAnt reads its filters.

@@ -48,6 +48,8 @@ live site match, and Chromium, Firefox and WebKit show the section as laid out, 
 site match. Its full browser run passed (754 tests, Chromium for the 3D rooms). What it added and how it is built: [The lower level and the
 project rooms](areas/lower-level.md).
 
+#305 (a score for the opened museum, `hc.sh museum`) merged on 1 January as `261ec360`. It changes tools only, not the site.
+
 ## Numbers on main
 
 | Metric | Value | Bar |
@@ -56,6 +58,7 @@ project rooms](areas/lower-level.md).
 | `experience_gaps` | 0 | regression guard; since #230 it counts project cards, not projects, without a cover (three projects have no card by design) |
 | `excellence_gaps` | 0 | was 3 before #230 |
 | `pages_over_budget` | 0 | gate |
+| `museum_gaps` | 12 | lower is better, target 0; measured at `8d98f8a6`, the last change to the museum on `main` |
 
 See [Quality bars](quality-bars.md) for what each counts.
 
