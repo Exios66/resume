@@ -50,10 +50,10 @@ function exposure(data) {
   return { dark: black / (data.length / 4), glare: white / (data.length / 4) };
 }
 
-/** The contrast that 95% of the pixels behind some words reach. alpha: how solid their ink is. */
+/** The contrast that 95% of the pixels behind some words reach. alpha: how solid their ink is. Words with nothing measured behind them have not passed. */
 function behind(ink, pixels, alpha = 1) {
   const ratios = pixels.map(p => contrast(ink.map((c, k) => c * alpha + p[k] * (1 - alpha)), p)).sort((a, b) => a - b);
-  return ratios.length ? ratios[Math.floor(ratios.length * .05)] : Infinity;
+  return ratios.length ? ratios[Math.floor(ratios.length * .05)] : 0;
 }
 
 /** The spaces of a built museum: its rooms in their own order, the hall twice, and the entrance if it has one. */
@@ -204,7 +204,7 @@ async function quiet(sent, still = 700, most = 20000) {
 
 // A visitor: opens the museum through its own controls and goes from space to space.
 class Visit {
-  constructor(page, view, sent, tools) { Object.assign(this, { page, view, sent, ...tools, errors: [] }); }
+  constructor(page, view, sent, tools) { Object.assign(this, { page, view, sent, ...tools, errors: [], told: 0 }); }
 
   async open(base) {
     const { page } = this;
@@ -267,7 +267,8 @@ class Visit {
   /** Everything measured in one space, standing where a visitor arrives. */
   async read(space) {
     this.label = space.name;
-    const errors = this.errors.length, bytes = space.at === null ? this.before : this.sent.bytes;
+    // The hall answers for everything fetched since logging in, whichever spaces are asked for: nothing but its guided view comes before it.
+    const bytes = space.name === 'guided' || space.name === 'hall' ? this.before : this.sent.bytes;
     await this.go(space);
     const reading = { kb: Math.round((this.sent.bytes - bytes) / 1024), ...await this.words(), axe: await this.axe(), pictures: { arriving: await this.picture('arriving') } };
     if (space.at !== null && this.view.touch) reading.cost = await this.page.evaluate(frameCost, 3);
@@ -278,7 +279,10 @@ class Visit {
       await sleep(300);
     }
     if (reading.cost?.error) this.errors.push(`WebGL error ${reading.cost.error}`);
-    return { ...reading, errors: this.errors.slice(errors) };
+    // What went wrong while the museum opened is told with the first space read after it.
+    const errors = this.errors.slice(this.told);
+    this.told = this.errors.length;
+    return { ...reading, errors };
   }
 }
 
@@ -302,12 +306,7 @@ async function measure(docs, spaces, tools) {
   const desktop = Object.assign({}, ...await Promise.all([spaces.slice(0, half), spaces.slice(half)].filter(list => list.length)
     .map(list => tour(browser, docs, list, VIEWS.desktop, tools))));
   await browser.close();
-  return spaces.map(({ name }) => {
-    const { kb: own, cost } = phone[name];
-    // The hall answers for everything fetched since logging in, whichever of its two views asked for it.
-    const kb = name === 'hall' ? own + (phone.guided?.kb ?? 0) : own;
-    return { name, phone: phone[name], desktop: desktop[name], kb, cost, errors: [...phone[name].errors, ...desktop[name].errors] };
-  });
+  return spaces.map(({ name }) => ({ name, phone: phone[name], desktop: desktop[name], kb: phone[name].kb, cost: phone[name].cost, errors: [...phone[name].errors, ...desktop[name].errors] }));
 }
 
 /** The METRIC lines for some readings, and a line for each space that misses a bar. */
@@ -318,7 +317,7 @@ function report(readings) {
     ...PARTS.map(part => [`museum_${part}_items`, found.reduce((sum, [, m]) => sum + m[part].length, 0)])];
   return { metrics, lines: PARTS.flatMap(part => failing(part).map(([name, m]) => ({ part, name, count: m[part].length, example: m[part][0] }))) };
 }
-module.exports.report = report;
+Object.assign(module.exports, { report, Visit });
 
 async function main() {
   const { values } = require('util').parseArgs({ options: { root: { type: 'string' }, spaces: { type: 'string' }, json: { type: 'string' }, shots: { type: 'string' } } });
