@@ -344,7 +344,7 @@ function flightDeck(kit) {
   // An airport at night all round (airport.js). The terrace keeps a runway of its own for the exhibit's aircraft.
   airfield(kit);
   for(let i=-6;i<7;i++) {
-    box(0,i,.015,.09,.59,.016,1);
+    if(i>-5) box(0,i,.015,.09,.59,.016,1);
     for(const s of sides) box(s*3.8,i,.05,.12,.12,.1,(i%2?4:5)+(i+7)/14);
   }
   terraceEdge(kit);
@@ -628,7 +628,7 @@ function lattice(kit) {
     box(s*(2.85+j*.62),i*.6-7,height,.54,.54,.024,random()<.25?5:0);
     if((j+i)%3===0) box(s*(2.55+j*.62),i*.6-7,height-.16,.025,.28,.096,4);
   }
-  for(let i=-6;i<=6;i++) for(let j=-15;j<15;j++)
+  for(let i=-6;i<=6;i++) for(let j=-12;j<15;j++)
     box(i*.38,j*.38,.01,.364,.364,.02,(i+j)%2?2:1);
   kit.placed(anthillModel,anthill.x,anthill.y,0,anthill.turn);
 }
@@ -653,7 +653,7 @@ export function interior(id, portrait, kelp = []) {
   if ([0,2,4].includes(id)) traces(kit,id,portrait);
   builders[id](kit,kelp);
   panel(id,kit);
-  if (built.has(id)) threshold({ name:spaces[id][0], pattern:patterns[id] },kit);
+  if (built.has(id)) threshold({ room:id, name:spaces[id][0], pattern:patterns[id] },kit);
   else doorway(id,kit);
   landmark(id,kit);
   // The sky encloses everything a visitor can see; the garden and the airfield are longer than the other wings, and the

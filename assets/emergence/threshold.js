@@ -3,11 +3,12 @@
 import { door, glazing } from "./landmarks.js";
 import { made } from "./materials.js";
 import { along } from "./inscription.js";
+import { columns, fluted } from "./columns.js";
 const { cos, sin, PI, min, max, abs, atan2 } = Math;
 const tau = PI*2, sides = [-1,1];
 
 // The rooms that have it.
-export const built = new Set([3]);
+export const built = new Set([0,1,2,3,4,5,7,8]);
 // Where a visitor can stand in it: this far to either side of the middle, and south to the lit doors. They arrive at start.
 export const passage = { half:.62, start:-8.5, end:-8.55, mouth:-5.86 };
 export const inPassage = (room, x, y) => built.has(room) && abs(x)<passage.half && y>passage.end && y<=passage.mouth;
@@ -64,15 +65,14 @@ function band({ quad }, [h, v], [r, w], m) {
   for (let i=1;i<a.length;i++) quad(a[i-1],a[i],b[i],b[i-1],m);
 }
 // The piers that end the wall, course on course, and the beam over them.
-function frame({ box, quad }, y) {
+function frame(kit, y, column = fluted) {
+  const { box } = kit;
   const rows = 8, row = 4.1/rows;
   for (const s of sides) {
     box(s*2.0,y-.42,2.05,.49,.83,4.09,mortar);
     for (let i=0;i<rows;i++) box(s*2.0,y-.42,(i+.5)*row,.5,.84,row-joint,ivory(lying[(i+(s>0))%3]));
-    // Fluted shafts stand either side, on bases, under bronze caps.
-    const x = s*1.72, at = (j,r,z) => [x+r*cos(j*tau/20),y+.24+r*sin(j*tau/20),z], flute = j => j%2 ? .165 : .195;
-    for (let j=0;j<20;j++) quad(at(j,flute(j),.24),at(j+1,flute(j+1),.24),at(j+1,flute(j+1)*.88,3.62),at(j,flute(j)*.88,3.62),ivory(s>0 ? 1 : 9));
-    box(x,y+.24,.12,.52,.52,.24,ivory(0)); box(x,y+.24,3.68,.42,.42,.12,bronze); box(x,y+.24,3.86,.52,.52,.24,ivory(0));
+    // The pair of columns beside the door belongs to the room.
+    column(kit,s*1.72,y+.24,s);
   }
   box(0,y-.42,4.19,4.9,1.02,.18,ivory(0)); box(0,y-.42,4.33,4.6,.9,.10,bronze); box(0,y-.42,4.47,4.2,.8,.20,ivory(1));
 }
@@ -102,10 +102,10 @@ function words(kit, y, name) {
   along(named(name),{ at:(u,v) => [u,sill.from+.05+v,level.words], tall:sill.tall, bold:.022, material:ivory(0) },kit);
 }
 // name: what the room is called. pattern: what is laid in its apron (patterns.js).
-export function threshold({ name, pattern }, kit) {
+export function threshold({ room, name, pattern }, kit) {
   const y = door.at(0), { half } = door;
   face(kit,y);
-  frame(kit,y);
+  frame(kit,y,columns[room]);
   // Bronze follows the opening, and a second, deeper arch frames the light.
   band(kit,[half,y+.03],[half+rim,y+.03],bronze); band(kit,[half+rim,y+.03],[half+rim,y],bronze); band(kit,[half,y+.03],[half,y],bronze);
   ring(kit,half,y,y-deep,0);
