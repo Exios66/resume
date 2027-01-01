@@ -1,6 +1,8 @@
 # A doorway for every room, and the same care outside and below
 
-Status: approved by the owner on 1 January 2027, with the limit of 8,000 corners a room and a new floor for The Lattice. It fills in steps 3 to 6 of [the architecture](2027-01-01-museum-architecture-design.md)
+Status: approved by the owner on 1 January 2027, with the limit of 8,000 corners a room and a new floor for The Lattice.
+
+One floor a room, decided by the owner the same day: a panel, a margin and the room's old tiles side by side look messy. So no pattern has a panel or a frame of its own. Each is inlaid in the floor its room has, in ivory and brass on dark floors and in green marble and brass on light ones. Where the text below speaks of an apron or a frame, this takes its place. It fills in steps 3 to 6 of [the architecture](2027-01-01-museum-architecture-design.md)
 after the owner asked for the Tide hall's doorway in every exhibit room, tailored to each, with the exterior, the entrance and the
 lower level brought to the same standard.
 
@@ -20,7 +22,7 @@ room is made of. Nothing else varies, or the building is lost.
 | Axon grove | Trunks of the grove's bark, forking under the beam | A tree that forks by Rall's rule for nerve branches |
 | Tide hall | Mooring piles with turns of rope | The wave group it has |
 | Spiral pavilion | Ivory flutes that twist as they climb | The Rössler spiral, with its throw in brass |
-| The Lattice | Stacked blocks, each a cell on or off | A lattice grown from one stick: each step lays a new one square across every free end. The owner found Langton's ant messy. This one is the same on all four sides, and its brass bars double in length where it closes into a block |
+| The Lattice | Stacked blocks, each a cell on or off | A lattice grown from one stick: each step lays a new one square across every free end. It is the whole floor, from the sill to the far end and from wall to wall |
 | Glass garden | Ivory with a climbing wisteria | Seeds at the golden angle |
 | Sorting hall | Turned walnut with brass collars | A decision tree, with one letter's way picked out |
 | Aquarium | None: the door is cut in a wall. Rim of bronze and shell | The spiral it has; no second one |
