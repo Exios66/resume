@@ -1,5 +1,5 @@
 // The museum's plan: six rooms as wings round the rotunda, the aquarium under its pool, the glasshouse
-// garden to the east, the round sorting hall to the west, the wave room to the southeast and the lift upstairs. Shares the first-person view's bays.
+// garden to the east, the round sorting hall to the west, the wave room to the southeast and the lift to the floors above and below. Shares the first-person view's bays.
 import { spaces } from "./rooms.js";
 import { bays } from "./bays.js";
 import { kinds } from "./mailroom.js";
@@ -257,12 +257,13 @@ function oceanPool({ ctx, size, cx, cy, spot, disc }) {
   for (const [u,v] of [[.046,.050],[.058,.040],[.036,.060],[.052,.056],[-.050,-.054],[-.040,-.064],[-.060,-.044]]) spot(cx+u*size,cy+v*size,size*.0036,"#ffd98f");
 }
 
-// The lift: a brass cage in the northeast of the hall, with an arrow up. Returns where it can be tapped.
+// The lift: a brass cage in the northeast of the hall, with an arrow up and one down. Returns where it can be tapped.
 function cage({ ctx, size, spot, at }) {
   const [x,y] = at(size*.182,lift.turn), s = size*.036;
   spot(x,y,s*1.16,ink); spot(x,y,s,"#2b6f86");
   ctx.beginPath(); ctx.arc(x,y,s,0,2*Math.PI); ctx.lineWidth=size*.007; ctx.strokeStyle=gilt; ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(x-s*.42,y+s*.02); ctx.lineTo(x,y-s*.46); ctx.lineTo(x+s*.42,y+s*.02); ctx.moveTo(x,y-s*.40); ctx.lineTo(x,y+s*.50);
+  ctx.beginPath();
+  for (const way of [-1,1]) { ctx.moveTo(x-s*.40,y+way*s*.17); ctx.lineTo(x,y+way*s*.56); ctx.lineTo(x+s*.40,y+way*s*.17); }
   ctx.lineWidth=size*.0075; ctx.strokeStyle="#fff1cf"; ctx.stroke();
   return { x, y, w:s*2.6, h:s*2.6 };
 }

@@ -91,6 +91,8 @@ BAYS = [(5.4 * math.sin(i * math.pi / 3), 5.4 * math.cos(i * math.pi / 3), 1.82)
 # The lectern with the guest book closes off the corner between the first two plinths.
 LECTERN = (-4.9 * .5, 4.9 * math.cos(math.pi / 6), 1.6)
 STOPS = [(2.9 * math.sin(i * math.pi / 3), 2.9 * math.cos(i * math.pi / 3)) for i in range(6)] + [(-4.25, 0)]
+# The panel in each of the first six rooms: which side it stands at, how far in it reaches, and its middle.
+PANELS = {0: (-1, 2.84, -1.86), 1: (-1, 3.42, -2.55), 2: (-1, 2.34, -1.86), 3: (1, .98, -1.30), 4: (-1, 2.62, -1.86), 5: (-1, 1.60, -2.40)}
 LIMITS = [(3.34, 1), (4, 1), (2.76, .99), (1.46, 4.12), (3, .95), (2.13, 4)]
 # The aquarium's loop: the south hall, the tunnel (which widens to a dome), the north gallery, and the two
 # passages and the long gallery that lead back. Its seats, columns and the bathysphere stand in the way.
@@ -139,6 +141,16 @@ def boarding(x, y):
     return aside < .35 and 2.9 < out < 4.97
 
 
+def leaving_the_lift(x, y):
+    """On the lower level, on the way between the cab and the floor before it."""
+    return abs(x) < .35 and -.2 < y < 2.06
+
+
+def stepping(space, x, y):
+    """On the step between a floor and the lift's cab, in the hall or on the lower level."""
+    return space == -1 and boarding(x, y) or space == 13 and leaving_the_lift(x, y)
+
+
 def by_the_computer(x, y):
     """Inside the space the computer's desk takes up, with room for the visitor's shoulders."""
     turn, dx, dy = math.atan2(.62, -.785), x + 2.55, y + 1.75
@@ -146,47 +158,91 @@ def by_the_computer(x, y):
     return abs(along) < .98 and abs(out) < .68
 
 
+def in_the_gallery(x, y):
+    """The ring upstairs, clear of its bronzes, and the way into the lift."""
+    aside, out = by_the_lift(x, y)
+    return (7.36 < math.hypot(x, y) < 9.86 and all(math.hypot(x - u, y - v) >= .77 for u, v in BRONZES)
+            or aside < .31 and 4.69 < out < 7.56)
+
+
+def on_the_lower_level(x, y):
+    """A fan of brick round the lift: a straight wall behind it, and one for each of the seven other ways to look."""
+    inside = all(x * math.sin(k * math.pi / 4 + math.pi / 8) + y * math.cos(k * math.pi / 4 + math.pi / 8) < 5.66 for k in range(8))
+    return inside and y > -.81 and math.hypot(x, y) > 1.27 or leaving_the_lift(x, y)
+
+
+def in_the_garden(x, y):
+    """The tea pavilion's front posts stand on the terrace, and a stone of the cascade juts over the shore path."""
+    return (any(left < x < right and south < y < north for left, right, south, north in GARDEN)
+            and all(math.hypot(x - u, y - 20.7) > .4 for u in (-1.95, 1.95))
+            and math.hypot(x - 4.9, y - 19.1) > .4)
+
+
+def in_the_mirrors(x, y):
+    return (abs(x) < 2.29 and -6.21 < y < 6.36 and math.dist((x, y), FIGURE) > 1.01
+            and all(math.dist((x, y), plinth) > .77 for plinth in PLINTHS))
+
+
+def in_the_wave_room(x, y):
+    return (any(left < x < right and south < y < north for left, right, south, north in WAVES + NOOKS)
+            and all(math.hypot(x - u, y - v) > r for u, v, r in PIERS) and not by_the_computer(x, y))
+
+
+def in_the_aquarium(x, y):
+    return (math.hypot(x, y - 8) < 2.2 or any(left < x < right and south < y < north for left, right, south, north in AQUARIUM)
+            ) and all(math.hypot(x - u, y - v) > r + .4 for u, v, r in STANDING) and not any(
+                left < x < right and south < y < north for left, right, south, north in SEATS)
+
+
+def in_the_sorting_hall(x, y):
+    """Round to the north, straight to the south, with the tree, the desk and its chair in it. The case with one claim
+    and its facts stands to the west, lengthways to the door."""
+    clear = (math.hypot(x, y - 1.4) >= 1.45 and not (abs(x - 2.75) < 1.15 and abs(y + .15) < .9)
+             and math.hypot(x - 2.8, y + .93) >= .45 and not (abs(x + 3.75) < 1.05 and abs(y + 1.55) < .72))
+    return clear and y > -5.86 and (abs(x) < 6.2 if y < 1.4 else math.hypot(x, y - 1.4) < 6.2)
+
+
+def in_the_way(space, x, y):
+    """What stands on the floor of a room round the hall."""
+    if space == 4:
+        # The spiral pavilion's ring of columns, open at the door.
+        return any(math.dist((x, y), (5 * math.cos(turn), 5 * math.sin(turn))) <= .62
+                   for turn in (i * math.pi / 10 for i in range(20) if i != 15))
+    if space == 3:
+        # The computer in the corner of the Tide hall's pier.
+        return math.hypot(x + 1.12, y - 4.05) <= .66
+    # The step the lattice's brass ant stands on, and the computer beside its door.
+    return space == 5 and (x >= 1.65 and 1.55 <= y <= 3.15 or math.hypot(x - 1.88, y + 4.30) <= .68)
+
+
+def by_a_panel(space, x, y):
+    """The panel at one side of the walk in each of the first six rooms."""
+    if space not in PANELS:
+        return False
+    side, inner, middle = PANELS[space]
+    return x * side > 0 and abs(x) >= inner and abs(y - middle) <= .9
+
+
+def in_a_room(space, x, y):
+    width, end = LIMITS[space]
+    return abs(x) < width and -5.86 < y < end and not in_the_way(space, x, y) and not by_a_panel(space, x, y)
+
+
+def in_the_planetarium(x, y):
+    return .97 < math.hypot(x, y) < 6.06 and not (abs(x) < 1.01 and abs(y + 2.42) < .54)
+
+
+def in_the_hall(x, y):
+    return math.hypot(x, y) <= 5.65 and all(math.hypot(x - bx, y - by) >= clear for bx, by, clear in [*BAYS, LECTERN, (*LIFT, 1.28)])
+
+
+FLOORS = {-1: in_the_hall, 6: in_the_aquarium, 7: in_the_garden, 8: in_the_sorting_hall, 9: in_the_wave_room, 10: in_the_gallery,
+          11: in_the_planetarium, 12: in_the_mirrors, 13: on_the_lower_level}
+
+
 def walkable(space, x, y):
     """The walkable area of each space, written out independently of walk.js's inside()."""
-    if space == 7:
-        # The tea pavilion's front posts stand on the terrace, and a stone of the cascade juts over the shore path.
-        return (any(left < x < right and south < y < north for left, right, south, north in GARDEN)
-                and all(math.hypot(x - u, y - 20.7) > .4 for u in (-1.95, 1.95))
-                and math.hypot(x - 4.9, y - 19.1) > .4)
-    if space == 10:
-        aside, out = by_the_lift(x, y)
-        return (7.36 < math.hypot(x, y) < 9.86 and all(math.hypot(x - u, y - v) >= .77 for u, v in BRONZES)
-                or aside < .31 and 4.69 < out < 7.56)
-    if space == 11:
-        return .97 < math.hypot(x, y) < 6.06 and not (abs(x) < 1.01 and abs(y + 2.42) < .54)
-    if space == 12:
-        return (abs(x) < 2.29 and -6.21 < y < 6.36 and math.dist((x, y), FIGURE) > 1.01
-                and all(math.dist((x, y), plinth) > .77 for plinth in PLINTHS))
-    if space == 9:
-        return (any(left < x < right and south < y < north for left, right, south, north in WAVES + NOOKS)
-                and all(math.hypot(x - u, y - v) > r for u, v, r in PIERS) and not by_the_computer(x, y))
-    if space == 6:
-        return (math.hypot(x, y - 8) < 2.2 or any(left < x < right and south < y < north for left, right, south, north in AQUARIUM)
-                ) and all(math.hypot(x - u, y - v) > r + .4 for u, v, r in STANDING) and not any(
-                    left < x < right and south < y < north for left, right, south, north in SEATS)
-    if space == 8:
-        # The sorting hall: round to the north, straight to the south, with the tree, the desk and its chair in it.
-        clear = (math.hypot(x, y - 1.4) >= 1.45 and not (abs(x - 2.75) < 1.15 and abs(y + .15) < .9)
-                 and math.hypot(x - 2.8, y + .93) >= .45)
-        return clear and y > -5.86 and (abs(x) < 6.2 if y < 1.4 else math.hypot(x, y - 1.4) < 6.2)
-    if space >= 0:
-        width, end = LIMITS[space]
-        # The spiral pavilion's ring of columns, open at the door, and the step the lattice's brass ant stands on.
-        if space == 4 and any(math.dist((x, y), (5 * math.cos(turn), 5 * math.sin(turn))) <= .62
-                              for turn in (i * math.pi / 10 for i in range(20) if i != 15)):
-            return False
-        # The computer in the corner of the Tide hall's pier.
-        if space == 3 and math.hypot(x + 1.12, y - 4.05) <= .66:
-            return False
-        if space == 5 and x >= 1.65 and 1.55 <= y <= 3.15:
-            return False
-        return abs(x) < width and -5.86 < y < end
-    return math.hypot(x, y) <= 5.65 and all(math.hypot(x - bx, y - by) >= clear for bx, by, clear in [*BAYS, LECTERN, (*LIFT, 1.28)])
+    return FLOORS[space](x, y) if space in FLOORS else in_a_room(space, x, y)
 
 
 def beside_the_pool(x, y):
@@ -215,12 +271,15 @@ def on_a_bench(turns, half, out, x, y, on_the_way=False):
     return any(reaches(turn) for turn in turns)
 
 
+DESK_CHAIR = (2.8, -.91)      # at the review desk in the sorting hall
 UPSTAIRS_SEATS = {10: (GALLERY_BENCHES, .52, 10), 11: (COUCHES, .67, 6.6)}
 
 
 def seated_at(space, x, y):
     """The places a visitor sits. In the wave room, by the pool. In the aquarium, either row of the seats before the great window, clear of their ends, and the bench round
     the dome, which stops short of the tunnel's two mouths."""
+    if space == 8:
+        return math.dist((x, y), DESK_CHAIR) < .03
     if space == 9:
         return beside_the_pool(x, y)
     if space in UPSTAIRS_SEATS:
@@ -235,6 +294,8 @@ def seated_at(space, x, y):
 def on_seats(space, x, y):
     """On the way to a seat or up from it. In the aquarium, over the seats and the strip round them, or inside the dome's glass, where a
     visitor may come from the tunnel's mouth."""
+    if space == 8:
+        return math.dist((x, y), DESK_CHAIR) < 1.4
     if space == 9:
         return into_the_nooks(x, y)
     if space in UPSTAIRS_SEATS:
@@ -249,6 +310,8 @@ def entry_points(space):
         return [LIFT, (8.2 * .5, 8.2 * math.cos(math.pi / 6)), (8.9, 0), (-8.9, 0)]
     if space == 11:
         return [(0, -4), (0, -5.8)]
+    if space == 13:       # in the cab, and out of it
+        return [(.045, -.13), (0, 2.05), LIFT]      # the last: the hall is what one sees at first
     if space == 12:
         return [(0, -2.7), (0, -5.8)]
     if space >= 0:
@@ -258,8 +321,8 @@ def entry_points(space):
 
 COMMANDS = ["museum", "ls", "help", "math", "rotate 45", "rotate 999", "open neuron", "open lorenz",
             "open nothing", "", "   ", "museum now", "<b>x</b>", "museum", "logout"]
-QUESTIONS = ["map", "help", "3", "about garden", "go 6", "go wave room", "go hall", "go", "read ant", "read aquarium", "hour neon", "hour", "hour never",
-             "sound", "clear", "exit", "a", "<b>x</b>", "nothing at all"]
+QUESTIONS = ["map", "help", "3", "about garden", "go 6", "go wave room", "go hall", "go lower level", "go", "read ant", "read aquarium", "hour neon", "hour", "hour never",
+             "sound", "clear", "exit", "a", "route", "kinds", "sorters", "hall", "studies", "neofetch", "theme green", "theme", "crt", "review", "search koi", "ant", "<b>x</b>", "nothing at all"]
 KEYS = ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]
 
 
@@ -277,7 +340,7 @@ STATE = """after => {
             audio: c.audio.map(a => a.state),
             riding: /^Going (up|down)$/.test(d?.querySelector('strong')?.textContent ?? ''),
             focusInClosed: !d?.open && !!d?.contains(document.activeElement),
-            visible: Object.fromEntries(['.login','.museum-entry','.walk','.enter-room','.aquarium','.garden','.waves','.upstairs','.plan',
+            visible: Object.fromEntries(['.login','.museum-entry','.walk','.enter-room','.aquarium','.garden','.waves','.upstairs','.below','.descend','.plan',
               '.guest-book','.approach','.gaze','.rest','.hud','.observe','.gallery-nav a','.sound','.sail','.species','.feed','.begin','.pause-reef','.quality','.leave','[data-walk="up"]']
               .map(s => [s, visible(s)])),
           };
@@ -422,10 +485,10 @@ class MuseumChaos:
                 self.fail(f"camera is not finite: {(x, y, sine, cosine)}")
             if abs(math.hypot(sine, cosine) - 1) > 1e-3:
                 self.fail(f"camera heading is not a unit vector: {(sine, cosine)}")
-            if seated and space == -1 and boarding(x, y):
-                seated = False                   # the step between the hall's floor and the cab goes by itself, at a walk
+            if seated and stepping(space, x, y):
+                seated = False                   # the step between a floor and the cab goes by itself, at a walk
             if seated:                           # on a seat, or on the way down or up
-                if space not in (6, 9, 10, 11, 12) or not (walkable(space, x, y) or on_seats(space, x, y)):
+                if space not in (6, 8, 9, 10, 11, 12) or not (walkable(space, x, y) or on_seats(space, x, y)):
                     self.fail(f"a seated camera at ({x:.3f}, {y:.3f}) in space {space} is nowhere near a seat")
                 self._check_step(t, x, y, sitting=space)
                 self.sat = True
@@ -553,9 +616,9 @@ class MuseumChaos:
                               (2, "blur"), (2, "hide"), (1, "motion"), (3, "walkbutton"), (2, "settle")] + seen(
                 (4, "touchpad", '[data-walk="up"]'), (2, "species", ".species"), (2, ".feed", ".feed"), (2, ".gaze", ".gaze"), (4, ".rest", ".rest"), (1, ".hud", ".hud"),
                 (2, "nod", ".gaze"), (3, ".begin", ".begin"), (1, "pause", ".pause-reef"),
-                (1, ".upstairs", ".upstairs"), (2, ".enter-room", ".enter-room")) + ([(3, ".sail")] if state["space"] in (11, 12) else [])
+                (1, ".upstairs", ".upstairs"), (1, ".below", ".below"), (2, ".enter-room", ".enter-room"), (2, ".descend", ".descend")) + ([(3, ".sail")] if state["space"] in (11, 12) else [])
         return options + [(4, "hallkey"), (4, "halldrag"), (3, "hallclick"), (3, "plan")] + seen(
-            *((weight, name, name) for name, weight in ((".walk", 5), (".enter-room", 4), (".aquarium", 3), (".garden", 3), (".waves", 3), (".upstairs", 4), (".approach", 2))))
+            *((weight, name, name) for name, weight in ((".walk", 5), (".enter-room", 4), (".aquarium", 3), (".garden", 3), (".waves", 3), (".upstairs", 4), (".below", 4), (".approach", 2))))
 
     def act(self, state):
         self.eased = self.eased or not self.calm()
@@ -800,7 +863,7 @@ class MuseumChaos:
                     page.wait_for_timeout(300)
                 self.click(".museum-entry")
                 page.locator(".rotunda[open]").wait_for(timeout=5000)
-            doors = [d for d in (".walk", ".enter-room", ".aquarium", ".garden", ".waves", ".upstairs") if self.state()["visible"][d]]
+            doors = [d for d in (".walk", ".enter-room", ".aquarium", ".garden", ".waves", ".upstairs", ".below") if self.state()["visible"][d]]
             if not doors:
                 return
             door = self.rng.choice(doors)

@@ -5,6 +5,10 @@ import { airfield, airliner, tags } from "./airport.js";
 import { garden, pondSurface } from "./garden.js";
 import { aquarium } from "./aquarium.js";
 import { mailroom, letterChute, chute } from "./mailroom.js";
+import { beside, panel } from "./panels.js";
+import { pieces } from "./mailpieces.js";
+import { monitorModel } from "./mailscreen.js";
+import { anthill, anthillModel, roundAnthill } from "./anthill.js";
 import { lectern, lecternModel } from "./lectern.js";
 import { helm, helmModel } from "./helm.js";
 import { lift, liftModel } from "./lift.js";
@@ -27,18 +31,21 @@ export const spaces = [
   ["Wave room", "A warm pool at rest. Sit down, touch the water, or see what the old computer knows."],
   ["The gallery", "Minds and machines. Can one neuron change a story? Try the planetarium. Can a machine guess how you feel? Try the hall of mirrors."],
   ["Planetarium", "Each star is a neuron. Choose one, then open Case study to see how steering changes a story."],
-  ["Hall of mirrors", "Two machines guessed how nervous 241 people feel when they speak. The further apart the two images in a mirror, the further out its guesses were."]
+  ["Hall of mirrors", "Two machines guessed how nervous 241 people feel when they speak. The further apart the two images in a mirror, the further out its guesses were."],
+  ["The lower level", "Four halls are being built down here, one for each of four projects. None is open yet, but you can look over the barriers."]
 ];
-// The way through each space that is more than one room deep, for its chart and for the computer in the wave room.
+// The way through each space that is more than one room deep, for its chart and for the museum's computers.
 export const routes = {
   3:"A pier runs out to the boat. The computer at its end, on the left, is the museum's guide and runs the Wave Laboratory.",
+  5:"A walk of tiles leads to the ant's highway between two walls of blocks. The computer beside the door, on the right as you come in, is the museum's guide and runs Langton’s ant.",
   6:"A glass tunnel leads north through the tank, under a dome half way, to the gallery of jellies. A second gallery returns along the east side. Identify names what is in view.",
   7:"Three paths lead north past the lily pools. A bridge crosses the koi pond to the terrace and the tea pavilion, and wisteria tunnels run along both sides.",
-  8:"The sorting tree stands in the middle, before a round wall of pigeonholes. The desk is on its right.",
+  8:"The sorting tree stands in the middle, before a round wall of pigeonholes. The desk is on its right. Sit there to decide the papers the mailroom was not sure of. The mailroom's own terminal, with the museum's guide in it, runs on the desk.",
   9:"A long pool lies ahead, with a walk all round it. Sit on its near edge over the steps, or on a bench in an alcove. The old computer stands to the left. It keeps the hour, and a guide to the museum.",
   10:"The gallery runs all the way round above the hall. The lift is at the northeast, the door to the planetarium at the east, and the door to the hall of mirrors at the west.",
   11:"The console stands before the star projector in the middle. Benches along the wall look up at the dome. The door behind leads back to the gallery.",
-  12:"A long hall leads north, with mirrors and benches on both sides. A wooden figure stands at its end before two tall mirrors. The door behind leads back to the gallery."
+  12:"A long hall leads north, with mirrors and benches on both sides. A wooden figure stands at its end before two tall mirrors. The door behind leads back to the gallery.",
+  13:"The lift stands in the middle of a round brick vault. From the left, the halls being built are Loss Ledger, the Telematics Risk Model, LLM Island and The Mandalay Bay."
 };
 
 // How far a visitor may walk in each of the first six: either side of the middle, and north of it.
@@ -50,8 +57,10 @@ export const roomPath = (room,x,y) => Math.abs(x)<limits[room][0] && y>-5.86 && 
   (room !== 4 || columns.every(([a,b]) => Math.hypot(a-x,b-y)>.62)) &&
   // The computer in the corner at the end of the pier.
   (room !== 3 || Math.hypot(x-helm.x,y-helm.y)>helm.clear) &&
-  // The brass ant's step juts into the lattice.
-  (room !== 5 || x<1.65 || y<1.55 || y>3.15);
+  // The brass ant's step juts into the lattice, and its computer stands by the way in.
+  (room !== 5 || (x<1.65 || y<1.55 || y>3.15) && roundAnthill(x,y)) &&
+  // The panel at the edge of the walk.
+  beside(room,x,y);
 
 // Kelp in the aquarium is animated with the animals, so the room lists each
 // plant in kelp (holdfast x, y, height, index) instead of meshing it.
@@ -263,7 +272,13 @@ function clockTower({ box, rod, curve, voxels }, s) {
 }
 
 function observatory(kit) {
-  const { rod } = kit;
+  const { rod,curve } = kit;
+  // A paired brass inlay under the clocks, joined along a single meridian.
+  for (const s of sides) {
+    const dial = (a,r) => [s*.79+r*cos(a),-.23+r*sin(a),.018];
+    curve(64,t => dial(t*tau,.79),.012,0);
+    for (let j=0;j<48;j++) rod(dial(j*tau/48,.76),dial(j*tau/48,j%4 ? .72 : .63),.009,0);
+  }
   for (const s of sides) clockTower(kit,s);
   for(let i=0;i<48;i++) {
     const a=i*tau/48;
@@ -337,7 +352,17 @@ function flightDeck(kit) {
   tags.forEach((tag,k) => airliner(kit,[19,0,20][k],tag,k<2));
 }
 
-function grove({ random, box, limb, bud, bead }) {
+function grove({ random, box, limb, bud, bead, curve }) {
+  // A branching border. Each fork halves the reach of its parent.
+  for (const s of sides) for (let k=-2;k<=1;k++) {
+    const fork = (x,y,r) => {
+      for (const side of sides) {
+        curve(6,t => [s*(x-r*t),y+side*r*t*t,.017],.018*r,0);
+        if (r>.18) fork(x-r,y+side*r,r*.5);
+      }
+    };
+    fork(3.10,2*k,.56);
+  }
   function branch(p,a,n) {
     const q=[p[0]+sin(a)*n*.30,p[1]+random()-.5,p[2]+cos(a)*n*.42];
     // Grow away from the aisle until the branches clear the trace.
@@ -382,12 +407,88 @@ function swell({ quad }, s) {
 function pierSide({ box, curve }, s) {
   for(let j=-6;j<=5;j++) {
     box(s*1.74,j,.23,.12,.12,1.16,12);
-    box(s*1.74,j,.85,.15,.15,.1,5);
+    if (j%3 && j!==5) box(s*1.74,j,.85,.15,.15,.1,0);
   }
   for(let i=0;i<4;i++) curve(40,t=>[s*(2.1+4.6*t),4+i*.75,1.4+4*sin(t*PI)-t],.12,1);
 }
 
+// Eight points of a compass rose let into the boards, with a split brass and ivory face.
+function compassRose({ rod, curve, tri }) {
+  const compass = (a,r,z=.026) => [r*sin(a),-.48+r*cos(a),z];
+  for (const r of [.76,.81]) curve(72,t => compass(t*tau,r),.011,0);
+  for (let k=0;k<32;k++) {
+    const a=k*tau/32;
+    rod(compass(a,.76),compass(a,k%4 ? .70 : .64),.009,0);
+    if (k%4) continue;
+    const tip=compass(a,k%8 ? .45 : .70), centre=compass(a,0);
+    for (const s of sides) tri(centre,tip,compass(a+s*PI/8,.19),s<0 ? 0 : 18);
+  }
+}
+// Twin mooring lines, each length dropping under its own weight between the piles.
+function mooringLines({ curve, box }, s) {
+  const x=s*1.74;
+  for (let j=-6;j<5;j++) {
+    curve(10,t => [x,j+t,.76-.54*t*(1-t)],.024,18);
+    for (const z of [.69,.74,.79]) box(x,j,z,.143,.143,.027,0);
+  }
+}
+// Caged dock lights with turned caps and four stays.
+function dockLights({ rod, limb }, s) {
+  const x=s*1.74;
+  for (const y of [-3,0,3,5]) {
+    const turned = (zs,rs,m) => limb(zs.map(z => [x,y,z]),rs,m,12);
+    turned([.79,.84,.89],[.095,.118,.084],0);
+    turned([.89,1.02,1.1],[.068,.078,.068],5);
+    turned([1.10,1.13,1.20,1.25],[.117,.118,.035,.015],0);
+    for (let i=0;i<4;i++) {
+      const a=i*PI/2, u=x+.084*cos(a), v=y+.084*sin(a);
+      rod([u,v,.875],[u,v,1.12],.011,2);
+    }
+  }
+}
+// Banded cork rings with an outer grab line and four lashings.
+function lifeRing({ rod, limb, curve }, s) {
+  const ring = (a,r,b=0) => [s*(1.635+b),.52+r*cos(a),.55+r*sin(a)];
+  for (let i=0;i<32;i++) {
+    const arc = t => ring(tau*(i+t)/32,.32);
+    limb([arc(0),arc(.5),arc(1)],[.077,.077,.077],(i+1)%8<2 ? 18 : 19,10);
+    if (!(i%8)) rod(ring(i*PI/16,.26,-.08),ring(i*PI/16,.43,-.018),.018,0);
+  }
+  curve(48,t => ring(tau*t,.425+.026*sin(4*PI*t)**2),.015,18);
+}
+// Signal bunting rises away from the boat, leaving its silhouette clear.
+function bunting({ rod, curve, quad }, s) {
+  const x=s*1.74;
+  const high = t => [s*2.06,1.18+4.38*t,3.96-.70*t-2.8*t*(1-t)];
+  for (const t of [0,1]) {
+    const [u,v,z]=high(t);
+    rod([u,v,-1],[u,v,z+.14],.052,12);
+    rod([x,t ? 5 : 1,.58],[u,v,1.12],.038,0);
+    rod([u,v,z],[u,v,z+.17],.064,0);
+  }
+  curve(32,high,.016,18);
+  for(let i=0;i<7;i++) {
+    const a=(i+.18)/7, b=(i+.82)/7;
+    const flag = (t,f) => {
+      const [u,v,z]=high(a+(b-a)*t);
+      return [u+s*f*(.15+.07*sin(t*5+i)),v+.09*f,z-.5*f];
+    };
+    const colors = [[19,18],[18,20],[20,0],[18,19]][i%4];
+    for(let j=0;j<6;j++) {
+      const t=j/6, q=(j+1)/6;
+      quad(flag(t,0),flag(q,0),flag(q,.5),flag(t,.5),colors[0]);
+      quad(flag(t,.5),flag(q,.5),flag(q,1),flag(t,1),colors[1]);
+    }
+  }
+}
+// The pier's hardware stays on the fixed deck. Only the skiff takes the boat's motion.
+function outfitting(kit) {
+  compassRose(kit);
+  for (const s of sides) for (const fit of [mooringLines,dockLights,lifeRing,bunting]) fit(kit,s);
+}
+
 function pier(kit) {
+  outfitting(kit);
   const { box, limb, quad } = kit;
   for(let j=0;j<28;j++) for(let i=21;i<58;i++) {
     const x=-1.84+j*3.68/28, u=-1.84+(j+1)*3.68/28, y=i*.25;
@@ -473,6 +574,8 @@ function tideHall(kit) {
 
 // The rising helix, inside a ring of columns.
 function pavilion({ box, rod, curve }) {
+  // The spiral rail casts its motif in brass across the marble.
+  for (const s of sides) curve(112,t => [s*(.13+1.43*t)*cos(8*t),-.46+s*(.13+1.43*t)*sin(8*t),.016],.018,0);
   for (let i=0;i<154;i++) {
     const a=i*.088, z=i*.049;
     const x=4.44*cos(a),y=4.44*sin(a);
@@ -520,11 +623,12 @@ function lattice(kit) {
   }
   for(let i=-6;i<=6;i++) for(let j=-15;j<15;j++)
     box(i*.38,j*.38,.01,.364,.364,.02,(i+j)%2?2:1);
+  kit.placed(anthillModel,anthill.x,anthill.y,0,anthill.turn);
 }
 
 // Each room's deck: its middle along the room, its length, its width and its material.
 const decks = [[0,14,7.5,2],[0,14,9,2],[0,14,6.8,3],[-.9,12.2,3.6,12],[0,14,7,1],[0,14,5,2],[-3.5,7,13,2],[0,14,4.2,1],[.8,15.8,14.5,2]];
-const builders = [observatory,flightDeck,grove,tideHall,pavilion,lattice,aquarium,garden,mailroom];
+const builders = [observatory,flightDeck,grove,tideHall,pavilion,lattice,aquarium,garden,kit => { mailroom(kit); pieces(kit); monitorModel(kit); }];
 
 export function interior(id, portrait, kelp = []) {
   const kit = workshop(), { data, box } = kit;
@@ -541,6 +645,7 @@ export function interior(id, portrait, kelp = []) {
   for (const s of sides) box(s*(width/2-.1),middle,.006,.044,length,.012,id===1?4:0);
   if ([0,2,4].includes(id)) traces(kit,id,portrait);
   builders[id](kit,kelp);
+  panel(id,kit);
   doorway(id,kit);
   landmark(id,kit);
   // The sky encloses everything a visitor can see; the garden and the airfield are longer than the other wings, and the
