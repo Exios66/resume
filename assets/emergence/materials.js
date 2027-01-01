@@ -66,13 +66,12 @@ vec3 quarried(int id, int cut, vec2 p, vec3 side, float wide, inout vec3 n) {
   }
 #if hall>=0
   if (id==IVORY) {
-    // In a room, where the world itself takes most of the time, one reading of the grain gives the beds and the holes.
+    // In a room, where the world itself takes most of the time, one reading of the grain gives the beds and the
+    // holes, and the stone is honed smooth.
     vec2 bed=vec2(.33,1.5);
     vec4 laid=textureGrad(grains,texel*bed,right*bed,down*bed);
     base*=.89+.20*laid.r;
-    base=mix(base,vein,smoothstep(.70,.92,laid.b)*smoothstep(.35,.75,laid.r)*.55);
-    n=relief(n,side,q,how.x,vec4(.2,0.,.5,.3),how.w,wide);
-    return base;
+    return mix(base,vein,smoothstep(.70,.92,laid.b)*smoothstep(.35,.75,laid.r)*.55);
   }
 #endif
   vec4 grain=textureGrad(grains,texel,right,down), broad=id==IVORY ? vec4(0.) : textureGrad(grains,texel*.37+.3,right*.37,down*.37);
