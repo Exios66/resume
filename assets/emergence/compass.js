@@ -25,15 +25,13 @@ const bearings=["north","northeast","east","southeast","south","southwest","west
 const views={
   hall:{ zoom:18, middle:0, shift:0, draw:hallPlan,
     route:"Clockwise from north: "+tour.map(i=>spaces[bays[i].room][0]).join(", ")+"." },
-  room:{ zoom:18, middle:0, shift:0, draw:roomPlan, route:"The exhibit is at the north end." },
-  // Set lower on the paper, with the passage behind the visitor.
-  3:{ zoom:18, middle:-1.5, shift:0, draw:roomPlan,
-    route:routes[3] },
+  // The first six lie high on the paper, so that the passage behind the visitor is on it too.
+  ...Object.fromEntries([0,1,2,3,4,5].map(room => [room,{ zoom:18, middle:-1.5, shift:0, draw:roomPlan, route:routes[room] }])),
   6:{ zoom:9.4, middle:7.8, shift:2.1, draw:tankPlan,
     route:routes[6] },
-  7:{ zoom:9.6, middle:8.4, shift:0, draw:gardenPlan,
+  7:{ zoom:8.4, middle:6.5, shift:0, draw:gardenPlan,
     route:routes[7] },
-  8:{ zoom:18, middle:.8, shift:0, draw:mailroomPlan,
+  8:{ zoom:16, middle:-.6, shift:0, draw:mailroomPlan,
     route:routes[8] },
   9:{ zoom:11, middle:5.3, shift:0, draw:wavePlan,
     route:routes[9] },
@@ -48,7 +46,7 @@ const views={
   [entrance]:{ zoom:4.6, middle:-6, shift:0, draw:frontPlan,
     route:routes[entrance] }
 };
-const viewOf=room=>room<0 ? views.hall : views[room] ?? views.room;
+const viewOf=room=>room<0 ? views.hall : views[room];
 
 // Where a visitor stands and what lies round them, in words.
 function situation(room,x,y,angle) {
@@ -226,7 +224,6 @@ function frontPlan({ zoom, disc, rect, label, large }) {
 
 function roomPlan({ rect, disc, label, large, room }) {
   const w=limits[room][0]*2, end=limits[room][1];
-  if(built.has(room)) rect(0,(passage.end+passage.mouth)/2,2*passage.half,passage.mouth-passage.end+.1,path);
   rect(0,(end-5.86)/2,w,end+5.86,path);
   rect(0,end+1.35,w,2.6,jade);
   if(room===3) { rect(helm.x,helm.y,.8,.7,"#1f5f78"); disc(helm.x,helm.y,3,"#7fe3f5"); if(large) label("Wave Lab",helm.x+2.3,helm.y,14); }
@@ -272,6 +269,7 @@ export function compass(dialog,poses) {
     const view=viewOf(room), { zoom,middle,shift }=view;
     const plan={ ...drafting(g,view),room,large,poses,book:!dialog.querySelector(".guest-book").hidden };
     g.fillStyle="#081526";g.fillRect(0,0,320,320);
+    if(built.has(room)) plan.rect(0,(passage.end+passage.mouth)/2,2*passage.half,passage.mouth-passage.end+.1,path);
     view.draw(plan);
     visitorMark(plan,x,y,angle);
     plan.label("N",shift,middle+(large?142:128)/zoom,large?18:44);

@@ -40,11 +40,15 @@ export const spaces = [
 spaces[entrance] = ["Museum of Emergence", "Tonight’s sky stands over the forecourt. Go up the steps and in through the bronze doors."];
 // The way through each space that is more than one room deep, for its chart and for the museum's computers.
 export const routes = {
+  0:"A walk of blue stone leads between two rows of piers to the twin orbits. The floor at the door shows two paths of the same weather: they start almost together, and then part.",
+  1:"The flight deck runs out to the globe, with aircraft on both sides. The floor at the door is a flat map with its grid in bronze: the shortest ways between airports are curves on it.",
+  2:"A stream of a path runs between the trees to the nerve cell. The floor at the door shows a tree whose branches thin out by the rule that nerve cells keep.",
   3:"A pier runs out to the boat. The computer at its end, on the left, is the museum's guide and runs the Wave Laboratory. The floor at the door shows a group of waves: each crest runs through it at twice its speed.",
-  5:"A walk of tiles leads to the ant's highway between two walls of blocks. The computer beside the door, on the right as you come in, is the museum's guide and runs Langton’s ant.",
+  4:"The way leads through a ring of columns to the spiral. The floor at the door shows the same spiral from above: it winds outward, and in brass it is thrown up and folded back.",
+  5:"A walk of tiles leads to the ant's highway between two walls of blocks. The computer beside the door, on the right as you come in, is the museum's guide and runs Langton’s ant. The floor at the door grew from a single stick: each step lays a new one square across every free end.",
   6:"A glass tunnel leads north through the tank, under a dome half way, to the gallery of jellies. A second gallery returns along the east side. Identify names what is in view.",
-  7:"Three paths lead north past the lily pools. A bridge crosses the koi pond to the terrace and the tea pavilion, and wisteria tunnels run along both sides.",
-  8:"The sorting tree stands in the middle, before a round wall of pigeonholes. The desk is on its right. Sit there to decide the papers the mailroom was not sure of. The mailroom's own terminal, with the museum's guide in it, runs on the desk.",
+  7:"Three paths lead north past the lily pools. A bridge crosses the koi pond to the terrace and the tea pavilion, and wisteria tunnels run along both sides. The floor at the door is laid like a sunflower: each seed is turned on from the last by the same angle.",
+  8:"The sorting tree stands in the middle, before a round wall of pigeonholes. The desk is on its right. Sit there to decide the papers the mailroom was not sure of. The mailroom's own terminal, with the museum's guide in it, runs on the desk. The floor at the door shows three questions, and the way one letter takes through them to its box.",
   9:"A long pool lies ahead, with a walk all round it. Sit on its near edge over the steps, or on a bench in an alcove. The old computer stands to the left. It keeps the hour, and a guide to the museum.",
   10:"The gallery runs all the way round above the hall. The lift is at the northeast, the door to the planetarium at the east, and the door to the hall of mirrors at the west.",
   11:"The console stands before the star projector in the middle. Benches along the wall look up at the dome. The door behind leads back to the gallery.",
@@ -107,7 +111,7 @@ function merged(mask, cols, rows, draw) {
 }
 
 // Everything rooms are made from. Each piece adds its triangles to data.
-function workshop() {
+export function workshop() {
   let seed = 59;
   const random = () => (seed = (seed*16807)%2147483647)/2147483647;
   const data = [];
