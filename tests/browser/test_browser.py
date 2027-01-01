@@ -7974,15 +7974,20 @@ def test_the_random_visitor_puts_a_late_book_away_before_waiting_for_a_room(site
     monkeypatch.setattr(museum_chaos, "ROOM_OPENS", 20000)
     browser, base = site
     page = browser.new_page(viewport={"width": 1024, "height": 640}, reduced_motion="reduce")
+    # The room's files come once the book is open, so the book is always first.
+    room = []
+    page.route("**/walk.js*", lambda route: room.append(route))
     try:
         visitor = museum_chaos.MuseumChaos(page, base, 3)
         visitor.install()
         visitor.start()
         page.locator(".museum-entry").click()
         page.wait_for_function("document.querySelector('.rotunda').open")
-        page.evaluate("""() => { const press = name => document.querySelector('.rotunda '+name).click(); press('.guest-book'); press('.garden'); }""")
+        with page.expect_request("**/walk.js*"):
+            page.evaluate("""() => { const press = name => document.querySelector('.rotunda '+name).click(); press('.guest-book'); press('.garden'); }""")
         expect(page.locator("dialog.book")).to_have_attribute("open", "", timeout=ROOM_OPENS)
         assert page.locator(".rotunda .walk").text_content() == "Loading…"
+        room.pop().continue_()
         visitor.settle()
         expect(page.locator(".rotunda")).to_have_attribute("data-space", "7")
     finally:
