@@ -198,17 +198,17 @@ class ValidatorTests(TemporarySiteTestCase):
     def test_image_check_accepts_alt_and_explicitly_decorative_images(self):
         self.page.write_text(
             '<img alt="Chart"><img role="presentation"><img role="none">'
-            '<img aria-hidden="TRUE"><figure class="diagram" role="img" aria-label="Pipeline">'
-            '<svg/></figure><figure class="diagram" role="img" aria-labelledby="title caption">'
+            '<img aria-hidden="TRUE"><figure class="diagram" aria-label="Pipeline">'
+            '<svg/></figure><figure class="diagram" aria-labelledby="title caption">'
             '<svg><title id="title">Pipeline</title></svg><figcaption id="caption">Flow</figcaption>'
             '</figure><svg class="icon"/>', encoding="utf-8")
         self.run_check("test_images_have_alt")
 
     def test_image_check_rejects_empty_alt_and_invalid_diagram_labels(self):
         for markup in ('<img src="chart.svg">', '<img alt=" \t ">', '<img aria-hidden="false">',
-                       '<figure class="diagram" aria-label="Flow"><svg/></figure>',
-                       '<figure class="diagram" role="img"><svg/></figure>',
-                       '<figure class="diagram" role="img" aria-labelledby="missing"><svg/></figure>'):
+                       '<figure class="diagram" role="img" aria-label="Flow"><svg/></figure>',
+                       '<figure class="diagram"><svg/></figure>',
+                       '<figure class="diagram" aria-labelledby="missing"><svg/></figure>'):
             with self.subTest(markup=markup):
                 self.page.write_text(markup, encoding="utf-8")
                 with self.assertRaisesRegex(AssertionError, "missing image text"):

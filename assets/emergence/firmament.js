@@ -65,10 +65,14 @@ export const openAir = room => room in places;
 
 // The sidereal hour over a longitude at a moment: which right ascension stands due south, or due north below the equator.
 export const siderealHour = (ms, east) => (((18.697374558+24.06570982441908*(ms/86400000-10957.5)+east/15)%24)+24)%24;
-// Ten in the evening of the museum's own day.
+// What the museum's own clocks and calendar show at a moment, counted as if they kept Greenwich time.
+const wall = new Intl.DateTimeFormat("en-US",{ timeZone:museumZone, hourCycle:"h23", year:"numeric", month:"numeric", day:"numeric", hour:"numeric", minute:"numeric", second:"numeric" });
+const shownAt = ms => { const at = Object.fromEntries(wall.formatToParts(ms).map(({ type, value }) => [type,+value])); return Date.UTC(at.year,at.month-1,at.day,at.hour,at.minute,at.second); };
+// Ten in the evening of the museum's own day. On the two days a year when the clocks are changed, it is not as far from
+// Greenwich at ten as it was in the morning.
 export function thisEvening(now = Date.now()) {
-  const at = new Intl.DateTimeFormat("en-US",{ timeZone:museumZone, hourCycle:"h23", hour:"2-digit", minute:"2-digit" }).format(now).split(":").map(Number);
-  return now+((22-at[0])*60-at[1])*60000;
+  const second = Math.floor(now/1000)*1000, ten = Math.floor(shownAt(second)/86400000)*86400000+22*3600000, about = second+ten-shownAt(second);
+  return about+ten-shownAt(about);
 }
 const hourOf = place => place.tonight ? siderealHour(thisEvening(),-89.4) : place.hour;
 
@@ -418,11 +422,20 @@ function sheetOf(figures) {
   return sheet;
 }
 
-const fetched = async (name, kind, signal) => {
-  const answer = await fetch(new URL(name,import.meta.url),{ signal });
-  if (!answer.ok) throw Error("The sky did not load");
-  return answer[kind]();
-};
+// One that never ends is given up after half a minute, so that the next visit asks again.
+export async function fetched(name, kind, signal) {
+  const stop = new AbortController(), end = () => stop.abort(), late = setTimeout(end,30000);
+  signal.addEventListener("abort",end);
+  try {
+    signal.throwIfAborted();
+    const answer = await fetch(new URL(name,import.meta.url),{ signal:stop.signal });
+    if (!answer.ok) throw Error("The sky did not load");
+    return await answer[kind]();
+  } finally {
+    clearTimeout(late);
+    signal.removeEventListener("abort",end);
+  }
+}
 const files = { stars:"firmament/stars.bin", faint:"firmament/faint.bin", figures:"firmament/figures.json", galaxy:"firmament/galaxy.webp", small:"firmament/galaxy-small.webp",
   observatory:"firmament/observatory.webp", airfield:"firmament/airfield.webp", grove:"firmament/grove.webp", fjord:"firmament/fjord.webp", metropolis:"firmament/metropolis.webp",
   lattice:"firmament/lattice.webp", garden:"firmament/garden.webp", oldtown:"firmament/oldtown.webp", forecourt:"firmament/forecourt.webp", highland:"firmament/highland.webp", overhead:"firmament/skylight.webp" };
@@ -432,7 +445,7 @@ export function skyPass(gl) {
   // Its downloads belong to the whole visit, not to the request that opened the first room: that may be called off.
   const visit = new AbortController(), { signal } = visit;
   const pictures = {}, made = {}, passes = {};
-  let stars, faint, dust, figures, shown, lettering, holding = null;
+  let stars, faint, dust, figures, shown, lettering, wanted;
   const kept = {};
   const once = (key, get) => kept[key] ??= get().catch(error => { kept[key] = undefined; throw error; });
   async function picture(name) {
@@ -519,8 +532,9 @@ export function skyPass(gl) {
   async function whole(room) {
     const place = places[room];
     if (!place) return;
+    wanted = room;
     const [bytes,told,view,milk] = await Promise.all([once("stars",() => fetched(files.stars,"arrayBuffer",signal)),once("figures",() => fetched(files.figures,"json",signal)),
-      holding?.room===room || made[place.vista] ? null : picture(place.vista), place.river ? once(place.faint ? "galaxy" : "small",async () => texture(galaxyUnit,await (async () => { const p = await picture(place.faint ? "galaxy" : "small"); if (place.faint) dust = strewn(p); return p; })())) : null]);
+      made[place.vista] ? null : picture(place.vista), place.river ? once(place.faint ? "galaxy" : "small",async () => texture(galaxyUnit,await (async () => { const p = await picture(place.faint ? "galaxy" : "small"); if (place.faint) dust = strewn(p); return p; })())) : null]);
     if (gl.isContextLost()) return;
     if (!stars) {
       const list = unpacked(bytes);
@@ -531,13 +545,14 @@ export function skyPass(gl) {
       lettering = texture(namesUnit,sheetOf(figures.list));
     }
     if (place.faint) faint ??= points(unpacked(await once("faint",() => fetched(files.faint,"arrayBuffer",signal))));
-    if (view) {
+    // A room that was overtaken while its horizon was on the way leaves the next one's alone, and asks again when it is visited.
+    if (view && wanted!==room) view.close?.();
+    else if (view) {
       // One horizon at a time: the last one's picture goes back to the device.
       for (const name of Object.keys(made)) { gl.deleteTexture(made[name]); delete made[name]; }
       made[place.vista] = texture(vistaUnit,view);
     }
     pictures[room] = milk;
-    holding = { room };
   }
   function programs(room) {
     return passes[room] ??= Object.fromEntries([["stars",starry],["lines",lined],["names",lettered]].map(([name,source]) => {

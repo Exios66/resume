@@ -143,7 +143,8 @@ class MapReduceReloadedTests(unittest.TestCase):
         assert_diagram_matches_partial(self, published, diagram, source, original)
         caption = self.one(published, "figcaption", id=checks.attr(diagram, "aria-labelledby"))
         self.assertTrue(published.text(caption))
-        self.assertEqual(checks.attr(diagram, "role"), "img")
+        # HTML allows no role on a figure that has a caption; the caption names it.
+        self.assertEqual(checks.attr(diagram, "role"), "")
 
     def test_description_canonical_and_sitemap_match_the_source(self):
         _, parser = self.read_page()

@@ -119,7 +119,8 @@ class LangtonsAntTests(unittest.TestCase):
         assert_diagram_matches_partial(self, published, diagram, source, original)
         caption = self.one(published, "figcaption", id=checks.attr(diagram, "aria-labelledby"))
         self.assertTrue(published.text(caption))
-        self.assertEqual(checks.attr(diagram, "role"), "img")
+        # HTML allows no role on a figure that has a caption; the caption names it.
+        self.assertEqual(checks.attr(diagram, "role"), "")
 
     def test_screenshots_have_alt_caption_provenance_and_identical_published_bytes(self):
         page, parser = self.read_page()
