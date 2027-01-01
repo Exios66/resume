@@ -2,7 +2,7 @@
 // The plan and the stone are in portico.js, the drawing in facade.js. The walk (walk.js) loads this when the museum opens.
 import { court, door, entrancePath, entranceWay, groundAt, onDoors } from "./portico.js";
 import { facadePass } from "./facade.js";
-import { faces } from "./carving.js";
+import { faces, plaqueLabel } from "./carving.js";
 import { entrance } from "./bays.js";
 
 const here = name => new URL(name,import.meta.url);
@@ -34,7 +34,7 @@ export async function forecourt(draw, visitor) {
     start:court.start, stop:court.stop,
     // The court is wide: people walk faster here than indoors.
     pace:1.9,
-    buttons:{},
+    buttons:{}, labels:[plaqueLabel],
     path:entrancePath, way:entranceWay, ground:groundAt,
     goInside,
     // The way in was broken off by the visitor's own step.

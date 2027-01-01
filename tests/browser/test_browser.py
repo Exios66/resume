@@ -6158,7 +6158,7 @@ class _Hands:
             shown.add("Outside")
         if self.space == 14:
             shown = (shown - {"← Hall"}) | {"Hall →"}
-        if self.room and self.space not in (10, 14):      # the gallery and the court have no labels
+        if self.room and self.space != 10:      # the gallery has no labels
             shown.add("Labels")
         own = {
             **dict.fromkeys((3, 5), {"Case study", "begin", "Use the computer"}),
@@ -6328,7 +6328,7 @@ class _Hands:
             expect(opened).to_be_hidden()
             expect(dialog.locator(button)).to_be_focused()
             self.rest()
-        if self.room and self.space not in (10, 14):
+        if self.room and self.space != 10:
             dialog.locator(".labels").click()
             expect(page.locator(".label-reader h2")).not_to_be_empty()
             page.keyboard.press("Escape")
@@ -10827,6 +10827,36 @@ def test_museum_label_reader(site, width, height):
         reader.get_by_role("button", name="Close").click()
         expect(reader).to_have_count(0)
         expect(dialog).to_be_visible()
+    finally:
+        page.close()
+
+
+def test_the_entrance_s_plaque_opens_large_from_its_button_and_from_the_wall(site):
+    """The plaque by the bronze doors is a label like those in the rooms: Labels opens it from the far end of the court, and a
+    tap opens it from under the portico, without opening the doors' way in. Its words are text, equations included."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="no-preference")
+    page.add_init_script(_BRISK + _SIGHT)
+    try:
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, 14)
+        reader = page.locator(".label-reader")
+        dialog.locator(".labels").click()
+        expect(reader.locator("h2")).to_have_text("The rules behind the front")
+        for words in ("dy/dt = x (28 − z) − y", "Two rhombs", "holds back those a little farther off"):
+            expect(reader.locator(".label-text")).to_contain_text(words)
+        assert reader.evaluate("d => d.scrollWidth <= d.clientWidth")
+        page.keyboard.press("Escape")
+        expect(reader).to_have_count(0)
+        expect(dialog.locator(".labels")).to_be_focused()
+        _walk_to(page, 0, 2)
+        _walk_to(page, 0, 6)
+        _turn_to(page, 2.76, 10.2)
+        # It hangs at the height of the eyes. The court's own ground is not in height(), so the tap is aimed level.
+        _tap(page, 2.76, 10.15, page.evaluate("height()"))
+        expect(reader.locator("h2")).to_have_text("The rules behind the front")
+        reader.get_by_role("button", name="Close").click()
+        expect(dialog).to_have_attribute("data-space", "14")
     finally:
         page.close()
 

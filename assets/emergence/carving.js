@@ -1,5 +1,5 @@
 // The words on the entrance, drawn once as white on black for the shader to cut: the two lines on the front, and the plaque by the doors.
-import { words, sign } from "./portico.js";
+import { words, sign, door } from "./portico.js";
 
 const serif = "Newsreader, 'Times New Roman', serif", plain = "Inter, 'Helvetica Neue', Arial, sans-serif";
 // Both faces must be there before anything is drawn, or the words would be cut in a stand-in.
@@ -35,9 +35,9 @@ export const entries = [
   ["THE FLOOR",["A Penrose tiling. Two rhombs, cut again and again","by the golden ratio. No shift of the endless floor","lays it over itself."]],
   ["THE DOORS",["This maze was grown, not drawn. Each cell backs","its neighbours and holds back those a little","farther off. The screens follow from that rule."]]
 ];
-export function engraved() {
-  const wide = 960, high = Math.round(wide*sign.tall/sign.wide), { canvas, pen } = sheet(wide,high), left = 76;
-  pen.strokeStyle = "#fff"; pen.lineWidth = 4;
+const wide = 960, high = Math.round(wide*sign.tall/sign.wide), left = 76;
+function lettered(pen, ink) {
+  pen.strokeStyle = pen.fillStyle = ink; pen.lineWidth = 4; pen.textBaseline = "alphabetic";
   pen.strokeRect(30,30,wide-60,high-60);
   let y = 122;
   entries.forEach(([title,...parts],k) => {
@@ -55,5 +55,19 @@ export function engraved() {
     });
     y += 20;
   });
+}
+export function engraved() {
+  const { canvas, pen } = sheet(wide,high);
+  lettered(pen,"#fff");
   return canvas;
 }
+// The same plaque for the label reader (label-reader.js), which shows a print large and gives its words as text.
+const sentence = title => title[0]+title.slice(1).toLowerCase();
+export const plaqueLabel = {
+  title:"The rules behind the front",
+  notes:entries.map(([title,...parts]) => sentence(title)+". "+parts.map((lines,part) => lines.join(part===1 ? "; " : " ")+(part===1 ? "." : "")).join(" ")),
+  print:{ at:[sign.x,door.y-.05,sign.z], face:Math.PI, w:sign.wide, h:sign.tall, draw(pen, w, h) {
+    pen.fillStyle = "#2b211b"; pen.fillRect(0,0,w,h);
+    pen.save(); pen.scale(w/wide,h/high); lettered(pen,"#ecc98a"); pen.restore();
+  } }
+};

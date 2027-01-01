@@ -48,7 +48,8 @@ test("nobody can walk through the rails, and the plaque hangs where a visitor ca
 
 test("the plaque gives the equations that the gable was drawn with", async () => {
   const { butterfly } = await load("portico"), source = readFileSync(file("carving.js"),"utf8");
-  for (const line of ["dx/dt = 10 (y − x)","dy/dt = x (28 − z) − y","dz/dt = xy − 8z/3"]) assert.ok(source.includes(line),line);
+  const { plaqueLabel } = await load("carving");
+  for (const line of ["dx/dt = 10 (y − x)","dy/dt = x (28 − z) − y","dz/dt = xy − 8z/3"]) assert.ok(source.includes(line) && plaqueLabel.notes[0].includes(line),line);
   // Undo the relief's scale, and the steps follow the same three equations.
   const path_ = butterfly(600).map(([x,z,y]) => [20*x,27*y,25*z+25]), h = .0064;
   for (let i=1;i<path_.length-1;i++) {
