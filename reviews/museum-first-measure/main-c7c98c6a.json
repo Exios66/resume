@@ -1,0 +1,7933 @@
+[
+ {
+  "name": "guided",
+  "phone": {
+   "kb": 682,
+   "words": [
+    {
+     "sig": "button.leave",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.538361541338165
+    },
+    {
+     "sig": "button.aquarium",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.30363245102029
+    },
+    {
+     "sig": "button.garden",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.74220400572735
+    },
+    {
+     "sig": "button.waves",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.538361541338165
+    },
+    {
+     "sig": "button.upstairs",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.41275263323498
+    },
+    {
+     "sig": "button.plan",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.250635763502736
+    },
+    {
+     "sig": "button.walk",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.250635763502736
+    },
+    {
+     "sig": "button.sound",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.697723816188088
+    },
+    {
+     "sig": "span.ordinal",
+     "px": 15,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 7.221916222791181
+    },
+    {
+     "sig": "span.collection",
+     "px": 15,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 8.739574070429072
+    },
+    {
+     "sig": "strong",
+     "px": 32,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 13.912464275474964
+    },
+    {
+     "sig": "div.caption",
+     "px": 14,
+     "weight": 400,
+     "mono": false,
+     "ink": [
+      227,
+      232,
+      240
+     ],
+     "ratio": 13.572468846601595
+    },
+    {
+     "sig": "span.hint",
+     "px": 12.88,
+     "weight": 400,
+     "mono": false,
+     "ink": [
+      185,
+      198,
+      220
+     ],
+     "ratio": 10.463643039228158
+    },
+    {
+     "sig": "button[Previous exhibit]",
+     "px": 20,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.039846460600582
+    },
+    {
+     "sig": "button.approach",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.02206582863681
+    },
+    {
+     "sig": "button.enter-room",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      21,
+      25,
+      37
+     ],
+     "ratio": 12.091112232317109
+    },
+    {
+     "sig": "button.observe",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.92216124963481
+    },
+    {
+     "sig": "button[Next exhibit]",
+     "px": 20,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.92216124963481
+    }
+   ],
+   "controls": [
+    {
+     "sig": "button.leave",
+     "w": 64.359375,
+     "h": 44
+    },
+    {
+     "sig": "button.aquarium",
+     "w": 75.90625,
+     "h": 44
+    },
+    {
+     "sig": "button.garden",
+     "w": 56.921875,
+     "h": 44
+    },
+    {
+     "sig": "button.waves",
+     "w": 83.90625,
+     "h": 44
+    },
+    {
+     "sig": "button.upstairs",
+     "w": 65.90625,
+     "h": 44
+    },
+    {
+     "sig": "button.plan",
+     "w": 83.90625,
+     "h": 44
+    },
+    {
+     "sig": "button.walk",
+     "w": 75.90625,
+     "h": 44
+    },
+    {
+     "sig": "select.quality",
+     "w": 65.90625,
+     "h": 44
+    },
+    {
+     "sig": "button.sound",
+     "w": 56.921875,
+     "h": 44
+    },
+    {
+     "sig": "button[Previous exhibit]",
+     "w": 50,
+     "h": 44
+    },
+    {
+     "sig": "button.approach",
+     "w": 120.5,
+     "h": 44
+    },
+    {
+     "sig": "button.enter-room",
+     "w": 355,
+     "h": 44
+    },
+    {
+     "sig": "button.observe",
+     "w": 120.5,
+     "h": 44
+    },
+    {
+     "sig": "button[Next exhibit]",
+     "w": 50,
+     "h": 44
+    },
+    {
+     "sig": "button.hud",
+     "w": 46,
+     "h": 46
+    }
+   ],
+   "axe": [],
+   "pictures": {
+    "arriving": {
+     "dark": 0,
+     "glare": 0.00006896551724137931
+    }
+   },
+   "errors": []
+  },
+  "desktop": {
+   "kb": 740,
+   "words": [
+    {
+     "sig": "button.leave",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.640271451896368
+    },
+    {
+     "sig": "span.museum-name",
+     "px": 22,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 13.424853196386703
+    },
+    {
+     "sig": "button.aquarium",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.00021143041184
+    },
+    {
+     "sig": "button.garden",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.996196433334152
+    },
+    {
+     "sig": "button.waves",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.879613120693335
+    },
+    {
+     "sig": "button.upstairs",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.78230114468111
+    },
+    {
+     "sig": "button.plan",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.84015966906252
+    },
+    {
+     "sig": "button.walk",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.764298318868622
+    },
+    {
+     "sig": "button.sound",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.512859398785253
+    },
+    {
+     "sig": "span.ordinal",
+     "px": 15,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 8.133756249055557
+    },
+    {
+     "sig": "span.collection",
+     "px": 15,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 11.682524987912611
+    },
+    {
+     "sig": "strong",
+     "px": 46.08,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 15.70428321472305
+    },
+    {
+     "sig": "div.caption",
+     "px": 16,
+     "weight": 400,
+     "mono": false,
+     "ink": [
+      227,
+      232,
+      240
+     ],
+     "ratio": 14.94028977524625
+    },
+    {
+     "sig": "span.hint",
+     "px": 14.72,
+     "weight": 400,
+     "mono": false,
+     "ink": [
+      185,
+      198,
+      220
+     ],
+     "ratio": 10.97492237495023
+    },
+    {
+     "sig": "button[Previous exhibit]",
+     "px": 20,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.02206582863681
+    },
+    {
+     "sig": "button.approach",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.92216124963481
+    },
+    {
+     "sig": "button.enter-room",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      21,
+      25,
+      37
+     ],
+     "ratio": 12.091112232317109
+    },
+    {
+     "sig": "button.observe",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.92216124963481
+    },
+    {
+     "sig": "button[Next exhibit]",
+     "px": 20,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.92216124963481
+    }
+   ],
+   "controls": [
+    {
+     "sig": "button.leave",
+     "w": 76.359375,
+     "h": 46
+    },
+    {
+     "sig": "button.aquarium",
+     "w": 99,
+     "h": 46
+    },
+    {
+     "sig": "button.garden",
+     "w": 80,
+     "h": 46
+    },
+    {
+     "sig": "button.waves",
+     "w": 107,
+     "h": 46
+    },
+    {
+     "sig": "button.upstairs",
+     "w": 89,
+     "h": 46
+    },
+    {
+     "sig": "button.plan",
+     "w": 62,
+     "h": 46
+    },
+    {
+     "sig": "button.walk",
+     "w": 97,
+     "h": 46
+    },
+    {
+     "sig": "select.quality",
+     "w": 68,
+     "h": 46
+    },
+    {
+     "sig": "button.sound",
+     "w": 75,
+     "h": 46
+    },
+    {
+     "sig": "button[Previous exhibit]",
+     "w": 50,
+     "h": 46
+    },
+    {
+     "sig": "button.approach",
+     "w": 110,
+     "h": 46
+    },
+    {
+     "sig": "button.enter-room",
+     "w": 106,
+     "h": 46
+    },
+    {
+     "sig": "button.observe",
+     "w": 115,
+     "h": 46
+    },
+    {
+     "sig": "button[Next exhibit]",
+     "w": 50,
+     "h": 46
+    },
+    {
+     "sig": "button.hud",
+     "w": 46,
+     "h": 46
+    }
+   ],
+   "axe": [],
+   "pictures": {
+    "arriving": {
+     "dark": 0,
+     "glare": 0.000115234375
+    }
+   },
+   "errors": []
+  },
+  "kb": 682,
+  "errors": []
+ },
+ {
+  "name": "hall",
+  "phone": {
+   "kb": 1051,
+   "words": [
+    {
+     "sig": "button.leave",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.438253854001726
+    },
+    {
+     "sig": "button.aquarium",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.70541442390927
+    },
+    {
+     "sig": "button.garden",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.73816374261391
+    },
+    {
+     "sig": "button.waves",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.66676534753123
+    },
+    {
+     "sig": "button.upstairs",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.384379796853267
+    },
+    {
+     "sig": "button.walk",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 12.68219220603582
+    },
+    {
+     "sig": "button.sound",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.732474402084566
+    },
+    {
+     "sig": "span.collection",
+     "px": 15,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 8.936466877103571
+    },
+    {
+     "sig": "strong",
+     "px": 32,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 15.047130022092995
+    },
+    {
+     "sig": "div.caption",
+     "px": 14,
+     "weight": 400,
+     "mono": false,
+     "ink": [
+      227,
+      232,
+      240
+     ],
+     "ratio": 14.947842790214683
+    },
+    {
+     "sig": "button.gaze",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.92216124963481
+    }
+   ],
+   "controls": [
+    {
+     "sig": "button.leave",
+     "w": 64.359375,
+     "h": 44
+    },
+    {
+     "sig": "button.aquarium",
+     "w": 75.90625,
+     "h": 44
+    },
+    {
+     "sig": "button.garden",
+     "w": 56.921875,
+     "h": 44
+    },
+    {
+     "sig": "button.waves",
+     "w": 83.90625,
+     "h": 44
+    },
+    {
+     "sig": "button.upstairs",
+     "w": 65.90625,
+     "h": 44
+    },
+    {
+     "sig": "button.walk",
+     "w": 75.90625,
+     "h": 44
+    },
+    {
+     "sig": "select.quality",
+     "w": 83.90625,
+     "h": 44
+    },
+    {
+     "sig": "button.sound",
+     "w": 122.828125,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn left]",
+     "w": 59.78125,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk forward]",
+     "w": 59.796875,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk backward]",
+     "w": 59.78125,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn right]",
+     "w": 59.796875,
+     "h": 44
+    },
+    {
+     "sig": "button.gaze",
+     "w": 98.84375,
+     "h": 44
+    },
+    {
+     "sig": "button.hud",
+     "w": 46,
+     "h": 46
+    },
+    {
+     "sig": "button.compass",
+     "w": 76,
+     "h": 76
+    }
+   ],
+   "axe": [],
+   "pictures": {
+    "arriving": {
+     "dark": 0,
+     "glare": 0.000052545155993431855
+    },
+    "up": {
+     "dark": 0,
+     "glare": 0.00010509031198686371
+    }
+   },
+   "cost": {
+    "draws": 44,
+    "corners": 95686,
+    "frame": 18.363636363636363,
+    "ms": 202,
+    "error": 0
+   },
+   "errors": []
+  },
+  "desktop": {
+   "kb": 1051,
+   "words": [
+    {
+     "sig": "button.leave",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.640271451896368
+    },
+    {
+     "sig": "span.museum-name",
+     "px": 22,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 11.104366827277703
+    },
+    {
+     "sig": "button.aquarium",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.825864690861355
+    },
+    {
+     "sig": "button.garden",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.43171796586431
+    },
+    {
+     "sig": "button.waves",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.732474402084566
+    },
+    {
+     "sig": "button.upstairs",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.732474402084566
+    },
+    {
+     "sig": "button.walk",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 12.452792675083542
+    },
+    {
+     "sig": "button.sound",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 15.744880765042433
+    },
+    {
+     "sig": "span.collection",
+     "px": 15,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 8.722646116329265
+    },
+    {
+     "sig": "strong",
+     "px": 46.08,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 16.680687392680976
+    },
+    {
+     "sig": "div.caption",
+     "px": 16,
+     "weight": 400,
+     "mono": false,
+     "ink": [
+      227,
+      232,
+      240
+     ],
+     "ratio": 15.089485805974565
+    },
+    {
+     "sig": "button.gaze",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.02206582863681
+    }
+   ],
+   "controls": [
+    {
+     "sig": "button.leave",
+     "w": 76.359375,
+     "h": 46
+    },
+    {
+     "sig": "button.aquarium",
+     "w": 99,
+     "h": 46
+    },
+    {
+     "sig": "button.garden",
+     "w": 80,
+     "h": 46
+    },
+    {
+     "sig": "button.waves",
+     "w": 107,
+     "h": 46
+    },
+    {
+     "sig": "button.upstairs",
+     "w": 89,
+     "h": 46
+    },
+    {
+     "sig": "button.walk",
+     "w": 93,
+     "h": 46
+    },
+    {
+     "sig": "select.quality",
+     "w": 68,
+     "h": 46
+    },
+    {
+     "sig": "button.sound",
+     "w": 75,
+     "h": 46
+    },
+    {
+     "sig": "button[Turn left]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk forward]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk backward]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn right]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button.gaze",
+     "w": 86,
+     "h": 44
+    },
+    {
+     "sig": "button.hud",
+     "w": 46,
+     "h": 46
+    },
+    {
+     "sig": "button.compass",
+     "w": 122,
+     "h": 122
+    }
+   ],
+   "axe": [],
+   "pictures": {
+    "arriving": {
+     "dark": 0,
+     "glare": 0.000138671875
+    },
+    "up": {
+     "dark": 0,
+     "glare": 0.000134765625
+    }
+   },
+   "errors": []
+  },
+  "kb": 1051,
+  "cost": {
+   "draws": 44,
+   "corners": 95686,
+   "frame": 18.363636363636363,
+   "ms": 202,
+   "error": 0
+  },
+  "errors": []
+ },
+ {
+  "name": "orbits",
+  "phone": {
+   "kb": 0,
+   "words": [
+    {
+     "sig": "button.leave",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.982513375517314
+    },
+    {
+     "sig": "button.aquarium",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.100343147499945
+    },
+    {
+     "sig": "button.garden",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.118808174404357
+    },
+    {
+     "sig": "button.walk",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 12.871706455026926
+    },
+    {
+     "sig": "button.sound",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.003808801015868
+    },
+    {
+     "sig": "button.pause-reef",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.732474402084566
+    },
+    {
+     "sig": "span.collection",
+     "px": 15,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 10.160016641401812
+    },
+    {
+     "sig": "strong",
+     "px": 32,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 14.481890687990173
+    },
+    {
+     "sig": "div.caption",
+     "px": 14,
+     "weight": 400,
+     "mono": false,
+     "ink": [
+      227,
+      232,
+      240
+     ],
+     "ratio": 14.94708229330198
+    },
+    {
+     "sig": "button.gaze",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.02206582863681
+    },
+    {
+     "sig": "button.observe",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.884837340621793
+    }
+   ],
+   "controls": [
+    {
+     "sig": "button.leave",
+     "w": 64.359375,
+     "h": 44
+    },
+    {
+     "sig": "button.aquarium",
+     "w": 94.203125,
+     "h": 44
+    },
+    {
+     "sig": "button.garden",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button.walk",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "select.quality",
+     "w": 94.203125,
+     "h": 44
+    },
+    {
+     "sig": "button.sound",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button.pause-reef",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn left]",
+     "w": 59.78125,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk forward]",
+     "w": 59.796875,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk backward]",
+     "w": 59.78125,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn right]",
+     "w": 59.796875,
+     "h": 44
+    },
+    {
+     "sig": "button.gaze",
+     "w": 98.84375,
+     "h": 44
+    },
+    {
+     "sig": "button.observe",
+     "w": 340,
+     "h": 44
+    },
+    {
+     "sig": "button.hud",
+     "w": 46,
+     "h": 46
+    },
+    {
+     "sig": "button.compass",
+     "w": 76,
+     "h": 76
+    }
+   ],
+   "axe": [],
+   "pictures": {
+    "arriving": {
+     "dark": 0,
+     "glare": 0
+    },
+    "up": {
+     "dark": 0,
+     "glare": 0.000003284072249589491
+    }
+   },
+   "cost": {
+    "draws": 16,
+    "corners": 209421,
+    "frame": 10.636363636363637,
+    "ms": 116,
+    "error": 0
+   },
+   "errors": []
+  },
+  "desktop": {
+   "kb": 0,
+   "words": [
+    {
+     "sig": "button.leave",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.00021143041184
+    },
+    {
+     "sig": "span.museum-name",
+     "px": 22,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 17.46743875951407
+    },
+    {
+     "sig": "button.aquarium",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.579099646150155
+    },
+    {
+     "sig": "button.garden",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.42981207705827
+    },
+    {
+     "sig": "button.waves",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.72051031934363
+    },
+    {
+     "sig": "button.upstairs",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.982513375517314
+    },
+    {
+     "sig": "button.walk",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 12.97500957652778
+    },
+    {
+     "sig": "button.sound",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.74220400572735
+    },
+    {
+     "sig": "button.pause-reef",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.879613120693335
+    },
+    {
+     "sig": "span.collection",
+     "px": 15,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 11.532806230669328
+    },
+    {
+     "sig": "strong",
+     "px": 46.08,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 17.21619667768718
+    },
+    {
+     "sig": "div.caption",
+     "px": 16,
+     "weight": 400,
+     "mono": false,
+     "ink": [
+      227,
+      232,
+      240
+     ],
+     "ratio": 15.317858147673402
+    },
+    {
+     "sig": "button.gaze",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.92216124963481
+    },
+    {
+     "sig": "button.observe",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.02206582863681
+    }
+   ],
+   "controls": [
+    {
+     "sig": "button.leave",
+     "w": 76.359375,
+     "h": 46
+    },
+    {
+     "sig": "button.aquarium",
+     "w": 99,
+     "h": 46
+    },
+    {
+     "sig": "button.garden",
+     "w": 80,
+     "h": 46
+    },
+    {
+     "sig": "button.waves",
+     "w": 107,
+     "h": 46
+    },
+    {
+     "sig": "button.upstairs",
+     "w": 89,
+     "h": 46
+    },
+    {
+     "sig": "button.walk",
+     "w": 75.359375,
+     "h": 46
+    },
+    {
+     "sig": "select.quality",
+     "w": 68,
+     "h": 46
+    },
+    {
+     "sig": "button.sound",
+     "w": 75,
+     "h": 46
+    },
+    {
+     "sig": "button.pause-reef",
+     "w": 61,
+     "h": 46
+    },
+    {
+     "sig": "button[Turn left]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk forward]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk backward]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn right]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button.gaze",
+     "w": 86,
+     "h": 44
+    },
+    {
+     "sig": "button.observe",
+     "w": 115,
+     "h": 46
+    },
+    {
+     "sig": "button.hud",
+     "w": 46,
+     "h": 46
+    },
+    {
+     "sig": "button.compass",
+     "w": 122,
+     "h": 122
+    }
+   ],
+   "axe": [],
+   "pictures": {
+    "arriving": {
+     "dark": 0,
+     "glare": 0.0000029296875
+    },
+    "up": {
+     "dark": 0,
+     "glare": 0.0000029296875
+    }
+   },
+   "errors": []
+  },
+  "kb": 0,
+  "cost": {
+   "draws": 16,
+   "corners": 209421,
+   "frame": 10.636363636363637,
+   "ms": 116,
+   "error": 0
+  },
+  "errors": []
+ },
+ {
+  "name": "flight",
+  "phone": {
+   "kb": 0,
+   "words": [
+    {
+     "sig": "button.leave",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.118808174404357
+    },
+    {
+     "sig": "button.aquarium",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.118808174404357
+    },
+    {
+     "sig": "button.garden",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.118808174404357
+    },
+    {
+     "sig": "button.walk",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 12.97500957652778
+    },
+    {
+     "sig": "button.sound",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.003808801015868
+    },
+    {
+     "sig": "button.pause-reef",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.100343147499945
+    },
+    {
+     "sig": "span.collection",
+     "px": 15,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 11.06601976010627
+    },
+    {
+     "sig": "strong",
+     "px": 32,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 16.45206896271521
+    },
+    {
+     "sig": "div.caption",
+     "px": 14,
+     "weight": 400,
+     "mono": false,
+     "ink": [
+      227,
+      232,
+      240
+     ],
+     "ratio": 13.350588855037728
+    },
+    {
+     "sig": "button.gaze",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.02206582863681
+    },
+    {
+     "sig": "button.observe",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.600849333242437
+    }
+   ],
+   "controls": [
+    {
+     "sig": "button.leave",
+     "w": 64.359375,
+     "h": 44
+    },
+    {
+     "sig": "button.aquarium",
+     "w": 94.203125,
+     "h": 44
+    },
+    {
+     "sig": "button.garden",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button.walk",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "select.quality",
+     "w": 94.203125,
+     "h": 44
+    },
+    {
+     "sig": "button.sound",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button.pause-reef",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn left]",
+     "w": 59.78125,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk forward]",
+     "w": 59.796875,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk backward]",
+     "w": 59.78125,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn right]",
+     "w": 59.796875,
+     "h": 44
+    },
+    {
+     "sig": "button.gaze",
+     "w": 98.84375,
+     "h": 44
+    },
+    {
+     "sig": "button.observe",
+     "w": 340,
+     "h": 44
+    },
+    {
+     "sig": "button.hud",
+     "w": 46,
+     "h": 46
+    },
+    {
+     "sig": "button.compass",
+     "w": 76,
+     "h": 76
+    }
+   ],
+   "axe": [],
+   "pictures": {
+    "arriving": {
+     "dark": 0,
+     "glare": 0.0005550082101806239
+    },
+    "up": {
+     "dark": 0,
+     "glare": 0.000548440065681445
+    }
+   },
+   "cost": {
+    "draws": 17,
+    "corners": 166470,
+    "frame": 8.571428571428571,
+    "ms": 90,
+    "error": 0
+   },
+   "errors": []
+  },
+  "desktop": {
+   "kb": 0,
+   "words": [
+    {
+     "sig": "button.leave",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.70541442390927
+    },
+    {
+     "sig": "span.museum-name",
+     "px": 22,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 16.87601170357011
+    },
+    {
+     "sig": "button.aquarium",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.581995639518965
+    },
+    {
+     "sig": "button.garden",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 15.040083951372653
+    },
+    {
+     "sig": "button.waves",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 15.217752622296267
+    },
+    {
+     "sig": "button.upstairs",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.885602300870254
+    },
+    {
+     "sig": "button.walk",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 12.675800451984468
+    },
+    {
+     "sig": "button.sound",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.764298318868622
+    },
+    {
+     "sig": "button.pause-reef",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.303582991341212
+    },
+    {
+     "sig": "span.collection",
+     "px": 15,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 11.7712741531391
+    },
+    {
+     "sig": "strong",
+     "px": 46.08,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 17.72372742523965
+    },
+    {
+     "sig": "div.caption",
+     "px": 16,
+     "weight": 400,
+     "mono": false,
+     "ink": [
+      227,
+      232,
+      240
+     ],
+     "ratio": 15.506849819560735
+    },
+    {
+     "sig": "button.gaze",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.02206582863681
+    },
+    {
+     "sig": "button.observe",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.02206582863681
+    }
+   ],
+   "controls": [
+    {
+     "sig": "button.leave",
+     "w": 76.359375,
+     "h": 46
+    },
+    {
+     "sig": "button.aquarium",
+     "w": 99,
+     "h": 46
+    },
+    {
+     "sig": "button.garden",
+     "w": 80,
+     "h": 46
+    },
+    {
+     "sig": "button.waves",
+     "w": 107,
+     "h": 46
+    },
+    {
+     "sig": "button.upstairs",
+     "w": 89,
+     "h": 46
+    },
+    {
+     "sig": "button.walk",
+     "w": 75.359375,
+     "h": 46
+    },
+    {
+     "sig": "select.quality",
+     "w": 68,
+     "h": 46
+    },
+    {
+     "sig": "button.sound",
+     "w": 75,
+     "h": 46
+    },
+    {
+     "sig": "button.pause-reef",
+     "w": 61,
+     "h": 46
+    },
+    {
+     "sig": "button[Turn left]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk forward]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk backward]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn right]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button.gaze",
+     "w": 86,
+     "h": 44
+    },
+    {
+     "sig": "button.observe",
+     "w": 115,
+     "h": 46
+    },
+    {
+     "sig": "button.hud",
+     "w": 46,
+     "h": 46
+    },
+    {
+     "sig": "button.compass",
+     "w": 122,
+     "h": 122
+    }
+   ],
+   "axe": [],
+   "pictures": {
+    "arriving": {
+     "dark": 0,
+     "glare": 0.0005166015625
+    },
+    "up": {
+     "dark": 0,
+     "glare": 0.0005087890625
+    }
+   },
+   "errors": []
+  },
+  "kb": 0,
+  "cost": {
+   "draws": 17,
+   "corners": 166470,
+   "frame": 8.571428571428571,
+   "ms": 90,
+   "error": 0
+  },
+  "errors": []
+ },
+ {
+  "name": "grove",
+  "phone": {
+   "kb": 0,
+   "words": [
+    {
+     "sig": "button.leave",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.09903516474904
+    },
+    {
+     "sig": "button.aquarium",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.060426514305686
+    },
+    {
+     "sig": "button.garden",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.060426514305686
+    },
+    {
+     "sig": "button.walk",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 12.960022844564856
+    },
+    {
+     "sig": "button.sound",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.039079218981385
+    },
+    {
+     "sig": "button.pause-reef",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.078805391179355
+    },
+    {
+     "sig": "span.collection",
+     "px": 15,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 8.826695850542707
+    },
+    {
+     "sig": "strong",
+     "px": 32,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 12.05468695210589
+    },
+    {
+     "sig": "div.caption",
+     "px": 14,
+     "weight": 400,
+     "mono": false,
+     "ink": [
+      227,
+      232,
+      240
+     ],
+     "ratio": 13.814288874194986
+    },
+    {
+     "sig": "button.gaze",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.904117784979697
+    },
+    {
+     "sig": "button.observe",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.764051412344212
+    }
+   ],
+   "controls": [
+    {
+     "sig": "button.leave",
+     "w": 64.359375,
+     "h": 44
+    },
+    {
+     "sig": "button.aquarium",
+     "w": 94.203125,
+     "h": 44
+    },
+    {
+     "sig": "button.garden",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button.walk",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "select.quality",
+     "w": 94.203125,
+     "h": 44
+    },
+    {
+     "sig": "button.sound",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button.pause-reef",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn left]",
+     "w": 59.78125,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk forward]",
+     "w": 59.796875,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk backward]",
+     "w": 59.78125,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn right]",
+     "w": 59.796875,
+     "h": 44
+    },
+    {
+     "sig": "button.gaze",
+     "w": 98.84375,
+     "h": 44
+    },
+    {
+     "sig": "button.observe",
+     "w": 340,
+     "h": 44
+    },
+    {
+     "sig": "button.hud",
+     "w": 46,
+     "h": 46
+    },
+    {
+     "sig": "button.compass",
+     "w": 76,
+     "h": 76
+    }
+   ],
+   "axe": [],
+   "pictures": {
+    "arriving": {
+     "dark": 0,
+     "glare": 0
+    },
+    "up": {
+     "dark": 0,
+     "glare": 0
+    }
+   },
+   "cost": {
+    "draws": 16,
+    "corners": 314337,
+    "frame": 9.727272727272727,
+    "ms": 107,
+    "error": 0
+   },
+   "errors": []
+  },
+  "desktop": {
+   "kb": 0,
+   "words": [
+    {
+     "sig": "button.leave",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.884837340621793
+    },
+    {
+     "sig": "span.museum-name",
+     "px": 22,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 11.974210457949509
+    },
+    {
+     "sig": "button.aquarium",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.039079218981385
+    },
+    {
+     "sig": "button.garden",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.11697704374979
+    },
+    {
+     "sig": "button.waves",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.060426514305686
+    },
+    {
+     "sig": "button.upstairs",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.493292518982997
+    },
+    {
+     "sig": "button.walk",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 12.681507314729636
+    },
+    {
+     "sig": "button.sound",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.764051412344212
+    },
+    {
+     "sig": "button.pause-reef",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.13679159453559
+    },
+    {
+     "sig": "span.collection",
+     "px": 15,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 12.037147953424151
+    },
+    {
+     "sig": "strong",
+     "px": 46.08,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 16.776767156972305
+    },
+    {
+     "sig": "div.caption",
+     "px": 16,
+     "weight": 400,
+     "mono": false,
+     "ink": [
+      227,
+      232,
+      240
+     ],
+     "ratio": 14.974184102302608
+    },
+    {
+     "sig": "button.gaze",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.904117784979697
+    },
+    {
+     "sig": "button.observe",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.904117784979697
+    }
+   ],
+   "controls": [
+    {
+     "sig": "button.leave",
+     "w": 76.359375,
+     "h": 46
+    },
+    {
+     "sig": "button.aquarium",
+     "w": 99,
+     "h": 46
+    },
+    {
+     "sig": "button.garden",
+     "w": 80,
+     "h": 46
+    },
+    {
+     "sig": "button.waves",
+     "w": 107,
+     "h": 46
+    },
+    {
+     "sig": "button.upstairs",
+     "w": 89,
+     "h": 46
+    },
+    {
+     "sig": "button.walk",
+     "w": 75.359375,
+     "h": 46
+    },
+    {
+     "sig": "select.quality",
+     "w": 68,
+     "h": 46
+    },
+    {
+     "sig": "button.sound",
+     "w": 75,
+     "h": 46
+    },
+    {
+     "sig": "button.pause-reef",
+     "w": 61,
+     "h": 46
+    },
+    {
+     "sig": "button[Turn left]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk forward]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk backward]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn right]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button.gaze",
+     "w": 86,
+     "h": 44
+    },
+    {
+     "sig": "button.observe",
+     "w": 115,
+     "h": 46
+    },
+    {
+     "sig": "button.hud",
+     "w": 46,
+     "h": 46
+    },
+    {
+     "sig": "button.compass",
+     "w": 122,
+     "h": 122
+    }
+   ],
+   "axe": [],
+   "pictures": {
+    "arriving": {
+     "dark": 0,
+     "glare": 0.0000048828125
+    },
+    "up": {
+     "dark": 0,
+     "glare": 0.0000048828125
+    }
+   },
+   "errors": []
+  },
+  "kb": 0,
+  "cost": {
+   "draws": 16,
+   "corners": 314337,
+   "frame": 9.727272727272727,
+   "ms": 107,
+   "error": 0
+  },
+  "errors": []
+ },
+ {
+  "name": "tide",
+  "phone": {
+   "kb": 0,
+   "words": [
+    {
+     "sig": "button.leave",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.118808174404357
+    },
+    {
+     "sig": "button.aquarium",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.118808174404357
+    },
+    {
+     "sig": "button.garden",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.118808174404357
+    },
+    {
+     "sig": "button.walk",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 12.97500957652778
+    },
+    {
+     "sig": "button.sound",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.904117784979697
+    },
+    {
+     "sig": "button.pause-reef",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.003808801015868
+    },
+    {
+     "sig": "span.collection",
+     "px": 15,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 8.544818726206447
+    },
+    {
+     "sig": "strong",
+     "px": 32,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 13.790523469178085
+    },
+    {
+     "sig": "div.caption",
+     "px": 14,
+     "weight": 400,
+     "mono": false,
+     "ink": [
+      227,
+      232,
+      240
+     ],
+     "ratio": 13.09033818097926
+    },
+    {
+     "sig": "button.gaze",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.883071177313884
+    },
+    {
+     "sig": "button.observe",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.780556365818757
+    },
+    {
+     "sig": "button.sail",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.74220400572735
+    }
+   ],
+   "controls": [
+    {
+     "sig": "button.leave",
+     "w": 64.359375,
+     "h": 44
+    },
+    {
+     "sig": "button.aquarium",
+     "w": 94.203125,
+     "h": 44
+    },
+    {
+     "sig": "button.garden",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button.walk",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "select.quality",
+     "w": 94.203125,
+     "h": 44
+    },
+    {
+     "sig": "button.sound",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button.pause-reef",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn left]",
+     "w": 59.78125,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk forward]",
+     "w": 59.796875,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk backward]",
+     "w": 59.78125,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn right]",
+     "w": 59.796875,
+     "h": 44
+    },
+    {
+     "sig": "button.gaze",
+     "w": 98.84375,
+     "h": 44
+    },
+    {
+     "sig": "button.observe",
+     "w": 167,
+     "h": 44
+    },
+    {
+     "sig": "button.sail",
+     "w": 167,
+     "h": 44
+    },
+    {
+     "sig": "button.hud",
+     "w": 46,
+     "h": 46
+    },
+    {
+     "sig": "button.compass",
+     "w": 76,
+     "h": 76
+    }
+   ],
+   "axe": [],
+   "pictures": {
+    "arriving": {
+     "dark": 0,
+     "glare": 0.0002561576354679803
+    },
+    "up": {
+     "dark": 0,
+     "glare": 0.00028899835796387523
+    }
+   },
+   "cost": {
+    "draws": 17,
+    "corners": 288763,
+    "frame": 8.272727272727273,
+    "ms": 91,
+    "error": 0
+   },
+   "errors": []
+  },
+  "desktop": {
+   "kb": 0,
+   "words": [
+    {
+     "sig": "button.leave",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.53205692383942
+    },
+    {
+     "sig": "span.museum-name",
+     "px": 22,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 15.058048300599612
+    },
+    {
+     "sig": "button.aquarium",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 15.3659027599871
+    },
+    {
+     "sig": "button.garden",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 15.549844082026565
+    },
+    {
+     "sig": "button.waves",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.13113824822383
+    },
+    {
+     "sig": "button.upstairs",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 15.859652182692969
+    },
+    {
+     "sig": "button.walk",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 12.720530601934424
+    },
+    {
+     "sig": "button.sound",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.640011174996697
+    },
+    {
+     "sig": "button.pause-reef",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 15.403174936685488
+    },
+    {
+     "sig": "span.collection",
+     "px": 15,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 6.204183113850324
+    },
+    {
+     "sig": "strong",
+     "px": 46.08,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 11.490508386150966
+    },
+    {
+     "sig": "div.caption",
+     "px": 16,
+     "weight": 400,
+     "mono": false,
+     "ink": [
+      227,
+      232,
+      240
+     ],
+     "ratio": 14.74674564798369
+    },
+    {
+     "sig": "button.gaze",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.920371944228975
+    },
+    {
+     "sig": "button.observe",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.902839646919077
+    },
+    {
+     "sig": "button.sail",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.883071177313884
+    }
+   ],
+   "controls": [
+    {
+     "sig": "button.leave",
+     "w": 76.359375,
+     "h": 46
+    },
+    {
+     "sig": "button.aquarium",
+     "w": 99,
+     "h": 46
+    },
+    {
+     "sig": "button.garden",
+     "w": 80,
+     "h": 46
+    },
+    {
+     "sig": "button.waves",
+     "w": 107,
+     "h": 46
+    },
+    {
+     "sig": "button.upstairs",
+     "w": 89,
+     "h": 46
+    },
+    {
+     "sig": "button.walk",
+     "w": 75.359375,
+     "h": 46
+    },
+    {
+     "sig": "select.quality",
+     "w": 68,
+     "h": 46
+    },
+    {
+     "sig": "button.sound",
+     "w": 75,
+     "h": 46
+    },
+    {
+     "sig": "button.pause-reef",
+     "w": 61,
+     "h": 46
+    },
+    {
+     "sig": "button[Turn left]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk forward]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk backward]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn right]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button.gaze",
+     "w": 86,
+     "h": 44
+    },
+    {
+     "sig": "button.observe",
+     "w": 115,
+     "h": 46
+    },
+    {
+     "sig": "button.sail",
+     "w": 155,
+     "h": 46
+    },
+    {
+     "sig": "button.hud",
+     "w": 46,
+     "h": 46
+    },
+    {
+     "sig": "button.compass",
+     "w": 122,
+     "h": 122
+    }
+   ],
+   "axe": [],
+   "pictures": {
+    "arriving": {
+     "dark": 0.0000029296875,
+     "glare": 0.0009296875
+    },
+    "up": {
+     "dark": 0.0000029296875,
+     "glare": 0.0003740234375
+    }
+   },
+   "errors": []
+  },
+  "kb": 0,
+  "cost": {
+   "draws": 17,
+   "corners": 288763,
+   "frame": 8.272727272727273,
+   "ms": 91,
+   "error": 0
+  },
+  "errors": []
+ },
+ {
+  "name": "spiral",
+  "phone": {
+   "kb": 0,
+   "words": [
+    {
+     "sig": "button.leave",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.09903516474904
+    },
+    {
+     "sig": "button.aquarium",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.118808174404357
+    },
+    {
+     "sig": "button.garden",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.118808174404357
+    },
+    {
+     "sig": "button.walk",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 12.960022844564856
+    },
+    {
+     "sig": "button.sound",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.964341048053893
+    },
+    {
+     "sig": "button.pause-reef",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.964341048053893
+    },
+    {
+     "sig": "span.collection",
+     "px": 15,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 3.300240421834326
+    },
+    {
+     "sig": "strong",
+     "px": 32,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 5.233065938092641
+    },
+    {
+     "sig": "div.caption",
+     "px": 14,
+     "weight": 400,
+     "mono": false,
+     "ink": [
+      227,
+      232,
+      240
+     ],
+     "ratio": 9.705598068192215
+    },
+    {
+     "sig": "button.gaze",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.63717929768102
+    },
+    {
+     "sig": "button.observe",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.468293160192605
+    }
+   ],
+   "controls": [
+    {
+     "sig": "button.leave",
+     "w": 64.359375,
+     "h": 44
+    },
+    {
+     "sig": "button.aquarium",
+     "w": 94.203125,
+     "h": 44
+    },
+    {
+     "sig": "button.garden",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button.walk",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "select.quality",
+     "w": 94.203125,
+     "h": 44
+    },
+    {
+     "sig": "button.sound",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button.pause-reef",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn left]",
+     "w": 59.78125,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk forward]",
+     "w": 59.796875,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk backward]",
+     "w": 59.78125,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn right]",
+     "w": 59.796875,
+     "h": 44
+    },
+    {
+     "sig": "button.gaze",
+     "w": 98.84375,
+     "h": 44
+    },
+    {
+     "sig": "button.observe",
+     "w": 340,
+     "h": 44
+    },
+    {
+     "sig": "button.hud",
+     "w": 46,
+     "h": 46
+    },
+    {
+     "sig": "button.compass",
+     "w": 76,
+     "h": 76
+    }
+   ],
+   "axe": [],
+   "pictures": {
+    "arriving": {
+     "dark": 0,
+     "glare": 0.000036124794745484404
+    },
+    "up": {
+     "dark": 0,
+     "glare": 0.00002955665024630542
+    }
+   },
+   "cost": {
+    "draws": 16,
+    "corners": 126525,
+    "frame": 8.272727272727273,
+    "ms": 91,
+    "error": 0
+   },
+   "errors": []
+  },
+  "desktop": {
+   "kb": 0,
+   "words": [
+    {
+     "sig": "button.leave",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.630882061226263
+    },
+    {
+     "sig": "span.museum-name",
+     "px": 22,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 13.993058434069264
+    },
+    {
+     "sig": "button.aquarium",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 15.040083951372653
+    },
+    {
+     "sig": "button.garden",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 15.36699939114841
+    },
+    {
+     "sig": "button.waves",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.679657466735957
+    },
+    {
+     "sig": "button.upstairs",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.780939452636687
+    },
+    {
+     "sig": "button.walk",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 12.71892575013738
+    },
+    {
+     "sig": "button.sound",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.630882061226263
+    },
+    {
+     "sig": "button.pause-reef",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.586469006321618
+    },
+    {
+     "sig": "span.collection",
+     "px": 15,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 8.722646116329265
+    },
+    {
+     "sig": "strong",
+     "px": 46.08,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 13.234964829297054
+    },
+    {
+     "sig": "div.caption",
+     "px": 16,
+     "weight": 400,
+     "mono": false,
+     "ink": [
+      227,
+      232,
+      240
+     ],
+     "ratio": 13.075603189985362
+    },
+    {
+     "sig": "button.gaze",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.597867245857984
+    },
+    {
+     "sig": "button.observe",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.615756754720515
+    }
+   ],
+   "controls": [
+    {
+     "sig": "button.leave",
+     "w": 76.359375,
+     "h": 46
+    },
+    {
+     "sig": "button.aquarium",
+     "w": 99,
+     "h": 46
+    },
+    {
+     "sig": "button.garden",
+     "w": 80,
+     "h": 46
+    },
+    {
+     "sig": "button.waves",
+     "w": 107,
+     "h": 46
+    },
+    {
+     "sig": "button.upstairs",
+     "w": 89,
+     "h": 46
+    },
+    {
+     "sig": "button.walk",
+     "w": 75.359375,
+     "h": 46
+    },
+    {
+     "sig": "select.quality",
+     "w": 68,
+     "h": 46
+    },
+    {
+     "sig": "button.sound",
+     "w": 75,
+     "h": 46
+    },
+    {
+     "sig": "button.pause-reef",
+     "w": 61,
+     "h": 46
+    },
+    {
+     "sig": "button[Turn left]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk forward]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk backward]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn right]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button.gaze",
+     "w": 86,
+     "h": 44
+    },
+    {
+     "sig": "button.observe",
+     "w": 115,
+     "h": 46
+    },
+    {
+     "sig": "button.hud",
+     "w": 46,
+     "h": 46
+    },
+    {
+     "sig": "button.compass",
+     "w": 122,
+     "h": 122
+    }
+   ],
+   "axe": [],
+   "pictures": {
+    "arriving": {
+     "dark": 0,
+     "glare": 0.0000849609375
+    },
+    "up": {
+     "dark": 0,
+     "glare": 0.0000849609375
+    }
+   },
+   "errors": []
+  },
+  "kb": 0,
+  "cost": {
+   "draws": 16,
+   "corners": 126525,
+   "frame": 8.272727272727273,
+   "ms": 91,
+   "error": 0
+  },
+  "errors": []
+ },
+ {
+  "name": "lattice",
+  "phone": {
+   "kb": 0,
+   "words": [
+    {
+     "sig": "button.leave",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.78305684221547
+    },
+    {
+     "sig": "button.aquarium",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.02206582863681
+    },
+    {
+     "sig": "button.garden",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.02206582863681
+    },
+    {
+     "sig": "button.walk",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 12.812287392226516
+    },
+    {
+     "sig": "button.sound",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.6775205803797
+    },
+    {
+     "sig": "button.pause-reef",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.6775205803797
+    },
+    {
+     "sig": "span.collection",
+     "px": 15,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 2.740477525111036
+    },
+    {
+     "sig": "strong",
+     "px": 32,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 4.797401328902379
+    },
+    {
+     "sig": "div.caption",
+     "px": 14,
+     "weight": 400,
+     "mono": false,
+     "ink": [
+      227,
+      232,
+      240
+     ],
+     "ratio": 9.03079722271256
+    },
+    {
+     "sig": "button.gaze",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.619243654418465
+    },
+    {
+     "sig": "button.observe",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.340564161575834
+    }
+   ],
+   "controls": [
+    {
+     "sig": "button.leave",
+     "w": 64.359375,
+     "h": 44
+    },
+    {
+     "sig": "button.aquarium",
+     "w": 94.203125,
+     "h": 44
+    },
+    {
+     "sig": "button.garden",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button.walk",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "select.quality",
+     "w": 94.203125,
+     "h": 44
+    },
+    {
+     "sig": "button.sound",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button.pause-reef",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn left]",
+     "w": 59.78125,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk forward]",
+     "w": 59.796875,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk backward]",
+     "w": 59.78125,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn right]",
+     "w": 59.796875,
+     "h": 44
+    },
+    {
+     "sig": "button.gaze",
+     "w": 98.84375,
+     "h": 44
+    },
+    {
+     "sig": "button.observe",
+     "w": 340,
+     "h": 44
+    },
+    {
+     "sig": "button.hud",
+     "w": 46,
+     "h": 46
+    },
+    {
+     "sig": "button.compass",
+     "w": 76,
+     "h": 76
+    }
+   ],
+   "axe": [],
+   "pictures": {
+    "arriving": {
+     "dark": 0,
+     "glare": 0
+    },
+    "up": {
+     "dark": 0,
+     "glare": 0
+    }
+   },
+   "cost": {
+    "draws": 16,
+    "corners": 137217,
+    "frame": 9.272727272727273,
+    "ms": 101,
+    "error": 0
+   },
+   "errors": []
+  },
+  "desktop": {
+   "kb": 0,
+   "words": [
+    {
+     "sig": "button.leave",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.904117784979697
+    },
+    {
+     "sig": "span.museum-name",
+     "px": 22,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 15.242179594293008
+    },
+    {
+     "sig": "button.aquarium",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.92216124963481
+    },
+    {
+     "sig": "button.garden",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.6775205803797
+    },
+    {
+     "sig": "button.waves",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.6775205803797
+    },
+    {
+     "sig": "button.upstairs",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.92216124963481
+    },
+    {
+     "sig": "button.walk",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 12.720530601934424
+    },
+    {
+     "sig": "button.sound",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.92216124963481
+    },
+    {
+     "sig": "button.pause-reef",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.53231383450698
+    },
+    {
+     "sig": "span.collection",
+     "px": 15,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 13.138428311408452
+    },
+    {
+     "sig": "strong",
+     "px": 46.08,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 17.251322871625476
+    },
+    {
+     "sig": "div.caption",
+     "px": 16,
+     "weight": 400,
+     "mono": false,
+     "ink": [
+      227,
+      232,
+      240
+     ],
+     "ratio": 12.626771771335909
+    },
+    {
+     "sig": "button.gaze",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.02206582863681
+    },
+    {
+     "sig": "button.observe",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.63717929768102
+    }
+   ],
+   "controls": [
+    {
+     "sig": "button.leave",
+     "w": 76.359375,
+     "h": 46
+    },
+    {
+     "sig": "button.aquarium",
+     "w": 99,
+     "h": 46
+    },
+    {
+     "sig": "button.garden",
+     "w": 80,
+     "h": 46
+    },
+    {
+     "sig": "button.waves",
+     "w": 107,
+     "h": 46
+    },
+    {
+     "sig": "button.upstairs",
+     "w": 89,
+     "h": 46
+    },
+    {
+     "sig": "button.walk",
+     "w": 75.359375,
+     "h": 46
+    },
+    {
+     "sig": "select.quality",
+     "w": 68,
+     "h": 46
+    },
+    {
+     "sig": "button.sound",
+     "w": 75,
+     "h": 46
+    },
+    {
+     "sig": "button.pause-reef",
+     "w": 61,
+     "h": 46
+    },
+    {
+     "sig": "button[Turn left]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk forward]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk backward]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn right]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button.gaze",
+     "w": 86,
+     "h": 44
+    },
+    {
+     "sig": "button.observe",
+     "w": 115,
+     "h": 46
+    },
+    {
+     "sig": "button.hud",
+     "w": 46,
+     "h": 46
+    },
+    {
+     "sig": "button.compass",
+     "w": 122,
+     "h": 122
+    }
+   ],
+   "axe": [],
+   "pictures": {
+    "arriving": {
+     "dark": 0,
+     "glare": 0
+    },
+    "up": {
+     "dark": 0,
+     "glare": 0
+    }
+   },
+   "errors": []
+  },
+  "kb": 0,
+  "cost": {
+   "draws": 16,
+   "corners": 137217,
+   "frame": 9.272727272727273,
+   "ms": 101,
+   "error": 0
+  },
+  "errors": []
+ },
+ {
+  "name": "aquarium",
+  "phone": {
+   "kb": 0,
+   "words": [
+    {
+     "sig": "button.leave",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 7.3863742977136715
+    },
+    {
+     "sig": "button.garden",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 10.06100850829515
+    },
+    {
+     "sig": "button.waves",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 9.268064332831006
+    },
+    {
+     "sig": "button.walk",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 8.270951043424791
+    },
+    {
+     "sig": "button.sound",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 7.190432890673684
+    },
+    {
+     "sig": "button.pause-reef",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 6.9887998667712585
+    },
+    {
+     "sig": "span.collection",
+     "px": 15,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 10.776610590079198
+    },
+    {
+     "sig": "strong",
+     "px": 22,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 15.195364003593674
+    },
+    {
+     "sig": "div.caption",
+     "px": 14,
+     "weight": 400,
+     "mono": false,
+     "ink": [
+      227,
+      232,
+      240
+     ],
+     "ratio": 14.024156575235127
+    },
+    {
+     "sig": "button.gaze",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.937435369051283
+    },
+    {
+     "sig": "button.rest",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.675051450097662
+    },
+    {
+     "sig": "button.species",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.772087974381353
+    }
+   ],
+   "controls": [
+    {
+     "sig": "button.leave",
+     "w": 64.359375,
+     "h": 44
+    },
+    {
+     "sig": "button.garden",
+     "w": 94.203125,
+     "h": 44
+    },
+    {
+     "sig": "button.waves",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button.walk",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "select.quality",
+     "w": 94.203125,
+     "h": 44
+    },
+    {
+     "sig": "button.sound",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button.pause-reef",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn left]",
+     "w": 59.78125,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk forward]",
+     "w": 59.796875,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk backward]",
+     "w": 59.78125,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn right]",
+     "w": 59.796875,
+     "h": 44
+    },
+    {
+     "sig": "button.gaze",
+     "w": 98.84375,
+     "h": 44
+    },
+    {
+     "sig": "button.rest",
+     "w": 167,
+     "h": 44
+    },
+    {
+     "sig": "button.species",
+     "w": 167,
+     "h": 44
+    },
+    {
+     "sig": "button.hud",
+     "w": 46,
+     "h": 46
+    },
+    {
+     "sig": "button.compass",
+     "w": 76,
+     "h": 76
+    }
+   ],
+   "axe": [],
+   "pictures": {
+    "arriving": {
+     "dark": 0.0034811165845648603,
+     "glare": 0
+    },
+    "up": {
+     "dark": 0.06957635467980296,
+     "glare": 0.000003284072249589491
+    }
+   },
+   "cost": {
+    "draws": 36,
+    "corners": 858208,
+    "frame": 13.545454545454545,
+    "ms": 149,
+    "error": 0
+   },
+   "errors": []
+  },
+  "desktop": {
+   "kb": 1051,
+   "words": [
+    {
+     "sig": "button.leave",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 13.491417572026844
+    },
+    {
+     "sig": "button.garden",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 8.378930886110894
+    },
+    {
+     "sig": "button.waves",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 8.259339137926554
+    },
+    {
+     "sig": "button.upstairs",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 10.943716318189669
+    },
+    {
+     "sig": "button.walk",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 5.6765192048254685
+    },
+    {
+     "sig": "button.sound",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 7.119383232572249
+    },
+    {
+     "sig": "button.pause-reef",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 9.533022377015186
+    },
+    {
+     "sig": "span.collection",
+     "px": 15,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 12.27527466854623
+    },
+    {
+     "sig": "strong",
+     "px": 29.44,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 17.96800273041409
+    },
+    {
+     "sig": "div.caption",
+     "px": 14,
+     "weight": 400,
+     "mono": false,
+     "ink": [
+      227,
+      232,
+      240
+     ],
+     "ratio": 15.525166523055011
+    },
+    {
+     "sig": "button.gaze",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.183964187460276
+    },
+    {
+     "sig": "button.rest",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.780556365818757
+    },
+    {
+     "sig": "button.species",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.941527075874404
+    }
+   ],
+   "controls": [
+    {
+     "sig": "button.leave",
+     "w": 76.359375,
+     "h": 46
+    },
+    {
+     "sig": "button.garden",
+     "w": 80,
+     "h": 46
+    },
+    {
+     "sig": "button.waves",
+     "w": 107,
+     "h": 46
+    },
+    {
+     "sig": "button.upstairs",
+     "w": 89,
+     "h": 46
+    },
+    {
+     "sig": "button.walk",
+     "w": 75.359375,
+     "h": 46
+    },
+    {
+     "sig": "select.quality",
+     "w": 68,
+     "h": 46
+    },
+    {
+     "sig": "button.sound",
+     "w": 75,
+     "h": 46
+    },
+    {
+     "sig": "button.pause-reef",
+     "w": 61,
+     "h": 46
+    },
+    {
+     "sig": "button[Turn left]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk forward]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk backward]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn right]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button.gaze",
+     "w": 86,
+     "h": 44
+    },
+    {
+     "sig": "button.rest",
+     "w": 93,
+     "h": 46
+    },
+    {
+     "sig": "button.species",
+     "w": 85,
+     "h": 46
+    },
+    {
+     "sig": "button.hud",
+     "w": 46,
+     "h": 46
+    },
+    {
+     "sig": "button.compass",
+     "w": 96,
+     "h": 96
+    }
+   ],
+   "axe": [],
+   "pictures": {
+    "arriving": {
+     "dark": 0.0145029296875,
+     "glare": 0.0000185546875
+    },
+    "up": {
+     "dark": 0.0261904296875,
+     "glare": 0.000033203125
+    }
+   },
+   "errors": []
+  },
+  "kb": 0,
+  "cost": {
+   "draws": 36,
+   "corners": 858208,
+   "frame": 13.545454545454545,
+   "ms": 149,
+   "error": 0
+  },
+  "errors": []
+ },
+ {
+  "name": "garden",
+  "phone": {
+   "kb": 0,
+   "words": [
+    {
+     "sig": "button.leave",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 7.3909423872282085
+    },
+    {
+     "sig": "button.aquarium",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.004817439321755
+    },
+    {
+     "sig": "button.waves",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.227869018304137
+    },
+    {
+     "sig": "button.walk",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 7.60546550771214
+    },
+    {
+     "sig": "button.sound",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.113458966757733
+    },
+    {
+     "sig": "button.pause-reef",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 8.74143671060095
+    },
+    {
+     "sig": "span.collection",
+     "px": 15,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 3.8222290038406124
+    },
+    {
+     "sig": "strong",
+     "px": 22,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 4.977346548552334
+    },
+    {
+     "sig": "div.caption",
+     "px": 14,
+     "weight": 400,
+     "mono": false,
+     "ink": [
+      227,
+      232,
+      240
+     ],
+     "ratio": 5.956456741342246
+    },
+    {
+     "sig": "button.gaze",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 14.969752735263896
+    },
+    {
+     "sig": "button.species",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 14.468484051838555
+    }
+   ],
+   "controls": [
+    {
+     "sig": "button.leave",
+     "w": 64.359375,
+     "h": 44
+    },
+    {
+     "sig": "button.aquarium",
+     "w": 94.203125,
+     "h": 44
+    },
+    {
+     "sig": "button.waves",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button.walk",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "select.quality",
+     "w": 94.203125,
+     "h": 44
+    },
+    {
+     "sig": "button.sound",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button.pause-reef",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn left]",
+     "w": 59.78125,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk forward]",
+     "w": 59.796875,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk backward]",
+     "w": 59.78125,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn right]",
+     "w": 59.796875,
+     "h": 44
+    },
+    {
+     "sig": "button.gaze",
+     "w": 98.84375,
+     "h": 44
+    },
+    {
+     "sig": "button.species",
+     "w": 340,
+     "h": 44
+    },
+    {
+     "sig": "button.hud",
+     "w": 46,
+     "h": 46
+    },
+    {
+     "sig": "button.compass",
+     "w": 76,
+     "h": 76
+    }
+   ],
+   "axe": [],
+   "pictures": {
+    "arriving": {
+     "dark": 0,
+     "glare": 0.0008702791461412151
+    },
+    "up": {
+     "dark": 0,
+     "glare": 0.0008472906403940887
+    }
+   },
+   "cost": {
+    "draws": 113,
+    "corners": 1152147,
+    "frame": 17.454545454545453,
+    "ms": 191,
+    "error": 0
+   },
+   "errors": []
+  },
+  "desktop": {
+   "kb": 0,
+   "words": [
+    {
+     "sig": "button.leave",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 6.940014853238903
+    },
+    {
+     "sig": "button.aquarium",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 11.379353613162774
+    },
+    {
+     "sig": "button.waves",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 8.75730698820934
+    },
+    {
+     "sig": "button.upstairs",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 9.940388866756814
+    },
+    {
+     "sig": "button.walk",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 7.0738350075511605
+    },
+    {
+     "sig": "button.sound",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 11.608574662825223
+    },
+    {
+     "sig": "button.pause-reef",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 8.790573265463063
+    },
+    {
+     "sig": "span.collection",
+     "px": 15,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 5.357885837415769
+    },
+    {
+     "sig": "strong",
+     "px": 29.44,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 11.25194489876726
+    },
+    {
+     "sig": "div.caption",
+     "px": 14,
+     "weight": 400,
+     "mono": false,
+     "ink": [
+      227,
+      232,
+      240
+     ],
+     "ratio": 9.792420595812356
+    },
+    {
+     "sig": "button.gaze",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 15.677954230909448
+    },
+    {
+     "sig": "button.species",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 14.987204960071425
+    }
+   ],
+   "controls": [
+    {
+     "sig": "button.leave",
+     "w": 76.359375,
+     "h": 46
+    },
+    {
+     "sig": "button.aquarium",
+     "w": 99,
+     "h": 46
+    },
+    {
+     "sig": "button.waves",
+     "w": 107,
+     "h": 46
+    },
+    {
+     "sig": "button.upstairs",
+     "w": 89,
+     "h": 46
+    },
+    {
+     "sig": "button.walk",
+     "w": 75.359375,
+     "h": 46
+    },
+    {
+     "sig": "select.quality",
+     "w": 68,
+     "h": 46
+    },
+    {
+     "sig": "button.sound",
+     "w": 75,
+     "h": 46
+    },
+    {
+     "sig": "button.pause-reef",
+     "w": 61,
+     "h": 46
+    },
+    {
+     "sig": "button[Turn left]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk forward]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk backward]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn right]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button.gaze",
+     "w": 86,
+     "h": 44
+    },
+    {
+     "sig": "button.species",
+     "w": 85,
+     "h": 46
+    },
+    {
+     "sig": "button.hud",
+     "w": 46,
+     "h": 46
+    },
+    {
+     "sig": "button.compass",
+     "w": 96,
+     "h": 96
+    }
+   ],
+   "axe": [],
+   "pictures": {
+    "arriving": {
+     "dark": 0,
+     "glare": 0.0001337890625
+    },
+    "up": {
+     "dark": 0,
+     "glare": 0.0013095703125
+    }
+   },
+   "errors": []
+  },
+  "kb": 0,
+  "cost": {
+   "draws": 113,
+   "corners": 1152147,
+   "frame": 17.454545454545453,
+   "ms": 191,
+   "error": 0
+  },
+  "errors": []
+ },
+ {
+  "name": "sorting",
+  "phone": {
+   "kb": 0,
+   "words": [
+    {
+     "sig": "button.leave",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.00021143041184
+    },
+    {
+     "sig": "button.aquarium",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.73816374261391
+    },
+    {
+     "sig": "button.garden",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.982513375517314
+    },
+    {
+     "sig": "button.walk",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 12.885120498189448
+    },
+    {
+     "sig": "button.sound",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.691391834618447
+    },
+    {
+     "sig": "button.pause-reef",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.996196433334152
+    },
+    {
+     "sig": "span.collection",
+     "px": 15,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 10.475824890366683
+    },
+    {
+     "sig": "strong",
+     "px": 32,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 15.52709713293595
+    },
+    {
+     "sig": "div.caption",
+     "px": 14,
+     "weight": 400,
+     "mono": false,
+     "ink": [
+      227,
+      232,
+      240
+     ],
+     "ratio": 14.925655302042063
+    },
+    {
+     "sig": "button.gaze",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.039846460600582
+    },
+    {
+     "sig": "button.observe",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.902839646919077
+    }
+   ],
+   "controls": [
+    {
+     "sig": "button.leave",
+     "w": 64.359375,
+     "h": 44
+    },
+    {
+     "sig": "button.aquarium",
+     "w": 94.203125,
+     "h": 44
+    },
+    {
+     "sig": "button.garden",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button.walk",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "select.quality",
+     "w": 94.203125,
+     "h": 44
+    },
+    {
+     "sig": "button.sound",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button.pause-reef",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn left]",
+     "w": 59.78125,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk forward]",
+     "w": 59.796875,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk backward]",
+     "w": 59.78125,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn right]",
+     "w": 59.796875,
+     "h": 44
+    },
+    {
+     "sig": "button.gaze",
+     "w": 98.84375,
+     "h": 44
+    },
+    {
+     "sig": "button.observe",
+     "w": 340,
+     "h": 44
+    },
+    {
+     "sig": "button.hud",
+     "w": 46,
+     "h": 46
+    },
+    {
+     "sig": "button.compass",
+     "w": 76,
+     "h": 76
+    }
+   ],
+   "axe": [],
+   "pictures": {
+    "arriving": {
+     "dark": 0,
+     "glare": 0.000013136288998357964
+    },
+    "up": {
+     "dark": 0,
+     "glare": 0.000036124794745484404
+    }
+   },
+   "cost": {
+    "draws": 17,
+    "corners": 170181,
+    "frame": 9.818181818181818,
+    "ms": 107,
+    "error": 0
+   },
+   "errors": []
+  },
+  "desktop": {
+   "kb": 0,
+   "words": [
+    {
+     "sig": "button.leave",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.72051031934363
+    },
+    {
+     "sig": "span.museum-name",
+     "px": 22,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 15.700865221945033
+    },
+    {
+     "sig": "button.aquarium",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.84015966906252
+    },
+    {
+     "sig": "button.garden",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 15.450359532518194
+    },
+    {
+     "sig": "button.waves",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.68381591137104
+    },
+    {
+     "sig": "button.upstairs",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.847418939656208
+    },
+    {
+     "sig": "button.walk",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 12.76931313528319
+    },
+    {
+     "sig": "button.sound",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.687189374127772
+    },
+    {
+     "sig": "button.pause-reef",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.569665493832545
+    },
+    {
+     "sig": "span.collection",
+     "px": 15,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 11.566756606227079
+    },
+    {
+     "sig": "strong",
+     "px": 46.08,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 17.208020733960936
+    },
+    {
+     "sig": "div.caption",
+     "px": 16,
+     "weight": 400,
+     "mono": false,
+     "ink": [
+      227,
+      232,
+      240
+     ],
+     "ratio": 15.292530822155975
+    },
+    {
+     "sig": "button.gaze",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.902839646919077
+    },
+    {
+     "sig": "button.observe",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.02206582863681
+    }
+   ],
+   "controls": [
+    {
+     "sig": "button.leave",
+     "w": 76.359375,
+     "h": 46
+    },
+    {
+     "sig": "button.aquarium",
+     "w": 99,
+     "h": 46
+    },
+    {
+     "sig": "button.garden",
+     "w": 80,
+     "h": 46
+    },
+    {
+     "sig": "button.waves",
+     "w": 107,
+     "h": 46
+    },
+    {
+     "sig": "button.upstairs",
+     "w": 89,
+     "h": 46
+    },
+    {
+     "sig": "button.walk",
+     "w": 75.359375,
+     "h": 46
+    },
+    {
+     "sig": "select.quality",
+     "w": 68,
+     "h": 46
+    },
+    {
+     "sig": "button.sound",
+     "w": 75,
+     "h": 46
+    },
+    {
+     "sig": "button.pause-reef",
+     "w": 61,
+     "h": 46
+    },
+    {
+     "sig": "button[Turn left]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk forward]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk backward]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn right]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button.gaze",
+     "w": 86,
+     "h": 44
+    },
+    {
+     "sig": "button.observe",
+     "w": 115,
+     "h": 46
+    },
+    {
+     "sig": "button.hud",
+     "w": 46,
+     "h": 46
+    },
+    {
+     "sig": "button.compass",
+     "w": 122,
+     "h": 122
+    }
+   ],
+   "axe": [],
+   "pictures": {
+    "arriving": {
+     "dark": 0,
+     "glare": 0.0000869140625
+    },
+    "up": {
+     "dark": 0,
+     "glare": 0.000080078125
+    }
+   },
+   "errors": []
+  },
+  "kb": 0,
+  "cost": {
+   "draws": 17,
+   "corners": 170181,
+   "frame": 9.818181818181818,
+   "ms": 107,
+   "error": 0
+  },
+  "errors": []
+ },
+ {
+  "name": "waves",
+  "phone": {
+   "kb": 0,
+   "words": [
+    {
+     "sig": "button.leave",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 14.701536692959795
+    },
+    {
+     "sig": "button.aquarium",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 14.735980328635444
+    },
+    {
+     "sig": "button.garden",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 15.003078030781914
+    },
+    {
+     "sig": "button.walk",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 10.91904820621718
+    },
+    {
+     "sig": "button.sound",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 13.91793409057353
+    },
+    {
+     "sig": "button.pause-reef",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 13.756716558943053
+    },
+    {
+     "sig": "span.collection",
+     "px": 15,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 4.977820391955888
+    },
+    {
+     "sig": "strong",
+     "px": 22,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 7.233080732959937
+    },
+    {
+     "sig": "div.caption",
+     "px": 14,
+     "weight": 400,
+     "mono": false,
+     "ink": [
+      227,
+      232,
+      240
+     ],
+     "ratio": 8.610153182261907
+    },
+    {
+     "sig": "button.gaze",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.08064767867484
+    },
+    {
+     "sig": "button.rest",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 15.525186929164946
+    },
+    {
+     "sig": "button.begin",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      21,
+      25,
+      37
+     ],
+     "ratio": 12.091112232317109
+    }
+   ],
+   "controls": [
+    {
+     "sig": "button.leave",
+     "w": 64.359375,
+     "h": 44
+    },
+    {
+     "sig": "button.aquarium",
+     "w": 94.203125,
+     "h": 44
+    },
+    {
+     "sig": "button.garden",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button.walk",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "select.quality",
+     "w": 94.203125,
+     "h": 44
+    },
+    {
+     "sig": "button.sound",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button.pause-reef",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn left]",
+     "w": 59.78125,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk forward]",
+     "w": 59.796875,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk backward]",
+     "w": 59.78125,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn right]",
+     "w": 59.796875,
+     "h": 44
+    },
+    {
+     "sig": "button.gaze",
+     "w": 98.84375,
+     "h": 44
+    },
+    {
+     "sig": "button.rest",
+     "w": 163,
+     "h": 44
+    },
+    {
+     "sig": "button.begin",
+     "w": 171,
+     "h": 44
+    },
+    {
+     "sig": "button.hud",
+     "w": 46,
+     "h": 46
+    },
+    {
+     "sig": "button.compass",
+     "w": 76,
+     "h": 76
+    }
+   ],
+   "axe": [],
+   "pictures": {
+    "arriving": {
+     "dark": 0,
+     "glare": 0
+    },
+    "up": {
+     "dark": 0,
+     "glare": 0
+    }
+   },
+   "cost": {
+    "draws": 9,
+    "corners": 27,
+    "frame": 9.909090909090908,
+    "ms": 109,
+    "error": 0
+   },
+   "errors": []
+  },
+  "desktop": {
+   "kb": 0,
+   "words": [
+    {
+     "sig": "button.leave",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 14.178841900680178
+    },
+    {
+     "sig": "button.aquarium",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 14.172279375447971
+    },
+    {
+     "sig": "button.garden",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 13.707034356539975
+    },
+    {
+     "sig": "button.upstairs",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 12.497919153326238
+    },
+    {
+     "sig": "button.walk",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 8.957818885150186
+    },
+    {
+     "sig": "button.sound",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 11.818656645414183
+    },
+    {
+     "sig": "button.pause-reef",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 14.21027963662394
+    },
+    {
+     "sig": "span.collection",
+     "px": 15,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 6.559473186677332
+    },
+    {
+     "sig": "strong",
+     "px": 29.44,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 12.395002809209144
+    },
+    {
+     "sig": "div.caption",
+     "px": 14,
+     "weight": 400,
+     "mono": false,
+     "ink": [
+      227,
+      232,
+      240
+     ],
+     "ratio": 12.056900880566243
+    },
+    {
+     "sig": "button.gaze",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 15.267406982604191
+    },
+    {
+     "sig": "button.rest",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 15.669841777838508
+    },
+    {
+     "sig": "button.begin",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      21,
+      25,
+      37
+     ],
+     "ratio": 12.091112232317109
+    }
+   ],
+   "controls": [
+    {
+     "sig": "button.leave",
+     "w": 76.359375,
+     "h": 46
+    },
+    {
+     "sig": "button.aquarium",
+     "w": 99,
+     "h": 46
+    },
+    {
+     "sig": "button.garden",
+     "w": 80,
+     "h": 46
+    },
+    {
+     "sig": "button.upstairs",
+     "w": 89,
+     "h": 46
+    },
+    {
+     "sig": "button.walk",
+     "w": 75.359375,
+     "h": 46
+    },
+    {
+     "sig": "select.quality",
+     "w": 68,
+     "h": 46
+    },
+    {
+     "sig": "button.sound",
+     "w": 75,
+     "h": 46
+    },
+    {
+     "sig": "button.pause-reef",
+     "w": 61,
+     "h": 46
+    },
+    {
+     "sig": "button[Turn left]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk forward]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk backward]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn right]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button.gaze",
+     "w": 86,
+     "h": 44
+    },
+    {
+     "sig": "button.rest",
+     "w": 93,
+     "h": 46
+    },
+    {
+     "sig": "button.begin",
+     "w": 155,
+     "h": 46
+    },
+    {
+     "sig": "button.hud",
+     "w": 46,
+     "h": 46
+    },
+    {
+     "sig": "button.compass",
+     "w": 96,
+     "h": 96
+    }
+   ],
+   "axe": [],
+   "pictures": {
+    "arriving": {
+     "dark": 0,
+     "glare": 0
+    },
+    "up": {
+     "dark": 0,
+     "glare": 0
+    }
+   },
+   "errors": []
+  },
+  "kb": 0,
+  "cost": {
+   "draws": 9,
+   "corners": 27,
+   "frame": 9.909090909090908,
+   "ms": 109,
+   "error": 0
+  },
+  "errors": []
+ },
+ {
+  "name": "gallery",
+  "phone": {
+   "kb": 6,
+   "words": [
+    {
+     "sig": "button.leave",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 8.792880320581046
+    },
+    {
+     "sig": "button.aquarium",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.37978642266122
+    },
+    {
+     "sig": "button.garden",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.67921238918846
+    },
+    {
+     "sig": "button.walk",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 12.233825306840142
+    },
+    {
+     "sig": "button.sound",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 13.801195137107948
+    },
+    {
+     "sig": "button.pause-reef",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 11.997800518260622
+    },
+    {
+     "sig": "span.collection",
+     "px": 15,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 2.981074273464446
+    },
+    {
+     "sig": "strong",
+     "px": 22,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 4.927179237253212
+    },
+    {
+     "sig": "div.caption",
+     "px": 14,
+     "weight": 400,
+     "mono": false,
+     "ink": [
+      227,
+      232,
+      240
+     ],
+     "ratio": 8.149313345136378
+    },
+    {
+     "sig": "button.gaze",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.865110932690946
+    }
+   ],
+   "controls": [
+    {
+     "sig": "button.leave",
+     "w": 64.359375,
+     "h": 44
+    },
+    {
+     "sig": "button.aquarium",
+     "w": 94.203125,
+     "h": 44
+    },
+    {
+     "sig": "button.garden",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button.walk",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "select.quality",
+     "w": 94.203125,
+     "h": 44
+    },
+    {
+     "sig": "button.sound",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button.pause-reef",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn left]",
+     "w": 59.78125,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk forward]",
+     "w": 59.796875,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk backward]",
+     "w": 59.78125,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn right]",
+     "w": 59.796875,
+     "h": 44
+    },
+    {
+     "sig": "button.gaze",
+     "w": 98.84375,
+     "h": 44
+    },
+    {
+     "sig": "button.hud",
+     "w": 46,
+     "h": 46
+    },
+    {
+     "sig": "button.compass",
+     "w": 76,
+     "h": 76
+    }
+   ],
+   "axe": [],
+   "pictures": {
+    "arriving": {
+     "dark": 0,
+     "glare": 0.00008210180623973728
+    },
+    "up": {
+     "dark": 0,
+     "glare": 0.0001083743842364532
+    }
+   },
+   "cost": {
+    "draws": 37,
+    "corners": 150406,
+    "frame": 10.272727272727273,
+    "ms": 112,
+    "error": 0
+   },
+   "errors": []
+  },
+  "desktop": {
+   "kb": 6,
+   "words": [
+    {
+     "sig": "button.leave",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 13.02812522890909
+    },
+    {
+     "sig": "button.aquarium",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 10.633567279072418
+    },
+    {
+     "sig": "button.garden",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 9.231608455232834
+    },
+    {
+     "sig": "button.waves",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.365042810332262
+    },
+    {
+     "sig": "button.walk",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 12.610287973075907
+    },
+    {
+     "sig": "button.sound",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 14.30915521944425
+    },
+    {
+     "sig": "button.pause-reef",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 15.200122328961726
+    },
+    {
+     "sig": "span.collection",
+     "px": 15,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 11.638413513909327
+    },
+    {
+     "sig": "strong",
+     "px": 29.44,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 16.29145841590415
+    },
+    {
+     "sig": "div.caption",
+     "px": 14,
+     "weight": 400,
+     "mono": false,
+     "ink": [
+      227,
+      232,
+      240
+     ],
+     "ratio": 7.113719339998971
+    },
+    {
+     "sig": "button.gaze",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.466608155936882
+    }
+   ],
+   "controls": [
+    {
+     "sig": "button.leave",
+     "w": 76.359375,
+     "h": 46
+    },
+    {
+     "sig": "button.aquarium",
+     "w": 99,
+     "h": 46
+    },
+    {
+     "sig": "button.garden",
+     "w": 80,
+     "h": 46
+    },
+    {
+     "sig": "button.waves",
+     "w": 107,
+     "h": 46
+    },
+    {
+     "sig": "button.walk",
+     "w": 75.359375,
+     "h": 46
+    },
+    {
+     "sig": "select.quality",
+     "w": 68,
+     "h": 46
+    },
+    {
+     "sig": "button.sound",
+     "w": 75,
+     "h": 46
+    },
+    {
+     "sig": "button.pause-reef",
+     "w": 61,
+     "h": 46
+    },
+    {
+     "sig": "button[Turn left]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk forward]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk backward]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn right]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button.gaze",
+     "w": 86,
+     "h": 44
+    },
+    {
+     "sig": "button.hud",
+     "w": 46,
+     "h": 46
+    },
+    {
+     "sig": "button.compass",
+     "w": 96,
+     "h": 96
+    }
+   ],
+   "axe": [],
+   "pictures": {
+    "arriving": {
+     "dark": 0,
+     "glare": 0.0000087890625
+    },
+    "up": {
+     "dark": 0,
+     "glare": 0.0000087890625
+    }
+   },
+   "errors": []
+  },
+  "kb": 6,
+  "cost": {
+   "draws": 37,
+   "corners": 150406,
+   "frame": 10.272727272727273,
+   "ms": 112,
+   "error": 0
+  },
+  "errors": []
+ },
+ {
+  "name": "planetarium",
+  "phone": {
+   "kb": 99,
+   "words": [
+    {
+     "sig": "button.leave",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.0134499565304
+    },
+    {
+     "sig": "button.aquarium",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.56561955600965
+    },
+    {
+     "sig": "button.garden",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.32943359689081
+    },
+    {
+     "sig": "button.walk",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 13.313665275929704
+    },
+    {
+     "sig": "button.sound",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.441398196314605
+    },
+    {
+     "sig": "button.pause-reef",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.48590429611885
+    },
+    {
+     "sig": "span.collection",
+     "px": 15,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 13.21499782638677
+    },
+    {
+     "sig": "strong",
+     "px": 22,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 18.03673103077436
+    },
+    {
+     "sig": "div.caption",
+     "px": 14,
+     "weight": 400,
+     "mono": false,
+     "ink": [
+      227,
+      232,
+      240
+     ],
+     "ratio": 12.39100745409
+    },
+    {
+     "sig": "button.gaze",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.37306949653389
+    },
+    {
+     "sig": "a",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.389487757014408
+    },
+    {
+     "sig": "button.species",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.40993862177143
+    },
+    {
+     "sig": "button.begin",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      21,
+      25,
+      37
+     ],
+     "ratio": 12.091112232317109
+    },
+    {
+     "sig": "button.sail",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.26197765345821
+    },
+    {
+     "sig": "button.feed",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.809366133808155
+    }
+   ],
+   "controls": [
+    {
+     "sig": "button.leave",
+     "w": 64.359375,
+     "h": 44
+    },
+    {
+     "sig": "button.aquarium",
+     "w": 94.203125,
+     "h": 44
+    },
+    {
+     "sig": "button.garden",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button.walk",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "select.quality",
+     "w": 94.203125,
+     "h": 44
+    },
+    {
+     "sig": "button.sound",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button.pause-reef",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn left]",
+     "w": 59.78125,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk forward]",
+     "w": 59.796875,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk backward]",
+     "w": 59.78125,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn right]",
+     "w": 59.796875,
+     "h": 44
+    },
+    {
+     "sig": "button.gaze",
+     "w": 98.84375,
+     "h": 44
+    },
+    {
+     "sig": "a",
+     "w": 66.796875,
+     "h": 44
+    },
+    {
+     "sig": "button.species",
+     "w": 59.796875,
+     "h": 44
+    },
+    {
+     "sig": "button.begin",
+     "w": 62.8125,
+     "h": 44
+    },
+    {
+     "sig": "button.sail",
+     "w": 55.796875,
+     "h": 44
+    },
+    {
+     "sig": "button.feed",
+     "w": 70.796875,
+     "h": 44
+    },
+    {
+     "sig": "button.hud",
+     "w": 46,
+     "h": 46
+    },
+    {
+     "sig": "button.compass",
+     "w": 76,
+     "h": 76
+    }
+   ],
+   "axe": [],
+   "pictures": {
+    "arriving": {
+     "dark": 0,
+     "glare": 0.000052545155993431855
+    },
+    "up": {
+     "dark": 0,
+     "glare": 0.00004926108374384237
+    }
+   },
+   "cost": {
+    "draws": 12,
+    "corners": 42164,
+    "frame": 2.9565217391304346,
+    "ms": 33,
+    "error": 0
+   },
+   "errors": []
+  },
+  "desktop": {
+   "kb": 99,
+   "words": [
+    {
+     "sig": "button.leave",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.24136072258747
+    },
+    {
+     "sig": "button.aquarium",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.14192713567055
+    },
+    {
+     "sig": "button.garden",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.405421733254993
+    },
+    {
+     "sig": "button.waves",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.273223831130487
+    },
+    {
+     "sig": "button.walk",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 13.297886484293002
+    },
+    {
+     "sig": "button.sound",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.529642405472845
+    },
+    {
+     "sig": "button.pause-reef",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.125972801283567
+    },
+    {
+     "sig": "span.collection",
+     "px": 15,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 13.032957188487089
+    },
+    {
+     "sig": "strong",
+     "px": 29.44,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 17.99074779740742
+    },
+    {
+     "sig": "div.caption",
+     "px": 14,
+     "weight": 400,
+     "mono": false,
+     "ink": [
+      227,
+      232,
+      240
+     ],
+     "ratio": 15.744187801315705
+    },
+    {
+     "sig": "button.gaze",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.998823020421586
+    },
+    {
+     "sig": "a",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.914238022308634
+    },
+    {
+     "sig": "button.species",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.747020203029237
+    },
+    {
+     "sig": "button.begin",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      21,
+      25,
+      37
+     ],
+     "ratio": 12.091112232317109
+    },
+    {
+     "sig": "button.sail",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.27818651466024
+    },
+    {
+     "sig": "button.feed",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.53087928263916
+    }
+   ],
+   "controls": [
+    {
+     "sig": "button.leave",
+     "w": 76.359375,
+     "h": 46
+    },
+    {
+     "sig": "button.aquarium",
+     "w": 99,
+     "h": 46
+    },
+    {
+     "sig": "button.garden",
+     "w": 80,
+     "h": 46
+    },
+    {
+     "sig": "button.waves",
+     "w": 107,
+     "h": 46
+    },
+    {
+     "sig": "button.walk",
+     "w": 96.359375,
+     "h": 46
+    },
+    {
+     "sig": "select.quality",
+     "w": 68,
+     "h": 46
+    },
+    {
+     "sig": "button.sound",
+     "w": 75,
+     "h": 46
+    },
+    {
+     "sig": "button.pause-reef",
+     "w": 61,
+     "h": 46
+    },
+    {
+     "sig": "button[Turn left]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk forward]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk backward]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn right]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button.gaze",
+     "w": 86,
+     "h": 44
+    },
+    {
+     "sig": "a",
+     "w": 111,
+     "h": 46
+    },
+    {
+     "sig": "button.species",
+     "w": 96,
+     "h": 46
+    },
+    {
+     "sig": "button.begin",
+     "w": 82,
+     "h": 46
+    },
+    {
+     "sig": "button.sail",
+     "w": 111,
+     "h": 46
+    },
+    {
+     "sig": "button.feed",
+     "w": 141,
+     "h": 46
+    },
+    {
+     "sig": "button.hud",
+     "w": 46,
+     "h": 46
+    },
+    {
+     "sig": "button.compass",
+     "w": 96,
+     "h": 96
+    }
+   ],
+   "axe": [],
+   "pictures": {
+    "arriving": {
+     "dark": 0.0000625,
+     "glare": 0.0000029296875
+    },
+    "up": {
+     "dark": 0.000044921875,
+     "glare": 0.0000048828125
+    }
+   },
+   "errors": []
+  },
+  "kb": 99,
+  "cost": {
+   "draws": 12,
+   "corners": 42164,
+   "frame": 2.9565217391304346,
+   "ms": 33,
+   "error": 0
+  },
+  "errors": []
+ },
+ {
+  "name": "mirrors",
+  "phone": {
+   "kb": 13,
+   "words": [
+    {
+     "sig": "button.leave",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 14.997349139145602
+    },
+    {
+     "sig": "button.aquarium",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 14.214757448435774
+    },
+    {
+     "sig": "button.garden",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 14.532678954323538
+    },
+    {
+     "sig": "button.walk",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 11.443787206512278
+    },
+    {
+     "sig": "button.sound",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 13.847434831058296
+    },
+    {
+     "sig": "button.pause-reef",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.579520187314635
+    },
+    {
+     "sig": "span.collection",
+     "px": 15,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 7.912356876191688
+    },
+    {
+     "sig": "strong",
+     "px": 22,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 16.79796665401173
+    },
+    {
+     "sig": "div.caption",
+     "px": 14,
+     "weight": 400,
+     "mono": false,
+     "ink": [
+      227,
+      232,
+      240
+     ],
+     "ratio": 12.303067179072354
+    },
+    {
+     "sig": "button.gaze",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.094262518841248
+    },
+    {
+     "sig": "a",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 15.922991222521414
+    },
+    {
+     "sig": "button.begin",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      21,
+      25,
+      37
+     ],
+     "ratio": 12.091112232317109
+    },
+    {
+     "sig": "button.sail",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.147538517638473
+    }
+   ],
+   "controls": [
+    {
+     "sig": "button.leave",
+     "w": 64.359375,
+     "h": 44
+    },
+    {
+     "sig": "button.aquarium",
+     "w": 94.203125,
+     "h": 44
+    },
+    {
+     "sig": "button.garden",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button.walk",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "select.quality",
+     "w": 94.203125,
+     "h": 44
+    },
+    {
+     "sig": "button.sound",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button.pause-reef",
+     "w": 94.21875,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn left]",
+     "w": 59.78125,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk forward]",
+     "w": 59.796875,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk backward]",
+     "w": 59.78125,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn right]",
+     "w": 59.796875,
+     "h": 44
+    },
+    {
+     "sig": "button.gaze",
+     "w": 98.84375,
+     "h": 44
+    },
+    {
+     "sig": "a",
+     "w": 109.328125,
+     "h": 44
+    },
+    {
+     "sig": "button.begin",
+     "w": 109.328125,
+     "h": 44
+    },
+    {
+     "sig": "button.sail",
+     "w": 109.34375,
+     "h": 44
+    },
+    {
+     "sig": "button.hud",
+     "w": 46,
+     "h": 46
+    },
+    {
+     "sig": "button.compass",
+     "w": 76,
+     "h": 76
+    }
+   ],
+   "axe": [],
+   "pictures": {
+    "arriving": {
+     "dark": 0,
+     "glare": 0.0001083743842364532
+    },
+    "up": {
+     "dark": 0,
+     "glare": 0.00009523809523809524
+    }
+   },
+   "cost": {
+    "draws": 61,
+    "corners": 839478,
+    "frame": 7.809523809523809,
+    "ms": 82,
+    "error": 0
+   },
+   "errors": []
+  },
+  "desktop": {
+   "kb": 13,
+   "words": [
+    {
+     "sig": "button.leave",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.02206582863681
+    },
+    {
+     "sig": "button.aquarium",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 14.832202232363825
+    },
+    {
+     "sig": "button.garden",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 14.759763884183775
+    },
+    {
+     "sig": "button.waves",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 15.731009326667445
+    },
+    {
+     "sig": "button.walk",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 12.960022844564856
+    },
+    {
+     "sig": "button.sound",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 14.019202633327462
+    },
+    {
+     "sig": "button.pause-reef",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 16.965608951321297
+    },
+    {
+     "sig": "span.collection",
+     "px": 15,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      242,
+      210,
+      157
+     ],
+     "ratio": 11.89365305060786
+    },
+    {
+     "sig": "strong",
+     "px": 29.44,
+     "weight": 500,
+     "mono": false,
+     "ink": [
+      255,
+      247,
+      230
+     ],
+     "ratio": 14.677143477422856
+    },
+    {
+     "sig": "div.caption",
+     "px": 14,
+     "weight": 400,
+     "mono": false,
+     "ink": [
+      227,
+      232,
+      240
+     ],
+     "ratio": 15.837357256270897
+    },
+    {
+     "sig": "button.gaze",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 17.293917080889443
+    },
+    {
+     "sig": "a",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 15.49224977112434
+    },
+    {
+     "sig": "button.begin",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      21,
+      25,
+      37
+     ],
+     "ratio": 12.091112232317109
+    },
+    {
+     "sig": "button.sail",
+     "px": 14,
+     "weight": 550,
+     "mono": false,
+     "ink": [
+      255,
+      243,
+      220
+     ],
+     "ratio": 15.327013016973728
+    }
+   ],
+   "controls": [
+    {
+     "sig": "button.leave",
+     "w": 76.359375,
+     "h": 46
+    },
+    {
+     "sig": "button.aquarium",
+     "w": 99,
+     "h": 46
+    },
+    {
+     "sig": "button.garden",
+     "w": 80,
+     "h": 46
+    },
+    {
+     "sig": "button.waves",
+     "w": 107,
+     "h": 46
+    },
+    {
+     "sig": "button.walk",
+     "w": 96.359375,
+     "h": 46
+    },
+    {
+     "sig": "select.quality",
+     "w": 68,
+     "h": 46
+    },
+    {
+     "sig": "button.sound",
+     "w": 75,
+     "h": 46
+    },
+    {
+     "sig": "button.pause-reef",
+     "w": 61,
+     "h": 46
+    },
+    {
+     "sig": "button[Turn left]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk forward]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Walk backward]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button[Turn right]",
+     "w": 54,
+     "h": 44
+    },
+    {
+     "sig": "button.gaze",
+     "w": 86,
+     "h": 44
+    },
+    {
+     "sig": "a",
+     "w": 111,
+     "h": 46
+    },
+    {
+     "sig": "button.begin",
+     "w": 111,
+     "h": 46
+    },
+    {
+     "sig": "button.sail",
+     "w": 131,
+     "h": 46
+    },
+    {
+     "sig": "button.hud",
+     "w": 46,
+     "h": 46
+    },
+    {
+     "sig": "button.compass",
+     "w": 96,
+     "h": 96
+    }
+   ],
+   "axe": [],
+   "pictures": {
+    "arriving": {
+     "dark": 0,
+     "glare": 0.0000712890625
+    },
+    "up": {
+     "dark": 0,
+     "glare": 0.000064453125
+    }
+   },
+   "errors": []
+  },
+  "kb": 13,
+  "cost": {
+   "draws": 61,
+   "corners": 839478,
+   "frame": 7.809523809523809,
+   "ms": 82,
+   "error": 0
+  },
+  "errors": []
+ }
+]

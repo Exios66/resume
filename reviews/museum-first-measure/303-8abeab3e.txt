@@ -1,0 +1,38 @@
+METRIC museum_gaps=16
+METRIC museum_axe_spaces=0
+METRIC museum_target_spaces=0
+METRIC museum_text_spaces=1
+METRIC museum_contrast_spaces=7
+METRIC museum_dark_spaces=1
+METRIC museum_glare_spaces=0
+METRIC museum_heavy_spaces=3
+METRIC museum_dense_spaces=1
+METRIC museum_slow_spaces=3
+METRIC museum_error_spaces=0
+METRIC museum_axe_items=0
+METRIC museum_target_items=0
+METRIC museum_text_items=1
+METRIC museum_contrast_items=15
+METRIC museum_dark_items=1
+METRIC museum_glare_items=0
+METRIC museum_heavy_items=3
+METRIC museum_dense_items=2
+METRIC museum_slow_items=3
+METRIC museum_error_items=0
+METRIC museum_s=126
+INFO museum_text_spaces guided: span.hint 12.9px
+INFO museum_contrast_spaces tide: desktop span.collection 6.20
+INFO museum_contrast_spaces spiral: phone span.collection 3.44
+INFO museum_contrast_spaces lattice: phone span.collection 2.77
+INFO museum_contrast_spaces aquarium: phone button.sound 6.31 and 2 more
+INFO museum_contrast_spaces garden: phone span.collection 3.86 and 4 more
+INFO museum_contrast_spaces waves: phone span.collection 4.98 and 1 more
+INFO museum_contrast_spaces gallery: phone span.collection 2.98 and 1 more
+INFO museum_dark_spaces aquarium: phone up 7.0%
+INFO museum_heavy_spaces hall: 2207 KB
+INFO museum_heavy_spaces orbits: 528 KB
+INFO museum_heavy_spaces grove: 641 KB
+INFO museum_dense_spaces garden: 1163993 corners and 1 more
+INFO museum_slow_spaces hall: 19.1x
+INFO museum_slow_spaces tide: 20.3x
+INFO museum_slow_spaces garden: 17.8x
