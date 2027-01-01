@@ -90,7 +90,7 @@ test("the words in the floor are made of letters that exist, and every stroke st
   assert.equal(ribbon([[0,0],[0,1],[0,1],[1,1]],.05).length,2);
   // A square corner is a mitre: its point lies on the diagonal.
   const [[,outer]] = ribbon([[0,0],[0,1],[1,1]],.05);
-  assert(abs(outer[0]+.05)<1e-9 && abs(outer[1]-1.05)<1e-9 || abs(outer[0]-.05)<1e-9 && abs(outer[1]-.95)<1e-9,String(outer));
+  assert(abs(outer[0]+.05)<1e-9 && abs(outer[1]-1.05)<1e-9,String(outer));
 });
 
 test("the plinths cover the blocks in the hall's mesh, and a visitor cannot walk into them", async () => {
@@ -129,6 +129,7 @@ test("the plinths cover the blocks in the hall's mesh, and a visitor cannot walk
     for (const p of [a,b,c]) assert(p[2]>=0 && p[2]<=.004,"nothing to trip on at "+p);
   }
   assert(over>500);
+  assert.equal(built.rods.length,6*3*4,"four frame rods for each of three grilles in all six bays");
   for (const [from,to] of built.rods) assert(!hallPath(from[0],from[1]) && !hallPath(to[0],to[1]));
 });
 
