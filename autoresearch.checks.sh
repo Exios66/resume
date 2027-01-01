@@ -14,7 +14,7 @@ echo "Lua filter tests"
 "${lua_cmd[@]}" tests/lua/test_charts.lua
 
 echo "Museum architecture tests"
-node --test tests/node/architecture.test.cjs
+node --test tests/node/architecture.test.cjs tests/node/entrance.test.cjs
 
 echo "Node tests"
 node --test tests/node/theme.test.cjs tests/node/icons.test.cjs tests/node/emergence.test.cjs tests/node/waves.test.cjs tests/node/upstairs.test.cjs tests/node/firmament.test.cjs tests/node/guestbook.test.cjs tests/node/preview.test.cjs

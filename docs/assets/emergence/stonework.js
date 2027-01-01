@@ -1,4 +1,4 @@
-import{surfaces as d}from"./surfaces.js?v=76a735b4b6";import{library as c,librarySource as f}from"./materials.js?v=6151c128ef";import*as t from"./portico.js?v=6659cbb3dc";const e=a=>"("+Number(a).toFixed(4)+")",r=(...a)=>"("+a.map(i=>"m=="+i).join(" || ")+")",w=Object.keys(c),l=t.rightGrille,{pavement_:o,steps:n,door:p,podium:h,words:v}=t,s=[72,36].map(a=>o.side*Math.sin(a*Math.PI/180)/2);export const stonework=`
+import{surfaces as d}from"./surfaces.js?v=76a735b4b6";import{library as c,librarySource as f}from"./materials.js?v=618d702723";import*as t from"./portico.js?v=2a057acfa5";const e=a=>"("+Number(a).toFixed(4)+")",r=(...a)=>"("+a.map(i=>"m=="+i).join(" || ")+")",w=Object.keys(c),l=t.rightGrille,{pavement_:o,steps:n,door:p,podium:h,words:v}=t,s=[72,36].map(a=>o.side*Math.sin(a*Math.PI/180)/2);export const stonework=`
 #define SMOOTH_GRAIN
 #define hall -1
 // The register's number for each kind of corner, or -1 for what grows, burns or flows.
@@ -126,16 +126,6 @@ Place placed(int m, vec3 world, vec3 n, float along, float sunk, float wide) {
   // Green marble is dark under a night sky.
   if (at.id==VERDE) at.tone*=.66;
   return at;
-}
-
-// Close to, travertine shows its beds: pale and dark bands a hand's breadth apart, and along them the rows of small holes that
-// water left. p lies in the block, with the beds level.
-vec3 bedded(vec3 base, vec2 p, float wide) {
-  float near=1.-smoothstep(.004,.016,wide), sway=sin(p.x*2.1+sin(p.x*.83)*2.)*.018, bed=soft(vec2(p.x*.45,(p.y+sway)*19.));
-  base*=1.-.15*bed*(1.-.5*smoothstep(.02,.06,wide));
-  if (near<=0.) return base;
-  float hole=soft(vec2(p.x*46.,(p.y+sway)*150.));
-  return base*(1.-near*(.05*soft(vec2(p.x*1.7,(p.y+sway)*73.))+.22*smoothstep(.55,.95,hole)*smoothstep(.45,.8,bed)));
 }
 
 // What stands round a polished thing at night: the lit court below, the glow at the horizon and the dark above.
