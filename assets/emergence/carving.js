@@ -36,21 +36,21 @@ export const entries = [
   ["THE DOORS",["This maze was grown, not drawn. Each cell backs","its neighbours and holds back those a little","farther off. The screens follow from that rule."]]
 ];
 export function engraved() {
-  const wide = 960, high = Math.round(wide*sign.tall/sign.wide), { canvas, pen } = sheet(wide,high), left = 84;
+  const wide = 960, high = Math.round(wide*sign.tall/sign.wide), { canvas, pen } = sheet(wide,high), left = 76;
   pen.strokeStyle = "#fff"; pen.lineWidth = 4;
   pen.strokeRect(30,30,wide-60,high-60);
-  let y = 118;
+  let y = 122;
   entries.forEach(([title,...parts],k) => {
-    if (k) { pen.fillRect(left,y-20,wide-2*left,2.5); y += 54; }
-    pen.font = "600 31px "+plain;
+    if (k) { pen.fillRect(left,y-22,wide-2*left,2.5); y += 56; }
+    pen.font = "600 35px "+plain;
     let x = left;
     for (const c of title) { pen.fillText(c,x,y); x += pen.measureText(c).width+6; }
-    y += 52;
+    y += 58;
     parts.forEach((lines,part) => {
       const sum = part===1;
-      pen.font = (sum ? "italic 500 42px " : "500 36px ")+serif;
+      pen.font = (sum ? "italic 600 46px " : "500 38px ")+serif;
       if (sum) y += 8;
-      for (const line of lines) { pen.fillText(line,sum ? left+60 : left,y); y += sum ? 54 : 46; }
+      for (const line of lines) { pen.fillText(line,sum ? left+60 : left,y); y += sum ? 60 : 51; }
       if (sum) y += 6;
     });
     y += 20;

@@ -43,9 +43,9 @@ float arris(float d, float w) { return 1.-smoothstep(0.,w,d); }
 void ashlar(inout Place at, float along, float z, float wide) {
   float row=(z-.05)/.535, course=floor(row), block=along/1.18+.5*mod(course,2.), up=(fract(row)-.5)*.535, over=(fract(block)-.5)*1.18;
   float own=hash(vec2(floor(block),course)), high=.2675-abs(up), side=.59-abs(over), near=1.-smoothstep(.010,.030,wide);
-  at.joint=max(ruled(high,.007,wide),ruled(side,.006,wide));
+  at.joint=max(ruled(high,.0045,wide),ruled(side,.004,wide));
   at.tone*=.88+.20*own;
-  at.lean=vec2(sign(over)*arris(side-.006,.020),sign(up)*arris(high-.007,.020))*near;
+  at.lean=vec2(sign(over)*arris(side-.004,.022),sign(up)*arris(high-.0045,.022))*near;
   at.p+=vec2(own*7.3,course*.37+own*3.1);
 }
 // A column is a stack of drums, each turned from a block of its own.
@@ -120,7 +120,7 @@ void border(inout Place at, vec2 p, float wide) {
 void rhomb(inout Place at, int m, float sunk, float wide) {
   bool thin=(m&1)==1;
   at.cut=(m-${plan.tiles})/2;
-  at.line=ruled(sunk*(thin ? ${n(inner[1])} : ${n(inner[0])}),.006,wide);
+  at.line=ruled(sunk*(thin ? ${n(inner[1])} : ${n(inner[0])}),.0038,wide);
 }
 Place placed(int m, vec3 world, vec3 n, float along, float sunk, float wide) {
   bool level=abs(n.z)>.7;
@@ -135,6 +135,15 @@ Place placed(int m, vec3 world, vec3 n, float along, float sunk, float wide) {
   return at;
 }
 
+// Close to, travertine shows its beds: pale and dark bands a hand's breadth apart, and along them the rows of small holes that
+// water left. p lies in the block, with the beds level.
+vec3 bedded(vec3 base, vec2 p, float wide) {
+  float near=1.-smoothstep(.004,.016,wide), sway=noise(p*vec2(.9,1.6))*.10, bed=noise(vec2(p.x*.45,(p.y+sway)*19.)), fine=noise(vec2(p.x*1.7,(p.y+sway)*73.));
+  base*=1.-.15*smoothstep(.35,.85,bed)*(1.-.5*smoothstep(.02,.06,wide))-.06*near*fine;
+  float hole=noise(vec2(p.x*46.,(p.y+sway)*150.))*.6+noise(vec2(p.x*120.,p.y*260.))*.4;
+  return base*(1.-.24*near*smoothstep(.60,.78,hole)*smoothstep(.50,.72,bed));
+}
+
 // What stands round a polished thing at night: the lit court below, the glow at the horizon and the dark above.
 vec3 mirrored(vec3 way, vec3 light, vec3 low) {
   float up=way.z, flash=exp(-pow(abs(up+.10)*3.2,2.))*.85+.30*(1.-smoothstep(-.7,.15,up))+.10*max(0.,up);
@@ -142,7 +151,7 @@ vec3 mirrored(vec3 way, vec3 light, vec3 low) {
 }
 vec3 metal(vec3 tone, vec3 view, vec3 n, vec3 from, vec3 light, vec3 low, vec2 sheen) {
   vec3 way=reflect(view,n);
-  float e=max(light.r,max(light.g,light.b)), rim=pow(1.-min(1.,abs(dot(view,n))),4.);
+  float e=min(1.1,max(light.r,max(light.g,light.b))), rim=pow(1.-min(1.,abs(dot(view,n))),4.);
   return tone*mirrored(way,light,low)+mix(tone,vec3(1.),.35)*e*(rim*.45+pow(max(0.,dot(way,from)),sheen.x)*sheen.y*1.4);
 }
 // Stone keeps its own colour, and its polish lays a little of the surroundings over it.

@@ -479,9 +479,12 @@ export function finishPass(gl,scene) {
   uniform float lift, pools, top;
   uniform vec4 eye;
   uniform float stature;
-  float far(vec2 uv) { return .1/(2.002-2.*textureLod(depths,uv,0.).r); }
+  // A pass at half size looks exactly between two of the depth's texels, where rounding would pick one or the other
+  // row by row. A quarter of a texel settles it, and a point is then placed where its depth was measured.
+  vec2 texelAt(vec2 uv) { vec2 size=vec2(textureSize(depths,0)); return (floor(uv*size+.25)+.5)/size; }
+  float far(vec2 uv) { return .1/(2.002-2.*textureLod(depths,texelAt(uv),0.).r); }
   vec3 point(vec2 uv, float z) { return vec3(((uv*2.-1.)-vec2(0.,lift))*z/scale,z); }
-  vec3 at(vec2 uv) { return point(uv,far(uv)); }
+  vec3 at(vec2 uv) { return point(texelAt(uv),far(uv)); }
   float grain(vec2 p) { return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }
   // 1 on the polished floor, 2 on open water (whose bed is what the depth holds), 0 elsewhere.
   float floorAt(vec2 uv, float z, out float level) {
@@ -526,9 +529,8 @@ export function finishPass(gl,scene) {
     // Red holds the light that is left, green and blue the distance, for the pass that smooths it.
     contact:head+lens+`void main(){
       vec2 uv=gl_FragCoord.xy*texel;
-      float z=far(uv);
-      vec3 p=point(uv,z);
-      float light=1.;
+      vec3 p=at(uv);
+      float z=p.z, light=1.;
       if (z<14. && !(pools>0. && p.y<-1.88)) {
         // Take each slope from the nearer neighbour, so an edge does not bend the face beside it.
         vec2 dx=vec2(texel.x,0.), dy=vec2(0.,texel.y);

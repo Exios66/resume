@@ -176,7 +176,7 @@ function portico(kit) {
     block([x-.46,wall-.16,podium],[x+.46,wall,ceiling-1.0],stone,.6,"wes");
     block([x-.60,wall-.26,podium],[x+.60,wall,podium+.15],verde,.6,"west");
     carried([[x-.46,wall],[x-.46,wall-.16],[x+.46,wall-.16],[x+.46,wall]],[[.10,podium+.15],[.10,podium+.24],[.06,podium+.28],[.06,podium+.33],[.02,podium+.38],[0,podium+.42]],stone,false,.6);
-    net([[[x-.46,wall-.17,ceiling-1.05],[x+.46,wall-.17,ceiling-1.05]],[[x-.70,wall-.34,ceiling],[x+.70,wall-.34,ceiling]]],stone,() => [0,-.96,-.2]);
+    carried([[x-.46,wall],[x-.46,wall-.16],[x+.46,wall-.16],[x+.46,wall]],[[0,ceiling-1.12],[.035,ceiling-1.10],[.045,ceiling-1.07],[.035,ceiling-1.04],[0,ceiling-1.02],[0,ceiling-.62],[.03,ceiling-.60],[.03,ceiling-.56],[.01,ceiling-.54],[.025,ceiling-.42],[.06,ceiling-.31],[.12,ceiling-.22],[.14,ceiling-.20],[.14,ceiling-.15],[.20,ceiling-.13],[.20,ceiling]],stone,false,.6);
   }
   carried([[-half,wall],[-half,front],[half,front],[half,wall]],crowned(ceiling,high),stone,false,.7);
   slab([-half,front,ceiling],[2*half,0,0],[0,.95,0],[0,0,-1],stone,.6);
@@ -388,7 +388,7 @@ function posted({ carried, slab, turned, bar, ball }) {
       if (u) bar(Array.from({ length:9 },(_,i) => { const t = i/8; return [x+u*t,y,3.02-.16*sin(PI*t)+.16*t]; }),.024,5,bronze);
       else bar([[x,y,3.1],[x,y,3.60]],.03,5,bronze);
       turned(x+u,y,[[.05,h-.30],[.12,h-.26],[.13,h-.20]],8,bronze);
-      ball(x+u,y,h,.205,lamp,12);
+      ball(x+u,y,h,.205,lamp,20);
       turned(x+u,y,[[.07,h+.19],[.05,h+.24],[0,h+.36]],6,gilt);
     }
   }
@@ -402,7 +402,7 @@ function stairs(kit) {
     const y = foot+k*deep, z = k*rise, n = ceil(2*wide/.7);
     slab([-wide,y,z],[2*wide,0,0],[0,0,rise-.034],[0,-1,0],tread,.7);
     net(edge.map(([o,h]) => Array.from({ length:n+1 },(_,i) => [-wide+2*wide*i/n,y+o,z+rise+h])),tread,j => [[0,-.1,-.99],[0,-.8,-.6],[0,-1,0],[0,-.75,.66],[0,-.2,.98]][j]);
-    slab([-wide,y-.004,z+rise],[2*wide,0,0],[0,(k===count-1 ? .02 : deep)+.004,0],[0,0,1],tread,.7);
+    slab([-wide,y-.004,z+rise],[2*wide,0,0],[0,deep+.004,0],[0,0,1],tread,.7);
   }
   for (const s of [-1,1]) { handrail(kit,s*(wide-.17)); balustrade(kit,s*9.82,stairHead+.72,door.y-.10); }
   for (const s of [-1,1]) {
@@ -419,8 +419,8 @@ function stairs(kit) {
     // Higher up, a tall lamp on a tripod.
     const v = 2.3, w = podium+.56;
     turned(mid,v,[[.58,w],[.58,w+.07],[.55,w+.10],[.46,w+.10]],20,verde);
-    turned(mid,v,[[.46,w],[.46,w+.14],[.30,w+.20],[.20,w+.42],[.12,w+.60],[.09,w+1.30],[.16,w+1.38],[.12,w+1.44],[.46,w+1.74],[.52,w+1.86],[.44,w+1.86],[.30,w+1.80]],14,bronze);
-    turned(mid,v,[[.36,w+1.80],[.32,w+1.96],[.20,w+2.16],[.08,w+2.36],[0,w+2.48]],10,lamp);
+    turned(mid,v,[[.46,w],[.46,w+.14],[.30,w+.20],[.20,w+.42],[.12,w+.60],[.09,w+1.30],[.16,w+1.38],[.12,w+1.44],[.28,w+1.50],[.42,w+1.64],[.50,w+1.78],[.54,w+1.80],[.54,w+1.86],[.48,w+1.86],[.30,w+1.80]],28,bronze);
+    turned(mid,v,[[.36,w+1.80],[.32,w+1.96],[.20,w+2.16],[.08,w+2.36],[0,w+2.48]],20,lamp);
   }
 }
 

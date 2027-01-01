@@ -6,7 +6,7 @@
 // Every corner of the building gets the light of each lamp that it can see, then what the stone round it throws back, and how much
 // of the open sky it has over it. The picture is 512 wide and holds the corners in order, in three parts that each start on a row of
 // their own: their light (red, green and blue, as the square root of a third of it), where most of it comes from (east, north and up,
-// each from -1 to 1 in sixteen steps), and their share of the sky, three corners to a pixel.
+// each from -1 to 1 in six steps, which neighbours smooth over), and their share of the sky, three corners to a pixel.
 // Run it after any change to portico.js. It takes about half a minute on four processors.
 import { Worker, isMainThread, workerData, parentPort } from "node:worker_threads";
 import { writeFileSync } from "node:fs";
@@ -91,8 +91,8 @@ if (isMainThread) {
   for (let i=0;i<n;i++) {
     for (let c=0;c<3;c++) put(i,c,255*sqrt((light[3*i+c]+bounced[3*i+c])/3));
     const way = [0,1,2].map(c => from[3*i+c]), far = hypot(...way) || 1;
-    way.forEach((v,c) => put(rows*wide+i,c,17*Math.round((v/far*.5+.5)*15)));
-    put(2*rows*wide+floor(i/3),i%3,255*sky[i]);
+    way.forEach((v,c) => put(rows*wide+i,c,51*Math.round((v/far*.5+.5)*5)));
+    put(2*rows*wide+floor(i/3),i%3,5*Math.round(51*sky[i]));
   }
   // Each row is stored as its difference from the pixel to the left, which packs best.
   for (let y=0;y<high;y++) { const from = (3*wide+1)*y+1; pixels[from-1] = 1; for (let x=3*wide-1;x>=3;x--) pixels[from+x] -= pixels[from+x-3]; }

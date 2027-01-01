@@ -180,15 +180,17 @@ vec3 burning(vec3 view, vec3 n) {
 vec3 worked(vec3 view, vec3 n, vec3 from, vec3 light, vec3 low, float wide, inout float glow) {
   Place at=placed(m,world,n,along,sunk,wide);
   vec3 t=n, base=quarried(at.id,at.cut,at.p,abs(n),wide,t)*at.tone;
+  if (at.id==IVORY) base=bedded(base,at.p,wide);
   // The edges of a block are worn round, along the wall and up it.
   if (abs(at.lean.x)+abs(at.lean.y)>0.) t=normalize(t+normalize(vec3(-n.y,n.x,1e-5))*at.lean.x*.7+vec3(0.,0.,at.lean.y*.7));
-  light*=tilted(n,t,from)*(1.-.62*at.joint);
+  light*=tilted(n,t,from)*(1.-.58*at.joint);
   // Rain and dust settle where nothing shelters the stone.
   if (at.id==IVORY && abs(n.z)<.7) base*=1.-.16*smoothstep(.45,.85,noise(vec2(along*1.7,world.z*.22)))*smoothstep(.1,.5,sky);
   if (${is(plan.letters,plan.thesis)}) return lettered(base,view,n,from,light,low,wide,glow);
   vec2 sheen=finishes[at.id].yz;
-  bool gold=at.id==GILT;
-  if (gold) glow=.08*min(1.,max(light.r,light.g));
+  // Out of doors bronze is left to darken.
+  if (at.id==BRONZE) base*=.64;
+  if (at.id==GILT) glow=.08*min(1.,max(light.r,light.g));
   if (${is(plan.leftDoor,plan.rightDoor)}) base*=mix(1.10,.62,inset);
   vec3 rgb=metals[at.id] ? metal(base,view,t,from,light,low,sheen) : polished(base,view,t,from,light,low,sheen);
   // Light goes a little way into travertine: its shadows are never cold.
@@ -261,7 +263,7 @@ void main() {
   float flick=1.-.10*step(3.9,at.z)*step(at.z,5.)*sin(clockTime*9.+at.x*3.)*sin(clockTime*5.3+at.x);
   tone=hue*flick;
   // Drawn a little nearer than its lamp, so the lamp does not cut it.
-  gl_Position=p+vec4(q*at.w*scale,-1.4,0.);
+  gl_Position=p+vec4(q*at.w*scale,-.5,0.);
 }`,`${shared}
 in vec2 q;
 in vec3 tone;
