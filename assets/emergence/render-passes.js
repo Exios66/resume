@@ -574,7 +574,7 @@ export function finishPass(gl,scene) {
     void main(){
       color=vec4(0.);
       vec2 uv=gl_FragCoord.xy*texel;
-      float level, down=lift-(uv.y*2.-1.), kind=floorAt(uv,far(uv),level);
+      float level, down=lift-(uv.y*2.-1.), kind=floorAt(texelAt(uv),far(uv),level);
       if (kind==0.) return;
       float tall=stature-level, near=tall*scale.y/down, column=uv.x;
       if (kind>1.) {
@@ -618,7 +618,7 @@ export function finishPass(gl,scene) {
     beams:head+lens+waterLight+sea+`uniform float clockTime;
     void main(){
       vec2 uv=gl_FragCoord.xy*texel;
-      vec3 viewer=vec3(eye.xy,stature), p=point(uv,min(far(uv),40.));
+      vec3 viewer=vec3(eye.xy,stature), p=point(texelAt(uv),min(far(uv),40.));
       vec3 world=vec3(eye.xy+vec2(eye.w,-eye.z)*p.x+eye.zw*p.z,stature+p.y), d=world-viewer;
       float l=length(d);
       d/=l;
