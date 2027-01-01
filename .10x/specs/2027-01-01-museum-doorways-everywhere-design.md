@@ -1,0 +1,69 @@
+# A doorway for every room, and the same care outside and below
+
+Status: proposed on 1 January 2027, waiting for the owner. It fills in steps 3 to 6 of [the architecture](2027-01-01-museum-architecture-design.md)
+after the owner asked for the Tide hall's doorway in every exhibit room, tailored to each, with the exterior, the entrance and the
+lower level brought to the same standard.
+
+Previews of eight rooms: [first four](../../reviews/museum-doorways-preview/rooms-1.webp), [second four](../../reviews/museum-doorways-preview/rooms-2.webp),
+[on a phone](../../reviews/museum-doorways-preview/phone.webp). They are drawn by the real museum, but not yet tested or timed.
+
+## What stays the same, and what belongs to the room
+
+The building stays the same: the arch and its size, jointed ivory, bronze rim, MUSEUM OF EMERGENCE over the door, the dim passage, the walk in and
+out. Three things belong to the room: its name in the sill, **the pattern in the floor**, and **the pair of columns**, made of what the
+room is made of. Nothing else varies, or the building is lost.
+
+| Room | Columns | Pattern in the floor |
+| --- | --- | --- |
+| Twin orbits | Night-blue stone, each with two tilted rings | Two Lorenz paths that start together and part |
+| Flight deck | Masts in an airfield's warning bands, lamps above | Great circles between airports on Mercator's map |
+| Axon grove | Trunks of the grove's bark, forking under the beam | A tree that forks by Rall's rule for nerve branches |
+| Tide hall | Mooring piles with turns of rope | The wave group it has |
+| Spiral pavilion | Ivory flutes that twist as they climb | The Rössler spiral, with its throw in bronze |
+| The Lattice | Stacked blocks, each a cell on or off | Langton's ant as its road begins |
+| Glass garden | Ivory with a climbing wisteria | Seeds at the golden angle |
+| Sorting hall | Turned walnut with brass collars | A decision tree, with one letter's way picked out |
+| Aquarium | None: the door is cut in a wall. Rim of bronze and shell | The spiral it has; no second one |
+| Wave room | None: the opening is 36 cm deep. Glazed tile round an ivory rim | Rings from two touches, crossing |
+| Planetarium | Dark walnut set with the stars of one constellation | Each point belongs to its nearest star |
+| Hall of mirrors | Old silver, the right one the left one's reflection | One figure repeated between two mirrors |
+
+## Outside and the entrance
+
+#306 already builds the front from travertine, green marble, bronze, gilt and copper, with pierced doors, a tiled portico and a plaque. It is
+the standard for the rest, and is not built again. To join it to what is inside:
+
+1. **The ivory becomes one stone.** #306's is paler than the doorways'. The doorways take its colour; the passage stays dim but less brown.
+2. **The way in shows what is to come.** Sixteen round inlays in the court's path, in eight pairs, carry the sixteen rooms' patterns: twelve for
+   the rooms above and four for the halls below.
+3. **The back of the entrance doors**, in the hall, gets the same bronze panels and green marble surround as their front.
+4. **The hall** takes ivory on its piers, benches and cornice, and bronze rims. Its teal and navy walls stay.
+
+## The lower level
+
+Today: brick, four plain arches, a name board each. It keeps its brick, and becomes the foundations of the same building.
+
+- **Stone.** Arches, piers and the foot of the walls in the museum's ivory, rough-faced with deep joints: the same stone, before it was dressed.
+  Green marble at the foot of the piers, and a bronze and marble ring in the floor round the lift.
+- **Names** are cut in a bronze sill and over each arch, in place of the boards.
+- **Each hall has its own columns and floor pattern**, like the rooms above. The openings stay 3.6 m wide, so that the sites can be seen.
+
+| Hall | Columns | Pattern in the floor |
+| --- | --- | --- |
+| Loss Ledger | Stacked discs: solid for what is paid, wire for the forecast | The run-off triangle, filled and then outlined |
+| Telematics Risk Model | Steel, with five rings for the five price tiers | Stopping distance, which grows with the square of speed |
+| LLM Island | Harbour timber with lanterns | Schelling's model: mild wishes that sort a whole town |
+| The Mandalay Bay | Red lacquer with rows of bulbs | Fair random walks, and how far they stray |
+
+The four halls stay marked as being built. What is shown in them, and opening them, is work of its own.
+
+## Order, each its own pull request
+
+1. Eight rooms with the full doorway. 2. The four variants. 3. The lower level. 4. Hall and entrance, once #303 and #306 have landed.
+5. The small changes to single rooms from the architecture's table of materials.
+
+## How each is accepted
+
+As in the architecture, with one change: the limit on corners. The previews add between 5,800 and 12,100 corners to a room, against 4,000 allowed. What a
+visitor feels is time, so **the limit of 5% more time a frame stays and is measured in every room**, and the limit on corners becomes 8,000.
+Twin orbits and the garden are trimmed to it. Every pattern has a test of its rule, and every doorway the tests the Tide hall's has.
