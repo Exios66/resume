@@ -29,6 +29,6 @@ vec3 passaged(vec3 rgb, vec3 base, vec3 at, vec3 n) {
   if (at.y>front-.02) return rgb;
   vec3 to=vec3(0.,front-.6,1.5)-at;
   float far=dot(to,to);
-  return rgb*.22+base*vec3(1.,.84,.68)*(.25+.75*max(0.,dot(n,to*inversesqrt(far))))*${lit.toFixed(2)}/(1.6+far);
+  return rgb*${(.61*lit).toFixed(3)}+base*vec3(1.,.84,.68)*(.25+.75*max(0.,dot(n,to*inversesqrt(far))))*${lit.toFixed(2)}/(1.6+far);
 }
 `;

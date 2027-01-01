@@ -268,7 +268,7 @@ flat in int material;
 uniform vec3 tone;
 uniform float flare;
 out vec4 color;
-${masonry(11,.19)}
+${masonry(11,.20)}
 void main() {
   vec3 to=vec3(eye.xy,stature)-world, view=normalize(to), n=normalize(facing);
   if (dot(n,view)<0.) n=-n;

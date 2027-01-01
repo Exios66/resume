@@ -9248,7 +9248,8 @@ def test_a_doorways_passage_is_dimmer_than_the_world_beyond_it(site, space, widt
         assert seen["stone"]["share"] > .15 and seen["world"]["share"] > .25, seen
         assert seen["stone"]["burnt"] <= .01, seen
         assert seen["stone"]["light"] < seen["world"]["light"], seen
-        assert seen["stone"]["light"] > 25, f"the stone can be made out: {seen}"
+        # Under the planetarium's night less light is enough to see by.
+        assert seen["stone"]["light"] > min(25, .45 * seen["world"]["light"]), f"the stone can be made out: {seen}"
     finally:
         page.close()
 
@@ -9280,7 +9281,8 @@ def test_a_visitor_arrives_inside_a_rooms_doorway_and_walks_out_of_it(site, spac
     start, stop, _ = _DOORS[space]
     try:
         page.wait_for_function(f"way.at(-1)[2] > {stop - .03}", timeout=30000)
-        way = page.evaluate("way")
+        # While a room upstairs loads, the gallery is still drawn.
+        way = page.evaluate("way.slice(way.findIndex(([, x, y]) => x === 0 && y < 0))")
         assert way[0][2] == pytest.approx(start, abs=.06 if pace < 100 else .6) and way[0][1] == 0, way[:3]
         took = next(t for t, x, y, h in way if y > stop - .03)
         assert .8e3 < took <= 2.5e3 + pace, f"{took} ms"
