@@ -1,9 +1,10 @@
 // One panel in each of three project rooms, at the edge of its walk, for the thing its exhibit cannot show by itself: how far
 // a projected flight can be trusted, how plain waves make a freak one, and the ant's two rules with what comes of them.
 // Every number is from the project's case study, and what is drawn is worked out here from it.
+import { origin, tablet } from "./origins.js";
 import { arrow, enamel, heading, inks, line, rule, serif } from "./lettering.js";
 import { panelStand } from "./casework.js";
-const { cos, PI, abs, max } = Math;
+const { cos, PI, abs } = Math;
 const tau = PI*2, gold = "#ffd894", pale = "#d9dcee", dim = "#a9b0cf", sea = "#7fe0ec", warm = "#ff9d6b";
 
 const opened = (ctx, w, h, over, said, note) => {
@@ -13,36 +14,27 @@ const opened = (ctx, w, h, over, said, note) => {
 };
 
 // --- Flight deck: AeroGlobe's motion model against the day's own reports (projects/aeroglobe.qmd, "How accurate is it?") ---
-// Minutes ahead, how far on the aircraft were by then, and how far off the model put them: medians, in kilometres.
-export const ahead = [["1 minute",11.8,.143,"143 m"],["5 minutes",62,1.5,"1.5 km"],["30 minutes",378,41,"41 km"],["1 hour",769,105,"105 km"]];
+// The four cohorts differ. These are median errors from the AeroGlobe comparison table, not a flight path.
+export const ahead = [
+  ["1 minute","3,414","143 m","136 m","11.8 km"],
+  ["5 minutes","2,933","1.5 km","1.4 km","62 km"],
+  ["30 minutes","1,985","41 km","41 km","378 km"],
+  ["60 minutes","1,328","105 km","104 km","769 km"]
+];
 function trusted(ctx, w, h) {
-  opened(ctx,w,h,"Past the end of the recording","How far ahead can you trust it?","The day was stopped at 16:00 and every aircraft flown on by the model. Half of them were inside each circle.");
-  const from = 84, y = 292, k = .94, x = far => from+far*k;
-  // The room for error grows with the way flown; both are to the same scale.
-  ctx.beginPath(); ctx.moveTo(from,y);
-  for (const s of [1,-1]) for (const [,far,miss] of s>0 ? ahead : [...ahead].reverse()) ctx.lineTo(x(far),y+s*miss*k);
-  ctx.closePath();
-  const haze = ctx.createLinearGradient(from,0,x(769),0); haze.addColorStop(0,"#ff9d6b00"); haze.addColorStop(1,"#ff9d6b40");
-  // It ends where the last circle takes over, which holds the same haze.
-  ctx.save(); ctx.clip();
-  ctx.beginPath(); ctx.rect(0,0,w,h); ctx.arc(x(769),y,105*k,0,tau,true); ctx.fillStyle = haze; ctx.fill("evenodd");
-  ctx.restore();
-  ctx.beginPath(); ctx.arc(x(769),y,105*k,0,tau); ctx.fillStyle = "#ff9d6b38"; ctx.fill();
-  ctx.strokeStyle = sea; ctx.lineWidth = 2; ctx.setLineDash([7,6]); ctx.beginPath(); ctx.moveTo(from+20,y); ctx.lineTo(x(769),y); ctx.stroke(); ctx.setLineDash([]);
-  // The aircraft, from above.
-  ctx.save(); ctx.translate(from-4,y); ctx.fillStyle = inks.cream; ctx.beginPath();
-  for (const [a,b] of [[20,0],[13,3],[5,3],[-5,17],[-9,17],[-4,3],[-13,2.5],[-17,8],[-20,8],[-18,0],[-20,-8],[-17,-8],[-13,-2.5],[-4,-3],[-9,-17],[-5,-17],[5,-3],[13,-3]]) ctx.lineTo(a,b);
-  ctx.closePath(); ctx.fill(); ctx.restore();
-  const named = (at, v, when, miss, align = "center") => { line(ctx,when,at,v,16,{ color:pale, align }); line(ctx,miss,at,v+28,27,{ font:serif, weight:500, color:warm, align }); };
-  const ringed = ([,far,miss]) => { ctx.beginPath(); ctx.arc(x(far),y,max(2.6,miss*k),0,tau); ctx.lineWidth = 2; ctx.strokeStyle = warm; if (miss<2) { ctx.fillStyle = warm; ctx.fill(); } else ctx.stroke(); ctx.beginPath(); ctx.arc(x(far),y,2.6,0,tau); ctx.fillStyle = sea; if (miss>2) ctx.fill(); };
-  ahead.forEach(ringed);
-  const lead = (at, v, u) => { ctx.strokeStyle = dim; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(at,v); ctx.lineTo(at,u); ctx.stroke(); };
-  lead(x(11.8),y-22,y-52); named(x(11.8)-12,y-92,"1 minute","143 m","left");
-  lead(x(62),y+7,y+42); named(x(62)-8,y+62,"5 minutes","1.5 km","left");
-  named(x(378),y-88,"30 minutes","41 km"); lead(x(378),y-52,y-44);
-  named(x(769),y-52,"1 hour","105 km");
-  rule(ctx,58,h-84,884,"#46548a");
-  line(ctx,"Flying straight on does as well. The model’s turns make the picture more believable, not more accurate.",58,h-50,16,{ color:pale, wide:884 });
+  opened(ctx,w,h,"AeroGlobe    /    Flight deck","How far off course?",
+    "Median distance from each aircraft’s reported position after the 16:00 UTC cutoff.");
+  const columns = [58,342,540,755,942];
+  const field = (name,i,y,size,color,weight) => line(ctx,name,columns[i],y,size,{ align:i ? "right" : "left", color, weight });
+  ["Time ahead","Aircraft","Motion model","Straight flight","Stationary"].forEach((name,i) =>
+    field(name,i,192,19,i===2 ? sea : i===3 ? gold : pale,600));
+  rule(ctx,58,208,884,"#8899b7",1.5);
+  ahead.forEach((row,k) => {
+    const y = 244+k*47;
+    row.forEach((text,i) => field(text,i,y,i===1 ? 20 : 23,[inks.cream,dim,sea,gold,pale][i],i===2 || i===3 ? 600 : 400));
+    rule(ctx,58,y+14,884,"#495b76");
+  });
+  line(ctx,"Flying straight matched or beat the model at every interval.",58,447,22,{ color:inks.cream, weight:500 });
 }
 
 // --- Tide hall: a focused wave, as the Wave Laboratory makes one on purpose (projects/wave-laboratory.qmd) ---
@@ -50,7 +42,7 @@ function trusted(ctx, w, h) {
 export const plain = [[424,15],[303,19],[229,17],[178,13],[141,9],[113,7]];
 export const surface = x => plain.reduce((sum,[long,high]) => sum+high*cos(x*tau/long),0);
 function lined(ctx, w, h) {
-  opened(ctx,w,h,"A freak wave, on purpose","When the crests line up","Six plain waves. Each is small, and in one place all of their crests meet.");
+  opened(ctx,w,h,"Wave Laboratory    /    Illustration","When the crests line up","Six waves meet at one point. The gold dots mark their crests.");
   const mid = 560, from = 58, to = 942, trace = (y, fn, color, thick) => {
     ctx.strokeStyle = color; ctx.lineWidth = thick; ctx.lineJoin = "round"; ctx.beginPath();
     for (let x=from;x<=to;x+=2) ctx.lineTo(x,y-fn(x-mid));
@@ -70,9 +62,9 @@ function lined(ctx, w, h) {
   const water = ctx.createLinearGradient(0,low-80,0,h-72); water.addColorStop(0,"#2fa6b8cc"); water.addColorStop(1,"#0d3f6322");
   ctx.fillStyle = water; ctx.fill();
   trace(low,surface,inks.cream,3);
-  line(ctx,"Together",58,low-46,16,{ color:pale });
-  line(ctx,"18.5 m",mid+62,low-62,30,{ font:serif, weight:500, color:gold }); line(ctx,"the crest of the Draupner wave",mid+62,low-40,15,{ color:pale, wide:310 });
-  line(ctx,"The Draupner wave was real, in a sea whose large waves were 11.9 m high. The lab builds one like it this way.",58,h-42,16,{ color:pale, wide:884 });
+  line(ctx,"Sum",58,low-46,16,{ color:pale });
+  line(ctx,"Combined crest",mid+48,315,19,{ color:gold, weight:600 });
+  line(ctx,"At the end of the pier, use the computer on the left to build your own sea.",58,h-44,17,{ color:pale, wide:884 });
 }
 
 // --- The lattice: Langton's ant (projects/langtons-ant.qmd) ---
@@ -106,7 +98,7 @@ function ruled(ctx, w, h) {
     line(ctx,name,60,y+50,18,{ weight:600, color:inks.cream, wide:240 }); line(ctx,a,60,y+72,16,{ color:pale, wide:240 }); line(ctx,b,60,y+93,16,{ color:pale, wide:240 });
   });
   // What it has painted, all to one scale. The road is what it adds after the onset.
-  const shots = [[1000,"1,000 steps","a blot",372,22],[onset,"9,977 steps","a scribble",520,32],[12000,"12,000 steps","a road",800,-23]], cell = 2.9;
+  const shots = [[1000,"1,000 steps","Cluster",372,22],[onset,"9,977 steps","Onset",520,32],[12000,"12,000 steps","Highway",800,-23]], cell = 2.9;
   shots.forEach(([steps,name,said,x,middle],i) => {
     const y = 226, squares = painted(steps);
     for (const [at,k] of squares) {
@@ -116,7 +108,7 @@ function ruled(ctx, w, h) {
     }
     line(ctx,name,x+middle,h-116,17,{ weight:600, color:inks.cream, align:"center" }); line(ctx,said,x+middle,h-94,16,{ color:i===2 ? gold : pale, align:"center" });
   });
-  line(ctx,"The road repeats every 104 steps. Whether one always comes is still an open question.",330,h-50,15.5,{ color:pale, wide:612 });
+  line(ctx,"Gold marks new tiles. The highway repeats every 104 steps.",330,h-50,15.5,{ color:pale, wide:612 });
 }
 
 const size = { w:1.36, h:.68, lean:.92, light:1.04, fall:.12 };
@@ -126,7 +118,44 @@ export const panels = {
   3:{ ...size, at:[1.52,-1.30,.98], face:-PI/2, draw:lined, inner:.98 },
   5:{ ...size, at:[-2.18,-2.40,1.0], face:PI/2, draw:ruled, inner:1.60 }
 };
-export const beside = (room, x, y) => { const p = panels[room]; return !p || x*p.at[0]<0 || abs(x)<p.inner || abs(y-p.at[1])>p.w/2+.22; };
+
+// Three original studies. The labels borrow their equations and integration steps from the running models.
+export const studies = {
+  0:[1,3.36,"Nietzsche imagined living every moment again, exactly as before. Release the two paths. A difference of one millionth takes them to different places, yet both return to the same two lobes. What, then, has returned?"],
+  2:[0,2.86,"Watch the quiet after a burst. Each quick loop marks a spike. A much slower change in the model cell lets it fall silent and fire again. The rhythm comes from their interaction. This is a simulation of a neuron."],
+  4:[2,3.14,"Walk to one side of the spiral. At the rim the line rises, folds and returns close to the centre. The staircase repeats a familiar turn. The curve inside keeps finding a slightly different way home."]
+};
+const studyNames = { 0:"The Eternal Return", 2:"Between bursts", 4:"A fold in time" };
+export const studyPanels = Object.fromEntries(Object.entries(studies).map(([room,[index,x,story]]) => {
+  const { print } = tablet(studyNames[room],story,{ ...size, at:[-x,-1.86,1.02],face:PI/2,inner:x-.52 },"Studies in Emergence   /   0"+(index+1));
+  return [room,print];
+}));
+export function studyLabels(models) {
+  return Object.fromEntries(Object.entries(studies).map(([room,[index,,story]]) => {
+    const { title, series, equations, dt } = models[index];
+    return [room,[{ print:studyPanels[room],title,series,notes:[story],
+      rates:equations.map((rhs,i) => "d"+"xyz"[i]+"/dt = "+rhs), dt }]];
+  }));
+}
+
+export const beside = (room, x, y) => { const p = panels[room] ?? studyPanels[room]; return !p || x*p.at[0]<0 || abs(x)<p.inner || abs(y-p.at[1])>p.w/2+.22; };
 const tint = { 1:[.95,.99,1.06], 3:[.95,1.,1.03], 5:[.95,1.,1.02] };
-export const panelPrints = Object.fromEntries(Object.entries(panels).map(([room,print]) => [room,{ prints:[print], tint:tint[room] }]));
-export const panel = (room, kit) => panels[room] && panelStand(kit,panels[room]);
+// An upright enamel tablet fixed across the two posts, clear of the sloping tray.
+export const introductions = {};
+for (const [room,slug] of [[1,"aeroglobe"],[3,"wave-laboratory"],[5,"langtons-ant"]]) {
+  const { at:[x,y], face } = panels[room];
+  introductions[room] = origin(slug,{ at:[x-.035*Math.sin(face),y,.46], w:1.02, face });
+}
+export const panelPrints = Object.fromEntries(Object.entries(panels).map(([room,print]) => [room,{ prints:[print,introductions[room].print], tint:tint[room] }]));
+for (const [id,print] of Object.entries(studyPanels)) panelPrints[id] = { prints:[print], tint:[1,.98,.96] };
+export function panel(room,kit) {
+  const print = panels[room] ?? studyPanels[room];
+  if (print) panelStand(kit,print);
+}
+
+export const panelLabels = {
+  1:{ print:panels[1], title:"Flight prediction", notes:["AeroGlobe cut the recording at 16:00 UTC and compared predicted positions with later reports. The figures are median errors for aircraft still in range and airborne.",
+    ...ahead.map(([time,n,model,straight,still]) => time+" · "+n+" aircraft · model "+model+" · straight flight "+straight+" · stationary "+still+".")] },
+  3:{ print:panels[3], title:"Constructive interference", notes:["The six illustrative waves reach their crests together. Adding their elevations produces the larger wave below.","Try it at the helm. Open Wave Laboratory on the computer to the left of the boat. Change the wind and watch how the hull responds."] },
+  5:{ print:panels[5], title:"Langton’s ant", notes:["Turn right on a blank square or left on a painted one. Flip the square and move forward one step.","These snapshots follow the same walk from a blank grid. After 9,977 steps the ant begins a highway whose pattern repeats every 104 steps."] }
+};

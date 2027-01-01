@@ -1,37 +1,36 @@
 // What is printed on the lower level: the notice on the middle pier, a name over each arch and a board at each barrier, the
 // prices over the car, the scale along the ledger's table, and the faces of the slot machine. Set as the museum's other
 // prints are (lettering.js) and hung by prints.js.
+import { origin } from "./origins.js";
 import { cellar, arch, sites, inSite, tiers, paid } from "./undercroft.js";
 import { ledger, gantry, slot, crates } from "./worksites.js";
 import { serif, inks, line, lines, slab, rule, enamel } from "./lettering.js";
 const { PI, sin, cos } = Math;
 
 const brass = "#e4b266", soft = "#c9c3d6";
-// Red and white, as on the barriers.
-function hazard(ctx, x, y, w, h) {
-  ctx.save(); ctx.beginPath(); ctx.rect(x,y,w,h); ctx.clip();
-  ctx.fillStyle = "#e9dfcc"; ctx.fillRect(x,y,w,h); ctx.fillStyle = "#a32622";
-  for (let u=x-h;u<x+w+h;u+=h*2) { ctx.beginPath(); ctx.moveTo(u,y+h); ctx.lineTo(u+h,y); ctx.lineTo(u+2*h,y); ctx.lineTo(u+h,y+h); ctx.fill(); }
-  ctx.restore();
-}
-// big: the one figure a passer-by should take away, and what it is.
+// The physical barriers mark the closed halls. Each label points to a detail visible beyond it.
 const told = [
-  { big:"76%", what:"of real outcomes fell inside ranges meant to catch 95%.", rest:"332 US insurers’ books at the end of 2007, checked against what was paid by 2016. On the table is a textbook example of the method: solid is paid, wire is forecast." },
-  { big:"60%", what:"of drivers would pay less under this plan.", rest:"Five prices, from ×0.70 to ×1.25, set by how people drive. Every policy and every driver in the project is synthetic." },
-  { big:"No one", what:"has moved in yet, so there are no findings.", rest:"The town is built to show how a group of simulated people holds together: 7 kinds of shock to give it, and 10 questionnaires to ask." },
-  { big:"1 of 37", what:"slot machines is in place.", rest:"A casino in jest, playable three ways. All chips are fictional. Not affiliated with MGM Resorts International or the real Mandalay Bay." }
+  ["Insurance reserves","76%","of outcomes fell within the predicted 95% ranges.",
+    "The study followed 332 US insurance books from 2007 to 2016. On the table, solid columns show payments and wire outlines show forecasts in a worked example."],
+  ["Driving and premiums","60%","of simulated drivers qualified for a discount.",
+    "Read the five price factors above the car. At ×0.70 a driver pays 30% less than the base rate. At ×1.25 the same rate rises by 25%. All driver records are synthetic."],
+  ["Experimental design","7","kinds of shock can disrupt this simulated town.",
+    "Five shocks affect groups and two affect individuals. Researchers can use 10 questionnaires to track responses. The model town illustrates the design. There are no findings yet."],
+  ["Games of chance","1 of 37","slot machines is on display.",
+    "Look for the three reels beneath the half-lit sign. This satirical casino uses fictional chips. Not affiliated with MGM Resorts International or the real Mandalay Bay."]
 ];
-const board = ({ name }, { big, what, rest }) => (ctx, w, h) => {
+const board = ({ name }, [section,big,what,rest], index) => (ctx, w, h) => {
   enamel(ctx,w,h);
-  line(ctx,"BEING BUILT",62,92,27,{ weight:600, color:brass, apart:4 });
-  line(ctx,name,60,166,74,{ font:serif, weight:500, color:inks.cream, apart:-1, wide:880 });
-  rule(ctx,62,200,w-124,"#e4b26688",2);
-  const wide = line(ctx,big,58,330,big.length>5 ? 104 : 124,{ font:serif, weight:500, color:brass, apart:-2 });
-  lines(ctx,what,58+wide+34,284,37,{ weight:600, color:inks.cream, wide:w-120-wide-40, lead:1.26 });
-  lines(ctx,rest,62,412,38,{ color:soft, wide:w-124, lead:1.34 });
-  hazard(ctx,30,h-92,w-60,62);
-  slab(ctx,w/2-160,h-92,320,62,0,"#0d1430");
-  line(ctx,"Not open yet",w/2,h-49,36,{ weight:600, color:inks.cream, align:"center" });
+  line(ctx,section.toUpperCase(),65,94,25,{ weight:600, color:brass, apart:3, wide:730 });
+  line(ctx,"0"+(index+1),933,94,30,{ weight:500, color:brass, align:"right" });
+  line(ctx,name,62,182,74,{ font:serif, weight:500, color:inks.cream, apart:-1, wide:876 });
+  rule(ctx,64,212,w-128,"#e4b26688",2);
+  const wide = line(ctx,big,60,352,118,{ font:serif, weight:500, color:"#ffda91", apart:-2 });
+  lines(ctx,what,94+wide,292,36,{ weight:600, color:inks.cream, wide:w-166-wide, lead:1.24 });
+  lines(ctx,rest,64,427,34,{ color:soft, wide:w-128, lead:1.32 });
+  rule(ctx,64,h-109,w-128,"#e4b26688",2);
+  line(ctx,"LOWER LEVEL",64,h-62,23,{ color:brass, weight:600, apart:3 });
+  line(ctx,"Not open yet",w-64,h-61,29,{ weight:500, color:inks.cream, align:"right" });
 };
 const plate = ({ name }) => (ctx, w, h) => {
   enamel(ctx,w,h);
@@ -40,8 +39,8 @@ const plate = ({ name }) => (ctx, w, h) => {
 function notice(ctx, w, h) {
   enamel(ctx,w,h);
   line(ctx,"THE LOWER LEVEL",w/2,104,30,{ weight:600, color:brass, align:"center", apart:5 });
-  line(ctx,"Four halls being built",w/2,190,80,{ font:serif, weight:500, color:inks.cream, align:"center", apart:-1 });
-  lines(ctx,"Each will tell the story of one project. None is open yet, but you can look over the barriers.",w/2,254,35,{ color:soft, align:"center", wide:760, lead:1.36 });
+  line(ctx,"Four halls in progress",w/2,190,80,{ font:serif, weight:500, color:inks.cream, align:"center", apart:-1 });
+  lines(ctx,"Look over each barrier for a preview. The labels explain what to look for.",w/2,254,35,{ color:soft, align:"center", wide:760, lead:1.36 });
   rule(ctx,70,376,w-140,"#e4b26688",2);
   sites.forEach(({ name },k) => {
     const y = 446+(k%2)*66, left = k<2;
@@ -108,10 +107,15 @@ const back = arch.thick, hung = (site, x, y, z, w, h, draw, more = {}) => ({ at:
 const inSlot = (a, b, z, w, h, draw, more) => { const { x, y, turn } = slot; return hung(sites[3],x+a*cos(turn)+b*sin(turn),back+y-a*sin(turn)+b*cos(turn),z,w,h,draw,{ turned:turn, ...more }); };
 const onCrate = ({ x, y, z, d, h, turn }, w, high, draw) => { const b = -d/2-.004; return hung(sites[3],x+b*sin(turn),back+y+b*cos(turn),z+h/2,w,high,draw,{ turned:turn, light:.85 }); };
 const board0 = { x:1.10, y:-.50, z:1.02, w:.88, h:.66, lean:.62 };
-export const stands = sites.map((site,k) => hung(site,board0.x,board0.y,board0.z,board0.w,board0.h,board(site,told[k]),{ lean:board0.lean, name:site.slug }));
+export const stands = sites.map((site,k) => hung(site,board0.x,board0.y,board0.z,board0.w,board0.h,board(site,told[k],k),{ lean:board0.lean, name:site.slug }));
+// A second tablet sits across each stand’s posts, under its sloping reading surface.
+const histories = sites.map(site => origin(site.slug,{
+  at:[...inSite(site,board0.x,board0.y+.035),.43], face:site.turn+PI, w:.8
+}));
 export const boards = { tint:[1,.93,.83], prints:[
   { at:[0,cellar.pier-.012,1.52], face:PI, w:.98, h:.67, draw:notice, light:1.05 },
   ...sites.map(site => hung(site,0,-.062,3.135,1.62,.215,plate(site),{ light:.95 })),
+  ...histories.map(label => label.print),
   ...stands,
   ...tiers.map((_,k) => hung(sites[1],(k-2)*gantry.apart,back+gantry.y-.020,gantry.z,...gantry.plate,price(k),{ light:1.05, glow:.10 })),
   hung(sites[0],ledger.x,back+ledger.y-(paid.length*ledger.pitch)/2-.004,.235,paid.length*ledger.pitch,.17,scale,{ light:.95 }),
@@ -121,3 +125,8 @@ export const boards = { tint:[1,.93,.83], prints:[
   onCrate(crates[0],.70,.36,stencil(["SLOT MACHINES",170,96],["2 TO 37",420,112])),
   onCrate(crates[1],.56,.20,stencil(["FICTIONAL CHIPS",216,108]))
 ] };
+
+export const siteLabels = stands.flatMap((print,i) => {
+  const [,big,what,rest] = told[i];
+  return [histories[i],{ print, title:sites[i].name, notes:[big+" "+what,rest,"This hall is still under construction."] }];
+});

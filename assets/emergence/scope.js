@@ -378,9 +378,9 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     }
     // With a case study open beside an exhibit, Back is one page back in it, or back to the exhibit.
     // It closes the guest book the same way.
-    const beside = document.querySelector(".reader[open],.book[open],.terminal[open],.lab[open]");
+    const beside = document.querySelector(".reader[open],.book[open],.terminal[open],.lab[open],.label-reader[open]");
     if (beside) {
-      beside.querySelector(".reader-bar button:not([hidden]),.book-close,.terminal-close,.lab-close").click();
+      beside.querySelector(".reader-bar button:not([hidden]),.book-close,.terminal-close,.lab-close,.label-close").click();
       remember();
       return;
     }

@@ -25,7 +25,7 @@ void main() {
   gl_Position=vec4(vec2(dot(delta,vec2(eye.w,-eye.z)),point.z-stature)*scale+vec2(0.,lift*z),z*1.002-.1,z);
 }`;
 const fragment = `#version 300 es
-precision mediump float;
+precision highp float;
 in vec2 uv;
 in vec2 lamp;
 in vec3 spread;
@@ -84,7 +84,7 @@ export function printPass(gl, scene, rooms, fresh = () => {}) {
   gl.uniform1i(at.sheet,0);
   gl.useProgram(scene.program);
 
-  let set = false;
+  let fontsReady = false;
   function drawn(print, { w, h }) {
     const leaf = Object.assign(document.createElement("canvas"),{ width:w, height:h }), ctx = leaf.getContext("2d");
     // A print is drawn in its own measure, a thousand across.
@@ -123,8 +123,10 @@ export function printPass(gl, scene, rooms, fresh = () => {}) {
     gl.bindVertexArray(null);
     const made = { texture, vao, spots, count:6*prints.length };
     hung.set(room,made);
-    if (!set) typefaces().then(() => {
-      set = true;
+    // More than one gallery can open before the fonts arrive. Repaint every waiting sheet once.
+    if (!fontsReady) typefaces().then(() => {
+      fontsReady = true;
+      if (gl.isContextLost()) return;
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D,texture);
       prints.forEach((print,i) => send(drawn(print,spots[i]),spots[i]));
@@ -160,4 +162,18 @@ export function printPass(gl, scene, rooms, fresh = () => {}) {
       gl.generateMipmap(gl.TEXTURE_2D);
     }
   };
+}
+
+// Intersect a viewing ray with the front of a print in the same local axes used by the shader.
+export function hitsPrint(print, eye, ray) {
+  const { at, face, lean = 0, w, h } = print;
+  const dot = (a,b) => a.reduce((sum,v,i) => sum+v*b[i],0);
+  const normal = [sin(face)*cos(lean),cos(face)*cos(lean),sin(lean)];
+  const angle = dot(normal,ray);
+  if (angle >= -1e-5) return false;
+  const from = eye.map((v,i) => v-at[i]), t = -dot(normal,from)/angle;
+  if (t <= 0 || t > 7) return false;
+  const hit = from.map((v,i) => v+t*ray[i]);
+  return Math.abs(dot(hit,[-cos(face),sin(face),0])) <= w/2 &&
+    Math.abs(dot(hit,[-sin(face)*sin(lean),-cos(face)*sin(lean),cos(lean)])) <= h/2;
 }

@@ -2,6 +2,7 @@
 // letter is sorted, which ones a person still had to see, what is written down from one, and the two safeguards behind the
 // figures. Every number is from the case study (projects/digital-mailroom.qmd). The documents are written for the museum and
 // say so: none of the dataset's own are shown.
+import { origin } from "./origins.js";
 import { kinds, tints, wall, desk, standing, middleOf } from "./mailroom.js";
 import { arrow, enamel, heading, inks, line, lines, mono, mounted, rule, serif, sheet, slab } from "./lettering.js";
 import { framed, joiner, plateFoot, readingCase } from "./casework.js";
@@ -13,30 +14,32 @@ const hue = (k, dim = 1) => "rgb("+tints[k].map(v => Math.round(235*Math.min(1,v
 // --- By the door: which letters still need a person ---
 // Four sorters read the same 1,000 labelled documents: name, dollars, sent to a person, wrong and not noticed.
 export const sorters = [["Haiku 5.5",5.02,593,0],["Luna",1.25,65,1],["jev-1.14",.52,26,2],["qwen3.7-flash",.83,7,2]];
-const chosen = 3;
 function asked(ctx, w, h) {
   mounted(ctx,w,h);
-  heading(ctx,"One test, four models","Which letters still needed a person?",64,72,41);
-  line(ctx,"Each model sorted the same 1,000 documents. Every dot is one of them. A red dot went to a person.",64,148,16.5,{ color:inks.soft, wide:872 });
-  const wide = 200, gap = (872-4*wide)/3, cols = 50, rows = 20, step = wide/cols;
+  heading(ctx,"Digital Mailroom    /    1,000 labelled documents","Fewer reviews, two errors missed",64,73,43);
+  const end = { align:"right" };
+  const column = (text,x,align="right") => line(ctx,text,x,165,17,{ weight:600, color:inks.soft, align });
+  column("Sorter",64,"left");
+  column("Sent for review",319,"left");
+  column("Cost",758);
+  column("Missed errors",934);
+  rule(ctx,64,178,870,inks.gilt,2);
   sorters.forEach(([name,dollars,sent,wrong],i) => {
-    const x = 64+i*(wide+gap), y = 214;
-    if (i===chosen) slab(ctx,x-13,y-34,wide+26,274,8,"#0f5f6817");
-    line(ctx,name,x,y-10,18,{ weight:600, wide:wide-60 });
-    if (i===chosen) line(ctx,"IN USE",x+wide,y-10,11.5,{ weight:600, color:inks.teal, align:"right", apart:1 });
-    for (let k=0;k<1000;k++) {
-      // They fill in reading order, so that a count can be judged by eye.
-      ctx.beginPath(); ctx.arc(x+(k%cols+.5)*step,y+8+(Math.floor(k/cols)+.5)*step,k<sent ? 1.72 : 1.28,0,tau);
-      ctx.fillStyle = k<sent ? inks.red : "#b9ad93"; ctx.fill();
+    const y = 208+i*48, used = name==="qwen3.7-flash";
+    if (used) {
+      slab(ctx,54,y-32,892,46,2,"#d9e7dc");
+      slab(ctx,54,y-32,5,46,0,inks.teal);
     }
-    const n = line(ctx,String(sent),x-1,y+142,56,{ font:serif, weight:500, color:inks.red, apart:-.8 });
-    line(ctx,"sent to",x+n+9,y+123,15,{ color:inks.soft }); line(ctx,"a person",x+n+9,y+141,15,{ color:inks.soft });
-    [["Cost of the test","$"+dollars.toFixed(2)],["Wrong, and not noticed",String(wrong)]].forEach(([said,amount],k) => {
-      const v = y+178+k*31;
-      rule(ctx,x,v-20,wide);
-      line(ctx,said,x,v,14.5,{ color:inks.soft, wide:150 }); line(ctx,amount,x+wide,v,16.5,{ weight:600, align:"right" });
-    });
+    line(ctx,name,66,y,22,{ weight:used ? 600 : 500 });
+    // All four bars use the same zero and scale. Keep the exact count beside even the shortest bar.
+    rule(ctx,319,y-7,242*sent/600,used ? inks.teal : "#596379",13);
+    line(ctx,String(sent),627,y+2,26,{ ...end, weight:600 });
+    line(ctx,"$"+dollars.toFixed(2)+(name==="jev-1.14" ? "*" : ""),758,y,22,end);
+    line(ctx,String(wrong),934,y+2,26,{ ...end, weight:600, color:wrong ? inks.red : inks.ink });
+    if (!used) rule(ctx,64,y+16,870);
   });
+  line(ctx,"The review thresholds were tuned for qwen3.7-flash, the model in use.",64,405,19,{ weight:600, color:inks.teal });
+  line(ctx,"* List price. One document exceeded this model’s limit. Other costs are billed amounts.",64,438,16.5,{ color:inks.soft, wide:872 });
 }
 
 // --- By the door: how a letter is sorted ---
@@ -73,7 +76,7 @@ const drawnAs = {
 };
 function route(ctx, w, h) {
   mounted(ctx,w,h);
-  heading(ctx,"The Digital Mailroom","How a letter finds its place",64,72,41);
+  heading(ctx,"Digital Mailroom    /    Routing","Who decides where a document goes?",64,72,41);
   const station = (x,y,icon,name,note,how = {}) => {
     const { color = inks.ink, beside, r = 47 } = how;
     ctx.beginPath(); ctx.arc(x,y,r,0,tau); ctx.fillStyle = "#fffaf0"; ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = color; ctx.stroke();
@@ -83,33 +86,33 @@ function route(ctx, w, h) {
     else if (beside) { line(ctx,name,x+r+16,y-1,20,{ font:serif, weight:500, color }); line(ctx,note,x+r+16,y+20,14.5,{ color:inks.soft }); }
     else { line(ctx,name,x,y-r-36,21,{ font:serif, weight:500, align:"center", color }); line(ctx,note,x,y-r-14,14.5,{ align:"center", color:inks.soft }); }
   };
-  const top = 262, low = 410, at = [118,372,626,880];
+  const top = 262, low = 406, at = [140,378,620,846];
   const said = (text, x, y, color, align = "center") => line(ctx,text,x,y,14.5,{ weight:600, color, align });
   arrow(ctx,[[at[0]+53,top],[at[1]-53,top]]);
-  arrow(ctx,[[at[1]+53,top],[at[2]-53,top]],{ color:inks.teal }); said("sure",(at[1]+at[2])/2,top-12,inks.teal);
+  arrow(ctx,[[at[1]+53,top],[at[2]-53,top]],{ color:inks.teal }); said("confident",(at[1]+at[2])/2,top-12,inks.teal);
   arrow(ctx,[[at[2]+53,top],[at[3]-53,top]]);
-  arrow(ctx,[[at[1],top+53],[at[1],low-47]],{ color:inks.red }); said("not sure",at[1]+13,top+76,inks.red,"left");
+  arrow(ctx,[[at[1],top+53],[at[1],low-47]],{ color:inks.red }); said("uncertain",at[1]+13,top+76,inks.red,"left");
   // A letter read again goes on to its place, or, still in doubt, to the desk.
-  arrow(ctx,[[at[1]+42,low-22],[at[2]-49,top+22]],{ color:inks.teal }); said("sure now",482,320,inks.teal,"right");
-  station(at[0],top,"envelope","It arrives","one of five kinds");
-  station(at[1],top,"lens","A model reads it","and says how sure it is");
-  station(at[2],top,"holes","It is filed","with its own kind",{ color:inks.teal });
-  station(at[3],top,"facts","Its facts are noted","by a step for that kind");
-  station(at[1],low,"again","It is read again","a second time, with care",{ r:41, beside:"left" });
-  const person = 626;
-  arrow(ctx,[[at[1]+47,low],[person-47,low]],{ color:inks.red }); said("still not sure",(at[1]+person)/2,low-12,inks.red);
+  arrow(ctx,[[at[1]+42,low-22],[at[2]-49,top+22]],{ color:inks.teal }); said("resolved",504,300,inks.teal,"right");
+  station(at[0],top,"envelope","Intake","Read the text");
+  station(at[1],top,"lens","Classification","Choose one of five types");
+  station(at[2],top,"holes","Routing","Select a specialist",{ color:inks.teal });
+  station(at[3],top,"facts","Extraction","Find names, dates, amounts");
+  station(at[1],low,"again","Second reading","Recheck the classification",{ r:41, beside:"left" });
+  const person = 620;
+  arrow(ctx,[[at[1]+47,low],[person-47,low]],{ color:inks.red }); said("still uncertain",(at[1]+person)/2,low-12,inks.red);
   arrow(ctx,[[person,low-47],[person,top+53]]);
-  station(person,low,"person","A person decides","at the desk in this hall",{ beside:true, r:41, color:inks.red });
+  station(person,low,"person","Human review","Try it at the desk",{ beside:true, r:41, color:inks.red });
 }
 
 // --- The reading case: what is written down from a letter ---
 function record(ctx, w, h) {
   ctx.fillStyle = inks.paper; ctx.fillRect(0,0,w,h);
-  heading(ctx,"From paper to facts","What the mailroom writes down",56,62,44);
+  heading(ctx,"Digital Mailroom    /    Worked example","Five facts from one claim",56,62,44);
   const x = 56, y = 152, W = 440, rows = cases[0].text.split("\n"), step = (h-y-104)/rows.length;
   sheet(ctx,x,y,W,h-y-62);
   // Where each fact stands on the page, and what is written down for it.
-  const facts = [["Kind",/^EXPLANATION/,"Insurance claim"],["Claim number",/^Claim ID/,"0000-EXAMPLE"],["Date of service",/^Service/,"2 March 2009"],["Amount billed",/^Billed/,"$312.00"],["Amount paid",/^Medicare/,"$214.40"]];
+  const facts = [["Kind",/^EXPLANATION/,"Insurance claim"],["Claim number",/^Claim ID/,"0000-EXAMPLE"],["Date of service",/^Service/,"2 March 2009"],["Amount billed",/^Billed/,"$312.00"],["Medicare paid",/^Medicare/,"$214.40"]];
   const from = 566, apart = (h-y-104)/facts.length;
   facts.forEach(([,where],i) => {
     const row = rows.findIndex(r => where.test(r)), v = y+38+row*step, u = y+36+i*apart;
@@ -124,7 +127,7 @@ function record(ctx, w, h) {
     line(ctx,name,from,u-14,15,{ color:inks.soft }); line(ctx,said,from,u+17,30,{ font:serif, weight:500, wide:380 });
     if (i<facts.length-1) rule(ctx,from,u+apart*.5+4,378);
   });
-  line(ctx,"An example made to show the shape of a claim. It is not a real record.",56,h-26,15,{ color:inks.soft });
+  line(ctx,"Illustrative claim. The lines connect each entry to its source on this fictional statement.",56,h-26,15,{ color:inks.soft });
 }
 
 // --- The names of the wall's five blocks, and the captions of two pieces ---
@@ -138,7 +141,7 @@ const nameplate = k => (ctx, w, h) => {
 const caption = (name, said) => (ctx, w, h) => {
   enamel(ctx,w,h);
   line(ctx,name,58,h*.31,60,{ font:serif, weight:500, color:"#ffd894", wide:884 });
-  lines(ctx,said,58,h*.31+62,37,{ color:"#e9e4f2", wide:884, lead:1.36 });
+  lines(ctx,said,58,h*.31+56,33,{ color:"#e9e4f2", wide:884, lead:1.36 });
 };
 
 // One of the desk's documents, lying on it. How it reads is set again as the visitor goes through them (walk.js).
@@ -164,8 +167,8 @@ const plates = [[-4.60,route],[4.60,asked]].map(([x,draw]) => ({ at:[x,-6.965,pl
 const page = { at:[standing.record[0],standing.record[1],1.10], w:1.50, h:.99, face:PI, lean:.86, light:1, fall:.26, draw:record };
 const names = kinds.map((_,k) => { const a = middleOf(k), r = 6.80; return { at:[r*sin(a),wall.y+r*cos(a),1.005], w:.98, h:.205, face:a+PI, lean:.62, fall:.1, light:1.05, draw:nameplate(k) }; });
 const arch = [-1,1].map((s,i) => ({ at:[s*6.76,-2.8,1.035], w:.86, h:.29, face:-s*PI/2, lean:.66, fall:.1, light:1.05, draw:[
-  caption("323 kept apart","These documents never train the reader. They test it, though two of its settings were chosen on them too."),
-  caption("Does the name give it away?","A file name must not tell the answer. In an earlier build some did, and this check caught them.")][i] }));
+  caption("The 323 test documents","Kept out of training, these records still shaped two decisions. The team tested routing thresholds and decoding settings on them."),
+  caption("A clue in the filename","Cover the word under the lens. Can you still guess the document type? An audit caught filenames that gave away the answer.")][i] }));
 // The door of the strongbox, and what the lens shows.
 const vault = { at:[-6.80,-2.8,1.60], w:.30, h:.105, face:PI/2, fall:.1, draw(ctx, w, h) {
   enamel(ctx,w,h,"#2a1a0c");
@@ -188,7 +191,8 @@ const round = { at:[6.80,-2.685,1.492], w:.40, h:.40, face:-PI/2, fall:.1, draw(
   ctx.restore();
 } };
 const review = { name:"review", at:[desk[0]+.03,desk[1]-.195,.8035], w:.31, h:.405, face:PI, lean:PI/2, fall:.12, fine:1.9, draw:lying(cases[0]) };
-export const mailPrints = { prints:[...plates,page,...names,...arch,vault,clue,round,review], tint:[1,.955,.89] };
+const introduction = origin("digital-mailroom",{ at:[-4.60,-6.962,.78], w:1.4, face:0 });
+export const mailPrints = { prints:[...plates,page,...names,...arch,vault,clue,round,review,introduction.print], tint:[1,.955,.89] };
 
 // --- What stands in two of the arches ---
 // The test set, under lock: a small safe on a plinth.
@@ -224,9 +228,24 @@ function lens(own) {
 }
 export function pieces(kit) {
   const own = joiner(kit);
+  framed(kit,introduction.print,{ lamp:false });
   for (const print of plates) framed(kit,print);
   readingCase(kit,page);
   for (const print of [...names,...arch]) plateFoot(kit,print);
   strongbox(own);
   lens(own);
 }
+
+// What the visitor can take away from each object, in the same order as the prints at the door and in the arches.
+export const mailLabels = [
+  introduction,
+  { print:plates[0], title:"Who decides?", notes:["The sorter chooses a document type. An uncertain decision gets a second reading. At the review desk, you can decide what to do with a document that still resists classification.","Each type has a specialist that extracts the relevant facts."] },
+  { print:plates[1], title:"The cost of fewer reviews", notes:[
+    "All four models received the same 1,000 documents. The thresholds were tuned for qwen3.7-flash. Of these documents, 483 had already been used in prompt development.",
+    ...sorters.map(([name,cost,sent,wrong]) => name+" · $"+cost.toFixed(2)+(name==="jev-1.14" ? " list price, one contract refused" : " billed")+" · "+sent+" sent for review · "+wrong+" misclassified without review."),
+    "Source: Digital Mailroom, four-sorter comparison, revision b878486."
+  ] },
+  { print:page, title:"Read the claim", notes:["This fictional outpatient claim, 0000-EXAMPLE, covers 2 March 2009. The provider billed $312.00. Medicare paid $214.40. The statement lists $44.00 as the patient’s responsibility.","The remaining difference cannot be assigned from this excerpt alone."] },
+  { print:arch[0], title:"What the safe protects", notes:["The 323 test records stayed out of training. The team also used them to compare routing thresholds and decoding settings, so they cannot serve as a fully independent final test."] },
+  { print:clue, title:"A clue under the lens", notes:["In the invented filename claim_00417.txt, the word “claim” reveals the answer before a model reads the document. The project checks filenames and titles for clues like this."] }
+];

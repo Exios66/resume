@@ -14,8 +14,8 @@ Billed amount: 312.00
 Medicare payment: 214.40
 Beneficiary responsibility: 44.00
 Remark: Deductible applied.`,
-    doubt:"It reads like a letter to a patient, but nobody signs it.",
-    tell:"A claim number, a date of service, and what was billed and paid." },
+    doubt:"A patient can receive this statement by mail. Does that make it correspondence?",
+    tell:"Compare the $312 bill with the $214.40 Medicare payment. This statement records how a claim was settled." },
   { head:"EXHIBIT 3.2", kind:4, title:"Rules for a company",
     text:`EXHIBIT 3.2
 BYLAWS OF EXAMPLE HOLDINGS, INC.
@@ -32,7 +32,7 @@ may also have offices at such other places
 as the board of directors may from time to
 time determine.`,
     doubt:"It has numbered sections, as a contract has.",
-    tell:"Nobody agrees to anything here. A company sets rules for itself, which makes it a corporate record." },
+    tell:"The bylaws govern one company’s offices. They belong with its corporate records." },
   { head:"EXHIBIT 10.4", kind:0, title:"Two companies and some software",
     text:`EXHIBIT 10.4
 SOFTWARE LICENSE AGREEMENT
@@ -47,8 +47,8 @@ by and between Example Software Corp.
 Licensee a non-exclusive, non-transferable
 license to use the Software during the
 Term.`,
-    doubt:"It came in the same filing as the bylaws, under the same sort of heading.",
-    tell:"Two parties, and what each one grants the other: a contract." },
+    doubt:"Both this document and the bylaws carry exhibit numbers. What distinguishes them?",
+    tell:"The licensor grants the retailer a right to use software. That grant makes this a contract." },
   { head:"NOTE TO THE FACILITIES TEAM", kind:1, title:"A note about a move",
     text:`NOTE TO THE FACILITIES TEAM
 From: Sam Sample
@@ -97,5 +97,5 @@ Yours sincerely,
 Alex Example
 Claims Department`,
     doubt:"It has a claim number at the top and comes from a claims department.",
-    tell:"Look at what the page does. It answers somebody, and claims nothing. This is the sort of paper a person is asked about." }
+    tell:"The department answers a question about payment. The claim number identifies the subject of this letter." }
 ];

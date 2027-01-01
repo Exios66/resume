@@ -10347,6 +10347,40 @@ def _turn_to(page, x, y):
     page.keyboard.up(key)
 
 
+@pytest.mark.parametrize("width,height", [(375, 812), (1280, 800)])
+def test_museum_label_reader(site, width, height):
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
+    page.add_init_script(_SIGHT)
+    try:
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, 8)
+        reader = page.locator(".label-reader")
+        dialog.locator(".labels").click()
+        expect(reader.locator("h2")).to_have_text("Digital Mailroom")
+        expect(reader.locator("a")).to_have_attribute("href", "projects/digital-mailroom.html")
+        assert reader.evaluate("d => d.scrollWidth <= d.clientWidth")
+        reader.get_by_role("button", name="Next label").click()
+        expect(reader.locator("h2")).to_have_text("Who decides?")
+        page.keyboard.press("Escape")
+        expect(reader).to_have_count(0)
+        _turn_to(page, 4.60, -6.965)
+        point = page.evaluate("onScreen([4.60,-6.965,2.09])")
+        assert point
+        page.mouse.click(*point)
+        expect(reader.locator("h2")).to_have_text("The cost of fewer reviews")
+        expect(reader).to_contain_text("483")
+        reader.get_by_role("button", name="Zoom").click()
+        assert reader.locator(".label-paper").evaluate("d => d.scrollWidth > d.clientWidth")
+        reader.get_by_role("button", name="Previous label").click()
+        expect(reader.locator(".enlarged")).to_have_count(0)
+        reader.get_by_role("button", name="Close").click()
+        expect(reader).to_have_count(0)
+        expect(dialog).to_be_visible()
+    finally:
+        page.close()
+
+
 def test_a_visitor_can_take_the_lift_and_find_the_planetarium(site):
     """The whole trip from the keyboard: to the lift, up, round the gallery to the planetarium's door, in, out again by its
     door, and down. The floor under the visitor rises and sinks without a jump, and a tap makes the ride quicker."""

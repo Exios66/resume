@@ -271,7 +271,13 @@ function clockTower({ box, rod, curve, voxels }, s) {
 }
 
 function observatory(kit) {
-  const { rod } = kit;
+  const { rod,curve } = kit;
+  // A paired brass inlay under the clocks, joined along a single meridian.
+  for (const s of sides) {
+    const dial = (a,r) => [s*.79+r*cos(a),-.23+r*sin(a),.018];
+    curve(64,t => dial(t*tau,.79),.012,0);
+    for (let j=0;j<48;j++) rod(dial(j*tau/48,.76),dial(j*tau/48,j%4 ? .72 : .63),.009,0);
+  }
   for (const s of sides) clockTower(kit,s);
   for(let i=0;i<48;i++) {
     const a=i*tau/48;
@@ -345,7 +351,17 @@ function flightDeck(kit) {
   tags.forEach((tag,k) => airliner(kit,[19,0,20][k],tag,k<2));
 }
 
-function grove({ random, box, limb, bud, bead }) {
+function grove({ random, box, limb, bud, bead, curve }) {
+  // A branching border. Each fork halves the reach of its parent.
+  for (const s of sides) for (let k=-2;k<=1;k++) {
+    const fork = (x,y,r) => {
+      for (const side of sides) {
+        curve(6,t => [s*(x-r*t),y+side*r*t*t,.017],.018*r,0);
+        if (r>.18) fork(x-r,y+side*r,r*.5);
+      }
+    };
+    fork(3.10,2*k,.56);
+  }
   function branch(p,a,n) {
     const q=[p[0]+sin(a)*n*.30,p[1]+random()-.5,p[2]+cos(a)*n*.42];
     // Grow away from the aisle until the branches clear the trace.
@@ -390,12 +406,76 @@ function swell({ quad }, s) {
 function pierSide({ box, curve }, s) {
   for(let j=-6;j<=5;j++) {
     box(s*1.74,j,.23,.12,.12,1.16,12);
-    box(s*1.74,j,.85,.15,.15,.1,5);
+    if (j%3 && j!==5) box(s*1.74,j,.85,.15,.15,.1,0);
   }
   for(let i=0;i<4;i++) curve(40,t=>[s*(2.1+4.6*t),4+i*.75,1.4+4*sin(t*PI)-t],.12,1);
 }
 
+// The pier's hardware stays on the fixed deck. Only the skiff takes the boat's motion.
+function outfitting({ rod, limb, curve, quad, tri, box }) {
+  // Eight points of a compass rose let into the boards, with a split brass and ivory face.
+  const compass = (a,r,z=.026) => [r*sin(a),-.48+r*cos(a),z];
+  for (const r of [.76,.81]) curve(72,t => compass(t*tau,r),.011,0);
+  for (let k=0;k<32;k++) {
+    const a=k*tau/32;
+    rod(compass(a,.76),compass(a,k%4 ? .70 : .64),.009,0);
+    if (k%4) continue;
+    const tip=compass(a,k%8 ? .45 : .70), centre=compass(a,0);
+    for (const s of sides) tri(centre,tip,compass(a+s*PI/8,.19),s<0 ? 0 : 18);
+  }
+  for (const s of sides) {
+    // Twin mooring lines, each length dropping under its own weight between the piles.
+    const x=s*1.74;
+    for (let j=-6;j<5;j++) {
+      curve(10,t => [x,j+t,.76-.54*t*(1-t)],.024,18);
+      for (const z of [.69,.74,.79]) box(x,j,z,.143,.143,.027,0);
+    }
+    // Caged dock lights with turned caps and four stays.
+    for (const y of [-3,0,3,5]) {
+      const turned = (zs,rs,m) => limb(zs.map(z => [x,y,z]),rs,m,12);
+      turned([.79,.84,.89],[.095,.118,.084],0);
+      turned([.89,1.02,1.1],[.068,.078,.068],5);
+      turned([1.10,1.13,1.20,1.25],[.117,.118,.035,.015],0);
+      for (let i=0;i<4;i++) {
+        const a=i*PI/2, u=x+.084*cos(a), v=y+.084*sin(a);
+        rod([u,v,.875],[u,v,1.12],.011,2);
+      }
+    }
+    // Banded cork rings with an outer grab line and four lashings.
+    const ring = (a,r,b=0) => [s*(1.635+b),.52+r*cos(a),.55+r*sin(a)];
+    for (let i=0;i<32;i++) {
+      const arc = t => ring(tau*(i+t)/32,.32);
+      limb([arc(0),arc(.5),arc(1)],[.077,.077,.077],(i+1)%8<2 ? 18 : 19,10);
+      if (!(i%8)) rod(ring(i*PI/16,.26,-.08),ring(i*PI/16,.43,-.018),.018,0);
+    }
+    curve(48,t => ring(tau*t,.425+.026*sin(4*PI*t)**2),.015,18);
+    // Signal bunting rises away from the boat, leaving its silhouette clear.
+    const high = t => [s*2.06,1.18+4.38*t,3.96-.70*t-2.8*t*(1-t)];
+    for (const t of [0,1]) {
+      const [u,v,z]=high(t);
+      rod([u,v,-1],[u,v,z+.14],.052,12);
+      rod([x,t ? 5 : 1,.58],[u,v,1.12],.038,0);
+      rod([u,v,z],[u,v,z+.17],.064,0);
+    }
+    curve(32,high,.016,18);
+    for(let i=0;i<7;i++) {
+      const a=(i+.18)/7, b=(i+.82)/7;
+      const flag = (t,f) => {
+        const [u,v,z]=high(a+(b-a)*t);
+        return [u+s*f*(.15+.07*sin(t*5+i)),v+.09*f,z-.5*f];
+      };
+      const colors = [[19,18],[18,20],[20,0],[18,19]][i%4];
+      for(let j=0;j<6;j++) {
+        const t=j/6, q=(j+1)/6;
+        quad(flag(t,0),flag(q,0),flag(q,.5),flag(t,.5),colors[0]);
+        quad(flag(t,.5),flag(q,.5),flag(q,1),flag(t,1),colors[1]);
+      }
+    }
+  }
+}
+
 function pier(kit) {
+  outfitting(kit);
   const { box, limb, quad } = kit;
   for(let j=0;j<28;j++) for(let i=21;i<58;i++) {
     const x=-1.84+j*3.68/28, u=-1.84+(j+1)*3.68/28, y=i*.25;
@@ -481,6 +561,8 @@ function tideHall(kit) {
 
 // The rising helix, inside a ring of columns.
 function pavilion({ box, rod, curve }) {
+  // The spiral rail casts its motif in brass across the marble.
+  for (const s of sides) curve(112,t => [s*(.13+1.43*t)*cos(8*t),-.46+s*(.13+1.43*t)*sin(8*t),.016],.018,0);
   for (let i=0;i<154;i++) {
     const a=i*.088, z=i*.049;
     const x=4.44*cos(a),y=4.44*sin(a);

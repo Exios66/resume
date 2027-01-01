@@ -636,7 +636,7 @@ export function createGallery(dialog, models, portrait, observe) {
     try {
       const { createWalk } = await import("./walk.js").catch(error => { throw Object.assign(error,{ again:true }); });
       if (request.signal.aborted) return;
-      const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
+      const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal,models.studies);
       // Kept from here on, so closing the museum lets go of it like any other.
       walk = ready;
       const gone = () => request.signal.aborted || !dialog.open || walk !== ready;
@@ -973,6 +973,21 @@ export function createGallery(dialog, models, portrait, observe) {
   // Everything that lies over the view can be put away, so a small screen shows only the museum. The one button
   // that brings it back never moves. Leaving brings it back too, so nobody comes in to an unmarked screen.
   const hud = find(".hud");
+  const labelsButton = Object.assign(document.createElement("button"),{ className:"labels", textContent:"Labels" });
+  hud.before(labelsButton);
+  async function inspect(first) {
+    const visit = arrivals, current = walk, space = dialog.dataset.space;
+    if (!current || !walking || loading || !current.labels().length) return;
+    try {
+      const { readLabels } = await import("./label-reader.js");
+      if (dialog.open && current===walk && walking && arrivals===visit && dialog.dataset.space===space &&
+          !document.querySelector("dialog[open]:not(.rotunda)")) readLabels(dialog,current,current.labels(),first);
+    } catch {
+      if (dialog.open && arrivals===visit) find(".caption").textContent = "The enlarged label did not load. Choose Labels to try again.";
+    }
+  }
+  labelsButton.onclick = () => inspect(0);
+  dialog.addEventListener("inspect-print",event => inspect(event.detail));
   function bare(on) {
     if (on && dialog.contains(document.activeElement)) hud.focus({ preventScroll:true });
     dialog.classList.toggle("bare",on);

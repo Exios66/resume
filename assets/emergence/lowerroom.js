@@ -2,6 +2,7 @@
 // what each site will be. The walk (walk.js) loads this the first time somebody takes the lift down.
 import { sites, landing, lookout, cellarPath, cellarWay, siteBefore } from "./undercroft.js";
 import { lift } from "./lift.js";
+import { siteLabels } from "./siteboards.js";
 import { cellarPass } from "./cellar.js";
 const { sin, cos, hypot } = Math;
 
@@ -9,7 +10,7 @@ const { sin, cos, hypot } = Math;
 export async function lowerroom(draw, visitor) {
   const room = draw.furnish(13,cellarPass);
   return {
-    stop:landing.y, buttons:{}, path:cellarPath, way:cellarWay,
+    labels:siteLabels, stop:landing.y, buttons:{}, path:cellarPath, way:cellarWay,
     enter() {},
     halt() {},
     reshaped:() => false,

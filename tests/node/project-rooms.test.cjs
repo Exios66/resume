@@ -87,3 +87,45 @@ test("each panel's words stay on it, and it leaves the walk open", async () => {
     for (let y=-5.8;y<.9;y+=.1) assert.ok(roomPath(+room,0,y));
   }
 });
+
+test("flight labels keep the cohorts and both baselines from the case study", async () => {
+  const { ahead } = await module_("panels");
+  const rows = study("aeroglobe").split("\n").filter(row => /^\| \d+ minute/.test(row));
+  assert.equal(rows.length,4);
+  assert.deepEqual(ahead,rows.map(row => row.split("|").slice(1,-1).map(cell => cell.trim())));
+});
+
+test("every project plaque has a study and a printable backstory", async () => {
+  const { origins, origin } = await module_("origins");
+  assert.equal(Object.keys(origins).length,10);
+  for (const slug of Object.keys(origins)) {
+    const { title, notes, print } = origin(slug), page = pen(1000,500);
+    assert.ok(study(slug).length > 100);
+    print.draw(page.ctx,1000,500);
+    assert.equal(page.words[1],title);
+    assert.equal(page.words.slice(2).join(" "),notes[0]);
+  }
+});
+
+test("a wall label opens only through the front and within the frame", async () => {
+  const { hitsPrint } = await module_("prints");
+  const { mailLabels } = await module_("mailpieces");
+  const print = mailLabels.find(label => label.title==="The cost of fewer reviews").print;
+  const [x,y,z] = print.at;
+  assert.ok(hitsPrint(print,[x-1,y+2,z],[.5,-1,0]));
+  assert.ok(!hitsPrint(print,[x,y-1,z],[0,1,0]));
+  assert.ok(!hitsPrint(print,[x+print.w/2+.01,y+1,z],[0,-1,0]));
+  assert.ok(!hitsPrint(print,[x,y+1,z+print.h/2+.01],[0,-1,0]));
+});
+
+test("each original study uses the displayed simulation's own equations and interval", async () => {
+  const { studyLabels } = await module_("panels"), { studies } = require("../../assets/js/emergence.js");
+  const labels = studyLabels(studies);
+  for (const [room,study] of [[0,1],[2,0],[4,2]]) {
+    const [label] = labels[room], model = studies[study], page = pen(1000,500);
+    label.print.draw(page.ctx,1000,500);
+    assert.equal(page.words[1],model.title);
+    assert.equal(label.dt,model.dt);
+    assert.deepEqual(label.rates.map(rate => rate.split(" = ")[1]),model.equations);
+  }
+});

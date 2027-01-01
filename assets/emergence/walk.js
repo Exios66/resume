@@ -1,9 +1,10 @@
 import { portraitCard } from "./field-guide.js";
 import { returnable, begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js";
 import { compass } from "./compass.js";
-import { printPass } from "./prints.js";
-import { mailPrints, lying } from "./mailpieces.js";
-import { panelPrints } from "./panels.js";
+import { printPass, hitsPrint } from "./prints.js";
+import { mailPrints, lying, mailLabels } from "./mailpieces.js";
+import { origin, livingLabels } from "./origins.js";
+import { panelPrints, panelLabels, introductions, studyLabels } from "./panels.js";
 import { hasClock, clockHands } from "./clock.js";
 import { interior, hallAdditions, meshed, gardenPath, roomPath } from "./rooms.js";
 import { shoal, reefSources, species, counts, reach, casters, firsts } from "./reef.js";
@@ -38,6 +39,14 @@ import { lightsPass, lightsSources } from "./lights.js";
 import { croaks, caller } from "./fauna.js";
 import { gardenLife, gardenSources, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js";
 // How far above the middle of the picture the horizon lies while the visitor looks straight ahead.
+// Beside the entrance doors. The planetarium plaque follows the tangent of the round wall.
+const upstairsLabels = {
+  11:[origin("neuron-atlas",{ at:[2.52,-6.65,1.53], w:1.30, face:-.362 })],
+  12:[origin("psychometric-digital-twin",{ at:[1.98,-7.01,1.52], w:1.25, face:0 })]
+};
+const upstairsPrints = Object.fromEntries(Object.entries(upstairsLabels).map(([id,[label]]) =>
+  [id,{ prints:[label.print], tint:[1,.98,.96] }]));
+
 const horizon = .07;
 
 const vertex = `#version 300 es
@@ -1356,7 +1365,7 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
   const shadows=shadowPass(gl,scene);
   const reef=reefPass(gl,scene);
   const finish=finishPass(gl,scene);
-  const swim=shoal(gl,scene), life=gardenLife(gl,scene), glaze=glassPass(gl,scene), crystal=chandelierPass(gl,scene), drift=motesPass(gl,scene), glows=lightsPass(gl,scene), waves=wavePass(gl), printed=printPass(gl,scene,{ 8:mailPrints, ...panelPrints },() => canvas.dispatchEvent(new Event("reprinted"))), tube=tubePass(gl,scene,{ 3:helm.tube, 5:anthill.tube, 8:monitor.tube }), cage=liftPass(gl,scene);
+  const swim=shoal(gl,scene), life=gardenLife(gl,scene), glaze=glassPass(gl,scene), crystal=chandelierPass(gl,scene), drift=motesPass(gl,scene), glows=lightsPass(gl,scene), waves=wavePass(gl), printed=printPass(gl,scene,{ 8:mailPrints, ...panelPrints, ...upstairsPrints },() => canvas.dispatchEvent(new Event("reprinted"))), tube=tubePass(gl,scene,{ 3:helm.tube, 5:anthill.tube, 8:monitor.tube }), cage=liftPass(gl,scene);
   // How the lift stands: its cab's height, and how far its doors are open, below and above. It waits downstairs, open.
   const hoist=[0,1,0,0];
   let upstairs=null;
@@ -1593,6 +1602,7 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
   function drawChamber(shot, target, deep) {
     const pass=passes[shot.room], sheen=pass.sheen ?? 0;
     pass.draw(shot,target,deep);
+    if (upstairsPrints[shot.room]) printed.draw(shot);
     if (target) finish.end({scale:shot.zoom,lift:shot.lift,eye:shot.camera,time:shot.time,pools:false,polish:sheen,floor:0,deep:deep && sheen>0,sea:false});
   }
   function drawScene(room, shot, target, auto) {
@@ -1980,7 +1990,7 @@ const chambers={
   13:async (...given) => (await import("./lowerroom.js")).lowerroom(...given)
 };
 
-export async function createWalk(dialog, tiles, update, unavailable, portrait, signal) {
+export async function createWalk(dialog, tiles, update, unavailable, portrait, signal, models) {
   const canvas = document.createElement("canvas");
   canvas.setAttribute("role","img");
   canvas.setAttribute("aria-label","Walk through the rotunda. Drag to look around.");
@@ -2764,10 +2774,19 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     9:(_,px,py,rect) => touchRoom(px,py,rect) || takeSeat(px,py,rect),
     10:(_,px,py,rect) => tapUpstairs(px,py,rect)
   };
+  const guides = { 8:mailLabels, ...livingLabels, ...upstairsLabels, ...studyLabels(models) };
+  for (const [id,label] of Object.entries(panelLabels)) guides[id] = [introductions[id],label];
+  const labels = () => guides[room] ?? opened[room]?.labels ?? [];
   function tapped(e) {
     const rect = canvas.getBoundingClientRect(), px = e.clientX-rect.left, py = e.clientY-rect.top;
     if (trip) { trip.rate = 4; return; }
     if (onDoor(px,py,rect)) return depart();
+    const v = draw.view, ray = toward(px,py,rect);
+    const picked = labels().findIndex(({ print }) => print && hitsPrint(print,[v.x,v.y,v.eye],ray));
+    if (picked>=0) {
+      dialog.dispatchEvent(new CustomEvent("inspect-print",{ detail:picked }));
+      return;
+    }
     if (opened[room] ? tapChamber(px,py,rect) || takeSeat(px,py,rect) : tappedIn[room]?.(e,px,py,rect)) return;
     if (acts[room] && !paused) {
       const { at, reach:wide } = acts[room], seen = sight(at,wide,rect);
@@ -3292,7 +3311,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     syncMotion();
   }
   return {
-    dispose, prepare, takeLift,
+    dispose, prepare, takeLift, labels,
     diagram:() => opened[room]?.diagram?.(),
     // Back out of a room upstairs, on to the gallery in front of its door.
     backUpstairs() {

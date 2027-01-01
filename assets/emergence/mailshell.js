@@ -112,7 +112,7 @@ export function mailShell({ papers, read }) {
         },
         sorters() {
           say(head("One test, four models"),table(["model","cost","to a person","wrong, unnoticed"],sorters.map(([name,dollars,sent,wrong],k) => make("tr",{ className:k===3 ? "in-use" : "" },cell("td",name+(k===3 ? " ◂ in use" : "")),cell("td","$"+dollars.toFixed(2),true),cell("td",String(sent),true),cell("td",String(wrong),true))),[1,2,3]),
-            line("Each sorted the same 1,000 labelled documents. The one in use got 99.8% right, for about a sixth of what the first one cost."),line(span("dim","jev-1.14’s cost is its list price; the others are what was billed.")));
+            line("The same 1,000 documents went to all four models. The thresholds were tuned for qwen3.7-flash. It sent seven for review and let two errors through."),line(span("dim","jev-1.14 refused one long contract. Its cost uses list price. The other costs are billed amounts.")));
           usual();
         },
         hall() {

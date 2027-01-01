@@ -6,7 +6,7 @@ export const mono = "'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace"
 // The type a print is set in may not have been needed on the page yet.
 let coming;
 export const typefaces = () => coming ??= Promise.all(["500 60px Newsreader","600 20px Inter","400 20px 'JetBrains Mono'"].map(font => document.fonts.load(font))).catch(() => {});
-export const inks = { paper:"#f7f0e1", mat:"#ece2cd", ink:"#1c2130", soft:"#575264", rule:"#cdbf9f", gilt:"#a87a35", teal:"#0f5f68", red:"#b23a26", night:"#0d1430", cream:"#f6ead2", pale:"#c7c4da" };
+export const inks = { paper:"#f7f0e1", mat:"#ece2cd", ink:"#1c2130", soft:"#575264", rule:"#cdbf9f", gilt:"#84571f", teal:"#0f5f68", red:"#b23a26", night:"#0b1b30", cream:"#f6ead2", pale:"#c7c4da" };
 
 // Words in one line, no wider than they may be: a long line is set a little smaller. Gives how wide it came out.
 export function line(ctx, text, x, y, size, { font = sans, weight = 400, color = inks.ink, align = "left", wide = 880, apart = 0 } = {}) {
@@ -93,15 +93,22 @@ export function sheet(ctx, x, y, w, h, color = "#fdf9ef") {
 }
 // An enamelled plate with a brass edge, which every name and caption in the museum's own rooms is set on.
 export function enamel(ctx, w, h, color = inks.night) {
-  const brass = ctx.createLinearGradient(0,0,w*.6,h);
-  brass.addColorStop(0,"#f0c77d"); brass.addColorStop(.45,"#b07a36"); brass.addColorStop(1,"#dda957");
+  // Polished bevel, dark inner lip and a fine second inlay. Scale the work to the shortest edge.
+  const e = min(10,h*.036), brass = ctx.createLinearGradient(0,0,w*.86,h);
+  for (const [stop,ink] of [[0,"#936732"],[.14,"#ffe5a8"],[.34,"#aa7737"],[.57,"#ebc27d"],[.76,"#88602f"],[1,"#f6d294"]]) brass.addColorStop(stop,ink);
   ctx.fillStyle = brass; ctx.fillRect(0,0,w,h);
-  const e = min(14,h*.05);
+  ctx.fillStyle = "#352617"; ctx.fillRect(e*.75,e*.75,w-e*1.5,h-e*1.5);
   ctx.fillStyle = color; ctx.fillRect(e,e,w-2*e,h-2*e);
-  const sheen = ctx.createLinearGradient(0,e,0,h);
-  sheen.addColorStop(0,"#ffffff1f"); sheen.addColorStop(.5,"#ffffff05"); sheen.addColorStop(1,"#00000030");
+  const sheen = ctx.createLinearGradient(0,0,w*.24,h);
+  sheen.addColorStop(0,"#94c8e427"); sheen.addColorStop(.55,"#ffffff02"); sheen.addColorStop(1,"#0009134d");
   ctx.fillStyle = sheen; ctx.fillRect(e,e,w-2*e,h-2*e);
-  ctx.strokeStyle = "#e4b266"; ctx.lineWidth = max(1.5,e*.18); ctx.strokeRect(e*2.1,e*2.1,w-e*4.2,h-e*4.2);
+  ctx.strokeStyle = brass; ctx.lineWidth = max(1.5,e*.2);
+  const inset = e*2.55;
+  ctx.strokeRect(inset,inset,w-2*inset,h-2*inset);
+  for (const x of [inset,w-inset]) for (const y of [inset,h-inset]) {
+    ctx.save(); ctx.translate(x,y); ctx.rotate(Math.PI/4);
+    ctx.fillStyle = brass; ctx.fillRect(-e*.47,-e*.47,e*.94,e*.94); ctx.restore();
+  }
 }
 // An arrow through points, its corners rounded.
 export function arrow(ctx, points, { color = inks.ink, thick = 2.2, head = 9, round = 14, dash } = {}) {
