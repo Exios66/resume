@@ -9092,10 +9092,10 @@ def test_the_page_docks_into_the_monitor_without_a_jump(site, playwright, scroll
             open.call(this);
             if (!this.matches('.departure') || seen.docked) return;
             const root = this.parentElement;
-            // Just after the scene's first frame, before its camera starts to pull back.
-            requestAnimationFrame(() => setTimeout(() => {
+            // As soon as the scene has drawn its beginning: its camera pulls back by the clock, however late the next frame is.
+            queueMicrotask(() => {
               seen.barAfter = bar(); seen.classes = root.className; seen.docked = place(root);
-            }));
+            });
           };
           const shell = login.closest('.scope');
           seen.before = place(shell); seen.bar = bar(); seen.scroll = scrollY;
