@@ -106,13 +106,13 @@ Photographs live in `assets/media/`: the original JPEG, plus AVIF copies made fr
 
 ## Museum of Emergence
 
-On the homepage, open Owlcot, log in, then choose **Museum** or enter `museum`. Left and right turn one bay. Up approaches the display and down steps back. **Map** shows the same position from above. Escape returns to the sky.
+On the homepage, open Owlcot, log in, then choose **Museum** or enter `museum`. The visit begins before the entrance: **Enter the museum** goes up the steps and in through the doors, and a second press, or reduced motion, goes in at once. **Outside** in the hall leads back. Left and right turn one bay. Up approaches the display and down steps back. **Map** shows the same position from above. Escape returns to the sky.
 
 The seven entries in `assets/emergence/rotunda.js` match the places in `assets/emergence/bays.js`: six bays 60 degrees apart, and the Digital Mailroom on the west pier between the last two. `bays.js` holds where each dial hangs, how big it is, where a visitor stands before it, which room it opens and the order they are met in. To change a display, replace its entry, its line in `captions` (`exhibits.js`) and its drawing in `tile()`. A project slug points to `projects/<slug>.html`. Study entries use the same model indices and normalized trajectories as the sky. The globe and wave tiles are illustrations. The ant tile plots the cells after 11,000 steps. The mesh has six arches and six piers, so a further exhibit needs a pier or a new hall.
 
 **Enter room** opens the selected project environment. **Aquarium** and **Garden** open the living collections, and **Wave room** a pool hall to rest in. **Upstairs** takes the lift to the second floor. These actions and **Free walk** load the indexed Blender mesh and WebGL 2 renderer on demand. Hold W/S to walk, A/D to strafe, or the arrows to walk and turn. Drag to look around. Approach a medallion to open it. **End walk** returns to the guide. See the [museum development plan](https://github.com/Exios66/resume/blob/evidence/.10x/specs/emergence/museum.md) for geometry, collision limits, proof and remaining work.
 
-Only a change to the architecture needs Blender. The normal site build uses the checked-in atrium panorama, seven exhibit views, mural atlas (`murals.webp`, with `moonless.webp` laying the same nights bare of their moon for the walls that do not face it) and `assets/emergence/rotunda.bin`. The dedicated rooms are procedural meshes, except the wave room, which a shader works out along each line of sight. The planetarium's data comes from the Neuron Atlas: `python3 scripts/build/make-atlas.py <checkout of Exios66/LLM_Viz>` writes `assets/emergence/atlas/`, and needs `numpy`:
+Only a change to the architecture needs Blender. The normal site build uses the checked-in atrium panorama, seven exhibit views, window pictures (`murals.webp`), skies (`firmament/`) and `assets/emergence/rotunda.bin`. The dedicated rooms are procedural meshes, except the wave room, which a shader works out along each line of sight. The planetarium's data comes from the Neuron Atlas: `python3 scripts/build/make-atlas.py <checkout of Exios66/LLM_Viz>` writes `assets/emergence/atlas/`, and needs `numpy`:
 
 | Module | Holds |
 | --- | --- |
@@ -144,6 +144,8 @@ Only a change to the architecture needs Blender. The normal site build uses the 
 | `tube.js` | the glass of the computers in the project rooms: a picture drawn on a canvas, lit as a curved screen, and its glow on what stands round it |
 | `helm.js`, `anthill.js`, `wavelab.js` | the computers on the Tide hall's pier and beside the lattice's door, and their screens; the live simulators they run (the Wave Laboratory and Langton's ant), in a frame made when it is used and removed afterwards |
 | `blockletters.js` | the block letters of the MAILROOM and MORNINGSTAR banners. After changing them, run `node scripts/build/make-morningstar.cjs`, which draws the title card in `partials/emergence/_morningstar.html` |
+| `firmament.js` | the night over every room open to the sky: where each one stands and when, the shader for its air, moon, Milky Way and horizon, and the stars and constellations drawn over it (`firmament/`, sources in its `NOTICE.txt`) |
+| `portico.js`, `mason.js`, `facade.js`, `stonework.js`, `carving.js`, `forecourt.js` | the entrance, where a visit begins: its plan and stone, and what each piece is made of by its name in `materials.js`; the tools it is built with; the three programs that draw it; how its materials are cut, laid and finished; the words on its front and its plaque, which the label reader also shows; the way in through its doors |
 | `water.js`, `surfaces.js`, `motes.js`, `ceiling.js` | light in water, reflections, drifting motes and the hall's painted vault |
 | `mesh.js`, `render-passes.js`, `walk.js` | shared mesh tools, the shadow, reef and finishing passes, and the walk itself |
 
@@ -152,12 +154,23 @@ Only a change to the architecture needs Blender. The normal site build uses the 
 ```sh
 uv venv .autoresearch-tools/blender --python 3.11
 uv pip install --python .autoresearch-tools/blender/bin/python bpy==4.3.0 numpy==1.26.4 pillow==13.0.0
-node scripts/build/make-murals.cjs
+node scripts/build/make-murals.cjs assets/emergence
 .autoresearch-tools/blender/bin/python scripts/build/make-rotunda.py
 node scripts/build/make-hall.cjs
 "$QUARTO" render emergence.qmd
 RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q tests/browser/test_browser.py -k 'rotunda or museum_rooms or walk_reopen'
 ```
+
+The skies are made by these, each with its inputs in its own docstring. Only `make-stars.py` and `make-galaxy.py` need a download.
+
+| Script | Writes | Run it after a change to |
+| --- | --- | --- |
+| `make-stars.py`, `make-galaxy.py` | the star catalogue, the constellations and the Milky Way | nothing: the sky does not change |
+| `make-vistas.py [names]` | the painted horizons, about half a minute each | a horizon |
+| `make-murals.cjs` | the views through the hall's windows and the glass roofs' night | a sky or a horizon; then run `make-hall.cjs` |
+| `make-entrance.mjs` | the lamplight on the entrance's stone | `portico.js`: always, for its picture follows the mesh corner by corner; then `make-hall.cjs assets/emergence front` |
+
+The Python scripts need `numpy`, `scipy`, `numba` and `pillow`.
 
 The camera faces positive Y at a height of 1.8 units. If you move a plinth or camera, update the projection distances in `rotunda.js` and check both views at phone and desktop widths.
 

@@ -142,6 +142,8 @@ test("the lower level has its own place in the stamp, the guest book and the mus
   const { ROOMS } = await museum("guestbook-rules"), { spaces, spaceOf } = await museum("scores"), { spaces:named } = await museum("rooms");
   assert.equal(ROOMS.at(-1),"lower");
   assert.equal(spaceOf(13),"lower");
-  assert.equal(spaces.length,named.length);
+  // Every room is in the list but the last: the court before the museum is no stop on the tour, and its music is its own.
+  assert.equal(spaces.length,named.length-1);
+  assert.equal(spaceOf(named.length-1),"forecourt");
   assert.match(readFileSync(path.join(ROOT,"assets/emergence/room-marks.js"),"utf8"),/lower:\["The lower level"/);
 });

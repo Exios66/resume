@@ -51,7 +51,9 @@ INSTRUMENT = r"""
   };
   P.uniform4f = function(at, x, y, s, c) {
     if (at && at.__name === "eye" && this.canvas.classList.contains("walk-view")) {
-      const d = document.querySelector(".rotunda");
+      const d = document.querySelector(".rotunda"), last = chaos.eyes.at(-1);
+      // Before the museum the finishing pass works at half size, so there the same camera comes a second time, halved.
+      if (d?.dataset.space === "14" && last && y && x === last[2]/2 && y === last[3]/2) return set.call(this, at, x, y, s, c);
       chaos.eyes.push([++chaos.seq, performance.now(), x, y, s, c, d && d.classList.contains("walking") ? +d.dataset.space : null, !!d && d.classList.contains("seated")]);
       if (chaos.eyes.length > 4000) chaos.eyes.splice(0, 2000);
     }
@@ -84,6 +86,8 @@ INSTRUMENT = r"""
 """
 
 SPEED = 2.7          # metres per second, walk.js
+OUTSIDE = 14         # the court before the doors, where one walks faster than indoors
+HASTE = 1.9
 CATCH_UP = .15       # after a stalled frame the walk catches up by at most 0.15 s of walking in one step
 WINDOW = 1000        # ms: over a longer window the camera cannot outrun walking pace plus one catch-up
 # Where each exhibit of the hall stands, how near its foot a visitor can walk, and the spot before it. The
@@ -128,7 +132,7 @@ COUCHES = [side * turn for side in (-1, 1) for turn in (.95, 2.08)]
 
 
 # The pictures the 3D view is painted with. The hall's own stills are the only ones a fault may lose.
-WALK_PICTURES = {"murals.webp", "moonless.webp", "signs.webp"}
+WALK_PICTURES = {"murals.webp", "signs.webp"}
 
 
 def by_the_lift(x, y):
@@ -157,6 +161,16 @@ def by_the_computer(x, y):
     turn, dx, dy = math.atan2(.62, -.785), x + 2.55, y + 1.75
     along, out = dx * math.cos(turn) - dy * math.sin(turn), dx * math.sin(turn) + dy * math.cos(turn)
     return abs(along) < .98 and abs(out) < .68
+
+
+def before_the_doors(aside, y):
+    """The court south of the pools, the way between them, the steps, the portico with its columns, and the doorway."""
+    if y < -1.9:
+        return y > -43 and (aside < 11.4 if y < -25.75 else aside < 4.5 or y > -3.85 and aside < 8.1)
+    if y < 3.14:
+        return aside < 8.25
+    columns = [(u, 4.45) for u in (1.5, 3.95, 6.35, 8.75)] + [(u, 7.1) for u in (3.95, 8.75)]
+    return aside < 9.1 and all(math.dist((aside, y), column) >= .86 for column in columns) if y < 9.75 else aside < 1.22 and y < 12.8
 
 
 def in_the_gallery(x, y):
@@ -241,7 +255,7 @@ def in_the_hall(x, y):
 
 
 FLOORS = {-1: in_the_hall, 6: in_the_aquarium, 7: in_the_garden, 8: in_the_sorting_hall, 9: in_the_wave_room, 10: in_the_gallery,
-          11: in_the_planetarium, 12: in_the_mirrors, 13: on_the_lower_level}
+          11: in_the_planetarium, 12: in_the_mirrors, 13: on_the_lower_level, OUTSIDE: lambda x, y: before_the_doors(abs(x), y)}
 
 
 def walkable(space, x, y):
@@ -310,6 +324,8 @@ def on_seats(space, x, y):
 
 
 def entry_points(space):
+    if space == OUTSIDE:
+        return [(0, -37), (0, -29.5)]
     if space == 10:       # in the cab, out of it on the landing, and back from the planetarium or the hall of mirrors
         return [LIFT, (8.2 * .5, 8.2 * math.cos(math.pi / 6)), (8.9, 0), (-8.9, 0)]
     if space == 11:
@@ -344,7 +360,7 @@ STATE = """after => {
             audio: c.audio.map(a => a.state),
             riding: /^Going (up|down)$/.test(d?.querySelector('strong')?.textContent ?? ''),
             focusInClosed: !d?.open && !!d?.contains(document.activeElement),
-            visible: Object.fromEntries(['.login','.museum-entry','.walk','.enter-room','.aquarium','.garden','.waves','.upstairs','.below','.descend','.plan',
+            visible: Object.fromEntries(['.login','.museum-entry','.walk','.enter-room','.forecourt','.aquarium','.garden','.waves','.upstairs','.below','.descend','.plan',
               '.guest-book','.approach','.gaze','.rest','.hud','.observe','.gallery-nav a','.sound','.sail','.species','.feed','.begin','.pause-reef','.quality','.leave','[data-walk="up"]']
               .map(s => [s, visible(s)])),
           };
@@ -368,6 +384,7 @@ class MuseumChaos:
         self.arriving = False     # a tap has just sent a visitor who asked for less motion straight to a spot
         self.eased = False        # motion was allowed at some point since the camera last came to rest
         self.sat = False          # the last camera checked was on a seat, or on the way down or up
+        self.drawn = None         # the space of the last camera checked
         self.recent = []          # recent camera samples (time, x, y) in the current stretch of walking
         self.log = log or (lambda *_: None)
         page.on("pageerror", lambda e: self.errors.append(f"pageerror: {e}"))
@@ -483,6 +500,7 @@ class MuseumChaos:
         self.frames += len(new)
         self.gpu[state["page"]] = (state["contexts"], state["lost"])
         for _, t, x, y, sine, cosine, space, seated in new:
+            came, self.drawn = space != self.drawn, space
             if space is None:
                 self.fail(f"the 3D view drew at ({x:.3f}, {y:.3f}) outside a walk")
             if not all(map(math.isfinite, (x, y, sine, cosine))):
@@ -499,17 +517,20 @@ class MuseumChaos:
                 continue
             if not walkable(space, x, y) and not (space == -1 and boarding(x, y)):
                 self.fail(f"camera at ({x:.3f}, {y:.3f}) is outside the walkable area of space {space}")
-            if any(math.hypot(x - ex, y - ey) < 1e-3 for ex, ey in entry_points(space)):
-                self.recent = []                 # an entry point: a fresh start, not a jump
-            self._check_step(t, x, y, sitting=self.sat and space)
+            # An entry point is a fresh start, not a jump. So is the cab, on coming from another space straight to a floor the
+            # lift serves: a slow first frame can show it already on its way.
+            if any(math.hypot(x - ex, y - ey) < 1e-3 for ex, ey in entry_points(space)) or (
+                    came and space in (10, 13) and math.dist((x, y), LIFT) < .2):
+                self.recent = []
+            self._check_step(t, x, y, sitting=self.sat and space, pace=HASTE if space == OUTSIDE else 1)
             self.sat = False
         self.arriving = False
 
-    def _check_step(self, t, x, y, sitting=None):
+    def _check_step(self, t, x, y, sitting=None, pace=1):
         """Against the last frame, and against the oldest frame within the window. sitting: the space whose seat is being taken or left."""
         for t0, x0, y0 in self.recent[-1:] + [r for r in self.recent if t - r[0] <= WINDOW][:1]:
             moved = math.hypot(x - x0, y - y0)
-            allowed = SPEED * (max(0, t - t0) / 1000 + CATCH_UP) * 1.05 + 1e-3
+            allowed = pace * SPEED * (max(0, t - t0) / 1000 + CATCH_UP) * 1.05 + 1e-3
             if moved > allowed and self.arriving:
                 # Asked for less motion, a visitor stands at the tapped spot at once: one step per tap.
                 self.arriving, self.recent = False, []
@@ -536,7 +557,11 @@ class MuseumChaos:
         # A room still loading opens later and puts the visitor at its door. That is an entry, not a drift, so let it open first.
         # What was opened to read meanwhile comes before it: the room waits until every book is put away, however late one
         # came. The guest book can open over a case study, so each press puts away the one on top and then looks again.
-        loading = "document.querySelector('.rotunda .walk')?.textContent === 'Loading…'"
+        # Before the doors the court opens by itself, without a word, where there is 3D.
+        loading = """(() => {
+            const d = document.querySelector('.rotunda'), walk = d?.querySelector('.walk')?.textContent;
+            return walk === 'Loading…' || !!(d?.open && d.classList.contains('outside') && !d.classList.contains('walking') && walk !== 'Walk offline');
+        })()"""
         reading = "!!document.querySelector('dialog.reader[open], dialog.book[open]')"
         begun = time.monotonic()
         while self.page.evaluate(loading):
@@ -627,9 +652,9 @@ class MuseumChaos:
                               (2, "blur"), (2, "hide"), (1, "motion"), (3, "walkbutton"), (2, "settle")] + seen(
                 (4, "touchpad", '[data-walk="up"]'), (2, "species", ".species"), (2, ".feed", ".feed"), (2, ".gaze", ".gaze"), (4, ".rest", ".rest"), (1, ".hud", ".hud"),
                 (2, "nod", ".gaze"), (3, ".begin", ".begin"), (1, "pause", ".pause-reef"),
-                (1, ".upstairs", ".upstairs"), (1, ".below", ".below"), (2, ".enter-room", ".enter-room"), (2, ".descend", ".descend")) + ([(3, ".sail")] if state["space"] in (11, 12) else [])
+                (1, ".upstairs", ".upstairs"), (1, ".below", ".below"), (2, ".forecourt", ".forecourt"), (2, ".enter-room", ".enter-room"), (2, ".descend", ".descend")) + ([(3, ".sail")] if state["space"] in (11, 12) else [])
         return options + [(4, "hallkey"), (4, "halldrag"), (3, "hallclick"), (3, "plan")] + seen(
-            *((weight, name, name) for name, weight in ((".walk", 5), (".enter-room", 4), (".aquarium", 3), (".garden", 3), (".waves", 3), (".upstairs", 4), (".below", 4), (".approach", 2))))
+            *((weight, name, name) for name, weight in ((".walk", 5), (".enter-room", 4), (".aquarium", 3), (".garden", 3), (".waves", 3), (".upstairs", 4), (".below", 4), (".forecourt", 2), (".approach", 2))))
 
     def act(self, state):
         self.eased = self.eased or not self.calm()
@@ -874,6 +899,13 @@ class MuseumChaos:
                     page.wait_for_timeout(300)
                 self.click(".museum-entry")
                 page.locator(".rotunda[open]").wait_for(timeout=5000)
+                # A visit begins before the doors. Half the time the court is waited for, and otherwise the visitor goes straight in.
+                if self.rng.random() < .5:
+                    page.locator('.rotunda.walking, .rotunda .walk:text-is("Walk offline")').first.wait_for(timeout=ROOM_OPENS)
+                    if self.state()["walking"]:
+                        self.history.append("(the court)")
+                        return self.check()
+                self.click(".enter-room")
             doors = [d for d in (".walk", ".enter-room", ".aquarium", ".garden", ".waves", ".upstairs", ".below") if self.state()["visible"][d]]
             if not doors:
                 return

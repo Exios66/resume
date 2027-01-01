@@ -12,6 +12,7 @@ import { anthill, anthillModel, roundAnthill } from "./anthill.js";
 import { lectern, lecternModel } from "./lectern.js";
 import { helm, helmModel } from "./helm.js";
 import { lift, liftModel } from "./lift.js";
+import { entrance } from "./bays.js";
 import { doorway, landmark } from "./landmarks.js";
 import { built, threshold, apron, inPassage } from "./threshold.js";
 import { patterns } from "./patterns.js";
@@ -36,6 +37,7 @@ export const spaces = [
   ["Hall of mirrors", "Two machines guessed how nervous 241 people feel when they speak. The further apart the two images in a mirror, the further out its guesses were."],
   ["The lower level", "Four halls are being built down here, one for each of four projects. None is open yet, but you can look over the barriers."]
 ];
+spaces[entrance] = ["Museum of Emergence", "Tonight’s sky stands over the forecourt. Go up the steps and in through the bronze doors."];
 // The way through each space that is more than one room deep, for its chart and for the museum's computers.
 export const routes = {
   3:"A pier runs out to the boat. The computer at its end, on the left, is the museum's guide and runs the Wave Laboratory. The floor at the door shows a group of waves: each crest runs through it at twice its speed.",
@@ -47,7 +49,8 @@ export const routes = {
   10:"The gallery runs all the way round above the hall. The lift is at the northeast, the door to the planetarium at the east, and the door to the hall of mirrors at the west.",
   11:"The console stands before the star projector in the middle. Benches along the wall look up at the dome. The door behind leads back to the gallery.",
   12:"A long hall leads north, with mirrors and benches on both sides. A wooden figure stands at its end before two tall mirrors. The door behind leads back to the gallery.",
-  13:"The lift stands in the middle of a round brick vault. From the left, the halls being built are Loss Ledger, the Telematics Risk Model, LLM Island and The Mandalay Bay."
+  13:"The lift stands in the middle of a round brick vault. From the left, the halls being built are Loss Ledger, the Telematics Risk Model, LLM Island and The Mandalay Bay.",
+  [entrance]:"The court lies south of the museum, between two long pools. Fourteen steps lead north to the portico, and bronze doors open into the hall."
 };
 
 // How far a visitor may walk in each of the first six: either side of the middle, and north of it.
@@ -282,10 +285,13 @@ function observatory(kit) {
     for (let j=0;j<48;j++) rod(dial(j*tau/48,.76),dial(j*tau/48,j%4 ? .72 : .63),.009,0);
   }
   for (const s of sides) clockTower(kit,s);
-  for(let i=0;i<48;i++) {
-    const a=i*tau/48;
-    rod([5.5*cos(a),5.5*sin(a),5.5],[2*cos(a),2*sin(a),7.8],.055,0);
+  // Twelve slim meridians and two rings are all that stands between the floor and the Milky Way.
+  const round = (r,z,w) => curve(72,t=>[r*cos(t*tau),r*sin(t*tau),z],w,0), top = 1.02;
+  for(let i=0;i<12;i++) {
+    const a=(i+.5)*tau/12;
+    curve(12,t=>{ const h=t*top, r=5.5*cos(h); return [r*cos(a),r*sin(a),5.5+3.2*sin(h)]; },.028,0);
   }
+  round(5.5,5.5,.045); round(5.5*cos(top),5.5+3.2*sin(top),.04);
 }
 
 // The terrace's canopy, its posts and its rail.
@@ -637,6 +643,8 @@ function lattice(kit) {
 const decks = [[0,14,7.5,2],[0,14,9,2],[0,14,6.8,3],[-.9,12.2,3.6,12],[0,14,7,1],[0,14,5,2],[-3.5,7,13,2],[0,14,4.2,1],[.8,15.8,14.5,2]];
 const builders = [observatory,flightDeck,grove,tideHall,pavilion,lattice,aquarium,garden,kit => { mailroom(kit); pieces(kit); monitorModel(kit); }];
 
+// The box a room's sky is painted on: its middle, and half its size.
+export const skyBox = id => id===1 || id===7 ? [[0,9,8],[29,29,22]] : [[0,0,4],[19,19,12]];
 export function interior(id, portrait, kelp = []) {
   const kit = workshop(), { data, box } = kit;
   // Something built about its own middle, turned to face its way and set down at x, y, z.
@@ -658,8 +666,10 @@ export function interior(id, portrait, kelp = []) {
   landmark(id,kit);
   // The sky encloses everything a visitor can see; the garden and the airfield are longer than the other wings, and the
   // aquarium's halls have walls and ceilings of their own.
-  if (id===1 || id===7) box(0,9,8,58,58,44,6);
-  else if (id!==6) box(0,0,4,38,38,24,6);
+  if (id!==6) {
+    const [[u,v,w],[a,b,c]] = skyBox(id);
+    box(u,v,w,2*a,2*b,2*c,6);
+  }
   const mesh = new Float32Array(id===7 ? data.concat(pondSurface()) : data);
   // The last triangles are the pond's surface, drawn after the koi below it (walk.js).
   mesh.solid = data.length/4;
