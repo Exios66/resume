@@ -17,6 +17,7 @@ import { glassPass, glassSources } from "./glass.js";
 import { chandelierPass, chandelierSources, chandelierLight } from "./chandelier.js";
 import { creased, surfaces } from "./surfaces.js";
 import { paletteSource, librarySource } from "./materials.js";
+import { built, passage } from "./threshold.js";
 import { sea, caustics, net } from "./water.js";
 import { motesPass, motesSources } from "./motes.js";
 import { paving, spoutBeat } from "./places.js";
@@ -118,6 +119,8 @@ void main() {
 // is one part, and its painted ceiling another.
 const fragment = `#version 300 es
 #define PLAIN (part<=0)
+// Where the museum's own stone is laid (materials.js): the hall, and the rooms with its doorway (threshold.js).
+#define STONE (PLAIN && (hall<0${[...built].map(room => " || hall=="+room).join("")}))
 #define GROUND (part==1)
 #define SKY (part==2 || part<0)
 #define LAMPS ${lamps.length}
@@ -264,7 +267,7 @@ float noise3(vec3 p) {
   return mix(w.x,w.y,f.y);
 }
 ${surfaces}
-#if hall<0 && PLAIN
+#if STONE
 ${librarySource}
 #endif
 float cloud(vec3 p) {
@@ -455,7 +458,12 @@ void main() {
   // Snap the grain to 11 mm texels, but filter it by the smooth coordinate: derivatives of
   // the snapped one are zero or huge, which turned every distant floor to static.
   vec2 texel=floor(p*88.)/88.*.21, right=dFdx(p)*.21, down=dFdy(p)*.21;
+#if STONE
+  // The library's stones read their own.
+  vec4 grain=material<256 ? textureGrad(grains,texel,right,down) : vec4(0.);
+#else
   vec4 grain=textureGrad(grains,texel,right,down);
+#endif
   float wide=sqrt(max(dot(right,right),dot(down,down)))/.21;
   vec3 base=palette[material<256 ? material : 0];
   float glow=0.;
@@ -502,7 +510,7 @@ void main() {
   else
 #endif
   if(material>=13) base*=.74+.40*grain.g;
-#if hall<0 && PLAIN
+#if STONE
   if (material>=256) {
     int id=material&15;
     base=quarried(id,(material-256)>>4,p,side,wide,n);
@@ -720,13 +728,24 @@ void main() {
   // The hall's light comes through the door behind the visitor and falls along the floor.
   {
     const float front=hall==6 ? ${door.at(6).toFixed(2)} : ${door.at(0).toFixed(2)};
-    vec3 to=vec3(0.,front-.6,1.5)-world;
+    vec3 to=vec3(0.,front-.6,1.5)-world, warm=vec3(1.,.62,.30);
     float far=dot(to,to), spread=abs(world.x)/max(.4,world.y-front+2.);
-    rgb+=base*vec3(1.,.62,.30)*(.25+.75*max(0.,dot(n,to*inversesqrt(far))))*(world.y>front ? 2.6*(1.-smoothstep(.25,.75,spread)) : 3.2)/(1.6+far);
+#if STONE
+    // The museum's own doorway is dim, so that the eye goes out to the world. The passage begins behind the wall's face,
+    // not at it, where rounding would choose between the two.
+    bool within=world.y<front-.02;
+    if (within) { rgb*=.22; warm=vec3(1.,.74,.49); }
+    else if (material>=256 && side.z>.9) rgb*=.62;
+    float strength=within ? .46 : 2.6*(1.-smoothstep(.25,.75,spread))*(material>=256 ? .45 : 1.);
+#else
+    float strength=world.y>front ? 2.6*(1.-smoothstep(.25,.75,spread)) : 3.2;
+#endif
+    rgb+=base*warm*(.25+.75*max(0.,dot(n,to*inversesqrt(far))))*strength/(1.6+far);
   }
 #endif
 #if hall==8
-  vec3 lamps_=lamplight(world,n);
+  // Little of the lamps' light reaches into the passage at the door.
+  vec3 lamps_=lamplight(world,n)*(world.y<${(door.at(8)-.02).toFixed(2)} ? .25 : 1.);
   // Brass keeps its reflections and only warms to the lamps; everything else is lit by them.
   rgb=material==0 ? rgb*.80+vec3(.80,.56,.30)*min(lamps_,vec3(1.1))*.20 : mix(rgb,base*lamps_*ease,.62);
   if (material==34 || material==35) {
@@ -2454,11 +2473,17 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     const at = door.at(room);
     return room !== 9 || sees(v.x,v.y,v.x+dx*(at-v.y)/dy,at) && !onMachine(px,py,rect);
   }
-  // Out through the door: walk up to it, then the page goes back to the hall.
+  // Out through the door: walk up to it, and into its passage where there is one, then the page goes back to the hall.
   function depart() {
     const leave = () => dialog.dispatchEvent(new CustomEvent("leave")), v = draw.view;
     if (calm.matches) return leave();
-    walkTo({ x:0, y:-5.8, face:v.angle+Math.atan2(Math.sin(Math.PI-v.angle),Math.cos(Math.PI-v.angle)), arrived:leave });
+    const face = v.angle+Math.atan2(Math.sin(Math.PI-v.angle),Math.cos(Math.PI-v.angle));
+    // Somebody who asks for less motion on the way there has left.
+    const last = speed => calm.matches ? leave() : walkTo({ x:0, y:passage.start, face, speed, arrived:leave });
+    if (!built.has(room)) return walkTo({ x:0, y:-5.8, face, arrived:leave });
+    // To the mouth of the passage first, so that nobody walks into the shafts beside it.
+    if (y > passage.mouth) walkTo({ x:0, y:-5.8, face, passing:true, arrived:last });
+    else last();
   }
   // What a tap in the rotunda is on, the nearest first: an exhibit, or the guest book on its lectern.
   function exhibitAt(px,py,rect) {
@@ -3078,12 +3103,14 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (!active || reading || !dialog.open || document.hidden) return;
     // A room moving by itself needs no more than 60 frames a second; walking takes all the screen offers.
     if (!inputs.size && !drag && now-last<12) { frame = requestAnimationFrame(tick); return; }
-    const dt = Math.max(0,Math.min(.15,(now-last)/1000));
+    const passed = Math.max(0,(now-last)/1000), dt = Math.min(.15,passed);
     rescue(now-last);
     last = now;
     const held = heldFor(dt), way = eased(dt,steer(held));
     gazeOn(dt,way);
-    if (goal) follow(dt);
+    // The way out of the doorway keeps to the clock, down to two frames a second. The clock starts with the first picture
+    // of it; that one and those just after it can take long to make.
+    if (goal) follow(goal.arriving && goal.speed !== undefined ? Math.min(.5,passed) : dt);
     if (trip) travel(dt);
     stride(dt,way);
     const moving = living();
@@ -3125,7 +3152,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     goal.speed = Math.min((goal.speed ?? 0)+dt*(goal.between ? 3 : 7),goal.between ? 1.3 : 2.7*pace(),goal.passing ? 2.7*pace() : .25+left*2.6);
     const go = Math.min(left,goal.speed*dt);
     goal.stuck = advance(go,left) < go*.3 ? goal.stuck+dt : 0;
-    if (goal.face !== undefined && Math.abs(goal.face-angle) >= .004) return;
+    if (goal.face !== undefined && !goal.passing && Math.abs(goal.face-angle) >= .004) return;
     if (left < (goal.passing ? .3 : .02) || !goal.between && goal.stuck > .25) arrive();
   }
   function arrive() {
@@ -3153,6 +3180,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   function clear() {
     // A trip that is broken off, by another window for one, ends where it was going.
     if (trip) endRide();
+    // Whoever looks away while arriving comes back to where the walk was going, and not to the dark of the passage.
+    if (goal?.arriving) [x,y] = [goal.x,goal.y];
     // On the way into the lift they go back to where they waited for it: in the cab there is no floor to walk on.
     if (goal?.aboard) Object.assign(goal,stood);
     if (goal?.between) { goal.arrived = undefined; settle(); }
@@ -3243,7 +3272,11 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     // and a finger more than a mouse.
     const across = Math.abs(e.clientX-drag?.from[0]);
     if (drag?.id !== e.pointerId) return;
-    if (!drag.turned && !drag.tilted && across < tolerance(e)) return tapped(e);
+    if (!drag.turned && !drag.tilted && across < tolerance(e)) {
+      // Any tap ends the walk out of the doorway, one on the sky too.
+      if (goal?.arriving) goal = null;
+      return tapped(e);
+    }
     // Nearly level is meant to be level.
     if (look && Math.abs(look) < .1) aim = 0;
     // Let go mid-swing and the view coasts to a stop; held still first, it stays put.
@@ -3263,6 +3296,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     const swing = (drag.x-e.clientX)*3/canvas.clientWidth, gap = Math.max(1,e.timeStamp-drag.stamp)/1000;
     angle += swing;
     if (drag.turned && goal) goal.face = undefined;
+    // Whoever looks round on the way out of the doorway has arrived.
+    if ((drag.turned || drag.tilted) && goal?.arriving) goal = null;
     drag.rate += (swing/gap-drag.rate)*Math.min(1,gap/.05);
     drag.stamp = e.timeStamp;
     drag.x = e.clientX;
@@ -3381,8 +3416,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       const stop = opened[room]?.stop ?? (room===6 ? arrival : -4.4);
       if (room >= 0) {
         x = angle = 0;
-        // With motion on, the visitor walks in from the door.
-        y = calm.matches ? stop : opened[room]?.start ?? -5.8;
+        // With motion on, the visitor walks in from the door, or out of the passage behind it.
+        y = calm.matches ? stop : built.has(room) ? passage.start : opened[room]?.start ?? -5.8;
       }
       tilt(0);
       gaze.hidden = false;
@@ -3396,7 +3431,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       // The room comes up out of the dark, like eyes adjusting at the door.
       if (active && !calm.matches) {
         canvas.animate([{opacity:0},{opacity:1}],{duration:520,easing:"cubic-bezier(.3,0,.2,1)"});
-        if (room >= 0 && !byRide()) walkTo({ x:0, y:stop });
+        if (room >= 0 && !byRide()) walkTo({ x:0, y:stop, arriving:built.has(room) });
       }
       wake();
     },

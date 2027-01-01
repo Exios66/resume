@@ -10,6 +10,7 @@ import { wall, desk } from "./mailroom.js";
 import { helm } from "./helm.js";
 import { anthill } from "./anthill.js";
 import { lift, ring } from "./lift.js";
+import { built, passage, inPassage } from "./threshold.js";
 import { room as sky, projector, desk as controls, seats } from "./planetarium.js";
 import { hall as mirrored, bays as glasses, side, ends, figure, plinths, seats as settles } from "./mirrors.js";
 import { door, pools, steps, stairHead, columns as shafts, drum } from "./portico.js";
@@ -25,6 +26,9 @@ const views={
   hall:{ zoom:18, middle:0, shift:0, draw:hallPlan,
     route:"Clockwise from north: "+tour.map(i=>spaces[bays[i].room][0]).join(", ")+"." },
   room:{ zoom:18, middle:0, shift:0, draw:roomPlan, route:"The exhibit is at the north end." },
+  // Set lower on the paper, with the passage behind the visitor.
+  3:{ zoom:18, middle:-1.5, shift:0, draw:roomPlan,
+    route:routes[3] },
   6:{ zoom:9.4, middle:7.8, shift:2.1, draw:tankPlan,
     route:routes[6] },
   7:{ zoom:9.6, middle:8.4, shift:0, draw:gardenPlan,
@@ -51,7 +55,7 @@ function situation(room,x,y,angle) {
   const hall=room<0 || room===10 || room===13, bearing=bearings[(Math.round(angle*4/Math.PI)%8+8)%8], offset=Math.round(Math.abs(x));
   const position=offset ? offset+" m "+(x<0?"west":"east")+" of centre" : "centred";
   if(room===entrance) return position+", "+Math.max(0,Math.round(door.y-y))+" m south of the doors, facing "+bearing+". "+viewOf(room).route;
-  const along=Math.round(hall?Math.abs(y):y+5.86)+" m "+(hall && y<0?"south":"north")+" of "+(hall?"the centre":"the entrance");
+  const along=inPassage(room,x,y) ? "in the doorway" : Math.round(hall?Math.abs(y):y+5.86)+" m "+(hall && y<0?"south":"north")+" of "+(hall?"the centre":"the entrance");
   return position+", "+along+", facing "+bearing+". "+viewOf(room).route;
 }
 
@@ -222,6 +226,7 @@ function frontPlan({ zoom, disc, rect, label, large }) {
 
 function roomPlan({ rect, disc, label, large, room }) {
   const w=limits[room][0]*2, end=limits[room][1];
+  if(built.has(room)) rect(0,(passage.end+passage.mouth)/2,2*passage.half,passage.mouth-passage.end+.1,path);
   rect(0,(end-5.86)/2,w,end+5.86,path);
   rect(0,end+1.35,w,2.6,jade);
   if(room===3) { rect(helm.x,helm.y,.8,.7,"#1f5f78"); disc(helm.x,helm.y,3,"#7fe3f5"); if(large) label("Wave Lab",helm.x+2.3,helm.y,14); }
