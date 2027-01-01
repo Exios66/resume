@@ -24,7 +24,7 @@ Seen by photographing every space ([rooms](../../reviews/museum-hall-stonework/s
    ([preview](../../reviews/museum-thresholds/arriving-inside-the-arch.webp), [phone](../../reviews/museum-thresholds/arriving-inside-the-arch-375.webp)).
 3. The passage was not made to be seen. Its stone is burnt out to white and orange, and it has no joints.
 4. #303 brings a pale classical front with a copper dome. Behind it the hall is teal, navy and bronze, and its pale piers are pinker than the front's stone.
-5. #299 brings a lower level of brick vaults. #302 knew of neither.
+5. #299 added a lower level of brick vaults. #302 knew of neither.
 6. Ivory stone, green marble and bronze exist as shared materials, but so far only the hall can use them (#304).
 
 ## Ways it could be built
@@ -128,7 +128,8 @@ materials. Its rules on true algorithms, accessibility and measuring before chan
 
 Each step is its own pull request. The owner sees pictures at phone and desktop width and says yes before the next one starts.
 
-1. **Land what is open.** Suggested order: #303, #299, #300, then #304, whose eight baked pictures are then made once, last. The owner decides and merges.
+1. **Land what is open.** #299 merged on 1 January 2027. Suggested order for the rest: #303, #300, then #304, whose eight baked pictures
+   are then made once, last. The owner decides and merges.
 2. **The doorway at the Tide hall.** Passage, sill, apron, arrival and leaving, in one room.
 3. **The doorway everywhere.** The other rooms and their variants, with their patterns.
 4. **Entrance and hall.** Carry the ivory inside, so the front and the hall are one building.
@@ -153,5 +154,5 @@ Where the passage's walking rules live, how a room's shader takes the three shar
 1. The lintel says MUSEUM OF EMERGENCE and the sill the room's name, not the other way round.
 2. Eight of the sixteen spaces change nothing beyond the doorway.
 3. The hall keeps teal and navy walls, though the entrance is pale.
-4. #304 lands last of the four.
+4. #304 lands last of the three.
 5. Patterns are explained in Study notes, with no new plaques.
