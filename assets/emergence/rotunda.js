@@ -448,13 +448,37 @@ export function createGallery(dialog, models, portrait, observe) {
   // A device without 3D cannot be walked through, so each room hangs there as a picture instead. "pictured" is the room on show.
   const guided = "This browser can’t draw the museum in 3D, so each room opens as a picture.";
   let flat = false, pictured = null;
-  const still = Object.assign(document.createElement("img"),{ className:"still", hidden:true, decoding:"async" });
+  let still = Object.assign(document.createElement("img"),{ className:"still", hidden:true, decoding:"async" });
   canvas.after(still);
-  still.onerror = () => { if (pictured !== null) find(".caption").textContent = "This picture did not load. Check the connection, then choose the room again."; };
+  let deadline, failed = false;
+  function describePicture() {
+    furnish(pictured);
+    find(".caption").append(" ",Object.assign(document.createElement("span"),{ className:"hint", textContent:"Shown as a picture, because this browser can’t draw it in 3D." }));
+  }
   const frame = () => {
     if (pictured === null) return;
     const source = new URL(stills[pictured][innerHeight > innerWidth ? "tall" : "wide"],import.meta.url).href;
-    if (still.src !== source) still.src = source;
+    if (still.src === source) return;
+    clearTimeout(deadline);
+    const image = Object.assign(document.createElement("img"),{ className:"still", decoding:"async", alt:stills[pictured].shows });
+    still.replaceWith(image);
+    still = image;
+    failed = false;
+    describePicture();
+    image.onerror = () => {
+      if (image !== still || pictured === null) return;
+      clearTimeout(deadline);
+      failed = true;
+      find(".caption").textContent = "This picture did not load. Check the connection, then choose the room again.";
+    };
+    image.onload = () => {
+      if (image !== still || pictured === null) return;
+      clearTimeout(deadline);
+      if (failed) describePicture();
+      failed = false;
+    };
+    deadline = setTimeout(image.onerror,15000);
+    image.src = source;
   };
   addEventListener("resize",frame);
   function hang(room) {
@@ -465,19 +489,15 @@ export function createGallery(dialog, models, portrait, observe) {
     map = false;
     markMap();
     canvas.hidden = true;
-    still.hidden = false;
     // The last room must not stand under this one's name while this one is on its way.
     still.removeAttribute("src");
-    still.alt = stills[room].shows;
-    frame();
     dialog.classList.add("pictured","in-room");
     dialog.classList.toggle("living",isGallery(room));
     dialog.dataset.space = String(room);
     walkButton.hidden = false;
     walkButton.textContent = wayOut(room);
     been.add(room);
-    furnish(room);
-    find(".caption").append(" ",Object.assign(document.createElement("span"),{ className:"hint", textContent:"Shown as a picture, because this browser can’t draw it in 3D." }));
+    frame();
     regain(walkButton);
   }
   // The pressed button can be one that this view does not have, which would leave the keyboard nowhere.
@@ -486,6 +506,8 @@ export function createGallery(dialog, models, portrait, observe) {
     if (dialog.open && (held === document.body || held === dialog || dialog.contains(held) && !held.checkVisibility())) button.focus({ preventScroll:true });
   }
   function unhang() {
+    clearTimeout(deadline);
+    failed = false;
     pictured = null;
     still.hidden = true;
     still.removeAttribute("src");
@@ -715,7 +737,12 @@ export function createGallery(dialog, models, portrait, observe) {
         refocus();
       }
     } finally {
-      if (loading === request) loading = null;
+      if (loading === request) {
+        loading = null;
+        const next = queuedRoom;
+        queuedRoom = undefined;
+        if (next !== undefined && dialog.open) followAddress(next);
+      }
     }
   }
   walkButton.onclick = () => walking || pictured !== null ? back() : visit(-1);
@@ -735,7 +762,13 @@ export function createGallery(dialog, models, portrait, observe) {
     }
     visit(room);
   }
-  dialog.addEventListener("go",({ detail }) => detail<0 ? home() : go(detail));
+  let queuedRoom;
+  function followAddress(room) {
+    if (loading) queuedRoom = room;
+    else if (room < 0) home();
+    else go(room);
+  }
+  dialog.addEventListener("go",({ detail }) => followAddress(detail));
   // Places: the exhibits in the order they are met in, then what stands in the page already.
   find(".exhibits").append(...tour.map(i => {
     const button = Object.assign(document.createElement("button"),{ textContent:spaces[bays[i].room][0]+" " });
@@ -743,6 +776,7 @@ export function createGallery(dialog, models, portrait, observe) {
     button.append(Object.assign(document.createElement("small"),{ textContent:exhibits[i].title }));
     return button;
   }));
+  for (const panel of [places,settings]) panel.classList.toggle("open",panel.matches(":popover-open"));
   const fold = () => { for (const panel of [places,settings]) if (panel.classList.contains("open")) panel.hidePopover(); };
   for (const panel of [places,settings]) panel.addEventListener("beforetoggle",({ newState }) => panel.classList.toggle("open",newState === "open"));
   places.addEventListener("beforetoggle",({ newState }) => {
@@ -757,16 +791,19 @@ export function createGallery(dialog, models, portrait, observe) {
     if (!button) return;
     // Focus goes back to Places, which stays where it is while the room opens.
     fold();
-    if (!button.hasAttribute("aria-current")) go(Number(button.dataset.room));
+    if (failed || !button.hasAttribute("aria-current")) go(Number(button.dataset.room));
   });
+  let copyRequest = 0;
   const copied = find(".copied");
   find(".copy").onclick = async () => {
+    const request = ++copyRequest;
     const address = new URL(addressOf(Number(dialog.dataset.space ?? -1)),location.href).href;
     copied.textContent = "";
     // Without permission to copy, the address is written out, to be copied by hand.
-    copied.textContent = await navigator.clipboard?.writeText(address).then(() => "Link copied.",() => address) ?? address;
+    const message = await navigator.clipboard?.writeText(address).then(() => "Link copied.",() => address) ?? address;
+    if (request === copyRequest) copied.textContent = message;
   };
-  settings.addEventListener("beforetoggle",() => { copied.textContent = ""; });
+  settings.addEventListener("beforetoggle",() => { copyRequest++; copied.textContent = ""; });
   // The close event arrives a task after close(), and the museum can be open again by then. So whichever
   // comes first, the event or the next visit, puts the last one away, and only once.
   let away = true;
@@ -774,6 +811,7 @@ export function createGallery(dialog, models, portrait, observe) {
   function putAway() {
     if (away) return;
     away = true;
+    queuedRoom = undefined;
     fold();
     if (pictured !== null) unhang();
     bare(false);
@@ -1180,13 +1218,17 @@ export function createGallery(dialog, models, portrait, observe) {
   let muted = false, pendingTouch;
   let ambience, ambienceReady, context, standing;
   const space = () => ambience.spaceOf(dialog.dataset.space);
+  function setSound(on) {
+    sound.setAttribute("aria-pressed",String(on));
+    sound.querySelector("span").textContent = on ? "On" : "Off";
+  }
   const sounding = () => sound.getAttribute("aria-pressed") === "true";
   function listen() {
     if (!sounding()) return;
     if (ambience) return ambience.play(space());
     const Context = window.AudioContext || window.webkitAudioContext;
     if (!Context) {
-      sound.setAttribute("aria-pressed","false");
+      setSound(false);
       sound.disabled = true;
       return;
     }
@@ -1203,7 +1245,7 @@ export function createGallery(dialog, models, portrait, observe) {
       }
       pendingTouch = undefined;
     }).catch(() => {
-      sound.setAttribute("aria-pressed","false");
+      setSound(false);
       sound.disabled = true;
       context.close();
     });
@@ -1215,7 +1257,7 @@ export function createGallery(dialog, models, portrait, observe) {
     else if (context?.state === "running") context.suspend();
   }
   sound.onclick = () => {
-    sound.setAttribute("aria-pressed",String(!sounding()));
+    setSound(!sounding());
     muted = !sounding();
     if (sounding()) listen();
     else quiet();

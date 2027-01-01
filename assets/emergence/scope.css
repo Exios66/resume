@@ -486,7 +486,6 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 }
 .panel small { display: block; color: #b9c6dc; font: 400 14px/1.25 var(--sans,system-ui); }
 .rotunda .panel .wing [aria-current] { border-color: var(--line); color: var(--brass); }
-.panel .wing [aria-current]::after { content: "You are here"; display: block; font-weight: 400; font-size: 14px; }
 .panel .maker { grid-column: 2; display: grid; grid-template-columns: 1fr 1fr; align-content: start; border-top: 1px solid var(--line); padding-top: 10px; }
 .panel .maker p { grid-column: 1 / -1; }
 @media (hover: hover) { .rotunda .panel .wing :is(button,a):hover { border-color: #fff0c7; & small { color: inherit; } } }
@@ -494,9 +493,9 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 #museum-settings:popover-open { display: grid; gap: 8px; }
 .rotunda .panel label, .rotunda .panel .sound { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .panel label { padding-left: 16px; font: 550 14px/1.3 var(--sans,system-ui); }
-.panel .sound::after { content: "Off"; color: #b9c6dc; }
-.panel .sound[aria-pressed="true"]::after { content: "On"; color: var(--brass); }
-@media (hover: hover) { .rotunda .panel .sound:hover::after { color: inherit; } }
+.panel .sound span { color: #b9c6dc; }
+.panel .sound[aria-pressed="true"] span { color: var(--brass); }
+@media (hover: hover) { .rotunda .panel .sound:hover span { color: inherit; } }
 .panel .copied { padding-inline: 4px; overflow-wrap: anywhere; user-select: all; }
 
 /* A room's picture, where the browser cannot draw the room. */

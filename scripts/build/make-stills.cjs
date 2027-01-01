@@ -27,13 +27,15 @@ const server = http.createServer((request, response) => {
 });
 
 (async () => {
+  const { addressOf } = await import(path.join(root, "assets/emergence/addresses.js"));
+  const wanted = process.argv.slice(3), names = new Set(), captured = new Map();
+  for (let room = 0; addressOf(room) !== "#museum"; room++) names.add(addressOf(room).split("/")[1]);
+  for (const name of wanted) if (!names.has(name)) throw new Error("Unknown room: " + name);
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   const base = "http://127.0.0.1:" + server.address().port + "/";
   const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   try {
     fs.mkdirSync(out, { recursive: true });
-    const { addressOf } = await import(path.join(root, "assets/emergence/addresses.js"));
-    const wanted = process.argv.slice(3);
     for (let room = 0; addressOf(room) !== "#museum"; room++) {
       const name = addressOf(room).split("/")[1];
       if (wanted.length && !wanted.includes(name)) continue;
@@ -59,11 +61,12 @@ const server = http.createServer((request, response) => {
           return btoa(text);
         }, png.toString("base64"));
         const bytes = Buffer.from(webp, "base64");
-        fs.writeFileSync(path.join(out, name + shape + ".webp"), bytes);
+        captured.set(path.join(out, name + shape + ".webp"), bytes);
         console.log(name + shape + ".webp " + width + "×" + height + " " + Math.round(bytes.length / 1024) + " KB");
         await page.close();
       }
     }
+    for (const [file, bytes] of captured) fs.writeFileSync(file, bytes);
   } finally {
     await browser.close();
     server.close();

@@ -139,11 +139,11 @@ css: assets/emergence/scope.css
     </div>
   </div>
   <div class="panel" id="museum-settings" popover role="group" aria-label="Settings">
-    <label>Detail <select class="quality" aria-label="Render quality" title="Auto adjusts detail while moving. UHD favors detail over frame rate.">
+    <label>Detail <select class="quality" title="Auto adjusts detail while moving. UHD favors detail over frame rate.">
       <option value="auto">Auto</option>
       <option value="uhd">UHD</option>
     </select></label>
-    <button class="sound" aria-pressed="false" title="Ambient sound, generated in the browser">Sound</button>
+    <button class="sound" aria-pressed="false" title="Ambient sound, generated in the browser">Sound <span aria-hidden="true">Off</span></button>
     <button class="copy">Copy link to this place</button>
     <span class="copied" role="status"></span>
   </div>

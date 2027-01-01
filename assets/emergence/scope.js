@@ -313,7 +313,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   });
   // The dialog is on screen before the code behind its controls has arrived, seconds before on a slow line.
   // A press made meanwhile is kept and carried out then, except the way out, which never waits.
-  let early;
+  let early, earlyRoom;
   gallery.addEventListener("click", event => {
     const button = !museum && event.target.closest("button");
     if (!button) return;
@@ -321,7 +321,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     // The browser opens the panels by itself, so there is nothing to carry out later.
     else if (!button.matches("[popovertarget]")) early = button;
   });
-  gallery.addEventListener("close", () => { early = undefined; });
+  gallery.addEventListener("close", () => { early = earlyRoom = undefined; });
   // to: the room to go on to, from an address that names one. Without it the visit starts in the hall.
   async function visit(to) {
     // Logging out restores the prompt, so the museum cannot open over it.
@@ -339,7 +339,8 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
         select(i);
         canvas.scrollIntoView({ block: "center" });
       });
-      museum(to);
+      museum(earlyRoom ?? to);
+      earlyRoom = undefined;
       early?.click();
       early = undefined;
     } catch {
@@ -365,7 +366,12 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     return room >= 0 || roomAt(below.hash) !== undefined ? addressOf(room) : below.pathname+below.search+below.hash;
   };
   // Back and Forward also change the address, and what they do is settled in "popstate". "stepped" says it was one of them.
-  let stepped = false;
+  let stepped;
+  function changeRoom(to) {
+    remember();
+    if (museum) gallery.dispatchEvent(new CustomEvent("go", { detail: to }));
+    else earlyRoom = to;
+  }
   // The entry carries this session's own mark, new with every load and every logout. The browser keeps the entry
   // longer than that, and Back onto an old one from a link on the page must not open the museum.
   const mark = { museum: performance.timeOrigin }, ours = () => history.state?.museum === mark.museum;
@@ -382,16 +388,17 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     if (gallery.open && entry && ours()) history.replaceState(mark, "", here());
   }).observe(gallery, { attributes: true, attributeFilter: ["data-space"] });
   // A museum address typed or pasted while this page is open leads there too.
-  addEventListener("hashchange", () => {
-    const to = roomAt(location.hash), typed = !stepped && !history.state;
-    stepped = false;
-    if (!typed || to === undefined || gallery.open) return;
+  addEventListener("hashchange", event => {
+    const to = roomAt(location.hash), typed = event.newURL !== stepped && !history.state;
+    stepped = undefined;
+    if (!typed || to === undefined) return;
+    if (gallery.open) return changeRoom(to);
     if (!field.hidden) return visit(to);
     bound = to;
     login();
   });
   addEventListener("popstate", () => {
-    stepped = returning || entry;
+    stepped = returning || entry ? location.href : undefined;
     if (returning) {
       returning = false;
       if (gallery.open) remember();
@@ -406,9 +413,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     // Another room's address, typed over this one: go there, and stay in the museum.
     const typed = !history.state && location.href !== below.href ? roomAt(location.hash) : undefined;
     if (typed !== undefined && gallery.open) {
-      below = undefined;
-      remember();
-      gallery.dispatchEvent(new CustomEvent("go", { detail: typed }));
+      changeRoom(typed);
       return;
     }
     // With a case study open beside an exhibit, Back is one page back in it, or back to the exhibit.

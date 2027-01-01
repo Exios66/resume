@@ -246,6 +246,43 @@ def test_the_photo_viewer_shows_each_photo_whole_and_puts_it_back(site, engines,
         context.close()
 
 
+@pytest.mark.parametrize("width,height", [(320, 568), (375, 667)])
+def test_viewer_keeps_large_text_clear_of_the_portrait(site, width, height):
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
+    try:
+        page.goto(base + "about.html")
+        page.add_style_tag(content="html { font-size: 200% !important; }")
+        page.get_by_role("button", name="See all 7 photos").click()
+        page.locator(".viewer img").evaluate("img => img.decode()")
+        gaps = page.locator(".viewer").evaluate("""async viewer => {
+            await document.fonts.ready;
+            const box = selector => viewer.querySelector(selector).getBoundingClientRect();
+            const image = box("img"), caption = box("p"), bar = box(".viewer-bar");
+            return [image.top - bar.bottom, caption.top - image.bottom, image.width, caption.height];
+        }""")
+        assert min(gaps) > 0, gaps
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("media", [{"forced_colors": "active"}, {"media": "print"}])
+def test_research_arrows_keep_their_shaft_without_backgrounds(site, media):
+    browser, base = site
+    page = browser.new_page()
+    try:
+        page.emulate_media(**media)
+        page.goto(base + "index.html")
+        arrow = page.locator(".field-index a").first
+        assert arrow.evaluate("""link => {
+            const shaft = getComputedStyle(link, '::before'), tip = getComputedStyle(link, '::after');
+            return shaft.content !== 'none' && shaft.borderTopWidth === '2px' && shaft.transform !== 'none'
+                && tip.borderRightWidth === '2px' && tip.borderTopWidth === '2px';
+        }""")
+    finally:
+        page.close()
+
+
 def test_the_photo_viewer_is_still_for_a_reader_who_wants_no_motion_and_optional_without_script(site):
     browser, base = site
     context = browser.new_context(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
@@ -3935,7 +3972,8 @@ def test_rotunda_walk_fallback(site, width, height):
         page.close()
 
 
-def test_a_picture_that_did_not_load_says_so(site):
+@pytest.mark.parametrize("retry", ["places", "rotate"])
+def test_a_picture_that_did_not_load_says_so(site, retry):
     browser, base = site
     page = browser.new_page(reduced_motion="reduce")
     try:
@@ -3944,8 +3982,10 @@ def test_a_picture_that_did_not_load_says_so(site):
         dialog = _open_museum(page, base)
         _in_panel(dialog, ".garden").click()
         expect(dialog.locator(".caption")).to_contain_text("did not load")
-        dialog.locator(".walk").click()
-        _in_panel(dialog, ".garden").click()
+        if retry == "places":
+            _in_panel(dialog, ".garden").click()
+        else:
+            page.set_viewport_size({"width": 375, "height": 812})
         expect(dialog.locator(".caption")).to_contain_text("Follow the lily pools")
         page.wait_for_function("document.querySelector('.still').naturalWidth > 800")
     finally:
@@ -3972,6 +4012,7 @@ def test_every_room_has_an_address(site, flat):
         _in_panel(dialog, '[data-room="11"]').click()
         expect(name).to_have_text("Planetarium", timeout=ROOM_OPENS)
         expect(page).to_have_url(base + "emergence.html#museum/planetarium")
+        assert page.evaluate("history.length") == length
         _in_panel(dialog, ".copy").click()
         expect(dialog.locator(".copied")).to_have_text("Link copied.")
         assert page.evaluate("navigator.clipboard.readText()") == base + "emergence.html#museum/planetarium"
@@ -4006,7 +4047,6 @@ def test_every_room_has_an_address(site, flat):
         expect(dialog).to_be_hidden()
         page.go_back()
         expect(page).to_have_url(re.compile(r"about\.html$"))
-        assert length
     finally:
         context.close()
 
@@ -7582,11 +7622,10 @@ def test_museum_sound_marker_and_short_caption(site):
         box = caption.bounding_box()
         assert box["y"] >= 0 and box["y"] + box["height"] <= 420, box
         sound = _in_panel(dialog, ".sound")
-        says = "b => getComputedStyle(b, '::after').content"
-        assert sound.evaluate(says) == '"Off"'
+        expect(sound.locator("span")).to_have_text("Off")
         sound.click()
         expect(sound).to_have_attribute("aria-pressed", "true")
-        assert sound.evaluate(says) == '"On"'
+        expect(sound.locator("span")).to_have_text("On")
         sound.click()
     finally:
         page.close()

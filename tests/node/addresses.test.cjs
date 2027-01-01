@@ -36,7 +36,10 @@ test("every room has a wide and a tall picture, and words for whoever cannot see
     assert.equal(head.toString("latin1",8,16),"WEBPVP8X",file);
     return [head.readUIntLE(24,3)+1,head.readUIntLE(27,3)+1];
   };
-  for (const { wide, tall, shows } of stills) {
+  const subjects = [/Lorenz/,/runway/,/neuron/,/sailing boat/,/Rössler/,/ant’s trail/,/reef/,/lily pools/,/pigeonholes/,/tiled pool/,/balcony/,/dome/,/mirrors/];
+  assert.equal(new Set(stills.map(item => item.shows)).size,spaces.length);
+  for (const [room,{ wide, tall, shows }] of stills.entries()) {
+    assert.match(shows,subjects[room]);
     assert.deepEqual(size(wide),[1600,1000]);
     assert.deepEqual(size(tall),[900,1350]);
     assert.ok(shows.length > 60 && shows.length < 220 && shows.endsWith("."),shows);
