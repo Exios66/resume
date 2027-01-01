@@ -1,6 +1,6 @@
 // usage: node look.cjs room out-prefix "x,y,angleDeg,look[,eye]" ... ; env W,H,ACT(seconds after perform), CLICK
 const { chromium } = require("playwright"), http=require("http"), fs=require("fs"), path=require("path");
-const root="/home/user/resume";
+const root=process.env.ROOT||".";
 const [,,room,prefix,...views]=process.argv, W=+(process.env.W||1280), H=+(process.env.H||800);
 const types={".js":"text/javascript",".html":"text/html",".css":"text/css",".webp":"image/webp",".svg":"image/svg+xml",".json":"application/json",".woff2":"font/woff2"};
 const server=http.createServer((q,r)=>{
@@ -11,6 +11,7 @@ const server=http.createServer((q,r)=>{
   let b=fs.readFileSync(f);
   if(p.endsWith("/walk.js")) b=b.toString().replace("  const life = new AbortController(), own",'  window.__go=(u,v,a,l=0,e)=>{ goal=null; ahead=aside=turning=spin=0; aim=null; x=u;y=v;angle=a; tilt(l); if(e) eyes=e; paint(); }; window.__act=()=>play.click(); window.__hold=(g,doors,a,l=0)=>{ goal=null; aim=null; x=.045;y=-.13; angle=a; tilt(l); ground=g; draw.hoist.splice(0,4,g-5.7,0,0,doors); dialog.querySelector(".quality").value="uhd"; paint(); }; window.__at=()=>[x,y,angle,room,eyes,ground,time]; window.__time=t=>{time=t;paint()}; window.__paint=()=>paint();\n  const life = new AbortController(), own');
   if(p==="/emergence.html"){ let t=b.toString(); if(!t.includes('class="below"')) t=t.replace(/(<button class="upstairs">Upstairs<\/button>)/,'$1<button class="below">Downstairs</button>').replace(/(<button class="enter-room">Enter room<\/button>)/,'$1<button class="descend" hidden>Go down</button>'); b=t; }
+  if(process.env.PATCH) for(const one of process.env.PATCH.split("@@")){ const [n,x,y]=one.split("=>"); if(p.endsWith("/"+n)){ b=b.toString(); if(!b.includes(x)) console.log("no patch",x); b=b.replace(x,y); } }
   r.writeHead(200,{"content-type":types[path.extname(f)]||"application/octet-stream"}); r.end(b);
 }).listen(0,async()=>{
   const port=server.address().port;
@@ -40,6 +41,6 @@ const server=http.createServer((q,r)=>{
   if(process.env.ACT){ await page.evaluate(()=>__act()); await page.waitForTimeout(1000*+process.env.ACT); }
   if(process.env.STILL!=="0" && !process.env.ACT) await enter(".pause-reef").catch(()=>{});
   for(const v of views){ const [x,y,a,l,e]=v.split(",").map(Number); if(v[0]==="h"){ const [g,d,an,lk]=v.slice(1).split(",").map(Number); await page.evaluate(([g,d,a,l])=>__hold(g,d,a*Math.PI/180,l||0),[g,d,an,lk]); } else if(v!=="-") await page.evaluate(([x,y,a,l,e])=>__go(x,y,a*Math.PI/180,l||0,e||undefined),[x,y,a,l,e]); await page.waitForTimeout(700); if(process.env.HUD) { await page.mouse.move(W/2+k,H/2); await page.waitForTimeout(600); } await page.screenshot({path:`${prefix}-${k++}.png`}); }
-  if(process.env.TIME) console.log(await page.evaluate(()=>{ const t=performance.now(); for(let i=0;i<5;i++) __paint(); const c=document.querySelector(".walk-view"),g=c.getContext("webgl2"); g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array(4)); return [(performance.now()-t)/5,c.width,c.height]; }));
+  if(process.env.TIME) console.log(await page.evaluate(()=>{ const t=performance.now(); for(let i=0;i<3;i++) __paint(); const c=document.querySelector(".walk-view"),g=c.getContext("webgl2"); g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array(4)); return [(performance.now()-t)/3,c.width,c.height]; }));
   await b.close(); server.close();
 });
