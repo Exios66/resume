@@ -133,7 +133,7 @@ function window_({ corner, index, net }, x, y, z, turn, half, spring, frame = .2
     const [a,b] = [lines[j],lines[j+1]], rise = b.out-a.out, wide = [0,frame*.35,frame*.27,frame*.38,0][j], l = hypot(rise,wide) || 1;
     net([a,b].map(({ points, out }) => points.map(([p,h]) => at(p,h,out))),stone,(_,i) => {
       const c = i===0 || i===1 ? [-1,0] : i>=n+1 ? [1,0] : [cos(PI-(i-1)*PI/n),sin(PI-(i-1)*PI/n)], side = -rise/l, face = wide/l || 0;
-      return [u[0]*c[0]*side*-1+o[0]*face,u[1]*c[0]*side*-1+o[1]*face,c[1]*side*-1];
+      return [u[0]*c[0]*side+o[0]*face,u[1]*c[0]*side+o[1]*face,c[1]*side];
     });
   }
   if (keyed) {
@@ -320,7 +320,7 @@ function leaf_(kit, s) {
     const inset = [[0,.060],[.022,.066],[.050,.050],[.062,.022],[.075,.016]], ring = q => [[a+q,c+q],[b-q,c+q],[b-q,d-q],[a+q,d-q]];
     for (let j=0;j<4;j++) {
       const [q,o] = inset[j], [u,v] = inset[j+1], l = hypot(u-q,v-o), lean = (o-v)/l, out = (u-q)/l, [p,r] = [ring(q),ring(u)];
-      [[0,1],[1,0],[0,-1],[-1,0]].map(([i,e]) => [i,e]).forEach(([e,f],side) => { const t = (side+1)%4, n = [f*lean,-out,e*lean]; net([[p[side],p[t]],[r[side],r[t]]].map((line,g) => line.map(([x,z]) => [x,face-(g ? v : o),z])),m,() => n); });
+      [[0,1],[-1,0],[0,-1],[1,0]].forEach(([x,z],side) => { const t = (side+1)%4, n = [x*lean,-out,z*lean]; net([[p[side],p[t]],[r[side],r[t]]].map((line,g) => line.map(([x,z]) => [x,face-(g ? v : o),z])),m,() => n); });
     }
     slab([a+.07,face-.016,c+.07],[b-a-.14,0,0],[0,0,d-c-.14],[0,-1,0],k ? pierced : m,.5);
     if (!k) rosette(kit,(a+b)/2,face-.016,(c+d)/2,min(b-a,d-c)*.36,m);
@@ -496,7 +496,7 @@ function body(kit) {
 function screen({ block, slab, bar }, x, y, z) {
   block([x-1.55,y,z-.75],[x+1.55,y+.1,z+.75],stone,.5,"wesb");
   slab([x-1.28,y-.012,z-.50],[2.56,0,0],[0,0,1],[0,-1,0],grille,.5);
-  bar([[x-1.28,y-.02,z-.5],[x+1.28,y-.02,z-.5],[x+1.28,y-.02,z+.5],[x-1.28,y-.02,z+.5]],.035,6,bronze,true);
+  for (const e of [-.5,.5]) { bar([[x-1.315,y-.02,z+e],[x+1.315,y-.02,z+e]],.035,6,bronze); bar([[x+2.56*e,y-.02,z-.5],[x+2.56*e,y-.02,z+.5]],.035,6,bronze); }
 }
 
 // A balustrade, then the dome on its own low drum.

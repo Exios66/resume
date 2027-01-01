@@ -56,3 +56,54 @@ test("the plaque gives the equations that the gable was drawn with", async () =>
     assert.ok(hypot(...way.map((v,k) => v-step[k])) < .02*hypot(...way)+.5, "the gable leaves the equations at step "+i);
   }
 });
+
+test("every face outside is lit as it is turned: its shading looks the way the face does", async () => {
+  const { entranceModel } = await load("portico"), { at, normal, index, material, count } = entranceModel(), wide = normal.length/count, seen = new Map();
+  for (let i=0;i<index.length;i+=3) {
+    const three = [0,1,2].map(k => index[i+k]), [a,b,c] = three.map(k => at.subarray(3*k,3*k+3)), u = [0,1,2].map(k => b[k]-a[k]), v = [0,1,2].map(k => c[k]-a[k]);
+    const face = [u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]], area = hypot(...face)/2;
+    if (area < 1e-7) continue;
+    // Soft edges share a direction between faces, so the three corners are taken together. Which way round a triangle goes says nothing here.
+    const way = [0,1,2].map(k => three.reduce((sum,j) => sum+normal[wide*j+k],0)), along = abs(way[0]*face[0]+way[1]*face[1]+way[2]*face[2])/(2*area*hypot(...way));
+    const sum = seen.get(material[three[0]]) ?? seen.set(material[three[0]],[0,0]).get(material[three[0]]);
+    sum[0] += area; if (along < .6) sum[1] += area;
+  }
+  // What is left is the tips of carved leaves and scrolls.
+  for (const [kind,[whole,wrong]] of seen) assert.ok(wrong <= .01*whole, "kind "+kind+": "+(100*wrong/whole).toFixed(2)+"% of it is shaded as if it faced another way");
+});
+
+// The materials met by a line of sight from a to b, nearest first.
+function met({ at, index, material }, a, b) {
+  const d = b.map((v,k) => v-a[k]), hits = [], cross = (p, q) => [p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]], dot = (p, q) => p[0]*q[0]+p[1]*q[1]+p[2]*q[2];
+  for (let i=0;i<index.length;i+=3) {
+    const [p,q,r] = [0,1,2].map(k => at.subarray(3*index[i+k],3*index[i+k]+3)), e = [0,1,2].map(k => q[k]-p[k]), f = [0,1,2].map(k => r[k]-p[k]), h = cross(d,f), det = dot(e,h);
+    if (abs(det) < 1e-12) continue;
+    const s = [0,1,2].map(k => a[k]-p[k]), u = dot(s,h)/det, g = cross(s,e), v = dot(d,g)/det, t = dot(f,g)/det;
+    if (u >= 0 && v >= 0 && u+v <= 1 && t > 0 && t < 1) hits.push([t,material[index[i]]]);
+  }
+  return hits.sort((p,q) => p[0]-q[0]).map(hit => hit[1]);
+}
+
+test("green marble stands under every column, along the wall, round the doors and at the threshold", async () => {
+  const P = await load("portico"), model = P.entranceModel(), first = (a, b) => met(model,a,b)[0], { door, podium, verde, columns } = P;
+  assert.equal(columns.length,12);
+  for (const [x,y] of columns) assert.equal(first([x+.02,y-1.6,podium+.10],[x+.02,y,podium+.10]),verde,"under the column at "+[x,y]);
+  for (const s of [-1,1]) {
+    assert.equal(first([s*2.8,door.y-1,podium+.3],[s*2.8,door.y+.5,podium+.3]),verde,"along the wall");
+    assert.equal(first([s*(door.half+.19),door.y-1,podium+3],[s*(door.half+.19),door.y+.5,podium+3]),verde,"beside the doors");
+  }
+  assert.equal(first([0,door.y-1,podium+door.high+.19],[0,door.y+.5,podium+door.high+.19]),verde,"over the doors");
+  assert.equal(first([.3,door.y+.15,podium+1],[.3,door.y+.15,podium-.5]),verde,"at the threshold");
+});
+
+test("columns are fluted, walls are dressed stone, the doors are pierced and every coffer is glazed", async () => {
+  const P = await load("portico"), model = P.entranceModel(), { material, sunk, at, count } = model, first = (a, b) => met(model,a,b)[0], { door, podium, coffered } = P;
+  const [x,y] = P.columns[0], round = new Set();
+  for (let i=0;i<count;i++) if (material[i] === P.shaft && hypot(at[3*i]-x,at[3*i+1]-y) < 1 && abs(at[3*i+2]-podium-3) < 1.5 && sunk[i] === 0) round.add(Math.round(Math.atan2(at[3*i+1]-y,at[3*i]-x)*1800/Math.PI/10));
+  // Twenty flutes, each with an edge on either side.
+  assert.equal(round.size,40,"edges of flutes");
+  for (const s of [-1,1]) assert.equal(first([s*2.8,door.y-1,podium+3],[s*2.8,door.y+.5,podium+3]),P.ashlar,"dressed stone beside the doors");
+  for (const [s,kind] of [[-1,P.leftGrille],[1,P.rightGrille]]) for (const z of [2.4,4.7]) assert.equal(first([s*door.half/2,door.y-1,podium+z],[s*door.half/2,door.y+1,podium+z]),kind,"a pierced panel");
+  assert.equal(coffered.length,24);
+  for (const [u,v,a] of coffered) assert.equal(first([u+a*.5,v,podium+4],[u+a*.5,v,podium+14]),P.lapis,"the coffer at "+[u,v]);
+});
