@@ -1,0 +1,59 @@
+........................................................................ [  9%]
+........................................................................ [ 18%]
+........................................................................ [ 27%]
+........................................................................ [ 36%]
+........................................................................ [ 46%]
+........................................................................ [ 55%]
+...................................................F.................... [ 64%]
+........................................................................ [ 73%]
+........................................................................ [ 83%]
+........................................................................ [ 92%]
+...........................................................              [100%]
+=================================== FAILURES ===================================
+_______ test_a_room_on_its_way_waits_for_what_is_being_read[guest book] ________
+[gw0] linux -- Python 3.13.18 /home/user/resume/.venv/bin/python
+
+site = (<Browser type=<BrowserType name=chromium executable_path=/opt/pw-browsers/chromium-1248/chrome-linux64/chrome> version=156.0.8078.4>, 'http://127.0.0.1:40811/docs/')
+panel = 'guest book'
+
+    @pytest.mark.parametrize("panel", ["guest book", "case study"])
+    def test_a_room_on_its_way_waits_for_what_is_being_read(site, panel):
+        """A panel opened while a room is still loading comes first: nothing walks behind it, and the room opens when
+        the panel closes. The seeded chaos run found the room opening behind the guest book."""
+        browser, base = site
+        page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="no-preference")
+        page.add_init_script(_BRISK + _UNDRAWN)
+        held = []
+        try:
+            dialog, book, _ = _guest_book(page, base, _visitors(2))
+            dialog.locator(".gallery-nav > button").last.click()
+            expect(dialog.locator("strong")).to_have_text("AeroGlobe")
+            page.route("**/rotunda.bin*", lambda route: held.append(route))
+>           with page.expect_request("**/rotunda.bin*"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/browser/test_browser.py:7072: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.13/site-packages/playwright/_impl/_sync_base.py:82: in __exit__
+    self._event.value
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl._sync_base.EventInfo object at 0x7f05628fa710>
+
+    @property
+    def value(self) -> T:
+        wait_for_future(
+            self._sync_base._loop, self._sync_base._dispatcher_fiber, self._future
+        )
+        exception = self._future.exception()
+        if exception:
+>           raise exception
+E           playwright._impl._errors.TimeoutError: Timeout 30000ms exceeded while waiting for event "request"
+E           =========================== logs ===========================
+E           waiting for request **/rotunda.bin*
+E           ============================================================
+
+.venv/lib/python3.13/site-packages/playwright/_impl/_sync_base.py:56: TimeoutError
+=========================== short test summary info ============================
+FAILED tests/browser/test_browser.py::test_a_room_on_its_way_waits_for_what_is_being_read[guest book]
+1 failed, 778 passed in 1274.02s (0:21:14)
