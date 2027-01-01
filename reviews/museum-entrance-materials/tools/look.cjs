@@ -17,7 +17,7 @@ const server=http.createServer((q,r)=>{
   const port=server.address().port;
   process.on("unhandledRejection",e=>{ console.log(String(e.message).slice(0,300)); process.exit(1); });
   const b=await chromium.launch({args:["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"]});
-  const page=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:+(process.env.DPR||1), hasTouch:!!process.env.TOUCH});
+  const page=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:+(process.env.DPR||1), hasTouch:!!process.env.TOUCH, colorScheme:process.env.SCHEME||null});
   page.on("console",m=>{ if(["error","warning"].includes(m.type())&&!/GPU stall|swiftshader|GL Driver/i.test(m.text())) console.log(m.type(),m.text().slice(0,1500)); });
   page.on("pageerror",e=>console.log("ERR",e.stack));
   await page.goto(`http://localhost:${port}/emergence.html#museum`);

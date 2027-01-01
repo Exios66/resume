@@ -1,0 +1,30 @@
+{
+ "what": "The hall drawn with #304's materials.js (122e8b14) and with this branch's (140a56f6); every other file the same. Chromium, software drawing, 1280x800, standing still.",
+ "tool": "tools/look.cjs -1 <prefix> \"0,-3,0,0\" \"0,1,90,0\" with STILL=1",
+ "views": [
+  {
+   "view": "from-the-door",
+   "size": [
+    1280,
+    800
+   ],
+   "largest_difference_of_255": 0,
+   "pixels_sha256": {
+    "304": "c266bf734643c08cd300ab77ffca0fdfdc801117ed01047aff4621bc0ded4988",
+    "306": "c266bf734643c08cd300ab77ffca0fdfdc801117ed01047aff4621bc0ded4988"
+   }
+  },
+  {
+   "view": "facing-east",
+   "size": [
+    1280,
+    800
+   ],
+   "largest_difference_of_255": 0,
+   "pixels_sha256": {
+    "304": "bb77a0314ff1ac80948bcbaf87397aa6f9b871130792625b212253c321ec0ff5",
+    "306": "bb77a0314ff1ac80948bcbaf87397aa6f9b871130792625b212253c321ec0ff5"
+   }
+  }
+ ]
+}
