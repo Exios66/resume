@@ -431,8 +431,9 @@ function pavement({ slab, corner, index }) {
   const { west, east, south, north, side } = pavement_, z = podium, mid = [0,(south+north)/2+.9], up = [0,0,1];
   for (const [x,y,w,h] of [[-10.05,stairHead,20.10,south-stairHead],[-10.05,north,20.10,door.y-north],[-10.05,south,west+10.05,north-south],[east,south,10.05-east,north-south]]) slab([x,y,z],[w,0,0],[0,h,0],up,paving,.45);
   for (const tile of rhombs(9.5,side)) {
-    const all = tile.corners.map(([x,y]) => [x+mid[0],y+mid[1]]), inside = all.some(([x,y]) => x>west && x<east && y>south && y<north);
-    if (!inside) continue;
+    const all = tile.corners.map(([x,y]) => [x+mid[0],y+mid[1]]), xs = all.map(p => p[0]), ys = all.map(p => p[1]);
+    // A rhomb can lie over the edge with none of its corners inside.
+    if (max(...xs) <= west || min(...xs) >= east || max(...ys) <= south || min(...ys) >= north) continue;
     const m = tiles+2*lie(tile)+(tile.thin ? 1 : 0), first = corner([(all[0][0]+all[2][0])/2,(all[0][1]+all[2][1])/2,z],up,m,0,1);
     for (const [x,y] of all) corner([x,y,z],up,m);
     for (let k=0;k<4;k++) index.push(first,first+1+k,first+1+(k+1)%4);
