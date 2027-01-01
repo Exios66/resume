@@ -2842,22 +2842,42 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (isAhead(lift.x,lift.y,2.5,.9)) target = "lift";
     return target;
   }
+  // The gallery and the lower level are reached by the lift, not through a door.
+  const byRide = () => room===10 || room===13;
+  function takeTheLift() {
+    const up = room===10;
+    [x,y,angle] = up ? [lift.x,lift.y,lift.turn] : [0,0,0];
+    if (up) { if (calm.matches) land(true); else setOff(true); }
+    else if (calm.matches) landBelow(false);
+    else setOffBelow(false);
+  }
   // A paused exhibit still shows the current minute, without keeping its animation running.
   let paintedHands;
   const clockTimer = setInterval(() => {
     if (active && !frame && !document.hidden && hasClock(room) && paintedHands !== clockHands()) paint();
   },1000);
   life.signal.addEventListener("abort",() => clearInterval(clockTimer),{ once:true });
+  function picture(dt) {
+    const moving = inputs.size || drag || drifting();
+    opened[13]?.pose(draw.hoist[0]+lift.deep,draw.hoist[3]);
+    // On the way between them the hall is seen until the eye has passed its floor.
+    if (room===13 && ground>below) draw(...byLift(x,y+lift.r),angle+lift.turn,-1,time,moving,dt,living(),look,ground-lift.deep+eyes);
+    else draw(x,y,angle,room,time,moving,dt,living(),look,ground+eyes);
+  }
+  // Tells the page what stands before the visitor.
+  function notice() {
+    // While the page is going on to another space, what stands before the visitor in this one is no news.
+    if (trip || goal?.between && room===10 || dialog.dataset.space !== String(room)) return;
+    if (room===10) update(upstairsBy());
+    else if (room===13) update(opened[13].before(x,y,angle));
+    else if (room < 0) update(within());
+  }
   function paint(dt=0,failed=retire) {
     if (!active) return;
     cancelAnimationFrame(failing);
     paintedHands = hasClock(room) && clockHands();
     try {
-      const moving = inputs.size || drag || drifting();
-      opened[13]?.pose(draw.hoist[0]+lift.deep,draw.hoist[3]);
-      // On the way between them the hall is seen until the eye has passed its floor.
-      if (room===13 && ground>below) draw(...byLift(x,y+lift.r),angle+lift.turn,-1,time,moving,dt,living(),look,ground-lift.deep+eyes);
-      else draw(x,y,angle,room,time,moving,dt,living(),look,ground+eyes);
+      picture(dt);
     } catch (error) {
       // A resize or quality change can fail after a good entry, for example an
       // incomplete UHD target. Retire this view and return to the guide; the next room starts fresh.
@@ -2872,11 +2892,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     surface();
     tell();
     offerSeat();
-    // While the page is going on to another space, what stands before the visitor in this one is no news.
-    if (trip || goal?.between && room===10 || dialog.dataset.space !== String(room)) return;
-    if (room===10) return update(upstairsBy());
-    if (room===13) return update(opened[13].before(x,y,angle));
-    if (room < 0) update(within());
+    notice();
   }
   // Whether a place is this near and this squarely ahead.
   function isAhead(u, v, near, square) {
@@ -3287,15 +3303,12 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       syncMotion();
       canvas.hidden = false;
       opened[room]?.enter(paused);
-      if (room===10) [x,y,angle] = [lift.x,lift.y,lift.turn];
-      if (room===10 && calm.matches) land(true);
-      else if (room===10) setOff(true);
-      else if (room===13) { x = y = angle = 0; if (calm.matches) landBelow(false); else setOffBelow(false); }
+      if (byRide()) takeTheLift();
       paint();
       // The room comes up out of the dark, like eyes adjusting at the door.
       if (active && !calm.matches) {
         canvas.animate([{opacity:0},{opacity:1}],{duration:520,easing:"cubic-bezier(.3,0,.2,1)"});
-        if (room >= 0 && room!==10 && room!==13) walkTo({ x:0, y:stop });
+        if (room >= 0 && !byRide()) walkTo({ x:0, y:stop });
       }
       wake();
     },

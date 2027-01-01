@@ -41,18 +41,24 @@ export function cellarPath(x, y) {
   if (y<cellar.south+.5 || hypot(x,y)<1.28) return false;
   return Array.from({ length:8 },(_,k) => (2*k-3)*cellar.eighth).every(a => x*sin(a)+y*cos(a) < cellar.wall-.95);
 }
+const side = across => across>0 ? 1 : -1;
+// Whether the straight way from one place to another comes too close to the lift.
+function pastLift(x, y, u, v) {
+  const [dx,dy] = [u-x,v-y], long = hypot(dx,dy) || 1, t = max(0,-(x*dx+y*dy)/long);
+  return t<long && abs(x*dy-y*dx)/long < 1.4;
+}
+// From a place to the floor before the lift's doors, by the side of the lift it is on.
+const toDoors = (x, y) => y<1.6 ? [[side(x)*1.5,1.6],[0,2.1]] : [[0,2.1]];
 // The way from one place to another, round the lift and not through it.
 export function cellarWay(x, y, u, v) {
-  const steps = [], [dx,dy] = [u-x,v-y], long = hypot(dx,dy) || 1, t = max(0,-(x*dx+y*dy)/long);
-  if (t<long && abs(x*dy-y*dx)/long < 1.4 && !(onWay(x,y) || onWay(u,v))) {
-    // Past the lift on the side its doors are, up one side of it and down the other.
-    const [from,to] = [(x || u)>0 ? 1 : -1,(u || x)>0 ? 1 : -1];
-    steps.push([from*1.5,1.5]);
-    if (to!==from) steps.push([to*1.5,1.5]);
-  }
-  if (onWay(x,y) && !onWay(u,v)) { steps.push([0,2.1]); if (v<1.6) steps.push([(u>0 ? 1 : -1)*1.5,1.6]); }
-  if (onWay(u,v) && !onWay(x,y)) { if (y<1.6) steps.push([(x>0 ? 1 : -1)*1.5,1.6]); steps.push([0,2.1]); }
-  return [...steps,[u,v]];
+  const [leaving,boarding] = [onWay(x,y),onWay(u,v)], end = [u,v];
+  if (leaving && boarding) return [end];
+  if (leaving) return [...toDoors(u,v).reverse(),end];
+  if (boarding) return [...toDoors(x,y),end];
+  if (!pastLift(x,y,u,v)) return [end];
+  // Past the lift on the side its doors are, up one side of it and down the other.
+  const [from,to] = [side(x || u),side(u || x)];
+  return [[from*1.5,1.5],...(to===from ? [] : [[to*1.5,1.5]]),end];
 }
 
 // The site a visitor stands before, or -1.

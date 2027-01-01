@@ -185,16 +185,19 @@ function tree(kit, x, y, size, m2 = m.leaf) {
   own.limb([[0,0,0],[0,0,.05*size]],[.004,.003],m.walnut,6);
   for (const [a,b,z,r] of [[0,0,.075,.031],[.014,.008,.062,.021],[-.012,.012,.064,.020]]) own.turned(a*size,b*size,Array.from({ length:7 },(_,i) => [r*size*sin(i*PI/6),(z-r*cos(i*PI/6))*size]),m2,10);
 }
-function town(kit) {
-  const own = joiner(kit), { x, y, wide, deep, top } = island;
-  // Two trestles and a board with a raised rim, filled with a sea of blue resin.
+// Two trestles and a board with a raised rim, filled with a sea of blue resin.
+function modelTable(own) {
+  const { x, y, wide, deep, top } = island;
   for (const s of sides) {
     for (const e of sides) { own.limb([[x+s*.86,y+e*(deep/2-.16),.02],[x+s*.86,y+e*.12,top-.12]],[.026,.026],m.pine,4); }
     own.block(x+s*.86,y,top-.11,.07,deep-.36,.07,m.pine,.006); own.bar([x+s*.86,y-deep/2+.30,.30],[x+s*.86,y+deep/2-.30,.30],.018,m.pine,8);
   }
   own.block(x,y,top-.055,wide,deep,.05,m.walnut,.008); own.block(x,y,top-.018,wide-.06,deep-.06,.03,m.sea,.002);
   for (const s of sides) { own.block(x,y+s*(deep/2-.012),top-.012,wide,.03,.065,m.walnut,.006); own.block(x+s*(wide/2-.012),y,top-.012,.03,deep,.065,m.walnut,.006); }
-  // The ground, whose beach is painted on by cellar.js, a square paved in the middle, and the streets that lead to it.
+}
+// The ground, whose beach is painted on by cellar.js, a square paved in the middle with a round pool in it, and the streets that lead there.
+function modelGround(own) {
+  const { x, y, top } = island;
   const [nx,ny] = [96,70], at = (i,j) => { const u = -1.24+2.48*i/nx, v = -.88+1.76*j/ny; return [x+u,y+v,top-.004+ground(u,v)-.006*smooth(.98,1.06,shore(u,v))]; };
   for (let i=0;i<nx;i++) for (let j=0;j<ny;j++) {
     const u = -1.24+2.48*(i+.5)/nx, v = -.88+1.76*(j+.5)/ny, r = shore(u,v);
@@ -203,14 +206,21 @@ function town(kit) {
   }
   const lay = (a,b,w,d,z = .0385) => own.block(x+a,y+b,top+z,w,d,.006,m.cream,.001);
   lay(.03,-.08,.40,.30); lay(.03,-.30,.05,.16); lay(.03,.11,.05,.10); lay(-.40,-.08,.46,.045); lay(.48,-.08,.52,.045); lay(.03,.31,.045,.12); lay(.04,-.335,.95,.04); lay(.05,.305,.95,.04);
-  // A round pool in the square, with a stone rim.
   own.turned(x+.03,y-.08,[[.052,top+.040],[.052,top+.056],[.043,top+.056],[.043,top+.050]],m.stone,28); own.turned(x+.03,y-.08,[[0,top+.050],[.044,top+.050]],m.sea,28);
+}
+function town(kit) {
+  const own = joiner(kit), { x, y, top } = island;
+  modelTable(own); modelGround(own);
   for (const [a,b] of [[-.11,.02],[.17,.02],[-.11,-.18],[.17,-.18]]) tree(kit,a,b,1);
   for (const [a,b,size] of [[-.56,.17,1.3],[-.47,.24,1.1],[-.76,.22,1.2],[-.82,.38,1.3],[-.52,.56,1.2],[-.12,.60,1.1],[.08,.58,1.2],[.62,.40,1.1],[.86,.12,1.2],[.90,-.10,1.1],[-.86,-.12,1.2],[-.80,-.30,1.1],[-.36,-.55,1.2],[.30,-.55,1.1],[.66,-.46,1.2]]) tree(kit,a,b,size,b>.1 || a<-.3 ? m.leaf : m.card);
   // The garden the town eats from, in rows.
   for (let k=0;k<5;k++) for (let j=0;j<9;j++) own.turned(x-.62+j*.034,y-.56+k*.030+.10,[[0,top+.036],[.011,top+.042],[.008,top+.053],[0,top+.057]],m.leaf,7);
   for (const plot of plots) house(kit,plot);
-  // What it is being made with: two pots of paint and a brush, and the islanders, waiting in their box.
+  modelTools(kit,own);
+}
+// What it is being made with: two pots of paint and a brush, and the islanders, waiting in their box.
+function modelTools(kit, own) {
+  const { x, y, top } = island;
   [[-1.02,-.74,m.rose],[-.87,-.76,m.sky]].forEach(([a,b,c]) => { own.turned(x+a,y+b,[[.036,top+.0],[.038,top+.055],[.034,top+.055],[.034,top+.045]],m.chrome,22); own.turned(x+a,y+b,[[0,top+.046],[.035,top+.046]],c,22); });
   const brush = set(kit,x-.72,y-.78,top+.010,1.1); brush.limb([[-.09,0,0],[.03,0,.002],[.05,0,.002]],[.003,.006,.005],m.red,8); brush.limb([[.05,0,.002],[.075,0,.002]],[.0065,.0065],m.chrome,8); brush.limb([[.075,0,.002],[.095,0,.001],[.115,0,0]],[.006,.007,.001],m.rose,8);
   const box = set(kit,x+.86,y-.745,top+.004,-.12);

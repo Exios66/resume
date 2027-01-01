@@ -152,57 +152,91 @@ def by_the_computer(x, y):
     return abs(along) < .98 and abs(out) < .68
 
 
+def in_the_gallery(x, y):
+    """The ring upstairs, clear of its bronzes, and the way into the lift."""
+    aside, out = by_the_lift(x, y)
+    return (7.36 < math.hypot(x, y) < 9.86 and all(math.hypot(x - u, y - v) >= .77 for u, v in BRONZES)
+            or aside < .31 and 4.69 < out < 7.56)
+
+
+def on_the_lower_level(x, y):
+    """A fan of brick round the lift: a straight wall behind it, and one for each of the seven other ways to look."""
+    inside = all(x * math.sin(k * math.pi / 4 + math.pi / 8) + y * math.cos(k * math.pi / 4 + math.pi / 8) < 5.66 for k in range(8))
+    return inside and y > -.81 and math.hypot(x, y) > 1.27 or leaving_the_lift(x, y)
+
+
+def in_the_garden(x, y):
+    """The tea pavilion's front posts stand on the terrace, and a stone of the cascade juts over the shore path."""
+    return (any(left < x < right and south < y < north for left, right, south, north in GARDEN)
+            and all(math.hypot(x - u, y - 20.7) > .4 for u in (-1.95, 1.95))
+            and math.hypot(x - 4.9, y - 19.1) > .4)
+
+
+def in_the_mirrors(x, y):
+    return (abs(x) < 2.29 and -6.21 < y < 6.36 and math.dist((x, y), FIGURE) > 1.01
+            and all(math.dist((x, y), plinth) > .77 for plinth in PLINTHS))
+
+
+def in_the_wave_room(x, y):
+    return (any(left < x < right and south < y < north for left, right, south, north in WAVES + NOOKS)
+            and all(math.hypot(x - u, y - v) > r for u, v, r in PIERS) and not by_the_computer(x, y))
+
+
+def in_the_aquarium(x, y):
+    return (math.hypot(x, y - 8) < 2.2 or any(left < x < right and south < y < north for left, right, south, north in AQUARIUM)
+            ) and all(math.hypot(x - u, y - v) > r + .4 for u, v, r in STANDING) and not any(
+                left < x < right and south < y < north for left, right, south, north in SEATS)
+
+
+def in_the_sorting_hall(x, y):
+    """Round to the north, straight to the south, with the tree, the desk and its chair in it. The case with one claim
+    and its facts stands to the west, lengthways to the door."""
+    clear = (math.hypot(x, y - 1.4) >= 1.45 and not (abs(x - 2.75) < 1.15 and abs(y + .15) < .9)
+             and math.hypot(x - 2.8, y + .93) >= .45 and not (abs(x + 3.75) < 1.05 and abs(y + 1.55) < .72))
+    return clear and y > -5.86 and (abs(x) < 6.2 if y < 1.4 else math.hypot(x, y - 1.4) < 6.2)
+
+
+def in_the_way(space, x, y):
+    """What stands on the floor of a room round the hall."""
+    if space == 4:
+        # The spiral pavilion's ring of columns, open at the door.
+        return any(math.dist((x, y), (5 * math.cos(turn), 5 * math.sin(turn))) <= .62
+                   for turn in (i * math.pi / 10 for i in range(20) if i != 15))
+    if space == 3:
+        # The computer in the corner of the Tide hall's pier.
+        return math.hypot(x + 1.12, y - 4.05) <= .66
+    # The step the lattice's brass ant stands on, and the computer beside its door.
+    return space == 5 and (x >= 1.65 and 1.55 <= y <= 3.15 or math.hypot(x - 1.88, y + 4.30) <= .68)
+
+
+def by_a_panel(space, x, y):
+    """The panel at one side of the walk on the Flight deck, on the pier and in the lattice."""
+    if space not in PANELS:
+        return False
+    side, inner, middle = PANELS[space]
+    return x * side > 0 and abs(x) >= inner and abs(y - middle) <= .9
+
+
+def in_a_room(space, x, y):
+    width, end = LIMITS[space]
+    return abs(x) < width and -5.86 < y < end and not in_the_way(space, x, y) and not by_a_panel(space, x, y)
+
+
+def in_the_planetarium(x, y):
+    return .97 < math.hypot(x, y) < 6.06 and not (abs(x) < 1.01 and abs(y + 2.42) < .54)
+
+
+def in_the_hall(x, y):
+    return math.hypot(x, y) <= 5.65 and all(math.hypot(x - bx, y - by) >= clear for bx, by, clear in [*BAYS, LECTERN, (*LIFT, 1.28)])
+
+
+FLOORS = {-1: in_the_hall, 6: in_the_aquarium, 7: in_the_garden, 8: in_the_sorting_hall, 9: in_the_wave_room, 10: in_the_gallery,
+          11: in_the_planetarium, 12: in_the_mirrors, 13: on_the_lower_level}
+
+
 def walkable(space, x, y):
     """The walkable area of each space, written out independently of walk.js's inside()."""
-    if space == 7:
-        # The tea pavilion's front posts stand on the terrace, and a stone of the cascade juts over the shore path.
-        return (any(left < x < right and south < y < north for left, right, south, north in GARDEN)
-                and all(math.hypot(x - u, y - 20.7) > .4 for u in (-1.95, 1.95))
-                and math.hypot(x - 4.9, y - 19.1) > .4)
-    if space == 10:
-        aside, out = by_the_lift(x, y)
-        return (7.36 < math.hypot(x, y) < 9.86 and all(math.hypot(x - u, y - v) >= .77 for u, v in BRONZES)
-                or aside < .31 and 4.69 < out < 7.56)
-    if space == 13:
-        # A fan of brick round the lift: a straight wall behind it, and one for each of the seven other ways to look.
-        inside = all(x * math.sin(k * math.pi / 4 + math.pi / 8) + y * math.cos(k * math.pi / 4 + math.pi / 8) < 5.66 for k in range(8))
-        return inside and y > -.81 and math.hypot(x, y) > 1.27 or leaving_the_lift(x, y)
-    if space == 11:
-        return .97 < math.hypot(x, y) < 6.06 and not (abs(x) < 1.01 and abs(y + 2.42) < .54)
-    if space == 12:
-        return (abs(x) < 2.29 and -6.21 < y < 6.36 and math.dist((x, y), FIGURE) > 1.01
-                and all(math.dist((x, y), plinth) > .77 for plinth in PLINTHS))
-    if space == 9:
-        return (any(left < x < right and south < y < north for left, right, south, north in WAVES + NOOKS)
-                and all(math.hypot(x - u, y - v) > r for u, v, r in PIERS) and not by_the_computer(x, y))
-    if space == 6:
-        return (math.hypot(x, y - 8) < 2.2 or any(left < x < right and south < y < north for left, right, south, north in AQUARIUM)
-                ) and all(math.hypot(x - u, y - v) > r + .4 for u, v, r in STANDING) and not any(
-                    left < x < right and south < y < north for left, right, south, north in SEATS)
-    if space == 8:
-        # The sorting hall: round to the north, straight to the south, with the tree, the desk and its chair in it.
-        # The case with one claim and its facts stands to the west, lengthways to the door.
-        clear = (math.hypot(x, y - 1.4) >= 1.45 and not (abs(x - 2.75) < 1.15 and abs(y + .15) < .9)
-                 and math.hypot(x - 2.8, y + .93) >= .45 and not (abs(x + 3.75) < 1.05 and abs(y + 1.55) < .72))
-        return clear and y > -5.86 and (abs(x) < 6.2 if y < 1.4 else math.hypot(x, y - 1.4) < 6.2)
-    if space >= 0:
-        width, end = LIMITS[space]
-        # The spiral pavilion's ring of columns, open at the door, and the step the lattice's brass ant stands on.
-        if space == 4 and any(math.dist((x, y), (5 * math.cos(turn), 5 * math.sin(turn))) <= .62
-                              for turn in (i * math.pi / 10 for i in range(20) if i != 15)):
-            return False
-        # The computer in the corner of the Tide hall's pier. The lattice has one too, beside its door.
-        if space == 3 and math.hypot(x + 1.12, y - 4.05) <= .66:
-            return False
-        if space == 5 and (x >= 1.65 and 1.55 <= y <= 3.15 or math.hypot(x - 1.88, y + 4.30) <= .68):
-            return False
-        # The panel at one side of the walk on the Flight deck, on the pier and in the lattice.
-        if space in PANELS:
-            side, inner, middle = PANELS[space]
-            if x * side > 0 and abs(x) >= inner and abs(y - middle) <= .9:
-                return False
-        return abs(x) < width and -5.86 < y < end
-    return math.hypot(x, y) <= 5.65 and all(math.hypot(x - bx, y - by) >= clear for bx, by, clear in [*BAYS, LECTERN, (*LIFT, 1.28)])
+    return FLOORS[space](x, y) if space in FLOORS else in_a_room(space, x, y)
 
 
 def beside_the_pool(x, y):
