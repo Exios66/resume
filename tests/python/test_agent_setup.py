@@ -25,6 +25,10 @@ elif name=='node':
   import subprocess
   pin="Object.defineProperty(process.versions,'node',{value:%s});"%json.dumps(os.environ.get('SETUP_TEST_NODE','22.14.0'))
   sys.exit(subprocess.run([os.environ['SETUP_TEST_REAL_NODE'],args[0],pin+args[1]]).returncode)
+ elif os.environ.get('SETUP_EVIDENCE_ONLY') == '1' and 'launch(' in ' '.join(args):
+  assert os.environ['VERIFY_CHROMIUM'] == str(root/'tools/node')
+  assert 'pw.chromium.launch({executablePath:process.env.VERIFY_CHROMIUM})' in ''.join(''.join(args).split())
+  (state/'custom-launch').touch()
  elif 'package.json' in ' '.join(args):print((state/'node-version').read_text() if (state/'node-version').exists() else '1.65.0')
  else:
   engines=re.findall(r'pw\.(chromium|firefox|webkit)', ' '.join(args))
@@ -340,10 +344,10 @@ def test_evidence_only_requires_an_explicit_browser_and_never_reports_full_readi
     env.update(SETUP_EVIDENCE_ONLY='1', VERIFY_CHROMIUM='')
     missing = run_setup(root, env)
     assert missing.returncode and 'VERIFY_CHROMIUM' in missing.stderr
-    (root / 'state/node-chromium').touch()
     env['VERIFY_CHROMIUM'] = str(root / 'tools/node')
     limited = run_setup(root, env)
     assert limited.returncode == 0, limited.stderr
+    assert (root / 'state/custom-launch').exists()
     assert 'Limited setup only' in limited.stdout
     assert 'All tools present.' not in limited.stdout
     assert not (root / '.autoresearch-tools/env.sh').exists()

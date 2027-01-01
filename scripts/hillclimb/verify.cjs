@@ -412,9 +412,15 @@ async function keepOutOfAnalytics(page) {
     // A crash before the change proves nothing about it, so only evaluated expectations count as failing before.
     const before = casesOf('before');
     if (process.env.VERIFY_DIFF === '1') {
-      const compare = require('./shot-diff.cjs');
-      record.differences = compare(before, after, ROOT);
-      if (!record.differences.length) record.summary.failed_reason = 'No paired screenshots. Use --shots.';
+      try {
+        const compare = require('./shot-diff.cjs');
+        record.differences = compare(before, after, ROOT);
+        if (!record.differences.length) record.summary.failed_reason = 'No paired screenshots. Use --shots.';
+      } catch (error) {
+        // Preserve the measurements and captures even when a PNG cannot be compared.
+        record.summary.diff_error = String(error.message || error);
+        record.summary.failed_reason = 'Screenshot comparison failed: ' + record.summary.diff_error;
+      }
     }
     record.summary.before_failed = fails(before.filter(c => !c.crash));
     record.summary.before_crashed = before.filter(c => c.crash).length;
