@@ -7989,6 +7989,42 @@ def test_the_random_visitor_puts_a_late_book_away_before_waiting_for_a_room(site
         page.close()
 
 
+def test_the_random_visitor_puts_away_a_book_that_opens_while_it_waits_for_a_room(site, monkeypatch):
+    """The book can also open after the run has looked for one and begun to wait. The run has to go on looking."""
+    import museum_chaos
+    monkeypatch.setattr(museum_chaos, "ROOM_OPENS", 20000)
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1024, "height": 640}, reduced_motion="reduce")
+    book, room, said = [], [], []
+    # The book's files come a while after the run has begun to wait, and the room's only once the book is open.
+    page.route("**/guestbook.js*", lambda route: book.append(route))
+    page.route("**/walk.js*", lambda route: room.append(route))
+
+    def release(message):
+        if message.text in ("the run is waiting", "the book is open"):
+            said.append(message.text)
+            (book if message.text == "the run is waiting" else room).pop().continue_()
+    page.on("console", release)
+    try:
+        visitor = museum_chaos.MuseumChaos(page, base, 3)
+        visitor.install()
+        visitor.start()
+        page.locator(".museum-entry").click()
+        page.wait_for_function("document.querySelector('.rotunda').open")
+        with page.expect_request("**/guestbook.js*"), page.expect_request("**/walk.js*"):
+            page.evaluate("""() => { const press = name => document.querySelector('.rotunda '+name).click(); press('.guest-book'); press('.garden'); }""")
+        assert page.locator(".rotunda .walk").text_content() == "Loading…"
+        expect(page.locator("dialog.book[open]")).to_have_count(0)
+        page.evaluate("""() => { setTimeout(() => console.log('the run is waiting'),1500);
+            const look = new MutationObserver(() => { if (document.querySelector('dialog.book[open]')) { look.disconnect(); console.log('the book is open'); } });
+            look.observe(document,{ subtree:true, childList:true, attributeFilter:['open'] }); }""")
+        visitor.settle()
+        assert said == ["the run is waiting", "the book is open"]
+        expect(page.locator(".rotunda")).to_have_attribute("data-space", "7")
+    finally:
+        page.close()
+
+
 def test_the_soak_does_not_pass_where_nothing_was_drawn_in_3d(site):
     """The soak tool (tests/browser/museum_soak.py), run as its own command in a browser without WebGL 2, sees only the
     guide. That is reported as a failure, not as a clean run."""
