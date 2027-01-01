@@ -9994,7 +9994,7 @@ def test_the_monitor_on_the_review_desk_runs_the_mailroom_s_own_terminal(site, w
         expect(terminal.locator(".place", has_text="Glass garden")).to_be_visible()
         # The papers on the desk, dealt from here, and back.
         terminal.get_by_role("button", name="Review papers").click()
-        review = page.get_by_role("dialog", name="The review desk")
+        review = page.get_by_role("dialog", name="The review desk", exact=True)
         expect(review).to_be_visible(timeout=20000)
         expect(terminal).to_be_hidden()
         page.keyboard.press("Escape")
@@ -10060,7 +10060,7 @@ def test_a_visitor_decides_the_papers_on_the_review_desk(site, width, height, mo
         dialog = _open_museum(page, base)
         _enter(page, dialog, 8)
         page.wait_for_function("window.at && at[3] === 8 && at[1] > -4.5", timeout=20000)
-        sail, review = dialog.locator(".sail"), page.get_by_role("dialog", name="The review desk")
+        sail, review = dialog.locator(".sail"), page.get_by_role("dialog", name="The review desk", exact=True)
         expect(sail).to_have_text("Review desk")
         sail.click()
         expect(review).to_be_visible(timeout=30000)
