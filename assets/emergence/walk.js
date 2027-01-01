@@ -3181,7 +3181,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (goal.face !== undefined) angle += (goal.face-angle)*(1-Math.exp(-dt/(goal.slow ?? .28)));
     // Down onto a seat, or up from it, in step with the way there.
     if (goal.between) eyes = goal.eye+(goal.low-goal.eye)*(goal.from ? Math.min(1,left/goal.from) : 0);
-    goal.speed = Math.min((goal.speed ?? 0)+dt*(goal.between ? 3 : 7),goal.between ? 1.3 : 2.7*pace(),goal.passing ? 2.7*pace() : .25+left*2.6);
+    goal.speed = Math.min((goal.speed ?? 0)+dt*(goal.between ? 3 : 7),goal.between ? 1.3 : 2.7*pace()*(goal.brisk ?? 1),goal.passing ? 2.7*pace() : .25+left*2.6);
     const go = Math.min(left,goal.speed*dt);
     goal.stuck = advance(go,left) < go*.3 ? goal.stuck+dt : 0;
     if (goal.face !== undefined && !goal.passing && Math.abs(goal.face-angle) >= .004) return;
@@ -3463,7 +3463,9 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       // The room comes up out of the dark, like eyes adjusting at the door.
       if (active && !calm.matches) {
         canvas.animate([{opacity:0},{opacity:1}],{duration:520,easing:"cubic-bezier(.3,0,.2,1)"});
-        if (room >= 0 && !byRide()) walkTo({ x:0, y:stop, arriving:!!passageOf(room) });
+        if (room >= 0 && !byRide())
+          // Where the room begins further in, the visitor steps out a little faster, and is there as soon as anywhere else.
+          walkTo({ x:0, y:stop, arriving:!!passageOf(room), brisk:Math.max(1,(stop-y)/4.5) });
       }
       wake();
     },
