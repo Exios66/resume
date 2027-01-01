@@ -2,6 +2,7 @@
 // older doorways have (landmarks.js), in jointed ivory and bronze. A visitor arrives inside it.
 import { door, glazing } from "./landmarks.js";
 import { made } from "./materials.js";
+import { along } from "./inscription.js";
 const { cos, sin, PI, min, max, abs, atan2 } = Math;
 const tau = PI*2, sides = [-1,1];
 
@@ -73,7 +74,7 @@ function frame({ box, quad }, y) {
   box(0,y-.42,4.19,4.9,1.02,.18,ivory(0)); box(0,y-.42,4.33,4.6,.9,.10,bronze); box(0,y-.42,4.47,4.2,.8,.20,ivory(1));
 }
 // Flags in the passage, and the bronze sill between them and the world.
-export const sill = { from:-7.20, to:-6.95 };
+export const sill = { from:-7.20, to:-6.95, tall:.15 };
 function floor({ quad }, y) {
   const flat = (x, u, v, w, z, m) => quad([x,v,z],[u,v,z],[u,w,z],[x,w,z],m), { half } = door, back = y-glass, rows = 3, wide = half/2, long = (sill.from-back)/rows;
   flat(-half,half,back,sill.from,level.bed,mortar);
@@ -83,7 +84,14 @@ function floor({ quad }, y) {
   // In front of the wall it runs on to the feet of the shafts.
   for (const s of sides) flat(min(s*half,s*1.40),max(s*half,s*1.40),y,sill.to,level.stone,bronze);
 }
-export function threshold(kit) {
+// The museum's name over the door, for whoever turns round to it, and the room's in its sill, for whoever walks in.
+export const named = name => name.toUpperCase();
+function words(kit, y, name) {
+  along("MUSEUM OF EMERGENCE",{ at:(u,v) => [-u,y+.092,4.1225+v], tall:.135, bold:.021, material:mortar },kit);
+  along(named(name),{ at:(u,v) => [u,sill.from+.05+v,level.words], tall:sill.tall, bold:.022, material:ivory(0) },kit);
+}
+// name: what the room is called.
+export function threshold({ name }, kit) {
   const y = door.at(0), { half } = door;
   face(kit,y);
   frame(kit,y);
@@ -94,5 +102,6 @@ export function threshold(kit) {
   ring(kit,inner,y-deep,y-deep-1,1);
   band(kit,[inner,y-deep-1],[inner-.08,y-deep-1],bronze);
   floor(kit,y);
+  words(kit,y,name);
   glazing(kit,y);
 }

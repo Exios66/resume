@@ -647,7 +647,7 @@ export function interior(id, portrait, kelp = []) {
   if ([0,2,4].includes(id)) traces(kit,id,portrait);
   builders[id](kit,kelp);
   panel(id,kit);
-  if (built.has(id)) threshold(kit);
+  if (built.has(id)) threshold({ name:spaces[id][0] },kit);
   else doorway(id,kit);
   landmark(id,kit);
   // The sky encloses everything a visitor can see; the garden and the airfield are longer than the other wings, and the
