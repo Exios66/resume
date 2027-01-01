@@ -8,6 +8,8 @@ import { captions, welcome } from "./exhibits.js";
 import { createReader } from "./reader.js";
 import { lectern } from "./lectern.js";
 import { lift as cage } from "./lift.js";
+import { addressOf } from "./addresses.js";
+import { stills } from "./stills.js";
 const turn = Math.PI / 3;
 
 // Decoding and reading back a 4608×2304 bake held the main thread for 200–300 ms, which froze the
@@ -367,7 +369,7 @@ export function createGallery(dialog, models, portrait, observe) {
   const find = selector => dialog.querySelector(selector);
   const canvas = find("canvas");
   const ctx = canvas.getContext("2d");
-  const step = find(".approach"), link = find("a"), open = find(".observe");
+  const step = find(".approach"), link = find(".gallery-nav a"), open = find(".observe");
   const study = i => ({ ...models.studies[i], study: i });
   const exhibits = [
     study(1), { slug: "aeroglobe", title: "AeroGlobe" }, study(0), { slug: "wave-laboratory", title: "Wave Laboratory" },
@@ -443,11 +445,61 @@ export function createGallery(dialog, models, portrait, observe) {
     parting = true;
     glide(cover,[{ opacity:1 },{ opacity:0 }],240,{ delay:wait, fill:"both", easing:"ease-out" }).finished.then(lift,() => {});
   }
-  // On a device without 3D the rooms stay shut, so the map does not offer them.
-  const guided = "3D unavailable. Explore with the map or arrows.";
-  let flat = false;
+  // A device without 3D cannot be walked through, so each room hangs there as a picture instead. "pictured" is the room on show.
+  const guided = "This browser can’t draw the museum in 3D, so each room opens as a picture.";
+  let flat = false, pictured = null;
+  const still = Object.assign(document.createElement("img"),{ className:"still", hidden:true, decoding:"async" });
+  canvas.after(still);
+  still.onerror = () => { if (pictured !== null) find(".caption").textContent = "This picture did not load. Check the connection, then choose the room again."; };
+  const frame = () => {
+    if (pictured === null) return;
+    const source = new URL(stills[pictured][innerHeight > innerWidth ? "tall" : "wide"],import.meta.url).href;
+    if (still.src !== source) still.src = source;
+  };
+  addEventListener("resize",frame);
+  function hang(room) {
+    cancelAnimationFrame(animation);
+    drop();
+    pictured = room;
+    settled = true;
+    map = false;
+    markMap();
+    canvas.hidden = true;
+    still.hidden = false;
+    // The last room must not stand under this one's name while this one is on its way.
+    still.removeAttribute("src");
+    still.alt = stills[room].shows;
+    frame();
+    dialog.classList.add("pictured","in-room");
+    dialog.classList.toggle("living",isGallery(room));
+    dialog.dataset.space = String(room);
+    walkButton.hidden = false;
+    walkButton.textContent = wayOut(room);
+    been.add(room);
+    furnish(room);
+    find(".caption").append(" ",Object.assign(document.createElement("span"),{ className:"hint", textContent:"Shown as a picture, because this browser can’t draw it in 3D." }));
+    regain(walkButton);
+  }
+  // The pressed button can be one that this view does not have, which would leave the keyboard nowhere.
+  function regain(button) {
+    const held = document.activeElement;
+    if (dialog.open && (held === document.body || held === dialog || dialog.contains(held) && !held.checkVisibility())) button.focus({ preventScroll:true });
+  }
+  function unhang() {
+    pictured = null;
+    still.hidden = true;
+    still.removeAttribute("src");
+    canvas.hidden = false;
+    dialog.classList.remove("pictured","in-room","living");
+    delete dialog.dataset.space;
+    walkButton.hidden = true;
+    show();
+    regain(enter);
+  }
+  const home = () => { if (pictured !== null) unhang(); else leaveWalk(); };
+  const places = find("#museum-places"), settings = find("#museum-settings");
   function setLoading(value) {
-    for (const button of [enter,walkButton,find(".aquarium"),find(".garden"),find(".waves"),find(".upstairs")]) button.disabled = value;
+    for (const button of [enter,walkButton,...places.querySelectorAll("[data-room]")]) button.disabled = value;
   }
   // The placard at the lift, on either floor, and at the doors upstairs.
   function atLift(up) {
@@ -498,11 +550,12 @@ export function createGallery(dialog, models, portrait, observe) {
     } else if (i === "book") {
       open.hidden = link.hidden = true;
       enter.hidden = false;
-      enter.textContent = "Open the book";
+      enter.textContent = dialog.dataset.guestBook ? "Open the book" : "Read the résumé";
       find(".ordinal").textContent = "";
       find(".collection").textContent = "The Rotunda";
-      find("strong").textContent = "Guest book";
-      find(".caption").textContent = "Read who has been here, and leave your own name.";
+      find("strong").textContent = dialog.dataset.guestBook ? "Guest book" : "Résumé";
+      find(".caption").textContent = dialog.dataset.guestBook ? "Read who has been here, and leave your own name."
+        : "Jack J. Burleson made this museum. His résumé lies open here.";
     } else {
       enter.hidden = open.hidden = link.hidden = true;
       find(".ordinal").textContent = "";
@@ -544,9 +597,9 @@ export function createGallery(dialog, models, portrait, observe) {
     }
     // A download that failed may work the next time. A device without 3D will not grow it.
     const again = reason === "download";
-    setLoading(!again);
-    walkButton.textContent = again ? "Free walk" : "Walk offline";
-    flat = !again;
+    setLoading(false);
+    walkButton.textContent = "Free walk";
+    walkButton.hidden = flat = !again;
     find(".caption").textContent = again ? "The 3D rooms did not load. Check the connection, then choose a room to try again." : guided;
   }
   // What a visitor opens to read while a room is on its way comes first. The room waits until it is put away.
@@ -581,15 +634,21 @@ export function createGallery(dialog, models, portrait, observe) {
     if (destination<0) return;
     // The gallery counts once the lift has got there.
     if (destination!==10) been.add(destination);
+    furnish(destination);
+  }
+  // The placard of a room, and what there is to read about it.
+  function furnish(destination) {
     const gallery = isGallery(destination);
     enter.hidden = true;
     open.hidden = gallery || !!exhibits[index].slug;
     link.hidden = !studies[destination] && (gallery || !exhibits[index].slug);
     if (studies[destination]) link.href = studies[destination].href;
+    else if (!link.hidden) link.href = "projects/"+exhibits[index].slug+".html";
     say(sorts[destination] ?? (gallery ? "Living collections" : exhibits[index].title),...spaces[destination]);
   }
   // Out of the room the visitor is in: from a room upstairs to the gallery it opens off, and from anywhere else to the hall.
   function back() {
+    if (pictured !== null) return studies[pictured] ? hang(10) : unhang();
     if (!studies[dialog.dataset.space]) return leaveWalk();
     arrive(10);
     been.add(10);
@@ -597,6 +656,7 @@ export function createGallery(dialog, models, portrait, observe) {
   }
   async function visit(destination) {
     if (loading || walkButton.disabled) return;
+    if (flat) return destination<0 ? pictured !== null && unhang() : hang(destination);
     const request = new AbortController(), pressed = document.activeElement;
     loading = request;
     setLoading(true);
@@ -604,7 +664,7 @@ export function createGallery(dialog, models, portrait, observe) {
     walkButton.textContent = "Loading…";
     // The pressed button was switched off meanwhile, which leaves the keyboard nowhere.
     const refocus = () => {
-      if (dialog.open && document.activeElement === document.body) (pressed.disabled ? find(".plan") : pressed).focus();
+      if (dialog.open && document.activeElement === document.body) (pressed.disabled || pressed.hidden ? plan : pressed).focus();
     };
     // The museum closed, or the view was lost, while something was being read: the buttons work again.
     const stay = () => {
@@ -651,23 +711,62 @@ export function createGallery(dialog, models, portrait, observe) {
       if (!request.signal.aborted) {
         console.warn("Unable to open the 3D galleries",error);
         unavailable(error.again && "download");
+        if (flat && destination>=0) hang(destination);
         refocus();
       }
     } finally {
       if (loading === request) loading = null;
     }
   }
-  walkButton.onclick = () => walking ? back() : visit(-1);
+  walkButton.onclick = () => walking || pictured !== null ? back() : visit(-1);
   enter.onclick = () => {
     if (!walking) return visit(bays[index].room);
     if (target === "book") book.click();
     else if (target === "lift") walk.takeLift();
     else visit(beyond(target) ?? bays[index].room);
   };
-  find(".aquarium").onclick = () => visit(6);
-  find(".garden").onclick = () => visit(7);
-  find(".waves").onclick = () => visit(9);
-  find(".upstairs").onclick = () => visit(10);
+  // Straight to a room, as from Places or its own address. An exhibit's room is left by that exhibit.
+  function go(room) {
+    if (loading || walkButton.disabled) return;
+    const i = bays.findIndex(bay => bay.room === room);
+    if (i >= 0) {
+      index = i;
+      near = walking;
+    }
+    visit(room);
+  }
+  dialog.addEventListener("go",({ detail }) => detail<0 ? home() : go(detail));
+  // Places: the exhibits in the order they are met in, then what stands in the page already.
+  find(".exhibits").append(...tour.map(i => {
+    const button = Object.assign(document.createElement("button"),{ textContent:spaces[bays[i].room][0]+" " });
+    button.dataset.room = bays[i].room;
+    button.append(Object.assign(document.createElement("small"),{ textContent:exhibits[i].title }));
+    return button;
+  }));
+  const fold = () => { for (const panel of [places,settings]) if (panel.classList.contains("open")) panel.hidePopover(); };
+  for (const panel of [places,settings]) panel.addEventListener("beforetoggle",({ newState }) => panel.classList.toggle("open",newState === "open"));
+  places.addEventListener("beforetoggle",({ newState }) => {
+    if (newState !== "open") return;
+    for (const button of places.querySelectorAll("[data-room]")) {
+      if (button.dataset.room === dialog.dataset.space) button.setAttribute("aria-current","location");
+      else button.removeAttribute("aria-current");
+    }
+  });
+  places.addEventListener("click",event => {
+    const button = event.target.closest("[data-room]");
+    if (!button) return;
+    // Focus goes back to Places, which stays where it is while the room opens.
+    fold();
+    if (!button.hasAttribute("aria-current")) go(Number(button.dataset.room));
+  });
+  const copied = find(".copied");
+  find(".copy").onclick = async () => {
+    const address = new URL(addressOf(Number(dialog.dataset.space ?? -1)),location.href).href;
+    copied.textContent = "";
+    // Without permission to copy, the address is written out, to be copied by hand.
+    copied.textContent = await navigator.clipboard?.writeText(address).then(() => "Link copied.",() => address) ?? address;
+  };
+  settings.addEventListener("beforetoggle",() => { copied.textContent = ""; });
   // The close event arrives a task after close(), and the museum can be open again by then. So whichever
   // comes first, the event or the next visit, puts the last one away, and only once.
   let away = true;
@@ -675,6 +774,8 @@ export function createGallery(dialog, models, portrait, observe) {
   function putAway() {
     if (away) return;
     away = true;
+    fold();
+    if (pictured !== null) unhang();
     bare(false);
     quiet();
     if (loading) {
@@ -766,7 +867,7 @@ export function createGallery(dialog, models, portrait, observe) {
   }
   // Fetches the picture for the view a visitor asked for, and shows it if they are still there when it comes.
   function light() {
-    const requested = view(), waiting = () => !walking && !map && requested === view();
+    const requested = view(), waiting = () => !walking && !map && pictured === null && requested === view();
     const caption = find(".caption"), lighting = "Lighting the gallery…";
     // Clear the previous exhibit and its hit targets so nothing stale can be tapped.
     targets.length = 0;
@@ -798,9 +899,9 @@ export function createGallery(dialog, models, portrait, observe) {
     turning = false;
     yaw = 0;
     describe(exhibits[index]);
-    if (walking) return;
+    if (walking || pictured !== null) return;
     if (map) {
-      if (!near) find(".caption").textContent = flat ? guided : "Choose a room, the aquarium, the garden, the wave room or the lift upstairs.";
+      if (!near) find(".caption").textContent = "Choose a room, the aquarium, the garden, the wave room or the lift upstairs.";
       paint();
       reveal();
     } else if (!rooms[view()]) light();
@@ -817,6 +918,12 @@ export function createGallery(dialog, models, portrait, observe) {
   const along = delta => tour[(tour.indexOf(index)+delta+tour.length)%tour.length];
   function move(delta, close = false) { visitBay(along(delta),close); }
   function visitBay(next, close = false) {
+    // From one exhibit's picture to the next one's.
+    if (pictured !== null) {
+      index = next;
+      near = false;
+      return hang(bays[next].room);
+    }
     const offset = yaw - swing(index,next);
     const rotate = !map && !close && !near && !reduced.matches && rooms[0] &&
       Math.abs(offset) > .02 && Math.abs(offset) <= turn+.01;
@@ -842,12 +949,15 @@ export function createGallery(dialog, models, portrait, observe) {
   plan.onclick = () => {
     carry();
     map = !map;
+    markMap();
+    show();
+  };
+  function markMap() {
     plan.textContent = map ? "Close map" : "Map";
     plan.setAttribute("aria-pressed", String(map));
     canvas.setAttribute("aria-label", map ? "Floor plan of the rotunda: six exhibit rooms around the aquarium pool, "+
       "with the garden gate to the east, the mailroom to the west, the wave room to the southeast and the lift upstairs to the northeast. Tap a room, the pool, the gate or the lift." : panoramaName);
-    show();
-  };
+  }
   step.onclick = () => move(0, !near);
   // The case study, or a study's notes, opens beside the exhibit. The link stays a link, so a visitor can
   // still open the page itself in a tab of its own.
@@ -859,13 +969,22 @@ export function createGallery(dialog, models, portrait, observe) {
     event.preventDefault();
     reader.read(link.href,(Object.values(studies).find(({ href }) => link.href.endsWith(href)) ?? exhibits[index]).title);
   };
-  // The guest book lies on the lectern, and opens there only once it has somewhere to keep what is written in it.
-  const book = find(".guest-book"), store = dialog.dataset.guestBook;
-  book.hidden = !store;
+  // The guest book lies on the lectern once it has somewhere to keep what is written in it. Until then the résumé does.
+  const book = find(".guest-book"), store = dialog.dataset.guestBook, resume = find(".resume");
+  const readResume = () => reader.read(resume.href,"Résumé");
+  book.textContent = store ? "Guest book" : "Résumé";
+  book.hidden = false;
+  resume.onclick = event => {
+    if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    fold();
+    readResume();
+  };
   let openBook;
   // The rooms walked into on this visit, whose marks go beside a signature.
   const seen = () => [...been];
   book.onclick = async () => {
+    if (!store) return readResume();
     try {
       // Kept from the first press, so a second one while the code is on its way does not make a second book.
       openBook ??= import("./guestbook.js").then(({createBook}) => createBook(dialog,store,on => walk?.hold(on),seen));
@@ -885,7 +1004,7 @@ export function createGallery(dialog, models, portrait, observe) {
         reads:slug ? "Case study" : "Study notes", read:() => slug ? reader.read(new URL("projects/"+slug+".html",document.baseURI).href,title) : reader.notes(study) };
     };
     const rest = room => ({ name:spaces[room][0], about:[spaces[room][1],routes[room]], words:wordsFor[room], seen:been.has(room), here:here === room, go:travel(room) });
-    return [{ name:"Rotunda", about:["The hall in the middle, with seven exhibits round it. Every other place on this floor opens off it, and the lift goes up to the gallery."], words:wordsFor[-1], seen:true, here:here === -1, go:() => { leaveWalk(); walkButton.focus({ preventScroll:true }); } },
+    return [{ name:"Rotunda", about:["The hall in the middle, with seven exhibits round it. Every other place on this floor opens off it, and the lift goes up to the gallery."], words:wordsFor[-1], seen:true, here:here === -1, go:() => { home(); walkButton.focus({ preventScroll:true }); } },
       ...tour.map(bay), ...[6,7,9,10,11,12].map(rest)];
   };
   // The Wave Laboratory, from the terminal of the computer on the Tide hall's pier: gives what opens it, once its code is
@@ -932,6 +1051,7 @@ export function createGallery(dialog, models, portrait, observe) {
   // that brings it back never moves. Leaving brings it back too, so nobody comes in to an unmarked screen.
   const hud = find(".hud");
   function bare(on) {
+    if (on) fold();
     if (on && dialog.contains(document.activeElement)) hud.focus({ preventScroll:true });
     dialog.classList.toggle("bare",on);
     const does = on ? "Show the controls" : "Hide the controls";
@@ -946,10 +1066,15 @@ export function createGallery(dialog, models, portrait, observe) {
     hud.click();
   });
   dialog.onkeydown = event => {
-    if (event.target===quality || walking || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.target.closest(".panel") || walking || event.altKey || event.ctrlKey || event.metaKey) return;
     const key = event.key;
     if (!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(key)) return;
     event.preventDefault();
+    if (pictured !== null) {
+      if (key === "ArrowDown") back();
+      else if (key !== "ArrowUp" && !isGallery(pictured)) move(key === "ArrowLeft" ? -1 : 1);
+      return;
+    }
     if (key === "ArrowUp" || key === "ArrowDown") move(0, key === "ArrowUp");
     else move(key === "ArrowLeft" ? -1 : 1, near);
     (step.hidden ? plan : step).focus();
@@ -1116,12 +1241,13 @@ export function createGallery(dialog, models, portrait, observe) {
     }
     if (sounding()) ambience?.cue(event.detail);
   });
-  return () => {
+  return (to = -1) => {
     putAway();
     away = false;
     clearTimeout(resting);
     rested = false;
     show();
     listen();
+    if (to >= 0) go(to);
   };
 }

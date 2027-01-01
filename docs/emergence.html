@@ -91,7 +91,7 @@ ul.task-list li input[type="checkbox"] {
 
 
 <link rel="stylesheet" href="styles.css?v=f76c1de6c4">
-<link rel="stylesheet" href="assets/emergence/scope.css?v=ed67f237ef">
+<link rel="stylesheet" href="assets/emergence/scope.css?v=d3bb264516">
 <meta property="og:title" content="Owlcot Terminal — Jack J. Burleson">
 <meta property="og:description" content="Log in to the Owlcot terminal, a tribute to Hermes, and walk the Museum of Emergence: Jack J. Burleson’s projects as exhibits, an aquarium, a garden and a pool.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og-image.png">
@@ -205,22 +205,15 @@ ul.task-list li input[type="checkbox"] {
   <div class="gallery-top">
     <div class="ways">
       <button class="leave">← Sky</button>
-      <button class="guest-book" hidden="">Guest book</button>
+      <button class="guest-book" hidden="">Résumé</button>
     </div>
     <span class="museum-name">Museum of Emergence</span>
     <div class="tools" role="group" aria-label="Museum tools">
-      <button class="aquarium">Aquarium</button>
-      <button class="garden">Garden</button>
-      <button class="waves">Wave room</button>
-      <button class="upstairs">Upstairs</button>
+      <button class="places" popovertarget="museum-places">Places</button>
       <button class="plan" aria-pressed="false">Map</button>
       <button class="walk" aria-pressed="false">Free walk</button>
-      <select class="quality" aria-label="Render quality" title="Auto adjusts detail while moving. UHD favors detail over frame rate.">
-        <option value="auto">Auto</option>
-        <option value="uhd">UHD</option>
-      </select>
-      <button class="sound" aria-pressed="false" title="Ambient sound, generated in the browser">Sound</button>
       <button class="pause-reef" hidden="">Pause</button>
+      <button class="settings" popovertarget="museum-settings">Settings</button>
     </div>
   </div>
   <div class="gallery-base">
@@ -251,8 +244,34 @@ ul.task-list li input[type="checkbox"] {
     </div>
   </div>
   <button class="hud" aria-label="Hide the controls" aria-keyshortcuts="H" title="Hide the controls (H)"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle><path class="off" d="M4 20 20 4"></path></svg></button>
+  <div class="panel" id="museum-places" popover="" role="group" aria-label="Places">
+    <div class="wing exhibits" role="group" aria-labelledby="wing-exhibits"><p id="wing-exhibits">Exhibits</p></div>
+    <div class="wing" role="group" aria-labelledby="wing-upstairs"><p id="wing-upstairs">Upstairs</p>
+      <button class="upstairs" data-room="10">The gallery</button>
+      <button data-room="11">Planetarium <small><span translate="no">Neuron Atlas</span></small></button>
+      <button data-room="12">Hall of mirrors <small><span translate="no">Psychometric Digital Twin</span></small></button>
+    </div>
+    <div class="wing" role="group" aria-labelledby="wing-rest"><p id="wing-rest">To wander</p>
+      <button class="aquarium" data-room="6">Aquarium</button>
+      <button class="garden" data-room="7">Garden</button>
+      <button class="waves" data-room="9">Wave room</button>
+    </div>
+    <div class="wing maker" role="group" aria-labelledby="wing-maker"><p id="wing-maker"><span translate="no">Jack J. Burleson</span></p>
+      <a class="resume" href="resume.html">Résumé</a>
+      <a href="mailto:jackjburleson@proton.me">Email</a>
+    </div>
+  </div>
+  <div class="panel" id="museum-settings" popover="" role="group" aria-label="Settings">
+    <label>Detail <select class="quality" aria-label="Render quality" title="Auto adjusts detail while moving. UHD favors detail over frame rate.">
+      <option value="auto">Auto</option>
+      <option value="uhd">UHD</option>
+    </select></label>
+    <button class="sound" aria-pressed="false" title="Ambient sound, generated in the browser">Sound</button>
+    <button class="copy">Copy link to this place</button>
+    <span class="copied" role="status"></span>
+  </div>
 </dialog>
-<script type="module" src="assets/emergence/scope.js?v=c4e380cbc2"></script>
+<script type="module" src="assets/emergence/scope.js?v=a585d97ac9"></script>
 <template id="studies">
 <section class="emergence" aria-labelledby="emergence-heading">
   <h2 id="emergence-heading">Studies in Emergence</h2>

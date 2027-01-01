@@ -4,7 +4,7 @@ Visitors sign the guest book on the lectern in the Museum of Emergence. The site
 signatures are kept in a Google Sheet that you own. `Code.gs` is the small script inside that sheet that takes a
 signature in and hands the approved ones out. It costs nothing and needs no other account.
 
-Until the address below is filled in, the museum shows no "Guest book" button and the lectern is only furniture.
+Until the address below is filled in, the lectern holds the résumé and the museum shows no "Guest book" button.
 
 ## Set it up once
 

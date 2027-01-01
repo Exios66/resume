@@ -1957,7 +1957,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   const calm = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
   const pause = dialog.querySelector(".pause-reef"), feed = dialog.querySelector(".feed"), play = dialog.querySelector(".begin"), sail = dialog.querySelector(".sail");
   const gaze = dialog.querySelector(".gaze");
-  // Hidden while the book has nowhere to keep its signatures; then the lectern is only furniture.
+  // What lies on the lectern: the guest book, or the résumé while the book has nowhere to keep its signatures.
   const guests = dialog.querySelector(".guest-book"), rest = dialog.querySelector(".rest");
   let paused = calm.matches;
   // Every room but the hall keeps moving until it is paused.
@@ -1981,10 +1981,17 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (active && on) opened[room]?.halt?.();
   }
   pause.onclick = () => halt(!paused);
-  calm.addEventListener("change", () => {
-    halt(calm.matches);
-    if (active && calm.matches) hurry();
-  }, own);
+  // Whoever reads calm.matches first after a change takes its event away (scope.js), and every frame reads it. So each
+  // frame asks here as well, and the change is acted on once, whichever way it is heard of.
+  let gentle = calm.matches;
+  function heed() {
+    if (calm.matches === gentle) return false;
+    gentle = calm.matches;
+    halt(gentle);
+    if (active && gentle) hurry();
+    return true;
+  }
+  calm.addEventListener("change", heed, own);
   // Track each physical source independently (W and Up can overlap).
   // Count simulated time so a tap between animation frames still takes a step.
   const inputs = new Map();
@@ -2669,11 +2676,11 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   // browser then marks whichever button has the focus just the same, so say which of the two it is.
   function wake(e) {
     dialog.classList.remove("observing");
-    if (e?.type==="keydown") dialog.classList.toggle("by-foot",active && e.target.tagName!=="SELECT" && Object.hasOwn(controls,e.code));
+    if (e?.type==="keydown") dialog.classList.toggle("by-foot",active && !e.target.closest(".panel") && Object.hasOwn(controls,e.code));
     clearTimeout(idle);
     if (active && isGallery(room)) idle = setTimeout(function rest() {
-      // Only a key or a finger still down keeps them. A step a slow device has yet to draw does not.
-      if (drag || [...inputs.values()].some(input => input.down)) idle = setTimeout(rest, 1000);
+      // Only a key or a finger still down keeps them, or a panel that hangs from them. A step a slow device has yet to draw does not.
+      if (drag || dialog.querySelector(".panel.open") || [...inputs.values()].some(input => input.down)) idle = setTimeout(rest, 1000);
       else dialog.classList.add("observing");
     }, 5000);
   }
@@ -2857,6 +2864,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   function tick(now) {
     frame = 0;
     if (!active || reading || !dialog.open || document.hidden) return;
+    if (heed()) return start();
     // A room moving by itself needs no more than 60 frames a second; walking takes all the screen offers.
     if (!inputs.size && !drag && now-last<12) { frame = requestAnimationFrame(tick); return; }
     const dt = Math.max(0,Math.min(.15,(now-last)/1000));
@@ -2952,7 +2960,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (!Object.hasOwn(controls,e.code)) return;
     // A release always counts, even after focus moved to Render quality.
     if (e.type === "keyup") return release(e.code);
-    if (e.target.tagName==="SELECT" || !active) return;
+    if (e.target.closest(".panel") || !active) return;
     if (!e.metaKey && !e.ctrlKey && !e.altKey) {
       e.preventDefault();
       press(e.code,controls[e.code]);
