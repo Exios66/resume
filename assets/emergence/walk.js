@@ -17,6 +17,7 @@ import { glassPass, glassSources } from "./glass.js";
 import { chandelierPass, chandelierSources, chandelierLight } from "./chandelier.js";
 import { creased, surfaces } from "./surfaces.js";
 import { paletteSource, librarySource } from "./materials.js";
+import { tiles, tilesSource } from "./tiles.js";
 import { built, passage } from "./threshold.js";
 import { sea, caustics, net } from "./water.js";
 import { motesPass, motesSources } from "./motes.js";
@@ -269,6 +270,9 @@ float noise3(vec3 p) {
 ${surfaces}
 #if STONE
 ${librarySource}
+#if hall==5
+${tilesSource}
+#endif
 #endif
 float cloud(vec3 p) {
   return .53*noise3(p)+.27*noise3(p*2.03+7.1)+.13*noise3(p*4.1+3.7)+.07*noise3(p*8.3+1.9);
@@ -470,6 +474,10 @@ void main() {
   // What a highlight does here: how tight it is, and how strong. Brass mirrors the room as well.
   bool metal=material==0;
   vec2 sheen=metal ? vec2(48.,.82) : vec2(19.,.19);
+#if PLAIN && hall==5
+  if (material==2 && side.z>.9 && world.z<.03) base=chequered(world.xy,wide,n,sheen,metal);
+  else
+#endif
 #if PLAIN
   if(material<=3) {
     // Broad clouds with veins that break up, two scales deep. Brass keeps only a brushed grain.
@@ -735,8 +743,6 @@ void main() {
     // not at it, where rounding would choose between the two.
     bool within=world.y<front-.02;
     if (within) { rgb*=.22; warm=vec3(1.,.74,.49); }
-    // A whole floor of green marble is laid quieter than a piece of it.
-    else if (hall==5 && material>=256 && side.z>.9) rgb*=.62;
     float strength=within ? .46 : 2.6*(1.-smoothstep(.25,.75,spread))*(material>=256 ? .45 : 1.);
 #else
     float strength=world.y>front ? 2.6*(1.-smoothstep(.25,.75,spread)) : 3.2;
@@ -1584,7 +1590,7 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
     gl.viewport(0,0,w,h);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     drawScene(room,shot,target,auto);
-    if (target) finish.end({scale:shot.zoom,lift:shot.lift,eye:shot.camera,time,pools:room===7,polish:polish[room+1]*(room<0 ? Math.max(0,Math.min(1,shot.camera[4]-.6)) : 1),floor:0,deep,sea:room===6 && deep});
+    if (target) finish.end({scale:shot.zoom,lift:shot.lift,eye:shot.camera,time,pools:room===7,polish:polish[room+1]*(room<0 ? Math.max(0,Math.min(1,shot.camera[4]-.6)) : 1),floor:room===5 ? tiles.level : 0,deep,sea:room===6 && deep});
   }
   const draw = (x,y,angle,place,time,moving,elapsed,swimming,look=0,height=standing) => {
     if (!canvas.clientWidth || !canvas.clientHeight) return;

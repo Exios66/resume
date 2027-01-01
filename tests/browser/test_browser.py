@@ -9202,7 +9202,7 @@ def test_with_less_motion_a_visitor_is_at_the_tide_halls_stopping_place_at_once(
 
 
 @pytest.mark.parametrize("space,words", [(0, "then part"), (1, "shortest ways"), (2, "thin out"), (3, "twice its speed"), (4, "folded back"),
-                                         (5, "every free end"), (7, "the same angle"), (8, "three questions")])
+                                         (5, "grid the ant walks on"), (7, "the same angle"), (8, "three questions")])
 def test_the_small_plan_follows_a_visitor_into_the_doorway(site, space, words):
     """Its words say where they are and what the floor shows, and its drawing keeps the visitor's mark on the paper."""
     browser, base = site

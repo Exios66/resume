@@ -89,7 +89,7 @@ function floor({ quad }, y) {
   for (const s of sides) flat(min(s*half,s*foot),max(s*half,s*foot),y,sill.to,level.stone,bronze);
 }
 // Where the floor in front of it is free for the room's own pattern (patterns.js).
-export const apron = { half:1.37, from:sill.to+.03, to:-4.88, sill:sill.to, wall:door.at(0), foot };
+export const apron = { half:1.37, from:sill.to+.03, to:-4.88, wall:door.at(0), foot };
 // The museum's name over the door, for whoever turns round to it, and the room's in its sill, for whoever walks in.
 export const named = name => name.toUpperCase();
 function words(kit, y, name) {

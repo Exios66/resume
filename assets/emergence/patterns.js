@@ -1,9 +1,10 @@
 // The pattern in the floor at a world's door, one for each room. Each is worked out from its rule, never drawn by eye. It has no
 // ground and no frame of its own: it is inlaid in the floor that the room has, so that the two are one floor.
-// threshold.js says where: half: how far to either side, clear of the columns' feet. from, to: where it begins and ends. wall, sill:
-// how far south the floor goes beside the sill and before it. foot: how far the sill runs to either side.
+// threshold.js says where: half: how far to either side, clear of the columns' feet. from, to: where it begins and ends. The
+// Lattice's (tiles.js) is the whole floor. wall: how far south that goes beside the sill. foot: how far the sill runs to either side.
 import { made } from "./materials.js";
 import { ribbon } from "./inscription.js";
+import { chequer } from "./tiles.js";
 const { exp, min, max, sin, cos, tan, log, acos, atan2, asin, hypot, sqrt, PI } = Math, tau = PI*2;
 
 // What the Wave Laboratory shows in the Tide hall: waves on deep water travel in groups, and each crest runs through its
@@ -16,7 +17,7 @@ export const crest = (n, t) => n*waveGroup.length+2*waveGroup.speed*t;
 export const swelling = (n, t) => waveGroup.widest*exp(-(((crest(n,t)-waveGroup.speed*t)/waveGroup.reach)**2));
 
 // What is inlaid lies just clear of the boards or the stone of the room's own floor, and metal just clear of that.
-const [low,mid,high] = [-.0010,.0005,.0015], ivory = made("ivory",1), verde = made("verde");
+const [mid,high] = [.0005,.0015], ivory = made("ivory",1), verde = made("verde");
 // Polished metal has nothing bright to give back on a dim floor, so what has to shine there is the brass of the older rooms, which does not mirror.
 const brass = 0;
 // breadth: from the middle of the pier to its rails.
@@ -93,47 +94,6 @@ function folded(kit, area) {
   for (const p of winding) { const t = p[2]>1; if (t!==thrown) { run.push(p); lay(); run = []; thrown = t; } run.push(p); }
   lay();
 }
-// The Lattice: one stick, and then, step after step, a new one laid square across every end that no other stick touches. Nobody
-// draws the whole, yet each half mirrors the other, across and along, and it closes into a block whenever the steps come to a power of two.
-// A stick is two units long: [x, y of its middle, whether it lies along y, the step that laid it].
-export function sticks(steps) {
-  const touched = new Map(), all = [], key = (x, y) => x+","+y, ends = ([x,y,up]) => [-1,1].map(k => up ? [x,y+k] : [x+k,y]);
-  let last = [[0,0,true,0]];
-  for (let n=1;last.length && n<=steps;n++) {
-    for (const stick of last) { all.push(stick); for (const at of [stick,...ends(stick)]) touched.set(key(at[0],at[1]),(touched.get(key(at[0],at[1])) ?? 0)+1); }
-    last = last.flatMap(stick => ends(stick).filter(([x,y]) => touched.get(key(x,y))===1).map(([x,y]) => [x,y,!stick[2],n]));
-  }
-  return all;
-}
-// The steps that finish a block. Their sticks are in brass.
-export const closing = [0,1,3,7,15,31,63];
-// It is the whole floor of its room, from the door to the far end and from wall to wall, with its first stick in the middle.
-// half: how far it is to a wall. to: where the room ends. cells: how many units reach a wall.
-export const ground = { half:2.56, to:7, cells:15 };
-function lattice({ quad }, { sill:from, wall, foot }) {
-  const { half, to, cells } = ground, unit = half/(cells+.35), middle = (from+to)/2, far = Math.ceil((to-from)/2/unit), rows = new Map(), edges = new Set();
-  const flat = (x, u, v, w, z, m) => { [x,u] = [max(-half,x),min(half,u)]; [v,w] = [max(from,v),min(to,w)]; if (u-x>1e-4 && w-v>1e-4) quad([x,v,z],[u,v,z],[u,w,z],[x,w,z],m); };
-  flat(-half,half,from,to,low,verde);
-  for (const s of [-1,1]) quad([s*foot,wall,low],[s*half,wall,low],[s*half,from,low],[s*foot,from,low],verde);
-  // Sticks that lie end to end are one strip. edges holds every unit of every stick, to find the cells they close.
-  for (const [x,y,up,n] of sticks(128)) for (const k of [-1,0]) {
-    const shine = closing.includes(n), line = [up,up ? x : y,shine].join(), a = (up ? y : x)+k;
-    if (Math.abs(x)>cells+1 || Math.abs(y)>far+1) continue;
-    rows.set(line,(rows.get(line) ?? new Set()).add(a)); edges.add([up,up ? x : y,a].join());
-  }
-  for (const [line,cut] of rows) {
-    const [up,across,shine] = line.split(",").map(v => v==="true" ? true : v==="false" ? false : Number(v)), w = shine ? .020 : .0095, z = shine ? high : mid, m = shine ? brass : ivory, sorted = [...cut].sort((a,b) => a-b);
-    for (let i=0,j;i<sorted.length;i=j) {
-      for (j=i+1;j<sorted.length && sorted[j]===sorted[j-1]+1;) j++;
-      const [a,b,c] = [sorted[i]*unit-w,(sorted[j-1]+1)*unit+w,across*unit];
-      if (up) flat(c-w,c+w,middle+a,middle+b,z,m); else flat(a,b,middle+c-w,middle+c+w,z,m);
-    }
-  }
-  // Where four sticks close a single cell, a tile.
-  const gap = .25;
-  for (let x=-cells-1;x<=cells;x++) for (let y=-far-1;y<=far;y++) if (edges.has([true,x,y].join()) && edges.has([true,x+1,y].join()) && edges.has([false,y,x].join()) && edges.has([false,y+1,x].join()))
-    flat((x+gap)*unit,(x+1-gap)*unit,middle+(y+gap)*unit,middle+(y+1-gap)*unit,mid,ivory);
-}
 // Glass garden: seed after seed, each turned on from the last by the golden angle, and as far out as the root of its number.
 export const golden = PI*(3-sqrt(5)), seed = n => [sqrt(n)*cos(n*golden),sqrt(n)*sin(n*golden)];
 function seeds(kit, area) {
@@ -157,4 +117,4 @@ function decisions(kit, area) {
     stroke(kit,[[x-w,low],[x+w,low],[x+w,top],[x-w,top],[x-w,low]],.010,high,m); box(x,to-.36,.085,.055,high,m);
   }
 }
-export const patterns = { 0:parting, 1:shortest, 2:branches, 3:waves, 4:folded, 5:lattice, 7:seeds, 8:decisions };
+export const patterns = { 0:parting, 1:shortest, 2:branches, 3:waves, 4:folded, 5:chequer, 7:seeds, 8:decisions };

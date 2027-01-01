@@ -140,21 +140,24 @@ test("the waves in the pier's boards run from rail to rail", async () => {
   assert.ok(crests.length > 100);
   assert.ok(max(...crests.map(t => across(t,0)[1])) > 1.7 && min(...crests.map(t => across(t,0)[0])) < -1.7);
 });
-test("the Lattice has one floor, from the sill to the far end and from wall to wall", async () => {
-  const { ground } = await load("patterns"), tris = await laid(5), stone = tris.filter(t => size(t) > 1), lines = tris.filter(t => size(t) <= 1);
-  assert.equal(stone.length,2); assert.equal(new Set(stone.map(t => t[3])).size,1);
-  assert.ok(stone.every(t => across(t,0).join()===[-ground.half,ground.half].join() && across(t,1).join()===[-6.95,ground.to].join()));
-  // The blocks at the walls begin at 2.555 m, and nothing else lies flat on the floor between them but the strips at its edges.
-  assert.ok(ground.half > 2.555);
-  const other = (await built(5)).filter(t => across(t,2)[1] < .05 && across(t,2)[1] > .003 && across(t,0)[0] > -2.3 && across(t,0)[1] < 2.3 && across(t,1)[0] > -6.9 && size(t) > .02);
+test("the Lattice has one floor of tiles, from the sill to the far end and from wall to wall", async () => {
+  const { tiles, tilesEnd, tilesSource } = await load("tiles"), tris = await laid(5), flat = tris.filter(t => across(t,1)[1] > -6.9);
+  // Whole rows of squares in two colours, with one in the middle of the way in.
+  assert.ok(tiles.across%2===1 && Number.isInteger(tiles.along) && tiles.along > 30);
+  assert.ok(tris.every(t => t[3]===2 && across(t,2).join()===[tiles.level,tiles.level].join()));
+  assert.ok(flat.length===2 && flat.every(t => across(t,0).join()===[-tiles.half,tiles.half].join() && across(t,1).join()===[-6.95,tilesEnd].join()));
+  // The blocks at the walls begin at 2.555 m, and the room ends at 7 m. The band beside the last tiles is a hand's breadth at most.
+  assert.ok(tiles.half > 2.555 && tilesEnd >= 7 && tilesEnd < 7.05);
+  const band = tiles.half-tiles.across*tiles.pitch/2; assert.ok(band >= 0 && band < .08,band);
+  // Nothing else lies on it: the strips at the edges of the deck are below it.
+  const other = (await built(5)).filter(t => across(t,2)[1] < .05 && across(t,2)[1] > tiles.level+1e-4 && across(t,0)[0] > -2.3 && across(t,0)[1] < 2.3 && across(t,1)[0] > -6.9 && size(t) > .02);
   assert.deepEqual(other.map(t => t[3]),[]);
-  // The pattern goes on all the way: no stretch of the floor, and neither side of it, is left bare.
-  for (let y=-6.9;y<ground.to-.35;y+=.35) for (const s of [-1,1]) for (const [from,to] of [[.2,1.3],[1.3,2.5]])
-    assert.ok(lines.some(t => across(t,1)[1] > y && across(t,1)[0] < y+.35 && across(t,0).some(x => s*x > from && s*x < to) || across(t,1)[1] > y && across(t,1)[0] < y+.35 && across(t,0)[0] < s*(from+to)/2 && across(t,0)[1] > s*(from+to)/2),"bare at "+[s*from,y]);
+  // The shader draws the same squares as the mesh makes room for.
+  assert.ok(tilesSource.includes("pitch="+tiles.pitch) && tilesSource.includes("reach="+tiles.pitch*tiles.across/2));
 });
 test("the room's directions say what the floor at the door shows", async () => {
-  const { routes } = await load("rooms"), says = { 0:/start almost together, and then part/, 1:/shortest ways.*curves/, 2:/branches thin out/, 3:/crest.*twice/, 4:/thrown up and folded back/, 5:/new one square across every free end/, 7:/turned on from the last by the same angle/, 8:/three questions/ };
-  for (const [room,words] of Object.entries(says)) { assert.match(routes[room],room==='5' ? /^One floor/ : /floor at the door/,room); assert.match(routes[room],words); }
+  const { routes } = await load("rooms"), says = { 0:/start almost together, and then part/, 1:/shortest ways.*curves/, 2:/branches thin out/, 3:/crest.*twice/, 4:/thrown up and folded back/, 5:/squares are the kind of grid the ant walks on/, 7:/turned on from the last by the same angle/, 8:/three questions/ };
+  for (const [room,words] of Object.entries(says)) { assert.match(routes[room],room==='5' ? /^A floor of ivory and night-blue marble/ : /floor at the door/,room); assert.match(routes[room],words); }
 });
 
 test("the passage can be walked from the lit doors to the pier, and nobody can step into its stone", async () => {
@@ -228,18 +231,6 @@ test("in the floor of the Spiral pavilion the path winds outward, is thrown up a
   assert.ok(first > 1000 && back > first && back < winding.length,first+", "+back);
   assert.ok(out[first] > 2*out[0] && min(...out.slice(back,back+700)) < .8*out[first]);
   for (let i=1;i<winding.length-1;i+=97) { const [x,y,z] = winding[i], rate = [-y-z,x+.2*y,.2+z*(x-5.7)]; for (let k=0;k<3;k++) assert.ok(abs((winding[i+1][k]-winding[i-1][k])/.02-rate[k]) < .2,i+", "+k); }
-});
-test("the Lattice's floor grows from one stick by its rule, is the same on every side, and closes at powers of two", async () => {
-  const { sticks, closing } = await load("patterns"), all = sticks(32), id = ([x,y,up]) => [x,y,up].join(), have = new Set(all.map(id));
-  // How many there are after each step is a known sequence: 1, 3, 7, 11, 15, 23, 35, 43 and, at 32, 683 (OEIS A139250).
-  const upTo = n => all.filter(s => s[3] < n).length;
-  assert.deepEqual([1,2,3,4,5,6,7,8,16,32].map(upTo),[1,3,7,11,15,23,35,43,171,683]);
-  assert.equal(have.size,all.length);
-  for (const [x,y,up] of all) for (const [a,b] of [[-x,y],[x,-y]]) assert.ok(have.has([a || 0,b || 0,up].join()),"no mirror of "+[x,y,up]);
-  // A stick is laid across an end that nothing else touched.
-  for (const [x,y,up,n] of all) if (n) assert.ok(all.some(([a,b,lies,m]) => m===n-1 && lies!==up && (lies ? a===x && abs(b-y)===1 : b===y && abs(a-x)===1)),"stick "+[x,y,up,n]);
-  // The steps in brass are those that come just before a power of two.
-  assert.deepEqual(closing,[1,2,4,8,16,32,64].map(n => n-1));
 });
 test("in the floor of the Glass garden the seeds are turned by the golden angle and never crowd", async () => {
   const { golden, seed } = await load("patterns"), phi = (1+Math.sqrt(5))/2;
