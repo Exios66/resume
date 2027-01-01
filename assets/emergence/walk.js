@@ -12,6 +12,7 @@ import { skins, skinSize } from "./skins.js";
 import { glassPass, glassSources } from "./glass.js";
 import { chandelierPass, chandelierSources, chandelierLight } from "./chandelier.js";
 import { creased, surfaces } from "./surfaces.js";
+import { paletteSource, librarySource } from "./materials.js";
 import { sea, caustics, net } from "./water.js";
 import { motesPass, motesSources } from "./motes.js";
 import { paving, spoutBeat } from "./places.js";
@@ -80,8 +81,8 @@ void main() {
     if (material==34 || material==35) world = delivered(point.xyz*.001,point.w);
 #endif
 #if hall<0
-    // The lift's cab, its doors and its dial (lift.js).
-    if (material>31) { world = hoisted(world,material>>5); material &= 31; }
+    // The lift's cab, its doors and its dial (lift.js). From 256 on are the library's materials (materials.js).
+    if (material>31 && material<256) { world = hoisted(world,material>>5); material &= 31; }
 #endif
     // What an exhibit has moved is lit by its faces: its smooth normals describe it at rest.
     if (distance(world,point.xyz*.001)<1e-4) soft = smoothed.xyz;
@@ -247,6 +248,9 @@ float noise3(vec3 p) {
   return mix(w.x,w.y,f.y);
 }
 ${surfaces}
+#if hall<0 && PLAIN
+${librarySource}
+#endif
 float cloud(vec3 p) {
   return .53*noise3(p)+.27*noise3(p*2.03+7.1)+.13*noise3(p*4.1+3.7)+.07*noise3(p*8.3+1.9);
 }
@@ -407,12 +411,7 @@ void main() {
 #elif part==2
   color=vec4(0.);
 #else
-  const vec3 palette[37] = vec3[37](vec3(.95,.58,.21),vec3(.88,.78,.68),
-    vec3(.12,.16,.255),vec3(.07,.38,.37),vec3(.56,1.,1.),vec3(1.,.86,.50),
-    vec3(0),vec3(0),vec3(1.,.35,.65),vec3(0),vec3(.42,.57,.72),
-    vec3(.04,.40,.53),vec3(.47,.25,.145),vec3(1.,.55,.66),vec3(.21,.58,.29),vec3(.42,.73,.43),
-    vec3(0),vec3(.60,.42,.90),vec3(.97,.92,.82),vec3(.78,.16,.10),vec3(.20,.36,.92),vec3(.09,.36,.20),
-    vec3(.52,.47,.40),vec3(.16,.32,.13),vec3(.62,.85,.90),vec3(0),vec3(1.,.74,.38),vec3(1.,.50,.10),vec3(.96,.95,.92),vec3(.40,.41,.42),vec3(.72,.16,.08),vec3(1.,.70,.79),vec3(.72,.16,.08),vec3(.56,.62,.27),vec3(.95,.88,.76),vec3(1.,.70,.30),vec3(.30,.165,.09));
+  ${paletteSource}
   // Lay the stone along the face it is cut into, so fluting and steps keep its scale.
   vec3 side=abs(n);
   // Round things are lit as round, facing whichever way their triangle does.
@@ -421,13 +420,28 @@ void main() {
     if (dot(s,flatFace)>.3) n=s;
   }
   vec2 p=side.z>max(side.x,side.y) ? world.xy : side.x>side.y ? world.yz+3.1 : world.xz+7.7;
+#if hall<0 && PLAIN
+  if (material>=256) {
+    // The plinths are turned (hallwork.js): they are lit as round though they are built of flats, and their grain runs
+    // round them. It closes at the back, toward the mural.
+    float bay=round(atan(world.x,world.y)/1.0471976)*1.0471976;
+    vec2 front=-vec2(sin(bay),cos(bay)), away=world.xy+5.4*front;
+    if (dot(away,away)<2.6) {
+      n.xy=normalize(away+1e-6)*length(n.xy)*sign(dot(away,n.xy));
+      if (side.z<.9) p=vec2(1.25*atan(front.x*away.y-front.y*away.x,dot(front,away)),world.z)+2.3*float(int(round(bay*3.)));
+    }
+  }
+#endif
   // Snap the grain to 11 mm texels, but filter it by the smooth coordinate: derivatives of
   // the snapped one are zero or huge, which turned every distant floor to static.
   vec2 texel=floor(p*88.)/88.*.21, right=dFdx(p)*.21, down=dFdy(p)*.21;
   vec4 grain=textureGrad(grains,texel,right,down);
   float wide=sqrt(max(dot(right,right),dot(down,down)))/.21;
-  vec3 base=palette[material];
+  vec3 base=palette[material<256 ? material : 0];
   float glow=0.;
+  // What a highlight does here: how tight it is, and how strong. Brass mirrors the room as well.
+  bool metal=material==0;
+  vec2 sheen=metal ? vec2(48.,.82) : vec2(19.,.19);
 #if PLAIN
   if(material<=3) {
     // Broad clouds with veins that break up, two scales deep. Brass keeps only a brushed grain.
@@ -468,6 +482,14 @@ void main() {
   else
 #endif
   if(material>=13) base*=.74+.40*grain.g;
+#if hall<0 && PLAIN
+  if (material>=256) {
+    int id=material&15;
+    base=quarried(id,(material-256)>>4,p,side,wide,n);
+    metal=metals[id];
+    sheen=finishes[id].yz;
+  }
+#endif
 #if hall==7 && PLAIN
   if (material==31 || material==32) {
     // Two layers of flowers, or of maple leaves, over the shade between them, until they are too far off
@@ -648,14 +670,14 @@ void main() {
   // Ease large pale floors below white, so the slabs and shadows keep their detail.
   float ease=material==1 && side.z>.9 ? .80 : 1.;
   vec3 rgb=base*(ambient+key*(.18+.83*shadow)*face)*ease;
-  if (material==0 && hall!=6) {
+  if (metal && hall!=6) {
     // Metal has no colour of its own but what it mirrors, tinted.
     vec3 seen=surroundings(reflect(-view,n));
     rgb=mix(rgb*.42,seen*mix(base*1.35,vec3(1.,.93,.80),fresnel*.6)*(.55+.55*shadow),.72);
   }
-  rgb+=key*shadow*pow(spec,material==0?48.:19.)*(material==0?.82:.19);
+  rgb+=key*shadow*pow(spec,sheen.x)*sheen.y;
   rgb+=fresnel*mix(vec3(.075,.16,.22),key,.33)*.31;
-  if(material==0) rgb+=vec3(.10,.050,.012);
+  if(metal) rgb+=vec3(.10,.050,.012);
   // The sculpture in the middle of a study room lights what stands around it.
 #if hall==0 || hall==2 || hall==4 || hall==5
   if (hall==0 || hall==2 || hall==4 || hall==5) {
