@@ -119,3 +119,23 @@ test("from inside the passage the way back to the hall is the lit doors, and fro
   // From half a metre a line to the jamb beside the doors misses them, and so does one to the floor.
   assert.ok(!throughDoor(3,0,-8.5,1,-.45,0) && !throughDoor(3,0,-8.5,0,-1,-4));
 });
+
+test("inside the passage there is stone or a lit door wherever one looks, except out to the world", async () => {
+  const { passage } = await load("threshold"), { door } = await load("landmarks"), tris = atTheDoor(await built(3)), minus = (a, b) => a.map((v,i) => v-b[i]);
+  const cross = ([a,b,c], [d,e,f]) => [b*f-c*e,c*d-a*f,a*e-b*d], dot = (a, b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const hit = (from, way) => tris.some(([a,b,c]) => {
+    const ab = minus(b,a), ac = minus(c,a), p = cross(way,ac), det = dot(ab,p);
+    if (abs(det) < 1e-12) return false;
+    const s = minus(from,a), u = dot(s,p)/det, q = cross(s,ab), v = dot(way,q)/det;
+    return u >= -1e-6 && v >= -1e-6 && u+v <= 1+1e-6 && dot(ac,q)/det > 0;
+  });
+  const open = [];
+  for (const from of [[0,passage.start,1.8],[.6,passage.start,1.8],[-.6,-7.8,1.8],[.55,-7.2,1.8]]) for (let turn=0;turn<360;turn+=1.5) for (let rise=-80;rise<=80;rise+=8) {
+    const a = turn*Math.PI/180, b = rise*Math.PI/180, way = [sin(a)*cos(b),cos(a)*cos(b),sin(b)];
+    // Out through the mouth is the world. The joint at the edge of the rim is left out.
+    const t = (door.at(3)+.03-from[1])/way[1], x = from[0]+t*way[0], z = from[2]+t*way[2], edge = z<0 ? 9 : (z<door.spring ? abs(x) : hypot(x,z-door.spring))-door.half;
+    if (way[1] > 0 && (edge < .03 || z < .05 && abs(x) < door.half+.03)) continue;
+    if (!hit(from,way)) open.push(`from ${from} toward ${turn}°, ${rise}° up`);
+  }
+  assert.deepEqual(open.slice(0,4),[],open.length+" ways out");
+});
