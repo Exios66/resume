@@ -4695,7 +4695,7 @@ def test_museum_sound_stays_gentle(site):
             assert mark["moment"] - places[rooms[int(room)] + " 0,-1"]["moment"] < 3, (room, rounded)
         # What a visitor sets off upstairs is plainly heard and no more: it never outdoes the swell in the wave room.
         for what, sound in heard["upstairs"].items():
-            assert 0 < sound["moment"] - places[{"gallery": "gallery 4.1,7.1", "planetarium": "planetarium 0,-4", "mirrors": "mirrors 0,-2.7"}[what.split()[0]]]["loud"] < 12, (what, rounded)
+            assert 0 < sound["moment"] - places[{"gallery": "gallery 4.1,7.1", "planetarium": "planetarium 0,-4", "mirrors": "mirrors 0,-2.7", "lower": "lower 0,2.05"}[what.split()[0]]]["loud"] < 12, (what, rounded)
             assert sound["moment"] < heard["lap"]["moment"] + 1, (what, rounded)
     finally:
         for page in pages:
@@ -10496,6 +10496,12 @@ def test_a_visitor_can_take_the_lift_down_and_look_over_the_four_barriers(site):
         expect(page.locator(".reader h1")).to_contain_text("Mandalay Bay")
         page.keyboard.press("Escape")
         expect(page.locator(".reader")).to_be_hidden()
+        # A tap on the bare floor walks there. There is nothing to sit on here, and the tap does not look for it.
+        _turn_to(page, 0, 4.4)
+        was = page.evaluate("pose().slice(0, 2)")
+        _tap(page, .6, 4.2, 0)
+        page.wait_for_function("([u, v]) => Math.hypot(pose()[0]-u, pose()[1]-v) > .4", arg=was, timeout=15000)
+        page.wait_for_timeout(1200)
         # A tap on the barrier across the room walks there, round the lift.
         _turn_to(page, -6.1, 2.5)
         _tap(page, -6.1, 2.5, 1.3)
@@ -11265,7 +11271,7 @@ def test_the_second_floor_survives_a_dropped_download(site, dropped):
 
 
 def test_the_hall_s_tools_fit_side_by_side_on_every_phone(site):
-    """With Upstairs among them, the hall's tools stand four across in two rows on a phone, and in one row from there on. No word runs into the next or off its button."""
+    """With Upstairs and Downstairs among them, the hall's tools stand in two rows on a phone and a small tablet, and in one row from there on. No word runs into the next or off its button, on either side."""
     browser, base = site
     page = browser.new_page(viewport={"width": 320, "height": 700}, reduced_motion="reduce")
     try:
@@ -11273,12 +11279,13 @@ def test_the_hall_s_tools_fit_side_by_side_on_every_phone(site):
         for map_open in (False, True):
             if map_open:
                 dialog.locator(".plan").click()
-            for width in (320, 344, 360, 375, 390, 412, 430, 600, 601, 700, 761, 1021):
+            for width in (320, 344, 360, 375, 389, 390, 412, 430, 600, 601, 700, 760, 761, 820, 940, 941, 1020, 1021, 1179, 1180, 1280):
                 page.set_viewport_size({"width": width, "height": 700})
                 tools = dialog.evaluate("""d => [...d.querySelectorAll('.tools > *')].filter(e => e.checkVisibility()).map(e => {
-                  const words = document.createRange(); words.selectNodeContents(e); const box = e.getBoundingClientRect(), text = words.getBoundingClientRect();
-                  return { name: e.textContent.trim().slice(0, 9), row: box.top, spare: e.matches('select') ? 1 : box.width-text.width, high: box.height, right: box.right }; })""")
-                assert len(tools) == 8 and len({tool["row"] for tool in tools}) == (2 if width <= 600 else 1), (width, tools)
+                  // Downstairs is only "Down" to the eye where there is little room, and the rest of it is no wider than a pixel.
+                  const words = document.createRange(), rest = e.querySelector('span'); words.selectNodeContents(e); if (rest && rest.offsetWidth < 2) words.setEndBefore(rest); const box = e.getBoundingClientRect(), text = words.getBoundingClientRect();
+                  return { name: e.textContent.trim().slice(0, 9), row: box.top, spare: e.matches('select') ? 1 : Math.min(text.left-box.left, box.right-text.right), high: box.height, right: box.right }; })""")
+                assert len(tools) == 9 and len({tool["row"] for tool in tools}) == (2 if width <= 760 else 1), (width, tools)
                 assert all(tool["spare"] >= 1 and tool["high"] >= (44 if width <= 600 else 36) and tool["right"] <= width for tool in tools), (width, tools)
     finally:
         page.close()

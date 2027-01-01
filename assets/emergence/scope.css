@@ -705,13 +705,6 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .ways button { padding-inline: 10px; }
   .tools { flex: 1; flex-wrap: wrap; }
   .rotunda .tools > * { flex: 1 1 28%; padding: 8px 4px; min-height: 44px; }
-  /* The hall has nine tools: the five ways out of it fill the first row, and what one does here the second. A place is as
-     wide as its word asks, and a name of two words stands on two lines, or the row would be too wide for a small phone. */
-  .rotunda:not(.in-room) .tools { display: grid; grid-template-columns: repeat(60,1fr); }
-  .rotunda:not(.in-room) .tools > * { grid-column: span 15; min-width: 0; padding-inline: 1px; white-space: normal; overflow-wrap: normal; word-break: normal; line-height: 1.15; }
-  .rotunda:not(.in-room) .tools .garden { grid-column: span 12; }
-  .rotunda:not(.in-room) .tools :is(.waves,.upstairs,.below) { grid-column: span 11; }
-  .rotunda.walking:not(.in-room) .tools :is(.walk,.quality,.sound) { grid-column: span 20; }
   .rotunda :is(.compass,.hud) { top: 112px; }
   .rotunda .hud { right: 12px; }
   .rotunda :is(button,a) { min-height: 44px; }
@@ -743,13 +736,27 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .rotunda:not(.walking) .gallery-nav :is(a,.observe,.approach) { padding-inline: 8px; }
 }
 /* Where there is less room the two floors are Up and Down. Whoever listens still hears the whole word. */
-@media (max-width: 1020px) { .rotunda :is(.upstairs,.below) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+/* So that they do, the museum's name over the view gives up its place first. */
+@media (max-width: 1179px) { .museum-name { display: none; } .rotunda :is(.upstairs,.below) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 /* Between a phone and a tablet the tools keep to one row by standing closer. */
 @media (min-width: 601px) and (max-width: 760px) {
   .gallery-top { padding-inline: 10px; gap: 8px; }
   .ways button { padding-inline: 10px; }
   .rotunda .tools > * { font-size: 14px; padding-inline: 5px; }
 }
+@media (max-width: 760px) {
+  /* The hall has nine tools: the five ways out of it fill the first row, and what one does here the second. A place is as
+     wide as its word asks, and a name of two words stands on two lines, or the row would be too wide for a small phone. One row takes
+     all nine from 761 pixels on. */
+  .rotunda:not(.in-room) .tools { flex: 1; display: grid; grid-template-columns: repeat(60,1fr); }
+  .rotunda:not(.in-room) .tools > * { grid-column: span 15; min-width: 0; padding-inline: 1px; white-space: normal; overflow-wrap: normal; word-break: normal; line-height: 1.15; }
+  .rotunda:not(.in-room) .tools .garden { grid-column: span 12; }
+  .rotunda:not(.in-room) .tools :is(.waves,.upstairs,.below) { grid-column: span 11; }
+  .rotunda.walking:not(.in-room) .tools :is(.walk,.quality,.sound) { grid-column: span 20; }
+  .rotunda:not(.in-room) :is(.compass,.hud) { top: 112px; }
+}
+/* In one row they stand as far apart as the width lets them, each word in the middle of its own button. */
+@media (min-width: 761px) and (max-width: 940px) { .rotunda:not(.in-room) .tools > * { padding-inline: calc(6px + (100vw - 761px) * .055); } }
 /* A tablet centres its rows, so there the steering always has one to itself. */
 @media (min-width: 601px) and (max-width: 1020px) and (min-height: 511px) {
   .rotunda.walking[data-space] .gallery-nav { justify-content: center; row-gap: 4px; &::before { content: ""; order: 0; flex: 0 0 100%; } }
@@ -766,8 +773,11 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .rotunda.walking[data-space="11"]:has(.spoken) .compass { display: none; }
 }
 @media (max-width: 600px) and (min-height: 511px) and (max-height: 600px) { .rotunda.walking[data-space="11"]:has(.spoken) .collection { display: none; } }
-@media (max-width: 359px) {
+@media (max-width: 389px) {
   .gallery-top { padding-inline: 6px; }
+  .rotunda:not(.in-room) .tools > * { letter-spacing: -.02em; }
+}
+@media (max-width: 359px) {
   .rotunda .tools > * { font-size: 13px; padding-inline: 2px; letter-spacing: -.02em; }
   .ways button { padding-inline: 6px; }
 }

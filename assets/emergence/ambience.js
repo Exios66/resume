@@ -184,8 +184,9 @@ export function createAmbience(ctx) {
     } };
   }
   // Slow chords, each handing over to the next while both still sound. notes: a list of chords, low to high.
-  function chords({ notes, level, every = [13,13], voice = "pad", open = 800, rise = 5, stay = 3.5, fall = 8, echo = .5 }) {
-    let k = random()*notes.length|0;
+  // first: the one to open on, for a room that always opens on the same one.
+  function chords({ notes, level, every = [13,13], voice = "pad", open = 800, rise = 5, stay = 3.5, fall = 8, echo = .5, first }) {
+    let k = first ?? random()*notes.length|0;
     return { every, echo, build(to) {
       this.lid = filter("lowpass", open, .5);
       sway(this.lid.frequency, .041, open*.3);

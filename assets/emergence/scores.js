@@ -309,7 +309,7 @@ export function scores({ poolAudio, touch, gain, filter, loop, tone, sway, note,
       send:.55,
       build(out) { depth(out, 120, .012, .034); },
       sources: [
-        slow({ notes:[[61.7,92.5,146.8,196],[82.4,123.5,146.8,185],[73.4,92.5,146.8,196],[82.4,123.5,164.8,196]], level:.016, every:[17,17], open:460, rise:6, stay:4, fall:9 }),
+        slow({ notes:[[61.7,92.5,146.8,196],[82.4,123.5,146.8,185],[73.4,92.5,146.8,196],[82.4,123.5,164.8,196]], level:.016, every:[17,17], open:460, rise:6, stay:4, fall:9, first:0 }),
         // A few notes on a piano that is waiting for its hall, always low and never in a hurry.
         { every:[9,15], echo:.7, build(to) { this.sides = [aside(to,-.35), aside(to,.35)]; }, event(to, at) {
           const song = under[phrase++%under.length];

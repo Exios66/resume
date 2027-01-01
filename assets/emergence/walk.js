@@ -2457,6 +2457,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   };
   // A tap on a seat walks over and sits down on it.
   function takeSeat(px,py,rect) {
+    // The lower level has nowhere to sit.
     if (seat || !seating[room]) return false;
     const { by, on, tops } = seating[room], spot = tops.map(z => level(px,py,rect,ground+z)).find(at => at && at.z<16 && on(at.x,at.y));
     if (!spot) return false;
