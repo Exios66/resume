@@ -358,10 +358,11 @@ function tile(item, portrait) {
 // Other names a visitor may know a place by, for the museum's computers.
 const wordsFor = { "-1":["hall","atrium"], 0:["lorenz","eternal return"], 1:["aeroglobe","airport","planes"], 2:["neuron","hindmarsh rose"],
   3:["wave laboratory","ship","pier"], 4:["rossler"], 5:["ant"], 6:["reef","fish","jellies","whale"], 7:["koi pond","tea pavilion","lily pools"], 8:["post office","mail"], 9:["pool","baths"],
-  10:["upstairs","balcony","lift","elevator","second floor","minds and machines"], 11:["neuron atlas","stars","dome","sky"], 12:["psychometric digital twin","mirror","glass","figure","survey"] };
-const sorts = { 9:"Somewhere to rest", 10:"Upstairs", 11:"The Neuron Atlas", 12:"The Psychometric Digital Twin" };
+  10:["upstairs","balcony","lift","elevator","second floor","minds and machines"], 11:["neuron atlas","stars","dome","sky"], 12:["psychometric digital twin","mirror","glass","figure","survey"],
+  13:["downstairs","basement","cellar","loss ledger","telematics","car","llm island","town","mandalay bay","casino","slot machine","vegas","under construction"] };
+const sorts = { 9:"Somewhere to rest", 10:"Upstairs", 11:"The Neuron Atlas", 12:"The Psychometric Digital Twin", 13:"Being built" };
 // What the button that leaves says, by where the visitor is.
-const wayOut = space => space>10 ? "← Gallery" : space>=0 ? "← Hall" : "End walk";
+const wayOut = space => space===11 || space===12 ? "← Gallery" : space>=0 ? "← Hall" : "End walk";
 
 export function createGallery(dialog, models, portrait, observe) {
   const find = selector => dialog.querySelector(selector);
@@ -387,7 +388,7 @@ export function createGallery(dialog, models, portrait, observe) {
   let settled = false;
   let index = 0, near = false, yaw = 0, drag, turning = false;
   const walkButton = find(".walk");
-  const enter = find(".enter-room");
+  const enter = find(".enter-room"), descend = find(".descend");
   let walk, walking = false, target, loading;
   // The view being left stays up as a picture and moves with the visitor: toward the exhibit on the way in,
   // away from it on the way back. Both are moved by the compositor, so a close-up still arriving never stalls them.
@@ -447,13 +448,27 @@ export function createGallery(dialog, models, portrait, observe) {
   const guided = "3D unavailable. Explore with the map or arrows.";
   let flat = false;
   function setLoading(value) {
-    for (const button of [enter,walkButton,find(".aquarium"),find(".garden"),find(".waves"),find(".upstairs")]) button.disabled = value;
+    for (const button of [enter,walkButton,find(".aquarium"),find(".garden"),find(".waves"),find(".upstairs"),find(".below")]) button.disabled = value;
   }
   // The placard at the lift, on either floor, and at the doors upstairs.
-  function atLift(up) {
+  function atLift(floor) {
     enter.hidden = false;
-    enter.textContent = up ? "Go up" : "Go down";
-    say("The lift",up ? "Upstairs" : "Down to the hall",up ? "Minds and machines: the gallery over the hall, the planetarium and the hall of mirrors." : "Back to the rotunda and its rooms.");
+    descend.hidden = floor>=0;
+    enter.textContent = floor===10 ? "Go down" : "Go up";
+    if (floor<0) say("The lift","Up or down","Up to minds and machines: the gallery, the planetarium and the hall of mirrors. Down to the lower level, where four new halls are being built.");
+    else say("The lift",floor===13 ? "Up to the hall" : "Down to the hall","Back to the rotunda and its rooms.");
+  }
+  // What stands behind one of the barriers on the lower level.
+  let siteAt;
+  async function atSite(k) {
+    siteAt ??= import("./undercroft.js");
+    const { sites } = await siteAt;
+    if (target !== "site "+k) return;
+    const { slug, sort, name, note } = sites[k];
+    link.hidden = false;
+    link.href = "projects/"+slug+".html";
+    link.dataset.title = name;
+    say(sort,name,note);
   }
   // The rooms that open off the gallery upstairs: the case study each belongs to, and what is said of it at its door.
   const studies = {
@@ -484,12 +499,15 @@ export function createGallery(dialog, models, portrait, observe) {
   }
   // The placard and its buttons, for what the visitor stands before.
   function beside(i) {
-    const upstairs = dialog.dataset.space === "10";
-    if (upstairs) enter.hidden = link.hidden = true;
+    const floor = Number(dialog.dataset.space), upstairs = floor === 10;
+    descend.hidden = true;
+    if (upstairs || floor === 13) enter.hidden = link.hidden = true;
     if (i === "lift") {
       open.hidden = link.hidden = true;
-      atLift(!upstairs);
-    } else if (beyond(i)) atDoor(beyond(i));
+      atLift(floor);
+    } else if (String(i).startsWith("site ")) atSite(Number(i.slice(5)));
+    else if (floor === 13) say(sorts[13],...spaces[13]);
+    else if (beyond(i)) atDoor(beyond(i));
     else if (upstairs) say(sorts[10],...spaces[10]);
     else if (i >= 0) {
       index = i;
@@ -518,10 +536,11 @@ export function createGallery(dialog, models, portrait, observe) {
     walking = false;
     walk.exit();
     // The computer's screen belongs to the room it stands in.
-    document.querySelector(":is(.terminal,.lab)[open]")?.close();
+    document.querySelector(":is(.terminal,.lab,.review)[open]")?.close();
     canvas.hidden = false;
     dialog.classList.remove("walking","in-room","living");
     delete dialog.dataset.space;
+    descend.hidden = true;
     walkButton.setAttribute("aria-pressed","false");
     walkButton.textContent = "Free walk";
     show();
@@ -579,10 +598,10 @@ export function createGallery(dialog, models, portrait, observe) {
     walkButton.setAttribute("aria-pressed","true");
     walkButton.textContent = wayOut(destination);
     if (destination<0) return;
-    // The gallery counts once the lift has got there.
-    if (destination!==10) been.add(destination);
+    // The gallery and the lower level count once the lift has got there.
+    if (destination!==10 && destination!==13) been.add(destination);
     const gallery = isGallery(destination);
-    enter.hidden = true;
+    enter.hidden = descend.hidden = true;
     open.hidden = gallery || !!exhibits[index].slug;
     link.hidden = !studies[destination] && (gallery || !exhibits[index].slug);
     if (studies[destination]) link.href = studies[destination].href;
@@ -617,14 +636,14 @@ export function createGallery(dialog, models, portrait, observe) {
     try {
       const { createWalk } = await import("./walk.js").catch(error => { throw Object.assign(error,{ again:true }); });
       if (request.signal.aborted) return;
-      const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
+      const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal,models.studies);
       // Kept from here on, so closing the museum lets go of it like any other.
       walk = ready;
       const gone = () => request.signal.aborted || !dialog.open || walk !== ready;
-      const furnished = await ready.prepare(destination).then(() => true,error => { console.warn("Unable to go upstairs",error); });
+      const furnished = await ready.prepare(destination).then(() => true,error => { console.warn("Unable to take the lift",error); });
       if (!gone() && !furnished) {
         stay();
-        find(".caption").textContent = "Upstairs did not load. Check the connection, then try again.";
+        find(".caption").textContent = (destination===13 ? "The lower level" : "Upstairs")+" did not load. Check the connection, then try again.";
         return;
       }
       await read();
@@ -668,6 +687,8 @@ export function createGallery(dialog, models, portrait, observe) {
   find(".garden").onclick = () => visit(7);
   find(".waves").onclick = () => visit(9);
   find(".upstairs").onclick = () => visit(10);
+  find(".below").onclick = () => visit(13);
+  descend.onclick = () => walk.takeLift(true);
   // The close event arrives a task after close(), and the museum can be open again by then. So whichever
   // comes first, the event or the next visit, puts the last one away, and only once.
   let away = true;
@@ -800,7 +821,7 @@ export function createGallery(dialog, models, portrait, observe) {
     describe(exhibits[index]);
     if (walking) return;
     if (map) {
-      if (!near) find(".caption").textContent = flat ? guided : "Choose a room, the aquarium, the garden, the wave room or the lift upstairs.";
+      if (!near) find(".caption").textContent = flat ? guided : "Choose a room, the aquarium, the garden, the wave room or the lift.";
       paint();
       reveal();
     } else if (!rooms[view()]) light();
@@ -845,7 +866,7 @@ export function createGallery(dialog, models, portrait, observe) {
     plan.textContent = map ? "Close map" : "Map";
     plan.setAttribute("aria-pressed", String(map));
     canvas.setAttribute("aria-label", map ? "Floor plan of the rotunda: six exhibit rooms around the aquarium pool, "+
-      "with the garden gate to the east, the mailroom to the west, the wave room to the southeast and the lift upstairs to the northeast. Tap a room, the pool, the gate or the lift." : panoramaName);
+      "with the garden gate to the east, the mailroom to the west, the wave room to the southeast and the lift to the other floors to the northeast. Tap a room, the pool, the gate or the lift." : panoramaName);
     show();
   };
   step.onclick = () => move(0, !near);
@@ -857,7 +878,7 @@ export function createGallery(dialog, models, portrait, observe) {
   link.onclick = event => {
     if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    reader.read(link.href,(Object.values(studies).find(({ href }) => link.href.endsWith(href)) ?? exhibits[index]).title);
+    reader.read(link.href,dialog.dataset.space === "13" ? link.dataset.title : (Object.values(studies).find(({ href }) => link.href.endsWith(href)) ?? exhibits[index]).title);
   };
   // The guest book lies on the lectern, and opens there only once it has somewhere to keep what is written in it.
   const book = find(".guest-book"), store = dialog.dataset.guestBook;
@@ -885,26 +906,30 @@ export function createGallery(dialog, models, portrait, observe) {
         reads:slug ? "Case study" : "Study notes", read:() => slug ? reader.read(new URL("projects/"+slug+".html",document.baseURI).href,title) : reader.notes(study) };
     };
     const rest = room => ({ name:spaces[room][0], about:[spaces[room][1],routes[room]], words:wordsFor[room], seen:been.has(room), here:here === room, go:travel(room) });
-    return [{ name:"Rotunda", about:["The hall in the middle, with seven exhibits round it. Every other place on this floor opens off it, and the lift goes up to the gallery."], words:wordsFor[-1], seen:true, here:here === -1, go:() => { leaveWalk(); walkButton.focus({ preventScroll:true }); } },
-      ...tour.map(bay), ...[6,7,9,10,11,12].map(rest)];
+    return [{ name:"Rotunda", about:["The hall in the middle, with seven exhibits round it. Every other place on this floor opens off it, and the lift goes up to the gallery and down to the lower level."], words:wordsFor[-1], seen:true, here:here === -1, go:() => { leaveWalk(); walkButton.focus({ preventScroll:true }); } },
+      ...tour.map(bay), ...[6,7,9,10,11,12,13].map(rest)];
   };
-  // The Wave Laboratory, from the terminal of the computer on the Tide hall's pier: gives what opens it, once its code is
-  // here. The room holds still meanwhile, so the device draws one sea. Leaving it leaves the visitor on the pier.
-  let openLab, openTerminal;
-  async function readyLab(spot, wake) {
-    openLab ??= import("./wavelab.js").then(({ createLab }) => createLab(dialog,dialog.dataset.laboratory));
+  // A simulator, from the terminal of the computer that runs it: the Wave Laboratory on the Tide hall's pier or Langton's ant
+  // in the lattice. Gives what opens it, once its code is here. The room holds still meanwhile, so the device draws one of
+  // them. Leaving it leaves the visitor where they stood.
+  const openLab = {};
+  let openTerminal;
+  async function readyLab(kind, spot, wake) {
+    openLab[kind] ??= import("./wavelab.js").then(({ createLab, ants }) => kind==="ants" ? createLab(dialog,dialog.dataset.ants,ants) : createLab(dialog,dialog.dataset.laboratory));
     try {
-      const open = await openLab;
+      const open = await openLab[kind];
       return () => {
         wake(true);
         walk?.hold(true);
         open(spot,() => { walk?.hold(false); wake(false); });
       };
     } catch (error) {
-      openLab = undefined;
+      openLab[kind] = undefined;
       throw error;
     }
   }
+  // The mailroom's own skin for the terminal, for the computer on the sorting hall's desk.
+  const mailroom = ({ papers }) => import("./mailshell.js").then(({ mailShell }) => mailShell({ papers, read:(slug, title) => reader.read(new URL("projects/"+slug+".html",document.baseURI).href,title) }));
   dialog.addEventListener("computer",async ({ detail:{ spot, computer, wake } }) => {
     const visit = arrivals;
     wake(true);
@@ -914,15 +939,33 @@ export function createGallery(dialog, models, portrait, observe) {
         const open = createTerminal(dialog,{ places:around, sound:() => { sound.click(); return sounding(); }, asleep:() => rest(false) });
         return (at, own, rouse) => { rest = rouse; open(at,own); };
       });
-      const open = await openTerminal;
+      const [open,shell] = await Promise.all([openTerminal,computer.shell && mailroom(computer)]);
       // Someone who has left meanwhile is not called back to it, even if they have come in again.
       const still = dialog.open && walking && arrivals === visit;
       wake(still);
-      if (still) open(spot,{ ...computer, lab:computer.lab && (() => readyLab(spot,wake)) },wake);
+      if (still) open(spot,{ ...computer, shell, lab:computer.lab && { kind:computer.lab, run:() => readyLab(computer.lab,spot,wake) } },wake);
     } catch {
       openTerminal = undefined;
       wake(false);
       find(".caption").textContent = "The computer did not start. Check the connection and try again.";
+    }
+  });
+  // The papers on the sorting hall's review desk, once a visitor sits there.
+  let openPapers;
+  dialog.addEventListener("papers",async ({ detail }) => {
+    const visit = arrivals, here = () => dialog.open && walking && arrivals === visit && dialog.dataset.space === "8";
+    try {
+      openPapers ??= import("./review.js").then(({ createReview }) => {
+        let desk;
+        const open = createReview(dialog,{ show:(...paper) => desk.show(...paper), sound:name => { if (sounding()) ambience?.cue(name); }, asleep:() => desk.away() });
+        return at => { desk = at; open(); };
+      });
+      const open = await openPapers;
+      if (here()) open(detail);
+    } catch {
+      openPapers = undefined;
+      // Somebody who has left meanwhile is not told in the next room.
+      if (here()) find(".caption").textContent = "The papers did not come. Check the connection and try again.";
     }
   });
   link.onpointerenter = link.onfocus = () => { if (link.href) reader.expect(link.href); };
@@ -931,6 +974,21 @@ export function createGallery(dialog, models, portrait, observe) {
   // Everything that lies over the view can be put away, so a small screen shows only the museum. The one button
   // that brings it back never moves. Leaving brings it back too, so nobody comes in to an unmarked screen.
   const hud = find(".hud");
+  const labelsButton = Object.assign(document.createElement("button"),{ className:"labels", textContent:"Labels" });
+  hud.before(labelsButton);
+  async function inspect(first) {
+    const visit = arrivals, current = walk, space = dialog.dataset.space;
+    if (!current || !walking || loading || !current.labels().length) return;
+    try {
+      const { readLabels } = await import("./label-reader.js");
+      if (dialog.open && current===walk && walking && arrivals===visit && dialog.dataset.space===space &&
+          !document.querySelector("dialog[open]:not(.rotunda)")) readLabels(dialog,current,current.labels(),first);
+    } catch {
+      if (dialog.open && arrivals===visit) find(".caption").textContent = "The enlarged label did not load. Choose Labels to try again.";
+    }
+  }
+  labelsButton.onclick = () => inspect(0);
+  dialog.addEventListener("inspect-print",event => inspect(event.detail));
   function bare(on) {
     if (on && dialog.contains(document.activeElement)) hud.focus({ preventScroll:true });
     dialog.classList.toggle("bare",on);
