@@ -7,6 +7,7 @@ updated: 2027-01-01
 
 # History
 
+- #307: a doorway of ivory and bronze for the Tide hall, which a visitor walks in and out of, with a wave group in the floor before it.
 - #303: the museum's lit entrance, and real stars over its night rooms. #304: the hall's stonework and a register of materials. #309: diagrams keep their own figure role.
 - #299: the museum's project rooms get pieces, a review desk to sit at, MAILROOM and MORNINGSTAR computers and a Labels button, and the lift goes
   down to a lower level with four halls under construction. #305: `hc.sh museum` scores the opened museum as `museum_gaps` (12 on `main`).

@@ -47,6 +47,10 @@ project rooms](areas/lower-level.md).
 of its changed files on the live site match, and Chromium opens the entrance and the hall there at 375 and 1280 px without an error.
 CodeRabbit had no free review left for the last commits of #303 or for #309.
 
+#307 (the Tide hall's doorway in ivory and bronze, step 2 of the [architecture plan](../specs/2027-01-01-museum-architecture-design.md)) merged
+on 1 January as `e8541dff`. The full gate passed on its head (1,685 tests and the four seeded museum runs), and all 45 of its changed files on the live site
+match.
+
 ## Numbers on main
 
 | Metric | Value | Bar |
@@ -63,8 +67,7 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| #306 | The museum's entrance from the shared materials | conflicts with #303 as merged; bake `entrance.png` and the front again. It takes #303's review fixes from `main` |
-| #307 | The Tide hall's doorway | being worked on by the doorways session; no full gate on its current head |
+| #306 | The museum's entrance from the shared materials | `main` with #307 is being merged in by the doorways session, with a full gate on the result |
 | #308 | Eight rooms' doorways, on top of #306 | the same session; no full gate yet |
 | #310 | Lower level, path and hall in the museum's stone, on top of #308 | the same session; no full gate yet |
 | #300 | Room addresses, pictures without 3D, a calmer bar | source conflicts with `main`; needs the lower level (13) and the entrance (14) in Places, the addresses and the pictures, and its stills baked again |
