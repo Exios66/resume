@@ -18,6 +18,7 @@ The same seed replays the same actions, so a failure prints the seed and the las
 
 import math
 import random
+import time
 
 from playwright.sync_api import TimeoutError
 
@@ -530,17 +531,17 @@ class MuseumChaos:
         self.held.clear()
         self.page.mouse.up()
         # A room still loading opens later and puts the visitor at its door. That is an entry, not a drift, so let it open first.
-        # A book opened meanwhile comes before it: the room waits until the book is put away, however late the book came.
+        # What was opened to read meanwhile comes before it: the room waits until every book is put away, however late one
+        # came. The guest book can open over a case study, so each press puts away the one on top and then looks again.
         loading = "document.querySelector('.rotunda .walk')?.textContent === 'Loading…'"
         reading = "!!document.querySelector('dialog.reader[open], dialog.book[open]')"
-        try:
-            while self.page.evaluate(loading):
-                self.page.wait_for_function(f"() => !({loading}) || {reading}", timeout=ROOM_OPENS)
-                if self.page.evaluate(f"{loading} && {reading}"):
-                    self.page.keyboard.press("Escape")
-                    self.page.wait_for_function(f"() => !{reading}", timeout=ROOM_OPENS)
-        except TimeoutError:
-            self.fail(f"a room was still loading after {ROOM_OPENS // 1000} seconds")
+        begun = time.monotonic()
+        while self.page.evaluate(loading):
+            if time.monotonic() - begun > ROOM_OPENS / 1000:
+                self.fail(f"a room was still loading after {ROOM_OPENS // 1000} seconds")
+            if self.page.evaluate(reading):
+                self.page.keyboard.press("Escape")
+            self.page.wait_for_timeout(50)
         self.page.wait_for_timeout(350)
         state = self.check()
         if self.eased or not self.calm():

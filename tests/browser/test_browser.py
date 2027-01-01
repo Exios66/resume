@@ -7989,8 +7989,10 @@ def test_the_random_visitor_puts_a_late_book_away_before_waiting_for_a_room(site
         page.close()
 
 
-def test_the_random_visitor_puts_away_a_book_that_opens_while_it_waits_for_a_room(site, monkeypatch):
-    """The book can also open after the run has looked for one and begun to wait. The run has to go on looking."""
+@pytest.mark.parametrize("beneath", [False, True], ids=["alone", "over-a-case-study"])
+def test_the_random_visitor_puts_away_a_book_that_opens_while_it_waits_for_a_room(site, monkeypatch, beneath):
+    """The book can also open after the run has looked for one and begun to wait, so the run has to go on looking. And it
+    can open over a case study before the run first looks, so the run has to put both away."""
     import museum_chaos
     monkeypatch.setattr(museum_chaos, "ROOM_OPENS", 20000)
     browser, base = site
@@ -8013,11 +8015,17 @@ def test_the_random_visitor_puts_away_a_book_that_opens_while_it_waits_for_a_roo
         page.wait_for_function("document.querySelector('.rotunda').open")
         with page.expect_request("**/guestbook.js*"), page.expect_request("**/walk.js*"):
             page.evaluate("""() => { const press = name => document.querySelector('.rotunda '+name).click(); press('.guest-book'); press('.garden'); }""")
+        if beneath:
+            page.locator(".rotunda .observe").click()
+            expect(page.locator("dialog.reader[open]")).to_have_count(1)
         assert page.locator(".rotunda .walk").text_content() == "Loading…"
         expect(page.locator("dialog.book[open]")).to_have_count(0)
         page.evaluate("""() => { setTimeout(() => console.log('the run is waiting'),1500);
             const look = new MutationObserver(() => { if (document.querySelector('dialog.book[open]')) { look.disconnect(); console.log('the book is open'); } });
             look.observe(document,{ subtree:true, childList:true, attributeFilter:['open'] }); }""")
+        if beneath:
+            expect(page.locator("dialog.book[open]")).to_have_count(1)
+            expect(page.locator("dialog.reader[open]")).to_have_count(1)
         visitor.settle()
         assert said == ["the run is waiting", "the book is open"]
         expect(page.locator(".rotunda")).to_have_attribute("data-space", "7")
