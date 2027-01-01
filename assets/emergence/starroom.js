@@ -15,7 +15,7 @@ const upward = .56;
 // draw: the walk's renderer. visitor: where they stand, the clock, and how to say, sound and show something.
 export async function starroom(draw, visitor) {
   const [{ domePass }, bytes, stories] = await Promise.all([import("./dome.js"),fetched("atlas/sky.bin","arrayBuffer"),fetched("atlas/stories.json","json")]);
-  const sky = draw.furnish(11,domePass), words = guide(stories), rings = [];
+  const sky = draw.furnish(11,gl => domePass(gl,draw.sky)), words = guide(stories), rings = [];
   const stars = charted(new Uint8Array(bytes));
   sky.fill(stars);
   // What was written in each layer comes down the line when one of its stars is first chosen, and that of the first star,

@@ -3,10 +3,11 @@
 //
 //   node scripts/build/make-hall.cjs [output folder] [names…]
 //
-// Names (atrium plinth plinth1 …) bake only those views, so several runs can share the work.
+// Names (atrium plinth plinth1 … front) bake only those views, so several runs can share the work.
 //
-// Writes atrium.webp (4608×2304, the whole view from the centre) and plinth.webp to plinth6.webp
-// (2048×2048, the 180° in front of each exhibit). Both are equirectangular, and neither holds the
+// Writes atrium.webp (4608×2304, the whole view from the centre), plinth.webp to plinth6.webp
+// (2048×2048, the 180° in front of each exhibit) and front.webp (the same before the museum, where a
+// visit begins, under the sky of one winter evening: see "evening"). All are equirectangular, and none holds the
 // exhibits' dials: rotunda.js draws those over the bake so they stay sharp and can be tapped.
 // Run it after a change to the hall's mesh, murals, materials, lights or finishing pass.
 "use strict";
@@ -17,7 +18,10 @@ const { chromium } = require("playwright");
 
 const root = path.resolve(__dirname, "../..");
 const out = path.resolve(process.argv[2] || path.join(root, "assets/emergence"));
-const types = { ".js": "text/javascript", ".webp": "image/webp", ".bin": "application/octet-stream" };
+// The sky before the museum is the evening's own. The picture has this one's, whenever it is baked, so that it only changes
+// when what it shows does.
+const evening = new Date("2027-01-15T18:00:00Z");
+const types = { ".js": "text/javascript", ".webp": "image/webp", ".png": "image/png", ".json": "application/json", ".bin": "application/octet-stream" };
 const page = `<!doctype html><body class="rotunda"><select class="quality"><option value="uhd">UHD</option></select>
 <canvas style="display:block;width:1100px;height:3840px"></canvas>`;
 
@@ -31,11 +35,18 @@ const server = http.createServer((request, response) => {
 
 // Runs in the page. Tall slices of the live view overlap by more than half, so the glow at a
 // slice's edge, which cannot see past it, never reaches the picture.
-async function bake({ width, height, span, x, y, facing, quality }) {
+async function bake({ width, height, span, x, y, facing, quality, room = -1, look = 0 }) {
   if (!window.draw) {
     const { renderer } = await import("/assets/emergence/walk.js");
     const clear = Object.assign(document.createElement("canvas"), { width: 1, height: 1 });
     window.draw = await renderer(document.querySelector("canvas"), Array(7).fill(clear), null, new AbortController().signal);
+  }
+  if (room >= 0) {
+    // The court's sky, stone and light come from files of their own.
+    const { forecourt } = await import("/assets/emergence/forecourt.js");
+    await window.draw.sky.prepare(room);
+    window.draw.still = true;
+    await forecourt(window.draw, { still: () => true, paint() {} });
   }
   const view = document.querySelector("canvas"), slices = Math.round(span * 12 / Math.PI);
   const step = span / slices, sheet = new OffscreenCanvas(width, height), ink = sheet.getContext("2d");
@@ -43,7 +54,7 @@ async function bake({ width, height, span, x, y, facing, quality }) {
   const baked = ink.createImageData(width, height), scale = width / span;
   for (let k = 0; k < slices; k++) {
     const heading = -span / 2 + (k + .5) * step;
-    window.draw(x, y, facing + heading, -1, 0, false, 0, false);
+    window.draw(x, y, facing + heading, room, 0, false, 0, false, look);
     const w = view.width, h = view.height, f = w / 2 * window.draw.view.sx;
     if (copy.width !== w || copy.height !== h) Object.assign(copy, { width: w, height: h });
     pen.drawImage(view, 0, 0);
@@ -79,19 +90,27 @@ async function bake({ width, height, span, x, y, facing, quality }) {
     fs.mkdirSync(out, { recursive: true });
     const tab = await browser.newPage({ viewport: { width: 1120, height: 3840 } });
     tab.on("pageerror", error => { throw error; });
+    await tab.clock.setFixedTime(evening);
     await tab.goto("http://127.0.0.1:" + server.address().port + "/");
     const jobs = [["atrium", { width: 4608, height: 2304, span: 2 * Math.PI, x: 0, y: 0, facing: 0, quality: .8 }]];
     // bays.js knows where a visitor stands before each exhibit.
     const stops = await tab.evaluate(async () => (await import("/assets/emergence/bays.js")).bays);
     stops.forEach(({ turn, stand }, i) => jobs.push(["plinth" + (i || ""), { width: 2048, height: 2048, span: Math.PI,
       x: stand * Math.sin(turn), y: stand * Math.cos(turn), facing: turn, quality: .8 }]));
+    // The walk raises its view of the front by .34. The picture is taken level.
+    jobs.push(["front", { width: 2048, height: 2048, span: Math.PI, x: 0, y: -37, facing: 0, quality: .82, room: 14, look: .34 }]);
     const wanted = process.argv.slice(3);
+    const unknown = wanted.filter(name => !jobs.some(job => job[0] === name));
+    if (unknown.length) throw Error("No such view: " + unknown.join(", "));
+    // Every picture is there before the first one is replaced.
+    const baked = [];
     for (const [name, job] of jobs) {
       if (wanted.length && !wanted.includes(name)) continue;
       const bytes = Buffer.from(await tab.evaluate(bake, job), "base64");
-      fs.writeFileSync(path.join(out, name + ".webp"), bytes);
+      baked.push([name + ".webp", bytes]);
       console.log(name + ".webp " + job.width + "×" + job.height + " " + Math.round(bytes.length / 1024) + " KB");
     }
+    for (const [name, bytes] of baked) fs.writeFileSync(path.join(out, name), bytes);
   } finally {
     await browser.close();
     server.close();

@@ -1,6 +1,7 @@
 // Draws the hall of mirrors (mirrors.js). Floor, walls and vault are worked out along each line of sight, which turns at
 // every mirror it meets, twice at most, and then ends in dusk. What stands in the room is a mesh. Behind each mirror the
 // room goes on, turned round, so the mesh is drawn there again: the wall hides all of it but what an opening lets through.
+import { throughGlass, overheadUnit } from "./firmament.js";
 import { compile } from "./render-passes.js";
 import { door } from "./landmarks.js";
 import { meshed } from "./rooms.js";
@@ -203,6 +204,7 @@ float noise(vec2 p) {
 }
 float cloud(vec2 p) { return .55*noise(p)+.28*noise(p*2.1+7.)+.17*noise(p*4.3+19.); }
 float line(float v, float wide, float soft) { return 1.-smoothstep(wide,wide+soft,abs(v)); }
+${throughGlass}
 // How far inside an arched mirror a point is, or below 0 outside it.
 float arch(vec2 q, float half_, float foot, float spring) {
   return q.y>spring ? half_-length(vec2(q.x,q.y-spring)) : min(half_-abs(q.x),q.y-foot);
@@ -218,7 +220,13 @@ vec3 flooring(vec3 p, float fine, out float glow) {
   vec3 n=vec3(0.,0.,1.);
   return wood*(moon*.74+candles(p,n)*1.9+moon*moonlit(p)*4.6);
 }
-vec3 vault(vec3 p, out float glow) {
+// The night behind the glass, and thin cloud lit by the moon going over.
+vec3 heavenly(vec3 d) {
+  vec3 e=normalize(d);
+  float veil=smoothstep(.46,.88,cloud(e.xy/(e.z+.35)*2.6+vec2(clockTime*.010,-clockTime*.006)+3.));
+  return aloft(d,2./(extent.y*scale.y))*1.55*(1.-.55*veil)+vec3(.030,.052,.120)+vec3(.115,.170,.300)*veil;
+}
+vec3 vault(vec3 p, vec3 d, out float glow) {
   float a=atan(p.x,p.z-H), y=p.y/bay+.5, near=abs(fract(y)-.5)*bay;
   vec3 n=vec3(-sin(a),0.,-cos(a));
   // Blue plaster in deep coffers, between ribs that stand on the piers.
@@ -232,10 +240,10 @@ vec3 vault(vec3 p, out float glow) {
   // The strip of glass, and the night behind it.
   float wide=abs(a)*W;
   if (wide<.60) {
-    vec3 night=mix(vec3(.060,.100,.215),vec3(.20,.30,.52),smoothstep(.25,.8,cloud(p.xy*vec2(1.5,.7)+3.)));
+    vec3 night=heavenly(d);
     float bar=max(line(abs(fract(p.y/.6875)-.5)-.5,.022,.02),line(wide,.018,.012));
-    rgb=mix(night*1.25,vec3(.05,.065,.10),bar);
-    glow=.16*(1.-bar);
+    rgb=mix(night,vec3(.05,.065,.10),bar);
+    glow=clamp(.10+night.g*.5,0.,.6)*(1.-bar);
   }
   rgb=mix(rgb,vec3(.42,.47,.57)*.55,line(wide-.62,.035,.01));
   return rgb;
@@ -253,7 +261,7 @@ vec3 panelled(vec3 p, vec3 n, float along, float z) {
   rgb*=.72+.28*smoothstep(0.,.10,abs(z-(H-.11)));
   return rgb*(moon*(.50+.14*z/H)+candles(p,n)*2.3+moon*moonlit(p)*.35);
 }
-vec3 gable(vec3 p, bool far, out float glow) {
+vec3 gable(vec3 p, vec3 d, bool far, out float glow) {
   vec3 n=vec3(0.,far ? -1. : 1.,0.);
   vec3 rgb=panelled(p,n,p.x,p.z);
   glow=0.;
@@ -270,7 +278,7 @@ vec3 gable(vec3 p, bool far, out float glow) {
     float r=length(q), az=atan(q.x,q.y);
     if (r<.86) {
       float disc=1.-smoothstep(.325,.340,r), sea=cloud(q*7.+2.);
-      vec3 night=mix(vec3(.035,.062,.150),vec3(.17,.25,.44),smoothstep(.28,.85,cloud(q*2.3+vec2(clockTime*.012,4.))))+moon*.42*exp(-r*3.2);
+      vec3 night=heavenly(d)+moon*(.36*exp(-r*3.4)+.20*exp(-pow(abs(r-.44)*13.,2.)));
       night=mix(night,vec3(.93,.96,1.)*(.80+.22*smoothstep(.35,.62,sea)),disc);
       float bar=max(line(r-.50,.012,.010),line(abs(fract(az*1.2732+.5)-.5)*.7854*r,.010,.010)*step(.50,r));
       float edge=line(r-.83,.045,.012);
@@ -302,7 +310,7 @@ void main() {
     if (far==across && !high) { on=vec2((fract(q.y/bay+.5)-.5)*bay,q.z); inside=abs(q.y)<6.8 ? arch(on,${number(side.half)},${number(side.foot)},${number(side.spring)}) : -1.; }
     else if (far==along && d.y>0.) { on=vec2(abs(q.x)-${number(ends.at)},q.z); inside=arch(on,${number(ends.half)},${number(ends.foot)},${number(ends.spring)}); }
     if (inside<0.) {
-      rgb=far==down ? flooring(q,fine*t/max(.12,abs(normalize(d).z)),glow) : far==along ? gable(q,d.y>0.,glow) : high ? vault(q,glow) : panelled(q,vec3(-sign(d.x),0.,0.),(fract(q.y/bay+.5)-.5)*bay,q.z);
+      rgb=far==down ? flooring(q,fine*t/max(.12,abs(normalize(d).z)),glow) : far==along ? gable(q,d,d.y>0.,glow) : high ? vault(q,d,glow) : panelled(q,vec3(-sign(d.x),0.,0.),(fract(q.y/bay+.5)-.5)*bay,q.z);
       if (far==along && d.y<0.) t+=4.*step(q.z<${number(door.spring)} ? abs(q.x) : length(vec2(q.x,q.z-${number(door.spring)})),${number(door.half)});
       break;
     }
@@ -497,7 +505,7 @@ export function glassPass(gl) {
     for (const name of ["eye","stature","lift","scale","lit","clockTime",...own]) at[name] = gl.getUniformLocation(program,name);
     return at;
   };
-  const room = located(glassSources[0],["extent","turns"]), things = located(solid,["place","origin","fade","ghost","nearer"]), label = located(plate,["where","sheet","shown","engraving"]), beam = located(column,["where","strength"]), ray = located(thread,["from","to","wide","extent","tone","dashes"]);
+  const room = located(glassSources[0],["extent","turns","overhead"]), things = located(solid,["place","origin","fade","ghost","nearer"]), label = located(plate,["where","sheet","shown","engraving"]), beam = located(column,["where","strength"]), ray = located(thread,["from","to","wide","extent","tone","dashes"]);
   const bind = made => { gl.activeTexture(gl.TEXTURE0+engravingUnit); gl.bindTexture(gl.TEXTURE_2D,made); };
   function fill(made, sheet) {
     bind(made);
@@ -661,7 +669,7 @@ export function glassPass(gl) {
       gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.depthFunc(gl.ALWAYS);
       common(room,shot);
-      gl.uniform2f(room.extent,w,h); gl.uniform1i(room.turns,deep ? 3 : 2);
+      gl.uniform2f(room.extent,w,h); gl.uniform1i(room.turns,deep ? 3 : 2); gl.uniform1i(room.overhead,overheadUnit);
       gl.bindVertexArray(bare);
       gl.drawArrays(gl.TRIANGLES,0,3);
       gl.depthFunc(gl.LESS);

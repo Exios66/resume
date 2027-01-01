@@ -6,7 +6,7 @@ import { mailPrints, lying, mailLabels } from "./mailpieces.js";
 import { origin, livingLabels } from "./origins.js";
 import { panelPrints, panelLabels, introductions, studyLabels } from "./panels.js";
 import { hasClock, clockHands } from "./clock.js";
-import { interior, hallAdditions, meshed, gardenPath, roomPath } from "./rooms.js";
+import { interior, skyBox, hallAdditions, meshed, gardenPath, roomPath } from "./rooms.js";
 import { shoal, reefSources, species, counts, reach, casters, firsts } from "./reef.js";
 import { pond, pondField, overWater, residents } from "./garden.js";
 import { bathysphere, dome, lamps, signs, signSize, screenHigh, curtainHigh, arrival, aquariumPath, clearSight, seatBy, onSeat, standing } from "./aquarium.js";
@@ -31,13 +31,14 @@ import { lift, liftPass, liftSources, hoisted, cabLight, galleryLight, liftWell,
 import { pool, desk, keyboard as keys, hours, wavePath, waveSeat, waveWay, waterAhead, ontoDesk, seatAhead, onWaveSeat, overlooks, sees, lapsBy, dripsBy, dripAt, drips, bellAt } from "./poolroom.js";
 import { carried, pigeonholes, letters, posted, post, mailroomPath, mailroomWay, chairBy, onChair, onDesk, seat as reviewSeat, gate, wall } from "./mailroom.js";
 import { cases } from "./cases.js";
-import { bays, isGallery, hallPath } from "./bays.js";
+import { bays, isGallery, hallPath, entrance } from "./bays.js";
 import { lectern, lecternLamp } from "./lectern.js";
 import { vault } from "./ceiling.js";
 import { door, pivots, throughDoor } from "./landmarks.js";
 import { fleet, heard as timetable, tags, masts, mastHigh, runways, taxiway, gates, terminal, level, movers } from "./airport.js";
 import { lightsPass, lightsSources } from "./lights.js";
 import { croaks, caller } from "./fauna.js";
+import { windows, moonOver, nightOver, firmament, skyPass, openAir, places } from "./firmament.js";
 import { gardenLife, gardenSources, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js";
 // How far above the middle of the picture the horizon lies while the visitor looks straight ahead.
 // Beside the entrance doors. The planetarium plaque follows the tangent of the round wall.
@@ -269,89 +270,8 @@ ${librarySource}
 float cloud(vec3 p) {
   return .53*noise3(p)+.27*noise3(p*2.03+7.1)+.13*noise3(p*4.1+3.7)+.07*noise3(p*8.3+1.9);
 }
-// Round stars of several sizes on the sphere of view directions, so none line up in rows.
-float stars(vec3 d, float scale, float share) {
-  vec3 q=d*scale, cell=floor(q);
-  float pick=hash(cell.xy+cell.z*vec2(57.,113.));
-  if (pick<1.-share) return 0.;
-  vec3 at=cell+.5+.5*(vec3(hash(cell.xz+3.),hash(cell.yz+5.),hash(cell.xy+9.))-.5);
-  float size=.12+.2*fract(pick*7919.);
-  float twinkle=.8+.2*sin(clockTime*1.7+pick*6000.);
-  return (1.-smoothstep(size*.3,size,length(q-at)))*(.45+.55*fract(pick*3571.))*twinkle;
-}
-#if hall==0 || hall==2 || hall==5
-// The three rooms built from equations stand inside skies built from equations too. They
-// are functions of the view direction, so they have no seams, corners or stretched poles.
-vec4 openSky(vec3 d) {
-  float t=clockTime*.012;
-  if (hall==0) {
-    // The observatory: a tilted river of dust between two dark lanes.
-    float tilt=dot(d,normalize(vec3(.42,-.2,.88)));
-    vec3 q=d*2.6+vec3(t,0.,-t);
-    float dust=cloud(q+1.7*cloud(q*1.3));
-    float river=exp(-7.*pow(abs(tilt-.34+.24*(dust-.5)),2.));
-    float lane=smoothstep(.35,.7,cloud(d*5.2+9.));
-    vec3 rgb=mix(vec3(.010,.014,.045),vec3(.022,.040,.115),.5+.5*d.z);
-    rgb+=river*dust*mix(vec3(.10,.17,.46),vec3(.52,.30,.48),smoothstep(.42,.72,dust))*(1.-.62*lane);
-    float s=stars(d,92.,.010+.03*river)+.7*stars(d,170.,.012+.05*river);
-    rgb+=s*mix(vec3(.72,.84,1.),vec3(1.,.86,.66),hash(floor(d.xy*40.)));
-    return vec4(rgb,.6*s);
-  }
-  if (hall==2) {
-    // The grove: haze between the fibres, with faint signals crossing it.
-    vec3 q=d*1.9+vec3(0.,t*1.6,0.);
-    float warp=cloud(q);
-    float haze=cloud(q*1.5+2.2*warp);
-    float thread=pow(1.-abs(2.*cloud(d*2.4+1.6*warp+vec3(t*2.,0.,0.))-1.),14.);
-    vec3 rgb=mix(vec3(.040,.014,.070),vec3(.24,.050,.24),smoothstep(.3,.72,haze));
-    rgb+=vec3(.18,.05,.03)*(1.-smoothstep(-.12,.35,d.z))*haze;
-    rgb+=vec3(.62,.13,.42)*thread*.34*smoothstep(-.1,.3,d.z);
-    float s=stars(d,96.,.010);
-    return vec4(rgb+s*vec3(1.,.74,.88),.6*s);
-  }
-  // The lattice: a cube of cells, some of them switching as the ant would leave them.
-  vec3 a=abs(d);
-  vec2 f=a.x>a.y && a.x>a.z ? d.yz/a.x : a.y>a.z ? d.xz/a.y : d.xy/a.z;
-  float face=a.x>a.y && a.x>a.z ? 3.*sign(d.x) : a.y>a.z ? 7.*sign(d.y) : 11.*sign(d.z);
-  vec2 g=(f+1.)*17., cell=floor(g), edge=abs(fract(g)-.5);
-  vec2 w=fwidth(g);
-  float line=smoothstep(.5-.018-max(w.x,w.y),.5,max(edge.x,edge.y));
-  float pick=hash(cell+face*31.);
-  float beat=floor(clockTime*.35+pick*9.);
-  float on=step(.90,hash(cell+face*31.+beat*vec2(13.,29.)))*(1.-smoothstep(.40,.46,max(edge.x,edge.y)));
-  float fade=.35+.65*smoothstep(-.35,.5,d.z);
-  vec3 rgb=mix(vec3(.010,.030,.048),vec3(.016,.105,.112),cloud(d*2.1));
-  rgb+=(vec3(.03,.15,.14)*line+vec3(.03,.36,.35)*on*(.5+.5*pick))*fade;
-  return vec4(rgb,.24*on*fade);
-}
-#endif
-// Each project room looks out on its bay's painting. The sky is a cube, so one painting fills
-// each wall flat and undistorted; its neighbours are mirrored, which joins them at the corners.
-vec4 paintedSky(vec3 d) {
-  // Beyond the mailroom lies the city, as the first bay sees it.
-  float k=hall==7 ? 5. : hall==8 ? 0. : float(hall);
-  vec2 wall=abs(d.x)>abs(d.y) ? vec2(d.y*sign(d.x),d.z)/abs(d.x) : vec2(d.x*sign(d.y),d.z)/abs(d.y);
-  vec2 p=vec2(.5+.5*wall.x,.68-.5*wall.y);
-  // Below the horizon the water slides in rows, one texel at a time.
-  if (p.y>.69) p.x+=floor(1.6*sin(floor(p.y*448.)*.55+clockTime*1.1)*smoothstep(.69,.9,p.y)+.5)/448.;
-  float above=max(0.,-p.y);
-  p=1.-abs(1.-abs(p));
-  p=clamp(p,.0025,.9975);
-  // The moon hangs in the north. The other three walls take the same night without it, from the atlas's lower half.
-  vec2 tile=vec2(mod(k,3.),floor(k/3.)+(d.y>=abs(d.x) ? 0. : 2.));
-  vec3 rgb=texture(paintings,(p+tile)/vec2(3,4)).rgb;
-  // Overhead the painting gives way to its own night: the colour of its top row, and pixel stars.
-  if (above>0.) {
-    // The darkest of a few places along that row, so that a painted star never tints the whole sky.
-    vec3 night=vec3(1.);
-    for (int i=0;i<4;i++) night=min(night,texture(paintings,(vec2(.08+.28*float(i),.02)+tile)/vec2(3,4)).rgb);
-    vec2 cell=floor(vec2(wall.x,wall.y)*150.);
-    float star=step(.9965,fract(sin(dot(cell,vec2(12.9898,78.233)))*43758.5453));
-    night=night*(1.-.5*smoothstep(0.,.9,above))+star*vec3(.42,.46,.44)*fract(cell.x*.37+cell.y*.71);
-    rgb=mix(rgb,night,smoothstep(0.,.07,above));
-  }
-  return vec4(rgb,.5*smoothstep(.84,.97,min(rgb.r,rgb.g)));
-}
+// The night outside, in the rooms that are open to it (firmament.js).
+//firmament
 #if hall==7 && SKY
 ${poolLight}
 #endif
@@ -386,24 +306,23 @@ void main() {
 #if SKY
   if (material == 6) {
     if (hall>=0) {
-      vec3 d=normalize(world-vec3(0.,hall==7 ? 9. : 0.,1.8));
-#if hall==0 || hall==2 || hall==5
-      vec4 sky=openSky(d);
-#else
-      vec4 sky=paintedSky(d);
+#if OPEN
+      color=heavens(normalize(world-vec3(eye.xy,stature)));
 #endif
-#if hall==1
-      // Late, over the airfield: the painting darkens, and its moon and stars do not.
-      sky.rgb*=mix(vec3(.40,.44,.62),vec3(1.),smoothstep(.62,.92,min(sky.r,sky.g)));
-#endif
-      color=vec4(pixelate(sky.rgb),sky.a);
       return;
     }
     float k = mod(floor(az/1.047198+.5),6.);
     float t = k*1.047198;
-    vec2 p=vec2(dot(world.xy,vec2(cos(t),-sin(t)))/7.4+.5,1.-(world.z-.2)/7.4);
-    p=clamp(p,.0025,.9975);
-    color=vec4(texture(paintings,(p+vec2(mod(k,3.),floor(k/3.)))/vec2(3,4)).rgb,0.);
+    // Each bay is a window on the night over its own room. The picture hangs well behind the glass, so it slides past the
+    // arch as one walks by; beyond its edge it runs on in reverse.
+    vec3 ray=world-vec3(eye.xy,stature);
+    vec2 across=vec2(cos(t),-sin(t)), out_=vec2(sin(t),cos(t));
+    ray/=max(.18,dot(ray.xy,out_));
+    vec2 p=vec2(dot(world.xy,across)+dot(ray.xy,across)*${windows.behind.toFixed(2)},world.z+ray.z*${windows.behind.toFixed(2)}-(${windows.low.toFixed(2)}))/${windows.size.toFixed(2)}+vec2(.5,0.);
+    p.y=1.-p.y;
+    vec2 q=.003+.994*(1.-abs(1.-mod(p+2.,2.))), side=1./vec2(3,2);
+    vec3 view=textureGrad(paintings,(q+vec2(mod(k,3.),floor(k/3.)))*side,dFdx(p)*side,dFdy(p)*side).rgb;
+    color=vec4(view,.30*smoothstep(.66,1.,max(view.r,view.g)));
     return;
   }
   if (material==9) {
@@ -450,19 +369,17 @@ void main() {
     base+=vec3(.10,.46,.38)*smoothstep(.2,1.,world.z)*pow(max(0.,-dot(normalize(vec3(slope,0.)+1e-4),ray)),2.)*.6;
     base+=vec3(.12,.44,.42)*(.27*netLight*netLight+.22*netLight)*(.45+.55*high);
 
-    // Reflect this hall's own painting. A steep face can turn the ray back
-    // into the next wave; there the water stays teal instead of mirroring sky.
+    // Reflect this hall's own sky: its aurora, moon and mountains. A steep face can turn the ray
+    // back into the next wave; there the water stays teal instead of mirroring sky.
     vec3 r=reflect(-ray,n);
     float skyWeight=smoothstep(-.04,.23,r.z);
     base+=vec3(.14,.29,.36)*grazing*grazing*smoothstep(-.5,.1,toward);
     if(skyWeight>0.) {
-      // Keep the cube projection off its pole and out of the star field.
-      vec2 wall=dot(r.xy,r.xy)>1e-6 ? r.xy : vec2(0.,.001);
-      float up=min(max(r.z,.012),1.25*max(abs(wall.x),abs(wall.y)));
-      vec3 sky=paintedSky(vec3(wall,up)).rgb;
+      folds=6;
+      vec3 sky=heavens(normalize(vec3(r.xy,max(r.z,.012)))).rgb;
       base=mix(base,sky,(.085+.48*fresnel)*skyWeight);
     }
-    vec3 moon=normalize(vec3(0.,1.,.34));
+    const vec3 moon=${moonOver(3)};
     float gleam=clamp(dot(r,moon),0.,1.);
     float sun=.32*pow(gleam,24.)+.83*pow(gleam,112.);
     float crest=smoothstep(.62,1.05,world.z+.25*ripple.x+.34*grain.x);
@@ -496,8 +413,8 @@ void main() {
     vec2 slope=stir(world.xy,length(world.xy-eye.xy),clockTime)+ripples(world.xy,clockTime)*.17;
     vec3 wave=normalize(vec3(-slope,1.));
     float facing=.02+.98*pow(1.-clamp(-dot(ray,wave),0.,1.),4.);
-    vec3 mirror=paintedSky(reflect(ray,wave)).rgb;
-    float moon=pow(max(0.,dot(reflect(ray,wave),normalize(vec3(-.58,.37,1.)))),140.)*lit(vec3(0,0,1));
+    vec3 mirror=heavens(reflect(ray,wave)).rgb;
+    float moon=pow(max(0.,dot(reflect(ray,wave),${moonOver(7)})),140.)*lit(vec3(0,0,1));
     // The falls whiten the water where they land, in cells that open and drift away.
     float d=length(world.xy-vec2(3.62,18.42)), cells=lightNet(world.xy*.52-vec2(.06,-.09)*clockTime,clockTime*3.,.6);
     float foam=smoothstep(.10,.62,cells+.9*exp(-d*2.6)-.25)*exp(-1.55*max(0.,d-.25));
@@ -1212,7 +1129,7 @@ export async function renderer(canvas, tiles, portrait, signal) {
   const giveBack = returnable(gl);
   // The wall paintings and aquarium signs need no geometry. Start them alongside the mesh,
   // but wait to decode until the renderer needs the pixels.
-  const names = ["murals.webp","moonless.webp","signs.webp"];
+  const names = ["murals.webp","signs.webp"];
   const murals = names.map(() => new Image());
   const release = () => { for (const mural of murals) mural.removeAttribute("src"); };
   // A start that fails or is abandoned at any step (a missing mesh, a museum closed mid-download)
@@ -1236,7 +1153,8 @@ export async function renderer(canvas, tiles, portrait, signal) {
 async function build(gl, canvas, tiles, portrait, signal, murals) {
   // Programs are compiled at a room's door with its number and part as constants, so a room never
   // carries the skies, water and materials of the other eight.
-  const written = (room, part) => [vertex,fragment].map(source => source.replace("\n","\n#define hall ("+room+")\n#define part ("+part+")\n"));
+  const written = (room, part) => [vertex,fragment].map(source => source.replace("\n","\n#define hall ("+room+")\n#define part ("+part+")\n#define OPEN "+Number(openAir(room))+"\n")
+    .replace("//firmament",() => part===2 && openAir(room) ? firmament(room) : ""));
   // The hall's and the animals' are begun here, so the driver has the downloads' time to work on them.
   for (const pair of [written(-1,-1),written(-1,3),reefSources,jellySources,gardenSources,glassSources,chandelierSources,motesSources,lightsSources,tubeSources,liftSources]) begin(gl,...pair);
   const bytes = await fetch(new URL("rotunda.bin", import.meta.url), { signal }).then(response => {
@@ -1253,7 +1171,7 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
       const [vert,frag] = written(room,part);
       const program = compile(gl,vert,frag);
       set = { program };
-      for (const name of ["eye","stature","scale","dial","wallClock","clockTime","lift","koi","fed","since","heads","mail","posted","fleet","hoist"]) set[name] = gl.getUniformLocation(program,name);
+      for (const name of ["eye","stature","scale","dial","wallClock","clockTime","lift","koi","fed","since","heads","mail","posted","fleet","hoist","turned","vista","galaxy","vantage","pixel","drifting"]) set[name] = gl.getUniformLocation(program,name);
       gl.useProgram(program);
       for (const [name,unit] of [["medal",0],["paintings",1],["shade",2],["grains",5],["grown",12],["lettering",15]]) gl.uniform1i(gl.getUniformLocation(program,name),unit);
       gl.uniform4f(gl.getUniformLocation(program,"sunFrame"),...frame);
@@ -1353,19 +1271,15 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
     signal.addEventListener("abort", stop, { once: true });
     Promise.all(murals.map(mural => mural.decode())).then(resolve, reject).finally(() => signal.removeEventListener("abort", stop));
   });
-  const atlas = document.createElement("canvas"), {width,height} = murals[0], paint = atlas.getContext("2d");
-  atlas.width = width;
-  atlas.height = 2*height;
-  for (const [mural,y] of [[murals[0],0],[murals[0],height],[murals[1],height]]) paint.drawImage(mural,0,y);
   gl.activeTexture(gl.TEXTURE1);
   gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,murals[0]);
+  gl.generateMipmap(gl.TEXTURE_2D);
   gl.activeTexture(gl.TEXTURE15);
   gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,murals[2]);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,murals[1]);
   gl.generateMipmap(gl.TEXTURE_2D);
   gl.activeTexture(gl.TEXTURE0);
   // A mipmapped tile replaces repeated multi-octave noise at every fragment.
@@ -1391,7 +1305,7 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
   const shadows=shadowPass(gl,scene);
   const reef=reefPass(gl,scene);
   const finish=finishPass(gl,scene);
-  const swim=shoal(gl,scene), life=gardenLife(gl,scene), glaze=glassPass(gl,scene), crystal=chandelierPass(gl,scene), drift=motesPass(gl,scene), glows=lightsPass(gl,scene), waves=wavePass(gl), printed=printPass(gl,scene,{ 8:mailPrints, ...panelPrints, ...upstairsPrints },() => canvas.dispatchEvent(new Event("reprinted"))), tube=tubePass(gl,scene,{ 3:helm.tube, 5:anthill.tube, 8:monitor.tube }), cage=liftPass(gl,scene);
+  const swim=shoal(gl,scene), life=gardenLife(gl,scene), glaze=glassPass(gl,scene), crystal=chandelierPass(gl,scene), drift=motesPass(gl,scene), glows=lightsPass(gl,scene), waves=wavePass(gl), printed=printPass(gl,scene,{ 8:mailPrints, ...panelPrints, ...upstairsPrints },() => canvas.dispatchEvent(new Event("reprinted"))), tube=tubePass(gl,scene,{ 3:helm.tube, 5:anthill.tube, 8:monitor.tube }), cage=liftPass(gl,scene), sky=skyPass(gl);
   // How the lift stands: its cab's height, and how far its doors are open, below and above. It waits downstairs, open.
   const hoist=[0,1,0,0];
   let upstairs=null;
@@ -1425,12 +1339,12 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
   // look shifts the lens: below 0 the view rises, above it sinks. Upright lines stay upright either way.
   function compose(x,y,angle,room,time,look,w,h,height) {
     const [f,frame]=lens(room,w,h);
-    const lift=Math.max(-.9,Math.min(1.05,horizon+(room===7 ? .27*overWater(x,y) : 0)+look));
+    const lift=Math.max(-.9,Math.min(1.05,horizon+(room===7 ? .27*overWater(x,y) : passes[room]?.raised?.(y) ?? 0)+look));
     // How long the exhibit has been going, or -1 at rest.
     const since=started!==null && time-started<acts[room]?.lasts ? time-started : -1, drawing=room===0 || room===4;
     if (room!==loaded && drawing) traced=runsOf(room,portrait);
     const mail=room===8 && letters(time,since);
-    return { x,y,angle,room,time,w,h,frame,lift,since,mail,
+    return { x,y,angle,room,time,look,w,h,frame,lift,since,mail,
       hands:hasClock(room) && clockHands(),
       camera:[x,y,Math.sin(angle),Math.cos(angle),height], zoom:[f/w,f/h],
       lead:since>=0 && drawing && heads(room,traced,since), filled:mail && posted(time,since),
@@ -1447,6 +1361,7 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
     gl.uniform1f(at.clockTime,time);
     if (shot.hands) gl.uniform2f(at.wallClock,...shot.hands);
     gl.uniform1f(at.since,since);
+    if (at.vista) sky.bind(at,place,shot);
     if (at.hoist) gl.uniform3f(at.hoist,...hoist.slice(0,3));
     if (lead) gl.uniform3fv(at.heads,lead);
     if (mail) { gl.uniform4fv(at.mail,mail); gl.uniform4fv(at.posted,filled); }
@@ -1566,8 +1481,11 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
       glaze(time,camera,zoom,lift);
     });
   }
+  // The stars and constellations, over the sky and behind everything else.
+  const starlight=shot => { if (openAir(shot.room)) sky.draw(shot.room,shot,skyBox(shot.room),draw.still); };
   function drawGarden(shot) {
     visibleRoom(shot);
+    starlight(shot);
     life.draw(shot.time,shot.camera,shot.zoom,shot.frame,picked,meal,shot.lift);
     ready(2,shot);
     // Blend the colour; keep the glow of what lies below.
@@ -1578,6 +1496,7 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
   }
   function drawWing(shot) {
     visibleRoom(shot);
+    starlight(shot);
     tube.draw(shot.room,shot.time,shot.camera,shot.zoom,shot.lift);
     printed.draw(shot);
     // Light adds to light, and to the glow the finishing pass spreads.
@@ -1629,7 +1548,7 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
     const pass=passes[shot.room], sheen=pass.sheen ?? 0;
     pass.draw(shot,target,deep);
     if (upstairsPrints[shot.room]) printed.draw(shot);
-    if (target) finish.end({scale:shot.zoom,lift:shot.lift,eye:shot.camera,time:shot.time,pools:false,polish:sheen,floor:0,deep:deep && sheen>0,sea:false});
+    if (target) finish.end({scale:shot.zoom,lift:shot.lift,eye:shot.camera,time:shot.time,pools:false,polish:sheen,floor:0,deep:deep && sheen>0,sea:false,...pass.halved?.(shot)});
   }
   function drawScene(room, shot, target, auto) {
     if (room===6) drawTank(shot,target,auto);
@@ -1652,7 +1571,8 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
     // The gallery upstairs is a part of the hall, seen from higher up.
     const above=place===10, room=above ? -1 : place;
     const auto=quality.value==="auto", [w,h]=sizeBuffer(room,auto,moving || swimming,elapsed);
-    const shot=Object.assign(compose(x,y,angle,room,time,look,w,h,height),{ above }), { frame,lift,zoom }=shot, main=room<0 ? -1 : 0, deep=!auto || budget.deep;
+    const shot=Object.assign(compose(x,y,angle,room,time,look,w,h,height),{ above, still:draw.still }), { frame,lift,zoom }=shot, main=room<0 ? -1 : 0, deep=!auto || budget.deep;
+    draw.shot=shot;
     draw.view={x,y,angle,sx:zoom[0],sy:zoom[1],time,lift,eye:height};
     if (room===9) return drawWaves(shot,finish.begin(w,h,!auto || budget.effects));
     if (passes[room]) return drawChamber(shot,finish.begin(w,h,!auto || budget.effects),deep);
@@ -1704,6 +1624,7 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
   draw.printed = printed;
   draw.furnish = (place,pass) => passes[place] ??= pass(gl);
   draw.hoist = hoist;
+  draw.sky = sky;
   // Out of sight, hold only the meshes, shaders and small textures that make coming back
   // instant; every buffer the size of the screen goes back to the device.
   draw.rest = () => {
@@ -1725,7 +1646,7 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
 
 // Tiling stone: R and G are smooth waves for water and leaves, B a fine speckle and A veins,
 // ridges of warped noise that swell, thin out and break as they do in marble.
-function stone() {
+export function stone() {
   const n=256, pattern=new Uint8Array(n*n*4);
   let seed=1741;
   const random=()=>(seed=seed*16807%2147483647)/2147483647;
@@ -2007,13 +1928,14 @@ export function bufferSize(cw,ch,factor) {
 }
 // How much a floor mirrors when seen at a glancing angle: the rotunda first, then each space in order.
 const polish=[.62,.55,.5,.6,.16,.5,.62,.6,.10,.58,0,.62];
-// The rooms that open off the gallery upstairs, and the lower level. Each comes from files of its own, fetched the first time it is gone to,
+// The rooms that open off the gallery upstairs, the lower level, and the court before the museum. Each comes from files of its own, fetched the first time it is gone to,
 // and gives a visitor all that the walk needs to know of it: title, stop (where one arrives), buttons, path, seats, enter(),
-// tap() and reshaped(). Its picture is a pass that it gives to draw.furnish().
+// tap() and reshaped(), and where they apply start, way, ground(), pace and moved(). Its picture is a pass that it gives to draw.furnish().
 const chambers={
   11:async (...given) => (await import("./starroom.js")).starroom(...given),
   12:async (...given) => (await import("./mirrorroom.js")).mirrorroom(...given),
-  13:async (...given) => (await import("./lowerroom.js")).lowerroom(...given)
+  13:async (...given) => (await import("./lowerroom.js")).lowerroom(...given),
+  [entrance]:async (...given) => (await import("./forecourt.js")).forecourt(...given)
 };
 
 export async function createWalk(dialog, tiles, update, unavailable, portrait, signal, models) {
@@ -2483,7 +2405,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   };
   // A tap on a seat walks over and sits down on it.
   function takeSeat(px,py,rect) {
-    // The lower level has nowhere to sit.
+    // The lower level and the court have nowhere to sit.
     if (seat || !seating[room]) return false;
     const { by, on, tops } = seating[room], spot = tops.map(z => level(px,py,rect,ground+z)).find(at => at && at.z<16 && on(at.x,at.y));
     if (!spot) return false;
@@ -2525,7 +2447,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   // Whether a point on the picture lies in the doorway back to the hall.
   function onDoor(px,py,rect) {
-    if (room < 0 || room===10 || room===13) return false;
+    if (room < 0 || room===10 || room===13 || room===entrance) return false;
     const v = draw.view, [dx,dy,dz] = toward(px,py,rect);
     if (!throughDoor(room,v.x,v.y,dx,dy,dz,v.eye)) return false;
     // In the wave room a wall, a pier or the computer can stand in front of the door.
@@ -2566,14 +2488,26 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     const tooLate = new Promise((_,fail) => { late = setTimeout(() => fail(Error("The rooms by the lift did not come in time")),30000); });
     return Promise.race([furnished(destination),tooLate]).finally(() => clearTimeout(late));
   }
+  // The rooms whose sky failed the last time it was asked for. A visitor there is told, and how to ask again.
+  const starless = new Set();
+  function noStars() {
+    if (active && starless.has(room)) dialog.querySelector(".caption").textContent = "The night sky did not load. Check the connection, then leave and come back to try again.";
+  }
   async function furnished(destination) {
+    // The room does not wait long for its sky, and opens without one that will not come.
+    if (nightOver(destination)!==undefined) await Promise.race([draw.sky.prepare(nightOver(destination)).then(() => { starless.delete(destination); if (active && room===destination && paused) paint(); },error => {
+      if (life.signal.aborted) return;
+      console.warn("The night sky did not load",error);
+      starless.add(destination);
+      noStars();
+    }),new Promise(done => setTimeout(done,6000))]);
     if (destination>=10 && destination<13 && !upper) await shared("gallery",async () => {
       const made = await import("./upper.js");
       if (!life.signal.aborted) { draw.raise(made); upper = made; }
     });
     if (chambers[destination] && !opened[destination]) await shared(destination,async () => {
       const made = await chambers[destination](draw,{ time:() => time, still:() => paused, here:() => active && room===destination, sing, paint:() => { if (paused) paint(); else start(); },
-        lookUp(to) { if (paused) tilt(to); else aim = to; }, horizon, space, go, ride:() => takeLift(),
+        lookUp(to) { if (paused) tilt(to); else aim = to; }, horizon, space, go, ride:() => takeLift(), walking:() => !!goal, leave:() => dialog.dispatchEvent(new CustomEvent("leave")), walk:(stops,arrived,face) => walkBy(stops,arrived,{ face:nearer(face), led:true }),
         rename(button,words) { ({ play, feed, sail, identify })[button].textContent = words; },
         say(name,note,story) {
           label(opened[destination].title,name,note);
@@ -2821,7 +2755,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     }
     const exhibit = room < 0 && exhibitAt(px,py,rect);
     if (exhibit) approach(exhibit);
-    else tapFloor(px,py,rect);
+    else if (!tapSky(px,py,rect)) tapFloor(px,py,rect);
   }
   // The plant nearest the middle of the view that has not been named yet.
   function nextPlant() {
@@ -2930,6 +2864,61 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (isAhead(lift.x,lift.y,2.5,.9)) target = "lift";
     return target;
   }
+  // --- The night sky ---
+  // Looking up in a room that is open to it brings out the figures of the constellations. The one in the middle of the view is
+  // named on the placard once the view has come to rest there. The words are the room's own again after that.
+  let sighted = -1, spoken = -1, named_at, waiting;
+  // The lens as it is about to be, which may not have been drawn yet.
+  const now = () => ({ ...draw.shot, lift:draw.shot.lift+look-draw.shot.look, camera:[x,y,Math.sin(angle),Math.cos(angle),draw.shot.camera[4]] });
+  function stargaze() {
+    // Somebody who has just come in looks ahead, whatever they were looking at in the room before.
+    if (!openAir(room) || !draw.shot || draw.shot.room!==room) { hush(); draw.sky.look(-1,0); return; }
+    const up = Math.max(0,Math.min(1,(-look-.12)/.45));
+    // On the way up to one that was tapped, it keeps its name.
+    if (up<.5 && !(named_at && aim!==null)) { hush(); draw.sky.look(-1,up); return; }
+    const k = named_at && Math.hypot(look-named_at[0],angle-named_at[1])<.12 ? spoken : draw.sky.nearest(room,now(),0,.12);
+    draw.sky.look(k,up);
+    if (k===sighted) return;
+    sighted = k;
+    clearTimeout(waiting);
+    // Seen while the clock stands still, the figures come out in one step.
+    waiting = setTimeout(() => {
+      if (!active || sighted!==k || !openAir(room)) return;
+      tellOf(k);
+      if (paused) paint();
+    },450);
+  }
+  function tellOf(k) {
+    const figure = draw.sky.figures?.[k];
+    if (!figure || k===spoken) return;
+    spoken = k;
+    label("The night sky",figure.name,figure.means+(figure.star ? ". Its brightest star is "+figure.star+"." : ".")+" Seen from "+places[room].from+".");
+  }
+  function hush() {
+    clearTimeout(waiting);
+    named_at = undefined;
+    sighted = -1;
+    if (spoken<0) return;
+    spoken = -1;
+    if (placard[0].textContent!=="The night sky" || !sign) return;
+    placard.forEach((part,i) => { part.textContent = sign[i]; });
+    asked = undefined;
+  }
+  // A tap on the open sky names the constellation nearest to it.
+  function tapSky(px, py, rect) {
+    if (!openAir(room) || !draw.shot) return false;
+    const [,,up] = toward(px,py,rect);
+    if (up<.06) return false;
+    const k = draw.sky.nearest(room,now(),2*px/rect.width-1,1-2*py/rect.height,.24);
+    if (k<0) return false;
+    const to = Math.min(look,-.45);
+    if (paused) tilt(to); else aim = to;
+    named_at = [to,angle];
+    sighted = k;
+    tellOf(k);
+    if (paused) paint(); else start();
+    return true;
+  }
   // The gallery and the lower level are reached by the lift, not through a door.
   const byRide = () => room===10 || room===13;
   function takeTheLift() {
@@ -2963,7 +2952,13 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   function paint(dt=0,failed=retire) {
     if (!active) return;
     cancelAnimationFrame(failing);
+    // Out of doors the ground rises, and what is there may answer to where the visitor has got to.
+    if (opened[room]?.ground) ground = opened[room].ground(x,y);
+    opened[room]?.moved?.(x,y);
+    if (!active) return;
     paintedHands = hasClock(room) && clockHands();
+    draw.still = paused || calm.matches;
+    stargaze();
     try {
       picture(dt);
     } catch (error) {
@@ -3048,8 +3043,10 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     tilt(calm.matches ? aim : look+(aim-look)*(1-Math.exp(-dt/.24)));
     if (Math.abs(aim-look) < .004) { tilt(aim); aim = null; }
   }
+  // How fast one walks here, as a share of the pace indoors.
+  const pace = () => opened[room]?.pace ?? 1;
   function stride(dt, { forward, right }) {
-    const steps = Math.max(1,Math.ceil(dt/.04)), length = 2.7/steps * Math.min(1,dt/(Math.hypot(forward,right)||1));
+    const steps = Math.max(1,Math.ceil(dt/.04)), length = 2.7*pace()/steps * Math.min(1,dt/(Math.hypot(forward,right)||1));
     const dx = length*(forward*Math.sin(angle)+right*Math.cos(angle));
     const dy = length*(forward*Math.cos(angle)-right*Math.sin(angle));
     for (let i=0; i<steps; i++) {
@@ -3125,7 +3122,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (goal.face !== undefined) angle += (goal.face-angle)*(1-Math.exp(-dt/(goal.slow ?? .28)));
     // Down onto a seat, or up from it, in step with the way there.
     if (goal.between) eyes = goal.eye+(goal.low-goal.eye)*(goal.from ? Math.min(1,left/goal.from) : 0);
-    goal.speed = Math.min((goal.speed ?? 0)+dt*(goal.between ? 3 : 7),goal.between ? 1.3 : 2.7,goal.passing ? 2.7 : .25+left*2.6);
+    goal.speed = Math.min((goal.speed ?? 0)+dt*(goal.between ? 3 : 7),goal.between ? 1.3 : 2.7*pace(),goal.passing ? 2.7*pace() : .25+left*2.6);
     const go = Math.min(left,goal.speed*dt);
     goal.stuck = advance(go,left) < go*.3 ? goal.stuck+dt : 0;
     if (goal.face !== undefined && Math.abs(goal.face-angle) >= .004) return;
@@ -3294,6 +3291,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     cancelAnimationFrame(failing);
     clear();
     life.abort();
+    draw.sky.close();
     resized.disconnect();
     locator.remove();
     card.remove();
@@ -3340,6 +3338,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   return {
     dispose, prepare, takeLift, labels,
     diagram:() => opened[room]?.diagram?.(),
+    goInside:() => opened[room]?.goInside?.(),
     // Back out of a room upstairs, on to the gallery in front of its door.
     backUpstairs() {
       const { turn, stand } = upper.portals.find(portal => portal.room===room);
@@ -3383,7 +3382,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       if (room >= 0) {
         x = angle = 0;
         // With motion on, the visitor walks in from the door.
-        y = calm.matches ? stop : -5.8;
+        y = calm.matches ? stop : opened[room]?.start ?? -5.8;
       }
       tilt(0);
       gaze.hidden = false;
@@ -3391,6 +3390,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       syncMotion();
       canvas.hidden = false;
       opened[room]?.enter(paused);
+      noStars();
       if (byRide()) takeTheLift();
       paint();
       // The room comes up out of the dark, like eyes adjusting at the door.

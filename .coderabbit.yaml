@@ -28,6 +28,7 @@ reviews:
     - "!assets/og/**"
     - "!assets/fonts/**"
     - "!assets/emergence/atlas/**"
+    - "!assets/emergence/firmament/**"
     - "!partials/covers/*.svg"
     - "!**/*.pdf"
     - "!**/*.png"
