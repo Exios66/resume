@@ -8,6 +8,9 @@ const tau = PI*2, sides = [-1,1];
 
 // The rooms that have it.
 export const built = new Set([3]);
+// Where a visitor can stand in it: this far to either side of the middle, and south to the lit doors. They arrive at start.
+export const passage = { half:.62, start:-8.5, end:-8.55, mouth:-5.86 };
+export const inPassage = (room, x, y) => built.has(room) && abs(x)<passage.half && y>passage.end && y<=passage.mouth;
 
 // Heights over the floor of a room, whose own seams end 13 mm up: a bed that shows as the joints, what is laid on it, and bronze.
 export const level = { bed:.014, stone:.015, metal:.016, words:.0165 };

@@ -98,3 +98,24 @@ test("the pattern fills its frame and stays inside it, and no seam of the pier s
 test("the room's directions say what the floor at the door shows", async () => {
   assert.match((await load("rooms")).routes[3],/floor at the door.*crest.*twice/);
 });
+
+test("the passage can be walked from the lit doors to the pier, and nobody can step into its stone", async () => {
+  const { roomPath } = await load("rooms"), { passage } = await load("threshold");
+  assert.ok(roomPath(3,0,passage.start));
+  for (let y=passage.start;y<-4.4;y+=.05) for (const x of [-.6,0,.6]) assert.ok(roomPath(3,x,y),x+", "+y.toFixed(2));
+  for (const [x,y] of [[.7,-7],[-.7,-6],[0,-8.6],[1.2,-5.9]]) assert.ok(!roomPath(3,x,y),x+", "+y);
+  for (const room of [0,1,2,4,5]) assert.ok(!roomPath(room,0,-7),"room "+room+" has no passage yet");
+  // Shoulders keep clear of the jambs all the way in.
+  const { door } = await load("landmarks");
+  assert.ok(passage.half+.25 < door.half-.14);
+});
+
+test("from inside the passage the way back to the hall is the lit doors, and from the pier it is the whole opening", async () => {
+  const { throughDoor } = await load("landmarks");
+  for (const y of [-4.4,-6.9,-7.05,-7.5,-8.5]) {
+    assert.ok(throughDoor(3,0,y,0,-1,0),"looking south from y="+y);
+    assert.ok(!throughDoor(3,0,y,0,1,0),"looking north from y="+y);
+  }
+  // From half a metre a line to the jamb beside the doors misses them, and so does one to the floor.
+  assert.ok(!throughDoor(3,0,-8.5,1,-.45,0) && !throughDoor(3,0,-8.5,0,-1,-4));
+});
