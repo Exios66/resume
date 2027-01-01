@@ -249,3 +249,21 @@ test("a path keeps its shape when it is laid with fewer points", async () => {
   assert.ok(few.length < 80 && few.length > 20,few.length);
   for (const [x,y] of path) assert.ok(few.slice(1).some(([u,v],i) => { const [a,b] = few[i], dx = u-a, dy = v-b, t = max(0,min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy))); return hypot(a+t*dx-x,b+t*dy-y) < .0031; }));
 });
+test("the small plan shows the whole passage of every doorway, over the ground of the room's own plan", async () => {
+  const { compass } = await load("compass"), { passage } = await load("threshold"), { built:rooms } = await load("threshold");
+  const fills = [], sheet = new Proxy({ fillRect(...at) { fills.push({ at, tone:this.fillStyle }); } },{ get:(own, k) => own[k] ?? (() => ({ width:10 })), set:(own, k, v) => { own[k] = v; return true; } });
+  const element = () => ({ setAttribute() {}, append() {}, remove() {}, getClientRects:() => [], getContext:() => sheet, classList:{ add() {}, toggle() {} } }), was = globalThis.document;
+  globalThis.document = { createElement:element };
+  try {
+    const plan = compass({ append() {}, querySelector:() => ({ hidden:true }) },() => []);
+    for (const room of rooms) {
+      fills.length = 0; plan.draw(room,0,0,0,0);
+      // The passage is the one strip as wide and as long as that, whatever the plan's scale. Nothing may be drawn on it after.
+      const shape = (passage.mouth-passage.end+.1)/(2*passage.half), k = fills.findLastIndex(({ at:[,,w,h] }) => abs(h/w-shape) < .02);
+      assert.ok(k >= 0,"room "+room+" has no passage on its plan");
+      const [x,y,w,h] = fills[k].at;
+      assert.ok(x > 0 && y > 0 && x+w < 320 && y+h < 320,"room "+room+": off the paper");
+      for (const { at:[a,b,c,d] } of fills.slice(k+1)) assert.ok(a >= x+w-.01 || a+c <= x+.01 || b >= y+h-.01 || b+d <= y+2,"room "+room+": something lies over the passage");
+    }
+  } finally { globalThis.document = was; }
+});

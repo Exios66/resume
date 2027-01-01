@@ -9212,7 +9212,7 @@ def test_the_small_plan_follows_a_visitor_into_the_doorway(site, space, words):
         page.keyboard.press("ArrowLeft")
         page.wait_for_timeout(400)
         said = dialog.locator(".compass").get_attribute("aria-description")
-        assert "in the doorway" in said and "-" not in said.split(" m ")[0], said
+        assert "in the doorway" in said and not re.search(r"-\d", said), said
         assert words in said, said
         for way in ("north", "south"):
             if way == "south":
@@ -9223,23 +9223,23 @@ def test_the_small_plan_follows_a_visitor_into_the_doorway(site, space, words):
             marked = page.evaluate("""() => { const c = document.querySelector('.compass canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, rows = new Set();
               for (let i = 0; i < d.length; i += 4) if (d[i] === 255 && d[i+1] === 241 && d[i+2] === 189) rows.add(Math.floor(i/4/c.width)); return [Math.min(...rows), Math.max(...rows), c.height]; }""")
             assert marked[0] > 0 and marked[1] < marked[2] - 2 and marked[1] > marked[0] + 8, (way, marked)
-        # Between the visitor and the room the whole passage is drawn, over whatever ground the room's plan has.
-        zoom = {7: 8.4, 8: 16}.get(space, 18)
-        drawn = page.evaluate("""zoom => { const c = document.querySelector('.compass canvas'), g = c.getContext('2d'), y = pose()[1], seen = new Set();
-          const mark = [...Array(c.height).keys()].filter(row => { const d = g.getImageData(0, row, c.width, 1).data; for (let i = 0; i < d.length; i += 4) if (d[i] === 255 && d[i+1] === 241 && d[i+2] === 189) return true; });
-          const mouth = (mark[0]+mark.at(-1))/2-(-5.86-y)*zoom; for (let row = Math.round(mouth)+1; row < mark[0]-8; row++) seen.add(g.getImageData(c.width/2, row, 1, 1).data.join()); return [...seen]; }""", zoom)
-        assert drawn == ["187,208,206,255"], drawn
     finally:
         page.close()
 
 
-def test_the_museums_camera_waits_for_a_rooms_night(tmp_path):
+def test_the_museums_camera_waits_for_a_rooms_night(site, tmp_path):
     """A photograph of the sky over Twin orbits has its stars, which are fetched after the room itself."""
     subprocess.run(["node", str(ROOT / "scripts/hillclimb/museum-views.cjs"), "--size", "480x300", "--quality", "auto", "--out", str(tmp_path), "sky:0,0,0,0,-.5"],
                    check=True, cwd=ROOT, timeout=120)
-    with Image.open(tmp_path / "sky.png") as picture:
-        light = picture.convert("L").crop((0, 0, 480, 60)).tobytes()
-    assert sum(v > 60 for v in light) > 3000, sum(v > 60 for v in light)
+    page = site[0].new_page()
+    try:
+        bright = page.evaluate("""async png => { const c = document.createElement('canvas'), g = c.getContext('2d'), p = new Image(); p.src = 'data:image/png;base64,'+png; await p.decode();
+          c.width = p.width; c.height = p.height; g.drawImage(p, 0, 0); const d = g.getImageData(0, 0, 480, 60).data; let n = 0;
+          for (let i = 0; i < d.length; i += 4) if (d[i]+d[i+1]+d[i+2] > 180) n++; return n; }""", base64.b64encode((tmp_path / "sky.png").read_bytes()).decode())
+    finally:
+        page.close()
+    # Without the stars and the Milky Way there are under a thousand.
+    assert bright > 3000, bright
 
 
 _SPOT = """([u, v, w]) => { const c = document.querySelector('.walk-view').getBoundingClientRect(), [x, y, h] = pose(), sin = Math.sin(h), cos = Math.cos(h);
