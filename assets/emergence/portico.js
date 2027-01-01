@@ -189,7 +189,7 @@ function window_({ corner, index, net }, x, y, z, turn, half, spring, frame = .2
   // The frame, from the glass out to the wall.
   const lines = [[0,.03],[0,.16],[frame*.35,.22],[frame*.62,.17],[frame,.17],[frame,0]].map(([wide,out]) => ({ points:line(wide), out }));
   for (let j=0;j<lines.length-1;j++) {
-    const [a,b] = [lines[j],lines[j+1]], rise = b.out-a.out, wide = [frame*0,frame*.35,frame*.27,frame*.38,0][j], l = hypot(rise,wide) || 1;
+    const [a,b] = [lines[j],lines[j+1]], rise = b.out-a.out, wide = [0,frame*.35,frame*.27,frame*.38,0][j], l = hypot(rise,wide) || 1;
     net([a,b].map(({ points, out }) => points.map(([p,h]) => at(p,h,out))),stone,(_,i) => {
       const c = i===0 || i===1 ? [-1,0] : i>=n+1 ? [1,0] : [cos(PI-(i-1)*PI/n),sin(PI-(i-1)*PI/n)], side = -rise/l, face = wide/l || 0;
       return [u[0]*c[0]*side*-1+o[0]*face,u[1]*c[0]*side*-1+o[1]*face,c[1]*side*-1];
@@ -224,8 +224,9 @@ export function butterfly(count = 1900) {
   return out;
 }
 
+const ceiling = 10.7, high = 2.0, eaves = ceiling+high, half = 9.45, front = 3.72;
 function portico(kit) {
-  const { slab, block, carried, bar, ball, turned, net, hoop } = kit, ceiling = 10.7, high = 2.0, eaves = ceiling+high, half = 9.45, front = 3.72, wall = door.y;
+  const { slab, block, carried, net } = kit, wall = door.y;
   for (const [x,y] of columns) column(kit,x,y,podium,.50,ceiling-podium,1);
   // Flat columns answer them on the wall behind.
   for (const x of [-8.75,-3.95,3.95,8.75]) {
@@ -243,7 +244,12 @@ function portico(kit) {
   dentils(kit,-half-.1,half+.1,front-.14,eaves-.60);
   // The name, along the frieze.
   slab([-8.4,front-.035,ceiling+high*.35],[16.8,0,0],[0,0,high*.30],[0,-1,0],letters,.7);
-  // The gable. Its face is set back, and a cornice climbs both sides of it.
+  gable(kit);
+  lanterns(kit);
+}
+
+function gable({ bar, ball, turned, net, hoop }) {
+  // Its face is set back, and a cornice climbs both sides of it.
   const rise = 3.55, wide = half+.80, tympan = front+.12, slope = atan2(rise,wide), n = 14;
   net(Array.from({ length:6 },(_,j) => Array.from({ length:2*n+1 },(_,i) => { const t = i/n-1, top = rise*(1-abs(t))*.93; return [t*wide*.97,tympan,eaves+.02+top*j/5]; })),lapis,() => [0,-1,0]);
   for (const s of [-1,1]) {
@@ -269,7 +275,10 @@ function portico(kit) {
   for (const s of [-1,1]) {
     turned(s*wide*.985,front-.1,[[.34,eaves+.42],[.34,eaves+.60],[.20,eaves+.66],[.16,eaves+.80],[.34,eaves+1.02],[.40,eaves+1.24],[.26,eaves+1.40],[.10,eaves+1.50],[0,eaves+1.72]],12,gilt);
   }
-  // Its lanterns.
+}
+
+// The lanterns that hang in the portico.
+function lanterns({ bar, turned }) {
   for (const x of [-6.35,-2.72,2.72,6.35]) {
     bar([[x,7.0,ceiling+.7],[x,7.0,8.95]],.022,5,bronze);
     turned(x,7.0,[[0,8.95],[.20,8.86],[.30,8.70],[.05,8.68]].reverse(),8,bronze);
@@ -290,7 +299,7 @@ function doorway(kit) {
     // Scrolled brackets hold the cornice over it.
     bar(Array.from({ length:16 },(_,i) => { const t = i/15; return [s*(w+.62),y-.10-.34*(1-t)**.7-.05*sin(t*9),top+.95-1.15*t]; }),t => .13-.06*t,6,stone);
     window_(kit,s*6.35,y,podium+1.35,PI,.82,2.75,.26);
-    window_(kit,s*2.0*0+s*6.35,y,podium+6.0,PI,.62,.62,.2,false);
+    window_(kit,s*6.35,y,podium+6.0,PI,.62,.62,.2,false);
   }
   slab([-w,y,top],[2*w,0,0],[0,0,wallTop+.75-top],[0,-1,0],ashlar,.42);
   slab([-w,y,top],[2*w,0,0],[0,door.deep,0],[0,0,-1],stone,.45);
@@ -326,13 +335,21 @@ function doorway(kit) {
 }
 
 function court_(kit) {
-  const { slab, block, turned, bar, ball, hoop, carried, net } = kit, { inner, outer, south, north, coping, high } = pools;
+  paved(kit); grounds(kit); planting(kit); posted(kit); stairs(kit);
+}
+
+function paved({ slab }) {
+  const { inner, outer, south, north, coping } = pools;
   // The court's floor, in finer pieces where the lamps' light falls.
   const xs = [-46,-38,-30,-24,-19,-15.4,-12,-outer-coping,-inner+coping,inner-coping,outer+coping,12,15.4,19,24,30,38,46], ys = [-50,-44,-38,-34,-30,south-coping,north+coping,steps.foot];
   for (let i=0;i<xs.length-1;i++) for (let j=0;j<ys.length-1;j++) {
     const under = j===5 && (i===7 || i===9), far = max(abs(xs[i]),abs(xs[i+1])) > 16, m = max(abs(xs[i]),abs(xs[i+1])) > 12.1 && j>2 ? lawn : paving;
     if (!under) slab([xs[i],ys[j],0],[xs[i+1]-xs[i],0,0],[0,ys[j+1]-ys[j],0],[0,0,1],m,far ? 3 : .62);
   }
+}
+
+function grounds({ slab, block, turned, carried }) {
+  const { inner, outer, south, north, coping, high } = pools;
   for (const s of [-1,1]) {
     slab([s<0 ? -46 : 12,steps.foot,0],[34,0,0],[0,14,0],[0,0,1],lawn,1.8);
     slab([s<0 ? -12 : 10.05,steps.foot,0],[1.95,0,0],[0,14,0],[0,0,1],lawn,.8);
@@ -345,13 +362,19 @@ function court_(kit) {
     // A clipped hedge beside it.
     block([s<0 ? -12.0 : 11.2,south-1.4,0],[s<0 ? -11.2 : 12.0,north+.6,.86],leaf,.5);
   }
+}
+
+function planting({ turned, net }) {
   for (const [x,y] of trees) {
     turned(x,y,[[.13,0],[.12,.7]],7,bronze);
     const h = 6.6+.9*sin(x*3.1+y*1.7), n = 16, m = 26, wide = t => 1.02*sin(PI*min(1,t*1.02+.035)**.60)**.82;
     net(Array.from({ length:n+1 },(_,j) => Array.from({ length:m },(_,i) => { const t = j/n, a = i*tau/m, r = wide(t)*(1+.055*sin(5*a+j*1.3+x)+.045*sin(9*a-j*2.1+y)); return [x+r*sin(a),y+r*cos(a),.42+h*t]; })),leaf,(j,i) => { const a = i*tau/m, u = j/n > .8 ? .5 : j<2 ? -.5 : .12; return [sin(a)*sqrt(1-u*u),cos(a)*sqrt(1-u*u),u]; },true);
     turned(x,y,[[.62,0],[.70,.10],[.70,.16],[.55,.18]],14,stone);
   }
-  // Lamp posts of three globes.
+}
+
+// Lamp posts of three globes.
+function posted({ block, turned, bar, ball }) {
   for (const [x,y] of posts) {
     block([x-.30,y-.30,0],[x+.30,y+.30,.30],stone,.4);
     turned(x,y,[[.24,.30],[.24,.38],[.15,.46],[.11,.80],[.13,.86],[.075,.98],[.06,3.0],[.09,3.05],[.05,3.12]],10,bronze);
@@ -363,7 +386,10 @@ function court_(kit) {
       turned(x+u,y,[[.07,h+.19],[.05,h+.24],[0,h+.36]],6,gilt);
     }
   }
-  // The steps, between walls that carry a sphere of rings and an urn of fire.
+}
+
+// The steps, between walls that carry a sphere of rings and an urn of fire.
+function stairs({ slab, block, turned, bar, ball, hoop }) {
   for (let k=0;k<steps.count;k++) {
     const y = steps.foot+k*steps.deep, z = k*steps.rise;
     slab([-steps.half,y,z],[2*steps.half,0,0],[0,0,steps.rise],[0,-1,0],tread,.7);
@@ -387,7 +413,7 @@ function court_(kit) {
 }
 
 function body(kit) {
-  const { slab, block, carried, turned, net, bar, ball, hoop } = kit, crown_ = drum.crown, top = 12.7, x = 12.4, wall = door.y;
+  const { slab, block, carried, turned, net, bar, hoop } = kit, top = 12.7, x = 12.4, wall = door.y;
   // The podium, and the great block behind the portico.
   slab([-steps.half,stairHead,podium],[2*steps.half,0,0],[0,wall-stairHead,0],[0,0,1],paving,.5);
   slab([-10.05,stairHead+.6,podium],[1.45,0,0],[0,wall-stairHead-.6,0],[0,0,1],paving,.6); slab([steps.half,stairHead+.6,podium],[1.45,0,0],[0,wall-stairHead-.6,0],[0,0,1],paving,.6);
@@ -411,14 +437,18 @@ function body(kit) {
     const a = (i+.5)*tau/count;
     column(kit,u+r*sin(a),v+r*cos(a),foot,.36,head-foot,0);
     const b = i*tau/count;
-    if (cos(b) < .35) window_(kit,u+(r-1.65)*sin(b)*cos(PI/72*0),v+(r-1.65)*cos(b),foot+.85,b,.60,3.05,.17,false);
+    if (cos(b) < .35) window_(kit,u+(r-1.65)*sin(b),v+(r-1.65)*cos(b),foot+.85,b,.60,3.05,.17,false);
   }
   const ring = crowned(head,1.35,.8);
   turned(u,v,[[r-.45,head],...ring.map(([o,z]) => [r+.42+o,z]),[r-1.2,head+1.42]],72,stone);
   turned(u,v,[[r-.45,head],[r-1.65,head]].reverse(),48,dark);
   for (let i=0;i<72;i++) { const a = i*tau/72; if (cos(a) > .3) continue; const q = r+.56; net([[-.10,0],[.10,0]].map(([w]) => [0,.17].map(h => [u+q*sin(a)+w*cos(a),v+q*cos(a)-w*sin(a),head+.90+h])),stone,() => [sin(a),cos(a),0]); }
-  // A balustrade, then the dome on its own low drum.
-  const deck = head+1.38;
+  dome(kit);
+}
+
+// A balustrade, then the dome on its own low drum.
+function dome({ turned, net, bar, ball, hoop }) {
+  const { x:u, y:v, r, head, crown:crown_ } = drum, deck = head+1.38;
   turned(u,v,[[r+.10,deck],[r+.10,deck+.16],[r-.14,deck+.16]],72,stone); turned(u,v,[[r-.14,deck+.80],[r+.14,deck+.80],[r+.14,deck+.96],[r-.14,deck+.96]],72,stone);
   for (let i=0;i<120;i++) { const a = i*tau/120; if (cos(a) > .35) continue; turned(u+(r-.02)*sin(a),v+(r-.02)*cos(a),[[.05,deck+.16],[.095,deck+.34],[.045,deck+.60],[.06,deck+.80]],5,stone); }
   const R = 8.9, spring = deck+1.75, rise = crown_-deck-1.75;
@@ -492,8 +522,13 @@ export function entranceModel() {
 }
 
 // The lamps that light it, for the light's own calculation: place, colour, how strong, and for a beam the way it points and how narrow.
+const warm = [1,.66,.36], amber = [1,.56,.26], pale = [1,.84,.64], cool = [.70,.86,1];
 export function lamps() {
-  const list = [], warm = [1,.66,.36], amber = [1,.56,.26], pale = [1,.84,.64], cool = [.70,.86,1], add = (at, colour, power, aim, narrow = 1) => list.push({ at, colour, power, aim:aim ?? null, narrow });
+  const list = [], add = (at, colour, power, aim, narrow = 1) => list.push({ at, colour, power, aim:aim ?? null, narrow });
+  lightFront(add); lightDome(add); lightCourt(add);
+  return list;
+}
+function lightFront(add) {
   // Between the columns and behind them, washing up the shafts and the wall.
   for (const [x,y] of columns.slice(0,8)) { add([x,y+.95,podium+.10],warm,5.4,[0,-.16,1],3); add([x,y-.92,podium+.06],pale,2.3,[0,.20,1],4); }
   for (const x of [-8.75,-6.35,-3.95,-2.5,2.5,3.95,6.35,8.75]) add([x,door.y-.95,podium+.10],amber,3.6,[0,.34,1],3);
@@ -501,6 +536,8 @@ export function lamps() {
   // Floodlights in the court light the gable and the front of the frieze.
   for (const x of [-9.4,-4.8,4.8,9.4]) add([x,-3.4,.35],pale,150,[-.18*x/9,7.2,13.6],26);
   for (const x of [-7,-3.5,0,3.5,7]) add([x,3.0,12.86],pale,2.6,[-.06*x,.5,1],3);
+}
+function lightDome(add) {
   const { x, y, r, foot, head, crown } = drum;
   for (let i=0;i<24;i++) { const a = i*tau/24; if (cos(a) > .4) continue; add([x+(r-.85)*sin(a),y+(r-.85)*cos(a),foot+.12],amber,5.2,[-.22*sin(a),-.22*cos(a),1],3); }
   for (let i=0;i<24;i++) { const a = (i+.5)*tau/24; if (cos(a) > .4) continue; add([x+(r+2.3)*sin(a),y+(r+2.3)*cos(a),18.75],pale,9,[-.42*sin(a),-.42*cos(a),1],3); }
@@ -510,6 +547,8 @@ export function lamps() {
   for (const [u,v,w,power] of [[-27,12,13,780],[27,12,13,780],[-13,3.6,14.5,360],[13,3.6,14.5,360]]) add([u,v,w],cool,power,[x-u,y-v,head+8.5-w],26);
   // The block under the drum, from behind the parapet.
   for (const u of [-9.6,-6,-2,2,6,9.6]) add([u,abs(u)>8 ? 13 : 11.6,14.5],pale,5,[0,.3,1],3);
+}
+function lightCourt(add) {
   for (const [u,v] of posts) for (const a of [-.52,0,.52]) add([u+a,v,a ? 3.42 : 3.86],pale,4.6);
   for (const s of [-1,1]) {
     add([s*9.32,2.3,podium+2.7],amber,17); add([s*9.32,steps.foot-.15,2.74],warm,5);
@@ -523,7 +562,6 @@ export function lamps() {
     for (let k=0;k<6;k++) add([s*(pools.inner+pools.outer)/2,pools.south+2.2+k*(pools.north-pools.south-4.4)/5,.34],[.62,.86,1],2.3);
   }
   for (const [u,v] of trees) { const s = Math.sign(u); add([u-s*1.75,v,.20],[.98,.86,.50],3.4,[s*.36,0,1],3); }
-  return list;
 }
 
 // The soft light round each lamp: where, how wide, and its colour.

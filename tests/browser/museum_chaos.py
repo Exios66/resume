@@ -150,17 +150,20 @@ def by_the_computer(x, y):
     return abs(along) < .98 and abs(out) < .68
 
 
+def before_the_doors(aside, y):
+    """The court south of the pools, the way between them, the steps, the portico with its columns, and the doorway."""
+    if y < -1.9:
+        return y > -43 and (aside < 11.4 if y < -25.75 else aside < 4.5 or y > -3.85 and aside < 8.1)
+    if y < 3.14:
+        return aside < 8.25
+    columns = [(u, 4.45) for u in (1.5, 3.95, 6.35, 8.75)] + [(u, 7.1) for u in (3.95, 8.75)]
+    return aside < 9.1 and all(math.dist((aside, y), column) >= .86 for column in columns) if y < 9.75 else aside < 1.22 and y < 12.8
+
+
 def walkable(space, x, y):
     """The walkable area of each space, written out independently of walk.js's inside()."""
     if space == OUTSIDE:
-        # The court south of the pools, the way between them, the steps, the portico with its columns, and the doorway.
-        aside = abs(x)
-        if y < -1.9:
-            return y > -43 and (aside < 11.4 if y < -25.75 else aside < 4.5 or y > -3.85 and aside < 8.1)
-        if y < 3.14:
-            return aside < 8.25
-        columns = [(u, 4.45) for u in (1.5, 3.95, 6.35, 8.75)] + [(u, 7.1) for u in (3.95, 8.75)]
-        return aside < 9.1 and all(math.dist((aside, y), column) >= .86 for column in columns) if y < 9.75 else aside < 1.22 and y < 12.8
+        return before_the_doors(abs(x), y)
     if space == 7:
         # The tea pavilion's front posts stand on the terrace, and a stone of the cascade juts over the shore path.
         return (any(left < x < right and south < y < north for left, right, south, north in GARDEN)

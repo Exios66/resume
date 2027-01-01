@@ -631,6 +631,26 @@ export function createGallery(dialog, models, portrait, observe) {
     if (loading?.outside) { loading.abort(); loading = null; }
     enter.disabled = flat || !!loading;
   }
+  // The picture gives way to the court itself, which starts from the same view. The focus stays where it was.
+  function becomeCourt() {
+    const held = dialog.contains(document.activeElement) && document.activeElement;
+    const copy = !reduced.matches && rooms[front] && Object.assign(document.createElement("canvas"),{ className:"carried", width:canvas.width, height:canvas.height });
+    copy?.getContext?.("2d").drawImage(canvas,0,0);
+    arrive(entrance);
+    if (copy) {
+      copy.setAttribute("aria-hidden","true");
+      canvas.after(cover = copy);
+      glide(copy,[{ opacity:1 },{ opacity:0 }],900,{ fill:"forwards" }).finished.then(() => { if (cover === copy) drop(); },() => {});
+    }
+    if (held && held !== walkButton && !held.hidden) held.focus({ preventScroll:true });
+  }
+  function noCourt(error) {
+    console.warn("Unable to open the 3D entrance",error);
+    const said = find(".caption").textContent;
+    if (walk) return;
+    unavailable(error.again && "download");
+    if (outside) find(".caption").textContent = said;
+  }
   // The court comes by itself while its picture is up. Whoever saves data, or has no 3D, keeps the picture.
   async function goOutside() {
     if (loading || flat || walkButton.disabled || navigator.connection?.saveData) return;
@@ -645,26 +665,10 @@ export function createGallery(dialog, models, portrait, observe) {
       await read();
       if (gone() || walk !== ready) return;
       loading = null;
-      const held = dialog.contains(document.activeElement) && document.activeElement;
-      const copy = !reduced.matches && rooms[front] && Object.assign(document.createElement("canvas"),{ className:"carried", width:canvas.width, height:canvas.height });
-      copy?.getContext?.("2d").drawImage(canvas,0,0);
-      arrive(entrance);
-      if (copy) {
-        // The picture gives way to the court itself, which starts from the same view.
-        copy.setAttribute("aria-hidden","true");
-        canvas.after(cover = copy);
-        glide(copy,[{ opacity:1 },{ opacity:0 }],900,{ fill:"forwards" }).finished.then(() => { if (cover === copy) drop(); },() => {});
-      }
-      if (held && held !== walkButton && !held.hidden) held.focus({ preventScroll:true });
+      becomeCourt();
       walk.enter(index,false,entrance);
     } catch (error) {
-      if (!request.signal.aborted) {
-        console.warn("Unable to open the 3D entrance",error);
-        const said = find(".caption").textContent;
-        if (walk) return;
-        unavailable(error.again && "download");
-        if (outside) find(".caption").textContent = said;
-      }
+      if (!request.signal.aborted) noCourt(error);
     } finally {
       if (loading === request) loading = null;
     }

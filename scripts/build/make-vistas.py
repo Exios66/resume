@@ -129,8 +129,8 @@ def _march(wide, high, tall, eye, near, far, steps, kind, seed, sun, dark, light
                 continue
             e = max(.004, r*.0016)
             hx, hy = _ground(x+e, y, kind, seed)-h, _ground(x, y+e, kind, seed)-h
-            l = math.sqrt(hx*hx+hy*hy+e*e)
-            nx, ny, nz = -hx/l, -hy/l, e/l
+            size = math.sqrt(hx*hx+hy*hy+e*e)
+            nx, ny, nz = -hx/size, -hy/size, e/size
             lit = max(0., nx*sun[0]+ny*sun[1]+nz*sun[2])
             rough = _fbm(x*9, y*9, 4, seed+70)
             # Snow lies where it is high and not too steep, and breaks up at its edge.

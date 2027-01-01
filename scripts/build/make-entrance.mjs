@@ -46,6 +46,16 @@ function tree({ at, index, material }) {
   return { bounds:Float32Array.from(bounds), links:Int32Array.from(links), corners, which };
 }
 const stack = new Int32Array(96);
+// How far along a line it meets the triangle whose corners start at c, or 0 where it does not.
+function meets(corners, c, ox, oy, oz, dx, dy, dz) {
+  const ax = corners[c], ay = corners[c+1], az = corners[c+2], ux = corners[c+3]-ax, uy = corners[c+4]-ay, uz = corners[c+5]-az, vx = corners[c+6]-ax, vy = corners[c+7]-ay, vz = corners[c+8]-az;
+  const px = dy*vz-dz*vy, py = dz*vx-dx*vz, pz = dx*vy-dy*vx, det = ux*px+uy*py+uz*pz;
+  if (det < 1e-10 && det > -1e-10) return 0;
+  const tx = ox-ax, ty = oy-ay, tz = oz-az, u = (tx*px+ty*py+tz*pz)/det;
+  if (u < 0 || u > 1) return 0;
+  const qx = ty*uz-tz*uy, qy = tz*ux-tx*uz, qz = tx*uy-ty*ux, v = (dx*qx+dy*qy+dz*qz)/det;
+  return v < 0 || u+v > 1 ? 0 : (vx*qx+vy*qy+vz*qz)/det;
+}
 // How far along a line the first triangle stands, up to far. any: whether the first one found will do.
 function hit({ bounds, links, corners }, ox, oy, oz, dx, dy, dz, far, any, found) {
   let top = 0, best = far, own = -1;
@@ -59,14 +69,7 @@ function hit({ bounds, links, corners }, ox, oy, oz, dx, dy, dz, far, any, found
     const l = links[2*k], r = links[2*k+1];
     if (r > 0) { stack[top++] = l; stack[top++] = r; continue; }
     for (let i=l;i<l-r;i++) {
-      const c = 9*i, ax = corners[c], ay = corners[c+1], az = corners[c+2], ux = corners[c+3]-ax, uy = corners[c+4]-ay, uz = corners[c+5]-az, vx = corners[c+6]-ax, vy = corners[c+7]-ay, vz = corners[c+8]-az;
-      const px = dy*vz-dz*vy, py = dz*vx-dx*vz, pz = dx*vy-dy*vx, det = ux*px+uy*py+uz*pz;
-      if (det < 1e-10 && det > -1e-10) continue;
-      const tx = ox-ax, ty = oy-ay, tz = oz-az, u = (tx*px+ty*py+tz*pz)/det;
-      if (u < 0 || u > 1) continue;
-      const qx = ty*uz-tz*uy, qy = tz*ux-tx*uz, qz = tx*uy-ty*ux, v = (dx*qx+dy*qy+dz*qz)/det;
-      if (v < 0 || u+v > 1) continue;
-      const t = (vx*qx+vy*qy+vz*qz)/det;
+      const t = meets(corners,9*i,ox,oy,oz,dx,dy,dz);
       if (t > .004 && t < best) { best = t; own = i; if (any) return t; }
     }
   }
