@@ -8908,6 +8908,197 @@ LIVE_ROOM = """
 """
 
 
+# The doorway between the hall and a world (assets/emergence/threshold.js), which the Tide hall has.
+@pytest.mark.parametrize("width,height", [(375, 812), (1280, 800)])
+def test_the_tide_halls_passage_is_dim_and_the_sea_beyond_it_is_bright(site, width, height):
+    """What a visitor sees first. A pixel is stone when its line of sight misses the opening at the wall's face. Hardly
+    any of the stone is burnt out, and the world past it is the brighter of the two."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": height})
+    try:
+        page.goto(base + "404.html")
+        seen = page.evaluate("""async ([width, height]) => {""" + LIVE_ROOM.replace("width:480px;height:300px", "width:${width}px;height:${height}px").replace("'<div", "`<div").replace("</div>'", "</div>`") + """
+          const { door } = await import(new URL('assets/emergence/landmarks.js', document.baseURI)), { passage } = await import(new URL('assets/emergence/threshold.js', document.baseURI));
+          draw(0, passage.start, 0, 3, 1, false, 0, false, 0);
+          const { w, h, data } = read(canvas), zoom = Math.min(w*1.24, h*1.16)/2, far = door.at(3)-passage.start;
+          const sum = { stone: [0, 0, 0], world: [0, 0, 0] };
+          for (let j = 0; j < h; j += 2) for (let i = 0; i < w; i += 2) {
+            // The same picture plane as the walk's: the horizon lies .035 of the height over the middle.
+            const u = (i+.5-w/2)*far/zoom, z = 1.8+((h/2-j-.5)-.035*h)*far/zoom, k = 4*(j*w+i);
+            const edge = z < 0 ? 1e3-z : (z < door.spring ? Math.abs(u) : Math.hypot(u, z-door.spring))-door.half;
+            if (Math.abs(edge) < .04) continue;
+            const on = sum[edge > 0 ? 'stone' : 'world'], rgb = [data[k], data[k+1], data[k+2]];
+            on[0]++; on[1] += (rgb[0]+rgb[1]+rgb[2])/3; on[2] += Math.max(...rgb) >= 250;
+          }
+          const told = ([n, light, burnt]) => ({ share: n/(w*h/4), light: light/n, burnt: burnt/n });
+          return { stone: told(sum.stone), world: told(sum.world) };
+        }""", [width, height])
+        assert seen["stone"]["share"] > .15 and seen["world"]["share"] > .25, seen
+        assert seen["stone"]["burnt"] <= .01, seen
+        assert seen["stone"]["light"] < seen["world"]["light"], seen
+        assert seen["stone"]["light"] > 25, f"the stone can be made out: {seen}"
+    finally:
+        page.close()
+
+
+def _into_the_tide_hall(browser, base, motion="no-preference", pace=1000 / 60):
+    """Opens the Tide hall on a clock that each frame moves on by as much as pace says, with every place the visitor is
+    drawn at kept in window.way as [milliseconds since the first, x, y, heading]. Gives the page and the museum."""
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion=motion)
+    page.add_init_script(_PACED.replace("1000/60", str(pace)) + ";" + _UNDRAWN + """;(() => {
+      const P = WebGL2RenderingContext.prototype, vector = P.uniform4f; let first;
+      window.way = []; window.tideHall = false;
+      P.uniform4f = function(at, ...v) { const was = window.frames3d, out = vector.call(this, at, ...v);
+        if (window.frames3d > was && document.querySelector('.rotunda')?.dataset.space === '3') { const [x, y, h] = pose(); way.push([performance.now()-(first ??= performance.now()), x, y, h]); }
+        return out; };
+    })();""")
+    dialog = _open_museum(page, base)
+    for _ in range(7):
+        if dialog.locator(".collection").inner_text() == "Tide hall":
+            break
+        dialog.get_by_role("button", name="Next exhibit").click()
+    dialog.locator(".enter-room").click()
+    expect(dialog).to_have_attribute("data-space", "3", timeout=ROOM_OPENS)
+    page.wait_for_function("way.length > 0")
+    return page, dialog
+
+
+@pytest.mark.parametrize("pace", [1000 / 60, 250])
+def test_a_visitor_arrives_inside_the_tide_halls_doorway_and_walks_out_of_it(site, pace):
+    """The first picture is from inside the passage. Within two and a half seconds of it, by the clock and not by the
+    number of frames, the visitor stands where the room begins."""
+    browser, base = site
+    page, _ = _into_the_tide_hall(browser, base, pace=pace)
+    try:
+        page.wait_for_function("way.at(-1)[2] > -4.43", timeout=30000)
+        way = page.evaluate("way")
+        assert way[0][2] == pytest.approx(-8.5, abs=.06 if pace < 100 else .6) and way[0][1] == 0, way[:3]
+        took = next(t for t, x, y, h in way if y > -4.43)
+        assert .8e3 < took <= 2.5e3 + pace, f"{took} ms"
+        assert all(a[2] <= b[2] + 1e-6 for a, b in zip(way, way[1:])), "never back"
+        assert all(abs(x) < .01 and abs(h) < .01 for _, x, _, h in way)
+    finally:
+        page.close()
+
+
+def test_a_long_first_frame_does_not_skip_the_walk_out_of_the_doorway(site):
+    """A device that takes three seconds to build the room still shows the visitor the passage."""
+    browser, base = site
+    page, _ = _into_the_tide_hall(browser, base, pace="window.way?.length && way.at(-1)[0] === 0 ? 3000 : 1000/60")
+    try:
+        page.wait_for_function("way.at(-1)[2] > -4.43", timeout=30000)
+        way = [p for p in page.evaluate("way") if p[0] > 0]
+        assert way[0][0] > 2500 and way[0][2] < -8, way[:3]
+        assert sum(y < -7 for _, _, y, _ in way) > 10
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("how", ["key", "tap", "drag"])
+def test_any_input_ends_the_walk_out_of_the_doorway(site, how):
+    """A key, a tap or a drag takes over at once, and from where it leaves the visitor they can walk either way."""
+    browser, base = site
+    page, dialog = _into_the_tide_hall(browser, base)
+    try:
+        page.wait_for_function("way.at(-1)[2] > -8.2")
+        if how == "key":
+            page.keyboard.press("ArrowLeft")
+        elif how == "drag":
+            page.mouse.move(640, 330)
+            page.mouse.down()
+            page.mouse.move(600, 330, steps=4)
+            page.wait_for_timeout(90)
+            page.mouse.up()
+        else:
+            page.mouse.click(640, 700)         # the floor a few steps ahead
+        page.wait_for_timeout(1500)
+        y = page.evaluate("way.at(-1)[2]")
+        assert y < -4.9, f"the walk went on to {y}"
+        here = page.evaluate("pose()")
+        page.keyboard.down("s")
+        page.wait_for_function("y => pose()[1] < y-.25 || pose()[1] < -8.5", arg=here[1], timeout=10000)
+        page.keyboard.up("s")
+        page.keyboard.down("w")
+        page.wait_for_function("pose()[1] > -5.5", timeout=20000)
+        page.keyboard.up("w")
+    finally:
+        page.close()
+
+
+def test_with_less_motion_a_visitor_is_at_the_tide_halls_stopping_place_at_once(site):
+    browser, base = site
+    page, _ = _into_the_tide_hall(browser, base, motion="reduce")
+    try:
+        page.wait_for_timeout(300)
+        assert {(x, round(y, 3)) for _, x, y, _ in page.evaluate("way")} == {(0, -4.4)}
+    finally:
+        page.close()
+
+
+def test_the_small_plan_follows_a_visitor_into_the_doorway(site):
+    """Its words say where they are, and its drawing keeps the visitor's mark on the paper."""
+    browser, base = site
+    page, dialog = _into_the_tide_hall(browser, base)
+    try:
+        page.wait_for_function("way.at(-1)[2] > -8.3")
+        page.keyboard.press("ArrowLeft")
+        page.wait_for_timeout(400)
+        said = dialog.locator(".compass").get_attribute("aria-description")
+        assert "in the doorway" in said and "-" not in said.split(" m ")[0], said
+        assert "twice its speed" in said, said
+        marked = page.evaluate("""() => { const c = document.querySelector('.compass canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, rows = new Set();
+          for (let i = 0; i < d.length; i += 4) if (d[i] === 255 && d[i+1] === 241 && d[i+2] === 189) rows.add(Math.floor(i/4/c.width)); return [Math.min(...rows), Math.max(...rows), c.height]; }""")
+        assert marked[0] > 0 and marked[1] < marked[2] - 2 and marked[1] > marked[0] + 8, marked
+    finally:
+        page.close()
+
+
+_SPOT = """([u, v, w]) => { const c = document.querySelector('.walk-view').getBoundingClientRect(), [x, y, h] = pose(), sin = Math.sin(h), cos = Math.cos(h);
+  const f = Math.min(c.width*1.24, c.height*1.16), dx = u-x, dy = v-y, far = dx*sin+dy*cos;
+  return [c.left+(1+(dx*cos-dy*sin)*f/c.width/far)/2*c.width, c.top+(1-((w-1.8)*f/c.height/far+.07))/2*c.height]; }"""
+
+
+@pytest.mark.parametrize("start", [(0, -4.4), (1.1, -5), (0, 3)])
+def test_leaving_the_tide_hall_goes_through_its_passage(site, start):
+    """A tap on the door walks the visitor into the passage, from the side of the pier round the shaft that stands there,
+    and the hall comes back."""
+    browser, base = site
+    page, dialog = _into_the_tide_hall(browser, base)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.wait_for_function("way.at(-1)[2] > -4.43", timeout=30000)
+        if start != (0, -4.4):
+            _walk_to(page, *start, near=.35)
+        page.keyboard.down("ArrowLeft")
+        page.wait_for_function("Math.cos(pose()[2]) < -.97", timeout=20000)
+        page.keyboard.up("ArrowLeft")
+        page.wait_for_timeout(500)
+        page.mouse.click(*page.evaluate(_SPOT, [0, -7.05, 1.4]))
+        expect(dialog).not_to_have_attribute("data-space", "3", timeout=ROOM_OPENS)
+        south = page.evaluate("Math.min(...way.slice(-60).map(p => p[2]))")
+        assert south < -8, f"the visitor turned back at {south}"
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+def test_the_lit_doors_can_be_tapped_from_inside_the_passage(site):
+    browser, base = site
+    page, dialog = _into_the_tide_hall(browser, base)
+    try:
+        page.wait_for_function("way.at(-1)[2] > -8.3")
+        page.keyboard.down("ArrowLeft")
+        page.wait_for_function("Math.cos(pose()[2]) < -.97", timeout=20000)
+        page.keyboard.up("ArrowLeft")
+        page.wait_for_timeout(500)
+        assert page.evaluate("pose()[1]") < -7.1
+        page.mouse.click(*page.evaluate(_SPOT, [0, -9.05, 1.4]))
+        expect(dialog).not_to_have_attribute("data-space", "3", timeout=ROOM_OPENS)
+    finally:
+        page.close()
+
+
 def test_the_boat_stays_dry_on_every_wave(site):
     """The wave a visitor sends is steeper than the boat can lean. The museum's own movement code says where the rail,
     the keel and the water beside them are, ten times a second through two passing groups and a minute of plain swell:

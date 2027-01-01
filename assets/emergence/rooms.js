@@ -13,7 +13,7 @@ import { lectern, lecternModel } from "./lectern.js";
 import { helm, helmModel } from "./helm.js";
 import { lift, liftModel } from "./lift.js";
 import { doorway, landmark } from "./landmarks.js";
-import { built, threshold, apron } from "./threshold.js";
+import { built, threshold, apron, inPassage } from "./threshold.js";
 import { patterns } from "./patterns.js";
 import { parting, runsOf, tracePoint } from "./exhibits.js";
 import { hallwork } from "./hallwork.js";
@@ -55,7 +55,7 @@ export const limits = [[3.34,1],[4,1],[2.76,.99],[1.46,4.12],[3,.95],[2.13,4]];
 // The helix stands in a ring of columns, x and y. The bay in front of the door is open.
 export const columns = Array.from({length:20},(_,i) => [5*Math.cos(i*Math.PI/10),5*Math.sin(i*Math.PI/10)]).filter((_,i) => i !== 15);
 // Whether a visitor can stand here in one of the six project rooms.
-export const roomPath = (room,x,y) => Math.abs(x)<limits[room][0] && y>-5.86 && y<limits[room][1] &&
+export const roomPath = (room,x,y) => inPassage(room,x,y) || Math.abs(x)<limits[room][0] && y>-5.86 && y<limits[room][1] &&
   (room !== 4 || columns.every(([a,b]) => Math.hypot(a-x,b-y)>.62)) &&
   // The computer in the corner at the end of the pier.
   (room !== 3 || Math.hypot(x-helm.x,y-helm.y)>helm.clear) &&
