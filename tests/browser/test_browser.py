@@ -8910,20 +8910,37 @@ def test_a_visitor_arrives_inside_the_tide_halls_doorway_and_walks_out_of_it(sit
         page.close()
 
 
-def test_a_long_first_frame_does_not_skip_the_walk_out_of_the_doorway(site):
-    """A device that takes three seconds to build the room still shows the visitor the passage."""
+@pytest.mark.parametrize("late", [1, 3])
+def test_a_long_early_frame_does_not_skip_the_walk_out_of_the_doorway(site, late):
+    """A device that takes three seconds over one of the room's first pictures still shows the visitor the passage."""
     browser, base = site
-    page, _ = _into_the_tide_hall(browser, base, pace="window.way?.length && way.at(-1)[0] === 0 ? 3000 : 1000/60")
+    page, _ = _into_the_tide_hall(browser, base, pace=f"window.way?.length && new Set(way.map(p => p[0])).size === {late} ? 3000 : 1000/60")
     try:
         page.wait_for_function("way.at(-1)[2] > -4.43", timeout=30000)
-        way = [p for p in page.evaluate("way") if p[0] > 0]
-        assert way[0][0] > 2500 and way[0][2] < -8, way[:3]
-        assert sum(y < -7 for _, _, y, _ in way) > 10
+        way = page.evaluate("way")
+        pairs = list(zip(way, way[1:]))
+        assert max(b[0] - a[0] for a, b in pairs) > 2500, "one frame was long"
+        assert max(b[2] - a[2] for a, b in pairs) < 1.5, max((b[2] - a[2], a, b) for a, b in pairs)
     finally:
         page.close()
 
 
-@pytest.mark.parametrize("how", ["key", "tap", "drag"])
+def test_a_visitor_who_looks_away_while_arriving_comes_back_to_the_stopping_place(site):
+    """Another window or tab ends the walk out. It leaves nobody in the dark of the passage."""
+    browser, base = site
+    page, _ = _into_the_tide_hall(browser, base)
+    try:
+        page.wait_for_function("way.at(-1)[2] > -8.2")
+        page.evaluate("window.dispatchEvent(new Event('blur'))")
+        page.wait_for_timeout(200)
+        page.evaluate("window.dispatchEvent(new Event('focus'))")
+        page.wait_for_timeout(300)
+        assert page.evaluate("pose()[1]") == pytest.approx(-4.4, abs=.01)
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("how", ["key", "tap", "sky", "drag"])
 def test_any_input_ends_the_walk_out_of_the_doorway(site, how):
     """A key, a tap or a drag takes over at once, and from where it leaves the visitor they can walk either way."""
     browser, base = site
@@ -8939,10 +8956,13 @@ def test_any_input_ends_the_walk_out_of_the_doorway(site, how):
             page.wait_for_timeout(90)
             page.mouse.up()
         else:
-            page.mouse.click(640, 700)         # the floor a few steps ahead
-        page.wait_for_timeout(1500)
-        y = page.evaluate("way.at(-1)[2]")
-        assert y < -4.9, f"the walk went on to {y}"
+            page.mouse.click(640, 200 if how == "sky" else 700)         # the moon, or the floor a few steps ahead
+        # By the page's clock, which a slow machine moves more slowly. The whole walk takes little more than two seconds.
+        rested = []
+        for _ in range(2):
+            page.wait_for_function("t => performance.now() > t+2500", arg=page.evaluate("performance.now()"), timeout=90000)
+            rested.append(page.evaluate("way.at(-1)[2]"))
+        assert rested[0] < -4.9 and abs(rested[1] - rested[0]) < .01, f"the walk went on to {rested}"
         here = page.evaluate("pose()")
         page.keyboard.down("s")
         page.wait_for_function("y => pose()[1] < y-.25 || pose()[1] < -8.5", arg=here[1], timeout=10000)
@@ -8975,9 +8995,15 @@ def test_the_small_plan_follows_a_visitor_into_the_doorway(site):
         said = dialog.locator(".compass").get_attribute("aria-description")
         assert "in the doorway" in said and "-" not in said.split(" m ")[0], said
         assert "twice its speed" in said, said
-        marked = page.evaluate("""() => { const c = document.querySelector('.compass canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, rows = new Set();
-          for (let i = 0; i < d.length; i += 4) if (d[i] === 255 && d[i+1] === 241 && d[i+2] === 189) rows.add(Math.floor(i/4/c.width)); return [Math.min(...rows), Math.max(...rows), c.height]; }""")
-        assert marked[0] > 0 and marked[1] < marked[2] - 2 and marked[1] > marked[0] + 8, marked
+        for way in ("north", "south"):
+            if way == "south":
+                page.keyboard.down("ArrowLeft")
+                page.wait_for_function("Math.cos(pose()[2]) < -.97", timeout=20000)
+                page.keyboard.up("ArrowLeft")
+                page.wait_for_timeout(600)
+            marked = page.evaluate("""() => { const c = document.querySelector('.compass canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, rows = new Set();
+              for (let i = 0; i < d.length; i += 4) if (d[i] === 255 && d[i+1] === 241 && d[i+2] === 189) rows.add(Math.floor(i/4/c.width)); return [Math.min(...rows), Math.max(...rows), c.height]; }""")
+            assert marked[0] > 0 and marked[1] < marked[2] - 2 and marked[1] > marked[0] + 8, (way, marked)
     finally:
         page.close()
 
@@ -9008,6 +9034,23 @@ def test_leaving_the_tide_hall_goes_through_its_passage(site, start):
         south = page.evaluate("Math.min(...way.slice(-60).map(p => p[2]))")
         assert south < -8, f"the visitor turned back at {south}"
         assert not errors, errors
+    finally:
+        page.close()
+
+
+def test_asking_for_less_motion_on_the_way_out_still_leaves_the_tide_hall(site):
+    browser, base = site
+    page, dialog = _into_the_tide_hall(browser, base)
+    try:
+        page.wait_for_function("way.at(-1)[2] > -4.43", timeout=30000)
+        page.keyboard.down("ArrowLeft")
+        page.wait_for_function("Math.cos(pose()[2]) < -.97", timeout=20000)
+        page.keyboard.up("ArrowLeft")
+        page.wait_for_timeout(500)
+        page.mouse.click(*page.evaluate(_SPOT, [0, -7.05, 1.4]))
+        page.wait_for_function("way.at(-1)[2] < -4.6")
+        page.emulate_media(reduced_motion="reduce")
+        expect(dialog).not_to_have_attribute("data-space", "3", timeout=ROOM_OPENS)
     finally:
         page.close()
 

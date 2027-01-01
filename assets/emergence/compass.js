@@ -26,7 +26,7 @@ const views={
     route:"Clockwise from north: "+tour.map(i=>spaces[bays[i].room][0]).join(", ")+"." },
   room:{ zoom:18, middle:0, shift:0, draw:roomPlan, route:"The exhibit is at the north end." },
   // Set lower on the paper, with the passage behind the visitor.
-  3:{ zoom:18, middle:-.9, shift:0, draw:roomPlan,
+  3:{ zoom:18, middle:-1.5, shift:0, draw:roomPlan,
     route:routes[3] },
   6:{ zoom:9.4, middle:7.8, shift:2.1, draw:tankPlan,
     route:routes[6] },

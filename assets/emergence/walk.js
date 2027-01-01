@@ -2554,7 +2554,9 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   function depart() {
     const leave = () => dialog.dispatchEvent(new CustomEvent("leave")), v = draw.view;
     if (calm.matches) return leave();
-    const face = v.angle+Math.atan2(Math.sin(Math.PI-v.angle),Math.cos(Math.PI-v.angle)), last = speed => walkTo({ x:0, y:passage.start, face, speed, arrived:leave });
+    const face = v.angle+Math.atan2(Math.sin(Math.PI-v.angle),Math.cos(Math.PI-v.angle));
+    // Somebody who asks for less motion on the way there has left.
+    const last = speed => calm.matches ? leave() : walkTo({ x:0, y:passage.start, face, speed, arrived:leave });
     if (!built.has(room)) return walkTo({ x:0, y:-5.8, face, arrived:leave });
     // To the mouth of the passage first, so that nobody walks into the shafts beside it.
     if (y > passage.mouth) walkTo({ x:0, y:-5.8, face, passing:true, arrived:last });
@@ -3108,9 +3110,9 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     last = now;
     const held = heldFor(dt), way = eased(dt,steer(held));
     gazeOn(dt,way);
-    // The way out of the doorway keeps to the clock, however few frames a device draws. The clock starts with the first
-    // picture of it, which can take long to make.
-    if (goal) follow(goal.arriving && goal.speed !== undefined ? passed : dt);
+    // The way out of the doorway keeps to the clock, down to two frames a second. The clock starts with the first picture
+    // of it; that one and those just after it can take long to make.
+    if (goal) follow(goal.arriving && goal.speed !== undefined ? Math.min(.5,passed) : dt);
     if (trip) travel(dt);
     stride(dt,way);
     const moving = living();
@@ -3180,6 +3182,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   function clear() {
     // A trip that is broken off, by another window for one, ends where it was going.
     if (trip) endRide();
+    // Whoever looks away while arriving comes back to where the walk was going, and not to the dark of the passage.
+    if (goal?.arriving) [x,y] = [goal.x,goal.y];
     // On the way into the lift they go back to where they waited for it: in the cab there is no floor to walk on.
     if (goal?.aboard) Object.assign(goal,stood);
     if (goal?.between) { goal.arrived = undefined; settle(); }
@@ -3270,7 +3274,11 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     // and a finger more than a mouse.
     const across = Math.abs(e.clientX-drag?.from[0]);
     if (drag?.id !== e.pointerId) return;
-    if (!drag.turned && !drag.tilted && across < tolerance(e)) return tapped(e);
+    if (!drag.turned && !drag.tilted && across < tolerance(e)) {
+      // Any tap ends the walk out of the doorway, one on the sky too.
+      if (goal?.arriving) goal = null;
+      return tapped(e);
+    }
     // Nearly level is meant to be level.
     if (look && Math.abs(look) < .1) aim = 0;
     // Let go mid-swing and the view coasts to a stop; held still first, it stays put.
