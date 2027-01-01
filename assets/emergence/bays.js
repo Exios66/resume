@@ -18,5 +18,7 @@ export const tour = bays.map((_,i) => i).sort((a,b) => bays[a].turn-bays[b].turn
 // The spaces reached by themselves and not through an exhibit: the aquarium, the garden and the wave room, upstairs
 // the gallery and its rooms, and the lower level.
 export const isGallery = room => room===6 || room===7 || room>=9;
+// The number of the court before the doors, where a visit begins. 13 is kept for the floor below the hall.
+export const entrance = 14;
 // The turn from one bay to another, the short way round.
 export const swing = (from,to) => Math.atan2(Math.sin(bays[to].turn-bays[from].turn),Math.cos(bays[to].turn-bays[from].turn));

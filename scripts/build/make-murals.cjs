@@ -1,130 +1,193 @@
-// Draw the six imaginary landscapes as one nearest-sampled atlas for Blender and WebGL, and a patch that lays
-// each night bare of its moon: a room has the painting on all four walls, but one moon is enough.
+#!/usr/bin/env node
+// Paint what is seen through the six bays of the museum's hall: over each room, its own sky and horizon.
+//
+//   node scripts/build/make-murals.cjs [output folder]
+//
+// Writes assets/emergence/murals.webp, three pictures across and two down in the order of the bays. They are drawn by the
+// rooms' own sky (assets/emergence/firmament.js), so run this after a change to a sky or a horizon, and make-hall.cjs after it.
+//
+// Also writes firmament/skylight.webp there: the night over the glass roofs of the hall of mirrors and the wave room, from
+// the north horizon over the top to the south one, with every star the catalogue has and the figures between them.
+"use strict";
 const fs = require("node:fs");
-const { chromium } = require(process.cwd() + "/node_modules/playwright");
+const http = require("node:http");
+const path = require("node:path");
+const { chromium } = require("playwright");
 
-function murals() {
-  const [atlas,bare] = [true,false].map(moon => paint(moon));
-  const {width,height} = atlas, [lit,dark] = [atlas,bare].map(c => c.getContext("2d").getImageData(0,0,width,height));
-  // Keep only what the moon, its rings, its glow and its path on the water had covered, and two pixels round it,
-  // where the compressed atlas still carries a trace. A few flat pixels cost far less than a second atlas.
-  const near = new Uint8Array(width*height), size = 448;
-  for (let y=0;y<height;y++) for (let x=0;x<width;x++) {
-    const i = y*width+x;
-    if (![0,1,2].some(c => Math.abs(lit.data[4*i+c]-dark.data[4*i+c])>1)) continue;
-    for (let b=-2;b<=2;b++) for (let a=-2;a<=2;a++) {
-      const u=x+a, v=y+b;
-      if (Math.floor(u/size)===Math.floor(x/size) && Math.floor(v/size)===Math.floor(y/size) && u>=0 && v>=0) near[v*width+u] = 1;
+const root = path.resolve(__dirname, "../..");
+const out = path.resolve(process.argv[2] || path.join(root, "assets/emergence"));
+const types = { ".js": "text/javascript", ".webp": "image/webp", ".json": "application/json", ".bin": "application/octet-stream" };
+const server = http.createServer((request, response) => {
+  const file = path.join(root, path.normalize(new URL(request.url, "http://localhost").pathname));
+  if (request.url === "/") return response.setHeader("Content-Type", "text/html").end("<!doctype html><title>Murals</title>");
+  if (!file.startsWith(path.join(root, "assets") + path.sep) || !fs.existsSync(file)) return response.writeHead(404).end();
+  response.setHeader("Content-Type", types[path.extname(file)] || "text/plain");
+  fs.createReadStream(file).pipe(response);
+});
+
+// Runs in the page. Each picture is drawn at twice its size and halved, which leaves the stars fine and the edges smooth.
+async function paint() {
+  const { firmament, skyPass, windows } = await import("/assets/emergence/firmament.js");
+  const { stone } = await import("/assets/emergence/walk.js");
+  const { compile } = await import("/assets/emergence/render-passes.js");
+  const { behind, size, low, horizon, rooms, pixels } = windows, double = 2 * pixels;
+  const canvas = new OffscreenCanvas(double, double), gl = canvas.getContext("webgl2", { preserveDrawingBuffer: true, alpha: false });
+  gl.activeTexture(gl.TEXTURE5);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, stone());
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.activeTexture(gl.TEXTURE0);
+  const sky = skyPass(gl), sheet = new OffscreenCanvas(3 * pixels, 2 * pixels), pen = sheet.getContext("2d");
+  pen.imageSmoothingQuality = "high";
+  // From the middle of the hall the pictures hang this far off.
+  const far = 7.58 + behind, lift = 2 * (horizon - low) / size - 1;
+  // Seen as through a glass where the horizon is far off, and over a lake where the ground would only be dark.
+  const closer = [1.1, 1.75, 1, 1, 1, 1.1], over = { 1: "water" };
+  for (const [k, room] of rooms.entries()) {
+    const zoom = [2, 2].map(v => v * closer[k] * far / size);
+    await sky.prepare(room);
+    const program = compile(gl, `#version 300 es
+    out vec2 ndc;
+    void main() { ndc=vec2(gl_VertexID==1 ? 3. : -1.,gl_VertexID==2 ? 3. : -1.); gl_Position=vec4(ndc,0.,1.); }`, `#version 300 es
+    precision highp float;
+    uniform float clockTime;
+    uniform sampler2D grains;
+    in vec2 ndc;
+    out vec4 color;
+    float hash(vec2 p) { return fract(sin(dot(p,vec2(127.1,311.7)))*43758.54); }
+    float noise(vec2 p) {
+      vec2 f=fract(p), i=floor(p);
+      f=f*f*(3.-2.*f);
+      return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1)),f.x),f.y);
+    }
+    ${firmament(room, over[room])}
+    void main() { vec3 c=heavens(normalize(vec3(ndc.x/${zoom[0].toFixed(5)},1.,(ndc.y-(${lift.toFixed(5)}))/${zoom[1].toFixed(5)}))).rgb; color=vec4(1.-exp(-c*(1.45+c*.9)),1.); }`);
+    const shot = { camera: [0, 0, 0, 1, 1.8], zoom, lift, w: double, h: double, time: 40 }, at = {};
+    for (const name of ["turned", "vista", "galaxy", "vantage", "pixel", "drifting", "clockTime", "grains"]) at[name] = gl.getUniformLocation(program, name);
+    gl.viewport(0, 0, double, double);
+    gl.disable(gl.DEPTH_TEST);
+    gl.useProgram(program);
+    gl.uniform1i(at.grains, 5);
+    gl.uniform1f(at.clockTime, shot.time);
+    sky.bind(at, room, shot);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    // The figures show a little more than from inside the room, for the hall is brighter.
+    sky.look(-1, .25, false);
+    sky.draw(room, shot, undefined, true);
+    sky.draw(room, shot, undefined, true);
+    pen.drawImage(canvas, (k % 3) * pixels, Math.floor(k / 3) * pixels, pixels, pixels);
+  }
+  const blob = await sheet.convertToBlob({ type: "image/webp", quality: .84 });
+  return new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(",")[1]);
+    reader.readAsDataURL(blob);
+  });
+}
+
+// Also in the page. The sky's glow comes from the rooms' shader; the stars and figures are set over it one by one.
+async function overhead() {
+  const { firmament, skyPass, overhead: { wide, high, aside }, unpacked, skyOver, apply } = await import("/assets/emergence/firmament.js");
+  const { stone } = await import("/assets/emergence/walk.js");
+  const { compile } = await import("/assets/emergence/render-passes.js");
+  const canvas = new OffscreenCanvas(wide, high), gl = canvas.getContext("webgl2", { preserveDrawingBuffer: true, alpha: false }), lean = aside * Math.PI / 180;
+  gl.activeTexture(gl.TEXTURE5);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, stone());
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.activeTexture(gl.TEXTURE0);
+  // Its galaxy is the full picture. What stands on the horizon is never seen from below.
+  const sky = skyPass(gl), room = "skylight";
+  await sky.whole(room);
+  const program = compile(gl, `#version 300 es
+  out vec2 ndc;
+  void main() { ndc=vec2(gl_VertexID==1 ? 3. : -1.,gl_VertexID==2 ? 3. : -1.); gl_Position=vec4(ndc,0.,1.); }`, `#version 300 es
+  precision highp float;
+  uniform float clockTime;
+  uniform sampler2D grains;
+  in vec2 ndc;
+  out vec4 color;
+  float hash(vec2 p) { return fract(sin(dot(p,vec2(127.1,311.7)))*43758.54); }
+  float noise(vec2 p) {
+    vec2 f=fract(p), i=floor(p);
+    f=f*f*(3.-2.*f);
+    return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1)),f.x),f.y);
+  }
+  ${firmament(room)}
+  void main() {
+    float a=(ndc.x*.5+.5)*3.14159265, b=ndc.y*${lean.toFixed(6)};
+    color=vec4(heavens(vec3(sin(b),cos(a)*cos(b),max(.02,sin(a)*cos(b)))).rgb,1.);
+  }`), at = {};
+  for (const name of ["turned", "vista", "galaxy", "vantage", "pixel", "drifting", "clockTime", "grains"]) at[name] = gl.getUniformLocation(program, name);
+  gl.viewport(0, 0, wide, high);
+  gl.useProgram(program);
+  gl.uniform1i(at.grains, 5);
+  sky.bind(at, room, { camera: [0, 0, 0, 1, 1.8], zoom: [2 / Math.PI, 1], w: wide, time: 0 });
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  const sheet = new OffscreenCanvas(wide, high), pen = sheet.getContext("2d");
+  pen.drawImage(canvas, 0, 0);
+  pen.globalCompositeOperation = "lighter";
+  const turned = skyOver(room), spot = v => {
+    const [x, y, z] = apply(turned, v);
+    return z > .03 && Math.abs(Math.asin(x)) < lean * 1.1 ? [Math.atan2(z, y) / Math.PI * wide, (.5 - Math.asin(x) / (2 * lean)) * high] : null;
+  };
+  const told = await (await fetch("/assets/emergence/firmament/figures.json")).json();
+  for (const file of ["faint", "stars"]) {
+    const { n, at: where, look } = unpacked(await (await fetch("/assets/emergence/firmament/" + file + ".bin")).arrayBuffer());
+    const star = k => [where[3 * k], where[3 * k + 1], where[3 * k + 2]];
+    if (file === "stars") {
+      pen.strokeStyle = "rgba(150,180,230,.20)";
+      pen.lineWidth = 1.2;
+      for (const figure of told.figures) for (const [a, b] of figure.lines) {
+        const [u, v] = [star(a), star(b)].map(spot);
+        if (!u || !v) continue;
+        // From just beyond one star to just before the next.
+        const far = Math.hypot(v[0] - u[0], v[1] - u[1]), gap = Math.min(.3, 9 / far), on = t => u.map((c, i) => c + (v[i] - c) * t);
+        pen.beginPath();
+        pen.moveTo(...on(gap));
+        pen.lineTo(...on(1 - gap));
+        pen.stroke();
+      }
+    }
+    for (let k = 0; k < n; k++) {
+      const p = spot(star(k));
+      if (!p) continue;
+      const bright = 10 ** (-.4 * (look[2 * k] - 2.2)), warm = Math.max(-.3, Math.min(1.6, look[2 * k + 1])), r = .75 + 1.15 * Math.min(1.7, bright ** .32), most = Math.min(1, .30 + bright ** .42);
+      const tone = warm < .4 ? [205 + 60 * (warm + .3), 222 + 30 * (warm + .3), 255] : [255, 246 - 36 * (warm - .4), 236 - 88 * (warm - .4)], ink = a => "rgba(" + tone.map(Math.round).join(",") + "," + a.toFixed(3) + ")";
+      const halo = pen.createRadialGradient(...p, 0, ...p, r * 3);
+      halo.addColorStop(0, ink(most));
+      halo.addColorStop(.28, ink(most * .62));
+      halo.addColorStop(.5, ink(most * .13));
+      halo.addColorStop(1, ink(0));
+      pen.fillStyle = halo;
+      pen.fillRect(p[0] - r * 3, p[1] - r * 3, r * 6, r * 6);
     }
   }
-  // The third night belongs to Between bursts, whose room paints its own open sky.
-  near.forEach((on,i) => { if (!on || i<size*width && i%width>=2*size) dark.data.fill(0,4*i,4*i+4); });
-  bare.getContext("2d").putImageData(dark,0,0);
-  return [atlas.toDataURL("image/webp",.94),bare.toDataURL("image/webp",.94)].map(url => url.split(",")[1]);
-
-  function paint(moon) {
-    const size = 448;
-    const canvas = document.createElement("canvas");
-    canvas.width = size * 3;
-    canvas.height = size * 2;
-    const p = canvas.getContext("2d");
-    let seed = 817;
-    const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-    function block(x,y,w,h,c) {
-      p.fillStyle = c;
-      p.fillRect(Math.floor(x),Math.floor(y),Math.ceil(w),Math.ceil(h));
-    }
-    const colors = [
-      ["#090f28","#2d3d89","#bd7ca7","#ffb478","#352951","#181735"],
-      ["#041c3a","#1375a1","#66c3d6","#ffd89f","#245681","#0d2e4c"],
-      ["#180f35","#633c95","#c86596","#ffc692","#512356","#240f37"],
-      ["#061930","#07566b","#34adac","#e4e9b8","#116174","#062736"],
-      ["#211335","#863a55","#e5754c","#ffd688","#743244","#2e1a38"],
-      ["#0a2031","#205369","#65a078","#ffe191","#235452","#0c262e"]
-    ];
-    for (let k=0; k<6; k++) {
-      p.setTransform(1,0,0,1,(k%3)*size,Math.floor(k/3)*size);
-      p.save();
-      p.beginPath();
-      p.rect(0,0,size,size);
-      p.clip();
-      const [night,sky,dusk,sun,ridge,shadow] = colors[k];
-      const g = p.createLinearGradient(0,0,0,320);
-      [night,sky,dusk,sun].forEach((c,i) => g.addColorStop([0,.55,.82,1][i],c));
-      block(0,0,size,size,g);
-      for (let i=0;i<950;i++) {
-        const x=random()*size, y=random()*238;
-        block(x,y,1,1,random()>.65 ? "#fff8db" : "#dae7ff88");
-        if (i%45 === 0) {
-          block(x-2,y,5,1,"#fff8db88");
-          block(x,y-3,1,7,"#fff8db88");
-        }
-      }
-      const mx = [224,282,156,245,224,184][k], my = [126,150,132,160,150,150][k];
-      const r = [48,32,37,51,61,36][k];
-      const glow=p.createRadialGradient(mx,my,r*.6,mx,my,r*2.4);
-      glow.addColorStop(0,sun+"bb");
-      glow.addColorStop(1,sun+"00");
-      if (moon) block(0,0,448,320,glow);
-      if (moon) for (let y=-r;y<=r;y++) {
-        const w=Math.sqrt(r*r-y*y);
-        block(mx-w,my+y,2*w,1,y < r*.45 ? "#fff3c6" : sun);
-        if (k===0 || k===2) {
-          const h=Math.sqrt((r-4)**2-(y+3)**2);
-          if (h>0) block(mx-h+3,my+y,h*2,1,night);
-        }
-      }
-      // Fine meridians, like an engraved celestial atlas.
-      if (moon) for (const radius of [r+8,r+11,r+26,148,152]) {
-        for (let i=0;i<1440;i++) {
-          const a=i*Math.PI/720;
-          const x=mx+radius*Math.sin(a), y=my+radius*Math.cos(a);
-          block(x,y,1,1,"#fff0c866");
-          if (i%90===0) block(x-1,y-1,3,3,"#ffe6a6");
-        }
-      }
-      for(let i=0;i<75;i++) {
-        const x=random()*size, y=172+random()*108;
-        for(let j=0;j<10;j++) block(x+random()*44-22,y+random()*8,random()*48,1+random()*2,"#ffeed333");
-      }
-      for(let layer=0;layer<3;layer++) {
-        let rough=0;
-        for(let x=0;x<size;x++) {
-          rough=rough*.88+random()*5-2.5;
-          const wave=Math.sin(x*.038+layer*9+k)+.45*Math.cos(x*.083-layer);
-          const y=270+layer*25+rough-(k===3 ? 9 : 24)*wave-Math.abs(x-224)*.17;
-          const c=[dusk,ridge,shadow][layer];
-          block(x,y,1,344-y,c);
-          if (layer===0) block(x,y,1,2+random()*6,"#ffe7cc99");
-          if (layer===1 && k%2===0 && random()>.83) {
-            const h=random()*57;
-            block(x,y-h,9,h+4,ridge);
-            block(x+4,y-h-10,1,12,ridge);
-            for(let l=0;l<h;l+=5) if(random()>.4) block(x+2,y-l,2,2,sun);
-          }
-          if (layer===2 && k%2 && random()>.8) {
-            const h=random()*42;
-            for(let l=0;l<h;l++) block(x-l*.14,y-h+l,1+l*.28,1,c);
-          }
-        }
-      }
-      block(0,328,448,120,shadow);
-      for(let i=0;i<3800;i++) {
-        const x=random()*448, y=328+random()*120;
-        block(x,y,random()*15,1,Math.abs(x-mx)<random()*49 && moon ? sun+"77" : sky+"77");
-      }
-      p.restore();
-    }
-    return canvas;
-  }
+  const blob = await sheet.convertToBlob({ type: "image/webp", quality: .86 });
+  return new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(",")[1]);
+    reader.readAsDataURL(blob);
+  });
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   try {
     const page = await browser.newPage();
-    const [atlas,bare] = await page.evaluate(murals);
-    fs.writeFileSync("assets/emergence/murals.webp",Buffer.from(atlas,"base64"));
-    fs.writeFileSync("assets/emergence/moonless.webp",Buffer.from(bare,"base64"));
-  } finally { await browser.close(); }
-})();
+    page.on("pageerror", error => { throw error; });
+    await page.goto("http://127.0.0.1:" + server.address().port + "/");
+    fs.mkdirSync(path.join(out, "firmament"), { recursive: true });
+    // Both pictures are there before the first one is replaced.
+    const painted = [];
+    for (const [name, picture] of [["murals.webp", paint], ["firmament/skylight.webp", overhead]]) painted.push([name, Buffer.from(await page.evaluate(picture), "base64")]);
+    for (const [name, bytes] of painted) {
+      fs.writeFileSync(path.join(out, name), bytes);
+      console.log(name + " " + Math.round(bytes.length / 1024) + " KB");
+    }
+  } finally {
+    await browser.close();
+    server.close();
+  }
+})().catch(error => { console.error(error); process.exit(1); });

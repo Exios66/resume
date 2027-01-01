@@ -17,7 +17,7 @@ echo "Museum architecture tests"
 node --test tests/node/architecture.test.cjs tests/node/threshold.test.cjs
 
 echo "Node tests"
-node --test tests/node/theme.test.cjs tests/node/icons.test.cjs tests/node/emergence.test.cjs tests/node/waves.test.cjs tests/node/upstairs.test.cjs tests/node/guestbook.test.cjs tests/node/preview.test.cjs
+node --test tests/node/theme.test.cjs tests/node/icons.test.cjs tests/node/emergence.test.cjs tests/node/waves.test.cjs tests/node/upstairs.test.cjs tests/node/firmament.test.cjs tests/node/guestbook.test.cjs tests/node/preview.test.cjs
 
 echo "Project versions (latest release tags on GitHub; VERSIONS_OFFLINE=1 skips with a SKIPPED line)"
 python3 scripts/build/check_versions.py
