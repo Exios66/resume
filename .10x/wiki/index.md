@@ -42,6 +42,7 @@ the source wins; fix the page and publish it ([Evidence](evidence.md)). The wiki
 - [Studies in Emergence](areas/emergence.md): the attractor artwork and the Owlcot terminal.
 - [Wave room](areas/wave-room.md): the museum's pool hall, drawn by a ray-tracing shader.
 - [The second floor](areas/second-floor.md): the lift, the gallery and the planetarium of the Neuron Atlas.
+- [The lower level and the project rooms](areas/lower-level.md): the four halls under construction, the review desk, the terminals, the panels and the Labels.
 
 ## Keeping it small
 
@@ -60,68 +61,71 @@ graph LR
   n2["Build"]
   n3["Studies in Emergence"]
   n4["Hill-climb"]
-  n5["The second floor"]
-  n6["Site"]
-  n7["Visuals"]
-  n8["Wave room"]
-  n9["Evidence"]
-  n10["History"]
-  n11["Issues"]
-  n12["Now"]
-  n13["Owner"]
-  n14["Pitfalls"]
-  n15["Projects"]
-  n16["Quality bars"]
-  n17["Reviewers"]
-  n18["Reviews"]
-  n19["Workflow"]
-  n1 --> n16
+  n5["The lower level and the project rooms"]
+  n6["The second floor"]
+  n7["Site"]
+  n8["Visuals"]
+  n9["Wave room"]
+  n10["Evidence"]
+  n11["History"]
+  n12["Issues"]
+  n13["Now"]
+  n14["Owner"]
+  n15["Pitfalls"]
+  n16["Projects"]
+  n17["Quality bars"]
+  n18["Reviewers"]
+  n19["Reviews"]
+  n20["Workflow"]
+  n1 --> n17
   n2 --> n1
   n2 --> n3
-  n2 --> n7
-  n2 --> n14
-  n2 --> n16
-  n3 --> n9
-  n3 --> n13
+  n2 --> n8
+  n2 --> n15
+  n2 --> n17
+  n3 --> n10
   n3 --> n14
-  n4 --> n16
+  n3 --> n15
+  n4 --> n17
   n5 --> n3
-  n6 --> n2
+  n5 --> n6
   n6 --> n3
-  n6 --> n4
-  n6 --> n9
-  n6 --> n15
-  n6 --> n17
-  n6 --> n19
+  n7 --> n2
+  n7 --> n3
+  n7 --> n4
+  n7 --> n10
+  n7 --> n16
   n7 --> n18
-  n8 --> n3
-  n9 --> n4
-  n9 --> n15
-  n9 --> n18
-  n11 --> n13
-  n12 --> n3
-  n12 --> n4
-  n12 --> n5
-  n12 --> n9
-  n12 --> n10
-  n12 --> n13
-  n12 --> n16
-  n12 --> n19
+  n7 --> n20
+  n8 --> n19
+  n9 --> n3
+  n10 --> n4
+  n10 --> n16
+  n10 --> n19
+  n12 --> n14
   n13 --> n3
-  n14 --> n2
-  n14 --> n13
-  n14 --> n16
+  n13 --> n4
+  n13 --> n5
+  n13 --> n10
+  n13 --> n11
+  n13 --> n14
+  n13 --> n17
+  n13 --> n20
+  n14 --> n3
   n15 --> n2
-  n15 --> n7
-  n15 --> n13
-  n16 --> n4
-  n17 --> n9
-  n18 --> n9
-  n19 --> n2
-  n19 --> n4
-  n19 --> n9
+  n15 --> n14
+  n15 --> n17
+  n16 --> n2
+  n16 --> n8
+  n16 --> n14
+  n17 --> n4
+  n18 --> n10
   n19 --> n10
-  n19 --> n11
-  n19 --> n12
+  n20 --> n2
+  n20 --> n4
+  n20 --> n10
+  n20 --> n11
+  n20 --> n12
+  n20 --> n13
 ```
 <!-- graph:end -->

@@ -2,12 +2,14 @@
 title: History
 summary: One line per shipped change or milestone, newest first. Full narrative is in .10x/archive/.
 tags: [history]
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 
 # History
 
-- #293, #296: each write-up says a point once (28 pages, 54,218 to 50,205 words), and so does the Projects page. #295: CodeAnt reads its filters.
+- #299: the museum's project rooms get pieces, a review desk to sit at, MAILROOM and MORNINGSTAR computers and a Labels button, and the lift goes
+  down to a lower level with four halls under construction.
+- #298: finer water in the Tide hall. #297: captions keep clear of photos. #294: Render's cache rules. #293, #296: each write-up says a point once (28 pages, 54,218 to 50,205 words), and so does the Projects page. #295: CodeAnt reads its filters.
 - #291: the owner's photographs on Home, About and Research, in sizes to fit each screen, and a viewer that grows a photo from its place.
 - #292: the RVL-CDIP report states each caveat once (its asides are in the appendix); the résumé spells Mailroom-ML.
 - #290: the LLM Island picture shows a moment whose text can be read. #284: a project's title and drawing carry over to its live site.
@@ -31,8 +33,7 @@ updated: 2026-12-31
 - The museum says what emergence is, gives each exhibit a line of its own and names the projects on its map.
 - Issue #262: release tags for Claims Desk MCP, AeroGlobe and AI Build-out Ledger (1.0.0) and MapReduce Reloaded (0.6.0), whose
   page now covers its Python workers and job service, pinned to `d106382`.
-- #256 brings the museum's music back promptly on a return visit.
-- #257 corrects the GPAs on the résumé, About, Research and the PDF.
+- #256 brings the museum's music back promptly on a return visit. #257 corrects the GPAs on the résumé, About, Research and the PDF.
 - #255 sped up the browser suite and fixed Wave Lab and Flight Deck visibility.
 - #252 opens the Hall of Mirrors on the museum's second floor, and gives every room one movement bar.
 - #254 shortened featured projects and improved museum touch navigation.
@@ -113,7 +114,6 @@ evidence. Long-form notes up to 19 December 2026 are in
 | 2026-11-26 | #168 | Content-truth pass against every repository; translation readiness |
 | 2026-11-25 | #144, #160–#165 | Phone charts, two-row phone header, craft keeps |
 | 2026-11-19 | run 73 | Per-project social cards: `experience_gaps` 19 → 5 |
-| 2026-11-12 | #146–#148 | Course tags, hosted RVL study, real lead captures and image loading (#119) |
-| 2026-11-11 | #138–#142, #145 | Copy, chart labels, metric guidance, responsive fixes, Research reorder |
+| 2026-11-11 to 12 | #138–#142, #145–#148 | Course tags, hosted RVL study, real lead captures and image loading (#119); copy, chart labels, metric guidance, responsive fixes, Research reorder |
 | 2026-11-10 | #129–#135 | JSON-LD, transfer budgets, three-engine setup, slash search, MapReduce recording |
 | 2026-11-10 | #116 | Motif system and covers (`experience_gaps` baseline 125) |

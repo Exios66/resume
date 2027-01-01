@@ -2,10 +2,10 @@
 title: Now
 summary: The current state of main, open pull requests, live numbers and the next steps. Rewritten, never appended.
 tags: [state]
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 
-# Now (31 December 2026)
+# Now (1 January 2027)
 
 Trust GitHub over this page for merge state: `gh pr list`, `git log origin/main`. Rewrite this page
 when the state changes; move anything that shipped to one line in [History](history.md).
@@ -18,21 +18,8 @@ files match the merged ones byte for byte, it opens at 1280 and 375 px without a
 finished on it. The museum is reached from the card at the end of About and Research, or from Home →
 Explore → **Open the Owlcot terminal** → log in → **Museum** (or type `museum`).
 
-#239 (keyboard focus, terminal, search and small polish) merged on 25 December; the 66 files that it
-and #240 changed on the live site match `main`. #241 (sitting in the aquarium, hiding the controls, the garden's bridge and
-shore, the guest book's stamp and ink) merged the same day, and GitHub Pages reported its deployment as done. #243 (the wave room, with the Morningstar terminal on its old
-computer) merged on 25 December; its files on the live site match `main`, and the room, the terminal and the hours were tried there at
-390 and 1280 px. #244 (calmer sound, and the Tide hall's computer that runs the Wave Laboratory) merged on 26 December; its 38 files on
-the live site match `main`. #245 (a quieter garden, much less hiss, lapping waves in the wave room) merged the same day after the owner
-heard it; its files match too, and the sound test passes on the live site. #246 (the aquarium's chandelier and dark frame, and the Tide hall's
-computer always on the published laboratory) merged that day as well; its 26 files on the live site match, and its tests pass there.
-#247 (three small faults a review found in #246) merged the same day. #248 (the second floor) merged on 27 December;
-its 91 files on the live site match. #249 keeps the wave room sharp on a phone. #250 improved museum image loading and landscape
-controls. #251 increased mobile navigation spacing. In #253 the planetarium gained a [Neuron Atlas comparison](areas/second-floor.md)
-with recorded continuations for the selected neuron, a random control and a baseline. #254 shortened the homepage and improved museum
-touch navigation. #252, the Hall of Mirrors ([plan](../specs/2026-12-27-hall-of-mirrors-design.md)), merged on 28 December, and its files
-on the live site match. #255 sped up browser checks and fixed Wave Lab and Flight Deck visibility. #257 corrected the GPAs: 3.56 for the
-M.S. and 3.79 for the B.S. #256 brings the museum's music back promptly on a return visit.
+#239 to #257 merged from 25 to 28 December (the wave room, calmer sound, the second floor, the Hall of Mirrors, faster browser checks, the
+corrected GPAs: 3.56 for the M.S. and 3.79 for the B.S.). Their lines are in [History](history.md).
 
 #283 (search from its icon, calm interface motion, and the museum's gentle release of its 3D view) merged on 30 December. Its files on
 the live site match, and there Chromium and WebKit empty the view about a minute after leaving with no forced context loss. The owner's
@@ -57,6 +44,10 @@ no free review left, so only CodeAnt reviewed it.
 `928b4a4a` and `4e3a98ae`. CodeRabbit had no free review left for #296; CodeAnt reviewed both. All 52 changed files on the
 live site match, and Chromium, Firefox and WebKit show the section as laid out, at 375 and 1280 px.
 
+#299 (the museum's project rooms and its lower level) merged on 1 January as `8d98f8a6`, after #294, #297 and #298. All 53 of its files on the live
+site match. Its full browser run passed (754 tests, Chromium for the 3D rooms). What it added and how it is built: [The lower level and the
+project rooms](areas/lower-level.md).
+
 ## Numbers on main
 
 | Metric | Value | Bar |
@@ -72,6 +63,11 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
+| #304 | The hall's stonework, first package of #302 | sources merge cleanly with #299; render `docs/` again |
+| #303 | Night skies and a grand entrance (room 14) | conflicts with #299 in eleven files outside `docs/` |
+| #300 | Room addresses, pictures without 3D, a calmer bar | conflicts with #299 in five; needs room 13 in Places, the addresses and the pictures, and stills baked after #303 and #304 |
+| #302 | Masterplan for the museum's architecture (design RFC) | for the owner to read |
+| #301 | Browser evidence tools | open |
 | #234 | The Mandalay Bay pages rewritten for the rebuilt game | conflicts with `main`; waits for the game's version 2.0 |
 
 `main` carries the finished Hermes film (#276, #277), merged on 30 December and live. Its flicker in the light theme measures 45.2%
@@ -88,6 +84,8 @@ or unpublished.
 
 ## Next steps
 
+- After #299: the owner pastes the new `scripts/guestbook/Code.gs` into the guest book's script, or it refuses the lower level's stamp. The 3D
+  rooms have not been tried in Firefox, Safari, on a real phone or with a screen reader.
 - After #291: a try of the photo viewer on a real phone (swipe, pinch, close). The photo files are 2048 px on the long side; larger
   originals from the photographer would show more in the viewer.
 - After #288: a try of the museum on the owner's phone (walk the hall, leave, stay two minutes), and the owner's ear on the softened

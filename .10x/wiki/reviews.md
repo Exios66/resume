@@ -2,7 +2,7 @@
 title: Reviews
 summary: One line per evidence folder on the evidence branch, what it proves, and how to open it.
 tags: [evidence, history]
-updated: 2026-12-30
+updated: 2027-01-01
 ---
 
 # Reviews
@@ -13,6 +13,9 @@ Add a line here when you publish a new folder.
 
 | Folder | Date | PR | What it proves |
 | --- | --- | --- | --- |
+| `museum-lower-level` | 01-01 | #299 | the lower level and its four sites, the hall's toolbar, and the panels in the project rooms, at 375 and 1280 px |
+| `gallery-299` | 01-01 | #299 | the Labels reader, the plaques and the pier before and after |
+| `museum-project-rooms` | 12-31 | #299 | the sorting hall, the review desk and both new computers, at 375 and 1280 px |
 | `portfolio-photos` | 12-30 | #291 | Home, About and Research before and after at 375 and 1280 px in both themes, and recordings of the photo viewer on a desktop and a phone |
 | `about-portrait` | 12-30 | #291 | the first version of the portrait and the conference photo, and the README at both widths |
 | `document-intelligence` | 12-31 | #296 | the section before and after, at both widths and themes |
