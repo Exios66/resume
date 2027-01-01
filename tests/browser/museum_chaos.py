@@ -165,7 +165,9 @@ def by_the_computer(x, y):
 def before_the_doors(aside, y):
     """The court south of the pools, the way between them, the steps, the portico with its columns, and the doorway."""
     if y < -1.9:
-        return y > -43 and (aside < 11.4 if y < -25.75 else aside < 4.5 or y > -3.85 and aside < 8.1)
+        if min(math.dist((aside, y), post) for post in ((4.55, -26.6), (4.55, -3))) < .55:
+            return False
+        return y > -43 and (aside < 11.4 if y < -25.75 else aside < 4.5 or (y > -3.85 and aside < 8.1))
     if y < 3.14:
         return aside < 8.25
     columns = [(u, 4.45) for u in (1.5, 3.95, 6.35, 8.75)] + [(u, 7.1) for u in (3.95, 8.75)]
@@ -552,10 +554,10 @@ class MuseumChaos:
         self.page.mouse.up()
         # A room still loading opens later and puts the visitor at its door. That is an entry, not a drift, so let it open first.
         try:
-            # Before the doors the court opens by itself, without a word, where there is 3D.
+            # Before the doors the court opens by itself, without a word, where there is 3D. Where it could not, it offers another try.
             self.page.wait_for_function("""() => {
                 const d = document.querySelector('.rotunda'), walk = d?.querySelector('.walk')?.textContent;
-                return walk !== 'Loading…' && !(d?.open && d.classList.contains('outside') && !d.classList.contains('walking') && walk !== 'Walk offline' && !document.querySelector('dialog.reader[open], dialog.book[open]'));
+                return walk !== 'Loading…' && !(d?.open && d.classList.contains('outside') && !d.classList.contains('walking') && walk !== 'Walk offline' && !d.querySelector('.approach').checkVisibility() && !document.querySelector('dialog.reader[open], dialog.book[open]'));
             }""", timeout=ROOM_OPENS)
         except TimeoutError:
             self.fail(f"a room was still loading after {ROOM_OPENS // 1000} seconds")

@@ -11,6 +11,7 @@ Writes assets/emergence/firmament/galaxy.webp and galaxy-small.webp in galactic 
 degrees from left to right, as one sees it from inside, and latitude from +48 at the top to -48 at the foot.
 """
 import sys
+from io import BytesIO
 from pathlib import Path
 
 import numpy as np
@@ -219,13 +220,18 @@ def neighbours(L, B, billow, clouds):
 
 def main(folder: Path, target: Path, width: int):
     picture = Image.fromarray((np.clip(paint(folder, width), 0, 1)*255+.5).astype(np.uint8))
-    target.mkdir(parents=True, exist_ok=True)
+    made = {}
     for name, across, quality in [("galaxy", 4096, 88), ("galaxy-small", 1536, 84)]:
         if across > width:
             continue
-        file = target/f"{name}.webp"
-        picture.resize((across, round(across*2*HIGH/360)), Image.LANCZOS).save(file, quality=quality, method=6)
-        print(file.name, file.stat().st_size)
+        data = BytesIO()
+        picture.resize((across, round(across*2*HIGH/360)), Image.LANCZOS).save(data, "WEBP", quality=quality, method=6)
+        made[f"{name}.webp"] = data.getvalue()
+    # Both pictures are there before the first one is replaced.
+    target.mkdir(parents=True, exist_ok=True)
+    for name, data in made.items():
+        (target/name).write_bytes(data)
+        print(name, len(data))
     return picture
 
 

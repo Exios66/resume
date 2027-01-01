@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Works out the light on the museum's entrance (assets/emergence/portico.js) and writes it to assets/emergence/firmament/entrance.png.
 //
-//   node scripts/build/make-entrance.mjs [output file]
+//   node scripts/build/make-entrance.mjs [output file] [workers, at most and unless told otherwise 4]
 //
 // Every corner of the building gets the light of each lamp that it can see, then what the stone round it throws back, and how much
 // of the open sky it has over it. The picture is 512 wide and holds the corners in order: first their light (red, green and blue,
@@ -79,7 +79,7 @@ function hit({ bounds, links, corners }, ox, oy, oz, dx, dy, dz, far, any, found
 
 if (isMainThread) {
   const started = Date.now(), made = model.entranceModel(), n = made.count, share = new SharedArrayBuffer(n*32), light = new Float32Array(share,0,3*n), sky = new Float32Array(share,12*n,n), bounced = new Float32Array(share,16*n,3*n), accel = tree(made);
-  const crew = min(4,cpus().length), workers = Array.from({ length:crew },(_,k) => new Worker(fileURLToPath(import.meta.url),{ workerData:{ made, accel, share, k, crew } }));
+  const crew = +process.argv[3] || min(4,cpus().length), workers = Array.from({ length:crew },(_,k) => new Worker(fileURLToPath(import.meta.url),{ workerData:{ made, accel, share, k, crew } }));
   const all = what => Promise.all(workers.map(w => new Promise((done,fail) => { w.once("message",done); w.once("error",fail); w.postMessage(what); })));
   await all("lamps");
   await all("bounce");
@@ -101,7 +101,8 @@ if (isMainThread) {
 } else {
   const { made:{ at, normal, material, index, count:n }, accel, share, k, crew } = workerData, lamps = model.lamps();
   const light = new Float32Array(share,0,3*n), sky = new Float32Array(share,12*n,n), bounced = new Float32Array(share,16*n,3*n);
-  let seed = 9127+k*7717;
+  // Each corner has its own row of chance numbers, so the light is the same however many workers share the corners.
+  let seed;
   const random = () => (seed = seed*16807%2147483647)/2147483647;
   const aims = lamps.map(({ aim }) => aim && aim.map(c => c/hypot(...aim)));
   // Eight neighbours at a time, so that no worker gets only the easy ones.
@@ -129,6 +130,7 @@ if (isMainThread) {
   function bounce() {
     const found = { i:-1 }, rays = 44;
     for (let i=0;i<n;i++) if (mine(i)) {
+      seed = 1+(i+1)*48271%2147483646;
       const [a,b,c] = places(i), x = at[3*i]+a*off, y = at[3*i+1]+b*off, z = at[3*i+2]+c*off, s = c<0 ? -1 : 1, p = -1/(s+c), q = a*b*p, u = [1+s*a*a*p,s*q,-s*a], v = [q,s+b*b*p,-b], turn = random();
       let open = 0;
       const sum = [0,0,0];

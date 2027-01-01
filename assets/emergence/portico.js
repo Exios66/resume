@@ -393,7 +393,7 @@ function stairs({ slab, block, turned, bar, ball, hoop }) {
   for (let k=0;k<steps.count;k++) {
     const y = steps.foot+k*steps.deep, z = k*steps.rise;
     slab([-steps.half,y,z],[2*steps.half,0,0],[0,0,steps.rise],[0,-1,0],tread,.7);
-    slab([-steps.half,y,z+steps.rise],[2*steps.half,0,0],[0,k===steps.count-1 ? .02 : steps.deep,0],[0,0,1],tread,.7);
+    slab([-steps.half,y,z+steps.rise],[2*steps.half,0,0],[0,steps.deep,0],[0,0,1],tread,.7);
   }
   for (const s of [-1,1]) {
     const a = s<0 ? -10.05 : steps.half, b = s<0 ? -steps.half : 10.05, mid = (a+b)/2;
