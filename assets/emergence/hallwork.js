@@ -1,6 +1,9 @@
 // The hall's own architecture: the tiled medallion in the middle of its floor with the words round it, the turned plinths
-// the exhibits stand on, and the pierced bronze under the murals. It is laid over the mesh in rotunda.bin.
+// the exhibits stand on, the pierced bronze under the murals, and the
+// lanterns. It is laid over the mesh in rotunda.bin.
 import { made } from "./materials.js";
+import { stood } from "./mesh.js";
+import { pendant, bulb } from "./furnishings.js";
 import { rhombs, lie } from "./penrose.js";
 import { around } from "./inscription.js";
 import { turned, rounded, inlaid, trimmed, drawnIn } from "./joinery.js";
@@ -50,11 +53,25 @@ function grilles({ quad, rod }, turn) {
     for (const x of [from,to]) rod(at(x,face-.006,low),at(x,face-.006,high),.016,made("bronze"));
   }
 }
+// The lanterns, two before each window, at a height of each window's own. Nine lamps hang in every arch.
+export const lanterns = { heights:[3.6,4.1,3.3,3.9,3.45,4.2], aside:2.07, out:5.85 };
+const metals = m => m===1 ? made("bronze") : m===2 ? made("gilt") : m;
+function lights(kit, turn, high) {
+  const s = sin(turn), c = cos(turn), at = (x, y, z) => [x*c+y*s,y*c-x*s,z];
+  for (const side of [-1,1]) stood(kit,pendant,...at(side*lanterns.aside,lanterns.out,high),1,-turn,metals);
+  for (let j=0;j<17;j+=2) {
+    // Each points from the arch to its middle.
+    const a = (j-8)*PI/17, out = [sin(a),cos(a)];
+    const point = k => { const [x,y,z] = [0,1,2].map(i => bulb.at[3*k+i]/4000); return at((2.19+z)*out[0]+x*out[1],7.1+y,4.3+(2.19+z)*out[1]-x*out[0]); };
+    for (let k=0;k<bulb.index.length;k+=3) kit.tri(...[0,1,2].map(i => point(bulb.index[k+i])),metals(bulb.material[bulb.index[k]]));
+  }
+}
 export function hallwork(kit) {
   floor(kit);
   for (let k=0;k<6;k++) {
     const turn = k*PI/3;
     turned(kit,5.4*sin(turn),5.4*cos(turn),outline,sides);
     grilles(kit,turn);
+    lights(kit,turn,lanterns.heights[k]);
   }
 }

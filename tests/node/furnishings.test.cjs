@@ -4,7 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const load = name => import("../../assets/emergence/"+name+".js");
 const { max, min, abs, hypot } = Math;
-const names = ["yukimi","post","light","desk","chair"];
+const names = ["pendant","bulb","yukimi","post","light","desk","chair"];
 
 test("every modelled piece is whole: its triangles have a size, and no corner is left over", async () => {
   const pieces = await load("furnishings");
@@ -50,4 +50,22 @@ test("the garden is lighter than it was with its crowns in lumps", async () => {
   const { interior } = await load("rooms"), { sprays } = await load("orchard");
   const corners = interior(7).length/4+6*sprays().length;
   assert.ok(corners < 545000, corners+" corners; it had 558,768");
+});
+
+test("the hall's lanterns hang on the rods of its mesh, clear of every head, and light what is beside them at their own height", async () => {
+  const { readFileSync } = require("node:fs"), path = require("node:path"), root = path.resolve(__dirname,"../../assets/emergence");
+  const { pendant, bulb } = await load("furnishings"), { lanterns } = await load("hallwork");
+  const high = [...pendant.at].filter((_,i) => i%3 === 2).map(v => v/4000), mesh = readFileSync(path.join(root,"rotunda.bin")), corners = mesh.readUInt32LE(0), rods = [];
+  for (let i=0;i<corners;i++) {
+    const [x,y,z,m] = [0,2,4,6].map(at => mesh.readInt16LE(4+8*i+at)/1000);
+    // The lamps of the old mesh are gone: nothing else in the air gives off light.
+    assert.ok(!(m === .005 && z > 2 && z < 8 && hypot(x,y) < 7.3),"a lamp of the old mesh at "+[x,y,z]);
+    lanterns.heights.forEach((h,k) => { const a = k*Math.PI/3, across = x*Math.cos(a)-y*Math.sin(a), out = x*Math.sin(a)+y*Math.cos(a); if (abs(abs(across)-lanterns.aside) < .02 && abs(out-lanterns.out) < .02 && z > h && z < 6) rods.push([k,z-h]); });
+  }
+  assert.equal(new Set(rods.map(([k]) => k)).size,6);
+  for (const [k,z] of rods) assert.ok(z < max(...high) && z > .6,"the rod of bay "+k+" starts "+z+" m over the lantern's middle");
+  assert.ok(min(...lanterns.heights)+min(...high) > 2.5);
+  // Everything glows in its glass alone, and the glass stays inside what the shader takes for the lantern itself.
+  for (const piece of [pendant,bulb]) assert.ok(piece.material.includes(5));
+  for (let i=0;i<pendant.at.length;i+=3) assert.ok(hypot(pendant.at[i],pendant.at[i+1])/4000 < Math.sqrt(.065) && abs(pendant.at[i+2]/4000) < .76);
 });

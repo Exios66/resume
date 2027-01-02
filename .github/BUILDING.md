@@ -173,7 +173,7 @@ The skies are made by these, each with its inputs in its own docstring. Only `ma
 | `make-murals.cjs` | the views through the hall's windows and the glass roofs' night | a sky or a horizon; then run `make-hall.cjs` |
 | `make-foliage.py` | the sprays of cypress, oak and box, the hedge's face and the turf (`foliage.webp`, `foliage-relief.webp`), and the garden's sprays of cherry and maple (`blossom.webp`, `blossom-relief.webp`), modelled and lit in Blender; name one of the two to make it alone | a leaf's or a flower's shape or colour |
 | `make-fittings.py` | `fittings.js`: the lamp standard, fountain, lantern, tripod and star sphere, each for near by and from afar | a fitting; then run `make-entrance.mjs` |
-| `make-furnishings.py` | `furnishings.js`: the garden's stone lantern and walk lamp, and the sorting hall's desk and chair | one of those pieces |
+| `make-furnishings.py` | `furnishings.js`: the great hall's lanterns and arch lamps (then run `make-hall.cjs`), the garden's stone lantern and walk lamp, and the sorting hall's desk and chair | one of those pieces |
 | `make-entrance.mjs` | the lamplight on the entrance's stone, fittings and leaves | `portico.js`, `grove.js` or `fittings.js`: always, for its picture follows the mesh corner by corner (`entrance.test.cjs` fails until it is done); then `make-hall.cjs assets/emergence front` |
 
 The Python scripts need `numpy`, `scipy`, `numba` and `pillow`. `make-foliage.py`, `make-fittings.py` and `make-furnishings.py` were run with Blender 5.3.1 as a module: a Python environment of its own with `bpy==5.3.1` and `pillow`.

@@ -22,6 +22,8 @@ tools = SourceFileLoader("fittings", str(HERE.with_name("make-fittings.py"))).lo
 TAU = tools.TAU
 # The garden's numbers of what its lanterns are made of (flora.js).
 GARDEN = {"brass": 0, "bronze": 3, "timber": 12, "paper": 26, "granite": 29}
+# The great hall's (hallwork.js), which gives two of them a metal of the library.
+HALL = {"bronze": 1, "gilt": 2, "opal": 5}
 # And the sorting hall's (mailroom.js).
 SORTING = {"brass": 0, "iron": 2, "leather": 3, "oak": 12}
 
@@ -218,7 +220,47 @@ def chair():
     return w.whole(2800)
 
 
-PIECES = {yukimi: GARDEN, post: GARDEN, light: GARDEN, desk: SORTING, chair: SORTING}
+def pendant():
+    """A lantern of the great hall, in eight sides: its origin is the middle of its light, and its rod goes on from 0.72 up."""
+    w, n = tools.Work(), 8
+    place = lambda a, r, z: (r * sin(a), r * cos(a), z)
+    # Opal glass, a little wider at the top, with a waist of bronze a third of the way up.
+    w.turned([(0.108, -0.350), (0.122, -0.120), (0.136, 0.120), (0.146, 0.350)], n, "opal", start=pi / n, flat=True)
+    for k in range(n):
+        a = (k + 0.5) * TAU / n
+        w.tube([place(a, 0.116, -0.360), place(a, 0.154, 0.360)], 0.0085, 4, "bronze")
+        # Between them a thin bar on each pane, which ends in a small arrow.
+        b = k * TAU / n
+        w.tube([place(b, 0.108, -0.350), place(b, 0.118, -0.095)], 0.0045, 3, "gilt")
+        w.ball(place(b, 0.120, -0.080), 0.0125, "gilt", 4, 2, tall=1.9)
+    for z, r in ((-0.135, 0.128), (0.245, 0.149)):
+        w.turned([(r, z - 0.012), (r + 0.011, z), (r, z + 0.012)], n, "bronze", start=pi / n, flat=True)
+    # The crown steps in and up like the tops of the doorways, with a fin over every corner.
+    w.turned([(0.120, 0.345), (0.176, 0.348), (0.186, 0.360), (0.186, 0.384), (0.150, 0.392), (0.150, 0.428), (0.116, 0.438), (0.116, 0.478), (0.080, 0.490), (0.072, 0.540), (0.040, 0.565), (0.030, 0.620)], n, "bronze", start=pi / n, flat=True)
+    for k in range(n):
+        a, t = (k + 0.5) * TAU / n, 0.005
+        # Each fin is a plate 10 mm thick.
+        side = (cos(a) * t, -sin(a) * t)
+        edge = [(0.176, 0.372), (0.206, 0.392), (0.198, 0.460), (0.158, 0.474), (0.148, 0.534), (0.106, 0.546), (0.090, 0.600), (0.030, 0.606)]
+        rows = [(*[c + s * d for c, d in zip(place(a, r, z)[:2], side)], z) for s in (-1, 1) for r, z in edge]
+        m = len(edge)
+        w.add(rows, [tuple(range(m)), tuple(range(m, 2 * m))[::-1]] + [(i, i + m, (i + 1) % m + m, (i + 1) % m) for i in range(m)], "gilt", flat=True)
+    w.turned([(0.030, 0.610), (0.044, 0.622), (0.044, 0.642), (0.022, 0.656), (0.030, 0.680), (0.014, 0.740)], 6, "gilt")
+    # Its foot steps in and down to a drop.
+    w.turned([(0.100, -0.345), (0.142, -0.348), (0.150, -0.360), (0.150, -0.380), (0.116, -0.390), (0.116, -0.418), (0.080, -0.428), (0.080, -0.452), (0.046, -0.462), (0.030, -0.490)], n, "bronze", start=pi / n, flat=True)
+    w.turned([(0.030, -0.484), (0.040, -0.500), (0.026, -0.518), (0.038, -0.550), (0.030, -0.580), (0.001, -0.640)], 6, "gilt")
+    return w.whole(1500)
+
+
+def bulb():
+    """A lamp of the arches: a small globe of opal glass in a turned cup, which points the way the cup does, down."""
+    w = tools.Work()
+    w.turned([(0.026, 0.100), (0.030, 0.068), (0.050, 0.056), (0.050, 0.036)], 6, "bronze")
+    w.turned([(0.040, 0.040), (0.058, 0.004), (0.046, -0.042), (0.001, -0.066)], 6, "opal")
+    return w.whole(180)
+
+
+PIECES = {pendant: HALL, bulb: HALL, yukimi: GARDEN, post: GARDEN, light: GARDEN, desk: SORTING, chair: SORTING}
 
 
 def main():

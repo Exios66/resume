@@ -35,6 +35,7 @@ import { carried, pigeonholes, letters, posted, post, mailroomPath, mailroomWay,
 import { cases } from "./cases.js";
 import { bays, isGallery, hallPath, entrance } from "./bays.js";
 import { lectern, lecternLamp } from "./lectern.js";
+import { lanterns } from "./hallwork.js";
 import { vault } from "./ceiling.js";
 import { door, pivots, throughDoor } from "./landmarks.js";
 import { fleet, heard as timetable, tags, masts, mastHigh, runways, taxiway, gates, terminal, level, movers } from "./airport.js";
@@ -1042,7 +1043,12 @@ void main() {
     float arch=mod(az+.523599,1.047198)-.523599;
     vec2 pier=vec2(abs(sin(arch))*length(world.xy)-2.08,cos(arch)*length(world.xy)-5.85);
     float d=dot(pier,pier);
-    rgb+=vec3(1.,.56,.22)*(.18/(.06+d+pow(abs(world.z-3.66),2.))+.075/(.55+d))*(material==5 ? 0. : 1.);
+    // Each bay's lanterns hang at a height of their own. Their light warms what is beside them, and least of all the lanterns themselves.
+    const float hung[6]=float[6](${lanterns.heights.map(v => v.toFixed(2)).join()});
+    float drop=world.z-hung[int(mod(round(az/1.0471976),6.))];
+    bool own=d<.065 && abs(drop)<.76;
+    if (own) rgb+=base*vec3(1.,.62,.30)*.42*(1.-.5*abs(drop)/.76);
+    else rgb+=vec3(1.,.56,.22)*(.18/(.16+d+drop*drop)+.075/(.55+d))*(material==5 ? 0. : 1.);
     // The reading lamp over the guest book lights what lies below its shade.
     vec3 to=vec3(${lecternLamp.map(v => v.toFixed(3)).join(",")})-world;
     float far=dot(to,to);
@@ -1050,6 +1056,11 @@ void main() {
     ${cabLight}
     ${galleryLight}
     if (material==5) { rgb=vec3(1.,.88,.62); glow=.85; }
+    if (material==5 && (own || cos(arch)*length(world.xy)>7.)) {
+      // The opal glass of the lanterns and the arches' lamps: pale where it is seen square on and round the flame, amber at its edges and its ends.
+      float clear=smoothstep(.15,1.,abs(dot(n,view)))*(own ? 1.-.55*smoothstep(.02,.36,abs(drop+.06)) : 1.);
+      rgb=mix(vec3(.96,.56,.22),vec3(1.,.90,.68),clear); glow=.30+.45*clear;
+    }
   }
 #endif
 #if hall==1

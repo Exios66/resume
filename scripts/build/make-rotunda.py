@@ -124,8 +124,6 @@ for k in range(6):
     for j in range(17):
         a = (j-8)*pi/17
         prism(2.32*sin(a),7.12,4.3+2.32*cos(a),.43,.17,.055,gold,roll=a)
-        if j%2==0:
-            prism(2.19*sin(a),7.1,4.3+2.19*cos(a),.09,.18,.09,fire,roll=a+pi/4)
     for j in range(25):
         a = (j-12)*pi/25
         for r, width, mat in [(3,.42,blue), (2.74,.08,gold), (3.28,.1,gold)]:
@@ -142,15 +140,10 @@ for k in range(6):
             prism(x+.41*sin(a), 6+.41*cos(a), 2.5, .085,.085,3.22,stone,8)
         for z in [.88,1,3.88,4.02]:
             prism(x,6,z,.96,.96,.055,gold,16)
-        # Cased opal lamps, suspended from matching brass drops.
+        # The rod of a lantern. The lanterns themselves and the lamps of the arches are laid over this mesh (hallwork.js).
         sx = sign*2.07
         height = [3.6,4.1,3.3,3.9,3.45,4.2][k]
-        prism(sx,5.85,(height+6.65)/2,.028,.028,6.65-height,gold)
-        for offset,w,h,mat in [(.52,.12,.22,gold),(.37,.37,.08,gold),
-                                (0,.26,.69,fire),(-.37,.35,.08,gold),(-.49,.14,.18,gold)]:
-            prism(sx,5.85,height+offset,w,w,h,mat,8)
-        for dx in [-.1,.1]:
-            prism(sx+dx,5.71,height,.023,.028,.68,gold)
+        prism(sx,5.85,(height+.7+6.65)/2,.028,.028,6.65-height-.7,gold)
         # Marble benches below the pendant lights.
         for z,w,h,mat in [(.2,.82,.4,blue),(.42,.89,.045,gold),(.51,.95,.13,stone)]:
             prism(sx,5.93,z,w,1.02,h,mat)
