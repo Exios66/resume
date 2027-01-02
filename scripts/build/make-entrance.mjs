@@ -118,13 +118,12 @@ if (isMainThread) {
   const rows = ceil(n/wide), low = ceil(n/3/wide), high = 2*rows+low, pixels = Buffer.alloc((3*wide+1)*high);
   const put = (i, c, v) => { pixels[(3*wide+1)*floor(i/wide)+1+3*(i%wide)+c] = max(0,min(255,Math.round(v))); };
   for (let i=0;i<n;i++) {
-    for (let c=0;c<3;c++) put(i,c,255*sqrt((light[3*i+c]+bounced[3*i+c])/3));
+    for (let c=0;c<3;c++) put(i,c,2*Math.round(127.5*sqrt((light[3*i+c]+bounced[3*i+c])/3)));
     const way = [0,1,2].map(c => from[3*i+c]), far = hypot(...way) || 1;
     way.forEach((v,c) => put(rows*wide+i,c,51*Math.round((v/far*.5+.5)*5)));
     put(2*rows*wide+floor(i/3),i%3,5*Math.round(51*sky[i]));
   }
-  // Each row is stored as its difference from the pixel to the left, which packs best.
-  for (let y=0;y<high;y++) { const from = (3*wide+1)*y+1; pixels[from-1] = 1; for (let x=3*wide-1;x>=3;x--) pixels[from+x] -= pixels[from+x-3]; }
+  // The rows are stored as they are: in steps of two, as the light is, they pack better so than as differences.
   const chunk = (name, data) => { const b = Buffer.alloc(12+data.length); b.writeUInt32BE(data.length,0); b.write(name,4,"latin1"); data.copy(b,8); b.writeUInt32BE(crc32(b.subarray(4,8+data.length)),8+data.length); return b; };
   const head = Buffer.alloc(13); head.writeUInt32BE(wide,0); head.writeUInt32BE(high,4); head.set([8,2,0,0,0],8);
   const file = process.argv[2] || fileURLToPath(new URL("../../assets/emergence/firmament/entrance.png",import.meta.url));

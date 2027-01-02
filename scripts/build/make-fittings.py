@@ -363,19 +363,32 @@ def armillary():
     return w.whole(5800)
 
 
+def differences(numbers, each=1):
+    """Every number less the one before it, each coordinate by itself, with the sign in the lowest bit: first all low bytes and
+    then all high ones. Packed for sending, the pieces take a third of what the plain numbers do."""
+    rows = np.asarray(numbers).reshape(-1, each).astype(np.int32)
+    step = np.diff(rows, axis=0, prepend=0).T.ravel()
+    code = np.where(step < 0, -2 * step - 1, 2 * step)
+    assert code.max() < 65536
+    return np.concatenate([code & 255, code >> 8]).astype(np.uint8)
+
+
 def main():
     file = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[2] / "assets/emergence/fittings.js"
     lines = ["// Written by scripts/build/make-fittings.py, which models these pieces in Blender. Do not edit it by hand.",
              "// Each: its corners' places in quarters of a millimetre, the way they face, their materials, the triangles, and the few that are drawn from afar.",
+             "// Every number is stored as its difference from the one before (corners: each coordinate by itself), low bytes first and then high ones.",
              'const bytes = text => Uint8Array.from(atob(text),c => c.charCodeAt(0));',
-             'const piece = (at, normal, material, index, few) => ({ at:new Int16Array(bytes(at).buffer), normal:new Int8Array(bytes(normal).buffer), material:bytes(material), index:new Uint16Array(bytes(index).buffer), few:new Uint16Array(bytes(few).buffer) });',
+             'function summed(text, each, out) { const b = bytes(text), n = b.length/2, m = n/each; for (let c=0,i=0;c<each;c++) for (let k=0,v=0;k<m;k++,i++) { const z = b[i]|b[n+i]<<8; out[k*each+c] = v += z>>>1^-(z&1); } return out; }',
+             'const list = (kind, text, each = 1) => summed(text,each,new kind(atob(text).length/2));',
+             'const piece = (at, normal, material, index, few) => ({ at:list(Int16Array,at,3), normal:list(Int8Array,normal,3), material:bytes(material), index:list(Uint16Array,index), few:list(Uint16Array,few) });',
              "export const names = " + str(MATERIALS).replace("'", '"') + ";"]
     for make in (lampstand, fountain, lantern, brazier, armillary):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         at, normal, material, index = make()
         assert len(at) < 65536
         few = from_afar(at, material, index)
-        text = ",".join('"' + base64.b64encode(part.tobytes()).decode() + '"' for part in (at, normal, material, index, few))
+        text = ",".join('"' + base64.b64encode(part.tobytes()).decode() + '"' for part in (differences(at, 3), differences(normal, 3), material, differences(index), differences(few)))
         lines.append(f"export const {make.__name__} = /* @__PURE__ */ piece({text});")
         print(make.__name__, len(at), "corners,", len(index) // 3, "triangles,", len(few) // 3, "from afar", flush=True)
     file.write_text("\n".join(lines) + "\n")

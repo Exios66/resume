@@ -78,7 +78,7 @@ test("the way in leads from the court up the steps to the doors, and nowhere thr
   assert.deepEqual([groundAt(0,-20),groundAt(0,9)], [0,podium]);
   let was = 0;
   for (let y=-5;y<8;y+=.05) { const now = groundAt(0,y); assert.ok(now >= was && now-was < .06, "the steps jump"); was = now; }
-  for (const from of [[-11,-30],[11,-34],[7.5,6],[-3,court.stop]]) {
+  for (const from of [[-10.7,-30],[10.7,-34],[7.5,6],[-3,court.stop]]) {
     assert.ok(entrancePath(...from), from+" is no place to set out from");
     const way = entranceWay(...from,0,door.y-.8);
     assert.deepEqual(way.at(-1), [0,door.y-.8], "no way in from "+from);
@@ -187,8 +187,8 @@ test("a bake that fails half way leaves every picture as it was", t => {
   }
 });
 
-test("the lamplight's picture has a place for every corner of the entrance", async () => {
-  const { entranceModel } = await museum("portico"), { count } = entranceModel(), png = fs.readFileSync(file("entrance.png"));
+test("the lamplight's picture has a place for every corner of the entrance and every leaf", async () => {
+  const { entranceModel } = await museum("portico"), { grown } = await museum("grove"), count = entranceModel().count+grown().length, png = fs.readFileSync(file("entrance.png"));
   // First each corner's light and then where it comes from, a pixel each, then three corners' share of the sky to a pixel.
   const wide = 512, rows = 2*Math.ceil(count/wide)+Math.ceil(Math.ceil(count/3)/wide);
   assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)], [wide,rows], count+" corners do not fit their light: run scripts/build/make-entrance.mjs");
