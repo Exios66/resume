@@ -57,3 +57,17 @@ test("its garlands hang as chains do", async () => {
     for (const t of [.1,.3,.7]) assert.ok(abs(bend(t)-k*at(t)-c) < .002*abs(bend(t)),t+" of "+wide);
   }
 });
+
+test("what a facet mirrors of the candles lies where the candles stand", async () => {
+  const { lustreSources, tiers } = await load("lustre");
+  const body = lustreSources("","").join("").match(/float candles\(vec3 d\) \{\s*(float a=.*;)\n/)[1].replace("float ","const ").replace(/atan/g,"Math.atan2").replace(/abs/g,"Math.abs").replace(/fract\(([^()]*)\)/g,"(($1)%1+1)%1");
+  const seen = new Function("d",body+"return [low,high];");
+  // tiers: first the upper ring, then the lower one.
+  tiers.forEach(({ count, turn },i) => {
+    for (let k=0;k<count;k++) {
+      const a = turn+k*2*Math.PI/count, between = a+Math.PI/count, off = w => seen({ x:Math.cos(w), y:Math.sin(w), z:0 })[i ? 0 : 1];
+      assert.ok(off(a) < 1e-4,"candle "+k+" of "+count+" glints "+off(a)+" beside itself");
+      assert.ok(off(between) > .49,"and nothing between two");
+    }
+  });
+});

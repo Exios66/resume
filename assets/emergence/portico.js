@@ -639,10 +639,10 @@ export function halos() {
 }
 
 // A short name for the shape of it all, which the picture of its light carries: whoever changes a corner has to light it again.
-export function litFor({ at, count }, leaves) {
+export function litFor({ at, normal, count }, leaves) {
   let sum = 2166136261;
   const take = v => { sum = Math.imul(sum^Math.round(v*500),16777619)>>>0; };
-  at.forEach(take);
-  for (const leaf of leaves) { leaf.at.forEach(take); take(leaf.tall); }
+  at.forEach(take); normal.forEach(take);
+  for (const leaf of leaves) { for (const v of [leaf.at,leaf.up,leaf.out]) v.forEach(take); take(leaf.tall); }
   return count+"+"+leaves.length+"-"+sum.toString(16);
 }

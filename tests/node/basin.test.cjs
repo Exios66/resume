@@ -34,6 +34,19 @@ test("long waves outrun short ones, and none ever reaches the rim", async () => 
   assert.ok(swing(x+rings_,y) > 1.15*swing(x+2,y), "no rings round the fountain");
 });
 
+test("a ray from the pools meets the far trees before the near ones", async () => {
+  const { framed, inTurn } = await load("basin"), { pools } = await load("portico"), n = framed.length;
+  let wrong = 0, all = 0;
+  for (const s of [-1,1]) for (let x=pools.inner+.3;x<pools.outer;x+=.6) for (let y=pools.south+.5;y<pools.north;y+=1.5) for (let a=0;a<360;a+=3) {
+    const [u,v] = [Math.cos(a*PI/180),Math.sin(a*PI/180)];
+    const met = Array.from({ length:n },(_,i) => framed[inTurn(i,v>0)]).map(([p,q,half]) => [(p-s*x)*u+(q-y)*v,abs((p-s*x)*v-(q-y)*u),half]).filter(([along,aside,half]) => along > .5 && aside < half);
+    all++; wrong += met.some(([along],i) => i && along > met[i-1][0]+.01);
+  }
+  for (const north of [true,false]) assert.equal(new Set(framed.map((_,i) => inTurn(i,north))).size,n,"each tree once");
+  // Two orders cannot be right for every ray. A few graze two trees that stand side by side.
+  assert.ok(wrong/all < .01,wrong+" of "+all+" rays meet a near tree first");
+});
+
 test("the picture the pools mirror holds every tree whole and the front of the building", async () => {
   const { framed, sheet, lowered } = await load("basin"), { trees, grown } = await load("grove"), { entranceModel, drum, columns } = await load("portico");
   assert.equal(framed.length,trees.length);

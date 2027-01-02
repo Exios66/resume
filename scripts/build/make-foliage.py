@@ -284,8 +284,13 @@ def main():
             bpy.data.meshes.remove(mesh)
             print(k, len(piece.at), "corners, covers", round(float(cover.mean()), 3), flush=True)
     whole = (np.clip(np.vstack(colours), 0, 1) * 255 + 0.5).astype(np.uint8)
-    Image.fromarray(whole, "RGBA").save(folder / "foliage.webp", quality=55, alpha_quality=30, method=6, exact=True)
-    Image.fromarray((np.clip(np.vstack(reliefs), 0, 1) * 255 + 0.5).astype(np.uint8), "RGB").resize((256, 2048), Image.LANCZOS).save(folder / "foliage-relief.webp", quality=50, method=6)
+    # Both are written in full before either takes the old one's place: a colour and a relief that do not belong together would show.
+    relief = Image.fromarray((np.clip(np.vstack(reliefs), 0, 1) * 255 + 0.5).astype(np.uint8), "RGB").resize((256, 2048), Image.LANCZOS)
+    with tempfile.TemporaryDirectory(dir=folder) as ready:
+        Image.fromarray(whole, "RGBA").save(Path(ready) / "foliage.webp", quality=55, alpha_quality=30, method=6, exact=True)
+        relief.save(Path(ready) / "foliage-relief.webp", quality=50, method=6)
+        for name in ("foliage.webp", "foliage-relief.webp"):
+            (Path(ready) / name).replace(folder / name)
     for name in ("foliage.webp", "foliage-relief.webp"):
         print(name, (folder / name).stat().st_size // 1024, "kB")
 

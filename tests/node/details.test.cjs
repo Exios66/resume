@@ -32,6 +32,27 @@ test("bronze cleats lie along the pier clear of the walk, and the dock lights ha
     for (const y of [-3,0,3,5]) assert.ok(caps.some(({ at }) => abs(at[1]-y) < .12 && abs(at[0]-s*1.74) < .12),"the light at "+y);
   }
 });
+test("each of those edges lies on a step that is there, and every open step has one", async () => {
+  const { interior } = await load("rooms"), mesh = interior(0,line,[]), edges = await pieces(0,"bronze");
+  for (const s of [-1,1]) {
+    // The flat tops of the tower's own stone, by height, and how far each reaches to the north and the south.
+    const tops = new Map();
+    for (let i=0;i<mesh.length;i+=12) {
+      const p = [0,4,8].map(k => [mesh[i+k]/1000,mesh[i+k+1]/1000,mesh[i+k+2]/1000]), z = p[0][2];
+      if (Math.floor(mesh[i+3]) < 256 && z > .1 && z < 1.1 && p.every(q => abs(q[2]-z) < 1e-4 && abs(q[0]-s*3.12) < 1.6 && abs(q[1]-3.32) < .8)) { const o = tops.get(z.toFixed(2)) ?? [9,-9]; tops.set(z.toFixed(2),[min(o[0],...p.map(q => q[1])),max(o[1],...p.map(q => q[1]))]); }
+    }
+    const own = edges.filter(({ at }) => at[0]*s > 1.5 && at[2] < 1.2), all = [...new Set(own.map(({ high }) => high[2].toFixed(3)))];
+    // A strip is 24 mm high, and its underside is no edge.
+    const heights = all.filter(z => !all.some(w => abs(w-z-.024) < .002));
+    assert.ok(heights.length >= 5,heights.join());
+    for (const z of heights) {
+      const top = [...tops].find(([t]) => abs(z-.005-t) < .003);
+      assert.ok(top,"no step is "+z+" m high: "+[...tops.keys()]);
+      const at = own.filter(({ high }) => high[2].toFixed(3) === z), [south,north] = [min(...at.map(({ low }) => low[1])),max(...at.map(({ high }) => high[1]))];
+      assert.ok(abs(south-top[1][0]) < .01 && abs(north-top[1][1]) < .01,"the edge at "+z+" m runs "+[south,north]+", its step "+top[1]);
+    }
+  }
+});
 test("the pavilion's columns stand on feet of ivory", async () => {
   const ivory = await pieces(4,"ivory"), { columns } = await load("rooms");
   const standing = columns.filter(([,y]) => y > -4.6);

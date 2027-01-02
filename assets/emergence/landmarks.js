@@ -8,8 +8,10 @@ const tau = PI*2;
 export const door = { at:room => room===6 ? -6.36 : room===12 ? -6.98 : -7.05, half:1.08, spring:2.15 };
 // Whether a line of sight from an eye that many metres up, going (dx,dy,dz), passes through the door of a room.
 export function throughDoor(room, x, y, dx, dy, dz, eye = 1.8) {
-  // Inside the passage only the lit doors at its end are left to go through.
-  const deep = y<=door.at(room), t = (door.at(room)-(deep ? 1.95 : 0)-y)/dy, half = door.half-(deep ? .2 : 0), u = x+dx*t, z = eye+dz*t;
+  // Inside the passage only the lit doors at its end are left to go through. The wave room's stand at the back of an alcove
+  // (poolroom.js), as wide as its opening.
+  const [back,less] = y>door.at(room) ? [0,0] : room===9 ? [.36,0] : [1.95,.2];
+  const t = (door.at(room)-back-y)/dy, half = door.half-less, u = x+dx*t, z = eye+dz*t;
   return dy < 0 && t > 0 && Math.abs(u) < half && z > 0 && (z < door.spring || Math.hypot(u,z-door.spring) < half);
 }
 const sides = [-1,1], leaves = 14;

@@ -230,6 +230,11 @@ test("from inside the passage the way back to the hall is the lit doors, and fro
   }
   // From half a metre a line to the jamb beside the doors misses them, and so does one to the floor.
   assert.ok(!throughDoor(3,0,-8.5,1,-.45,0) && !throughDoor(3,0,-8.5,0,-1,-4));
+  // The wave room's passage is shallow: its lit door stands at the back of an alcove, as wide as the opening.
+  const { doorway } = await load("poolroom"), { passageOf } = await load("threshold"), { door } = await load("landmarks"), y = passageOf(9).start, far = y-(door.at(9)-doorway.deep);
+  assert.ok(far > 0 && far < .3,"the visitor stands before the glass");
+  for (const u of [-.98,-.6,0,.6,.98]) assert.ok(throughDoor(9,0,y,doorway.half*u/far,-1,0),"on the glass at "+u);
+  for (const u of [-1.04,1.04]) assert.ok(!throughDoor(9,0,y,doorway.half*u/far,-1,0),"on the jamb at "+u);
 });
 
 test("inside the passage there is stone or a lit door wherever one looks, except out to the world", async () => {
@@ -313,7 +318,11 @@ test("in the hall of mirrors one figure is repeated between two mirrors", async 
   }
 });
 test("in the wave room rings spread from two touches and cross", async () => {
-  const { touches, rings } = await load("waveroom"), high = (x, y) => touches.reduce((sum,[u,v]) => sum+cos(rings*hypot(x-u,y-v)),0);
+  const { touches, rings } = await load("waveroom"), { readFileSync } = require("node:fs"), source = readFileSync(require("node:path").join(__dirname,"../../assets/emergence/waveroom.js"),"utf8");
+  // The floor's own line in the shader, worked out here: one height for each touch.
+  const drawn = source.match(/vec2 waves=(cos\(.*\)), crest;/)[1].replace(/\$\{f\(rings\)\}/,rings).replace(/\$\{touches\[(\d)\]\.map\(f\)\.join\(\)\}/g,(_,i) => touches[i].join());
+  const waves = new Function("cos","distance","vec2","p","return "+drawn.replace(/^cos\(([\d.]+)\*vec2\((.*)\)\)$/,"[$2].map(v => cos($1*v))"));
+  const high = (x, y) => waves(cos,([a,b],[u,v]) => hypot(a-u,b-v),(u,v) => [u,v],{ xy:[x,y] }).reduce((sum,v) => sum+v,0);
   assert.equal(touches.length,2);
   const [[a,b],[c,d]] = touches;
   assert.ok(b===d && a===-c,"the two lie side by side");

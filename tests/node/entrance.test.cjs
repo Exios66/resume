@@ -114,7 +114,12 @@ test("the light in entrance.png was worked out for the building and the leaves a
   const { litFor } = await load("portico"), { grown } = await load("grove"), { entranceModel } = await load("portico"), png = readFileSync(file("firmament/entrance.png"));
   const at = png.indexOf("tEXt"), said = png.toString("latin1",at+4,at+4+png.readUInt32BE(at-4));
   assert.ok(at > 0, "the picture does not say what it was made for");
-  assert.equal(said,"made for\0"+litFor(entranceModel(),grown()),"run node scripts/build/make-entrance.mjs");
+  const made = entranceModel(), leaves = grown(), name = litFor(made,leaves);
+  assert.equal(said,"made for\0"+name,"run node scripts/build/make-entrance.mjs");
+  // Whatever the light is worked out from counts: where a corner or a leaf is, and which way it faces.
+  for (const part of ["at","normal"]) { const other = made[part].slice(); other[7] += 3; assert.notEqual(litFor({ ...made, [part]:other },leaves),name,part+" of a corner"); }
+  for (const part of ["at","up","out"]) assert.notEqual(litFor(made,leaves.with(9,{ ...leaves[9], [part]:leaves[9][part].map(v => v-.3) })),name,part+" of a leaf");
+  assert.notEqual(litFor(made,leaves.with(9,{ ...leaves[9], tall:leaves[9].tall*1.1 })),name,"height of a leaf");
 });
 
 test("from afar a fitting is drawn with far fewer triangles, on its own corners and of the same shape", async () => {

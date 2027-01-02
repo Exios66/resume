@@ -418,6 +418,9 @@ export const facadePass = ({ light, hall, leaves, sky }) => gl => {
     gl.uniform1i(leafy.half_,rows); gl.uniform1f(leafy.framing,framing); gl.uniform1f(leafy.many,many ? 1 : 0);
     gl.bindVertexArray(foliage);
     if (many) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+    // What a picture keeps as its fourth number is light that is given off, which leaves have none of (render-passes.js). Here
+    // it only says how much of a point a leaf covers, so it is not written. The portraits keep it: the pools ask for it.
+    if (!framing) { const clear = gl.getParameter(gl.COLOR_CLEAR_VALUE); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); gl.clearColor(...clear); gl.colorMask(true,true,true,false); }
     // The trees before the visitor, and then the hedges. The portraits take them all.
     const held = gl.getParameter(gl.ARRAY_BUFFER_BINDING), last_ = leafed.rows.at(-1).to, [x,y,s,c] = shot.camera;
     gl.bindBuffer(gl.ARRAY_BUFFER,planting);
@@ -428,6 +431,7 @@ export const facadePass = ({ light, hall, leaves, sky }) => gl => {
     }
     gl.bindBuffer(gl.ARRAY_BUFFER,held);
     gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+    gl.colorMask(true,true,true,true);
   }
   // What the pools mirror, taken once: the building from the middle of the court, and above it a portrait of every tree.
   function portraits(time) {

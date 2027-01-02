@@ -127,7 +127,10 @@ export function leafMesh() {
 }
 // A strip of square pictures, one below the other, as the layers of one texture.
 export async function layered(unit, source) {
-  const side = source.width, count = source.height/side, cut = await Promise.all(Array.from({ length:count },(_,k) => createImageBitmap(source,0,k*side,side,side,{ colorSpaceConversion:"none", premultiplyAlpha:"none" })));
+  const side = source.width, count = source.height/side, tried = await Promise.allSettled(Array.from({ length:count },(_,k) => createImageBitmap(source,0,k*side,side,side,{ colorSpaceConversion:"none", premultiplyAlpha:"none" }))), cut = tried.map(({ value }) => value);
+  source.close();
+  const failed = tried.find(({ reason }) => reason);
+  if (failed) { for (const piece of cut) piece?.close(); throw failed.reason; }
   return gl => {
     gl.activeTexture(gl.TEXTURE0+unit);
     gl.bindTexture(gl.TEXTURE_2D_ARRAY,gl.createTexture());

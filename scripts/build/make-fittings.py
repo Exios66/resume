@@ -391,7 +391,7 @@ def main():
         text = ",".join('"' + base64.b64encode(part.tobytes()).decode() + '"' for part in (differences(at, 3), differences(normal, 3), material, differences(index), differences(few)))
         lines.append(f"export const {make.__name__} = /* @__PURE__ */ piece({text});")
         print(make.__name__, len(at), "corners,", len(index) // 3, "triangles,", len(few) // 3, "from afar", flush=True)
-    file.write_text("\n".join(lines) + "\n")
+    file.write_text("\n".join(lines) + "\n", encoding="utf-8")
     import gzip
     print(file.stat().st_size // 1024, "kB,", len(gzip.compress(file.read_bytes())) // 1024, "kB sent")
 

@@ -33,6 +33,11 @@ export function mirrors(c) {
   return (a*a+b*b)/2;
 }
 
+// The tree that a mirrored ray is tried against at turn i, so that near ones cover far ones. The list has the cypresses from the
+// south to the north, then the oaks, which stand behind them.
+const cypresses = trees.filter(({ kind }) => kind==="cypress").length;
+export const inTurn = (i, north) => north ? trees.length-1-i : (i+cypresses)%trees.length;
+
 // --- The picture of what stands round the pools ---
 // Its lower half is the building as it looks from the middle of the court. The upper half has a tile for each tree.
 export const sheet = { wide:1024, high:1024, eye:[0,-14.5,.55], scale:[1/2.25,2/1.5], sink:.06, across:10, tile:[1024/10,256] };
@@ -73,6 +78,7 @@ float fresnel(float c) {
   float t=sqrt(1.-(1.-c*c)*${n(1/(bends*bends))}), a=(c-${n(bends)}*t)/(c+${n(bends)}*t), b=(t-${n(bends)}*c)/(t+${n(bends)}*c);
   return (a*a+b*b)*.5;
 }
+const int NORTHWARD[${trees.length}]=int[](${trees.map((_,i) => inTurn(i,true)).join()}), SOUTHWARD[${trees.length}]=int[](${trees.map((_,i) => inTurn(i,false)).join()});
 const vec4 STANDS[${trees.length}]=${list("vec4",framed)};
 const vec2 POSTS[${posts.length}]=${list("vec2",posts)};
 const vec3 GLOBES[${globes.length}]=${list("vec3",globes)};
@@ -95,7 +101,7 @@ vec3 meets(vec3 p, vec3 r, float soft, vec3 near) {
   }
   // The trees on the side it goes to, the far ones first. Each is a picture that faces the ray.
   for (int i=0;i<${trees.length};i++) {
-    int k=go.y>0. ? ${trees.length-1}-i : i;
+    int k=go.y>0. ? NORTHWARD[i] : SOUTHWARD[i];
     vec4 tree=STANDS[k];
     vec2 to=tree.xy-p.xy;
     float along=dot(to,go), aside=to.x*go.y-to.y*go.x;

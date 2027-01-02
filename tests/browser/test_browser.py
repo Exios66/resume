@@ -11296,6 +11296,43 @@ def test_the_trees_outside_stand_whichever_way_a_visitor_looks(site):
     assert all(min(sides) > .4 for sides in seen["out"].values()), f"leaves, in percent of the picture, left and right: {seen}"
 
 
+def test_the_leaves_outside_give_off_no_light(site):
+    """Each point of a picture keeps how much light it gives off, and the glow is made from that. Before it is made, the leaves
+    are looked up there: they give off none, and the lamps do."""
+    browser, base = site
+    seen = _sky(browser, base, _COURT + """
+      document.querySelector('.quality').options[0].value = 'uhd';
+      shot(1, 0, -34, 0);
+      const own = gl.drawArrays; let scene = null;
+      // The first pass over the finished picture works the glow out from it.
+      gl.drawArrays = (...a) => {
+        const program = gl.getParameter(gl.CURRENT_PROGRAM), image = gl.getUniformLocation(program, 'image');
+        if (!scene && image && gl.getAttachedShaders(program).some(shader => gl.getShaderSource(shader).includes('max(c.a'))) {
+          gl.activeTexture(gl.TEXTURE0+gl.getUniform(program, image));
+          const picture = gl.getParameter(gl.TEXTURE_BINDING_2D), was = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING), to = gl.createFramebuffer(), w = canvas.width, h = canvas.height;
+          gl.bindFramebuffer(gl.READ_FRAMEBUFFER, to); gl.framebufferTexture2D(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, picture, 0);
+          const real = gl.getFramebufferAttachmentParameter(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE) === gl.FLOAT;
+          const all = real ? new Float32Array(4*w*h) : new Uint8Array(4*w*h);
+          gl.readPixels(0, 0, w, h, gl.RGBA, real ? gl.FLOAT : gl.UNSIGNED_BYTE, all);
+          scene = { w, h, all: real ? all : Float32Array.from(all, v => v/255) };
+          gl.bindFramebuffer(gl.READ_FRAMEBUFFER, was); gl.deleteFramebuffer(to);
+        }
+        return own.apply(gl, a);
+      };
+      shot(1, 0, -34, 0);
+      gl.drawArrays = own;
+      if (!scene) return { scene };
+      let leaves = 0, shining = 0, lamps = 0;
+      for (let i = 0; i < scene.all.length; i += 4) {
+        const [r, g, b, light] = scene.all.subarray(i, i+4);
+        if (g > .09 && g > 1.15*r && g > 1.25*b) { leaves++; shining += light > .25; } else if (r > .7 && r > 1.15*b) lamps += light > .5;
+      }
+      return { error: gl.getError(), leaves, shining, lamps };
+    """)
+    assert seen["error"] == 0 and seen["leaves"] > 1500 and seen["lamps"] > 50, seen
+    assert seen["shining"] < .02 * seen["leaves"], f"leaves that shine: {seen}"
+
+
 def test_no_leaf_outside_is_cut_off_by_its_card(site):
     """Every spray is drawn on a four-sided card that leaves out what is empty of its picture, and nothing else."""
     browser, base = site
@@ -11319,7 +11356,8 @@ def test_no_leaf_outside_is_cut_off_by_its_card(site):
 
 def test_the_pools_outside_mirror_the_lit_building(site):
     """The same water at the same moment, with the picture of what stands round it and with that picture wiped. What the
-    water then loses is the building's warm light, and nothing beside the water changes. A second later its waves have moved."""
+    water then loses is the building's warm light, and nothing beside the water changes. A second later its waves have moved:
+    only points that mirror the building are counted, because leaves, flames and the fountains' spray move too."""
     browser, base = site
     seen = _sky(browser, base, _COURT + """
       shot(1);
@@ -11338,13 +11376,17 @@ def test_the_pools_outside_mirror_the_lit_building(site):
         }
         return { share: count/(a.w*a.h), lost: lost.map(v => v/Math.max(1, count)), rows: [low/a.h, high/a.h] };
       };
-      return { error: gl.getError(), mirror: change(first, wiped), waves: change(first, later) };
+      // Of the points whose light came from the picture, those that are another shade a second later.
+      let water = 0, moved = 0;
+      const apart = (a, b, i) => Math.max(...[0, 1, 2].map(c => Math.abs(a.all[i+c]-b.all[i+c]))) >= 6;
+      for (let i = 0; i < first.all.length; i += 4) if (apart(first, wiped, i)) { water++; moved += apart(first, later, i); }
+      return { error: gl.getError(), mirror: change(first, wiped), moved: moved/Math.max(1, water) };
     """)
     mirror = seen["mirror"]
     assert seen["error"] == 0 and mirror["share"] > .02, seen
     assert mirror["lost"][0] > mirror["lost"][2] and mirror["lost"][0] > 3, f"the light it gives back is warm: {seen}"
     assert mirror["rows"][1] < .5, f"only the water changes, below the horizon: {seen}"
-    assert seen["waves"]["share"] > .02, f"the water stands still: {seen}"
+    assert seen["moved"] > .5, f"the water stands still: {seen}"
 
 
 @pytest.mark.parametrize("name,motion", [("about", "reduce"), ("research", "no-preference")])

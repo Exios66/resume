@@ -77,3 +77,16 @@ test("a tree is left out of the drawing only where the whole of it is behind the
   }
   assert.equal(fewest,0);
 });
+
+test("the strip of pictures is let go of once it is cut, and its pieces too where one cannot be cut", async () => {
+  const { layered } = await load("leafage"), own = globalThis.createImageBitmap, closed = [], strip = { width:4, height:16, close() { closed.push("strip"); } };
+  const cutting = bad => { closed.length = 0; globalThis.createImageBitmap = async (_, x, y) => { if (y/4 === bad) throw new Error("no memory"); return { close() { closed.push(y/4); } }; }; };
+  try {
+    cutting(9);
+    await layered(3,strip);
+    assert.deepEqual(closed,["strip"]);
+    cutting(2);
+    await assert.rejects(layered(3,strip),/no memory/);
+    assert.deepEqual(closed.map(String).sort(),["0","1","3","strip"]);
+  } finally { globalThis.createImageBitmap = own; }
+});

@@ -169,7 +169,7 @@ vec3 about(vec3 d) {
 }
 // Its own candles as a facet catches them: two rings of them.
 float candles(vec3 d) {
-  float a=atan(d.y,d.x)*.1591549, low=abs(fract(a*10.)-.5), high=abs(fract(a*5.+.25)-.5), u=(d.z-.10)*4.2, v=(d.z-.52)*4.2;
+  float a=atan(d.y,d.x)*.1591549, low=abs(fract(a*10.+.5)-.5), high=abs(fract(a*5.+.25)-.5), u=(d.z-.10)*4.2, v=(d.z-.52)*4.2;
   return exp(-low*low*46.-u*u)+.8*exp(-high*high*70.-v*v);
 }
 void main() {
