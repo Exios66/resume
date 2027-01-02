@@ -93,6 +93,7 @@ async function shoot([x, y, degrees, room, look]) {
   // A room that looks out on a night is photographed once its stars and horizon are there.
   const night = nightOver(room);
   if (night !== undefined) await window.draw.sky.prepare(night);
+  if (room === 7) await window.draw.orchard?.();
   frame();
   cost.draws = cost.corners = 0;
   const start = performance.now();

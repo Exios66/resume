@@ -1,47 +1,15 @@
-// The plants of the glass garden, built from the room kit (rooms.js), and the skins of its two crowns.
+// The plants of the glass garden, built from the room kit (rooms.js). Its cherries and maples are in boughs.js and orchard.js.
 const { cos, sin, PI, abs, min, max, hypot, sqrt } = Math;
 const tau = PI*2;
 // The angle at which a growing tip sets each new petal. No fraction of a turn comes close to it, so no
 // petal ever stands straight above an older one.
 export const golden = PI*(3-sqrt(5));
 
-// A ball of twenty triangles, and one of eighty.
-const balls = (() => {
-  const t = (1+sqrt(5))/2, unit = v => { const l = hypot(...v); return v.map(c => c/l); };
-  const v = [[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]].map(unit);
-  const coarse = [[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],
-    [3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]].map(f => f.map(k => v[k]));
-  const middle = (a,b) => unit(a.map((c,k) => (c+b[k])/2));
-  return [coarse, coarse.flatMap(([a,b,c]) => { const p = middle(a,b), q = middle(b,c), r = middle(a,c); return [[a,p,r],[p,b,q],[r,q,c],[p,q,r]]; })];
-})();
-
-// Blossom and maple crowns are drawn flower by flower and leaf by leaf on their billows: two layers, each
-// flower at its own turn, and the shade between them. Returns where in a flower a point lies, how far
-// from its heart (below 0 between flowers) and the flower's own tone.
-export const crowns = `
-vec4 flowerAt(vec2 p, float scale, float seed, bool pointed) {
-  vec2 g=p*scale+seed*7.31+.22*sin(p.yx*3.7+seed), cell=floor(g-.5);
-  vec4 best=vec4(0.,0.,-1.,0.);
-  float top=-1.;
-  for (int i=0;i<4;i++) {
-    vec2 k=cell+vec2(i&1,i>>1);
-    float h=hash(k+seed*13.);
-    if (h<=top) continue;
-    vec2 q=g-k-.5-(vec2(h,fract(h*57.31))-.5)*.5;
-    float r=length(q);
-    if (r>.58) continue;
-    float c=abs(cos((atan(q.y,q.x)+h*40.)*2.5));
-    float edge=pointed ? .13+.45*c*c*c*c : .58*(.62+.38*sqrt(c))-.08*smoothstep(.95,1.,c);
-    if (r<edge) { best=vec4(q,r,fract(h*91.7)); top=h; }
-  }
-  return best;
-}`;
-
 export function flora({ box, rod, limb, curve, quad, tri, bud, bead, random }) {
   const sides = [-1,1];
   // --- materials: 12 wood, 13 rose, 14 leaf, 15 pale leaf, 17 violet, 18 cream, 19 vermilion, 20 blue,
   // 21 deep leaf, 22 gravel, 23 moss, 24 falling water, 26 lantern glass, 27 orange, 28 feather, 29 granite,
-  // 30 maple leaf, 31 blossom crown, 32 maple crown, 33 the tipping spout (walk.js, palette).
+  // 33 the tipping spout (walk.js, palette).
 
   // Two directions across d.
   function across(d) {
@@ -101,56 +69,6 @@ export function flora({ box, rod, limb, curve, quad, tri, bud, bead, random }) {
         tri(q,[mid[0]-w*sin(b),mid[1]+w*cos(b),mid[2]],o,j%2 ? 15 : 14); tri(q,o,[mid[0]+w*sin(b),mid[1]-w*cos(b),mid[2]],j%2 ? 15 : 14);
       }
     }
-  }
-  // A crown in billows: a large one for each bough and smaller ones budding from it. What lies inside a
-  // neighbour is never seen and is left out. near sets loose flowers along its edges.
-  function crown(clumps, r, m, near) {
-    const within = (p,k) => clumps.some((c,i) => i!==k && ((p[0]-c[0])/r[0])**2+((p[1]-c[1])/r[1])**2+((p[2]-c[2])/r[2])**2<.93);
-    const billow = (c,s,ball,k) => {
-      const place = v => {
-        const f = 1+.13*sin(5.1*v[0]+3.3*v[1]+c[0]*9)+.10*sin(6.3*v[2]-4.7*v[0]+c[1]*7);
-        return v.map((d,i) => c[i]+s[i]*f*d);
-      };
-      for (const face of ball) { const p = face.map(place); if (!p.every(q => within(q,k))) tri(...p,m); }
-    };
-    clumps.forEach((c,k) => {
-      billow(c,r,balls[1],k);
-      const buds = near ? 8 : 6;
-      for (let j=0;j<buds;j++) {
-        const u = 1-2*(j+.5)/buds, a = j*golden+k, w = sqrt(1-u*u), s = .30+.17*random();
-        const d = [w*cos(a),w*sin(a),u], o = c.map((v,i) => v+r[i]*.86*d[i]);
-        if (!within(o,k)) billow(o,[s,s*.95,s*.74],balls[near ? 1 : 0],k);
-      }
-      if (near) for (let j=0;j<20;j++) {
-        const u = 2*random()-1, a = random()*tau, w = sqrt(1-u*u), d = [w*cos(a),w*sin(a),u], o = c.map((v,i) => v+r[i]*(1.13+.2*random())*d[i]);
-        if (!within(o,k)) bloom(o,d,.075+.03*random(),m===32 ? 30 : j%3 ? 13 : 18,5,false,.35);
-      }
-    });
-  }
-  function cherry(x,y,h,lean,m=13,sprays=8) {
-    const clumps=[], maple=m===30, near=sprays>5;
-    const fork=[x+lean,y+.14,h*.58];
-    limb([[x,y,-.05],[x+lean*.12,y+.01,h*.09],[x+lean*.42,y+.09,h*.3],fork,[fork[0]-lean*.2,fork[1],fork[2]+.24]],[.36,.23,.18,.17,.09],12,8);
-    // Roots grip the ground.
-    for (let j=0;j<5;j++) { const a=j*1.257+x; limb([[x+.1*cos(a),y+.1*sin(a),.16],[x+.36*cos(a),y+.36*sin(a),.045],[x+.62*cos(a+.2),y+.62*sin(a+.2),-.03]],[.10,.07,.02],12,5); }
-    for(let j=0;j<9;j++) {
-      const a=j*2.4, reach=.8+random()*1.12;
-      const q=[fork[0]+reach*cos(a),y+reach*sin(a),h+.56*cos(j*1.7)];
-      const elbow=[x+lean+.7*cos(a),y+.6*sin(a),q[2]-.47];
-      limb([[fork[0],fork[1],fork[2]-.12],[fork[0]+(elbow[0]-fork[0])*.5,fork[1]+(elbow[1]-fork[1])*.5,fork[2]+(elbow[2]-fork[2])*.36],elbow,q],[.115,.088,.066,.03],12);
-      clumps.push(q);
-      // Drooping sprays: three flowers and a bud on each.
-      for(let k=0;k<sprays;k++) {
-        const b=a+2.4*k, dx=.8*cos(b), dy=.72*sin(b);
-        const tip=[q[0]+dx,q[1]+dy,q[2]-.28-random()*.42];
-        rod([tip[0]-dx*.25,tip[1]-dy*.25,tip[2]+.2],tip,.008,12);
-        const out=[cos(b)*.7,sin(b)*.7,-.14];
-        bloom(tip,out,.105,maple ? 30 : k%3 ? 13 : 18);
-        bloom([tip[0]-.10*cos(b),tip[1]-.10*sin(b),tip[2]+.15],[-out[1],out[0],.71],.095,maple ? 30 : 13);
-        if (near && !maple) { bloom([tip[0]+.05,tip[1]-.05,tip[2]+.29],[out[0],-out[1],-.7],.09,18); bead(...tip,.02,8); }
-      }
-    }
-    crown(clumps,[.99,.85,.52],maple ? 32 : 31,near);
   }
   // Wisteria: chains of pea flowers that taper to pale buds.
   function raceme(x,y,z,length) {
@@ -325,5 +243,5 @@ export function flora({ box, rod, limb, curve, quad, tri, bud, bead, random }) {
     limb([p(hu+.03*d[0],hv+.03*d[1]),p(hu+.19*d[0],hv+.19*d[1])],[.012,.002],22,4);
     bud(...p(hu-.004,hv+.031),.021,19,.6);
   }
-  return { blade, bloom, flower, lotus, pad, dahlia, bamboo, cherry, raceme, palm, treeFern, traveller, strelitzia, monstera, heliconia, orchid, lantern, crane };
+  return { blade, bloom, flower, lotus, pad, dahlia, bamboo, raceme, palm, treeFern, traveller, strelitzia, monstera, heliconia, orchid, lantern, crane };
 }

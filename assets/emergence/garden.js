@@ -1,6 +1,7 @@
 // The glass garden: its plan, its planting and the koi pond at the north end. The plan below is the
 // single source for where a visitor can stand (walk.js), what the chart draws and where the koi swim.
 import { flora } from "./flora.js";
+import { wood } from "./boughs.js";
 import { inPassage } from "./threshold.js";
 const { cos, sin, PI, abs, min, max, hypot, sqrt } = Math;
 const tau = PI*2, sides = [-1,1];
@@ -72,6 +73,14 @@ export const residents = [
   [8.4,3.9,2.2,1.4,"Bamboo grove","Phyllostachys","A culm comes up as wide as it will ever be, and reaches its full height in one season."]
 ];
 
+// The islands in the old pools, the lamps at both ends of each, and the stone lanterns: where each stands and its size.
+const islands = [-1.5,4.5], walk = { x:2.11, off:1.34, flame:.865 };
+const stone = [[-4.45,17.55,-.04,1.15],[4.35,12.9,-.04,1],[-2.35,9.45,-.04,1],[2.35,9.45,-.04,1],[-3.35,23.1,-.02,1.35],[3.35,23.1,-.02,1.35]];
+// Every flame in the garden, for what it lights (orchard.js).
+export const lights = [
+  ...sides.flatMap(s => islands.flatMap(y => sides.map(t => [s*walk.x,y+t*walk.off,walk.flame]))), ...stone.map(([x,y,z,size]) => [x,y,z+.39*size]),
+  ...sides.flatMap(s => [12.7,16.1].map(y => [s*2.2,y,.8])), [0,22.4,2.34],[-1.25,20.8,2.34],[1.25,20.8,2.34] ];
+
 // Where the bridge meets the paving at its south and north ends. Neither lies over the other: two floors at one
 // height flicker through each other.
 const landings = [9.1,20.1];
@@ -107,13 +116,13 @@ function lamp({ box, quad, bud }, x, y) {
 }
 
 // An island of stones and moss for each tree, with lilies on the water round it.
-function island({ quad, tri, rock, random, lotus, pad, cherry, palm }, s, y) {
+function island({ quad, tri, rock, random, lotus, pad, palm }, s, y) {
   const x=3.35*s;
   for (let j=0;j<13;j++) { const a=j*tau/13+y; rock(x+.72*cos(a),y+.74*sin(a),-.02,.21+.05*sin(j*2.3),.19,.17+.06*sin(j*5),29); }
   const rim=j=>{ const a=j*tau/18; return [x+.80*cos(a),y+.82*sin(a),-.02]; }, mid=j=>{ const a=j*tau/18; return [x+.5*cos(a),y+.52*sin(a),.13]; };
   for (let j=0;j<18;j++) { quad(rim(j),rim(j+1),mid(j+1),mid(j),23); tri(mid(j),mid(j+1),[x,y,.18],23); }
-  if (y<0 || s<0) cherry(x,y,3.63+random()*.5,-s*.42);
-  else palm(x,y,3.05);
+  // A cherry stands on three of them (boughs.js).
+  if (y>0 && s>0) palm(x,y,3.05);
   for (let j=0;j<30;j++) {
     const a=j*2.4, u=x+cos(a)*(1.02+.12*sin(j)),v=y+sin(a)*(1.3+.2*sin(j*1.7));
     pad(u,v,.12+random()*.11,j%2?14:15);
@@ -125,8 +134,8 @@ function island({ quad, tri, rock, random, lotus, pad, cherry, palm }, s, y) {
 // Flowers along the path at the north (t 1) or south (t -1) end of a pool, with a lamp.
 function border(kit, s, y, t) {
   const { rod, random, blade, flower, dahlia } = kit;
-  const v=y+t*1.34;
-  lamp(kit,s*2.11,v);
+  const v=y+t*walk.off;
+  lamp(kit,s*walk.x,v);
   for(let j=0;j<10;j++) {
     const u=s*(2.51+j*.18),z=.28+random()*.68;
     if (j%5===1) { dahlia(u,v,z*.7+.24,.155,j>4 ? [8,13,18] : [27,5,18]); continue; }
@@ -138,18 +147,17 @@ function border(kit, s, y, t) {
 
 // One side of the old garden.
 function oldWalk(kit, s) {
-  const { tri, random, bamboo, cherry, palm, strelitzia, monstera, heliconia, orchid } = kit;
+  const { tri, random, bamboo, palm, strelitzia, monstera, heliconia, orchid } = kit;
   // Bamboo stands in groves, taller toward the glass.
   for (let i=0;i<28;i++) {
     const a=random()*tau, k=random()**.6, x=s*(8.55+.85*k*cos(a)), y=[-4.1,-.2,3.9,7.6][i%4]+1.35*k*sin(a);
     bamboo(x,y,2.7+random()*1.6+1.5*max(0,abs(x)-8.2));
   }
-  for (const y of [-1.5,4.5]) {
+  for (const y of islands) {
     island(kit,s,y);
     for (const t of sides) border(kit,s,y,t);
   }
   palm(s*8.15,-1,3.1);
-  cherry(s*7.99,6,3.9,-s*.4,13,4);
   strelitzia(s*7.6,-4.9,1.25);
   heliconia(s*7.55,2.6,1.05);
   monstera(s*7.62,-2.9,.95);
@@ -245,10 +253,9 @@ function cascade({ quad, rock }) {
 }
 
 // Shore planting, stone lanterns and the crane pair.
-function shorePlants({ cherry, strelitzia, monstera, heliconia, lantern, crane }) {
+function shorePlants({ strelitzia, monstera, heliconia, lantern, crane }) {
   strelitzia(4.42,10.2); strelitzia(-4.75,11.7,.85); monstera(-4.75,12.6,.55); heliconia(4.62,11.5,.72);
-  cherry(-4.45,18.9,3.75,.45,30);
-  lantern(-4.45,17.55,-.04,1.15); lantern(4.35,12.9,-.04,1); lantern(-2.35,9.45,-.04,1); lantern(2.35,9.45,-.04,1);
+  for (const [x,y,z,size] of stone.slice(0,4)) lantern(x,y,z,size);
   crane(-3.75,16.9,-.7,false); crane(-3.3,17.75,.35,true);
 }
 
@@ -350,10 +357,10 @@ function teaTable({ box, limb, curve, bud }) {
   for (const u of sides) { box(u*.95,23.5,.04,.5,.5,.07,19); }
 }
 
-function terracePlants({ dahlia, cherry, palm, treeFern, traveller, strelitzia, monstera, lantern }) {
-  cherry(0,27.1,3.9,.2,13,3); cherry(-5.2,25.6,3.5,.4,30,3); cherry(5.1,25.7,3.7,-.35,13,3);
+function terracePlants({ dahlia, palm, treeFern, traveller, strelitzia, monstera, lantern }) {
+  for (const [x,y,z,size] of stone.slice(4)) lantern(x,y,z,size);
   traveller(-3,27.6,1.7,.2); traveller(3.2,27.8,1.9,-.25); treeFern(-7.6,24.6,2.3); treeFern(8.4,24.9,1.9);
-  for (const s of sides) { lantern(s*3.35,23.1,-.02,1.35); monstera(s<0 ? -4.6 : 3.9,s<0 ? 24 : 25.1,.9); strelitzia(s*2.95,24.9,1); palm(s*8.3,26,3.4); }
+  for (const s of sides) { monstera(s<0 ? -4.6 : 3.9,s<0 ? 24 : 25.1,.9); strelitzia(s*2.95,24.9,1); palm(s*8.3,26,3.4); }
   // Dahlias along the terrace, in drifts of one colour.
   for (const s of sides) for (let i=0;i<9;i++) {
     const a=i*2.4, r=.30*sqrt(i), c=[[8,13,18],[27,5,18],[17,13,18]][(i/3|0)%3];
@@ -379,6 +386,7 @@ export function garden(tools) {
   for (const s of sides) oldWalk(kit,s);
   for (const part of [basin,bridge,floating,reeds,cascade,shorePlants,spout]) part(kit);
   for (const s of sides) { wisteria(kit,s); exotics(kit,s); }
+  wood(kit.limb,12);
   for (const part of [teaHouse,teaRoof,hangings,teaTable,terracePlants,petals]) part(kit);
 }
 // The giant pads: x, y and radius. Fish pass beneath them, so food is never thrown there.

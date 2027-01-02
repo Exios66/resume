@@ -24,7 +24,6 @@ import { sea, caustics, net } from "./water.js";
 import { motesPass, motesSources } from "./motes.js";
 import { paving, spoutBeat } from "./places.js";
 import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.js";
-import { crowns } from "./flora.js";
 import { wavePass } from "./waveroom.js";
 import { helm } from "./helm.js";
 import { anthill } from "./anthill.js";
@@ -145,7 +144,6 @@ ${begun}
 ${glowing}
 ${pondLight}
 #if hall==7 && PLAIN
-${crowns}
 #endif
 #if part==3
 ${vault}
@@ -539,44 +537,6 @@ void main() {
     sheen=finishes[id].yz;
   }
 #endif
-#if hall==7 && PLAIN
-  if (material==31 || material==32) {
-    // Two layers of flowers, or of maple leaves, over the shade between them, until they are too far off
-    // to tell apart.
-    // Laid along whichever of seven directions a face is nearest to, so none is drawn long.
-    bool maple=material==32;
-    vec3 a, b;
-    faceAxes(side,a,b);
-    if (dot(side,vec3(.57735))>max(side.x,max(side.y,side.z))) {
-      vec3 d=sign(flatFace)*.57735;
-      a=normalize(vec3(d.y,-d.x,0.)); b=cross(d,a);
-      p=vec2(dot(world,a),dot(world,b))+d.xy*3.;
-    }
-    vec2 wide=fwidth(p)*6.4;
-    float clear=1.-smoothstep(.32,1.,max(wide.x,wide.y)), drift=smoothstep(.25,.8,noise3(world*1.6));
-    base=maple ? mix(vec3(.46,.045,.035),vec3(.90,.36,.07),drift) : mix(vec3(.90,.47,.60),vec3(1.,.76,.82),drift);
-    base*=.72+.42*grain.g;
-    if (clear>0.) {
-      vec4 f=flowerAt(p,6.4,0.,maple);
-      float under=0.;
-      if (f.z<0.) { f=flowerAt(p,7.9,3.,maple); under=1.; }
-      vec3 c=(maple ? vec3(.19,.025,.03) : vec3(.50,.15,.29))*(.6+.6*grain.g);
-      if (f.z>=0.) {
-        if (maple) {
-          c=mix(mix(vec3(.50,.04,.035),vec3(.98,.46,.08),drift),vec3(1.,.70,.20),smoothstep(.72,1.,f.w))*(.72+.75*f.z);
-          c*=.86+.14*smoothstep(.02,.05,abs(sin((atan(f.y,f.x)+f.w)*2.5))*f.z);
-        } else {
-          c=mix(vec3(.97,.55,.68),vec3(1.,.90,.92),smoothstep(.10,.50,f.z)*.75+.5*(f.w-.45));
-          c=mix(c,vec3(.80,.13,.34),(1.-smoothstep(.05,.20,f.z)));
-          c=mix(c,vec3(1.,.84,.42),step(.72,fract(atan(f.y,f.x)*1.432+f.w))*(1.-smoothstep(.0,.05,abs(f.z-.17))));
-        }
-        c*=(1.-.40*under)*(.86+.28*f.w);
-        n=normalize(n+((a*f.x+b*f.y)*(maple ? .5 : 1.1)+(vec3(fract(f.w*7.13),fract(f.w*31.7),fract(f.w*91.3))-.5)*.75)*clear);
-      }
-      base=mix(base,c,clear);
-    }
-  }
-#endif
 #if hall==7 && !PLAIN
   if (material==23) {
     // Moss: deep cushions, with pale new growth on their crowns.
@@ -605,7 +565,6 @@ void main() {
     float moss=smoothstep(.35,.8,n.z)*smoothstep(.44,.62,cloud(world*2.6+3.));
     base=mix(base,vec3(.17,.30,.10)*(.6+.8*fleck),moss*.9);
   }
-  if (material==30) base*=mix(vec3(.70,.44,.62),vec3(1.36,2.25,1.25),smoothstep(.25,.85,noise3(world*1.7)));
   if (material==24) {
     // Falling water: strands that stretch as they fall.
     float strand=noise(vec2(dot(world.xy,vec2(9.,-26.)),world.z*3.+clockTime*5.5));
@@ -1061,10 +1020,10 @@ void main() {
 #else
     // Stems and piers fade into the green below the waterline.
     if (world.z<-.1 && pondField(world.xy)<1.) rgb=mix(rgb*vec3(.55,.82,.78),vec3(.012,.115,.125),1.-exp((world.z+.1)*2.2));
-    if (material==13 || material==18 || material==30 || material==31 || material==32) {
-      // Petals and thin leaves pass light on: a crown glows from within, most where the moon is behind it.
+    if (material==13 || material==18) {
+      // Petals pass light on, most where the moon is behind them.
       float behind=pow(max(0.,-dot(view,light)),2.);
-      vec3 lit1=base*(material==32 ? vec3(1.15,.95,.8) : vec3(1.04,.86,.90));
+      vec3 lit1=base*vec3(1.04,.86,.90);
       rgb=mix(rgb,lit1*(.86+.30*sky+.9*behind),.46);
     }
 #endif
@@ -1527,9 +1486,13 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
       glaze(time,camera,zoom,lift);
     });
   }
+  // What grows on the garden's trees (orchard.js), once it has come.
+  let blossom;
   // The stars and constellations, over the sky and behind everything else.
   const starlight=shot => { if (openAir(shot.room)) sky.draw(shot.room,shot,skyBox(shot.room),draw.still); };
   function drawGarden(shot) {
+    // The crowns first: what they hide of the garden is then not worked out at all.
+    blossom?.draw(shot);
     visibleRoom(shot);
     starlight(shot);
     life.draw(shot.time,shot.camera,shot.zoom,shot.frame,picked,meal,shot.lift);
@@ -1624,7 +1587,7 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
     if (passes[room]) return drawChamber(shot,finish.begin(w,h,!auto || budget.effects),deep);
     bindSpace(room);
     ready(main,shot);
-    shadows(room,() => drawSpace(room),frame,room===7 && !deep ? 0 : time,shot.since);
+    shadows(room,moment => { drawSpace(room); if (room===7) blossom?.cast(frame,moment); },frame,room===7 && !deep ? 0 : time,shot.since);
     finished(room,shot,{w,h,auto,deep,time});
     // Every frame ends in the room's main program.
     stage(room,main,frame);
@@ -1671,6 +1634,7 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
   draw.furnish = (place,pass) => passes[place] ??= pass(gl);
   draw.hoist = hoist;
   draw.sky = sky;
+  draw.orchard = async () => { if (blossom) return; const made = await (await import("./orchard.js")).orchard(); blossom ??= made(gl); };
   // Out of sight, hold only the meshes, shaders and small textures that make coming back
   // instant; every buffer the size of the screen goes back to the device.
   draw.rest = () => {
@@ -2557,6 +2521,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       const made = await import("./upper.js");
       if (!life.signal.aborted) { draw.raise(made); upper = made; }
     });
+    // The garden opens with its trees bare where their blossom will not come, and asks again at the next visit.
+    if (destination===7) await shared("orchard",() => draw.orchard()).catch(error => { if (!life.signal.aborted) console.warn("The garden's blossom did not load",error); });
     if (chambers[destination] && !opened[destination]) await shared(destination,async () => {
       const made = await chambers[destination](draw,{ time:() => time, still:() => paused, here:() => active && room===destination, sing, paint:() => { if (paused) paint(); else start(); },
         lookUp(to) { if (paused) tilt(to); else aim = to; }, horizon, space, go, ride:() => takeLift(), walking:() => !!goal, leave:() => dialog.dispatchEvent(new CustomEvent("leave")), walk:(stops,arrived,face) => walkBy(stops,arrived,{ face:nearer(face), led:true }),

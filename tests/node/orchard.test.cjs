@@ -1,0 +1,77 @@
+// The Glass Garden's cherries and maples: how they grow (boughs.js), and their blossom and leaves (orchard.js).
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const load = name => import("../../assets/emergence/"+name+".js");
+const { hypot, abs, min, max, floor, atan2, PI } = Math;
+const near = (p, a, b) => { const d = b.map((c,k) => c-a[k]), l = d.reduce((s,c) => s+c*c,0), t = l ? max(0,min(1,p.reduce((s,c,k) => s+(c-a[k])*d[k],0)/l)) : 0; return hypot(...p.map((c,k) => c-a[k]-t*d[k])); };
+
+test("no two trees of the garden are alike, however one is turned", async () => {
+  const { trees, grow } = await load("boughs");
+  // How far a tree's crown reaches in each of 16 directions.
+  const reach = tree => { const out = new Float64Array(16); for (const { at, r } of grow(tree).clouds) { const x = at[0]-tree.x, y = at[1]-tree.y, a = floor((atan2(y,x)/PI+1)*8)%16; out[a] = max(out[a],hypot(x,y)+r[0]); } return out; };
+  for (const kind of ["cherry","maple"]) {
+    const row = trees.filter(tree => tree.kind === kind).map(reach);
+    assert.ok(row.length >= 2);
+    for (let i=0;i<row.length;i++) for (let j=0;j<i;j++) for (const way of [1,-1]) for (let turn=0;turn<16;turn++) {
+      const apart = row[i].reduce((sum,v,a) => sum+abs(v-row[j][(way*a+turn+32)%16]),0), whole = row[i].reduce((sum,v) => sum+v,0);
+      assert.ok(apart > .1*whole, kind+" "+i+" looks like "+j);
+    }
+  }
+});
+
+test("every spray grows from its tree's own wood and is clear of a visitor's head", async () => {
+  const { trees, grow } = await load("boughs"), { sprays, pictures } = await load("orchard"), { gardenPath } = await load("garden");
+  const all = sprays();
+  assert.deepEqual(all,sprays());
+  assert.ok(all.length > 3000 && all.length < 9000, all.length+" sprays");
+  for (const tree of trees) {
+    const own = all.filter(({ of }) => of === tree), lines = grow(tree).limbs.flatMap(({ points }) => points.slice(1).map((p,i) => [points[i],p]));
+    assert.ok(own.length > 250, own.length+" sprays on the tree at "+[tree.x,tree.y]);
+    for (const { at, up, out, tall, wide, piece } of own) {
+      assert.ok([...at,...up,...out,tall,wide].every(Number.isFinite));
+      assert.ok(abs(hypot(...up)-1) < 1e-6 && abs(hypot(...out)-1) < 1e-6 && abs(up[0]*out[0]+up[1]*out[1]+up[2]*out[2]) < 1e-6);
+      assert.ok(pictures[tree.kind].includes(piece));
+      assert.ok(min(...lines.map(([a,b]) => near(at,a,b))) < .62, "a spray in the air at "+at.map(v => v.toFixed(2)));
+      for (const t of [0,1]) { const [x,y,z] = at.map((c,k) => c+up[k]*tall*t); assert.ok(z > 1.95 || !gardenPath(x,y), "blossom in the face at "+[x,y,z].map(v => v.toFixed(2))); }
+    }
+  }
+});
+
+test("the moon reaches the top of a crown and little of it the underside", async () => {
+  const { trees } = await load("boughs"), { sprays } = await load("orchard");
+  const all = sprays(), mean = list => list.reduce((a,b) => a+b,0)/list.length;
+  for (const tree of trees) {
+    const own = all.filter(({ of }) => of === tree).sort((a,b) => a.at[2]-b.at[2]), fifth = floor(own.length/5);
+    assert.ok(own.every(({ moon, sky }) => moon >= 0 && moon <= 1 && sky > 0 && sky <= 1));
+    const [low,high] = [own.slice(0,fifth),own.slice(-fifth)];
+    for (const k of ["moon","sky"]) assert.ok(mean(high.map(s => s[k])) > 1.4*mean(low.map(s => s[k])), k+" on the tree at "+[tree.x,tree.y]);
+  }
+});
+
+test("the lamps of the walk light the blossom over them, and less of what is farther off", async () => {
+  const { sprays } = await load("orchard"), { lights } = await load("garden");
+  const all = sprays(), nearest = ({ at }) => min(...lights.map(l => hypot(...at.map((c,k) => c-l[k]))));
+  const mean = list => list.reduce((a,b) => a+b,0)/list.length;
+  assert.ok(lights.length >= 12);
+  const [close,far] = [all.filter(s => nearest(s) < 2.6),all.filter(s => nearest(s) > 5)];
+  assert.ok(close.length > 50 && far.length > 50);
+  assert.ok(mean(close.map(s => s.lamp)) > 2.5*mean(far.map(s => s.lamp)));
+  for (const { toward, lamp } of all) assert.ok(abs(hypot(...toward)-1) < 1e-6 && lamp >= 0);
+});
+
+test("the trees' wood stands in the ground, off the paths, and thins from the trunk outwards", async () => {
+  const { trees, grow } = await load("boughs"), { gardenPath } = await load("garden");
+  for (const tree of trees) {
+    assert.ok(!gardenPath(tree.x,tree.y));
+    const { limbs } = grow(tree), ends = limbs.map(({ points }) => points[0]);
+    assert.ok(limbs[0].points[0][2] < 0);
+    for (const { points, radii } of limbs) {
+      assert.equal(points.length,radii.length);
+      assert.ok(radii[0] > radii.at(-1));
+      for (const [x,y,z] of points) assert.ok(z < .05 || z > 1.95 || !gardenPath(x,y), "a limb in the way at "+[x,y,z]);
+    }
+    // Every bough begins on another.
+    for (const [i,foot] of ends.entries()) if (i) assert.ok(limbs.some(({ points },j) => j !== i && points.slice(1).some((p,k) => near(foot,points[k],p) < .02)), "a bough from nowhere");
+  }
+});

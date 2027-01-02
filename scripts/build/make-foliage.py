@@ -207,16 +207,16 @@ def cherry(seed, bend):
 def maple(seed, bend):
     """Japanese maple in November: pairs of leaves on red stalks, the outer ones turned the furthest."""
     own, piece = np.random.default_rng(seed), Piece()
-    main, places = sprig(own, 0.74, bend, 9)
+    main, places = sprig(own, 0.74, bend, 11)
     piece.cord(main, 0.010, [0.090, 0.035, 0.028])
     for n, i in enumerate(places):
         for s in (-1, 1):
             out = unit(np.array([s * own.uniform(0.5, 1.0), own.uniform(-0.7, 0.3), own.uniform(0.0, 0.7)]))
             at = main[i] + out * own.uniform(0.05, 0.12)
             piece.cord([main[i], (main[i] + at) / 2 + [0, 0, 0.01], at], 0.0035, [0.30, 0.05, 0.04])
-            turned = np.clip(n / 9 + own.normal(0.1, 0.25), 0, 1)
-            hue = np.array([0.42, 0.030, 0.022]) * (1 - turned) + np.array([0.80, 0.21, 0.035]) * turned
-            piece.palm(at, out + [0, 0, -0.35] + own.normal(0, 0.2, 3), [own.normal(0, 0.3), -1, own.normal(0.3, 0.3)], own.uniform(0.15, 0.21), hue)
+            turned = np.clip(n / 11 - 0.15 + own.normal(0, 0.25), 0, 1)
+            hue = np.array([0.33, 0.016, 0.018]) * (1 - turned) + np.array([0.74, 0.115, 0.022]) * turned
+            piece.palm(at, out + [0, 0, -0.35] + own.normal(0, 0.2, 3), [own.normal(0, 0.3), -1, own.normal(0.3, 0.3)], own.uniform(0.16, 0.23), hue)
     return piece
 
 
@@ -370,7 +370,7 @@ def rendered(scene, piece, gain, open_):
 
 SHEETS = {
     "foliage": (lambda: [cypress(0.97, 0.44, 5), cypress(0.97, 0.47, 11, 1.1), cypress(0.95, 0.40, 23), cypress(0.97, 0.25, 42, 0.9), twig(3), twig(8), hedge(), turf()], 2.2, 0.16),
-    "blossom": (lambda: [cherry(5, 0.02), cherry(12, -0.035), cherry(21, 0.05), maple(4, 0.02), maple(9, -0.04), maple(17, 0.05)], 1.0, 0.85),
+    "blossom": (lambda: [cherry(5, 0.02), cherry(12, -0.035), cherry(21, 0.05), maple(4, 0.008), maple(9, 0.004), maple(17, 0.03)], 1.0, 0.85),
 }
 
 
