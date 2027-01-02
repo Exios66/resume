@@ -155,8 +155,28 @@ test("the Lattice has one floor of tiles, from the sill to the far end and from 
   // The shader draws the same squares as the mesh makes room for.
   assert.ok(tilesSource.includes("pitch="+tiles.pitch) && tilesSource.includes("reach="+(tiles.pitch*tiles.across/2).toFixed(5)));
 });
+test("the runway's marks on the Flight deck begin north of the routes on its map", async () => {
+  const routes = max(...(await laid(1)).map(t => across(t,1)[1]));
+  // The marks are the flat boxes down the middle, 3 cm high.
+  const marks = (await built(1)).filter(t => across(t,0)[0] > -.05 && across(t,0)[1] < .05 && across(t,2)[1] > .01 && across(t,2)[1] < .03 && across(t,1)[0] > -6 && across(t,1)[1]-across(t,1)[0] > .5);
+  assert.ok(marks.length > 20,marks.length); assert.ok(min(...marks.map(t => across(t,1)[0])) > routes,"one lies over a route");
+});
+test("the visitor's arrow is whole on the small plan, wherever one can stand and look north", async () => {
+  const { compass } = await load("compass"), { built:rooms } = await load("threshold"), { roomPath } = await load("rooms"), { gardenPath } = await load("garden"), { mailroomPath } = await load("mailroom");
+  let here; const was = globalThis.document, sheet = new Proxy({ translate(...at) { here = at; } },{ get:(own, k) => own[k] ?? (() => ({ width:10 })), set:(own, k, v) => { own[k] = v; return true; } });
+  globalThis.document = { createElement:() => ({ setAttribute() {}, append() {}, remove() {}, getClientRects:() => [], getContext:() => sheet, classList:{ add() {}, toggle() {} } }) };
+  try {
+    const plan = compass({ append() {}, querySelector:() => ({ hidden:true }) },() => []);
+    for (const room of rooms) {
+      let north = -9; for (let x=-3;x<=3;x+=.1) for (let y=-5;y<20;y+=.05) if (y > north && (room===7 ? gardenPath(x,y) : room===8 ? mailroomPath(x,y) : roomPath(room,x,y))) north = y;
+      plan.draw(room,0,north,0,0);
+      // Its tip is 19 px ahead and its outline 2 px more, both drawn 1.6 times as large on the small plan.
+      assert.ok(here[1] > 1.6*21,`room ${room}: the tip is ${(1.6*21-here[1]).toFixed(1)} px off the paper`);
+    }
+  } finally { globalThis.document = was; }
+});
 test("the room's directions say what the floor at the door shows", async () => {
-  const { routes } = await load("rooms"), says = { 0:/start almost together, and then part/, 1:/shortest ways.*curves/, 2:/branches thin out/, 3:/crest.*twice/, 4:/thrown up and folded back/, 5:/squares are the kind of grid the ant walks on/, 7:/turned on from the last by the same angle/, 8:/three questions/ };
+  const { routes } = await load("rooms"), says = { 0:/start almost together, and then part/, 1:/^(?!.*grid).*shortest ways.*curves/, 2:/branches thin out/, 3:/crest.*twice/, 4:/thrown up and folded back/, 5:/squares are the kind of grid the ant walks on/, 7:/turned on from the last by the same angle/, 8:/three questions/ };
   for (const [room,words] of Object.entries(says)) { assert.match(routes[room],room==='5' ? /^A floor of ivory and night-blue marble/ : /floor at the door/,room); assert.match(routes[room],words); }
 });
 
