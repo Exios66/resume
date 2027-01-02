@@ -199,11 +199,7 @@ test("the visitor's arrow is whole on the small plan, wherever one can stand and
   } finally { globalThis.document = was; }
 });
 test("the room's directions say what the floor at the door shows", async () => {
-<<<<<<< HEAD
-  const { routes } = await load("rooms"), says = { 0:/start almost together, and then part/, 1:/shortest ways.*curves/, 2:/branches thin out/, 3:/crest.*twice/, 4:/thrown up and folded back/, 5:/squares are the kind of grid the ant walks on/, 7:/turned on from the last by the same angle/, 8:/three questions/, 9:/rings from two touches/, 11:/star nearest/, 12:/between two mirrors/ };
-=======
-  const { routes } = await load("rooms"), says = { 0:/start almost together, and then part/, 1:/^(?!.*grid).*shortest ways.*curves/, 2:/branches thin out/, 3:/crest.*twice/, 4:/thrown up and folded back/, 5:/squares are the kind of grid the ant walks on/, 7:/turned on from the last by the same angle/, 8:/three questions/ };
->>>>>>> prep-310
+  const { routes } = await load("rooms"), says = { 0:/start almost together, and then part/, 1:/^(?!.*grid).*shortest ways.*curves/, 2:/branches thin out/, 3:/crest.*twice/, 4:/thrown up and folded back/, 5:/squares are the kind of grid the ant walks on/, 7:/turned on from the last by the same angle/, 8:/three questions/, 9:/rings from two touches/, 11:/star nearest/, 12:/between two mirrors/ };
   for (const [room,words] of Object.entries(says)) { assert.match(routes[room],room==='5' ? /^A floor of ivory and night-blue marble/ : /floor at the door/,room); assert.match(routes[room],words); }
 });
 
