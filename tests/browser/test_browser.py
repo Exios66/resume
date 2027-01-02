@@ -4590,7 +4590,13 @@ def test_museum_sound_stays_gentle(site):
             return fetched(...what).then(answer => { if (!answer.ok) loading--; return answer; }, error => { loading--; throw error; });
           };
           own.decodeAudioData = function(...what) { const sound = decode.apply(this, what), done = () => { loading--; }; sound.then(done, done); return sound; };
-          const loaded = async () => { do await new Promise(go => setTimeout(go, 10)); while (loading > 0); };
+          const loaded = async () => {
+            const since = performance.now();
+            do {
+              if (performance.now()-since > 20000) throw new Error("the recordings of pool water did not load");
+              await new Promise(go => setTimeout(go, 10));
+            } while (loading > 0);
+          };
           const through = async (buffer, chain) => {
             const ctx = new OfflineAudioContext(2, buffer.length, rate), source = ctx.createBufferSource();
             source.buffer = buffer;
