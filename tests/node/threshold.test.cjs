@@ -39,6 +39,14 @@ test("the doorway's opening stays 2.16 m wide and 3.23 m high at its face, and c
   assert.equal(reaching(y-.95,end,.94-.004).length,0,"room "+room);
   }
 });
+test("the sign beside each door upstairs can be read whole from before it, clear of the doorway's stone", async () => {
+  const { upstairsLabels } = await load("origins"), stand = -3.4, seen = ([x,y]) => x/(stand-y);
+  for (const room of [11,12]) {
+    const [{ print:{ at:[x,y,z], w, h, face } }] = upstairsLabels[room], edge = seen([x-w/2*cos(face),y+w/2*sin(face)]);
+    const beside = atTheDoor(await built(room)).filter(t => t[3] >= 256 && across(t,2)[1] > z-h/2 && across(t,2)[0] < z+h/2), stone = Math.max(...beside.flatMap(t => t.slice(0,3).map(seen)));
+    assert.ok(beside.length > 20 && edge > stone+.02,`room ${room}: the sign begins at ${edge.toFixed(3)}, the stone ends at ${stone.toFixed(3)}`);
+  }
+});
 test("the bronze sill runs on to the feet of the shafts, with no gap beside it", async () => {
   const { made } = await load("materials"), { sill, level } = await load("threshold"), tris = atTheDoor(await built(3));
   const strip = tris.filter(t => t[3]===made("bronze") && across(t,2)[1]-across(t,2)[0] < 1e-4 && abs(across(t,2)[0]-level.stone) < .0006 && abs(across(t,1)[1]-sill.to) < .002);

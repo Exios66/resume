@@ -32,6 +32,12 @@ export function tablet(title,story,mount,series) {
   return { print, title, notes:[story] };
 }
 
+// Beside the doors of the planetarium and the hall of mirrors. The planetarium's follows the tangent of its round wall.
+export const upstairsLabels = {
+  11:[origin("neuron-atlas",{ at:[2.90,-6.49,1.53], w:1.30, face:-.420 })],
+  12:[origin("psychometric-digital-twin",{ at:[2.24,-7.01,1.52], w:1.25, face:0 })]
+};
+
 // These rooms have no assigned project. Their guide describes the rules in reef.js, pond.js and ripples.js.
 const collection = (title,story) => [{ title, series:"Museum of Emergence", notes:[story] }];
 export const livingLabels = {

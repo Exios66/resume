@@ -3,7 +3,7 @@ import { returnable, begin, compile, sunlight, waterLight, swell, movement, fram
 import { compass } from "./compass.js";
 import { printPass, hitsPrint } from "./prints.js";
 import { mailPrints, lying, mailLabels } from "./mailpieces.js";
-import { origin, livingLabels } from "./origins.js";
+import { livingLabels, upstairsLabels } from "./origins.js";
 import { panelPrints, panelLabels, introductions, studyLabels } from "./panels.js";
 import { hasClock, clockHands } from "./clock.js";
 import { interior, skyBox, hallAdditions, meshed, gardenPath, roomPath } from "./rooms.js";
@@ -43,11 +43,6 @@ import { croaks, caller } from "./fauna.js";
 import { windows, moonOver, nightOver, firmament, skyPass, openAir, places } from "./firmament.js";
 import { gardenLife, gardenSources, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js";
 // How far above the middle of the picture the horizon lies while the visitor looks straight ahead.
-// Beside the entrance doors. The planetarium plaque follows the tangent of the round wall.
-const upstairsLabels = {
-  11:[origin("neuron-atlas",{ at:[2.52,-6.65,1.53], w:1.30, face:-.362 })],
-  12:[origin("psychometric-digital-twin",{ at:[1.98,-7.01,1.52], w:1.25, face:0 })]
-};
 const upstairsPrints = Object.fromEntries(Object.entries(upstairsLabels).map(([id,[label]]) =>
   [id,{ prints:[label.print], tint:[1,.98,.96] }]));
 
