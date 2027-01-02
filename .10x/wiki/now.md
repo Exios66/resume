@@ -44,16 +44,10 @@ project rooms](areas/lower-level.md).
 of its changed files on the live site match, and Chromium opens the entrance and the hall there at 375 and 1280 px without an error.
 CodeRabbit had no free review left for the last commits of #303 or for #309.
 
-#307 (the Tide hall's doorway in ivory and bronze, step 2 of the [architecture plan](../specs/2027-01-01-museum-architecture-design.md)) merged
-on 1 January as `e8541dff`. The full gate passed on its head (1,685 tests and the four seeded museum runs), and all 45 of its changed files on the live site
-match.
-
-#306 (the entrance built from the shared register of materials, with a Penrose floor, pierced bronze doors and a plaque) merged on 2 January as
-`fe61e64e`. The full gate passed on its head (1,689 tests and the four seeded museum runs), and all 26 of its changed files on the live site match. Its
-tests no longer hang on the machine's speed in two places: the sound test loads the pool's recordings first, and the way in first moves the mouse.
-#308 (eight rooms' doorways, with the Lattice's one floor of tiles) merged on 2 January as `c6c5a0d0`, after the full gate on its head; its 57 files on
-the live site match. Review found that the Lattice's floor had lost its reflections: a missing number reached a shader as NaN, which raises no error.
-`test_museum_displays_every_space` now looks for that in every space.
+#307, #306, #308 and #310 (the [architecture plan](../specs/2027-01-01-museum-architecture-design.md)'s doorways, the entrance's materials, and the
+lower level, path and hall in the same stone) merged on 1 and 2 January; the last is `a33ba4bd`. The full gate passed on the head of each (#310: 1,741
+tests and the four seeded museum runs) and their files on the live site match. #310 makes a frame of the lower level 21 to 37% slower and one of
+the hall 7 to 8%, in the software renderer; the owner accepted that. `test_museum_displays_every_space` looks for missing numbers that reach a shader.
 
 ## Numbers on main
 
@@ -71,7 +65,7 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| #310 | Lower level, path and hall in the museum's stone; base is `main` now | the doorways session; full gate running |
+| to come | Branch `claude/confident-goldberg-0ms7di`: the last doorways, a chandelier, and the entrance's garden, pools and fittings from Blender | the doorways session; it waits for the owner's word |
 | #300 | Room addresses, pictures without 3D, a calmer bar | source conflicts with `main`; needs the lower level (13) and the entrance (14) in Places, the addresses and the pictures, and its stills baked again |
 | #301 | Browser evidence tools | standard setup and doctor pass, and since #309 the audit finds nothing with its axe 4.14.1. Playwright 1.66.1 still fails two browser tests, see below |
 | #234 | The Mandalay Bay pages rewritten for the rebuilt game | conflicts with `main`; waits for the game's version 2.0 |
