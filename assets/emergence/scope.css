@@ -485,7 +485,8 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 /* The living rooms keep the view open: a low shade that is deep where the words begin, clearer glass, no second
    museum title, a compact placard and a smaller map. Eight tenths of shade keep the words at 7:1 even over white. */
 .rotunda.living {
-  --glass: #0a142599;
+  --glass: #0a1425b8;
+  .gallery-nav { --glass: #0a142599; }   /* the arrows lie on the shade already; words on the bare picture need the deeper glass */
   .gallery-top { background: linear-gradient(#0308176b, transparent); padding-bottom: 24px; }
   .gallery-base { --words: 42px; background: linear-gradient(transparent, #050a1859 calc(var(--words)*.5), #050a18cc var(--words)); padding-top: 44px; }
   .museum-name { visibility: hidden; }
