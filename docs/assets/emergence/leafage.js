@@ -1,4 +1,4 @@
-import{rowsOf as x}from"./afar.js?v=6518ef3434";import{grown as y,trees as p,spans as d}from"./grove.js?v=8cc306691a";import{framed as u,sheet as n}from"./basin.js?v=ae7ccd9917";export const leafUnit=30,reliefUnit=31;const c=o=>"("+Number(o).toFixed(5)+")",h=`
+import{rowsOf as w}from"./afar.js?v=5f85061b6f";import{grown as x,trees as v,outlines as s}from"./grove.js?v=a708211788";import{framed as y,sheet as n}from"./basin.js?v=a54a3647d4";export const leafUnit=30,reliefUnit=31;const c=o=>"("+Number(o).toFixed(5)+")",h=`
 uniform mediump sampler2DArray foliage, shapes;
 const vec3 THROUGH=vec3(.95,1.30,.34);
 vec3 leafLit(vec3 tone, vec3 n, vec3 view, vec3 from, vec3 light, vec3 air, float open_) {
@@ -35,7 +35,7 @@ vec3 mown(vec3 from, vec3 view, vec3 light, vec3 air) {
   sown(world.xy*1.9,7.,tone,way,open_);
   float row=step(.5,fract(world.x/2.4)), patch_=texture(grains,world.xy*.043).g;
   return leafLit(tone*2.4*(.80+.30*row)*(.75+.5*patch_),normalize(vec3(way.x,way.y+(row-.5)*.3,way.z)),view,from,light,air,open_);
-}`,leafSources=(o,a,t)=>[`${o}
+}`,leafSources=(o,i,t)=>[`${o}
 layout(location=0) in vec4 foot;
 layout(location=1) in vec4 rise;
 layout(location=2) in vec4 front_;
@@ -43,10 +43,10 @@ layout(location=3) in vec4 own;
 uniform highp sampler2D daylight;
 uniform int half_, first;
 uniform float framing;
-const vec4 STANDS[${p.length}]=vec4[](${u.map(r=>"vec4("+r.map(c).join(",")+")").join(",")});
+const vec4 STANDS[${v.length}]=vec4[](${y.map(a=>"vec4("+a.map(c).join(",")+")").join(",")});
 out vec3 world, out_, side, up, lamps, towards, at3;
 out float sky, hue;
-${a}
+${i}
 void main() {
   vec2 q=vec2(gl_VertexID%2,gl_VertexID/2);
   int k=first+gl_InstanceID, third=k/3;
@@ -55,17 +55,20 @@ void main() {
   towards=texelFetch(daylight,ivec2(k%512,half_+k/512),0).rgb*2.-1.;
   sky=texelFetch(daylight,ivec2(third%512,2*half_+third/512),0)[k%3];
   up=normalize(rise.xyz); out_=normalize(front_.xyz); side=cross(up,out_);
-  float tall=foot.w, wide=rise.w*2.;
-  vec3 p=foot.xyz+up*(q.y*tall)+side*((q.x-.5)*wide*(own.x<.5 ? 1. : -1.));
+  const vec4 SIDES[${s.length}]=vec4[](${s.map(a=>"vec4("+a.slice(0,4).map(c).join(",")+")").join(",")});
+  const float TOPS[${s.length}]=float[](${s.map(a=>c(a[4])).join(",")});
+  int piece=int(own.y+.5);
+  vec4 sides=SIDES[piece];
+  float tall=foot.w, v=q.y*TOPS[piece], u=q.x<.5 ? mix(sides.x,sides.y,q.y) : mix(sides.z,sides.w,q.y);
+  vec3 p=foot.xyz+up*(v*tall)+side*(u*tall*(own.x<.5 ? 1. : -1.));
   // A breath of wind: slow for the whole crown, quick and small for each spray.
-  float sway=own.z*q.y, t=clockTime;
+  float sway=own.z*v, t=clockTime;
   p.xy+=sway*(vec2(.016,.010)*sin(t*.63+foot.y*.35+foot.x)+vec2(.006,-.007)*sin(t*2.3+foot.z*3.1+foot.x*5.));
-  const float SPANS[${d.length}]=float[](${d.map(c).join(",")});
-  world=p; at3=vec3(.5+(q.x-.5)*SPANS[int(own.y+.5)],1.-q.y,own.y); hue=front_.w;
+  world=p; at3=vec3(.5+u,1.-v,own.y); hue=front_.w;
   if (framing>.5) {
     // Its portrait for the pools: seen level, from the middle of the court.
     int of=int(own.w+.5);
-    if (of>=${p.length}) { gl_Position=vec4(2.,2.,2.,1.); return; }
+    if (of>=${v.length}) { gl_Position=vec4(2.,2.,2.,1.); return; }
     vec4 tree=STANDS[of];
     vec2 tile=vec2(of%${n.across},of/${n.across});
     float aside=(p.y-tree.y)*(tree.x<0. ? 1. : -1.), deep=(abs(p.x)-abs(tree.x))*.1;
@@ -100,4 +103,4 @@ void main() {
   // Out at its tips a shoot is thin, and no brighter than the rest.
   rgb*=.55+.45*smoothstep(.45,.95,a.a);
   color=vec4(shown(rgb),framing>.5 ? 1. : sharp);
-}`];export function leafMesh(){const o=y(),a=new Float32Array(16*o.length);return o.forEach(({of:t,at:r,up:s,out:e,tall:i,wide:l,piece:f,hue:m,sway:w},v)=>a.set([...r,i,...s,l/2,...e,m,v%2,f,w,t?p.indexOf(t):99],16*v)),{data:a,count:o.length,rows:x(o)}}export async function layered(o,a){const t=a.width,r=a.height/t,s=await Promise.all(Array.from({length:r},(e,i)=>createImageBitmap(a,0,i*t,t,t,{colorSpaceConversion:"none",premultiplyAlpha:"none"})));return e=>{e.activeTexture(e.TEXTURE0+o),e.bindTexture(e.TEXTURE_2D_ARRAY,e.createTexture()),e.texStorage3D(e.TEXTURE_2D_ARRAY,Math.log2(t)+1,e.RGBA8,t,t,r),e.pixelStorei(e.UNPACK_COLORSPACE_CONVERSION_WEBGL,e.NONE),s.forEach((i,l)=>{e.texSubImage3D(e.TEXTURE_2D_ARRAY,0,0,0,l,t,t,1,e.RGBA,e.UNSIGNED_BYTE,i),i.close()}),e.pixelStorei(e.UNPACK_COLORSPACE_CONVERSION_WEBGL,e.BROWSER_DEFAULT_WEBGL),e.generateMipmap(e.TEXTURE_2D_ARRAY),e.texParameteri(e.TEXTURE_2D_ARRAY,e.TEXTURE_MIN_FILTER,e.LINEAR_MIPMAP_LINEAR),e.activeTexture(e.TEXTURE0)}}
+}`];export function leafMesh(){const o=x(),i=new Float32Array(16*o.length);return o.forEach(({of:t,at:a,up:l,out:e,tall:r,piece:p,hue:f,sway:m},d)=>i.set([...a,r,...l,0,...e,f,d%2,p,m,t?v.indexOf(t):99],16*d)),{data:i,count:o.length,rows:w(o)}}export async function layered(o,i){const t=i.width,a=i.height/t,l=await Promise.all(Array.from({length:a},(e,r)=>createImageBitmap(i,0,r*t,t,t,{colorSpaceConversion:"none",premultiplyAlpha:"none"})));return e=>{e.activeTexture(e.TEXTURE0+o),e.bindTexture(e.TEXTURE_2D_ARRAY,e.createTexture()),e.texStorage3D(e.TEXTURE_2D_ARRAY,Math.log2(t)+1,e.RGBA8,t,t,a),e.pixelStorei(e.UNPACK_COLORSPACE_CONVERSION_WEBGL,e.NONE),l.forEach((r,p)=>{e.texSubImage3D(e.TEXTURE_2D_ARRAY,0,0,0,p,t,t,1,e.RGBA,e.UNSIGNED_BYTE,r),r.close()}),e.pixelStorei(e.UNPACK_COLORSPACE_CONVERSION_WEBGL,e.BROWSER_DEFAULT_WEBGL),e.generateMipmap(e.TEXTURE_2D_ARRAY),e.texParameteri(e.TEXTURE_2D_ARRAY,e.TEXTURE_MIN_FILTER,e.LINEAR_MIPMAP_LINEAR),e.activeTexture(e.TEXTURE0)}}
