@@ -264,7 +264,7 @@ uv run python training/train/train_modernbert.py \
   --input-construction v1
 uv run python training/eval/eval_modernbert.py \
   --checkpoint artifacts/pytorch/model --sample 0 --json --selective-risk
-uv run python training/eval/compare_runs.py --a path/to/run_a.json --b path/to/run_b.json
+uv run python training/eval/compare_runs.py --a run_a.json --b run_b.json
 ```
 
 Seeds and pins: every split and shuffle uses seed 42. The final run's recorded settings were 4 epochs, batch 4 with 8 gradient-accumulation steps, learning rate 2e-5, subclass head learning rate 1e-3, label smoothing 0.05, and maximum length 8,192. The paired bootstrap uses 2,000 resamples at seed 42. Cloud training needs a Hugging Face token and a Modal account and is gated on an explicit budget flag.

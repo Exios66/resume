@@ -28,11 +28,11 @@
   --chart-2: #4f5fc4;
   --chart-1-soft: #6cb2bb;
   /* Syntax colours for code blocks, from the site's own hues. Each reads at 7:1 or better on --bg and --paper. */
-  --code-cmd: var(--accent); /* commands, functions, imports */
-  --code-flag: #413c9f; /* flags and attributes */
-  --code-str: #704400; /* strings */
-  --code-op: #8f1558; /* keywords, operators, line continuations */
-  --code-val: #235a1f; /* numbers, constants, variables */
+  --code-cmd: #005b70; /* commands, functions, imports */
+  --code-flag: #4a41b5; /* flags and attributes */
+  --code-str: #7a4700; /* strings */
+  --code-op: #a00f62; /* keywords, operators, line continuations */
+  --code-val: #1c5f18; /* numbers, constants, variables */
   --code-note: var(--muted); /* comments */
   --code-err: #9a1414;
   color-scheme: light;
@@ -69,7 +69,7 @@
     --chart-1: #2aa3b0;
     --chart-2: #7c86f0;
     --chart-1-soft: #1f6f78;
-    --code-flag: #b8bdff; --code-str: #f2c179; --code-op: #ff9fd2; --code-val: #a5dc93; --code-err: #ffb0a6;
+    --code-cmd: var(--accent); --code-flag: #b8bdff; --code-str: #f2c179; --code-op: #ff9fd2; --code-val: #a5dc93; --code-err: #ffb0a6;
     color-scheme: dark;
     --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 22px 44px -20px rgba(0, 0, 0, .6);
   }
@@ -92,7 +92,7 @@
     --chart-1: #2aa3b0;
     --chart-2: #7c86f0;
     --chart-1-soft: #1f6f78;
-    --code-flag: #b8bdff; --code-str: #f2c179; --code-op: #ff9fd2; --code-val: #a5dc93; --code-err: #ffb0a6;
+    --code-cmd: var(--accent); --code-flag: #b8bdff; --code-str: #f2c179; --code-op: #ff9fd2; --code-val: #a5dc93; --code-err: #ffb0a6;
     color-scheme: dark;
     --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 22px 44px -20px rgba(0, 0, 0, .6);
 }
@@ -520,7 +520,7 @@ h1.page-title + p .kicker, h1.page-title + .kicker { margin-top: 0; }
     --accent: #0e6f7a; --brand: #0e6f7a; --accent-soft: #fff; --accent-ink: #fff; --shadow: none;
     --accent-2: #0e6f7a; --glow: transparent; --pop: #0e6f7a; --point: #b32474;
     --chart-1: #008b9a; --chart-2: #4f5fc4; --chart-1-soft: #6cb2bb;
-    --code-flag: #413c9f; --code-str: #704400; --code-op: #8f1558; --code-val: #235a1f; --code-err: #9a1414;
+    --code-cmd: #005b70; --code-flag: #4a41b5; --code-str: #7a4700; --code-op: #a00f62; --code-val: #1c5f18; --code-err: #9a1414;
     color-scheme: light;
   }
   body { background: #fff; color: #111; font-size: 9.6pt; line-height: 1.33; }
