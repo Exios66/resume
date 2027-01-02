@@ -136,7 +136,7 @@ export async function layered(unit, source) {
     cut.forEach((piece,k) => { gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,k,side,side,1,gl.RGBA,gl.UNSIGNED_BYTE,piece); piece.close(); });
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.BROWSER_DEFAULT_WEBGL);
     gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
-    gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_NEAREST);
     gl.activeTexture(gl.TEXTURE0);
   };
 }
