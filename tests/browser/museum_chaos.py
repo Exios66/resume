@@ -158,8 +158,9 @@ def stepping(space, x, y):
 
 def by_the_computer(x, y):
     """Inside the space the computer's desk takes up, with room for the visitor's shoulders."""
-    turn, dx, dy = math.atan2(.62, -.785), x + 2.55, y + 1.75
-    along, out = dx * math.cos(turn) - dy * math.sin(turn), dx * math.sin(turn) + dy * math.cos(turn)
+    # Measured along the direction the plan gives. It is .03% longer than 1, and a visitor does slide along the desk's very edge.
+    dx, dy = x + 2.55, y + 1.75
+    along, out = dx * .785 + dy * .62, dx * .62 - dy * .785
     return abs(along) < .98 and abs(out) < .68
 
 
