@@ -53,6 +53,10 @@ def _through_the_doors(page):
     dialog = page.locator(".rotunda")
     enter = dialog.get_by_role("button", name="Enter the museum")
     expect(enter).to_be_enabled()
+    # The controls fade for a visitor who does nothing, as one seems to on a slow machine. A hand on the mouse brings them back.
+    for x in (200, 210):
+        page.mouse.move(x, 300)
+    expect(dialog).not_to_have_class(re.compile(r"\bobserving\b"))
     enter.click()
     for _ in range(3):
         # The first press may already be taking the visitor in, and the button goes with it.
