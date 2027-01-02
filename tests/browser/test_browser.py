@@ -5217,13 +5217,15 @@ def test_living_rooms_keep_the_view_open(site, width):
               const alpha = c => { const m = c.match(/rgba?\\(([^)]+)\\)/g) || []; return Math.max(0, ...m.map(x => { const v = x.slice(x.indexOf('(')+1, -1).split(','); return v.length > 3 ? +v[3] : 1; })); };
               return { name: css('.museum-name').visibility, title: parseFloat(css('.placard strong').fontSize),
                 share: (box('.gallery-top').height + box('.gallery-base').height) / innerHeight,
-                shade: alpha(css('.gallery-base').backgroundImage), button: alpha(css('.gallery-nav [data-walk="up"]').backgroundColor) };
+                shade: alpha(css('.gallery-base').backgroundImage), button: alpha(css('.gallery-nav [data-walk="up"]').backgroundColor),
+                words: alpha(css('.gallery-top .tools').backgroundColor) };
             }""")
             assert look["name"] == "hidden", look
             assert dialog.locator(".collection").evaluate("e => parseFloat(getComputedStyle(e).fontSize)") >= 13
             assert look["title"] <= 32, look
             assert look["share"] <= (.43 if width < 600 else .34), look
             assert look["shade"] <= .8 and look["button"] <= .6, look
+            assert look["words"] >= .7, look  # at .6 "Sound" stood at 6.7:1 over the bright water, where 7:1 is the limit
             page.wait_for_function("document.querySelector('.rotunda').classList.contains('observing')", timeout=9000)
             page.mouse.move(width / 2 + 10, 420)
             expect(dialog).not_to_have_class(re.compile(r"\bobserving\b"))
