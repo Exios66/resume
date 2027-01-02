@@ -4089,7 +4089,7 @@ def test_museum_rooms_and_living_collections(site):
         assert page.evaluate("uniform('clockTime')") == stopped
         # From the keyboard: a loaded machine can take the five still seconds after which the controls fade.
         dialog.locator(".garden").press("Enter")
-        expect(dialog.locator("strong")).to_have_text("Glass garden")
+        expect(dialog.locator("strong")).to_have_text("Glass garden", timeout=ROOM_OPENS)
         assert page.evaluate("hall()") == 7
         # Every room moves now, so every room has the switch. The garden opens still here too.
         expect(dialog.locator(".pause-reef")).to_have_text("Play")
@@ -4099,7 +4099,7 @@ def test_museum_rooms_and_living_collections(site):
                                   (3, "Tide hall", "wave-laboratory"), (4, "Spiral pavilion", None),
                                   (8, "Sorting hall", "digital-mailroom"), (5, "The lattice", "langtons-ant")]:
             dialog.locator(".enter-room").click()
-            expect(dialog.locator("strong")).to_have_text(title)
+            expect(dialog.locator("strong")).to_have_text(title, timeout=ROOM_OPENS)
             assert page.evaluate("hall()") == room
             if slug:
                 expect(dialog.locator("a")).to_have_attribute("href", f"projects/{slug}.html")
