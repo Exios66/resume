@@ -2,6 +2,7 @@
 // The plan and the stone are in portico.js, the drawing in facade.js. The walk (walk.js) loads this when the museum opens.
 import { court, door, entrancePath, entranceWay, groundAt, onDoors } from "./portico.js";
 import { facadePass } from "./facade.js";
+import { faces, plaqueLabel } from "./carving.js";
 import { entrance } from "./bays.js";
 
 const here = name => new URL(name,import.meta.url);
@@ -15,7 +16,7 @@ async function decoded(name, options) {
 export async function forecourt(draw, visitor) {
   // The hall's picture is asked for as the guided hall asks (panorama() in rotunda.js), without the version the build
   // writes after a whole name. At two addresses a browser would fetch it twice.
-  const [light, hall] = await Promise.all([decoded("firmament/entrance.png",{ colorSpaceConversion:"none", premultiplyAlpha:"none" }),decoded(["atrium","webp"].join("."),{ resizeWidth:2048, resizeHeight:1024, resizeQuality:"high" })]);
+  const [light, hall] = await Promise.all([decoded("firmament/entrance.png",{ colorSpaceConversion:"none", premultiplyAlpha:"none" }),decoded(["atrium","webp"].join("."),{ resizeWidth:2048, resizeHeight:1024, resizeQuality:"high" }),faces()]);
   const front = draw.furnish(entrance,facadePass({ light, hall, sky:draw.sky }));
   // Whether the visitor is on the way in, and whether they have gone.
   let going = false, gone = false;
@@ -33,7 +34,7 @@ export async function forecourt(draw, visitor) {
     start:court.start, stop:court.stop,
     // The court is wide: people walk faster here than indoors.
     pace:1.9,
-    buttons:{},
+    buttons:{}, labels:[plaqueLabel],
     path:entrancePath, way:entranceWay, ground:groundAt,
     goInside,
     // The way in was broken off by the visitor's own step.

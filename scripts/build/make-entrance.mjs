@@ -4,8 +4,9 @@
 //   node scripts/build/make-entrance.mjs [output file] [workers, at most and unless told otherwise 4]
 //
 // Every corner of the building gets the light of each lamp that it can see, then what the stone round it throws back, and how much
-// of the open sky it has over it. The picture is 512 wide and holds the corners in order: first their light (red, green and blue,
-// as the square root of a third of it), then, from the row in the middle on, three corners' share of the sky to a pixel.
+// of the open sky it has over it. The picture is 512 wide and holds the corners in order, in three parts that each start on a row of
+// their own: their light (red, green and blue, as the square root of a third of it), where most of it comes from (east, north and up,
+// each from -1 to 1 in six steps, which neighbours smooth over), and their share of the sky, three corners to a pixel.
 // Run it after any change to portico.js. It takes about half a minute on four processors.
 import { Worker, isMainThread, workerData, parentPort } from "node:worker_threads";
 import { writeFileSync } from "node:fs";
@@ -16,9 +17,10 @@ import * as model from "../../assets/emergence/portico.js";
 
 const wide = 512, { hypot, min, max, floor, ceil, sqrt, PI, cos, sin } = Math;
 // How much of the light each material gives back, and its colour. Lamps, glass and whatever glows of itself throw light too.
-const back = { [model.stone]:[.62,.57,.49], [model.ashlar]:[.56,.51,.43], [model.paving]:[.34,.31,.28], [model.tread]:[.52,.48,.42], [model.lawn]:[.05,.08,.03], [model.leaf]:[.04,.07,.03],
-  [model.gilt]:[.60,.42,.16], [model.bronze]:[.16,.10,.06], [model.copper]:[.16,.27,.23], [model.dark]:[.16,.15,.16], [model.leftDoor]:[.22,.13,.07], [model.rightDoor]:[.22,.13,.07], [model.letters]:[.60,.55,.46], [model.water]:[.02,.03,.04], [model.relief]:[.60,.42,.16], [model.lapis]:[.05,.07,.16] };
-const glows = { [model.glass]:[1.5,.86,.40], [model.within]:[1.1,.66,.34] };
+const thrown = { ivory:[.60,.54,.45], verde:[.06,.14,.10], bronze:[.18,.11,.06], grille:[.12,.08,.05], gilt:[.60,.42,.16], copper:[.16,.27,.23], slate:[.13,.13,.14], glaze:[.05,.07,.16] };
+const grown = { [model.lawn]:[.05,.08,.03], [model.leaf]:[.04,.07,.03], [model.water]:[.02,.03,.04] };
+const back = kind => grown[kind] ?? thrown[model.made(kind)];
+const glows = { [model.glass]:[1.5,.86,.40], [model.within]:[1.1,.66,.34], [model.leftGrille]:[.34,.20,.10], [model.rightGrille]:[.34,.20,.10] };
 
 // A tree of boxes over the triangles.
 function tree({ at, index, material }) {
@@ -77,30 +79,49 @@ function hit({ bounds, links, corners }, ox, oy, oz, dx, dy, dz, far, any, found
   return best;
 }
 
+// A corner inside the stone is dark, and its darkness would spread over the face it belongs to. It takes after its neighbours instead.
+function unbury(index, n, light, bounced, from, sky) {
+  for (let turn=0;turn<4;turn++) {
+    const sums = new Map();
+    for (let i=0;i<index.length;i+=3) for (let a=0;a<3;a++) if (sky[index[i+a]] < 0) for (let b=0;b<3;b++) {
+      const k = index[i+a], j = index[i+b];
+      if (sky[j] < 0) continue;
+      const sum = sums.get(k) ?? sums.set(k,new Float64Array(8)).get(k);
+      for (let c=0;c<3;c++) { sum[c] += light[3*j+c]+bounced[3*j+c]; sum[3+c] += from[3*j+c]; }
+      sum[6] += sky[j]; sum[7]++;
+    }
+    for (const [k,sum] of sums) { for (let c=0;c<3;c++) { light[3*k+c] = sum[c]/sum[7]; bounced[3*k+c] = 0; from[3*k+c] = sum[3+c]/sum[7]; } sky[k] = sum[6]/sum[7]; }
+  }
+  for (let k=0;k<n;k++) sky[k] = max(0,sky[k]);
+}
+
 if (isMainThread) {
-  const started = Date.now(), made = model.entranceModel(), n = made.count, share = new SharedArrayBuffer(n*32), light = new Float32Array(share,0,3*n), sky = new Float32Array(share,12*n,n), bounced = new Float32Array(share,16*n,3*n), accel = tree(made);
+  const started = Date.now(), made = model.entranceModel(), n = made.count, share = new SharedArrayBuffer(n*44), light = new Float32Array(share,0,3*n), sky = new Float32Array(share,12*n,n), bounced = new Float32Array(share,16*n,3*n), from = new Float32Array(share,28*n,3*n), accel = tree(made);
   const crew = +process.argv[3] || min(4,cpus().length), workers = Array.from({ length:crew },(_,k) => new Worker(fileURLToPath(import.meta.url),{ workerData:{ made, accel, share, k, crew } }));
   const all = what => Promise.all(workers.map(w => new Promise((done,fail) => { w.once("message",done); w.once("error",fail); w.postMessage(what); })));
   await all("lamps");
   await all("bounce");
   for (const w of workers) await w.terminate();
-  const rows = ceil(n/wide), low = ceil(n/3/wide), pixels = Buffer.alloc((3*wide+1)*(rows+low));
+  unbury(made.index,n,light,bounced,from,sky);
+  const rows = ceil(n/wide), low = ceil(n/3/wide), high = 2*rows+low, pixels = Buffer.alloc((3*wide+1)*high);
   const put = (i, c, v) => { pixels[(3*wide+1)*floor(i/wide)+1+3*(i%wide)+c] = max(0,min(255,Math.round(v))); };
   for (let i=0;i<n;i++) {
     for (let c=0;c<3;c++) put(i,c,255*sqrt((light[3*i+c]+bounced[3*i+c])/3));
-    put(rows*wide+floor(i/3),i%3,255*sky[i]);
+    const way = [0,1,2].map(c => from[3*i+c]), far = hypot(...way) || 1;
+    way.forEach((v,c) => put(rows*wide+i,c,51*Math.round((v/far*.5+.5)*5)));
+    put(2*rows*wide+floor(i/3),i%3,5*Math.round(51*sky[i]));
   }
   // Each row is stored as its difference from the pixel to the left, which packs best.
-  for (let y=0;y<rows+low;y++) { const from = (3*wide+1)*y+1; pixels[from-1] = 1; for (let x=3*wide-1;x>=3;x--) pixels[from+x] -= pixels[from+x-3]; }
+  for (let y=0;y<high;y++) { const from = (3*wide+1)*y+1; pixels[from-1] = 1; for (let x=3*wide-1;x>=3;x--) pixels[from+x] -= pixels[from+x-3]; }
   const chunk = (name, data) => { const b = Buffer.alloc(12+data.length); b.writeUInt32BE(data.length,0); b.write(name,4,"latin1"); data.copy(b,8); b.writeUInt32BE(crc32(b.subarray(4,8+data.length)),8+data.length); return b; };
-  const head = Buffer.alloc(13); head.writeUInt32BE(wide,0); head.writeUInt32BE(rows+low,4); head.set([8,2,0,0,0],8);
+  const head = Buffer.alloc(13); head.writeUInt32BE(wide,0); head.writeUInt32BE(high,4); head.set([8,2,0,0,0],8);
   const file = process.argv[2] || fileURLToPath(new URL("../../assets/emergence/firmament/entrance.png",import.meta.url));
   const png = Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk("IHDR",head),chunk("IDAT",deflateSync(pixels,{ level:9, memLevel:9 })),chunk("IEND",Buffer.alloc(0))]);
   writeFileSync(file,png);
-  console.log(n+" corners, "+wide+"×"+(rows+low)+", "+(png.length/1024|0)+" kB, "+((Date.now()-started)/1000).toFixed(1)+" s");
+  console.log(n+" corners, "+wide+"×"+high+", "+(png.length/1024|0)+" kB, "+((Date.now()-started)/1000).toFixed(1)+" s");
 } else {
   const { made:{ at, normal, material, index, count:n }, accel, share, k, crew } = workerData, lamps = model.lamps();
-  const light = new Float32Array(share,0,3*n), sky = new Float32Array(share,12*n,n), bounced = new Float32Array(share,16*n,3*n);
+  const light = new Float32Array(share,0,3*n), sky = new Float32Array(share,12*n,n), bounced = new Float32Array(share,16*n,3*n), from = new Float32Array(share,28*n,3*n);
   // Each corner has its own row of chance numbers, so the light is the same however many workers share the corners.
   let seed;
   const random = () => (seed = seed*16807%2147483647)/2147483647;
@@ -123,7 +144,7 @@ if (isMainThread) {
         if (aims[j]) strong *= max(0,-(dx*aims[j][0]+dy*aims[j][1]+dz*aims[j][2])/d)**narrow;
         if (strong < .0025) return;
         if (hit(accel,x,y,z,dx/d,dy/d,dz/d,d-.10,true) < d-.10) return;
-        for (let q=0;q<3;q++) light[3*i+q] += strong*colour[q];
+        for (let q=0;q<3;q++) { light[3*i+q] += strong*colour[q]; from[3*i+q] += strong*[dx,dy,dz][q]/d; }
       });
     }
   }
@@ -132,21 +153,22 @@ if (isMainThread) {
     for (let i=0;i<n;i++) if (mine(i)) {
       seed = 1+(i+1)*48271%2147483646;
       const [a,b,c] = places(i), x = at[3*i]+a*off, y = at[3*i+1]+b*off, z = at[3*i+2]+c*off, s = c<0 ? -1 : 1, p = -1/(s+c), q = a*b*p, u = [1+s*a*a*p,s*q,-s*a], v = [q,s+b*b*p,-b], turn = random();
-      let open = 0;
+      let open = 0, behind = 0;
       const sum = [0,0,0];
       for (let r=0;r<rays;r++) {
         const h = (r+random())/rays, e = 2*PI*((r*.618034+turn)%1), l = sqrt(h), up = sqrt(1-h), f = l*cos(e), g = l*sin(e), dx = f*u[0]+g*v[0]+up*a, dy = f*u[1]+g*v[1]+up*b, dz = f*u[2]+g*v[2]+up*c;
         const t = hit(accel,x,y,z,dx,dy,dz,60,false,found);
         if (found.i < 0) { if (dz > 0) open++; continue; }
         const m = accel.which[found.i], j = index[3*m], own = glows[material[j]];
-        if (own) { for (let k_=0;k_<3;k_++) sum[k_] += own[k_]; continue; }
-        const albedo = back[material[j]]; if (!albedo) continue;
+        if (own) { for (let k_=0;k_<3;k_++) { sum[k_] += own[k_]; from[3*i+k_] += own[1]*[dx,dy,dz][k_]/rays; } continue; }
+        const albedo = back(material[j]); if (!albedo) continue;
         // Its back faces show nothing.
         const e1 = [0,1,2].map(k_ => (light[3*index[3*m]+k_]+light[3*index[3*m+1]+k_]+light[3*index[3*m+2]+k_])/3);
-        if (dx*normal[3*j]+dy*normal[3*j+1]+dz*normal[3*j+2] > 20) continue;
-        for (let k_=0;k_<3;k_++) sum[k_] += min(3,e1[k_])*albedo[k_];
+        if (dx*normal[3*j]+dy*normal[3*j+1]+dz*normal[3*j+2] > 20) { behind++; continue; }
+        for (let k_=0;k_<3;k_++) { sum[k_] += min(3,e1[k_])*albedo[k_]; from[3*i+k_] += min(3,e1[1])*albedo[1]*[dx,dy,dz][k_]/rays; }
       }
-      sky[i] = open/rays;
+      // Below 0: most of what it sees is the inside of something.
+      sky[i] = behind > rays*.6 ? -1 : open/rays;
       for (let k_=0;k_<3;k_++) bounced[3*i+k_] = sum[k_]/rays*1.35;
     }
   }
