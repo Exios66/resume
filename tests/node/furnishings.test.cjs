@@ -69,3 +69,14 @@ test("the hall's lanterns hang on the rods of its mesh, clear of every head, and
   for (const piece of [pendant,bulb]) assert.ok(piece.material.includes(5));
   for (let i=0;i<pendant.at.length;i+=3) assert.ok(hypot(pendant.at[i],pendant.at[i+1])/4000 < Math.sqrt(.065) && abs(pendant.at[i+2]/4000) < .76);
 });
+
+test("nothing of the Tide hall's boat glows but the glass of its lantern: both sails are cloth", async () => {
+  const { interior } = await load("rooms"), mesh = interior(3,[Array.from({ length:400 },(_,k) => [.4*Math.sin(k*.1),.4*Math.cos(k*.13),.3*Math.sin(k*.07)])],[]), glowing = [];
+  // The boat floats five metres from the middle of the room, between two lamps that stand 1.75 m to its sides.
+  for (let i=0;i<mesh.length;i+=12) {
+    const p = [0,4,8].map(k => [mesh[i+k]/1000,mesh[i+k+1]/1000,mesh[i+k+2]/1000]);
+    if (Math.floor(mesh[i+3]) === 5 && p.every(([x,y,z]) => abs(x) < 1.45 && abs(y-5) < .8 && z > 1.2 && z < 3.6)) glowing.push(...p);
+  }
+  assert.ok(glowing.length > 0,"the lantern is lit");
+  for (const [x,y,z] of glowing) assert.ok(hypot(x+1.30,y-5) < .12 && z > 1.6 && z < 2,"something glows at "+[x,y,z]);
+});
