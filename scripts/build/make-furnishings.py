@@ -4,7 +4,7 @@
     /tmp/blender/bin/python scripts/build/make-furnishings.py [file to write]
 
 (make-foliage.py says how to get Blender as a Python module.) Each piece stands on its own origin, in metres: the garden's stone lantern,
-and the post and the light of its lamps. The tools are those of make-fittings.py. A room's own numbers say what a part is made of
+the post and the light of its lamps, and the sorting hall's desk and its swivel chair. The tools are those of make-fittings.py. A room's own numbers say what a part is made of
 (materials.js), and the room works out the way its corners face, so a piece is only its corners, their materials and its triangles.
 """
 import base64
@@ -22,7 +22,8 @@ tools = SourceFileLoader("fittings", str(HERE.with_name("make-fittings.py"))).lo
 TAU = tools.TAU
 # The garden's numbers of what its lanterns are made of (flora.js).
 GARDEN = {"brass": 0, "bronze": 3, "timber": 12, "paper": 26, "granite": 29}
-tools.MATERIALS[:] = list(GARDEN)
+# And the sorting hall's (mailroom.js).
+SORTING = {"brass": 0, "iron": 2, "leather": 3, "oak": 12}
 
 
 def hexagon(a, round_=0.0):
@@ -132,7 +133,92 @@ def light():
     return w.whole(1100)
 
 
-PIECES = {yukimi: GARDEN, post: GARDEN, light: GARDEN}
+def frame(w, half, low, high, edges, kind):
+    """A moulding round a rectangle: edges are (how far out, height) from its foot to its top, mitred at the corners."""
+    rows = [(x * (half[0] + d), y * (half[1] + d), z) for d, z in edges for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    w.add(rows, [(4 * j + i, 4 * j + (i + 1) % 4, 4 * j + 4 + (i + 1) % 4, 4 * j + 4 + i) for j in range(len(edges) - 1) for i in range(4)], kind, smooth=False, flat=True)
+
+
+def front(w, x, z, wide, tall, y):
+    """A drawer's front, which looks south: a raised panel in a bead, with a brass plate and a ring to pull."""
+    rows, steps = [], ((0, 0), (0, 0.010), (0.014, 0.014), (0.022, 0.006), (0.034, 0.006), (0.052, 0.014))
+    for inner, out in steps:
+        rows += [(x + a * (wide / 2 - inner), y - out, z + b * (tall / 2 - inner)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    last = 4 * (len(steps) - 1)
+    w.add(rows, [(4 * j + i, 4 * j + (i + 1) % 4, 4 * j + 4 + (i + 1) % 4, 4 * j + 4 + i) for j in range(len(steps) - 1) for i in range(4)] + [(last, last + 1, last + 2, last + 3)], "oak", flat=True)
+    lens = [(x + 0.034 * sin(a) * (1 + 0.5 * abs(sin(a))), y - 0.0165, z + 0.017 * cos(a)) for a in np.linspace(0, TAU, 14, endpoint=False)]
+    w.add(lens, [tuple(range(14))[::-1]], "brass", flat=True)
+    w.tube([(x + 0.024 * sin(a), y - 0.024 - 0.006 * sin(pi * k / 6), z + 0.004 - 0.026 * sin(pi * k / 6)) for k, a in enumerate(np.linspace(-pi / 2, pi / 2, 7))], 0.0032, 4, "brass")
+    for side in (-1, 1):
+        w.ball((x + side * 0.024, y - 0.022, z + 0.004), 0.0065, "brass", 6, 4)
+
+
+def desk():
+    """A partners' desk: a leather top in an oak frame, a frieze of three drawers and two pedestals of three. 1.42 by 0.80, 0.785 high."""
+    w = tools.Work()
+    half = (0.690, 0.380)
+    frame(w, half, 0, 0, ((-0.02, 0.735), (0.000, 0.737), (0.008, 0.744), (0.010, 0.754), (0.018, 0.758), (0.020, 0.770), (0.014, 0.781), (0.004, 0.785), (-0.118, 0.785), (-0.121, 0.783)), "oak")
+    inner = (half[0] - 0.121, half[1] - 0.121)
+    w.add([(x * inner[0], y * inner[1], 0.7845) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [(0, 1, 2, 3)], "leather", flat=True)
+    # A line of gilt tooling runs round the leather.
+    frame(w, (inner[0] - 0.026, inner[1] - 0.026), 0, 0, ((0, 0.7849), (0.004, 0.7849)), "brass")
+    slab(w, (0.668, 0.358), 0.628, 0.738, "oak", 0.003)
+    for x, wide in ((-0.47, 0.345), (0, 0.50), (0.47, 0.345)):
+        front(w, x, 0.683, wide, 0.088, -0.358)
+    for s in (-1, 1):
+        slab(w, (0.184, 0.342), 0.075, 0.632, "oak", 0.003, at=(s * 0.476, 0))
+        frame(w, (0.184, 0.342), 0, 0, ((0.022, 0.0), (0.022, 0.062), (0.014, 0.074), (0.004, 0.082), (0.0, 0.090)), "oak")
+        # The plinth belongs to its own pedestal.
+        part = w.parts[-1][0]
+        part.location.x = s * 0.476
+        part.data.transform(part.matrix_basis.__class__.Translation((s * 0.476, 0, 0)))
+        part.location.x = 0
+        for k in range(3):
+            front(w, s * 0.476, 0.179 + k * 0.178, 0.296, 0.164, -0.342)
+        for side in (-1, 1):
+            # Quarter columns, turned and reeded, at the corners that are seen.
+            w.turned([(0.020, 0.092), (0.020, 0.112), (0.014, 0.120), (0.0155, 0.135), (0.0155, 0.570), (0.014, 0.585), (0.020, 0.593), (0.020, 0.628)], 10, "oak", lambda a, t: 1, at=(s * 0.476 + side * 0.172, -0.344))
+    return w.whole(2900)
+
+
+def chair():
+    """A captain's swivel chair, which faces north: five feet on castors, a saddle seat of oak and leather, and a bow of turned spindles."""
+    w = tools.Work()
+    for k in range(5):
+        a = k * TAU / 5
+        place = lambda line: [(d * sin(a), d * cos(a), z) for d, z in line]
+        w.tube(place([(0.030, 0.150), (0.090, 0.142), (0.170, 0.108), (0.235, 0.082), (0.262, 0.078)]), lambda t: 0.021 - 0.007 * t, 6, "oak")
+        w.tube(place([(0.262, 0.078), (0.262, 0.044)]), 0.0075, 5, "brass")
+        x, y = 0.266 * sin(a), 0.266 * cos(a)
+        w.tube([(x - 0.011 * cos(a), y + 0.011 * sin(a), 0.022), (x + 0.011 * cos(a), y - 0.011 * sin(a), 0.022)], 0.022, 10, "brass")
+    w.turned([(0.020, 0.100), (0.040, 0.112), (0.046, 0.140), (0.036, 0.168), (0.024, 0.182), (0.030, 0.200), (0.020, 0.215)], 12, "oak")
+    w.turned([(0.015, 0.20), (0.015, 0.415)], 10, "iron")
+    w.turned([(0.02, 0.405), (0.105, 0.410), (0.110, 0.425), (0.02, 0.430)], 12, "iron")
+    # The seat, wider at the front and hollowed for who sits on it.
+    n, rings = 24, ((0.02, 0.428), (0.80, 0.428), (0.96, 0.438), (1.0, 0.452), (0.97, 0.470), (0.90, 0.476), (0.60, 0.462), (0.25, 0.456), (0.02, 0.456))
+    rows = []
+    for d, z in rings:
+        for i in range(n):
+            a = TAU * i / n
+            r = d * (0.232 + 0.012 * cos(a) + 0.010 * cos(2 * a + pi))
+            rows.append((r * sin(a) * 1.04, r * cos(a), z))
+    w.add(rows, [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(len(rings) - 1) for i in range(n)], "oak")
+    w.turned([(0.196, 0.470), (0.186, 0.484), (0.130, 0.488), (0.001, 0.482)], 20, "leather")
+    # The bow: arms that sweep round into the back, and the crest over it.
+    bow = lambda t: (0.262 * sin(pi + t) * 1.06, 0.250 * cos(pi + t))
+    w.tube([(*bow(t), 0.680 + 0.022 * cos(t / 2)) for t in np.linspace(-2.05, 2.05, 21)], lambda t: 0.0165 + 0.005 * (abs(2 * t - 1) > 0.9), 7, "oak")
+    w.tube([(bow(t)[0] * 1.10, bow(t)[1] * 1.10, 0.868 + 0.018 * cos(t)) for t in np.linspace(-0.92, 0.92, 11)], lambda t: 0.019 * (0.45 + 0.55 * sin(pi * min(1, max(0, t)) ** 1.0) ** 0.4), 7, "oak")
+    spindle = lambda t: 0.0068 + 0.0062 * max(0, sin(pi * (2 * t % 1))) ** 2
+    for t in np.linspace(-0.84, 0.84, 8):
+        x, y = bow(t)
+        w.tube([(x * (0.84 + 0.26 * q), y * (0.84 + 0.26 * q), 0.468 + 0.405 * q) for q in np.linspace(0, 1, 8)], spindle, 6, "oak")
+    for t in (-1.95, -1.45, 1.45, 1.95):
+        x, y = bow(t)
+        w.tube([(x * (0.84 + 0.16 * q), y * (0.84 + 0.16 * q), 0.468 + 0.215 * q) for q in np.linspace(0, 1, 6)], lambda q: 0.0075 + 0.0075 * sin(pi * q) ** 2, 6, "oak")
+    return w.whole(2800)
+
+
+PIECES = {yukimi: GARDEN, post: GARDEN, light: GARDEN, desk: SORTING, chair: SORTING}
 
 
 def main():
@@ -145,16 +231,21 @@ def main():
              'const piece = (at, material, index) => ({ at:list(Int16Array,at,3), material:list(Int16Array,material), index:list(Uint16Array,index) });']
     for make, numbers in PIECES.items():
         bpy.ops.wm.read_factory_settings(use_empty=True)
+        tools.MATERIALS[:] = list(numbers)
         at, _, material, index = make()
         # Corners that differ only in the way they face are one here.
         number = np.array(list(numbers.values()), np.int16)[material]
         corners, to = np.unique(np.column_stack([at, number]), axis=0, return_inverse=True)
+        # A sliver that rounding has shut shows nothing.
+        faces = to.ravel()[index].reshape(-1, 3)
+        u, v = (corners[faces[:, k], :3].astype(float) - corners[faces[:, 0], :3] for k in (1, 2))
+        index = faces[np.linalg.norm(np.cross(u, v), axis=1) > 0.5].ravel()
         # In the order the triangles meet them, neighbours have numbers close together, and the file packs better.
-        order, first = np.unique(to.ravel()[index], return_index=True)
+        order, first = np.unique(index, return_index=True)
         order = order[np.argsort(first)]
         new = np.empty(len(corners), int)
         new[order] = np.arange(len(order))
-        corners, index = corners[order], new[to.ravel()[index]]
+        corners, index = corners[order], new[index]
         text = ",".join('"' + base64.b64encode(part.tobytes()).decode() + '"' for part in (tools.differences(corners[:, :3], 3), tools.differences(corners[:, 3]), tools.differences(index)))
         lines.append(f"export const {make.__name__} = /* @__PURE__ */ piece({text});")
         print(make.__name__, len(corners), "corners,", len(index) // 3, "triangles", flush=True)

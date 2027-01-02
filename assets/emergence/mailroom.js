@@ -2,6 +2,8 @@
 // is sure of leaves at once by the tube of its kind; a doubtful one goes round for a second reading, and one
 // that is still doubtful goes to a person's desk. The wall holds one pigeonhole for each document of the
 // project's public dataset, in blocks as large as its five kinds are.
+import { desk as modelledDesk, chair as modelledChair } from "./furnishings.js";
+import { stood } from "./mesh.js";
 import { sortingClock, hourHand, minuteHand } from "./clock.js";
 import { inPassage } from "./threshold.js";
 const { sin, cos, atan2, hypot, min, max, floor, sqrt, PI, abs } = Math;
@@ -363,8 +365,7 @@ function tubes(kit) {
 // --- The desk ---
 function deskAndLamp({ box, quad, tri, lathe }) {
   const [dx,dy] = desk;
-  box(dx,dy,.76,1.42,.80,.05,12); box(dx,dy,.79,1.10,.56,.012,3); box(dx,dy,.70,1.34,.72,.09,12);
-  for (const s of sides) { box(dx+s*.50,dy,.34,.34,.68,.62,12); for (let j=0;j<3;j++) { box(dx+s*.50,dy-.345,.14+j*.19,.29,.02,.16,12); box(dx+s*.50,dy-.36,.14+j*.19,.08,.02,.02,0); } }
+  stood({ tri },modelledDesk,dx,dy,.011);
   // The tray, and the stamp and its pad. The paper under review lies in the middle (mailpieces.js), and the monitor stands
   // behind it with its keyboard pushed aside (mailscreen.js).
   const [tx,ty] = tray;
@@ -387,13 +388,8 @@ function deskAndLamp({ box, quad, tri, lathe }) {
   box(lx,ly,1.322,.36,.06,.02,5);
 }
 
-// Pushed back a little from the desk.
-function chair({ rod, curve, lathe }) {
-  const { x:sx, y:sy } = seat;
-  lathe(sx,sy,[[0,.0],[.24,0],[.22,.03],[.03,.06],[.025,.42]],0,12); lathe(sx,sy,[[0,.42],[.22,.42],[.23,.47],[.20,.50],[0,.51]],3,18);
-  for (let k=0;k<7;k++) { const a = PI+(k-3)*.32; rod([sx+.21*sin(a),sy+.21*cos(a),.46],[sx+.24*sin(a),sy+.24*cos(a),.84],.010,12); }
-  curve(12,t => { const a = PI+(t-.5)*2.1; return [sx+.24*sin(a),sy+.24*cos(a),.85]; },.022,12);
-}
+// Pushed back a little from the desk, and turned a little from it, as somebody left it.
+function chair(kit) { stood(kit,modelledChair,seat.x,seat.y,0,1,.22); }
 
 // --- The letters, each about its own middle; the shader carries them (delivered, above) ---
 function letterModels({ box, tri, bud }) {

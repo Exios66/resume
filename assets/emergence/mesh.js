@@ -100,3 +100,9 @@ export function weld(mesh) {
   }
   return { vertices: new Float32Array(vertices), index: vertices.length/7 < 65536 ? new Uint16Array(index) : new Uint32Array(index) };
 }
+
+// Sets a piece modelled in Blender (furnishings.js) in its place: so many times its size, turned about its upright axis.
+export function stood({ tri }, { at, material, index }, x, y, z, size = 1, turn = 0) {
+  const c=size*cos(turn)/4000, s=size*sin(turn)/4000, place=k=>[x+at[3*k]*c-at[3*k+1]*s,y+at[3*k]*s+at[3*k+1]*c,z+at[3*k+2]*size/4000];
+  for (let k=0;k<index.length;k+=3) tri(place(index[k]),place(index[k+1]),place(index[k+2]),material[index[k]]);
+}

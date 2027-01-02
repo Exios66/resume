@@ -3,6 +3,7 @@
 import { flora } from "./flora.js";
 import { wood } from "./boughs.js";
 import { yukimi, post, light } from "./furnishings.js";
+import { stood } from "./mesh.js";
 import { inPassage } from "./threshold.js";
 const { cos, sin, PI, abs, min, max, hypot, sqrt } = Math;
 const tau = PI*2, sides = [-1,1];
@@ -104,11 +105,6 @@ function walks({ box, curve }) {
   for(let i=1;i<20;i++) box(9.6*cos(i*PI/20),9,1.4+7.4*sin(i*PI/20),.05,30,.05,0);
 }
 
-// Sets a piece modelled in Blender (furnishings.js) in its place: so many times its size, turned about its upright axis.
-function stood({ tri }, { at, material, index }, x, y, z, size = 1, turn = 0) {
-  const c=size*cos(turn)/4000, s=size*sin(turn)/4000, place=k=>[x+at[3*k]*c-at[3*k+1]*s,y+at[3*k]*s+at[3*k+1]*c,z+at[3*k+2]*size/4000];
-  for (let k=0;k<index.length;k+=3) tri(place(index[k]),place(index[k+1]),place(index[k+2]),material[index[k]]);
-}
 // A lamp for the walk: a paper light on its post.
 function lamp(kit, x, y) { stood(kit,post,x,y,0); stood(kit,light,x,y,walk.flame); }
 
