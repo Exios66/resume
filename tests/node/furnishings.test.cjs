@@ -4,7 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const load = name => import("../../assets/emergence/"+name+".js");
 const { max, min, abs, hypot } = Math;
-const names = ["pendant","bulb","yukimi","post","light","desk","chair"];
+const names = ["pendant","bulb","riding","yukimi","post","light","desk","chair"];
 
 test("every modelled piece is whole: its triangles have a size, and no corner is left over", async () => {
   const pieces = await load("furnishings");

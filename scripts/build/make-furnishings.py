@@ -252,6 +252,21 @@ def pendant():
     return w.whole(1500)
 
 
+def riding():
+    """A ship's lantern of brass: a ribbed glass in a cage of six wires, under a vented cap. Its origin is the ring it hangs from."""
+    w = tools.Work()
+    w.tube([(0.016 * sin(a), 0, -0.014 + 0.016 * cos(a)) for a in np.linspace(0, TAU, 11)], 0.0035, 4, "gilt")
+    w.turned([(0.006, -0.026), (0.012, -0.036), (0.022, -0.040), (0.024, -0.056), (0.046, -0.066), (0.050, -0.074), (0.032, -0.080), (0.034, -0.092), (0.064, -0.108), (0.068, -0.118), (0.056, -0.124)], 12, "gilt")
+    w.turned([(0.040, -0.122), (0.050, -0.150), (0.053, -0.182), (0.050, -0.214), (0.040, -0.240)], 12, "opal")
+    for z in (-0.160, -0.204):
+        w.turned([(0.056, z - 0.003), (0.062, z), (0.056, z + 0.003)], 12, "gilt")
+    for k in range(6):
+        a = k * TAU / 6
+        w.tube([(r * sin(a), r * cos(a), z) for r, z in ((0.056, -0.118), (0.061, -0.182), (0.052, -0.244))], 0.0034, 4, "gilt")
+    w.turned([(0.040, -0.236), (0.058, -0.240), (0.062, -0.250), (0.058, -0.262), (0.038, -0.270), (0.030, -0.284), (0.001, -0.288)], 12, "gilt")
+    return w.whole(900)
+
+
 def bulb():
     """A lamp of the arches: a small globe of opal glass in a turned cup, which points the way the cup does, down."""
     w = tools.Work()
@@ -260,7 +275,7 @@ def bulb():
     return w.whole(180)
 
 
-PIECES = {pendant: HALL, bulb: HALL, yukimi: GARDEN, post: GARDEN, light: GARDEN, desk: SORTING, chair: SORTING}
+PIECES = {pendant: HALL, bulb: HALL, riding: HALL, yukimi: GARDEN, post: GARDEN, light: GARDEN, desk: SORTING, chair: SORTING}
 
 
 def main():
