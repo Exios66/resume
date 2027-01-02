@@ -459,8 +459,17 @@ export function createGallery(dialog, models, portrait, observe) {
     enter.hidden = false;
     descend.hidden = floor>=0;
     enter.textContent = floor===10 ? "Go down" : "Go up";
+    descend.textContent = "Go down";
     if (floor<0) say("The lift","Up or down","Up to minds and machines: the gallery, the planetarium and the hall of mirrors. Down to the lower level, where four new halls are being built.");
     else say("The lift",floor===13 ? "Up to the hall" : "Down to the hall","Back to the rotunda and its rooms.");
+  }
+  // The lift is offered from wherever one stands on its three floors, unless something nearer has the buttons.
+  function callLift(floor) {
+    dialog.classList.add("calling");
+    enter.hidden = false;
+    descend.hidden = floor>=0;
+    enter.textContent = floor===10 ? "Take the lift down" : "Take the lift up";
+    descend.textContent = "Take the lift down";
   }
   // What stands behind one of the barriers on the lower level.
   let siteAt;
@@ -498,21 +507,25 @@ export function createGallery(dialog, models, portrait, observe) {
     target = i;
     const held = document.activeElement;
     beside(i);
-    // The button for what one has turned away from is gone. The keys go on working from the one that is always there.
-    if (held?.hidden && dialog.contains(held)) walkButton.focus({ preventScroll:true });
+    // A browser takes the focus from a button as soon as it is hidden, even if it is shown again at once. It gets it back, and where
+    // the button for what one has turned away from is gone, the keys go on working from the one that is always there.
+    if (dialog.contains(held) && (held.hidden || document.activeElement !== held)) (held.hidden ? walkButton : held).focus({ preventScroll:true });
   }
   // The placard and its buttons, for what the visitor stands before.
   function beside(i) {
     const floor = Number(dialog.dataset.space), upstairs = floor === 10;
     descend.hidden = true;
+    dialog.classList.remove("calling");
     if (upstairs || floor === 13) enter.hidden = link.hidden = true;
     if (i === "lift") {
       open.hidden = link.hidden = true;
       atLift(floor);
     } else if (String(i).startsWith("site ")) atSite(Number(i.slice(5)));
-    else if (floor === 13) say(sorts[13],...spaces[13]);
     else if (beyond(i)) atDoor(beyond(i));
-    else if (upstairs) say(sorts[10],...spaces[10]);
+    else if (upstairs || floor === 13) {
+      callLift(floor);
+      say(sorts[floor],...spaces[floor]);
+    }
     else if (i >= 0) {
       index = i;
       near = true;
@@ -526,7 +539,8 @@ export function createGallery(dialog, models, portrait, observe) {
       find("strong").textContent = "Guest book";
       find(".caption").textContent = "Read who has been here, and leave your own name.";
     } else {
-      enter.hidden = open.hidden = link.hidden = true;
+      open.hidden = link.hidden = true;
+      callLift(floor);
       find(".ordinal").textContent = "";
       find(".collection").textContent = "The Rotunda";
       find("strong").textContent = "Free walk";
@@ -543,7 +557,7 @@ export function createGallery(dialog, models, portrait, observe) {
     // The computer's screen belongs to the room it stands in.
     document.querySelector(":is(.terminal,.lab,.review)[open]")?.close();
     canvas.hidden = false;
-    dialog.classList.remove("walking","in-room","living");
+    dialog.classList.remove("walking","in-room","living","calling");
     delete dialog.dataset.space;
     descend.hidden = true;
     walkButton.setAttribute("aria-pressed","false");
@@ -598,6 +612,7 @@ export function createGallery(dialog, models, portrait, observe) {
     canvas.hidden = true;
     drop();
     dialog.classList.add("walking");
+    dialog.classList.remove("calling");
     dialog.classList.toggle("in-room",destination>=0);
     dialog.classList.toggle("living",isGallery(destination));
     dialog.dataset.space = String(destination);
@@ -790,7 +805,7 @@ export function createGallery(dialog, models, portrait, observe) {
     if (+dialog.dataset.space === entrance) return walk.goInside();
     if (!walking) return visit(bays[index].room);
     if (target === "book") book.click();
-    else if (target === "lift") walk.takeLift();
+    else if (target === "lift" || dialog.classList.contains("calling")) walk.takeLift();
     else visit(beyond(target) ?? bays[index].room);
   };
   find(".forecourt").onclick = () => { goOut(); enter.focus({ preventScroll:true }); };

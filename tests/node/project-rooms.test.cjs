@@ -43,8 +43,27 @@ test("every paper on the desk is made up, says so, and is of a kind the mailroom
   assert.equal(new Set(cases.map(paper => paper.kind)).size,kinds.length,"each kind comes up");
   for (const paper of cases) {
     assert.ok(kinds[paper.kind], paper.title);
-    for (const part of ["title","head","text","doubt","tell"]) assert.ok(paper[part]?.length > 5, paper.title+" has no "+part);
+    for (const part of ["title","head","doubt","tell"]) assert.ok(paper[part]?.length > 5, paper.title+" has no "+part);
+    assert.ok(paper.body.length >= 3, paper.title+" has too little on it");
     assert.doesNotMatch(JSON.stringify(paper),/enron|american family|amfam|@(?!example\.)/i);
+  }
+});
+
+test("the papers add up, and each fits on its sheet on the desk", async () => {
+  const { cases } = await module_("cases"), { lying, claim } = await module_("mailpieces");
+  const money = text => Math.round(100*Number(text.replace(/[$,]/g,"")));
+  const [bill] = cases, { rows, total } = bill.body.find(part => part.table).table;
+  for (const column of [1,2]) assert.equal(rows.reduce((sum,row) => sum+money(row[column]),0),money(total[column]));
+  const said = Object.fromEntries(bill.body.flatMap(part => part.fields ?? []));
+  assert.equal(money(said["Medicare paid"])+money(said["Your deductible"]),money(total[2]),"what was allowed is paid by one or the other");
+  // The worked example by the desk is the same claim.
+  for (const fact of ["0000-EXAMPLE","SYN-00417",total[1].slice(1),said["Medicare paid"].slice(1)]) assert.ok(claim.join().includes(fact),fact);
+  for (const paper of cases) for (const stamp of ["","Merger agreement"]) {
+    const page = pen(1000,1306);
+    lying(paper,stamp)(page.ctx,1000,1306);
+    assert.equal(page.level(),0);
+    const words = page.words.join(" ");
+    assert.ok(words.includes("Not a real record") && words.includes(paper.head),paper.title);
   }
 });
 

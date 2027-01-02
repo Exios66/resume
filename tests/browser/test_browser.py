@@ -6163,13 +6163,10 @@ class _Hands:
         """The name of every control this space should show."""
         # On foot the compass is the map.
         plan = "Expand map of " + (_SPACES[self.space] if self.room else "the rotunda")
-        upstairs = self.space >= 10
         shown = {"← Sky", "Sound", "Aquarium", "Garden", "Wave room", plan, "← Gallery" if self.space in (11, 12) else "← Hall" if self.room else "End walk", "Turn left", "Turn right",
                  "Walk forward", "Walk backward", "Look up", "Render quality", "Hide the controls"} - {{6: "Aquarium", 7: "Garden", 9: "Wave room"}.get(self.space)}
-        if self.width == 375 and self.room and (upstairs or not self.gallery):
-            shown.remove("Wave room")      # a phone's study rooms leave it to the hall
-        if not upstairs and not (self.width == 375 and self.room):
-            shown |= {"Upstairs", "Downstairs"}
+        # The other floors are in reach from everywhere.
+        shown |= {"Upstairs", "Downstairs"} - {{10: "Upstairs", 13: "Downstairs"}.get(self.space)}
         if self.room:
             shown.add("pause")
         if self.space == -1:
@@ -6184,8 +6181,9 @@ class _Hands:
             6: {"identify", "Sit down"},
             7: {"identify", "Feed the koi"},
             9: {"begin", "Touch the water", "Sit down"},
-            10: set(),      # nothing to press until one stands before the lift, a door or a bench
-            13: set(),      # nor here, until one stands before the lift or a site
+            -1: {"Take the lift up", "Take the lift down"},
+            10: {"Take the lift down"},     # a door or a bench adds its own
+            13: {"Take the lift up"},       # a site has its case study in its place
             11: {"identify", "begin", "Push at random", "What is left", "Case study"},
             12: {"Case study", "begin", "See the crowd"},
             14: {"Enter the museum"},
@@ -8593,7 +8591,7 @@ def test_the_steering_is_one_instrument_in_every_room(site, width, height):
             if beside:
                 assert beside.pop("whole"), (space, "the seat's button is cut")
                 assert beside.pop("tallest") < 47, (space, "a word is broken to fit")
-                assert beside.pop("rows") == 1 or width > 700, (space, "a row more for the seat")
+                assert beside.pop("rows") <= 2 or width > 700, (space, "a third row for the seat")
                 assert beside == pytest.approx(place, abs=.6), (space, "the steering moves for a seat")
             steering = dialog.get_by_role("group", name="Movement")
             expect(steering.get_by_role("button")).to_have_count(5)
@@ -8605,9 +8603,82 @@ def test_the_steering_is_one_instrument_in_every_room(site, width, height):
             assert width > 600 and width != 820 or all(other[3] <= outline[1] for other in others), (space, outline, others)
             small = dialog.evaluate("d => [...d.querySelectorAll('.gallery-nav button, .gallery-nav a')].filter(b => b.checkVisibility() && b.textContent.trim() && parseFloat(getComputedStyle(b).fontSize) < 14).map(b => b.textContent)")
             assert not small, (space, "words under 14 px", small)
-            # Its own buttons share one row there, so the view stays open.
-            assert width > 600 or len({round(other[1]) for other in others}) < 2, (space, others)
+            # Its own buttons take two rows there at most, so the view stays open.
+            assert width > 600 or len({round(other[1]) for other in others}) < 3, (space, others)
             assert dialog.evaluate(CONTROL_FAULTS) == [], space
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("engine,width,height", [("chromium", 320, 640), ("webkit", 375, 667), ("webkit", 430, 745), ("chromium", 430, 745)])
+def test_a_phone_s_room_buttons_keep_their_words_whole(site, engines, engine, width, height):
+    """With a room running and its seat taken, as many as five buttons stand over the steering. Each says its words on one line, in
+    letters of 14 px and more, with air on either side, and they take two rows at most. In the planetarium, where the console stands close above
+    them, they share one. The ways to the other floors stay in the bar above."""
+    page = engines(engine).new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
+    measured = """d => { const rest = d.querySelector('.rest'), was = [rest.hidden, rest.textContent];
+      if (SEATS) { rest.hidden = false; rest.textContent = 'Stand up'; }
+      const told = [...d.querySelectorAll('.gallery-nav > :not(.steering), .tools > button')].filter(e => e.checkVisibility()).map(e => {
+        const words = document.createRange(), rest = e.querySelector('span'), box = e.getBoundingClientRect();
+        words.selectNodeContents(e); if (rest && rest.offsetWidth < 2) words.setEndBefore(rest);
+        const text = words.getBoundingClientRect(), size = parseFloat(getComputedStyle(e).fontSize);
+        return { name: e.textContent.trim(), own: !!e.closest('.gallery-nav'), lines: Math.round(text.height/(size*1.2)), size, air: Math.min(text.left-box.left, box.right-text.right), row: Math.round(box.top) }; });
+      [rest.hidden, rest.textContent] = was; return told; }"""
+    page.add_init_script(_UNDRAWN)
+    try:
+        dialog = _open_museum(page, site[1])
+        for space in (8, 9, 3, 5, 11, 12, 6, 7, 0, 10, 13):
+            dialog.evaluate("(d, room) => d.dispatchEvent(new CustomEvent('through', { detail: room }))", space)
+            expect(dialog).to_have_attribute("data-space", str(space), timeout=ROOM_OPENS)
+            expect(dialog.locator(".walk")).to_be_enabled(timeout=ROOM_OPENS)
+            if space not in (10, 13) and dialog.locator(".pause-reef").inner_text() == "Play":
+                dialog.locator(".pause-reef").dispatch_event("click")
+            told = dialog.evaluate(measured.replace("SEATS", str(space in (6, 8, 9, 10, 11, 12)).lower()))
+            own, tools = [b for b in told if b["own"]], [b for b in told if not b["own"]]
+            if space == 11:     # its console stands close above: one row, two words on two lines, none broken
+                assert all(b["lines"] <= len(b["name"].split()) and b["lines"] <= 2 and b["air"] >= 2 for b in own) and len({b["row"] for b in own}) == 1, own
+            else:
+                assert all(b["lines"] == 1 and b["air"] >= 4 for b in own), (space, own)
+            assert all(b["size"] >= 14 for b in told), (space, told)
+            assert len({b["row"] for b in own}) <= 2, (space, own)
+            assert all(b["air"] >= 1 for b in tools) and len({b["row"] for b in tools}) == 2, (space, tools)
+            floors = {"Upstairs", "Downstairs"} - {{10: "Upstairs", 13: "Downstairs"}.get(space)}
+            assert floors <= {b["name"] for b in tools}, (space, tools)
+            assert dialog.evaluate(CONTROL_FAULTS) == [], space
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("motion", ["reduce", "no-preference"])
+def test_the_lift_is_offered_wherever_it_stops(site, motion):
+    """On each of its three floors the lift has a button from the moment one arrives, wherever one stands and looks, on a phone as well.
+    It fetches the visitor into the cab and takes them up or down, and the next floor offers the way on."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 740}, reduced_motion=motion, has_touch=True, is_mobile=True)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(_BRISK + _SIGHT)
+    try:
+        dialog = _open_museum(page, base)
+        up, down = dialog.get_by_role("button", name="Take the lift up", exact=True), dialog.get_by_role("button", name="Take the lift down", exact=True)
+        _enter(page, dialog, -1)
+        for press, space in ((down, "13"), (up, "-1"), (up, "10"), (down, "-1")):
+            expect(press).to_be_visible(timeout=20000)
+            assert (up.is_visible(), down.is_visible()) == {"-1": (True, True), "10": (False, True), "13": (True, False)}[dialog.get_attribute("data-space")]
+            assert dialog.evaluate(CONTROL_FAULTS) == []
+            press.click()
+            expect(dialog).to_have_attribute("data-space", space, timeout=60000)
+            page.wait_for_function("([h]) => height() === h", arg=[10.4 if space == "10" else 1.8], timeout=60000)
+            if motion != "reduce":
+                page.wait_for_function("!document.querySelector('.rotunda').classList.contains('seated')", timeout=30000)
+            # The button that was pressed may be gone. The keys go on working all the same.
+            assert dialog.evaluate("d => d.contains(document.activeElement)"), space
+        # Before the cage itself the two say where one is, and are brass.
+        _walk_to(page, 1.35, 2.35)
+        _turn_to(page, *_LIFT)
+        expect(dialog.locator(".enter-room")).to_have_text("Go up")
+        expect(dialog.locator(".descend")).to_have_text("Go down")
+        assert not errors, errors
     finally:
         page.close()
 
@@ -8876,10 +8947,10 @@ def test_the_ways_out_that_stay_on_a_phone_stand_in_one_row(site):
     page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="reduce", has_touch=True, is_mobile=True)
     page.add_init_script(_UNDRAWN)
     rows = """d => { const all = [...d.querySelectorAll('.tools > *')].filter(e => e.checkVisibility()), bar = d.querySelector('.tools').getBoundingClientRect();
-      const stay = all.filter(e => e.matches('.aquarium, .garden, .waves, .walk')).map(e => e.getBoundingClientRect());
+      const ways = '.aquarium, .garden, .waves, .upstairs, .below', stay = all.filter(e => e.matches(ways)).map(e => e.getBoundingClientRect());
       return { count: stay.length, tops: new Set(stay.map(r => r.top)).size, first: Math.min(...all.map(e => e.getBoundingClientRect().top)) === stay[0].top,
         gaps: stay.slice(1).map((r, i) => Math.round(r.left - stay[i].right)), wide: stay.at(-1).right - stay[0].left > bar.width - 4,
-        away: all.filter(e => !e.matches('.aquarium, .garden, .waves, .walk')).map(e => getComputedStyle(e).opacity) }; }"""
+        away: all.filter(e => !e.matches(ways + ', .walk')).map(e => getComputedStyle(e).opacity) }; }"""
     try:
         dialog = _open_museum(page, base)
         for space in (10, 6, 7, 9):
@@ -8887,7 +8958,7 @@ def test_the_ways_out_that_stay_on_a_phone_stand_in_one_row(site):
             expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=12000)
             page.wait_for_function("getComputedStyle(document.querySelector('.tools .sound')).opacity === '0'")
             seen = dialog.evaluate(rows)
-            assert seen == {"count": 3, "tops": 1, "first": True, "gaps": [0, 0], "wide": True, "away": ["0"] * 3}, (space, seen)
+            assert seen == {"count": 4, "tops": 1, "first": True, "gaps": [0, 0, 0], "wide": True, "away": ["0"] * 3}, (space, seen)
         # The steering arrows are drawn, not letters of whichever font the phone has.
         assert dialog.evaluate("d => [...d.querySelectorAll('[data-walk]')].map(b => [b.textContent.trim(), b.querySelector('svg path').getTotalLength() > 20])") == [["", True]] * 4
     finally:
@@ -10507,7 +10578,10 @@ def test_a_visitor_decides_the_papers_on_the_review_desk(site, width, height, mo
             assert not wide, (k, wide)
             for button in review.locator("button:visible").all():
                 assert button.bounding_box()["height"] >= 43.9, button.inner_text()
-            seen.append(review.locator("pre").inner_text())
+            seen.append(review.locator(".review-text").inner_text())
+            # Set as a document: every line runs to the edge of the sheet, and no letter is small.
+            assert review.evaluate("""r => [...r.querySelectorAll('.review-paper *')].every(e => !e.textContent.trim() || parseFloat(getComputedStyle(e).fontSize) >= 14)
+              && ![...r.querySelectorAll('.review-text p')].some(e => e.textContent.includes('\\n'))"""), k
             kinds.nth(k % 5).click()
             expect(kinds.nth(k % 5)).to_have_attribute("aria-pressed", "true")
             expect(said).to_contain_text(re.compile("^(Yes, |The museum files it as )"))

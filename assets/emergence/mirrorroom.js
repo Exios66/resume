@@ -12,11 +12,6 @@ const styles = `
   &::before { content: ""; order: -1; flex: 0 0 100%; }
   & :is(.begin,.sail) { order: -4; } & a { order: -3; } & .rest { order: -2; }
 }
-@media (max-width: 600px) {
-  .rotunda.walking[data-space="12"] .gallery-nav { display: flex; flex-wrap: wrap; row-gap: 3px; }
-  .rotunda.walking[data-space="12"] .steering { flex: 1 0 100%; }
-  .rotunda.walking[data-space="12"] .gallery-nav > :is(button,a) { flex: 1 1 0; min-width: 0; padding: 4px 6px; font-size: 14px; line-height: 1.15; white-space: normal; }
-}
 @media (max-height: 510px) {
   .rotunda.walking[data-space="12"] .caption { -webkit-line-clamp: 4; }
 }

@@ -25,12 +25,34 @@ const styles = `
 .review button { box-sizing: border-box; min-height: 44px; padding: 8px 14px; border: 1px solid #a98a5a; border-radius: 8px; background: #fffaf0; color: inherit; font: inherit; cursor: pointer; }
 .review button:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
 .review-bar button { margin-left: auto; }
-.review-paper { position: relative; margin: 20px 10px 20px 22px; padding: 26px 30px 20px; display: flex; flex-direction: column; overflow: auto; background: #fffaf0; box-shadow: 0 0 0 1px #e2d3b2,0 2px 3px #5b3a1826,0 10px 26px -8px #5b3a1870; }
-.review-paper h4 { margin: 0 0 14px; padding-bottom: 11px; border-bottom: 2px solid var(--ink); font: 500 21px/1.25 var(--serif,Georgia,serif); color: var(--ink); text-wrap: balance; }
+.review-paper { position: relative; margin: 20px 10px 20px 22px; padding: 20px 30px 14px; display: flex; flex-direction: column; overflow: auto; background: #fffaf0; box-shadow: 0 0 0 1px #e2d3b2,0 2px 3px #5b3a1826,0 10px 26px -8px #5b3a1870; }
+.review-paper .from { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; margin: 0 0 16px; padding-bottom: 8px; border-bottom: 2px solid var(--teal); font-size: 14px; line-height: 1.5; color: var(--soft); }
+.review-paper .from b { color: var(--teal); font-size: 15px; font-weight: 650; }
+.review-paper .from.filed { border: 0; padding: 0; margin-bottom: 4px; justify-content: flex-end; font-weight: 600; }
+.review-paper h4 { margin: 0 0 12px; font: 500 27px/1.16 var(--serif,Georgia,serif); letter-spacing: -.012em; color: var(--ink); text-wrap: balance; }
+.review-paper .under { margin: -8px 0 4px; color: var(--soft); }
 .review-paper:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
-.review-paper pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 14.5px/1.62 'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace; color: var(--ink); background: none; border: 0; padding: 0; }
-.review-paper .made { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--rule); color: var(--soft); font-size: 14px; line-height: 1.4; }
-.review-paper .place { flex: 1; display: grid; place-items: center end; min-height: 92px; padding: 6px 4px 0; }
+.review-text { font-size: 15px; line-height: 1.5; }
+.review-text > * { margin: 0 0 11px; }
+.review-text p { text-wrap: pretty; }
+.review-text h5 { margin: 12px 0 6px; font: 500 18px/1.25 var(--serif,Georgia,serif); color: var(--ink); }
+.review-text .clause { display: grid; grid-template-columns: 2.1em minmax(0,1fr); font-variant-numeric: tabular-nums; }
+.review-text dl { display: grid; grid-template-columns: max-content minmax(0,1fr); gap: 3px 16px; }
+.review-text:has(table) dt { min-width: 7.6em; }
+.review-text :is(dt,dd) { margin: 0; padding: 0; }
+.review-text dt { color: var(--soft); font-weight: 400; }
+.review-text dd { font-weight: 600; overflow-wrap: anywhere; }
+.review-text table { display: table; width: 100%; margin-block: 12px; border-collapse: collapse; font-size: inherit; color: inherit; background: none; font-variant-numeric: tabular-nums; }
+.review-text :is(th,td) { padding: 5px 8px; border: 0; border-bottom: 1px solid var(--rule); background: none; color: inherit; font-weight: 400; text-align: right; }
+.review-text :is(th,td):first-child { text-align: left; }
+.review-text thead th { background: #e3ece6; color: var(--teal); font-weight: 600; }
+.review-text tfoot :is(th,td) { border-top: 2px solid var(--ink); border-bottom: 0; font-weight: 650; }
+.review-text blockquote { margin-inline: 0; padding: 2px 0 2px 14px; border: 0; border-left: 3px solid #b98a45; background: none; color: var(--soft); font: 400 17px/1.4 var(--serif,Georgia,serif); }
+.review-text .signed { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 18px; }
+.review-text .signed p { flex: 1 1 130px; max-width: 240px; margin: 0; color: var(--soft); font-size: 14px; line-height: 1.4; }
+.review-text .signed b { display: block; margin-bottom: 4px; padding: 0 4px 2px; border-bottom: 1px solid var(--ink); color: #27407a; font: italic 500 21px/1.3 var(--serif,Georgia,serif); }
+.review-paper .made { margin: 8px 0 0; padding-top: 10px; border-top: 1px solid var(--rule); color: var(--soft); font-size: 14px; line-height: 1.4; }
+.review-paper .place { flex: 1; display: grid; place-items: center end; min-height: 62px; padding: 4px 4px 0; }
 .review-paper .stamp { padding: 7px 18px 6px; border: 3px solid currentColor; outline: 1.5px solid currentColor; outline-offset: -8px; border-radius: 3px; color: #a8261c; opacity: .86; font: 700 20px/1.25 var(--sans,system-ui,sans-serif); text-align: center; text-transform: uppercase; letter-spacing: .09em; rotate: -5deg; pointer-events: none; mix-blend-mode: multiply; }
 .review-side { display: flex; flex-direction: column; gap: 12px; padding: 20px 22px 20px 12px; overflow: auto; }
 .review-side h3 { margin: 0; font: 500 28px/1.15 var(--serif,Georgia,serif); letter-spacing: -.012em; color: var(--ink); text-wrap: balance; }
@@ -57,14 +79,31 @@ const styles = `
   .review-bar h2 { font-size: 20px; white-space: nowrap; }
   .review-bar .count { font-size: 14px; }
   .review-paper { margin: 12px 14px; padding: 18px 18px 14px; overflow: visible; }
-  .review-paper pre { font-size: 14px; line-height: 1.45; }
+  .review-paper h4 { font-size: 25px; }
   .review-side { padding: 4px 14px 14px; overflow: visible; }
   .review-foot { padding: 8px 14px; }
 }
 /* On the narrowest phones the count goes under the name. */
 @media (max-width: 359px) { .review-bar { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 0 10px; & .count { grid-row: 2; } & button { grid-area: 1 / 2 / 3; } } }
-@media (min-width: 701px) { .review-body { display: contents; } }
+/* A paper that is longer than the desk scrolls, and what it says at its foot stays in sight. */
+@media (min-width: 701px) { .review-body { display: contents; } .review-paper .made { position: sticky; bottom: -14px; padding-bottom: 14px; margin-bottom: -14px; background: #fffaf0; } }
 @media print { .review[open] { display: none; } }`;
+
+// The parts of a paper as a page has them (cases.js).
+const cells = (tag, [name,...sums], scope) => make("tr", {}, make("th", { scope }, name), ...sums.map(sum => make(tag, tag === "th" ? { scope } : {}, sum)));
+const set = {
+  fields:rows => make("dl", {}, ...rows.flatMap(([name,said]) => [make("dt", {}, name),make("dd", {}, said)])),
+  table:({ columns, rows, total }) => make("table", {}, make("thead", {}, cells("th",columns,"col")), make("tbody", {}, ...rows.map(row => cells("td",row,"row"))), make("tfoot", {}, cells("td",total,"row"))),
+  heading:said => make("h5", {}, said),
+  quote:said => make("blockquote", {}, said),
+  text:said => make("p", {}, said),
+  signed:names => make("div", { className:"signed" }, ...names.map(([name,role]) => make("p", {}, make("b", {}, name), role)))
+};
+function part(piece) {
+  if (piece.clause) return make("p", { className:"clause" }, make("span", {}, piece.clause), make("span", {}, make("b", {}, piece.name)," "+piece.text));
+  const [what] = Object.keys(piece);
+  return set[what](piece[what]);
+}
 
 // show(k, stamp): what lies on the desk in the room. sound(name): what the stamp sounds like there. asleep(): it was closed.
 export function createReview(gallery, { show, sound, asleep }) {
@@ -72,9 +111,9 @@ export function createReview(gallery, { show, sound, asleep }) {
   const marks = cases.map(() => null);
   let at = 0, opener, settled = false;
   const count = make("span", { className:"count" }), close = make("button", { type:"button", textContent:"Put away" });
-  const head = make("h4", {}), text = make("pre", {}), made = make("p", { className:"made", textContent:"Written for this museum. Not a real record: every name in it is made up." });
+  const from = make("p", {}), head = make("h4", {}), under = make("p", { className:"under" }), text = make("div", { className:"review-text" }), made = make("p", { className:"made", textContent:"Not a real record. Every name in it is made up." });
   const stamp = make("div", { className:"stamp", hidden:true, ariaHidden:"true" });
-  const sheet = make("div", { className:"review-paper", tabIndex:0 }, head, text, make("div", { className:"place" }, stamp), made);
+  const sheet = make("div", { className:"review-paper", tabIndex:0 }, from, head, under, text, make("div", { className:"place" }, stamp), made);
   sheet.setAttribute("role", "region");
   sheet.setAttribute("aria-label", "The paper");
   const title = make("h3", {}), doubt = make("p", { className:"doubt" }), said = make("p", { className:"review-said" });
@@ -106,7 +145,11 @@ export function createReview(gallery, { show, sound, asleep }) {
     title.textContent = paper.title;
     doubt.textContent = "Why it is here: "+paper.doubt[0].toLowerCase()+paper.doubt.slice(1);
     head.textContent = paper.head;
-    text.textContent = paper.text.split("\n").slice(1).join("\n").trim();
+    from.className = paper.from ? "from" : "from filed";
+    from.replaceChildren(...paper.from ? [make("b", {}, paper.from[0]),paper.from[1]] : [paper.filed]);
+    under.hidden = !paper.under;
+    under.textContent = paper.under ?? "";
+    text.replaceChildren(...paper.body.map(part));
     note.textContent = "The mailroom sends a paper here when it is not sure enough of it.";
     fill();
     sheet.scrollTop = side.scrollTop = panel.querySelector(".review-body").scrollTop = 0;

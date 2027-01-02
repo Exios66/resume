@@ -2588,7 +2588,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   const nearer = face => angle+Math.atan2(Math.sin(face-angle),Math.cos(face-angle));
   // The page's own part of a change of floor: the placard, the buttons and the sound.
   function nowIn(place) {
-    keepKeys(opener);
+    for (const button of [opener,dialog.querySelector(".descend")]) keepKeys(button);
     room = place;
     dialog.dispatchEvent(new CustomEvent("floor",{ detail:place }));
     furnish();

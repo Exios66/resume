@@ -106,10 +106,13 @@ function route(ctx, w, h) {
 }
 
 // --- The reading case: what is written down from a letter ---
+// The claim as the mailroom's reader gets it: the plain text of the first paper on the desk.
+export const claim = ["EXPLANATION OF BENEFITS - OUTPATIENT","Claim ID: 0000-EXAMPLE","Beneficiary: SYN-00417 (synthetic)","Service dates: 03/02/2009 - 03/02/2009","Provider type: Outpatient facility",
+  "Diagnosis codes: 4019, 25000","Billed amount: 312.00","Medicare payment: 214.40","Beneficiary responsibility: 44.00","Remark: Deductible applied."];
 function record(ctx, w, h) {
   ctx.fillStyle = inks.paper; ctx.fillRect(0,0,w,h);
   heading(ctx,"Digital Mailroom    /    Worked example","Five facts from one claim",56,62,44);
-  const x = 56, y = 152, W = 440, rows = cases[0].text.split("\n"), step = (h-y-104)/rows.length;
+  const x = 56, y = 152, W = 440, rows = claim, step = (h-y-104)/rows.length;
   sheet(ctx,x,y,W,h-y-62);
   // Where each fact stands on the page, and what is written down for it.
   const facts = [["Kind",/^EXPLANATION/,"Insurance claim"],["Claim number",/^Claim ID/,"0000-EXAMPLE"],["Date of service",/^Service/,"2 March 2009"],["Amount billed",/^Billed/,"$312.00"],["Medicare paid",/^Medicare/,"$214.40"]];
@@ -144,13 +147,52 @@ const caption = (name, said) => (ctx, w, h) => {
   lines(ctx,said,58,h*.31+56,33,{ color:"#e9e4f2", wide:884, lead:1.36 });
 };
 
-// One of the desk's documents, lying on it. How it reads is set again as the visitor goes through them (walk.js).
-export const lying = ({ text, head }, stamp) => (ctx, w, h) => {
+// One of the desk's documents, lying on it, set as the page that opens over the room is (review.js). It is set again as the
+// visitor goes through them (walk.js).
+const left = 84, across = 832;
+const parts = {
+  fields(ctx, y, rows) {
+    for (const [name,said] of rows) { line(ctx,name,left,y,26,{ color:inks.soft, wide:280 }); line(ctx,said,left+300,y,26,{ weight:600, wide:across-300 }); y += 42; }
+    return y+14;
+  },
+  table(ctx, y, { columns, rows, total }) {
+    const ends = [left+across*.72,left+across-14];
+    const row = ([name,...sums],how) => { line(ctx,name,left+14,y,26,{ ...how, wide:380 }); sums.forEach((sum,i) => line(ctx,sum,ends[i],y,26,{ ...how, align:"right", wide:200 })); };
+    slab(ctx,left,y-34,across,50,3,"#e3ece6");
+    row(columns,{ weight:600, color:inks.teal });
+    for (const entry of rows) { y += 50; row(entry); rule(ctx,left,y+17,across); }
+    y += 50; row(total,{ weight:600 }); rule(ctx,left,y-33,across,inks.ink,2.4);
+    return y+58;
+  },
+  heading:(ctx, y, said) => { line(ctx,said,left,y+10,31,{ font:serif, weight:500, wide:across }); return y+56; },
+  quote(ctx, y, said) {
+    const end = lines(ctx,said,left+34,y,26,{ font:serif, weight:500, color:inks.soft, wide:across-50, lead:1.36 });
+    slab(ctx,left,y-27,5,end-y+4,2,inks.gilt);
+    return end+16;
+  },
+  text:(ctx, y, said) => lines(ctx,said,left,y,26,{ wide:across, lead:1.36 })+16,
+  signed(ctx, y, names) {
+    names.forEach(([name,role],i) => {
+      const x = left+i*(across/2+10);
+      line(ctx,name,x+6,y+44,42,{ font:serif, weight:500, color:"#27407a", wide:across/2-40 });
+      rule(ctx,x,y+60,across/2-20,inks.ink,1.6); line(ctx,role,x,y+92,23,{ color:inks.soft, wide:across/2-20 });
+    });
+    return y+120;
+  }
+};
+export const lying = ({ head, from, filed, under, body }, stamp) => (ctx, w, h) => {
   sheet(ctx,0,0,w,h);
-  line(ctx,head,84,128,50,{ font:serif, weight:500, wide:832 });
-  rule(ctx,84,160,832,inks.ink,3);
-  const rows = text.split("\n").slice(1), step = Math.min(72,(h-370)/rows.length), size = Math.min(35,step*.60);
-  rows.forEach((row,i) => { if (row) line(ctx,row,84,226+i*step,size,{ font:mono, wide:832 }); });
+  let y = 92;
+  if (from) { line(ctx,from[0],left,y,29,{ weight:600, color:inks.teal, wide:500 }); line(ctx,from[1],left+across,y,24,{ color:inks.soft, align:"right", wide:320 }); rule(ctx,left,y+22,across,inks.teal,2.4); }
+  else line(ctx,filed,left+across,y,26,{ weight:600, color:inks.soft, align:"right" });
+  y += 86;
+  line(ctx,head,left,y,52,{ font:serif, weight:500, wide:across });
+  if (under) line(ctx,under,left,y += 40,26,{ color:inks.soft });
+  y += 62;
+  for (const part of body) {
+    if (part.clause) y = parts.text(ctx,y,part.clause+" "+part.name+" "+part.text);
+    else { const [what] = Object.keys(part); y = parts[what](ctx,y,part[what]); }
+  }
   line(ctx,"Written for the museum. Not a real record.",84,h-66,30,{ color:inks.red, weight:600 });
   if (!stamp) return;
   // A rubber stamp: a double border and heavy letters, worn a little where the pad was dry.
