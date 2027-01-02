@@ -83,8 +83,9 @@ def _ground(x, y, kind, seed):
         rise = min(1., max(0., (r-7)/6))
         group = min(1., max(0., (_fbm(x*.075+3, y*.075, 4, seed+9)-.44)/.17))
         group = group*group*(3-2*group)
-        sharp = _crags(x*.15, y*.15, 9, seed)
-        return rise*(.22*_fbm(x*.05, y*.05, 6, seed+40)+group*(.70+5.2*sharp**1.5)*(.70+.55*_noise(x*.09, y*.09, seed+3)))
+        # Broad faces meet in long edges; the small crags are low, or the snow between them would look like static.
+        sharp = _crags(x*.15, y*.15, 5, seed)
+        return rise*(.22*_fbm(x*.05, y*.05, 6, seed+40)+group*((.70+5.2*sharp**1.5)*(.70+.55*_noise(x*.09, y*.09, seed+3))+.16*_crags(x*1.3, y*1.3, 5, seed+21)))
     if kind == 1:
         rise = min(1., max(0., (r-5)/20))
         return 2.3*rise*(.36*_fbm(x*.10, y*.10, 7, seed)+.72*_crags(x*.035, y*.035, 7, seed+20)*_fbm(x*.018, y*.018, 3, seed+7))
