@@ -9482,13 +9482,13 @@ def test_the_museums_camera_waits_for_a_rooms_night(site, tmp_path):
     assert bright > 3000, bright
 
 
-@pytest.mark.parametrize("view,rises", [("lower", 0), ("entrance", 0), ("entrance-doors", 14 * .15)])
-def test_the_museums_camera_photographs_the_entrance_and_the_lower_level(site, tmp_path, view, rises):
-    """Both are fetched apart from the rooms. The eye stands 1.8 m over the floor, which at the doors is the head of the
+@pytest.mark.parametrize("view,rises", [("lower", 0), ("entrance", 0), ("entrance-doors", 14 * .15), ("planetarium:0,-5.2,0,11,.15", 0), ("mirrors:0,-5.2,0,12,.15", 0)])
+def test_the_museums_camera_photographs_the_rooms_that_are_fetched_apart(site, tmp_path, view, rises):
+    """The lower level, the entrance, the planetarium and the hall of mirrors. The eye stands 1.8 m over the floor, which at the doors is the head of the
     fourteen steps, and the picture shows more than an empty night."""
     run = subprocess.run(["node", str(ROOT / "scripts/hillclimb/museum-views.cjs"), "--size", "480x300", "--quality", "auto", "--out", str(tmp_path), view],
                          check=True, cwd=ROOT, timeout=240, capture_output=True, text=True)
-    told = json.loads(run.stdout)
+    told, view = json.loads(run.stdout), view.split(":")[0]
     assert told["view"] == view and told["error"] == 0, told
     assert abs(told["eye"] - 1.8 - rises) < .02, told
     page = site[0].new_page()
@@ -9498,7 +9498,8 @@ def test_the_museums_camera_photographs_the_entrance_and_the_lower_level(site, t
           for (let i = 0; i < d.length; i += 4) { tones.add(d[i]>>3<<10 | d[i+1]>>3<<5 | d[i+2]>>3); lit += d[i]+d[i+1]+d[i+2] > 150; } return [tones.size, lit/(d.length/4)]; }""", base64.b64encode((tmp_path / (view + ".png")).read_bytes()).decode())
     finally:
         page.close()
-    assert tones > 300 and lit > .1, (tones, lit)
+    # The planetarium is a dark room.
+    assert tones > 300 and lit > (.05 if view == "planetarium" else .1), (view, tones, lit)
 
 
 _SPOT = """([u, v, w]) => { const c = document.querySelector('.walk-view').getBoundingClientRect(), [x, y, h] = pose(), sin = Math.sin(h), cos = Math.cos(h);

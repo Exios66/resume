@@ -25,7 +25,9 @@ test("long waves outrun short ones, and none ever reaches the rim", async () => 
   let most = 0;
   for (let x=pools.inner;x<=pools.outer;x+=.21) for (let y=pools.south;y<=pools.north;y+=.37) for (const t of [0,1.3,7.7]) most = max(most,abs(height(x,y,t)));
   assert.ok(most > .004 && most < .03, "waves of "+most+" m");
-  assert.ok(basin.level+most < 0, "the water runs over");
+  // If every wave and the rings of every fountain ever met at one place, the water would still stay in the pool.
+  const ever = waves.reduce((sum,[,,,high]) => sum+high,0)+jets.length*rings.high;
+  assert.ok(ever >= most && basin.level+ever < 0, "the water runs over: "+ever+" m");
   // Where a fountain's water falls back the pool rises and sinks further than two metres away, out of reach of the rings.
   const rings_ = basin.ring, swing = (x, y) => { let low = 9, high = -9; for (let t=0;t<60;t+=.02) { const h = height(x,y,t); low = Math.min(low,h); high = max(high,h); } return high-low; };
   const [[x,y]] = jets;
@@ -48,6 +50,6 @@ test("the picture the pools mirror holds every tree whole and the front of the b
   const seen = (x, y, z) => { const q = [x-sheet.eye[0],y-sheet.eye[1],z-sheet.eye[2]]; return [q[0]*sheet.scale[0]/q[1],q[2]*sheet.scale[1]/q[1]+lowered]; };
   for (const [x,y] of columns) for (const z of [2.1,10.7,12.7]) { const [u,v] = seen(x,y,z); assert.ok(abs(u) < 1 && abs(v) < 1, "a column is out of the picture: "+[u,v]); }
   const [u,v] = seen(drum.x,drum.y,drum.crown+2.4);
-  assert.ok(abs(u) < 1 && v < 1, "the lantern on the dome is out of the picture: "+[u,v]);
+  assert.ok(abs(u) < 1 && abs(v) < 1, "the lantern on the dome is out of the picture: "+[u,v]);
   assert.ok(entranceModel().count > 0);
 });

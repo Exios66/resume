@@ -34,15 +34,20 @@ test("bronze cleats lie along the pier clear of the walk, and the dock lights ha
 });
 test("the pavilion's columns stand on feet of ivory", async () => {
   const ivory = await pieces(4,"ivory"), { columns } = await load("rooms");
-  for (const [x,y] of columns.filter(([,y]) => y > -4.6)) {
+  const standing = columns.filter(([,y]) => y > -4.6);
+  assert.ok(standing.length >= 6,standing.length+" columns");
+  for (const [x,y] of standing) {
     const own = ivory.filter(({ at }) => hypot(at[0]-x,at[1]-y) < .6);
     assert.ok(own.length >= 20 && max(...own.map(({ high }) => high[2])) < 1,`${x}, ${y}: ${own.length}`);
   }
 });
 test("the great window of the south hall has a rim of bronze on all sides, and none across the tunnel's mouth", async () => {
   const rim = (await pieces(6,"bronze")).filter(({ at }) => at[1] > -.6 && at[1] < .1), { windows } = await load("aquarium"), [l,r,low,high] = windows.south;
-  const near = (k, v) => rim.some(({ at }) => abs(at[k]-v) < .14);
-  assert.ok(near(0,l) && near(0,r) && near(2,low) && near(2,high),rim.length+" pieces");
+  // Along each side the rim is there at every hand's breadth, from corner to corner.
+  const bare = (k, v, from, to) => Array.from({ length:41 },(_,i) => from+(to-from)*i/40).filter(p => !rim.some(({ at, low:a, high:b }) => abs(at[k]-v) < .14 && a[2-k] <= p+.05 && b[2-k] >= p-.05));
+  for (const [side,...at] of [["left",0,l,low,high],["right",0,r,low,high],["top",2,high,l,r]]) assert.deepEqual(bare(...at),[],"the "+side+" side has gaps");
+  // Below, the tunnel's mouth is open.
+  assert.deepEqual(bare(2,low,l,r).filter(x => abs(x) > 1.6),[],"the foot has gaps beside the way in");
   assert.ok(rim.every(({ at }) => at[2] > 1 || abs(at[0]) > 1.45),"the rim crosses the way in");
 });
 test("each pigeonhole has a number of its own, from 1 to 3,302", async () => {

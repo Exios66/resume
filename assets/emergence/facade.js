@@ -146,7 +146,7 @@ vec3 burning(vec3 view, vec3 n) {
     // Opal glass: bright where one looks through the thin of it at the flame, amber where it curves away, with the night's sheen on top.
     vec3 c=mix(vec3(.46,.25,.10),vec3(1.22,.98,.68),pow(edge,.85));
     c*=.90+.16*noise(vec2(world.z*9.,(world.x+world.y)*7.));
-    return c+vec3(.05,.07,.11)*pow(1.-edge,3.)*max(0.,n.z);
+    return c+vec3(.05,.07,.11)*pow(max(0.,1.-edge),3.)*max(0.,n.z);
   }
   // Coals, glowing where the air gets at them.
   float f=noise(world.xy*13.+clockTime*.35)*.6+noise(world.xy*31.-clockTime*.5)*.4;

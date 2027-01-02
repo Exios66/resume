@@ -33,8 +33,7 @@ test("no two trees of the court are alike, however one is turned or mirrored", a
 
 test("the trees grow the same every time, so the light worked out for them fits", async () => {
   const { grown } = await load("grove"), a = grown(), b = grown();
-  assert.deepEqual(a.slice(0,50),b.slice(0,50));
-  assert.equal(a.length,b.length);
+  assert.deepEqual(a,b);
   assert.ok(a.length < 16384, a.length+" sprays and twigs");
 });
 

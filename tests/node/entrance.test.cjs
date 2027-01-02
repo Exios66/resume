@@ -147,6 +147,7 @@ test("what is left out of the drawing faces away from every place a visitor can 
   for (let i=0;i<all.length;i+=3) kept.set(name(all[i],all[i+1],all[i+2]),true);
   const eyes = [];
   for (let x=-11;x<=11;x+=2) for (let y=-36;y<=8.8;y+=2.8) if (entrancePath(x,y)) eyes.push([x,y,groundAt(x,y)+1.6],[x,y,groundAt(x,y)+1.1],[x,y,-2.2]);
+  assert.ok(eyes.length > 300,eyes.length+" places to look from");
   let gone = 0;
   for (let i=0;i<index.length;i+=3) {
     const t = [index[i],index[i+1],index[i+2]];

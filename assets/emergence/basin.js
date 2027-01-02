@@ -63,7 +63,7 @@ vec2 slopes(vec2 p, vec2 dir, vec2 foot, out float rough) {
     float r=length(q)+1e-4, k=${n(2*PI/rings.long)}, s=dot(q/r,dir), f=k*length(vec2(foot.x*sqrt(max(0.,1.-s*s)),foot.y*s)), keep=exp(-f*f*.18);
     float a=k*${n(rings.high)}*exp(-max(0.,r-${n(basin.ring)})*${n(rings.dies)})*min(1.,r/${n(basin.ring)});
     // Where the drops land the water is broken.
-    vec2 broken=(texture(grains,q*1.9+vec2(.31,-.27)*clockTime).rg-.5)*.55*exp(-pow((r-${n(basin.ring)})*6.,2.));
+    vec2 broken=(texture(grains,q*1.9+vec2(.31,-.27)*clockTime).rg-.5)*.55*exp(-pow(abs(r-${n(basin.ring)})*6.,2.));
     sum+=q/r*a*keep*cos(k*r-${n(pace(rings.long))}*clockTime)+broken; rough+=a*a*(1.-keep*keep);
   }
   rough=sqrt(rough);
@@ -153,7 +153,7 @@ vec3 tiled(vec2 p, float wide) {
   float r=length(o), a=abs(mod(atan(o.x,o.y)+${n(PI/16)},${n(PI/8)})-${n(PI/16)}), ray=.34+.80*max(0.,1.-a*9.);
   c=mix(c,mix(vec3(.50,.45,.34),vec3(.40,.25,.09),step(r,.36)),smoothstep(-e,e,ray-r));
   c=mix(c,vec3(.40,.25,.09),smoothstep(-e,e,.011-abs(r-1.22)));
-  return c*mix(1.,.72+.28*smoothstep(.5,.44,max(f.x,f.y)),seen_)*(.86+.28*own);
+  return c*mix(1.,1.-.28*smoothstep(.44,.5,max(f.x,f.y)),seen_)*(.86+.28*own);
 }
 // What lies under the water where the line of sight, already bent, goes down from p in the direction d. over: the lamps' light that comes from above.
 vec3 sunken(vec3 p, vec3 d, vec3 over, float wide) {

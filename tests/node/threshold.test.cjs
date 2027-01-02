@@ -75,8 +75,9 @@ test("the doorway costs at most 8,000 corners more than the room had, and the sm
   for (const [room,had] of Object.entries(before)) {
     // The edges of the observatories' steps and the pier's cleats (details.test.cjs). What else is of bronze there took the place of brass.
     const tris = await built(Number(room)), piece = { 0:t => across(t,2)[1] < 1.2, 3:t => across(t,2)[1] < .2 }[room];
+    // The other six rooms have none: there, every new corner counts as the doorway's.
     const beyond = piece ? 3*tris.filter(t => t[3] >= 256 && across(t,1)[0] > -4.8 && piece(t)).length : 0, more = 3*tris.length-had-beyond;
-    assert.ok(more <= 8000,"room "+room+": "+more+" corners"); assert.ok(beyond <= 4000,"room "+room+": "+beyond+" corners beyond the door");
+    assert.ok(more <= 8000,"room "+room+": "+more+" corners"); if (piece) assert.ok(beyond > 0 && beyond <= 4000,"room "+room+": "+beyond+" corners beyond the door");
   }
 });
 test("the columns stand clear of the opening and the floor's pattern, from the floor to the beam", async () => {
@@ -316,8 +317,14 @@ test("in the wave room rings spread from two touches and cross", async () => {
   assert.equal(touches.length,2);
   const [[a,b],[c,d]] = touches;
   assert.ok(b===d && a===-c,"the two lie side by side");
-  // On the line between them the two are always in step; where one is half a wave farther off they cancel.
-  for (let y=-6.9;y<-4.9;y+=.1) assert.ok(abs(high(0,y)-2*cos(rings*hypot(a,y-b))) < 1e-9);
+  const wave = 2*Math.PI/rings;
+  assert.ok(abs(a) > wave && abs(a) < 1.45 && b > -6.9 && b < -4.9,"both lie in the floor, apart from one another");
+  // Half way between them the two are in step: the water there stands twice as high as one ring alone.
+  let crest = 0;
+  for (let y=-6.9;y<-4.9;y+=.005) crest = max(crest,high(0,y));
+  assert.ok(crest > 1.98,"a crest of "+crest);
+  // A quarter of a wave to one side, one of them has come half a wave farther, and they cancel.
+  for (const x of [-wave/4,wave/4]) assert.ok(abs(high(x,b)) < 1e-9,high(x,b)+" at "+x);
 });
 test("a path keeps its shape when it is laid with fewer points", async () => {
   const { lean } = await load("patterns"), path = Array.from({ length:400 },(_,i) => [cos(i*.02)*(1+i*.002),sin(i*.02)*(1+i*.002)]), few = lean(path,.003);
