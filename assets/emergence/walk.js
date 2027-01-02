@@ -18,6 +18,7 @@ import { chandelierPass, chandelierSources, chandelierLight } from "./chandelier
 import { creased, surfaces } from "./surfaces.js";
 import { made, paletteSource, librarySource } from "./materials.js";
 import { tiles, tilesSource } from "./tiles.js";
+import { inThePassage } from "./masonry.js";
 import { built, passageOf } from "./threshold.js";
 import { sea, caustics, net } from "./water.js";
 import { motesPass, motesSources } from "./motes.js";
@@ -751,9 +752,8 @@ void main() {
     vec3 to=vec3(0.,front-.6,1.5)-world, warm=vec3(1.,.62,.30);
     float far=dot(to,to), spread=abs(world.x)/max(.4,world.y-front+2.);
 #if STONE
-    // The museum's own doorway is dim, so that the eye goes out to the world. The passage begins behind the wall's face,
-    // not at it, where rounding would choose between the two.
-    bool within=world.y<front-.02;
+    // The museum's own doorway is dim, so that the eye goes out to the world.
+    bool within=hall==6 ? ${inThePassage(6,"world")} : ${inThePassage(0,"world")};
     if (within) { rgb*=.22; warm=vec3(1.,.74,.49); }
     float strength=within ? .46 : 2.6*(1.-smoothstep(.25,.75,spread))*(material>=256 ? .45 : 1.);
 #else
@@ -764,7 +764,7 @@ void main() {
 #endif
 #if hall==8
   // Little of the lamps' light reaches into the passage at the door.
-  vec3 lamps_=lamplight(world,n)*(world.y<${(door.at(8)-.02).toFixed(2)} ? .25 : 1.);
+  vec3 lamps_=lamplight(world,n)*(${inThePassage(8,"world")} ? .25 : 1.);
   // Brass keeps its reflections and only warms to the lamps; everything else is lit by them.
   rgb=material==0 ? rgb*.80+vec3(.80,.56,.30)*min(lamps_,vec3(1.1))*.20 : mix(rgb,base*lamps_*ease,.62);
   if (material==34 || material==35) {
@@ -1022,8 +1022,7 @@ void main() {
   if (material==18) rgb=mix(rgb,vec3(.50,.54,.52)*dot(rgb,vec3(.3,.5,.2)),.85*smoothstep(.5,6.,wet(vec3(eye.xy,stature),world)));
 #if STONE
   // The sea's light hardly reaches into the passage at the door, which the lit doors warm as they do every other.
-  // The wall to either side stands as far back as the passage and keeps its own light.
-  if (world.y<${(door.at(6)-.02).toFixed(2)} && abs(world.x)<${(door.half+.12).toFixed(2)} && material!=5) {
+  if (${inThePassage(6,"world")} && material!=5) {
     vec3 to=vec3(0.,${(door.at(6)-.6).toFixed(2)},1.5)-world;
     float far=dot(to,to);
     rgb=rgb*.20+base*vec3(1.,.80,.60)*(.25+.75*max(0.,dot(n,to*inversesqrt(far))))*.40/(1.6+far);

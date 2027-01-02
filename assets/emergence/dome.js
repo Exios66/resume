@@ -175,7 +175,7 @@ vec3 wall(vec3 p, out float glow) {
 }
 // Whether a place on the wall is behind the stone round the door, and whether it is in the opening.
 bool stoned(vec3 p) { return p.y<0. && abs(p.x)<1.72 && p.z<4.05; }
-bool ajar(vec3 p) { return p.y<0. && (p.z<${number(door.spring)} ? abs(p.x) : length(vec2(p.x,p.z-${number(door.spring)})))<${number(door.half-.14)}; }
+bool ajar(vec3 p) { return p.y<0. && (p.z<${number(door.spring)} ? abs(p.x) : length(vec2(p.x,p.z-${number(door.spring)})))<${number(door.half+.01)}; }
 vec3 enclosure(vec3 from, vec3 d, out float t, out float glow) {
   float a=dot(d.xy,d.xy), b=dot(from.xy,d.xy), c=dot(from.xy,from.xy)-R*R;
   t=(-b+sqrt(max(0.,b*b-a*c)))/max(a,1e-6);
@@ -188,7 +188,11 @@ vec3 enclosure(vec3 from, vec3 d, out float t, out float glow) {
   vec3 u=from-vec3(0.,0.,spring);
   float A=dot(d,d), B=dot(u,d), C=dot(u,u)-R*R;
   t=(-B+sqrt(max(0.,B*B-A*C)))/A;
-  return sky(from+d*t,glow);
+  p=from+d*t;
+  vec3 rgb=sky(p,glow);
+  // The dome leans in over the door, and would hide the beam with the museum's name. It is counted as standing behind it.
+  if (p.y<0. && abs(p.x)<2.8 && p.z<4.9) t+=1.6/sqrt(a);
+  return rgb;
 }
 void main() {
   vec2 ndc=gl_FragCoord.xy/extent*2.-1.;

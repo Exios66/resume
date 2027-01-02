@@ -47,6 +47,15 @@ test("the sign beside each door upstairs can be read whole from before it, clear
     assert.ok(beside.length > 20 && edge > stone+.02,`room ${room}: the sign begins at ${edge.toFixed(3)}, the stone ends at ${stone.toFixed(3)}`);
   }
 });
+test("only the passage lies in its own dusk, and not the wall beside it or the beam over it", async () => {
+  const { inThePassage } = await load("masonry"), { door } = await load("landmarks"), { built:rooms } = await load("threshold");
+  for (const room of rooms) {
+    const y = door.at(room), dusk = new Function("p","abs","return "+inThePassage(room,"p")), at = (x, v, z) => dusk({ x, y:v, z },abs);
+    for (const [x,z] of [[0,.01],[1.08,1],[-1.08,1],[0,3.23],[.76,2.91]]) assert.ok(at(x,y-.3,z),`room ${room}: ${x}, ${z}`);
+    // The face itself, the wall to either side, and the three courses of the beam.
+    for (const [x,v,z] of [[1.3,y,1],[1.5,y-.05,1],[-3,y-.05,2],[0,y-.02,4.47],[1,y-.3,4.19]]) assert.ok(!at(x,v,z),`room ${room}: ${x}, ${v-y}, ${z}`);
+  }
+});
 test("the bronze sill runs on to the feet of the shafts, with no gap beside it", async () => {
   const { made } = await load("materials"), { sill, level } = await load("threshold"), tris = atTheDoor(await built(3));
   const strip = tris.filter(t => t[3]===made("bronze") && across(t,2)[1]-across(t,2)[0] < 1e-4 && abs(across(t,2)[0]-level.stone) < .0006 && abs(across(t,1)[1]-sill.to) < .002);
