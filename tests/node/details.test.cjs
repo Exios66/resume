@@ -45,6 +45,8 @@ test("each of those edges lies on a step that is there, and every open step has 
     // A strip is 24 mm high, and its underside is no edge.
     const heights = all.filter(z => !all.some(w => abs(w-z-.024) < .002));
     assert.ok(heights.length >= 5,heights.join());
+    // Only an open step has a flat top of its own in the mesh, for the blocks are merged: none may lack its edge.
+    for (const t of tops.keys()) assert.ok(heights.some(z => abs(z-.005-t) < .003),"no edge on the step "+t+" m high: "+heights);
     for (const z of heights) {
       const top = [...tops].find(([t]) => abs(z-.005-t) < .003);
       assert.ok(top,"no step is "+z+" m high: "+[...tops.keys()]);
