@@ -2,10 +2,10 @@
 title: Now
 summary: The current state of main, open pull requests, live numbers and the next steps. Rewritten, never appended.
 tags: [state]
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
-# Now (1 January 2027)
+# Now (2 January 2027)
 
 Trust GitHub over this page for merge state: `gh pr list`, `git log origin/main`. Rewrite this page
 when the state changes; move anything that shipped to one line in [History](history.md).
@@ -33,8 +33,7 @@ the live site match, and there Chromium, Firefox and WebKit show each photo, ope
 without photographs. Minutes after the merge the Render copy gave scripts, fonts and some WebP pictures the cache time in `render.yaml`,
 but AVIF, JPEG, PNG and SVG ones ten minutes instead of an hour. The cause is not known.
 
-#293 (the project write-ups say each point once) merged on 31 December as `5f18a128`; its 29 files on the live site match. CodeRabbit had
-no free review left, so only CodeAnt reviewed it.
+#293 (the project write-ups say each point once) merged on 31 December as `5f18a128`; its 29 files on the live site match. Only CodeAnt reviewed it.
 
 #299 (the museum's project rooms and its lower level) merged on 1 January as `8d98f8a6`, after #294, #297 and #298. All 53 of its files on the live
 site match. Its full browser run passed (754 tests, Chromium for the 3D rooms). What it added and how it is built: [The lower level and the
@@ -50,6 +49,10 @@ CodeRabbit had no free review left for the last commits of #303 or for #309.
 #307 (the Tide hall's doorway in ivory and bronze, step 2 of the [architecture plan](../specs/2027-01-01-museum-architecture-design.md)) merged
 on 1 January as `e8541dff`. The full gate passed on its head (1,685 tests and the four seeded museum runs), and all 45 of its changed files on the live site
 match.
+
+#306 (the entrance built from the shared register of materials, with a Penrose floor, pierced bronze doors and a plaque) merged on 2 January as
+`fe61e64e`. The full gate passed on its head (1,689 tests and the four seeded museum runs), and all 26 of its changed files on the live site match. Its
+tests no longer hang on the machine's speed in two places: the sound test loads the pool's recordings first, and the way in first moves the mouse.
 
 ## Numbers on main
 
@@ -67,8 +70,7 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| #306 | The museum's entrance from the shared materials | `main` with #307 is being merged in by the doorways session, with a full gate on the result |
-| #308 | Eight rooms' doorways, on top of #306 | the same session; no full gate yet |
+| #308 | Eight rooms' doorways; its base on GitHub is still #306's branch and has to become `main` | the doorways session; full gate running on its next head |
 | #310 | Lower level, path and hall in the museum's stone, on top of #308 | the same session; no full gate yet |
 | #300 | Room addresses, pictures without 3D, a calmer bar | source conflicts with `main`; needs the lower level (13) and the entrance (14) in Places, the addresses and the pictures, and its stills baked again |
 | #301 | Browser evidence tools | standard setup and doctor pass, and since #309 the audit finds nothing with its axe 4.14.1. Playwright 1.66.1 still fails two browser tests, see below |
