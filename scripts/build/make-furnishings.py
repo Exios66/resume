@@ -148,11 +148,11 @@ def front(w, x, z, wide, tall, y):
         rows += [(x + a * (wide / 2 - inner), y - out, z + b * (tall / 2 - inner)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
     last = 4 * (len(steps) - 1)
     w.add(rows, [(4 * j + i, 4 * j + (i + 1) % 4, 4 * j + 4 + (i + 1) % 4, 4 * j + 4 + i) for j in range(len(steps) - 1) for i in range(4)] + [(last, last + 1, last + 2, last + 3)], "oak", flat=True)
-    lens = [(x + 0.034 * sin(a) * (1 + 0.5 * abs(sin(a))), y - 0.0165, z + 0.017 * cos(a)) for a in np.linspace(0, TAU, 14, endpoint=False)]
-    w.add(lens, [tuple(range(14))[::-1]], "brass", flat=True)
-    w.tube([(x + 0.024 * sin(a), y - 0.024 - 0.006 * sin(pi * k / 6), z + 0.004 - 0.026 * sin(pi * k / 6)) for k, a in enumerate(np.linspace(-pi / 2, pi / 2, 7))], 0.0032, 4, "brass")
+    lens = [(x + 0.034 * sin(a) * (1 + 0.5 * abs(sin(a))), y - 0.0165, z + 0.017 * cos(a)) for a in np.linspace(0, TAU, 12, endpoint=False)]
+    w.add(lens, [tuple(range(12))[::-1]], "brass", flat=True)
+    w.tube([(x + 0.024 * sin(a), y - 0.024 - 0.006 * sin(pi * k / 5), z + 0.004 - 0.026 * sin(pi * k / 5)) for k, a in enumerate(np.linspace(-pi / 2, pi / 2, 6))], 0.0034, 3, "brass")
     for side in (-1, 1):
-        w.ball((x + side * 0.024, y - 0.022, z + 0.004), 0.0065, "brass", 6, 4)
+        w.ball((x + side * 0.024, y - 0.022, z + 0.004), 0.0074, "brass", 4, 2)
 
 
 def desk():
@@ -179,8 +179,8 @@ def desk():
             front(w, s * 0.476, 0.179 + k * 0.178, 0.296, 0.164, -0.342)
         for side in (-1, 1):
             # Quarter columns, turned and reeded, at the corners that are seen.
-            w.turned([(0.020, 0.092), (0.020, 0.112), (0.014, 0.120), (0.0155, 0.135), (0.0155, 0.570), (0.014, 0.585), (0.020, 0.593), (0.020, 0.628)], 10, "oak", lambda a, t: 1, at=(s * 0.476 + side * 0.172, -0.344))
-    return w.whole(2900)
+            w.turned([(0.020, 0.092), (0.020, 0.112), (0.0148, 0.124), (0.0148, 0.580), (0.020, 0.593), (0.020, 0.628)], 8, "oak", lambda a, t: 1, at=(s * 0.476 + side * 0.172, -0.344))
+    return w.whole(1900)
 
 
 def chair():
@@ -189,15 +189,15 @@ def chair():
     for k in range(5):
         a = k * TAU / 5
         place = lambda line: [(d * sin(a), d * cos(a), z) for d, z in line]
-        w.tube(place([(0.030, 0.150), (0.090, 0.142), (0.170, 0.108), (0.235, 0.082), (0.262, 0.078)]), lambda t: 0.021 - 0.007 * t, 6, "oak")
-        w.tube(place([(0.262, 0.078), (0.262, 0.044)]), 0.0075, 5, "brass")
+        w.tube(place([(0.030, 0.150), (0.100, 0.139), (0.190, 0.098), (0.262, 0.078)]), lambda t: 0.021 - 0.007 * t, 5, "oak")
+        w.tube(place([(0.262, 0.078), (0.262, 0.044)]), 0.0075, 4, "brass")
         x, y = 0.266 * sin(a), 0.266 * cos(a)
-        w.tube([(x - 0.011 * cos(a), y + 0.011 * sin(a), 0.022), (x + 0.011 * cos(a), y - 0.011 * sin(a), 0.022)], 0.022, 10, "brass")
-    w.turned([(0.020, 0.100), (0.040, 0.112), (0.046, 0.140), (0.036, 0.168), (0.024, 0.182), (0.030, 0.200), (0.020, 0.215)], 12, "oak")
-    w.turned([(0.015, 0.20), (0.015, 0.415)], 10, "iron")
-    w.turned([(0.02, 0.405), (0.105, 0.410), (0.110, 0.425), (0.02, 0.430)], 12, "iron")
+        w.tube([(x - 0.011 * cos(a), y + 0.011 * sin(a), 0.022), (x + 0.011 * cos(a), y - 0.011 * sin(a), 0.022)], 0.022, 8, "brass")
+    w.turned([(0.020, 0.100), (0.040, 0.112), (0.046, 0.140), (0.036, 0.168), (0.024, 0.182), (0.030, 0.200), (0.020, 0.215)], 9, "oak")
+    w.turned([(0.015, 0.20), (0.015, 0.415)], 7, "iron")
+    w.turned([(0.02, 0.405), (0.105, 0.410), (0.110, 0.425), (0.02, 0.430)], 10, "iron")
     # The seat, wider at the front and hollowed for who sits on it.
-    n, rings = 24, ((0.02, 0.428), (0.80, 0.428), (0.96, 0.438), (1.0, 0.452), (0.97, 0.470), (0.90, 0.476), (0.60, 0.462), (0.25, 0.456), (0.02, 0.456))
+    n, rings = 20, ((0.02, 0.428), (0.80, 0.428), (0.97, 0.440), (1.0, 0.454), (0.96, 0.471), (0.90, 0.476), (0.60, 0.462))
     rows = []
     for d, z in rings:
         for i in range(n):
@@ -205,19 +205,19 @@ def chair():
             r = d * (0.232 + 0.012 * cos(a) + 0.010 * cos(2 * a + pi))
             rows.append((r * sin(a) * 1.04, r * cos(a), z))
     w.add(rows, [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(len(rings) - 1) for i in range(n)], "oak")
-    w.turned([(0.196, 0.470), (0.186, 0.484), (0.130, 0.488), (0.001, 0.482)], 20, "leather")
+    w.turned([(0.196, 0.470), (0.186, 0.484), (0.130, 0.488), (0.001, 0.482)], 16, "leather")
     # The bow: arms that sweep round into the back, and the crest over it.
     bow = lambda t: (0.262 * sin(pi + t) * 1.06, 0.250 * cos(pi + t))
-    w.tube([(*bow(t), 0.680 + 0.022 * cos(t / 2)) for t in np.linspace(-2.05, 2.05, 21)], lambda t: 0.0165 + 0.005 * (abs(2 * t - 1) > 0.9), 7, "oak")
-    w.tube([(bow(t)[0] * 1.10, bow(t)[1] * 1.10, 0.868 + 0.018 * cos(t)) for t in np.linspace(-0.92, 0.92, 11)], lambda t: 0.019 * (0.45 + 0.55 * sin(pi * min(1, max(0, t)) ** 1.0) ** 0.4), 7, "oak")
+    w.tube([(*bow(t), 0.680 + 0.022 * cos(t / 2)) for t in np.linspace(-2.05, 2.05, 17)], lambda t: 0.0165 + 0.005 * (abs(2 * t - 1) > 0.9), 7, "oak")
+    w.tube([(bow(t)[0] * 1.10, bow(t)[1] * 1.10, 0.868 + 0.018 * cos(t)) for t in np.linspace(-0.92, 0.92, 9)], lambda t: 0.019 * (0.45 + 0.55 * sin(pi * min(1, max(0, t)) ** 1.0) ** 0.4), 7, "oak")
     spindle = lambda t: 0.0068 + 0.0062 * max(0, sin(pi * (2 * t % 1))) ** 2
     for t in np.linspace(-0.84, 0.84, 8):
         x, y = bow(t)
-        w.tube([(x * (0.84 + 0.26 * q), y * (0.84 + 0.26 * q), 0.468 + 0.405 * q) for q in np.linspace(0, 1, 8)], spindle, 6, "oak")
+        w.tube([(x * (0.84 + 0.26 * q), y * (0.84 + 0.26 * q), 0.468 + 0.405 * q) for q in np.linspace(0, 1, 6)], spindle, 5, "oak")
     for t in (-1.95, -1.45, 1.45, 1.95):
         x, y = bow(t)
-        w.tube([(x * (0.84 + 0.16 * q), y * (0.84 + 0.16 * q), 0.468 + 0.215 * q) for q in np.linspace(0, 1, 6)], lambda q: 0.0075 + 0.0075 * sin(pi * q) ** 2, 6, "oak")
-    return w.whole(2800)
+        w.tube([(x * (0.84 + 0.16 * q), y * (0.84 + 0.16 * q), 0.468 + 0.215 * q) for q in np.linspace(0, 1, 5)], lambda q: 0.0075 + 0.0075 * sin(pi * q) ** 2, 5, "oak")
+    return w.whole(1900)
 
 
 def pendant():

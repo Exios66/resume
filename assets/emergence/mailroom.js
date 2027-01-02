@@ -310,8 +310,8 @@ function roof({ rod, curve, lathe }) {
   // An iron and brass roof, open to the sky: ribs over the round, arches over the hall.
   const rib = a => t => { const u = t*PI/2, r = .75+(R-.9)*cos(u); return [r*sin(a),cy+r*cos(a),top+.4+(crown[2]-top-.5)*sin(u)]; };
   for (let k=0;k<=12;k++) curve(14,rib(-PI/2+k*PI/12),k%3 ? .035 : .06,k%3 ? 0 : 12);
-  for (const t of [.22,.45,.68]) curve(40,v => rib(-PI/2+v*PI)(t),.022,0);
-  for (const y of bays.slice(1)) curve(30,t => { const a = t*PI; return [(R-.15)*cos(a),y,top+.4+(crown[2]-top-.5)*sin(a)]; },.06,12);
+  for (const t of [.22,.45,.68]) curve(28,v => rib(-PI/2+v*PI)(t),.022,0);
+  for (const y of bays.slice(1)) curve(22,t => { const a = t*PI; return [(R-.15)*cos(a),y,top+.4+(crown[2]-top-.5)*sin(a)]; },.06,12);
   for (const t of [.12,.24,.37,.5,.63,.76,.88]) rod([(R-.15)*cos(t*PI),cy,top+.4+(crown[2]-top-.5)*sin(t*PI)],[(R-.15)*cos(t*PI),south,top+.4+(crown[2]-top-.5)*sin(t*PI)],.026,0);
   lathe(0,cy,[[.45,crown[2]-.25],[.78,crown[2]-.18],[.82,crown[2]],[.78,crown[2]+.14],[.45,crown[2]+.1],[.45,crown[2]-.25]],0,28);
 }
@@ -330,7 +330,7 @@ function sortingTree({ box, rod, curve, tri, lathe }) {
     rod(p,[gx+.44*cos(a+PI/2),gy+.44*sin(a+PI/2),gz],.016,0);
   }
   // The ring for a second reading, carried on four stays.
-  curve(56,t => [1.0*sin(t*tau),cy+1.0*cos(t*tau),gz-.09],.028,0);
+  curve(40,t => [1.0*sin(t*tau),cy+1.0*cos(t*tau),gz-.09],.028,0);
   for (let j=0;j<4;j++) { const a = j*PI/2+PI/4; rod([.2*sin(a),cy+.2*cos(a),gz-.62],[1.0*sin(a),cy+1.0*cos(a),gz-.10],.014,0); }
 }
 
@@ -349,11 +349,11 @@ function tubeOf({ curve }, path, n, hoops, wide, rail, tip) {
 function tubes(kit) {
   const { box, rod, curve } = kit, gz = gate[2];
   tubeOf(kit,t => [0,cy,gz+.85+t*(crown[2]-gz-.9)],1,6,.21,.016,0);
-  ways.forEach((way,k) => tubeOf(kit,t => bezier(way,k<5 ? .20+.80*t : .22+.67*t),k<5 ? 22 : 18,5,.17,k<5 ? .020 : .012,studs[k] ?? 5));
+  ways.forEach((way,k) => tubeOf(kit,t => bezier(way,k<5 ? .20+.80*t : .22+.67*t),k<5 ? 15 : 12,5,.17,k<5 ? .020 : .012,studs[k] ?? 5));
   // Slim brackets steady the tubes from the cornice.
   for (let k=0;k<5;k++) { const p = bezier(ways[k],.72), a = middle(k); rod([p[0],p[1],p[2]+.17],[(R-.3)*sin(a),cy+(R-.3)*cos(a),top+.3],.012,0); }
   // Brass in the floor runs from the tree to each kind's block.
-  for (const q of [1.42,1.52]) curve(56,t => [q*sin(t*tau),cy+q*cos(t*tau),.002],.010,0);
+  for (const q of [1.42,1.52]) curve(40,t => [q*sin(t*tau),cy+q*cos(t*tau),.002],.010,0);
   kinds.forEach((_,k) => {
     const a = middle(k);
     rod([1.52*sin(a),cy+1.52*cos(a),.002],[6.6*sin(a),cy+6.6*cos(a),.002],.012,0);
