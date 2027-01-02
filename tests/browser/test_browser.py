@@ -7407,7 +7407,7 @@ def test_a_visitor_walking_at_something_solid_stops_before_it(site, space, start
 
 def test_a_visitor_can_walk_up_to_all_seven_exhibits(site):
     """On foot in the hall, standing before each exhibit names it and offers its room and its reading. Walking off
-    takes the offer back."""
+    takes the offer back, and the lift is offered in its place."""
     browser, base = site
     page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="no-preference")
     errors = []
@@ -7418,16 +7418,19 @@ def test_a_visitor_can_walk_up_to_all_seven_exhibits(site):
         dialog = _open_museum(page, base)
         _enter(page, dialog, -1)
         enter, reading = dialog.locator(".enter-room"), dialog.locator(".gallery-nav :is(a, .observe):visible")
+        lift = dialog.get_by_role("button", name=re.compile("^Take the lift"))
         for (x, y), title in zip(museum_chaos.STOPS, titles):
             _walk_to(page, x, y)
             expect(dialog.locator("strong")).to_have_text(title)
-            expect(enter).to_be_visible()
+            expect(enter).to_have_text("Enter room")
+            expect(lift).to_have_count(0)
             reading.click()
             expect(page.locator(".reader h1")).to_have_text(title)
             page.keyboard.press("Escape")
             _walk_to(page, 0, 0)
             expect(dialog.locator("strong")).to_have_text("Free walk")
-            expect(enter).to_be_hidden()
+            expect(dialog.get_by_role("button", name="Enter room", exact=True)).to_have_count(0)
+            expect(lift).to_have_count(2)
             expect(reading).to_have_count(0)
         assert not errors, errors
     finally:
