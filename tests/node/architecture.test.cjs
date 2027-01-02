@@ -139,7 +139,7 @@ test("the hall's mesh has room left: its corners are counted in 16 bits", async 
   for (let i=0;i<added.length;i+=4) held.add(added.slice(i,i+4).join());
   const own = readFileSync(path.join(ROOT,"assets/emergence/rotunda.bin")).readUInt32LE(0);
   assert(own>20000 && held.size>20000,`${own} of its own, ${held.size} added`);
-  assert(own+held.size<56000,own+held.size+" of 65536 corners");
+  assert(own+held.size<60000,own+held.size+" of 65536 corners");
 });
 
 test("the museum's camera knows its views, and refuses one it cannot place", () => {

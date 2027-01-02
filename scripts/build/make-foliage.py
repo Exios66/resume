@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""Models the leaves of the museum's entrance in Blender and writes their pictures to assets/emergence/firmament/.
+"""Models the leaves and flowers of the museum in Blender and writes their pictures to assets/emergence/firmament/.
 
     python3 -m venv /tmp/blender && /tmp/blender/bin/pip install bpy==5.3.1 pillow
-    /tmp/blender/bin/python scripts/build/make-foliage.py [folder to write to]
+    /tmp/blender/bin/python scripts/build/make-foliage.py [folder to write to] [foliage or blossom; both unless told otherwise]
 
-Eight pieces, each 512 pixels square and one below the other: three sprays of Italian cypress, a young cypress shoot, two twigs of
+foliage is for the entrance (grove.js). Eight pieces, each 512 pixels square and one below the other: three sprays of Italian cypress, a young cypress shoot, two twigs of
 box, the face of a clipped box hedge and a piece of turf. The hedge and the turf repeat without a seam.
 
 foliage.webp holds the colour of each (as its square root) already darkened where its own leaves shut out the sky, and how much of a
 pixel is leaf. foliage-relief.webp holds the way a leaf faces (red to the right, green up) and, in blue, how deep in the piece it lies.
-grove.js says where they go. The same seed gives the same leaves. It takes about a minute on four processors.
+grove.js says where they go.
+
+blossom and blossom-relief are for the Glass Garden (orchard.js), made the same way: three sprays of Yoshino cherry and three of Japanese
+maple. Petals are far paler than leaves, so their colour is held at its full range. The same seed gives the same leaves. It takes about a minute on four processors.
 """
 import math
 import sys
@@ -66,6 +69,38 @@ class Piece:
             if i:
                 a, b = first + 3 * (i - 1), first + 3 * i
                 self.faces += [(a, a + 1, b + 1, b), (a + 1, a + 2, b + 2, b + 1)]
+
+    def flower(self, at, way, size, hue, own, open_=1.0):
+        """A cherry flower: five notched petals cupped round a red heart, and a ring of stamens with gold heads."""
+        way = unit(np.asarray(way, float))
+        u = unit(np.cross(way, [0.31, 0.2, 0.93]))
+        v, turn, heart = np.cross(way, u), own.uniform(0, TAU), np.array([0.50, 0.085, 0.16])
+        for j in range(5):
+            a = turn + j * TAU / 5
+            out, side = math.cos(a) * u + math.sin(a) * v, -math.sin(a) * u + math.cos(a) * v
+            long, lift, first = size * own.uniform(0.92, 1.06), own.uniform(0.25, 0.45) / max(0.3, open_), len(self.at)
+            # Rows from the heart to the rim. The last is notched in the middle.
+            for t, half in ((0.06, 0.05), (0.30, 0.25), (0.62, 0.37), (0.88, 0.31), (1.0, 0.15)):
+                for k in (-1, 0, 1):
+                    reach = t - (0.10 if t == 1.0 and k == 0 else 0)
+                    self.at.append(at + out * long * reach * min(1, open_ + 0.25) + side * long * half * k + way * long * (lift * reach ** 1.5 + 0.10 * abs(k) * half))
+                    self.hue.append(heart + (np.asarray(hue) - heart) * min(1, t / 0.45) ** 0.8)
+            for r in range(4):
+                a_, b_ = first + 3 * r, first + 3 * r + 3
+                self.faces += [(a_, a_ + 1, b_ + 1, b_), (a_ + 1, a_ + 2, b_ + 2, b_ + 1)]
+        for j in range(9):
+            a = turn + j * TAU / 9 + own.normal(0, 0.15)
+            tip = at + (math.cos(a) * u + math.sin(a) * v) * size * own.uniform(0.18, 0.34) + way * size * own.uniform(0.38, 0.52)
+            self.cord([at, (at + tip) / 2, tip], size * 0.018, [0.62, 0.25, 0.30])
+            self.leaf(tip - way * size * 0.03, way, u, size * 0.09, size * 0.08, [0.80, 0.50, 0.10])
+
+    def palm(self, at, way, face, size, hue):
+        """A maple leaf: seven pointed lobes spread from the end of its stalk like the fingers of a hand."""
+        way, face = unit(np.asarray(way, float)), np.asarray(face, float)
+        side = unit(np.cross(way, face))
+        for j, long in zip(range(-3, 4), (0.42, 0.74, 0.94, 1.0, 0.94, 0.74, 0.42)):
+            a = j * 0.60
+            self.leaf(at, way * math.cos(a) + side * math.sin(a), np.cross(side, way), size * long, size * long * 0.31, np.asarray(hue) * (1 + 0.06 * j))
 
 
 OLD, YOUNG, WOOD = np.array([0.020, 0.047, 0.026]), np.array([0.070, 0.118, 0.042]), np.array([0.085, 0.060, 0.038])
@@ -129,6 +164,59 @@ def twig(seed):
                 out = math.cos(h) * u + math.sin(h) * v
                 size = own.uniform(0.085, 0.13) * (1 - 0.25 * (i / 12) ** 3)
                 piece.leaf(p, out + way * own.uniform(0.35, 0.9), way - 0.3 * out + own.normal(0, 0.2, 3), size, size * 0.56, box_hue(own))
+    return piece
+
+
+def sprig(own, long, bend, count):
+    """A twig that rises from the foot and bends to one side: its line, and where along it something grows."""
+    line, way = [np.array([0.0, 0.0, 0.01])], unit(np.array([own.normal(0, 0.10), 0, 1.0]))
+    for _ in range(18):
+        way = unit(way + np.array([bend, own.normal(0, 0.06), 0]) + own.normal(0, 0.05, 3))
+        line.append(line[-1] + way * long / 18)
+    return line, [int(round(i)) for i in np.linspace(4, 18, count)]
+
+
+def cherry(seed, bend):
+    """Yoshino cherry in full flower, before its leaves: umbels of four to six flowers along a dark twig and its two side shoots."""
+    own, piece = np.random.default_rng(seed), Piece()
+    main, places = sprig(own, 0.86, bend, 8)
+    twigs = [(main, places)]
+    for s, k in ((1, 6), (-1, 9)):
+        way, line = unit(np.array([s * 0.85, own.normal(0, 0.3), 0.75])), [main[k]]
+        for _ in range(12):
+            way = unit(way + own.normal(0, 0.06, 3) + [0, 0, 0.04])
+            line.append(line[-1] + way * 0.34 / 12)
+        twigs.append((line, [3, 6, 9, 12]))
+    for line, places in twigs:
+        piece.cord(line, 0.011, [0.055, 0.034, 0.030])
+        for i in places:
+            for _ in range(own.integers(4, 7)):
+                # Flowers hang a little on stalks of their own, and open towards whoever looks.
+                out = unit(np.array([own.normal(0, 1), own.normal(-0.55, 0.6), own.normal(0.05, 0.8)]))
+                at = line[i] + out * own.uniform(0.05, 0.105) - [0, 0, 0.012]
+                piece.cord([line[i], (line[i] + at) / 2 + [0, 0, 0.008], at], 0.0032, [0.16, 0.14, 0.05])
+                young = own.random()
+                hue = np.array([0.90, 0.70, 0.76]) * (1 - 0.55 * young) + np.array([0.88, 0.47, 0.58]) * 0.55 * young
+                if own.random() < 0.14:
+                    piece.leaf(at, out, [0.2, -1, 0.1], 0.045, 0.034, [0.80, 0.25, 0.40])
+                else:
+                    piece.flower(at, out + [0, -0.55, 0], own.uniform(0.062, 0.078), hue, own, own.uniform(0.7, 1.0))
+    return piece
+
+
+def maple(seed, bend):
+    """Japanese maple in November: pairs of leaves on red stalks, the outer ones turned the furthest."""
+    own, piece = np.random.default_rng(seed), Piece()
+    main, places = sprig(own, 0.74, bend, 11)
+    piece.cord(main, 0.010, [0.090, 0.035, 0.028])
+    for n, i in enumerate(places):
+        for s in (-1, 1):
+            out = unit(np.array([s * own.uniform(0.5, 1.0), own.uniform(-0.7, 0.3), own.uniform(0.0, 0.7)]))
+            at = main[i] + out * own.uniform(0.05, 0.12)
+            piece.cord([main[i], (main[i] + at) / 2 + [0, 0, 0.01], at], 0.0035, [0.30, 0.05, 0.04])
+            turned = np.clip(n / 11 - 0.15 + own.normal(0, 0.25), 0, 1)
+            hue = np.array([0.33, 0.016, 0.018]) * (1 - turned) + np.array([0.74, 0.115, 0.022]) * turned
+            piece.palm(at, out + [0, 0, -0.35] + own.normal(0, 0.2, 3), [own.normal(0, 0.3), -1, own.normal(0.3, 0.3)], own.uniform(0.16, 0.23), hue)
     return piece
 
 
@@ -256,43 +344,52 @@ def spread(rgb, cover):
     return out
 
 
+def rendered(scene, piece, gain, open_):
+    """One piece's two pictures. gain: what its colours are held at. open_: how bright a leaf that nothing shades is."""
+    mesh = bpy.data.meshes.new("piece")
+    mesh.from_pydata([tuple(p) for p in piece.at], [], piece.faces)
+    hue = mesh.color_attributes.new("hue", "FLOAT_COLOR", "POINT")
+    hue.data.foreach_set("color", np.column_stack([np.clip(piece.hue, 0, 1), np.ones(len(piece.hue))]).astype(np.float32).ravel())
+    for face in mesh.polygons:
+        face.use_smooth = True
+    mesh.update()
+    thing = bpy.data.objects.new("piece", mesh)
+    scene.collection.objects.link(thing)
+    with tempfile.TemporaryDirectory() as work:
+        colour, way = seen(scene, mesh, "colour", work), seen(scene, mesh, "way", work)
+    cover = np.clip(colour[..., 3], 0, 1)
+    rgb = spread(colour[..., :3], cover)
+    # Seen from the south: x to the right, z up, and y away from us.
+    facing = spread(way[..., :3], np.clip(way[..., 3], 0, 1)) * 2 - 1
+    shut = np.clip(rgb.max(-1) / open_, 0, 1)
+    bpy.data.objects.remove(thing)
+    bpy.data.meshes.remove(mesh)
+    print(len(piece.at), "corners, covers", round(float(cover.mean()), 3), flush=True)
+    return np.dstack([np.sqrt(np.clip(rgb * gain, 0, 1)), cover]), np.dstack([facing[..., 0] * 0.5 + 0.5, facing[..., 2] * 0.5 + 0.5, shut])
+
+
+SHEETS = {
+    "foliage": (lambda: [cypress(0.97, 0.44, 5), cypress(0.97, 0.47, 11, 1.1), cypress(0.95, 0.40, 23), cypress(0.97, 0.25, 42, 0.9), twig(3), twig(8), hedge(), turf()], 2.2, 0.16),
+    "blossom": (lambda: [cherry(5, 0.02), cherry(12, -0.035), cherry(21, 0.05), maple(4, 0.008), maple(9, 0.004), maple(17, 0.03)], 1.0, 0.85),
+}
+
+
 def main():
     folder = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[2] / "assets/emergence/firmament"
     scene = stage()
-    pieces = [cypress(0.97, 0.44, 5), cypress(0.97, 0.47, 11, 1.1), cypress(0.95, 0.40, 23), cypress(0.97, 0.25, 42, 0.9), twig(3), twig(8), hedge(), turf()]
-    colours, reliefs = [], []
-    with tempfile.TemporaryDirectory() as work:
-        for k, piece in enumerate(pieces):
-            mesh = bpy.data.meshes.new("piece")
-            mesh.from_pydata([tuple(p) for p in piece.at], [], piece.faces)
-            hue = mesh.color_attributes.new("hue", "FLOAT_COLOR", "POINT")
-            hue.data.foreach_set("color", np.column_stack([np.clip(piece.hue, 0, 1), np.ones(len(piece.hue))]).astype(np.float32).ravel())
-            for face in mesh.polygons:
-                face.use_smooth = True
-            mesh.update()
-            thing = bpy.data.objects.new("piece", mesh)
-            scene.collection.objects.link(thing)
-            colour, way = seen(scene, mesh, "colour", work), seen(scene, mesh, "way", work)
-            cover = np.clip(colour[..., 3], 0, 1)
-            rgb = spread(colour[..., :3], cover)
-            # Seen from the south: x to the right, z up, and y away from us.
-            facing = spread(way[..., :3], np.clip(way[..., 3], 0, 1)) * 2 - 1
-            shut = np.clip(rgb.max(-1) / 0.16, 0, 1)
-            colours.append(np.dstack([np.sqrt(np.clip(rgb * 2.2, 0, 1)), cover]))
-            reliefs.append(np.dstack([facing[..., 0] * 0.5 + 0.5, facing[..., 2] * 0.5 + 0.5, shut]))
-            bpy.data.objects.remove(thing)
-            bpy.data.meshes.remove(mesh)
-            print(k, len(piece.at), "corners, covers", round(float(cover.mean()), 3), flush=True)
-    whole = (np.clip(np.vstack(colours), 0, 1) * 255 + 0.5).astype(np.uint8)
-    # Both are written in full before either takes the old one's place: a colour and a relief that do not belong together would show.
-    relief = Image.fromarray((np.clip(np.vstack(reliefs), 0, 1) * 255 + 0.5).astype(np.uint8), "RGB").resize((256, 2048), Image.LANCZOS)
-    with tempfile.TemporaryDirectory(dir=folder) as ready:
-        Image.fromarray(whole, "RGBA").save(Path(ready) / "foliage.webp", quality=55, alpha_quality=30, method=6, exact=True)
-        relief.save(Path(ready) / "foliage-relief.webp", quality=50, method=6)
-        for name in ("foliage.webp", "foliage-relief.webp"):
-            (Path(ready) / name).replace(folder / name)
-    for name in ("foliage.webp", "foliage-relief.webp"):
-        print(name, (folder / name).stat().st_size // 1024, "kB")
+    for name in sys.argv[2:] or SHEETS:
+        pieces, gain, open_ = SHEETS[name]
+        colours, reliefs = zip(*[rendered(scene, piece, gain, open_) for piece in pieces()])
+        whole = Image.fromarray((np.clip(np.vstack(colours), 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA")
+        relief = Image.fromarray((np.clip(np.vstack(reliefs), 0, 1) * 255 + 0.5).astype(np.uint8), "RGB").resize((256, 256 * len(reliefs)), Image.LANCZOS)
+        # Both are written in full before either takes the old one's place: a colour and a relief that do not belong together would show.
+        with tempfile.TemporaryDirectory(dir=folder) as ready:
+            whole.save(Path(ready) / f"{name}.webp", quality=55, alpha_quality=30, method=6, exact=True)
+            relief.save(Path(ready) / f"{name}-relief.webp", quality=50, method=6)
+            for file in (f"{name}.webp", f"{name}-relief.webp"):
+                (Path(ready) / file).replace(folder / file)
+                print(file, (folder / file).stat().st_size // 1024, "kB")
 
 
-main()
+if __name__ == "__main__":
+    main()

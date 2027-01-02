@@ -2,6 +2,8 @@
 // is sure of leaves at once by the tube of its kind; a doubtful one goes round for a second reading, and one
 // that is still doubtful goes to a person's desk. The wall holds one pigeonhole for each document of the
 // project's public dataset, in blocks as large as its five kinds are.
+import { desk as modelledDesk, chair as modelledChair } from "./furnishings.js";
+import { stood } from "./mesh.js";
 import { sortingClock, hourHand, minuteHand } from "./clock.js";
 import { inPassage } from "./threshold.js";
 const { sin, cos, atan2, hypot, min, max, floor, sqrt, PI, abs } = Math;
@@ -308,8 +310,8 @@ function roof({ rod, curve, lathe }) {
   // An iron and brass roof, open to the sky: ribs over the round, arches over the hall.
   const rib = a => t => { const u = t*PI/2, r = .75+(R-.9)*cos(u); return [r*sin(a),cy+r*cos(a),top+.4+(crown[2]-top-.5)*sin(u)]; };
   for (let k=0;k<=12;k++) curve(14,rib(-PI/2+k*PI/12),k%3 ? .035 : .06,k%3 ? 0 : 12);
-  for (const t of [.22,.45,.68]) curve(40,v => rib(-PI/2+v*PI)(t),.022,0);
-  for (const y of bays.slice(1)) curve(30,t => { const a = t*PI; return [(R-.15)*cos(a),y,top+.4+(crown[2]-top-.5)*sin(a)]; },.06,12);
+  for (const t of [.22,.45,.68]) curve(28,v => rib(-PI/2+v*PI)(t),.022,0);
+  for (const y of bays.slice(1)) curve(22,t => { const a = t*PI; return [(R-.15)*cos(a),y,top+.4+(crown[2]-top-.5)*sin(a)]; },.06,12);
   for (const t of [.12,.24,.37,.5,.63,.76,.88]) rod([(R-.15)*cos(t*PI),cy,top+.4+(crown[2]-top-.5)*sin(t*PI)],[(R-.15)*cos(t*PI),south,top+.4+(crown[2]-top-.5)*sin(t*PI)],.026,0);
   lathe(0,cy,[[.45,crown[2]-.25],[.78,crown[2]-.18],[.82,crown[2]],[.78,crown[2]+.14],[.45,crown[2]+.1],[.45,crown[2]-.25]],0,28);
 }
@@ -328,7 +330,7 @@ function sortingTree({ box, rod, curve, tri, lathe }) {
     rod(p,[gx+.44*cos(a+PI/2),gy+.44*sin(a+PI/2),gz],.016,0);
   }
   // The ring for a second reading, carried on four stays.
-  curve(56,t => [1.0*sin(t*tau),cy+1.0*cos(t*tau),gz-.09],.028,0);
+  curve(40,t => [1.0*sin(t*tau),cy+1.0*cos(t*tau),gz-.09],.028,0);
   for (let j=0;j<4;j++) { const a = j*PI/2+PI/4; rod([.2*sin(a),cy+.2*cos(a),gz-.62],[1.0*sin(a),cy+1.0*cos(a),gz-.10],.014,0); }
 }
 
@@ -347,11 +349,11 @@ function tubeOf({ curve }, path, n, hoops, wide, rail, tip) {
 function tubes(kit) {
   const { box, rod, curve } = kit, gz = gate[2];
   tubeOf(kit,t => [0,cy,gz+.85+t*(crown[2]-gz-.9)],1,6,.21,.016,0);
-  ways.forEach((way,k) => tubeOf(kit,t => bezier(way,k<5 ? .20+.80*t : .22+.67*t),k<5 ? 22 : 18,5,.17,k<5 ? .020 : .012,studs[k] ?? 5));
+  ways.forEach((way,k) => tubeOf(kit,t => bezier(way,k<5 ? .20+.80*t : .22+.67*t),k<5 ? 15 : 12,5,.17,k<5 ? .020 : .012,studs[k] ?? 5));
   // Slim brackets steady the tubes from the cornice.
   for (let k=0;k<5;k++) { const p = bezier(ways[k],.72), a = middle(k); rod([p[0],p[1],p[2]+.17],[(R-.3)*sin(a),cy+(R-.3)*cos(a),top+.3],.012,0); }
   // Brass in the floor runs from the tree to each kind's block.
-  for (const q of [1.42,1.52]) curve(56,t => [q*sin(t*tau),cy+q*cos(t*tau),.002],.010,0);
+  for (const q of [1.42,1.52]) curve(40,t => [q*sin(t*tau),cy+q*cos(t*tau),.002],.010,0);
   kinds.forEach((_,k) => {
     const a = middle(k);
     rod([1.52*sin(a),cy+1.52*cos(a),.002],[6.6*sin(a),cy+6.6*cos(a),.002],.012,0);
@@ -363,8 +365,7 @@ function tubes(kit) {
 // --- The desk ---
 function deskAndLamp({ box, quad, tri, lathe }) {
   const [dx,dy] = desk;
-  box(dx,dy,.76,1.42,.80,.05,12); box(dx,dy,.79,1.10,.56,.012,3); box(dx,dy,.70,1.34,.72,.09,12);
-  for (const s of sides) { box(dx+s*.50,dy,.34,.34,.68,.62,12); for (let j=0;j<3;j++) { box(dx+s*.50,dy-.345,.14+j*.19,.29,.02,.16,12); box(dx+s*.50,dy-.36,.14+j*.19,.08,.02,.02,0); } }
+  stood({ tri },modelledDesk,dx,dy,.011);
   // The tray, and the stamp and its pad. The paper under review lies in the middle (mailpieces.js), and the monitor stands
   // behind it with its keyboard pushed aside (mailscreen.js).
   const [tx,ty] = tray;
@@ -387,13 +388,8 @@ function deskAndLamp({ box, quad, tri, lathe }) {
   box(lx,ly,1.322,.36,.06,.02,5);
 }
 
-// Pushed back a little from the desk.
-function chair({ rod, curve, lathe }) {
-  const { x:sx, y:sy } = seat;
-  lathe(sx,sy,[[0,.0],[.24,0],[.22,.03],[.03,.06],[.025,.42]],0,12); lathe(sx,sy,[[0,.42],[.22,.42],[.23,.47],[.20,.50],[0,.51]],3,18);
-  for (let k=0;k<7;k++) { const a = PI+(k-3)*.32; rod([sx+.21*sin(a),sy+.21*cos(a),.46],[sx+.24*sin(a),sy+.24*cos(a),.84],.010,12); }
-  curve(12,t => { const a = PI+(t-.5)*2.1; return [sx+.24*sin(a),sy+.24*cos(a),.85]; },.022,12);
-}
+// Pushed back a little from the desk, and turned a little from it, as somebody left it.
+function chair(kit) { stood(kit,modelledChair,seat.x,seat.y,0,1,.22); }
 
 // --- The letters, each about its own middle; the shader carries them (delivered, above) ---
 function letterModels({ box, tri, bud }) {

@@ -64,7 +64,7 @@ function climbed(kit, x, y, s) {
   for (let i=0;i<36;i++) {
     const [a,b,c,w] = at(.10+.88*i/36), u = -sin(w), v = cos(w), k = i%2 ? 1 : -1, r = .055+.02*(i%3);
     kit.quad([a,b,c],[a+r*.5*cos(w)+k*r*u,b+r*.5*sin(w)+k*r*v,c+r*.4],[a+r*.9*cos(w)+k*r*1.3*u,b+r*.9*sin(w)+k*r*1.3*v,c-r*.5],[a+r*.5*cos(w)+k*r*.3*u,b+r*.5*sin(w)+k*r*.3*v,c-r*.9],i%3 ? 14 : 15);
-    if (i%6===4) { kit.bud(a+.04*cos(w),b+.04*sin(w),c-.05,.036,31); kit.bead(a+.04*cos(w),b+.04*sin(w),c-.115,.026,17); }
+    if (i%6===4) { kit.bud(a+.04*cos(w),b+.04*sin(w),c-.05,.036,13); kit.bead(a+.04*cos(w),b+.04*sin(w),c-.115,.026,17); }
   }
 }
 // Sorting hall: a post of turned walnut with brass collars, as on the sorting tree.

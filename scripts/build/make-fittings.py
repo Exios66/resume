@@ -396,4 +396,5 @@ def main():
     print(file.stat().st_size // 1024, "kB,", len(gzip.compress(file.read_bytes())) // 1024, "kB sent")
 
 
-main()
+if __name__ == "__main__":
+    main()

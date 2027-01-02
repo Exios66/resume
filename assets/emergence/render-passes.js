@@ -210,7 +210,7 @@ vec3 moved(vec3 p, float w) {
       float drop = fract(phase*7.31+clockTime*.035);
       p.z = max(.012, p.z-4.5*drop+.03*sin(clockTime*2.6+phase*90.+p.x*22.));
       p.xy += vec2(sin(clockTime*.7+phase*51.),cos(clockTime*.53+phase*37.))*.24*(1.-drop*.6);
-    } else if (p.z > .3 && (w==5. || w==8. || (w>=13. && w<=15.) || w==17. || w==18. || w==20. || w==21. || w==27. || (w>=30. && w<=32.) || (w==19. && abs(p.x)>2.6))) {
+    } else if (p.z > .3 && (w==5. || w==8. || (w>=13. && w<=15.) || w==17. || w==18. || w==20. || w==21. || w==27. || (w==19. && abs(p.x)>2.6))) {
       // Every leaf and flower leans on one slow breeze, more the higher it is. Painted timber does not.
       p.xy += vec2(.016,.01)*min(p.z,5.)*sin(clockTime*.8+p.x*.5+p.y*.35);
     }
@@ -270,7 +270,7 @@ export function shadowPass(gl, scene) {
     gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.POLYGON_OFFSET_FILL);
     gl.polygonOffset(1.5,3);
-    render();
+    render(moment);
     gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);
     gl.useProgram(scene.program);

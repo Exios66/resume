@@ -19,6 +19,8 @@ import { patterns } from "./patterns.js";
 import { made } from "./materials.js";
 import { parting, runsOf, tracePoint } from "./exhibits.js";
 import { hallwork } from "./hallwork.js";
+import { riding } from "./furnishings.js";
+import { stood } from "./mesh.js";
 const { cos, sin, PI } = Math;
 const tau = PI*2;
 
@@ -586,13 +588,13 @@ function rig({ rod, limb, quad, tri, bead }) {
   };
   const boom=[-1.12,5.10,1.56];
   spread(boom,[.055,5,3.30],[.055,5,1.54],.20,19.5,.5);
-  spread([1.30,5.03,1.66],[.15,5,3.02],[.24,5,1.60],-.17,5.5,.5);
+  spread([1.30,5.03,1.66],[.15,5,3.02],[.24,5,1.60],-.17,18.5,.5);
   rod([.08,5,1.52],[boom[0]-.06,boom[1],1.535],.022,12.5);
   for(const s of sides) rod([.10,5,3.05],skin(.02,1,s),.008,2.5);
   rod([.10,5,3.40],[1.38,5,1.70],.008,2.5); rod([.10,5,3.40],[-1.38,5,1.70],.007,2.5);
   // A pennant at the masthead and a lantern on the stern post.
   tri([.10,5,3.42],[.10,5,3.29],[-.42,5.07,3.34],18.5);
-  rod([-1.36,5,1.74],[-1.30,5,1.98],.012,.5); limb([[-1.30,5,1.79],[-1.30,5,1.82],[-1.30,5,1.93],[-1.30,5,1.97]],[.024,.052,.048,.016],5.5,8);
+  limb([[-1.36,5,1.72],[-1.39,5,1.86],[-1.375,5,1.97],[-1.33,5,2.00],[-1.30,5,1.985]],[.013,.011,.009,.007,.006],.5,6); stood({ tri },riding,-1.30,5,1.985,1,0,m => (m===5 ? 5 : 0)+.5);
 }
 
 function tideHall(kit) {

@@ -24,7 +24,6 @@ import { sea, caustics, net } from "./water.js";
 import { motesPass, motesSources } from "./motes.js";
 import { paving, spoutBeat } from "./places.js";
 import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.js";
-import { crowns } from "./flora.js";
 import { wavePass } from "./waveroom.js";
 import { helm } from "./helm.js";
 import { anthill } from "./anthill.js";
@@ -36,6 +35,7 @@ import { carried, pigeonholes, letters, posted, post, mailroomPath, mailroomWay,
 import { cases } from "./cases.js";
 import { bays, isGallery, hallPath, entrance } from "./bays.js";
 import { lectern, lecternLamp } from "./lectern.js";
+import { lanterns } from "./hallwork.js";
 import { vault } from "./ceiling.js";
 import { door, pivots, throughDoor } from "./landmarks.js";
 import { fleet, heard as timetable, tags, masts, mastHigh, runways, taxiway, gates, terminal, level, movers } from "./airport.js";
@@ -145,7 +145,6 @@ ${begun}
 ${glowing}
 ${pondLight}
 #if hall==7 && PLAIN
-${crowns}
 #endif
 #if part==3
 ${vault}
@@ -539,44 +538,6 @@ void main() {
     sheen=finishes[id].yz;
   }
 #endif
-#if hall==7 && PLAIN
-  if (material==31 || material==32) {
-    // Two layers of flowers, or of maple leaves, over the shade between them, until they are too far off
-    // to tell apart.
-    // Laid along whichever of seven directions a face is nearest to, so none is drawn long.
-    bool maple=material==32;
-    vec3 a, b;
-    faceAxes(side,a,b);
-    if (dot(side,vec3(.57735))>max(side.x,max(side.y,side.z))) {
-      vec3 d=sign(flatFace)*.57735;
-      a=normalize(vec3(d.y,-d.x,0.)); b=cross(d,a);
-      p=vec2(dot(world,a),dot(world,b))+d.xy*3.;
-    }
-    vec2 wide=fwidth(p)*6.4;
-    float clear=1.-smoothstep(.32,1.,max(wide.x,wide.y)), drift=smoothstep(.25,.8,noise3(world*1.6));
-    base=maple ? mix(vec3(.46,.045,.035),vec3(.90,.36,.07),drift) : mix(vec3(.90,.47,.60),vec3(1.,.76,.82),drift);
-    base*=.72+.42*grain.g;
-    if (clear>0.) {
-      vec4 f=flowerAt(p,6.4,0.,maple);
-      float under=0.;
-      if (f.z<0.) { f=flowerAt(p,7.9,3.,maple); under=1.; }
-      vec3 c=(maple ? vec3(.19,.025,.03) : vec3(.50,.15,.29))*(.6+.6*grain.g);
-      if (f.z>=0.) {
-        if (maple) {
-          c=mix(mix(vec3(.50,.04,.035),vec3(.98,.46,.08),drift),vec3(1.,.70,.20),smoothstep(.72,1.,f.w))*(.72+.75*f.z);
-          c*=.86+.14*smoothstep(.02,.05,abs(sin((atan(f.y,f.x)+f.w)*2.5))*f.z);
-        } else {
-          c=mix(vec3(.97,.55,.68),vec3(1.,.90,.92),smoothstep(.10,.50,f.z)*.75+.5*(f.w-.45));
-          c=mix(c,vec3(.80,.13,.34),(1.-smoothstep(.05,.20,f.z)));
-          c=mix(c,vec3(1.,.84,.42),step(.72,fract(atan(f.y,f.x)*1.432+f.w))*(1.-smoothstep(.0,.05,abs(f.z-.17))));
-        }
-        c*=(1.-.40*under)*(.86+.28*f.w);
-        n=normalize(n+((a*f.x+b*f.y)*(maple ? .5 : 1.1)+(vec3(fract(f.w*7.13),fract(f.w*31.7),fract(f.w*91.3))-.5)*.75)*clear);
-      }
-      base=mix(base,c,clear);
-    }
-  }
-#endif
 #if hall==7 && !PLAIN
   if (material==23) {
     // Moss: deep cushions, with pale new growth on their crowns.
@@ -605,7 +566,6 @@ void main() {
     float moss=smoothstep(.35,.8,n.z)*smoothstep(.44,.62,cloud(world*2.6+3.));
     base=mix(base,vec3(.17,.30,.10)*(.6+.8*fleck),moss*.9);
   }
-  if (material==30) base*=mix(vec3(.70,.44,.62),vec3(1.36,2.25,1.25),smoothstep(.25,.85,noise3(world*1.7)));
   if (material==24) {
     // Falling water: strands that stretch as they fall.
     float strand=noise(vec2(dot(world.xy,vec2(9.,-26.)),world.z*3.+clockTime*5.5));
@@ -1061,10 +1021,10 @@ void main() {
 #else
     // Stems and piers fade into the green below the waterline.
     if (world.z<-.1 && pondField(world.xy)<1.) rgb=mix(rgb*vec3(.55,.82,.78),vec3(.012,.115,.125),1.-exp((world.z+.1)*2.2));
-    if (material==13 || material==18 || material==30 || material==31 || material==32) {
-      // Petals and thin leaves pass light on: a crown glows from within, most where the moon is behind it.
+    if (material==13 || material==18) {
+      // Petals pass light on, most where the moon is behind them.
       float behind=pow(max(0.,-dot(view,light)),2.);
-      vec3 lit1=base*(material==32 ? vec3(1.15,.95,.8) : vec3(1.04,.86,.90));
+      vec3 lit1=base*vec3(1.04,.86,.90);
       rgb=mix(rgb,lit1*(.86+.30*sky+.9*behind),.46);
     }
 #endif
@@ -1083,7 +1043,12 @@ void main() {
     float arch=mod(az+.523599,1.047198)-.523599;
     vec2 pier=vec2(abs(sin(arch))*length(world.xy)-2.08,cos(arch)*length(world.xy)-5.85);
     float d=dot(pier,pier);
-    rgb+=vec3(1.,.56,.22)*(.18/(.06+d+pow(abs(world.z-3.66),2.))+.075/(.55+d))*(material==5 ? 0. : 1.);
+    // Each bay's lanterns hang at a height of their own. Their light warms what is beside them, and least of all the lanterns themselves.
+    const float hung[6]=float[6](${lanterns.heights.map(v => v.toFixed(2)).join()});
+    float drop=world.z-hung[int(mod(round(az/1.0471976),6.))];
+    bool own=d<.065 && abs(drop)<.76;
+    if (own) rgb+=base*vec3(1.,.62,.30)*.42*(1.-.5*abs(drop)/.76);
+    else rgb+=vec3(1.,.56,.22)*(.18/(.16+d+drop*drop)+.075/(.55+d))*(material==5 ? 0. : 1.);
     // The reading lamp over the guest book lights what lies below its shade.
     vec3 to=vec3(${lecternLamp.map(v => v.toFixed(3)).join(",")})-world;
     float far=dot(to,to);
@@ -1091,6 +1056,11 @@ void main() {
     ${cabLight}
     ${galleryLight}
     if (material==5) { rgb=vec3(1.,.88,.62); glow=.85; }
+    if (material==5 && (own || cos(arch)*length(world.xy)>7.)) {
+      // The opal glass of the lanterns and the arches' lamps: pale where it is seen square on and round the flame, amber at its edges and its ends.
+      float clear=smoothstep(.15,1.,abs(dot(n,view)))*(own ? 1.-.55*smoothstep(.02,.36,abs(drop+.06)) : 1.);
+      rgb=mix(vec3(.96,.56,.22),vec3(1.,.90,.68),clear); glow=.30+.45*clear;
+    }
   }
 #endif
 #if hall==1
@@ -1357,7 +1327,8 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
   let upstairs=null;
   let meal, started=null;
   let picked=-1;
-  const wing = gl.createBuffer(), wingIndex = gl.createBuffer(), wingNormals = gl.createBuffer();
+  const wing = gl.createBuffer(), wingIndex = gl.createBuffer(), wingNormals = gl.createBuffer(), shadingIndex = gl.createBuffer();
+  let shading = null;
   let loaded = -1, count = 0, surface = 0, parts, traced;
   const quality = document.querySelector(".rotunda .quality");
   const budget = frameBudget();
@@ -1437,16 +1408,24 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
     gl.bindBuffer(gl.ARRAY_BUFFER,wing);
     gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,index,gl.STATIC_DRAW);
+    shading=null;
+    if (room===7) {
+      shading=shadeMakers(whole.subarray(0,mesh.length-4*surface),index,frames.garden);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,shadingIndex);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,shading,gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,wingIndex);
+    }
     // The koi pond's surface comes last and is drawn apart, over the fish.
     count=mesh.length/4-surface;
     parts=sorted.ends.map((end,k) => {
-      const start=k ? sorted.ends[k-1] : 0;
-      return { start, count:end-start, chunks:isGallery(room) ? roomChunks(sorted.mesh.subarray(4*start,4*end)) : null };
+      const start=k ? sorted.ends[k-1] : 0, run=(start,end) => ({ start, count:end-start, chunks:isGallery(room) ? roomChunks(sorted.mesh.subarray(4*start,4*end),room===7 ? 320 : 128) : null });
+      // The garden's first pass leaves out its small things: rest. They write their own depth when they are painted.
+      return room===7 ? { ...run(start,sorted.middles[k]), rest:run(sorted.middles[k],end) } : run(start,end);
     });
     if (!programs.has(room+"/0")) {
       begin(gl,written(room,0)[0],outlined);
       if (room===0 || room===4) begin(gl,written(room,0)[0],drawingOut(room));
-      parts.forEach((part,k) => { if (part.count || !k) begin(gl,...written(room,k)); });
+      parts.forEach((part,k) => { if (part.count || part.rest?.count || !k) begin(gl,...written(room,k)); });
     }
     loaded=room;
   }
@@ -1466,6 +1445,13 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,galleryIndex);
       gl.vertexAttribPointer(0,4,gl.SHORT,false,0,0);
     }
+  }
+  // What goes into the map of shadows. The garden leaves out what would not show in the map.
+  function castSpace(room) {
+    if (!shading || room!==loaded) return drawSpace(room);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,shadingIndex);
+    gl.drawElements(gl.TRIANGLES,shading.length,gl.UNSIGNED_INT,0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,wingIndex);
   }
   const drawSpace = room => {
     if (room>=0) gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,0);
@@ -1497,9 +1483,13 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
     gl.depthMask(false);
     gl.depthFunc(gl.LEQUAL);
     parts.forEach((part,k) => {
-      if (!part.count) return;
+      if (!part.count && !part.rest?.count) return;
       ready(k,shot);
       submit(part);
+      if (!part.rest) return;
+      gl.depthMask(true);
+      submit(part.rest);
+      gl.depthMask(false);
     });
     gl.depthFunc(gl.LESS);
     gl.depthMask(true);
@@ -1527,9 +1517,13 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
       glaze(time,camera,zoom,lift);
     });
   }
+  // What grows on the garden's trees (orchard.js), once it has come.
+  let blossom;
   // The stars and constellations, over the sky and behind everything else.
   const starlight=shot => { if (openAir(shot.room)) sky.draw(shot.room,shot,skyBox(shot.room),draw.still); };
   function drawGarden(shot) {
+    // The crowns first: what they hide of the garden is then not worked out at all.
+    blossom?.draw(shot);
     visibleRoom(shot);
     starlight(shot);
     life.draw(shot.time,shot.camera,shot.zoom,shot.frame,picked,meal,shot.lift);
@@ -1624,7 +1618,7 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
     if (passes[room]) return drawChamber(shot,finish.begin(w,h,!auto || budget.effects),deep);
     bindSpace(room);
     ready(main,shot);
-    shadows(room,() => drawSpace(room),frame,room===7 && !deep ? 0 : time,shot.since);
+    shadows(room,moment => { castSpace(room); if (room===7) blossom?.cast(frame,moment); },frame,room===7 && !deep ? 0 : time,shot.since);
     finished(room,shot,{w,h,auto,deep,time});
     // Every frame ends in the room's main program.
     stage(room,main,frame);
@@ -1671,6 +1665,7 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
   draw.furnish = (place,pass) => passes[place] ??= pass(gl);
   draw.hoist = hoist;
   draw.sky = sky;
+  draw.orchard = async () => { if (blossom) return; const made = await (await import("./orchard.js")).orchard(); blossom ??= made(gl); };
   // Out of sight, hold only the meshes, shaders and small textures that make coming back
   // instant; every buffer the size of the screen goes back to the device.
   draw.rest = () => {
@@ -1740,12 +1735,36 @@ export function partOf(material,room) {
 export function inParts(mesh,room) {
   const lists=[0,1,2].map(part => {
     const list=new Float32Array(mesh.length);
-    let n=0;
-    for (let i=0;i<mesh.length;i+=12) if (partOf(mesh[i+3],room)===part) { list.set(mesh.subarray(i,i+12),n); n+=12; }
-    return list.subarray(0,n);
+    let n=0, middle=0;
+    const take=wanted => { for (let i=0;i<mesh.length;i+=12) if (partOf(mesh[i+3],room)===part && wanted(i)) { list.set(mesh.subarray(i,i+12),n); n+=12; } };
+    // In the garden what hides much comes first in each.
+    if (room===7) { take(i => hides(mesh,i)); middle=n; take(i => !hides(mesh,i)); } else take(() => true);
+    return { list:list.subarray(0,n), middle };
   });
   let end=0;
-  return { mesh:joined(joined(lists[0],lists[1]),lists[2]), ends:lists.map(list => end+=list.length/4) };
+  const middles=[], ends=lists.map(({ list, middle }) => { middles.push(end+middle/4); return end+=list.length/4; });
+  return { mesh:joined(joined(lists[0].list,lists[1].list),lists[2].list), ends, middles };
+}
+// Whether the triangle that begins at i hides much of what is behind it, wherever somebody looks from: it has sixteen square centimetres
+// or more. The floor is among them, so that it is not painted where something stands before it.
+export function hides(mesh, i) {
+  const u=[4,5,6].map(k => mesh[i+k]-mesh[i+k-4]), v=[8,9,10].map(k => mesh[i+k]-mesh[i+k-8]);
+  return Math.hypot(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])>=3200;
+}
+// The triangles of a room that are worth a place in its map of shadows, seen from the light through frame (render-passes.js). What lies on
+// the floor shades nothing, and a triangle that is smaller than a point of the map, or a sliver of one, falls between them.
+export function shadeMakers(mesh, index, [sx,sy,,half]) {
+  const out=[], point=2*half/1536*1000;
+  for (let i=0;i<mesh.length;i+=12) {
+    if (Math.max(mesh[i+2],mesh[i+6],mesh[i+10])<20) continue;
+    const [a,b,c]=[i,i+4,i+8].map(k => [mesh[k]-sx*mesh[k+2],mesh[k+1]-sy*mesh[k+2]]);
+    const long=Math.max(Math.hypot(a[0]-b[0],a[1]-b[1]),Math.hypot(b[0]-c[0],b[1]-c[1]),Math.hypot(c[0]-a[0],c[1]-a[1]));
+    const across=Math.abs((b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]))/long;
+    if (long<point || !(across>=point/4)) continue;
+    const k=i/4;
+    out.push(index[k],index[k+1],index[k+2]);
+  }
+  return new Uint32Array(out);
 }
 // Share the corners of a triangle list. index keeps the list's order, so a run of its corners is the
 // same run of the index. A corner is four floats: millimetres, then its material.
@@ -1781,10 +1800,10 @@ export function welded(mesh, normals) {
 
 // The procedural mesh emits nearby leaves, branches and corals together.
 // Bound complete triangles in metres once on entry, preserving draw order.
-export function roomChunks(mesh) {
+export function roomChunks(mesh, size = 128) {
   const chunks=[];
-  for (let start=0; start<mesh.length; start+=12*128) {
-    const end=Math.min(mesh.length,start+12*128);
+  for (let start=0; start<mesh.length; start+=12*size) {
+    const end=Math.min(mesh.length,start+12*size);
     let l=Infinity,r=-Infinity,b=Infinity,t=-Infinity;
     for (let i=start;i<end;i+=4) {
       l=Math.min(l,mesh[i]); r=Math.max(r,mesh[i]);
@@ -2557,6 +2576,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       const made = await import("./upper.js");
       if (!life.signal.aborted) { draw.raise(made); upper = made; }
     });
+    // The garden opens with its trees bare where their blossom will not come, and asks again at the next visit.
+    if (destination===7) await shared("orchard",() => draw.orchard()).catch(error => { if (!life.signal.aborted) console.warn("The garden's blossom did not load",error); });
     if (chambers[destination] && !opened[destination]) await shared(destination,async () => {
       const made = await chambers[destination](draw,{ time:() => time, still:() => paused, here:() => active && room===destination, sing, paint:() => { if (paused) paint(); else start(); },
         lookUp(to) { if (paused) tilt(to); else aim = to; }, horizon, space, go, ride:() => takeLift(), walking:() => !!goal, leave:() => dialog.dispatchEvent(new CustomEvent("leave")), walk:(stops,arrived,face) => walkBy(stops,arrived,{ face:nearer(face), led:true }),
