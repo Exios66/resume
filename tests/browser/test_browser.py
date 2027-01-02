@@ -12418,6 +12418,15 @@ def test_museum_displays_every_space(site, width, height):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     seen = {}
+    # A number that is missing reaches a shader as NaN, without an error: what it drives is then left out of the picture.
+    page.add_init_script("""window.missing = new Set();
+        for (const name of ['uniform1f', 'uniform2f', 'uniform3f', 'uniform4f', 'uniform1i']) {
+            const real = WebGL2RenderingContext.prototype[name];
+            WebGL2RenderingContext.prototype[name] = function (at, ...values) {
+                if (at && values.some(value => !Number.isFinite(Number(value)))) missing.add(name + '(' + values + ') ' + new Error().stack.split('\\n')[2].trim());
+                return real.call(this, at, ...values);
+            };
+        }""")
     try:
         dialog = _open_museum(page, base)
         for space, name in _SPACES.items():
@@ -12441,6 +12450,7 @@ def test_museum_displays_every_space(site, width, height):
             assert tuple(sample) not in seen, f"{name} still shows {seen[tuple(sample)]}"
             seen[tuple(sample)] = name
             assert not errors, (name, errors)
+            assert not page.evaluate("[...missing]"), name
     finally:
         page.close()
 

@@ -31,7 +31,7 @@ const views={
     route:routes[6] },
   7:{ zoom:8.4, middle:6.5, shift:0, draw:gardenPlan,
     route:routes[7] },
-  8:{ zoom:16, middle:-.6, shift:0, draw:mailroomPlan,
+  8:{ zoom:16, middle:-.3, shift:0, draw:mailroomPlan,
     route:routes[8] },
   9:{ zoom:11, middle:5.3, shift:0, draw:wavePlan,
     route:routes[9] },
