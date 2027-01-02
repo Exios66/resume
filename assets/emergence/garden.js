@@ -2,6 +2,7 @@
 // single source for where a visitor can stand (walk.js), what the chart draws and where the koi swim.
 import { flora } from "./flora.js";
 import { wood } from "./boughs.js";
+import { yukimi, post, light } from "./furnishings.js";
 import { inPassage } from "./threshold.js";
 const { cos, sin, PI, abs, min, max, hypot, sqrt } = Math;
 const tau = PI*2, sides = [-1,1];
@@ -79,7 +80,7 @@ const stone = [[-4.45,17.55,-.04,1.15],[4.35,12.9,-.04,1],[-2.35,9.45,-.04,1],[2
 // Every flame in the garden, for what it lights (orchard.js).
 export const lights = [
   ...sides.flatMap(s => islands.flatMap(y => sides.map(t => [s*walk.x,y+t*walk.off,walk.flame]))), ...stone.map(([x,y,z,size]) => [x,y,z+.39*size]),
-  ...sides.flatMap(s => [12.7,16.1].map(y => [s*2.2,y,.8])), [0,22.4,2.34],[-1.25,20.8,2.34],[1.25,20.8,2.34] ];
+  ...sides.flatMap(s => [12.7,16.1].map(y => [s*2.2,y,.69+.178*.74])), [0,22.4,2.34],[-1.25,20.8,2.34],[1.25,20.8,2.34] ];
 
 // Where the bridge meets the paving at its south and north ends. Neither lies over the other: two floors at one
 // height flicker through each other.
@@ -103,17 +104,13 @@ function walks({ box, curve }) {
   for(let i=1;i<20;i++) box(9.6*cos(i*PI/20),9,1.4+7.4*sin(i*PI/20),.05,30,.05,0);
 }
 
-// A lamp for the walk: a stone foot, a paper light in a timber frame and a hipped bronze roof.
-function lamp({ box, quad, bud }, x, y) {
-  box(x,y,.05,.32,.32,.16,29); box(x,y,.38,.115,.115,.56,12); box(x,y,.68,.31,.31,.045,12);
-  box(x,y,.865,.215,.215,.32,26);
-  for (const u of sides) for (const v of sides) box(x+u*.125,y+v*.125,.865,.032,.032,.34,12);
-  for (const z of [.80,.94]) for (const u of sides) { box(x+u*.112,y,z,.012,.23,.014,12); box(x,y+u*.112,z,.23,.012,.014,12); }
-  const e=.25, rim=[[x-e,y-e,1.045],[x+e,y-e,1.045],[x+e,y+e,1.045],[x-e,y+e,1.045]], up=rim.map(([u,v])=>[u,v,1.085]), top=rim.map(([u,v])=>[x+(u-x)*.22,y+(v-y)*.22,1.22]);
-  quad(...rim,12);
-  for (let j=0;j<4;j++) { const k=(j+1)%4; quad(rim[j],rim[k],up[k],up[j],3); quad(up[j],up[k],top[k],top[j],3); }
-  quad(...top,3); bud(x,y,1.245,.035,0,1.3);
+// Sets a piece modelled in Blender (furnishings.js) in its place: so many times its size, turned about its upright axis.
+function stood({ tri }, { at, material, index }, x, y, z, size = 1, turn = 0) {
+  const c=size*cos(turn)/4000, s=size*sin(turn)/4000, place=k=>[x+at[3*k]*c-at[3*k+1]*s,y+at[3*k]*s+at[3*k+1]*c,z+at[3*k+2]*size/4000];
+  for (let k=0;k<index.length;k+=3) tri(place(index[k]),place(index[k+1]),place(index[k+2]),material[index[k]]);
 }
+// A lamp for the walk: a paper light on its post.
+function lamp(kit, x, y) { stood(kit,post,x,y,0); stood(kit,light,x,y,walk.flame); }
 
 // An island of stones and moss for each tree, with lilies on the water round it.
 function island({ quad, tri, rock, random, lotus, pad, palm }, s, y) {
@@ -203,7 +200,7 @@ function bridge(kit) {
     for (const [y,d] of [[10.95,3.7],[18.15,4.1]]) { box(s*.86,y,-.13,.12,d,.13,12); rail(s*1.02,y-d/2+.1,s*1.02,y+d/2-.05); }
     box(s*2.05,14.4,-.13,.12,3.4,.13,12);
     rail(s*2.2,12.7,s*2.2,16.1); rail(s*1.02,12.7,s*2.2,12.7); rail(s*1.02,16.1,s*2.2,16.1);
-    for (const y of [12.7,16.1]) { rod([s*2.05,y,-1],[s*2.05,y,-.1],.07,12); box(s*2.2,y,.33,.13,.13,.72,12); box(s*2.2,y,.8,.17,.17,.2,26); box(s*2.2,y,.93,.26,.26,.05,3); }
+    for (const y of [12.7,16.1]) { rod([s*2.05,y,-1],[s*2.05,y,-.1],.07,12); box(s*2.2,y,.33,.13,.13,.72,12); stood(kit,light,s*2.2,y,.69+.178*.74,.74); }
     for (const y of [10.4,18.6]) rod([s*.86,y,-1],[s*.86,y,-.1],.07,12);
   }
 }
@@ -253,9 +250,8 @@ function cascade({ quad, rock }) {
 }
 
 // Shore planting, stone lanterns and the crane pair.
-function shorePlants({ strelitzia, monstera, heliconia, lantern, crane }) {
+function shorePlants({ strelitzia, monstera, heliconia, crane }) {
   strelitzia(4.42,10.2); strelitzia(-4.75,11.7,.85); monstera(-4.75,12.6,.55); heliconia(4.62,11.5,.72);
-  for (const [x,y,z,size] of stone.slice(0,4)) lantern(x,y,z,size);
   crane(-3.75,16.9,-.7,false); crane(-3.3,17.75,.35,true);
 }
 
@@ -357,8 +353,7 @@ function teaTable({ box, limb, curve, bud }) {
   for (const u of sides) { box(u*.95,23.5,.04,.5,.5,.07,19); }
 }
 
-function terracePlants({ dahlia, palm, treeFern, traveller, strelitzia, monstera, lantern }) {
-  for (const [x,y,z,size] of stone.slice(4)) lantern(x,y,z,size);
+function terracePlants({ dahlia, palm, treeFern, traveller, strelitzia, monstera }) {
   traveller(-3,27.6,1.7,.2); traveller(3.2,27.8,1.9,-.25); treeFern(-7.6,24.6,2.3); treeFern(8.4,24.9,1.9);
   for (const s of sides) { monstera(s<0 ? -4.6 : 3.9,s<0 ? 24 : 25.1,.9); strelitzia(s*2.95,24.9,1); palm(s*8.3,26,3.4); }
   // Dahlias along the terrace, in drifts of one colour.
@@ -387,6 +382,7 @@ export function garden(tools) {
   for (const part of [basin,bridge,floating,reeds,cascade,shorePlants,spout]) part(kit);
   for (const s of sides) { wisteria(kit,s); exotics(kit,s); }
   wood(kit.limb,12);
+  stone.forEach(([x,y,z,size],i) => stood(kit,yukimi,x,y,z,size,.3+i*.37));
   for (const part of [teaHouse,teaRoof,hangings,teaTable,terracePlants,petals]) part(kit);
 }
 // The giant pads: x, y and radius. Fish pass beneath them, so food is never thrown there.

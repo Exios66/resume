@@ -206,17 +206,6 @@ export function flora({ box, rod, limb, curve, quad, tri, bud, bead, random }) {
       }
     }
   }
-  function lantern(x,y,z=0,size=1) {
-    // A low stone snow-viewing lantern: splayed legs, a lit chamber and a broad cap.
-    for (let j=0;j<4;j++) { const a=PI/4+j*PI/2; limb([[x+.2*size*cos(a),y+.2*size*sin(a),z-.04],[x+.17*size*cos(a),y+.17*size*sin(a),z+.13*size],[x+.09*size*cos(a),y+.09*size*sin(a),z+.24*size]],[.045*size,.05*size,.05*size],29,5); }
-    box(x,y,z+.27*size,.36*size,.36*size,.06*size,29);
-    box(x,y,z+.39*size,.2*size,.2*size,.2*size,26);
-    for (const u of sides) for (const v of sides) box(x+u*.115*size,y+v*.115*size,z+.39*size,.04*size,.04*size,.2*size,29);
-    const n=10, ring=(k,h)=>j=>[x+k*size*cos(j*tau/n),y+k*size*sin(j*tau/n),z+h*size];
-    const rings=[ring(.40,.475),ring(.42,.52),ring(.26,.59),ring(.09,.66),ring(.001,.67)];
-    for (let i=0;i<rings.length-1;i++) for (let j=0;j<n;j++) quad(rings[i](j),rings[i](j+1),rings[i+1](j+1),rings[i+1](j),29);
-    bud(x,y,z+.71*size,.055*size,29);
-  }
   // A limb through its points in a smooth curve.
   function smooth(points, radii, m, around, steps=3) {
     const n=points.length-1, at=(list,i)=>list[max(0,min(n,i))], out=[], thick=[];
@@ -243,5 +232,5 @@ export function flora({ box, rod, limb, curve, quad, tri, bud, bead, random }) {
     limb([p(hu+.03*d[0],hv+.03*d[1]),p(hu+.19*d[0],hv+.19*d[1])],[.012,.002],22,4);
     bud(...p(hu-.004,hv+.031),.021,19,.6);
   }
-  return { blade, bloom, flower, lotus, pad, dahlia, bamboo, raceme, palm, treeFern, traveller, strelitzia, monstera, heliconia, orchid, lantern, crane };
+  return { blade, bloom, flower, lotus, pad, dahlia, bamboo, raceme, palm, treeFern, traveller, strelitzia, monstera, heliconia, orchid, crane };
 }

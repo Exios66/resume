@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""Models furnishings of the museum's rooms in Blender and writes them to assets/emergence/furnishings.js.
+
+    /tmp/blender/bin/python scripts/build/make-furnishings.py [file to write]
+
+(make-foliage.py says how to get Blender as a Python module.) Each piece stands on its own origin, in metres: the garden's stone lantern,
+and the post and the light of its lamps. The tools are those of make-fittings.py. A room's own numbers say what a part is made of
+(materials.js), and the room works out the way its corners face, so a piece is only its corners, their materials and its triangles.
+"""
+import base64
+import gzip
+import sys
+from importlib.machinery import SourceFileLoader
+from math import cos, pi, sin
+from pathlib import Path
+
+import bpy
+import numpy as np
+
+HERE = Path(__file__).resolve()
+tools = SourceFileLoader("fittings", str(HERE.with_name("make-fittings.py"))).load_module()
+TAU = tools.TAU
+# The garden's numbers of what its lanterns are made of (flora.js).
+GARDEN = {"brass": 0, "bronze": 3, "timber": 12, "paper": 26, "granite": 29}
+tools.MATERIALS[:] = list(GARDEN)
+
+
+def hexagon(a, round_=0.0):
+    """How far out the side of a hexagon lies in the direction a, where its corners are 1 away. round_ bends it towards a circle."""
+    side = cos(pi / 6) / cos((a + pi / 6) % (pi / 3) - pi / 6)
+    return side + (1 - side) * round_
+
+
+def corner(a):
+    """1 at a corner of the hexagon, 0 in the middle of a side."""
+    return abs((a / (pi / 3)) % 1 * 2 - 1) ** 2.2
+
+
+def slab(w, half, low, high, kind, edge, at=(0, 0)):
+    """A block with its edges taken off."""
+    box = [(at[0] + x * half[0], at[1] + y * half[1], z) for z in (low, high) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    w.add(box, [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], kind, bevel=edge, flat=True)
+
+
+def yukimi():
+    """A snow-viewing lantern: four bowed legs, a chamber of six windows and a broad hexagonal roof whose corners turn up."""
+    w = tools.Work()
+    for k in range(4):
+        a = (k + 0.5) * TAU / 4
+        line = [(0.262, -0.05), (0.262, 0.03), (0.240, 0.11), (0.190, 0.185), (0.110, 0.225), (0.02, 0.235)]
+        w.tube([(d * sin(a), d * cos(a), z) for d, z in line], lambda t: 0.040 + 0.014 * sin(pi * t), 6, "granite")
+    hexed = lambda a, t: hexagon(a, 0.10)
+    w.turned([(0.02, 0.222), (0.175, 0.226), (0.225, 0.246), (0.228, 0.276), (0.205, 0.292), (0.02, 0.292)], 12, "granite", hexed)
+    # The chamber: a sill, six posts, a lintel, and lit paper behind them.
+    w.turned([(0.02, 0.285), (0.172, 0.288), (0.172, 0.308), (0.120, 0.311)], 6, "granite", flat=True)
+    w.turned([(0.128, 0.300), (0.128, 0.476)], 6, "paper", flat=True)
+    w.turned([(0.120, 0.466), (0.168, 0.469), (0.168, 0.492), (0.02, 0.495)], 6, "granite", flat=True)
+    for k in range(6):
+        a, b = k * TAU / 6, (k + 0.5) * TAU / 6
+        w.tube([(0.150 * sin(a), 0.150 * cos(a), z) for z in (0.300, 0.478)], 0.0235, 6, "granite")
+        if k % 2:
+            # Every other window is latticed.
+            for s in (-0.5, 0.5):
+                x, y = 0.124 * sin(b) + s * 0.052 * cos(b), 0.124 * cos(b) - s * 0.052 * sin(b)
+                w.tube([(x, y, 0.306), (x, y, 0.472)], 0.0062, 4, "granite")
+            w.tube([(0.124 * sin(b) + s * 0.068 * cos(b), 0.124 * cos(b) - s * 0.068 * sin(b), 0.389) for s in (-1, 1)], 0.0062, 4, "granite")
+    # The roof: hollow slopes, a thick edge, and the underside drawn back to the lintel.
+    n, rows = 24, []
+    for r, z, up in ((0.055, 0.668, 0), (0.110, 0.632, 0), (0.190, 0.585, 0.05), (0.285, 0.548, 0.30), (0.375, 0.526, 0.75), (0.440, 0.520, 1.0), (0.447, 0.500, 1.0), (0.428, 0.484, 0.95), (0.300, 0.492, 0.35), (0.150, 0.492, 0)):
+        for i in range(n):
+            a = TAU * i / n
+            k = r * hexagon(a, 0.25 if r > 0.2 else 0.6)
+            rows.append((k * sin(a), k * cos(a), z + 0.052 * up * corner(a)))
+    m = len(rows) // n
+    w.add(rows, [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(m - 1) for i in range(n)], "granite")
+    for k in range(6):
+        a = k * TAU / 6
+        line = [(0.060, 0.668), (0.190, 0.590), (0.310, 0.568), (0.415, 0.577), (0.462, 0.598), (0.470, 0.625), (0.446, 0.634)]
+        w.tube([(d * sin(a), d * cos(a), z) for d, z in line], lambda t: 0.012 + 0.007 * t, 5, "granite")
+    # A ring of lotus petals, and the jewel.
+    w.turned([(0.030, 0.655), (0.078, 0.668), (0.086, 0.684), (0.060, 0.698), (0.030, 0.702), (0.054, 0.722), (0.064, 0.748), (0.050, 0.778), (0.020, 0.802), (0.001, 0.824)], 12, "granite", lambda a, t: 1 + (0.08 * abs(cos(3 * a)) if t < 0.3 else 0))
+    return w.whole(1750)
+
+
+def post():
+    """The walk lamp's stand: a stone, a chamfered post with a collar, and the board its light stands on. The light goes at 0.865."""
+    w = tools.Work()
+    w.turned([(0.205, -0.03), (0.200, 0.055), (0.172, 0.105), (0.110, 0.128), (0.02, 0.130)], 14, "granite", lambda a, t: 1 + 0.05 * sin(2 * a + 1) + 0.03 * sin(5 * a))
+    slab(w, (0.047, 0.047), 0.10, 0.665, "timber", 0.011)
+    slab(w, (0.062, 0.062), 0.125, 0.165, "bronze", 0.006)
+    # Four brackets curve out from the post to the board.
+    for k in range(4):
+        a = k * TAU / 4
+        w.tube([(d * sin(a), d * cos(a), z) for d, z in ((0.040, 0.525), (0.060, 0.580), (0.095, 0.630), (0.138, 0.655))], 0.012, 5, "timber")
+    slab(w, (0.160, 0.160), 0.655, 0.688, "timber", 0.007)
+    return w.whole(600)
+
+
+def light():
+    """A paper light in a timber frame under a bronze roof. Its origin is the flame."""
+    w = tools.Work()
+    half, tall = 0.118, 0.160
+    w.turned([(0.108 * 2 ** 0.5, -tall), (0.108 * 2 ** 0.5, tall)], 4, "paper", start=pi / 4, flat=True)
+    for low, high in ((-0.178, -0.146), (0.140, 0.172)):
+        slab(w, (half + 0.016, half + 0.016), low, high, "timber", 0.005)
+    for x in (-1, 1):
+        for y in (-1, 1):
+            w.turned([(0.0195, -0.150), (0.0195, 0.145)], 4, "timber", at=(x * half, y * half), start=pi / 4, flat=True)
+    for k in range(4):
+        a = k * TAU / 4
+        at = lambda side, z: (0.113 * sin(a) + side * cos(a), 0.113 * cos(a) - side * sin(a), z)
+        # Bars: two upright, and two across in the upper half.
+        for s in (-0.036, 0.036):
+            w.tube([at(s, -0.15), at(s, 0.15)], 0.0042, 4, "timber")
+        for z in (0.030, 0.088):
+            w.tube([at(-0.112, z), at(0.112, z)], 0.0042, 4, "timber")
+    # The roof's four slopes are hollow, and its corners lift. Rolls of bronze cover the ridges.
+    n, rows = 16, []
+    square = lambda a: cos(pi / 4) / cos(a % (pi / 2) - pi / 4)
+    lifted = lambda a: abs((a / (pi / 2)) % 1 * 2 - 1) ** 3
+    for r, z, up in ((0.045, 0.342, 0), (0.090, 0.305, 0), (0.170, 0.252, 0.10), (0.260, 0.218, 0.55), (0.335, 0.204, 1), (0.338, 0.190, 1), (0.320, 0.182, 1), (0.140, 0.180, 0)):
+        for i in range(n):
+            a = TAU * i / n
+            k = r * square(a + 0.0)
+            rows.append((k * sin(a + pi / 4), k * cos(a + pi / 4), z + 0.026 * up * lifted(a)))
+    m = len(rows) // n
+    w.add(rows, [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(m - 1) for i in range(n)], "bronze")
+    for k in range(4):
+        a = (k + 0.5) * TAU / 4
+        w.tube([(d * sin(a), d * cos(a), z) for d, z in ((0.045, 0.345), (0.170, 0.258), (0.260, 0.237), (0.345, 0.236), (0.362, 0.250))], 0.0095, 5, "bronze")
+    w.turned([(0.052, 0.335), (0.058, 0.350), (0.030, 0.362), (0.024, 0.372), (0.040, 0.390), (0.036, 0.412), (0.012, 0.432), (0.001, 0.446)], 10, "brass")
+    return w.whole(1100)
+
+
+PIECES = {yukimi: GARDEN, post: GARDEN, light: GARDEN}
+
+
+def main():
+    file = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parents[2] / "assets/emergence/furnishings.js"
+    lines = ["// Written by scripts/build/make-furnishings.py, which models these pieces in Blender. Do not edit it by hand.",
+             "// Each: its corners' places in quarters of a millimetre, what they are made of, and its triangles. Numbers are stored as in fittings.js.",
+             'const bytes = text => Uint8Array.from(atob(text),c => c.charCodeAt(0));',
+             'function summed(text, each, out) { const b = bytes(text), n = b.length/2, m = n/each; for (let c=0,i=0;c<each;c++) for (let k=0,v=0;k<m;k++,i++) { const z = b[i]|b[n+i]<<8; out[k*each+c] = v += z>>>1^-(z&1); } return out; }',
+             'const list = (kind, text, each = 1) => summed(text,each,new kind(atob(text).length/2));',
+             'const piece = (at, material, index) => ({ at:list(Int16Array,at,3), material:list(Int16Array,material), index:list(Uint16Array,index) });']
+    for make, numbers in PIECES.items():
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        at, _, material, index = make()
+        # Corners that differ only in the way they face are one here.
+        number = np.array(list(numbers.values()), np.int16)[material]
+        corners, to = np.unique(np.column_stack([at, number]), axis=0, return_inverse=True)
+        # In the order the triangles meet them, neighbours have numbers close together, and the file packs better.
+        order, first = np.unique(to.ravel()[index], return_index=True)
+        order = order[np.argsort(first)]
+        new = np.empty(len(corners), int)
+        new[order] = np.arange(len(order))
+        corners, index = corners[order], new[to.ravel()[index]]
+        text = ",".join('"' + base64.b64encode(part.tobytes()).decode() + '"' for part in (tools.differences(corners[:, :3], 3), tools.differences(corners[:, 3]), tools.differences(index)))
+        lines.append(f"export const {make.__name__} = /* @__PURE__ */ piece({text});")
+        print(make.__name__, len(corners), "corners,", len(index) // 3, "triangles", flush=True)
+    file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(file.stat().st_size // 1024, "kB,", len(gzip.compress(file.read_bytes())) // 1024, "kB sent")
+
+
+if __name__ == "__main__":
+    main()
