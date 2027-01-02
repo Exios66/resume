@@ -146,6 +146,7 @@ Only a change to the architecture needs Blender. The normal site build uses the 
 | `helm.js`, `anthill.js`, `wavelab.js` | the computers on the Tide hall's pier and beside the lattice's door, and their screens; the live simulators they run (the Wave Laboratory and Langton's ant), in a frame made when it is used and removed afterwards |
 | `blockletters.js` | the block letters of the MAILROOM and MORNINGSTAR banners. After changing them, run `node scripts/build/make-morningstar.cjs`, which draws the title card in `partials/emergence/_morningstar.html` |
 | `firmament.js` | the night over every room open to the sky: where each one stands and when, the shader for its air, moon, Milky Way and horizon, and the stars and constellations drawn over it (`firmament/`, sources in its `NOTICE.txt`) |
+| `grove.js`, `leafage.js`, `basin.js`, `fittings.js`, `afar.js` | the garden before the entrance: where every spray of every tree and hedge grows, each tree by itself; the shader for leaves; the water of the two pools, mirrored, bent and lit ray by ray; the lamps, fountains, fires and star spheres, modelled in Blender; what is drawn of them from afar |
 | `portico.js`, `mason.js`, `facade.js`, `stonework.js`, `carving.js`, `lustre.js`, `forecourt.js` | the entrance, where a visit begins: its plan and stone, and what each piece is made of by its name in `materials.js`; the tools it is built with; the three programs that draw it; how its materials are cut, laid and finished; the words on its front and its plaque, which the label reader also shows; the chandelier before its doors; the way in through its doors |
 | `water.js`, `surfaces.js`, `motes.js`, `ceiling.js` | light in water, reflections, drifting motes and the hall's painted vault |
 | `mesh.js`, `render-passes.js`, `walk.js` | shared mesh tools, the shadow, reef and finishing passes, and the walk itself |
@@ -169,9 +170,11 @@ The skies are made by these, each with its inputs in its own docstring. Only `ma
 | `make-stars.py`, `make-galaxy.py` | the star catalogue, the constellations and the Milky Way | nothing: the sky does not change |
 | `make-vistas.py [names]` | the painted horizons, about half a minute each | a horizon |
 | `make-murals.cjs` | the views through the hall's windows and the glass roofs' night | a sky or a horizon; then run `make-hall.cjs` |
-| `make-entrance.mjs` | the lamplight on the entrance's stone | `portico.js`: always, for its picture follows the mesh corner by corner; then `make-hall.cjs assets/emergence front` |
+| `make-foliage.py` | the sprays of cypress, oak and box, the hedge's face and the turf (`foliage.webp`, `foliage-relief.webp`), modelled and lit in Blender | a leaf's shape or colour |
+| `make-fittings.py` | `fittings.js`: the lamp standard, fountain, lantern, tripod and star sphere, each for near by and from afar | a fitting; then run `make-entrance.mjs` |
+| `make-entrance.mjs` | the lamplight on the entrance's stone, fittings and leaves | `portico.js`, `grove.js` or `fittings.js`: always, for its picture follows the mesh corner by corner (`entrance.test.cjs` fails until it is done); then `make-hall.cjs assets/emergence front` |
 
-The Python scripts need `numpy`, `scipy`, `numba` and `pillow`.
+The Python scripts need `numpy`, `scipy`, `numba` and `pillow`. `make-foliage.py` and `make-fittings.py` were run with Blender 5.3.1 as a module: a Python environment of its own with `bpy==5.3.1` and `pillow`.
 
 The camera faces positive Y at a height of 1.8 units. If you move a plinth or camera, update the projection distances in `rotunda.js` and check both views at phone and desktop widths.
 
