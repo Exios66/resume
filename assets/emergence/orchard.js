@@ -4,6 +4,7 @@ import { compile, sunlight, frames, waterLight } from "./render-passes.js";
 import { trees, grow, chances } from "./boughs.js";
 import { lights, gardenPath } from "./garden.js";
 import { layered } from "./leafage.js";
+import { before } from "./afar.js";
 const { cos, sin, PI, hypot, min, max, floor, sqrt, exp } = Math;
 const golden = PI*(3-sqrt(5)), dot = (a, b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2], unit = v => { const l = hypot(...v) || 1; return v.map(c => c/l); };
 
@@ -32,12 +33,12 @@ export function sprays() {
     // Trees close by shade each other.
     const shade = near.filter((_,j) => hypot(trees[j].x-tree.x,trees[j].y-tree.y) < 6).flat();
     clouds.forEach(({ at:middle, r },c) => {
-      const n = Math.round((maple ? 30 : 34)*tree.full);
+      const n = Math.round((maple ? 30 : 27)*tree.full);
       for (let k=0;k<n;k++) {
         const h = 1-2*(k+.5)/n, a = k*golden+c, f = sqrt(1-h*h), way = [f*cos(a),f*sin(a),h], deep = pick(.45,.98), p = middle.map((v,j) => v+way[j]*r[j]*deep);
         // What lies inside another cloud is never seen.
         if (deep < .9 && clouds.some((other,j) => j!==c && other.at.reduce((sum,v,q) => sum+((p[q]-v)/other.r[q])**2,0) < .30)) continue;
-        const up = unit(maple ? [way[0]+pick(-.5,.5),way[1]+pick(-.5,.5),pick(-.18,.30)] : [way[0]+pick(-.6,.6),way[1]+pick(-.6,.6),way[2]*.7+pick(-.2,.7)]), tall = maple ? pick(.42,.62) : pick(.44,.66);
+        const up = unit(maple ? [way[0]+pick(-.5,.5),way[1]+pick(-.5,.5),pick(-.18,.30)] : [way[0]+pick(-.6,.6),way[1]+pick(-.6,.6),way[2]*.7+pick(-.2,.7)]), tall = maple ? pick(.46,.68) : pick(.58,.86);
         let out = maple ? [pick(-.5,.5)+way[0]*.3,pick(-.5,.5)+way[1]*.3,h<-.35 ? -1 : 1] : [way[0]+pick(-.6,.6),way[1]+pick(-.6,.6),way[2]+pick(-.3,.3)];
         out = unit(out.map((v,j) => v-up[j]*dot(out,up)));
         const foot = p.map((v,j) => v-up[j]*tall*.45), piece = pictures[tree.kind][floor(chance()*3)], tip = foot.map((v,j) => v+up[j]*tall);
@@ -97,28 +98,30 @@ void main() {
   if (casting>.5) { if (a.a<.45) discard; color=vec4(0.); return; }
   vec3 view=normalize(world-vec3(eye.xy,stature)), shape=texture(shapes,at3).rgb;
   // A card seen on its edge would be a line.
-  float flat_=abs(dot(view,normalize(out_))), cover=a.a*(1.+.10*max(0.,log2(max(1e-4,length(dFdx(at3.xy))*512.))))*smoothstep(.02,.22,flat_);
+  float flat_=abs(dot(view,normalize(out_))), cover=a.a*(1.+.10*max(0.,log2(max(1e-4,length(dFdx(at3.xy))*512.))))*smoothstep(.20,.52,flat_);
   float sharp=clamp((cover-.48)/max(fwidth(cover),.08)+.5,0.,1.);
   if (sharp<(many>.5 ? .06 : .5)) discard;
   bool maple=at3.z>2.5;
-  vec3 tone=pow(a.rgb,vec3(1.35))*(1.+hue*(maple ? vec3(.10,.42,.05) : vec3(.02,.09,.05)));
+  vec3 tone=a.rgb*(maple ? vec3(1.) : vec3(1.05,.86,1.02))*(1.+hue*(maple ? vec3(.10,.42,.05) : vec3(.02,.09,.05)));
   vec3 facing=normalize(out_); facing*=-sign(dot(facing,view));
   vec2 way=shape.xy*2.-1.;
   vec3 n=normalize(facing*.85+normalize(side)*way.x*.75+normalize(up)*way.y*.75);
   // Petals and thin leaves pass light on, most where the moon is behind them.
   const vec3 from=vec3(${moonward.map(n).join(",")});
-  float face=max(0.,dot(n,from)), behind=pow(max(0.,dot(view,from)),2.), open_=.40+.60*shape.z;
+  float face=max(0.,dot(n,from)), behind=pow(max(0.,dot(view,from)),2.), open_=.55+.45*shape.z;
   vec3 air=mix(vec3(.29,.21,.24),vec3(.56,.67,.86),.5+.5*n.z)*(.30+.70*sky);
   vec3 rgb=tone*(air+vec3(1.,.81,.54)*(.06+.94*moon)*(.62*face+.24+.55*behind))*open_;
-  rgb+=tone*vec3(1.,.58,.24)*lamp*(.35+.65*max(0.,dot(n,toward)))*open_;
+  // Light goes on from petal to petal, so a crown glows from within.
+  rgb=mix(rgb,tone*(.74+.30*sky+.55*behind)*open_,.46);
+  rgb+=tone*vec3(1.,.58,.24)*1.8*lamp*(.35+.65*max(0.,dot(n,toward)))*open_;
   color=vec4(pixelate(rgb*vec3(1.05,1.,.93)),sharp);
 }`;
 export const orchardSources = [standing,shading];
 
 const size = 20;
 export function orchardMesh() {
-  const all = sprays(), data = new Float32Array(size*all.length);
-  const rows = trees.map(tree => { const own = all.filter(({ of }) => of===tree), from = all.indexOf(own[0]); return { x:tree.x, y:tree.y, from, to:from+own.length, r:max(...own.map(({ at }) => hypot(at[0]-tree.x,at[1]-tree.y)))+.7 }; });
+  const all = sprays().sort((a,b) => a.of.y-b.of.y || a.of.x-b.of.x), data = new Float32Array(size*all.length);
+  const rows = trees.slice().sort((a,b) => a.y-b.y || a.x-b.x).map(tree => { const own = all.filter(({ of }) => of===tree), from = all.indexOf(own[0]); return { x:tree.x, y:tree.y, from, to:from+own.length, r:max(...own.map(({ at }) => hypot(at[0]-tree.x,at[1]-tree.y)))+.7 }; });
   all.forEach(({ at, up, out, tall, piece, hue, sway, moon, sky, lamp, toward },k) => data.set([...at,tall,...up,moon,...out,hue,piece,sky,sway,k%2 ? 1 : -1,...toward,lamp],size*k));
   return { data, count:all.length, rows };
 }
@@ -157,9 +160,9 @@ export async function orchard() {
         // The fourth number of a picture is light that is given off, and leaves have none (facade.js).
         const clear = gl.getParameter(gl.COLOR_CLEAR_VALUE); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); gl.clearColor(...clear); gl.colorMask(true,true,true,false);
         if (many) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
-        // The nearest tree first, for it hides the rest. Those behind the visitor are left out.
-        const far = row => hypot(row.x-x,row.y-y);
-        for (const row of rows.filter(row => (row.x-x)*s+(row.y-y)*c > -row.r).sort((a,b) => far(a)-far(b))) put(row.from,row.to);
+        // All in one go, from the first tree before the visitor to the last. They stand from south to north, as visitors come.
+        const [from,to] = before(rows,x,y,s,c);
+        if (to > from) put(from,to);
         gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
         gl.colorMask(true,true,true,true);
       },

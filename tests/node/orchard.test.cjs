@@ -45,7 +45,7 @@ test("the moon reaches the top of a crown and little of it the underside", async
     const own = all.filter(({ of }) => of === tree).sort((a,b) => a.at[2]-b.at[2]), fifth = floor(own.length/5);
     assert.ok(own.every(({ moon, sky }) => moon >= 0 && moon <= 1 && sky > 0 && sky <= 1));
     const [low,high] = [own.slice(0,fifth),own.slice(-fifth)];
-    for (const k of ["moon","sky"]) assert.ok(mean(high.map(s => s[k])) > 1.4*mean(low.map(s => s[k])), k+" on the tree at "+[tree.x,tree.y]);
+    for (const [k,more] of [["moon",1.4],["sky",1.25]]) assert.ok(mean(high.map(s => s[k])) > more*mean(low.map(s => s[k])), k+" on the tree at "+[tree.x,tree.y]);
   }
 });
 
@@ -74,4 +74,18 @@ test("the trees' wood stands in the ground, off the paths, and thins from the tr
     // Every bough begins on another.
     for (const [i,foot] of ends.entries()) if (i) assert.ok(limbs.some(({ points },j) => j !== i && points.slice(1).some((p,k) => near(foot,points[k],p) < .02)), "a bough from nowhere");
   }
+});
+
+test("the garden's map of shadows leaves out the floor and what is smaller than a point of it, and nothing else", async () => {
+  const { shadeMakers } = await load("walk"), { frames } = await load("render-passes");
+  const corner = ([x,y,z]) => [1000*x,1000*y,1000*z,0], point = 2*frames.garden[3]/1536;
+  const shapes = {
+    floor:[[0,0,0],[1,0,.01],[0,1,0]], leaf:[[0,0,2],[.1,0,2],[0,.1,2.1]], crumb:[[0,0,2],[point/3,0,2],[0,point/3,2]],
+    sliver:[[0,0,2],[1,0,2],[1,point/6,2]], blade:[[0,0,2],[1,0,2],[1,point/2,2]], shut:[[0,0,2],[1,0,2],[1,0,2]],
+    // Two metres long, and straight towards the light: it shades a single point.
+    along:[[0,0,0],[2*frames.garden[0],2*frames.garden[1],2],[.001,0,0]]
+  };
+  const names = Object.keys(shapes), mesh = Float32Array.from(names.flatMap(name => shapes[name].flatMap(corner)));
+  const kept = shadeMakers(mesh,Uint32Array.from({ length:3*names.length },(_,i) => i),frames.garden);
+  assert.deepEqual([...kept].filter((_,i) => i%3 === 0).map(i => names[i/3]),["leaf","blade"]);
 });

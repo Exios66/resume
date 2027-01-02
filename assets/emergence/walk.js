@@ -1316,7 +1316,8 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
   let upstairs=null;
   let meal, started=null;
   let picked=-1;
-  const wing = gl.createBuffer(), wingIndex = gl.createBuffer(), wingNormals = gl.createBuffer();
+  const wing = gl.createBuffer(), wingIndex = gl.createBuffer(), wingNormals = gl.createBuffer(), shadingIndex = gl.createBuffer();
+  let shading = null;
   let loaded = -1, count = 0, surface = 0, parts, traced;
   const quality = document.querySelector(".rotunda .quality");
   const budget = frameBudget();
@@ -1396,6 +1397,13 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
     gl.bindBuffer(gl.ARRAY_BUFFER,wing);
     gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,index,gl.STATIC_DRAW);
+    shading=null;
+    if (room===7) {
+      shading=shadeMakers(whole.subarray(0,mesh.length-4*surface),index,frames.garden);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,shadingIndex);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,shading,gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,wingIndex);
+    }
     // The koi pond's surface comes last and is drawn apart, over the fish.
     count=mesh.length/4-surface;
     parts=sorted.ends.map((end,k) => {
@@ -1426,6 +1434,14 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
       gl.vertexAttribPointer(0,4,gl.SHORT,false,0,0);
     }
   }
+  // What goes into the map of shadows and into a view's first pass, which only writes depth. The garden leaves out what would not show in the
+  // map: in a view, those small things and the floor then write their own depth when they are painted.
+  function castSpace(room) {
+    if (!shading || room!==loaded) return drawSpace(room);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,shadingIndex);
+    gl.drawElements(gl.TRIANGLES,shading.length,gl.UNSIGNED_INT,0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,wingIndex);
+  }
   const drawSpace = room => {
     if (room>=0) gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,0);
     else gl.drawElements(gl.TRIANGLES,hallIndex.length+added.solid,gl.UNSIGNED_SHORT,0);
@@ -1451,9 +1467,9 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
     if (mail) gl.uniform4fv(outline.mail,mail);
     if (planes) gl.uniform4fv(outline.fleet,planes);
     gl.colorMask(false,false,false,false);
-    parts.forEach(submit);
+    if (shading) castSpace(room); else parts.forEach(submit);
     gl.colorMask(true,true,true,true);
-    gl.depthMask(false);
+    gl.depthMask(Boolean(shading));
     gl.depthFunc(gl.LEQUAL);
     parts.forEach((part,k) => {
       if (!part.count) return;
@@ -1587,7 +1603,7 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
     if (passes[room]) return drawChamber(shot,finish.begin(w,h,!auto || budget.effects),deep);
     bindSpace(room);
     ready(main,shot);
-    shadows(room,moment => { drawSpace(room); if (room===7) blossom?.cast(frame,moment); },frame,room===7 && !deep ? 0 : time,shot.since);
+    shadows(room,moment => { castSpace(room); if (room===7) blossom?.cast(frame,moment); },frame,room===7 && !deep ? 0 : time,shot.since);
     finished(room,shot,{w,h,auto,deep,time});
     // Every frame ends in the room's main program.
     stage(room,main,frame);
@@ -1710,6 +1726,21 @@ export function inParts(mesh,room) {
   });
   let end=0;
   return { mesh:joined(joined(lists[0],lists[1]),lists[2]), ends:lists.map(list => end+=list.length/4) };
+}
+// The triangles of a room that are worth a place in its map of shadows, seen from the light through frame (render-passes.js). What lies on
+// the floor shades nothing, and a triangle that is smaller than a point of the map, or a sliver of one, falls between them.
+export function shadeMakers(mesh, index, [sx,sy,,half]) {
+  const out=[], point=2*half/1536*1000;
+  for (let i=0;i<mesh.length;i+=12) {
+    if (Math.max(mesh[i+2],mesh[i+6],mesh[i+10])<20) continue;
+    const [a,b,c]=[i,i+4,i+8].map(k => [mesh[k]-sx*mesh[k+2],mesh[k+1]-sy*mesh[k+2]]);
+    const long=Math.max(Math.hypot(a[0]-b[0],a[1]-b[1]),Math.hypot(b[0]-c[0],b[1]-c[1]),Math.hypot(c[0]-a[0],c[1]-a[1]));
+    const across=Math.abs((b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]))/long;
+    if (long<point || !(across>=point/4)) continue;
+    const k=i/4;
+    out.push(index[k],index[k+1],index[k+2]);
+  }
+  return new Uint32Array(out);
 }
 // Share the corners of a triangle list. index keeps the list's order, so a run of its corners is the
 // same run of the index. A corner is four floats: millimetres, then its material.

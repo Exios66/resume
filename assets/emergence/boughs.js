@@ -24,7 +24,7 @@ export function grow({ kind, x, y, high, lean, seed }) {
     const a = j*tau/5+x+pick(-.25,.25), long = pick(.44,.66);
     limbs.push({ points:[[x,y,.16],[x+.24*cos(a),y+.24*sin(a),.085],[x+long*cos(a+.2),y+long*sin(a+.2),-.04]], radii:[.13,.075,.018], sides:5 });
   }
-  const bough = (from, knee, end, thick, sides) => limbs.push({ points:[from,mix(from,knee,.55),knee,end], radii:[thick,thick*.80,thick*.62,thick*.34], sides });
+  const bough = (from, knee, end, thick, sides) => limbs.push({ points:[from,mix(from,knee,.55),knee,end], radii:[thick,thick*.78,thick*.56,thick*.17], sides });
   const twigs = (from, a, n, reach, thick, rise) => {
     for (let j=0;j<n;j++) {
       const b = a+(n>1 ? (j/(n-1)-.5)*pick(1.5,2.1) : 0), long = reach*pick(.75,1.15), up = maple ? pick(-.05,.12) : pick(-.22,.30)+rise, tip = [from[0]+long*cos(b),from[1]+long*sin(b),from[2]+up];
@@ -39,7 +39,7 @@ export function grow({ kind, x, y, high, lean, seed }) {
     const a = turn+i*2.39996+pick(-.25,.25), t = i/(n-1), reach = (maple ? 1.30 : 1.22)*(1-.45*t)*pick(.85,1.12), top = high-.42+(maple ? 1.0 : .72)*t;
     const end = [fork[0]+reach*cos(a),fork[1]+reach*sin(a),top], knee = [fork[0]+reach*.50*cos(a-.15),fork[1]+reach*.50*sin(a-.15),fork[2]+(top-fork[2])*.66];
     bough(fork,knee,end,.085-.02*t,6);
-    twigs(end,a,3,.72,.030,.10*t);
+    twigs(end,a,3,.72,.019,.10*t);
     clouds.push({ at:[end[0],end[1],end[2]+(maple ? .06 : .16)], r:maple ? [.62,.62,.20] : [.60,.60,.42], limb:limbs.length-4 });
   }
   return { limbs, clouds };
