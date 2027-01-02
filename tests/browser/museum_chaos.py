@@ -168,7 +168,7 @@ def before_the_doors(aside, y):
     if y < -1.9:
         if min(math.dist((aside, y), post) for post in ((4.55, -26.6), (4.55, -3))) < .55:
             return False
-        return y > -43 and (aside < 11.4 if y < -25.75 else aside < 4.5 or (y > -3.85 and aside < 8.1))
+        return y > -43 and (aside < 10.8 if y < -25.75 else aside < 4.5 or (y > -3.85 and aside < 8.1))
     if y < 3.14:
         return aside < 8.25
     columns = [(u, 4.45) for u in (1.5, 3.95, 6.35, 8.75)] + [(u, 7.1) for u in (3.95, 8.75)]

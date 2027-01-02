@@ -11238,6 +11238,43 @@ def test_the_tide_hall_s_water_mirrors_its_aurora(site):
     assert gain[1] > .2 and gain[1] > gain[0] and gain[1] > gain[2], water
 
 
+def test_the_pools_outside_mirror_the_lit_building(site):
+    """The same water at the same moment, with the picture of what stands round it and with that picture wiped. What the
+    water then loses is the building's warm light, and nothing beside the water changes. A second later its waves have moved."""
+    browser, base = site
+    seen = _sky(browser, base, """
+      document.body.innerHTML = '<div class="rotunda"><select class="quality"><option value="auto"></select><canvas style="display:block;width:640px;height:400px"></canvas></div>';
+      const { renderer } = await import(at('walk.js')), { forecourt } = await import(at('forecourt.js')), { mirroredUnit } = await import(at('facade.js'));
+      const canvas = document.querySelector('canvas'), clear = Object.assign(document.createElement('canvas'), { width: 1, height: 1 });
+      const draw = await renderer(canvas, Array(6).fill(clear), () => [], new AbortController().signal), gl = canvas.getContext('webgl2');
+      await forecourt(draw, { go() {}, ride() {}, time: () => 1, still: () => true, here: () => true, sing() {}, paint() {} });
+      // Before the south end of the left pool, looking along it at the steps.
+      const shot = time => { draw(-7, -27.6, .05, 14, time, false, 0, false, .1); const w = canvas.width, h = canvas.height, all = new Uint8Array(4*w*h); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, all); return { w, h, all }; };
+      shot(1);
+      const first = shot(1), later = shot(2);
+      gl.activeTexture(gl.TEXTURE0+mirroredUnit);
+      for (let level = 0; level < 5; level++) gl.texSubImage2D(gl.TEXTURE_2D, level, 0, 0, 1024 >> level, 1024 >> level, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4*(1024 >> level)**2));
+      gl.activeTexture(gl.TEXTURE0);
+      const wiped = shot(1);
+      const change = (a, b) => {
+        const lost = [0, 0, 0]; let count = 0, low = a.h, high = 0;
+        for (let i = 0; i < a.all.length; i += 4) {
+          const by = [0, 1, 2].map(c => a.all[i+c]-b.all[i+c]);
+          if (Math.max(...by.map(Math.abs)) < 6) continue;
+          const row = Math.floor(i/4/a.w); count++; low = Math.min(low, row); high = Math.max(high, row);
+          by.forEach((v, c) => lost[c] += v);
+        }
+        return { share: count/(a.w*a.h), lost: lost.map(v => v/Math.max(1, count)), rows: [low/a.h, high/a.h] };
+      };
+      return { error: gl.getError(), mirror: change(first, wiped), waves: change(first, later) };
+    """)
+    mirror = seen["mirror"]
+    assert seen["error"] == 0 and mirror["share"] > .02, seen
+    assert mirror["lost"][0] > mirror["lost"][2] and mirror["lost"][0] > 3, f"the light it gives back is warm: {seen}"
+    assert mirror["rows"][1] < .5, f"only the water changes, below the horizon: {seen}"
+    assert seen["waves"]["share"] > .02, f"the water stands still: {seen}"
+
+
 @pytest.mark.parametrize("name,motion", [("about", "reduce"), ("research", "no-preference")])
 def test_the_museum_button_leads_from_the_page_into_the_museum(site, name, motion):
     """About and Research end in a door to the museum. Its button plays the terminal's login and opens the museum
