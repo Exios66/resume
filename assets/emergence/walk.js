@@ -17,7 +17,7 @@ import { glassPass, glassSources } from "./glass.js";
 import { chandelierPass, chandelierSources, chandelierLight } from "./chandelier.js";
 import { creased, surfaces } from "./surfaces.js";
 import { made, paletteSource, librarySource } from "./materials.js";
-import { tiles, tilesSource } from "./tiles.js";
+import { tiles as chequers, tilesSource } from "./tiles.js";
 import { inThePassage } from "./masonry.js";
 import { built, passageOf } from "./threshold.js";
 import { sea, caustics, net } from "./water.js";
@@ -1610,7 +1610,7 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
     gl.viewport(0,0,w,h);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     drawScene(room,shot,target,auto);
-    if (target) finish.end({scale:shot.zoom,lift:shot.lift,eye:shot.camera,time,pools:room===7,polish:polish[room+1]*(room<0 ? Math.max(0,Math.min(1,shot.camera[4]-.6)) : 1),floor:room===5 ? tiles.level : 0,deep,sea:room===6 && deep});
+    if (target) finish.end({scale:shot.zoom,lift:shot.lift,eye:shot.camera,time,pools:room===7,polish:polish[room+1]*(room<0 ? Math.max(0,Math.min(1,shot.camera[4]-.6)) : 1),floor:room===5 ? chequers.level : 0,deep,sea:room===6 && deep});
   }
   const draw = (x,y,angle,place,time,moving,elapsed,swimming,look=0,height=standing) => {
     if (!canvas.clientWidth || !canvas.clientHeight) return;

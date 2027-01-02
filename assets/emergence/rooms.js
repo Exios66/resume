@@ -42,7 +42,7 @@ spaces[entrance] = ["Museum of Emergence", "Tonight’s sky stands over the fore
 // The way through each space that is more than one room deep, for its chart and for the museum's computers.
 export const routes = {
   0:"A walk of blue stone leads between two rows of piers to the twin orbits. The floor at the door shows two paths of the same weather: they start almost together, and then part.",
-  1:"The flight deck runs out to the globe, with aircraft on both sides. The floor at the door is a flat map with its grid in bronze: the shortest ways between airports are curves on it.",
+  1:"The flight deck runs out to the globe, with aircraft on both sides. The floor at the door is a flat map with its airports in bronze: the shortest ways between them are curves on it.",
   2:"A stream of a path runs between the trees to the nerve cell. The floor at the door shows a tree whose branches thin out by the rule that nerve cells keep.",
   3:"A pier runs out to the boat. The computer at its end, on the left, is the museum's guide and runs the Wave Laboratory. The floor at the door shows a group of waves: each crest runs through it at twice its speed.",
   4:"The way leads through a ring of columns to the spiral. The floor at the door shows the same spiral from above: it winds outward, and in brass it is thrown up and folded back.",
@@ -365,7 +365,7 @@ function flightDeck(kit) {
   // An airport at night all round (airport.js). The terrace keeps a runway of its own for the exhibit's aircraft.
   airfield(kit);
   for(let i=-6;i<7;i++) {
-    if(i>-5) box(0,i,.015,.09,.59,.016,1);
+    if(i>-4) box(0,i,.015,.09,.59,.016,1);
     for(const s of sides) box(s*3.8,i,.05,.12,.12,.1,(i%2?4:5)+(i+7)/14);
   }
   terraceEdge(kit);
