@@ -1027,7 +1027,8 @@ void main() {
   if (material==18) rgb=mix(rgb,vec3(.50,.54,.52)*dot(rgb,vec3(.3,.5,.2)),.85*smoothstep(.5,6.,wet(vec3(eye.xy,stature),world)));
 #if STONE
   // The sea's light hardly reaches into the passage at the door, which the lit doors warm as they do every other.
-  if (world.y<${(door.at(6)-.02).toFixed(2)} && material!=5) {
+  // The wall to either side stands as far back as the passage and keeps its own light.
+  if (world.y<${(door.at(6)-.02).toFixed(2)} && abs(world.x)<${(door.half+.12).toFixed(2)} && material!=5) {
     vec3 to=vec3(0.,${(door.at(6)-.6).toFixed(2)},1.5)-world;
     float far=dot(to,to);
     rgb=rgb*.20+base*vec3(1.,.80,.60)*(.25+.75*max(0.,dot(n,to*inversesqrt(far))))*.40/(1.6+far);

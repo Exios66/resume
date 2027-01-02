@@ -9260,6 +9260,27 @@ def test_a_doorways_passage_is_dimmer_than_the_world_beyond_it(site, space, widt
         page.close()
 
 
+def test_the_aquariums_wall_keeps_its_light_beside_the_doorway(site):
+    """The wall stands a little behind the doorway's face, where the passage begins. The dark of the passage once lay over all of it."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 480, "height": 300})
+    try:
+        page.goto(base + "404.html")
+        light = page.evaluate("""async () => {""" + LIVE_ROOM + """
+          draw(0, -2.6, Math.PI, 6, 1, false, 0, false, 0);
+          const { w, h, data } = read(canvas), mean = (l, r, t, b) => {
+            let n = 0, sum = 0;
+            for (let j = Math.floor(t*h); j < b*h; j++) for (let i = Math.floor(l*w); i < r*w; i++) { const k = 4*(j*w+i); sum += (data[k]+data[k+1]+data[k+2])/3; n++; }
+            return sum/n;
+          };
+          return [[.02, .2], [.8, .98]].map(([l, r]) => ({ boards: mean(l, r, .1, .45), tiles: mean(l, r, .53, .68) }));
+        }""")
+        for side in light:
+            assert side["boards"] > 14 and side["tiles"] > 6, light
+    finally:
+        page.close()
+
+
 def _into_a_doorway(browser, base, motion="no-preference", pace=1000 / 60, space=3):
     """Opens a room, the Tide hall if none is asked for, on a clock that each frame moves on by as much as pace says, with
     every place the visitor is drawn at kept in window.way as [milliseconds since the first, x, y, heading]. Gives the page and the museum."""
