@@ -1,4 +1,4 @@
-import{compile as Te}from"./render-passes.js?v=fb2a4d2c5c";import{firmament as O}from"./firmament.js?v=a89ac7482f";import*as o from"./portico.js?v=fe066f58d8";import{stonework as S}from"./stonework.js?v=d910e4a9c5";import{inscribed as Re,engraved as _e,bands as I}from"./carving.js?v=a2c708005e";import{pathSheet as Ae}from"./inlays.js?v=f6f14fc26f";import{entrance as y}from"./bays.js?v=63c0d8b85e";import{lustreMesh as ie,plainFrom as ze,lustreSources as $e,candles as ge}from"./lustre.js?v=78f08f444d";import{pool as Ie,sheet as ke,lowered as De,southernmost as Fe}from"./basin.js?v=a54a3647d4";import{runs as Ue,before as Le}from"./afar.js?v=5f85061b6f";import{clipped as Ne,leafSources as qe,leafMesh as Be,leafUnit as ne,reliefUnit as se}from"./leafage.js?v=6c60962220";const{max:ce,min:le,exp:Pe}=Math;export const lightUnit=23,namingUnit=24,insideUnit=25,pathwayUnit=28,plaqueUnit=27,grownUnit=12,mirroredUnit=29;const r=c=>"("+Number(c).toFixed(4)+")",l=(...c)=>"("+c.map(f=>"m=="+f).join(" || ")+")",v=`#version 300 es
+import{compile as Te}from"./render-passes.js?v=fb2a4d2c5c";import{firmament as O}from"./firmament.js?v=a89ac7482f";import*as o from"./portico.js?v=fe066f58d8";import{stonework as S}from"./stonework.js?v=d910e4a9c5";import{inscribed as Re,engraved as _e,bands as I}from"./carving.js?v=a2c708005e";import{pathSheet as Ae}from"./inlays.js?v=f6f14fc26f";import{entrance as y}from"./bays.js?v=63c0d8b85e";import{lustreMesh as ie,plainFrom as ze,lustreSources as $e,candles as ge}from"./lustre.js?v=78f08f444d";import{pool as Ie,sheet as ke,lowered as De,southernmost as Fe}from"./basin.js?v=c1fe90f36b";import{runs as Ue,before as Le}from"./afar.js?v=5f85061b6f";import{clipped as Ne,leafSources as qe,leafMesh as Be,leafUnit as ne,reliefUnit as se}from"./leafage.js?v=1c4332af0c";const{max:ce,min:le,exp:Pe}=Math;export const lightUnit=23,namingUnit=24,insideUnit=25,pathwayUnit=28,plaqueUnit=27,grownUnit=12,mirroredUnit=29;const r=c=>"("+Number(c).toFixed(4)+")",l=(...c)=>"("+c.map(f=>"m=="+f).join(" || ")+")",v=`#version 300 es
 precision highp float;
 precision highp int;
 uniform vec4 eye;
@@ -117,7 +117,7 @@ vec3 burning(vec3 view, vec3 n) {
     // Opal glass: bright where one looks through the thin of it at the flame, amber where it curves away, with the night's sheen on top.
     vec3 c=mix(vec3(.46,.25,.10),vec3(1.22,.98,.68),pow(edge,.85));
     c*=.90+.16*noise(vec2(world.z*9.,(world.x+world.y)*7.));
-    return c+vec3(.05,.07,.11)*pow(1.-edge,3.)*max(0.,n.z);
+    return c+vec3(.05,.07,.11)*pow(max(0.,1.-edge),3.)*max(0.,n.z);
   }
   // Coals, glowing where the air gets at them.
   float f=noise(world.xy*13.+clockTime*.35)*.6+noise(world.xy*31.-clockTime*.5)*.4;

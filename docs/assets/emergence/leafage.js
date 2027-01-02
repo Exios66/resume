@@ -1,4 +1,4 @@
-import{rowsOf as w}from"./afar.js?v=5f85061b6f";import{grown as x,trees as v,outlines as s}from"./grove.js?v=a708211788";import{framed as y,sheet as n}from"./basin.js?v=a54a3647d4";export const leafUnit=30,reliefUnit=31;const c=o=>"("+Number(o).toFixed(5)+")",h=`
+import{rowsOf as w}from"./afar.js?v=5f85061b6f";import{grown as x,trees as v,outlines as s}from"./grove.js?v=a708211788";import{framed as y,sheet as n}from"./basin.js?v=c1fe90f36b";export const leafUnit=30,reliefUnit=31;const c=o=>"("+Number(o).toFixed(5)+")",h=`
 uniform mediump sampler2DArray foliage, shapes;
 const vec3 THROUGH=vec3(.95,1.30,.34);
 vec3 leafLit(vec3 tone, vec3 n, vec3 view, vec3 from, vec3 light, vec3 air, float open_) {
