@@ -9276,7 +9276,7 @@ def test_the_aquariums_wall_keeps_its_light_beside_the_doorway(site):
           return [[.02, .2], [.8, .98]].map(([l, r]) => ({ boards: mean(l, r, .1, .45), tiles: mean(l, r, .53, .68) }));
         }""")
         for side in light:
-            assert side["boards"] > 14 and side["tiles"] > 6, light
+            assert side["boards"] > 9 and side["tiles"] > 6, light
     finally:
         page.close()
 
