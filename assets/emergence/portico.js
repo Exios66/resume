@@ -223,11 +223,11 @@ function dado({ carried }) {
 }
 
 function gable({ bar, ball, turned, net, hoop }) {
-  // Its face is set back, and a cornice climbs both sides of it.
+  // Its face is set back and reaches up behind the cornice that climbs both sides of it.
   const rise = 3.55, wide = half+.80, tympan = front+.12, slope = atan2(rise,wide), n = 14;
-  net(Array.from({ length:6 },(_,j) => Array.from({ length:2*n+1 },(_,i) => { const t = i/n-1, top = rise*(1-abs(t))*.93; return [t*wide*.97,tympan,eaves+.02+top*j/5]; })),lapis,() => [0,-1,0]);
+  net(Array.from({ length:6 },(_,j) => Array.from({ length:2*n+1 },(_,i) => { const t = i/n-1, top = rise*(1-abs(t))+.12; return [t*wide,tympan,eaves+.02+top*j/5]; })),lapis,() => [0,-1,0]);
   for (const s of [-1,1]) {
-    const from = [s*(wide+.06),eaves], to = [0,eaves+rise+.02], shape = [[.10,.02,0],[-.52,.02,-.30],[-.52,.16,-.30],[-.66,.22,-.30],[-.76,.40,-.30],[-.76,.44,-.30],[8.2,.44,0]];
+    const from = [s*(wide+.06),eaves], to = [0,eaves+rise+.02], shape = [[.14,.02,0],[-.52,.02,-.30],[-.52,.16,-.30],[-.66,.22,-.30],[-.76,.40,-.30],[-.76,.44,-.30],[8.2,.44,0]];
     const u = [(to[0]-from[0])/hypot(to[0]-from[0],rise),rise/hypot(to[0]-from[0],rise)], up = [-u[1]*Math.sign(u[0]),abs(u[0])];
     for (let k=0;k<shape.length-1;k++) {
       const [a,b] = [shape[k],shape[k+1]], d = [b[0]-a[0],b[1]-a[1]], l = hypot(...d), face = [-d[1]/l,d[0]/l].map((c,i) => i ? c : c), parts = 16, deep = k===shape.length-2 ? 8 : 1;
@@ -614,7 +614,7 @@ function lightDome(add) {
 function lightCourt(add) {
   for (const [u,v] of posts) for (const [a,b,h] of globes) add([u+a,v+b,h],pale,3.4);
   for (const s of [-1,1]) {
-    add([s*9.32,2.3,podium+2.7],amber,17); add([s*9.32,steps.foot-.15,2.74],warm,1.5);
+    add([s*9.32,2.3,podium+2.7],amber,17); add([s*9.32,steps.foot-.15,2.74],warm,.55);
     for (let i=0;i<=5;i++) add([s*(12.6+i*2.75),12.35,.25],pale,12,[0,.16,1],4);
     for (let i=0;i<5;i++) add([s*(13.8+i*2.8),13.3,3.6],amber,3.2,[0,-1,-.3],1);
     for (const a of [-3.55,-1.4,1.4,3.55]) add([s*30.4+a,7.6,.25],pale,9,[0,.16,1],4);

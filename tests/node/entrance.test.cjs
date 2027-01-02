@@ -159,3 +159,14 @@ test("what is left out of the drawing faces away from every place a visitor can 
   }
   assert.ok(gone > 15000, gone+" faces left out");
 });
+
+test("the gable is closed: its mosaic reaches up behind the cornice that climbs both its sides", async () => {
+  const { entranceModel } = await load("portico"), model = entranceModel();
+  for (let x=-9.9;x<=9.9;x+=.55) for (const under of [.02,.08,.16]) {
+    const high = 12.7+3.55*(1-abs(x)/10.31)-under;
+    if (high < 12.75) continue;
+    // From the court to just behind the mosaic: something has to stand in between.
+    const t = 17.9/17.84;
+    assert.ok(met(model,[x,-14,1.6],[x,3.9,1.6+(high-1.6)*t]).length > 0,"one looks through the gable at "+x+", "+high);
+  }
+});

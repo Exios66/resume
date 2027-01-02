@@ -10,6 +10,8 @@ const lit = `
 uniform mediump sampler2DArray foliage, shapes;
 const vec3 THROUGH=vec3(.95,1.30,.34);
 vec3 leafLit(vec3 tone, vec3 n, vec3 view, vec3 from, vec3 light, vec3 air, float open_) {
+  // Right beside a lamp the eye closes a little: a spray there is bright, and still green.
+  light/=1.+.30*max(light.r,max(light.g,light.b));
   float face=dot(n,from), behind=max(0.,dot(view,from));
   vec3 c=tone*light*(max(0.,face*.80+.20)*(.35+.65*open_));
   c+=tone*THROUGH*light*(.20*pow(behind,3.)*open_+.10*max(0.,-face));
