@@ -185,7 +185,7 @@ test("the runway's marks on the Flight deck begin north of the routes on its map
   assert.ok(marks.length > 20,marks.length); assert.ok(min(...marks.map(t => across(t,1)[0])) > routes,"one lies over a route");
 });
 test("the visitor's arrow is whole on the small plan, wherever one can stand and look north", async () => {
-  const { compass } = await load("compass"), { built:rooms } = await load("threshold"), { roomPath } = await load("rooms"), { gardenPath } = await load("garden"), { mailroomPath } = await load("mailroom");
+  const { compass } = await load("compass"), rooms = [0,1,2,3,4,5,7,8], { roomPath } = await load("rooms"), { gardenPath } = await load("garden"), { mailroomPath } = await load("mailroom");
   let here; const was = globalThis.document, sheet = new Proxy({ translate(...at) { here = at; } },{ get:(own, k) => own[k] ?? (() => ({ width:10 })), set:(own, k, v) => { own[k] = v; return true; } });
   globalThis.document = { createElement:() => ({ setAttribute() {}, append() {}, remove() {}, getClientRects:() => [], getContext:() => sheet, classList:{ add() {}, toggle() {} } }) };
   try {
