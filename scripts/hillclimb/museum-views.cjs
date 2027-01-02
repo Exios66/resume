@@ -20,6 +20,8 @@ const places = {
   hall:[0,-4.5,0,-1,0], "hall-floor":[0,-1.9,0,-1,.75], "hall-plinth":[0,1.6,12,-1,.1], "hall-lift":[0,0,30,-1,0], "hall-up":[0,-4,0,-1,-.35],
   twin:[0,-5.5,0,0,0], flight:[0,-5.5,0,1,0], axon:[0,-5.5,0,2,0], tide:[0,-5.5,0,3,0], spiral:[0,-5.5,0,4,0], lattice:[0,-5.5,0,5,0],
   "tide-arrival":[0,-8.5,0,3,0], "tide-apron":[0,-7.4,0,3,.45], "tide-door":[0,-4.4,180,3,0],
+  entrance:[0,-36,0,14,0], "entrance-path":[0,-21,0,14,.45], "entrance-steps":[0,-6,0,14,0], "entrance-doors":[0,6.2,0,14,0],
+  lower:[0,2.05,0,13,0], "lower-left":[0,2.05,-45,13,0], "lower-right":[0,2.05,45,13,0], "lower-floor":[0,2.05,0,13,.6], "lower-lift":[0,5.2,180,13,0],
   garden:[0,-5.5,0,7,0], mailroom:[0,-5.5,0,8,0], gallery:[3.8,-6.6,-30,10,.70], swatches:[0,-2.3,0,-1,.40]
 };
 // The views asked for, as { name, at }: names from the list, places spelled out, or the hall's own when nothing is asked.
@@ -69,11 +71,15 @@ async function open(portraits) {
   window.tally(WebGL2RenderingContext.prototype,window.cost = { draws:0, corners:0, bytes:0 });
   window.draw = await renderer(canvas,Array(7).fill(clear),i => portraits[i],new AbortController().signal);
 }
-// Draws one view twice, the gallery upstairs with its own mesh fetched before: the first frame loads the room, and the second is counted.
+// Draws one view twice: the first frame loads the room, and the second is counted. The gallery upstairs, the entrance and the
+// lower level are fetched before, as the walk does.
 async function shoot([x, y, degrees, room, look]) {
   const { standing } = await import("/assets/emergence/aquarium.js"), { lift } = await import("/assets/emergence/lift.js"), { nightOver } = await import("/assets/emergence/firmament.js");
   // The gallery is a storey up.
-  const eye = room === 10 ? standing+lift.up : standing;
+  let eye = room === 10 ? standing+lift.up : standing;
+  const calm = { still:() => true };
+  if (room === 13) await (window.below ??= (await import("/assets/emergence/lowerroom.js")).lowerroom(window.draw,calm));
+  if (room === 14) eye += (await (window.front ??= (await import("/assets/emergence/forecourt.js")).forecourt(window.draw,calm))).ground(x,y);
   if (room === 10 && !window.raised) { window.draw.raise(await import("/assets/emergence/upper.js")); window.raised = true; }
   const canvas = document.querySelector("canvas"), gl = canvas.getContext("webgl2"), cost = window.cost, dot = new Uint8Array(4);
   const frame = () => { window.draw(x,y,degrees*Math.PI/180,room,1,false,0,false,look,eye); gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,dot); };

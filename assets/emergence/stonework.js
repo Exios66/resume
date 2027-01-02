@@ -3,6 +3,7 @@
 import { surfaces } from "./surfaces.js";
 import { library, librarySource } from "./materials.js";
 import * as plan from "./portico.js";
+import { laid } from "./inlays.js";
 
 const n = v => "("+Number(v).toFixed(4)+")", is = (...kinds) => "("+kinds.map(k => "m=="+k).join(" || ")+")";
 const names = Object.keys(library), last = plan.rightGrille, { pavement_:floor_, steps, door, podium, words } = plan;
@@ -35,6 +36,8 @@ struct Place {
   vec2 p;
   // How far its colour is from the quarry's, how much of a joint it is, and how much of a bronze line.
   float tone, joint, line;
+  // How much of it is ivory let into the stone.
+  float inlaid;
   // How the edge of a block leans, along the wall and upward.
   vec2 lean;
 };
@@ -85,6 +88,34 @@ void compass(inout Place at, vec2 o, float r, float wide) {
   if (r>2.10 && r<2.50) at.line=max(at.line,ruled(abs(fract(t*24./6.28318+.5)-.5)*6.28318/24.*r,.010,wide));
   if (r<.34) at.line=1.;
 }
+// One of the sixteen round stones in the path, two by two: honed slate with a room's own pattern let in, in a rim of green marble
+// between two bronze lines. The patterns are on one sheet (inlays.js).
+#ifdef PATHWAY
+uniform sampler2D pathway;
+bool roundel(inout Place at, vec2 p, float wide) {
+  float pair=floor((p.y-${n(laid.first)})/${n(laid.pitch)}+.5), side=step(0.,p.x);
+  vec2 o=p-vec2(${n(laid.aside)}*(side*2.-1.),${n(laid.first)}+pair*${n(laid.pitch)});
+  float r=length(o), k=pair*2.+side;
+  if (pair<0. || pair>7. || r>${n(laid.radius+laid.rim+.012)}) return false;
+  at.joint=0.; at.line=max(ruled(r-${n(laid.radius)},.012,wide),ruled(r-${n(laid.radius+laid.rim)},.012,wide));
+  if (r>${n(laid.radius)}) { at.id=VERDE; at.cut=2; at.tone=1.; return true; }
+  at.id=SLATE; at.cut=int(mod(k*3.,10.)); at.tone=.80; at.p+=k*1.7;
+  // So many dots of the sheet to a metre of the court.
+  const float dots=${n(384/2/laid.room/laid.radius)};
+  // Seen along the ground a dot of the screen is long and narrow, so it takes the mean of five places one behind the other.
+  vec2 way=p-eye.xy; float far=length(way), long_=wide*max(1.,length(vec2(far,stature))/stature), lod=max(0.,log2(wide*dots)+.3);
+  vec3 c=vec3(0.);
+  for (int i=-2;i<=2;i++) {
+    vec2 s=(o+way*(float(i)*.2*long_/max(far,.01)))*${n(1/2/laid.room/laid.radius)}+.5;
+    c+=.2*textureLod(pathway,(vec2(mod(k,4.),floor(k/4.))+clamp(vec2(s.x,1.-s.y),.01,.99))*.25,lod).rgb;
+  }
+  // Near to, an edge is as sharp as the saw left it.
+  c=clamp((c-.5)*max(1.,.8/(long_*dots))+.5,0.,1.)*(1.-smoothstep(${n(laid.radius-.05)},${n(laid.radius-.03)},r));
+  if (c.b>.5) { at.id=VERDE; at.tone=1.9; }
+  at.inlaid=c.r; at.line=max(at.line,c.g);
+  return true;
+}
+#endif
 // The court: long slabs on either side of a way of eight-sided stones, which leads from the compass to the steps.
 void court(inout Place at, vec2 p, float wide) {
   float a=abs(p.x);
@@ -100,6 +131,9 @@ void court(inout Place at, vec2 p, float wide) {
   vec2 o=p-vec2(0.,-23.4), q=p/.86, c=floor(q+.5), f=abs(fract(q+.5)-.5);
   float r=length(o), d=(1.-f.x-f.y)*.86;
   if (r<2.62) { compass(at,o,r,wide); return; }
+#ifdef PATHWAY
+  if (roundel(at,p,wide)) return;
+#endif
   at.tone=mod(c.x+c.y,2.)<.5 ? .98 : .58;
   at.tone*=.92+.14*hash(c);
   at.cut=int(hash(c+3.)*9.99);
@@ -128,7 +162,7 @@ void rhomb(inout Place at, int m, float sunk, float wide) {
 }
 Place placed(int m, vec3 world, vec3 n, float along, float sunk, float wide) {
   bool level=abs(n.z)>.7;
-  Place at=Place(m>=${plan.tiles} ? ((m&1)==1 ? VERDE : IVORY) : kinds[m],0,level ? world.xy : vec2(along,world.z),1.,0.,0.,vec2(0.));
+  Place at=Place(m>=${plan.tiles} ? ((m&1)==1 ? VERDE : IVORY) : kinds[m],0,level ? world.xy : vec2(along,world.z),1.,0.,0.,0.,vec2(0.));
   if (m>=${plan.tiles}) { if (beyond(world.xy)>0.) { at.id=IVORY; border(at,world.xy,wide); } else rhomb(at,m,sunk,wide); }
   else if (${is(plan.ashlar)}) ashlar(at,world.z>18.5 ? along : dot(world.xy,normalize(vec2(-n.y,n.x)+1e-5)),world.z,wide);
   else if (${is(plan.shaft)}) drums(at,world,sunk,wide);

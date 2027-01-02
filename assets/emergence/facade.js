@@ -5,11 +5,12 @@ import { firmament } from "./firmament.js";
 import * as plan from "./portico.js";
 import { stonework } from "./stonework.js";
 import { inscribed, engraved, bands } from "./carving.js";
+import { pathSheet } from "./inlays.js";
 import { entrance } from "./bays.js";
 const { max, min, exp } = Math;
 
 // Texture units nothing else in the museum uses.
-export const lightUnit = 23, namingUnit = 24, insideUnit = 25, plaqueUnit = 27, grownUnit = 12;
+export const lightUnit = 23, namingUnit = 24, insideUnit = 25, pathwayUnit = 28, plaqueUnit = 27, grownUnit = 12;
 const n = v => "("+Number(v).toFixed(4)+")", is = (...kinds) => "("+kinds.map(k => "m=="+k).join(" || ")+")";
 const shared = `#version 300 es
 precision highp float;
@@ -83,11 +84,13 @@ vec3 hallSeen(vec3 d, float soft) {
 }
 `;
 const laid = `#define NO_GRILLE
+#define PATHWAY
 ${stonework}
 // The stone and metal of the register.
 vec3 worked(vec3 view, vec3 n, vec3 from, vec3 light, vec3 low, float wide, inout float glow) {
   Place at=placed(m,world,n,along,sunk,wide);
   vec3 t=n, base=quarried(at.id,at.cut,at.p,abs(n),wide,t)*at.tone;
+  if (at.inlaid>0.) { vec3 flat_=n; base=mix(base,quarried(IVORY,1,at.p,abs(n),wide,flat_)*1.05,at.inlaid); }
   // The edges of a block are worn round, along the wall and up it.
   if (abs(at.lean.x)+abs(at.lean.y)>0.) t=normalize(t+normalize(vec3(-n.y,n.x,1e-5))*at.lean.x*.7+vec3(0.,0.,at.lean.y*.7));
   light*=tilted(n,t,from)*(1.-.58*at.joint);
@@ -321,7 +324,7 @@ void main() { float r=length(gl_PointCoord*2.-1.); if (r>1.) discard; color=vec4
 export const facadePass = ({ light, hall, sky }) => gl => {
   const set = (source, own = []) => { const program = compile(gl,...source), at = { program }; for (const name of ["eye","stature","lift","scale","extent","clockTime","open","grains",...own]) at[name] = gl.getUniformLocation(program,name); return at; };
   const heavenly = ["turned","vista","galaxy","vantage","pixel","drifting"];
-  const stones = parts.map(part => set(sourceOf(part),["daylight","half_","naming","plaque_","grown","inside_",...heavenly])), over = set(above,heavenly), halo = set(haloed), spray = set(jets);
+  const stones = parts.map(part => set(sourceOf(part),["daylight","half_","naming","pathway","plaque_","grown","inside_",...heavenly])), over = set(above,heavenly), halo = set(haloed), spray = set(jets);
   const picture = (unit, source, smooth, format = gl.RGBA) => {
     gl.activeTexture(gl.TEXTURE0+unit);
     gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
@@ -336,7 +339,7 @@ export const facadePass = ({ light, hall, sky }) => gl => {
     gl.activeTexture(gl.TEXTURE0);
   };
   const model = plan.entranceModel(), { index, runs } = sorted(model), rows = Math.ceil(model.count/512);
-  picture(lightUnit,light,false); picture(namingUnit,inscribed(),true,gl.RED); picture(plaqueUnit,engraved(),true,gl.RED); picture(insideUnit,hall,true);
+  picture(lightUnit,light,false); picture(namingUnit,inscribed(),true,gl.RED); picture(plaqueUnit,engraved(),true,gl.RED); picture(insideUnit,hall,true); picture(pathwayUnit,pathSheet(),true);
   const before = gl.getParameter(gl.ARRAY_BUFFER_BINDING);
   const buffer = data => { gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW); };
   const body = gl.createVertexArray(), bare = gl.createVertexArray(), lights = gl.createVertexArray(), four = new Int8Array(4*model.count);
@@ -375,7 +378,7 @@ export const facadePass = ({ light, hall, sky }) => gl => {
       gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
       stones.forEach((part,k) => {
         common(part,shot); sky.bind(part,entrance,shot);
-        for (const [name,unit] of [["daylight",lightUnit],["naming",namingUnit],["inside_",insideUnit],["plaque_",plaqueUnit],["grown",grownUnit]]) gl.uniform1i(part[name],unit);
+        for (const [name,unit] of [["daylight",lightUnit],["naming",namingUnit],["pathway",pathwayUnit],["inside_",insideUnit],["plaque_",plaqueUnit],["grown",grownUnit]]) gl.uniform1i(part[name],unit);
         gl.uniform1i(part.half_,rows);
         gl.bindVertexArray(body);
         gl.drawElements(gl.TRIANGLES,runs[k][0],gl.UNSIGNED_INT,runs[k][1]);

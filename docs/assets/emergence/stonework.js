@@ -1,13 +1,13 @@
-import{surfaces as d}from"./surfaces.js?v=76a735b4b6";import{library as c,librarySource as f}from"./materials.js?v=54bcc9dbd9";import*as t from"./portico.js?v=01ae7bf480";const e=a=>"("+Number(a).toFixed(4)+")",r=(...a)=>"("+a.map(i=>"m=="+i).join(" || ")+")",w=Object.keys(c),l=t.rightGrille,{pavement_:o,steps:n,door:p,podium:h,words:v}=t,s=[72,36].map(a=>o.side*Math.sin(a*Math.PI/180)/2);export const stonework=`
+import{surfaces as f}from"./surfaces.js?v=6ae514c871";import{library as c,librarySource as w}from"./materials.js?v=54bcc9dbd9";import*as o from"./portico.js?v=01ae7bf480";import{laid as t}from"./inlays.js?v=43e1682ab5";const e=r=>"("+Number(r).toFixed(4)+")",i=(...r)=>"("+r.map(n=>"m=="+n).join(" || ")+")",h=Object.keys(c),l=o.rightGrille,{pavement_:a,steps:s,door:b,podium:u,words:g}=o,d=[72,36].map(r=>a.side*Math.sin(r*Math.PI/180)/2);export const stonework=`
 #define SMOOTH_GRAIN
 #define hall -1
 // The register's number for each kind of corner, or -1 for what grows, burns or flows.
-const int kinds[${l+1}]=int[${l+1}](${Array.from({length:l+1},(a,i)=>w.indexOf(t.made(i))).join(",")});
+const int kinds[${l+1}]=int[${l+1}](${Array.from({length:l+1},(r,n)=>h.indexOf(o.made(n))).join(",")});
 // Smooth noise, one cell to a unit, read from the grain that every room shares instead of worked out at each point.
 float soft(vec2 p) { return smoothstep(.22,.78,texture(grains,p*.015625).b); }
 float noise3(vec3 p) { float z=floor(p.z), f=p.z-z; return mix(soft(p.xy+z*vec2(37.,17.)),soft(p.xy+(z+1.)*vec2(37.,17.)),f*f*(3.-2.*f)); }
-${d}
 ${f}
+${w}
 // How strongly a line w wide shows at a distance d from its middle, for a pixel p across.
 float ruled(float d, float w, float p) { return (1.-smoothstep(w-p*.5,w+p*.7,abs(d)))*min(1.,w*1.6/p); }
 float star(vec2 p, float points, float inner, float outer) {
@@ -24,6 +24,8 @@ struct Place {
   vec2 p;
   // How far its colour is from the quarry's, how much of a joint it is, and how much of a bronze line.
   float tone, joint, line;
+  // How much of it is ivory let into the stone.
+  float inlaid;
   // How the edge of a block leans, along the wall and upward.
   vec2 lean;
 };
@@ -41,7 +43,7 @@ void ashlar(inout Place at, float along, float z, float wide) {
 }
 // A column is a stack of drums, each turned from a block of its own.
 void drums(inout Place at, vec3 world, float sunk, float wide) {
-  float which=floor(world.x/2.4)*2.+step(5.5,world.y), row=(world.z-${e(h+.5)})/1.737, drum=floor(row), own=hash(vec2(which,drum));
+  float which=floor(world.x/2.4)*2.+step(5.5,world.y), row=(world.z-${e(u+.5)})/1.737, drum=floor(row), own=hash(vec2(which,drum));
   at.joint=ruled((.5-abs(fract(row)-.5))*1.737,.0025,wide)*.45;
   at.tone*=(.93+.12*own)*(1.-.34*sunk);
   at.p+=vec2(own*5.1,own*9.7);
@@ -54,7 +56,7 @@ bool banded(inout Place at, float a, float wide) {
   return true;
 }
 void treads(inout Place at, vec3 world, bool top, float wide) {
-  float row=floor((world.y-${e(n.foot)})/${e(n.deep)}+.08), block=world.x/1.72+.5*mod(row,2.), own=hash(vec2(floor(block),row));
+  float row=floor((world.y-${e(s.foot)})/${e(s.deep)}+.08), block=world.x/1.72+.5*mod(row,2.), own=hash(vec2(floor(block),row));
   at.p=top ? world.xy : world.xz;
   at.joint=ruled((.5-abs(fract(block)-.5))*1.72,.004,wide)*.8;
   at.tone*=.90+.14*own;
@@ -74,6 +76,34 @@ void compass(inout Place at, vec2 o, float r, float wide) {
   if (r>2.10 && r<2.50) at.line=max(at.line,ruled(abs(fract(t*24./6.28318+.5)-.5)*6.28318/24.*r,.010,wide));
   if (r<.34) at.line=1.;
 }
+// One of the sixteen round stones in the path, two by two: honed slate with a room's own pattern let in, in a rim of green marble
+// between two bronze lines. The patterns are on one sheet (inlays.js).
+#ifdef PATHWAY
+uniform sampler2D pathway;
+bool roundel(inout Place at, vec2 p, float wide) {
+  float pair=floor((p.y-${e(t.first)})/${e(t.pitch)}+.5), side=step(0.,p.x);
+  vec2 o=p-vec2(${e(t.aside)}*(side*2.-1.),${e(t.first)}+pair*${e(t.pitch)});
+  float r=length(o), k=pair*2.+side;
+  if (pair<0. || pair>7. || r>${e(t.radius+t.rim+.012)}) return false;
+  at.joint=0.; at.line=max(ruled(r-${e(t.radius)},.012,wide),ruled(r-${e(t.radius+t.rim)},.012,wide));
+  if (r>${e(t.radius)}) { at.id=VERDE; at.cut=2; at.tone=1.; return true; }
+  at.id=SLATE; at.cut=int(mod(k*3.,10.)); at.tone=.80; at.p+=k*1.7;
+  // So many dots of the sheet to a metre of the court.
+  const float dots=${e(384/2/t.room/t.radius)};
+  // Seen along the ground a dot of the screen is long and narrow, so it takes the mean of five places one behind the other.
+  vec2 way=p-eye.xy; float far=length(way), long_=wide*max(1.,length(vec2(far,stature))/stature), lod=max(0.,log2(wide*dots)+.3);
+  vec3 c=vec3(0.);
+  for (int i=-2;i<=2;i++) {
+    vec2 s=(o+way*(float(i)*.2*long_/max(far,.01)))*${e(1/2/t.room/t.radius)}+.5;
+    c+=.2*textureLod(pathway,(vec2(mod(k,4.),floor(k/4.))+clamp(vec2(s.x,1.-s.y),.01,.99))*.25,lod).rgb;
+  }
+  // Near to, an edge is as sharp as the saw left it.
+  c=clamp((c-.5)*max(1.,.8/(long_*dots))+.5,0.,1.)*(1.-smoothstep(${e(t.radius-.05)},${e(t.radius-.03)},r));
+  if (c.b>.5) { at.id=VERDE; at.tone=1.9; }
+  at.inlaid=c.r; at.line=max(at.line,c.g);
+  return true;
+}
+#endif
 // The court: long slabs on either side of a way of eight-sided stones, which leads from the compass to the steps.
 void court(inout Place at, vec2 p, float wide) {
   float a=abs(p.x);
@@ -89,6 +119,9 @@ void court(inout Place at, vec2 p, float wide) {
   vec2 o=p-vec2(0.,-23.4), q=p/.86, c=floor(q+.5), f=abs(fract(q+.5)-.5);
   float r=length(o), d=(1.-f.x-f.y)*.86;
   if (r<2.62) { compass(at,o,r,wide); return; }
+#ifdef PATHWAY
+  if (roundel(at,p,wide)) return;
+#endif
   at.tone=mod(c.x+c.y,2.)<.5 ? .98 : .58;
   at.tone*=.92+.14*hash(c);
   at.cut=int(hash(c+3.)*9.99);
@@ -98,10 +131,10 @@ void court(inout Place at, vec2 p, float wide) {
   banded(at,a,wide);
 }
 // How far outside the tiling a place on the portico's floor is.
-float beyond(vec2 p) { vec2 far=max(vec2(${e(o.west)},${e(o.south)})-p,p-vec2(${e(o.east)},${e(o.north)})); return max(far.x,far.y); }
+float beyond(vec2 p) { vec2 far=max(vec2(${e(a.west)},${e(a.south)})-p,p-vec2(${e(a.east)},${e(a.north)})); return max(far.x,far.y); }
 // Round the portico's tiling runs a border: green marble between two bronze lines, in a field of travertine slabs.
 void border(inout Place at, vec2 p, float wide) {
-  vec2 far=max(vec2(${e(o.west)},${e(o.south)})-p,p-vec2(${e(o.east)},${e(o.north)}));
+  vec2 far=max(vec2(${e(a.west)},${e(a.south)})-p,p-vec2(${e(a.east)},${e(a.north)}));
   float d=beyond(p);
   at.line=max(ruled(d-.018,.016,wide),ruled(d-.30,.014,wide));
   if (d<.30) { at.id=VERDE; at.cut=far.x>far.y ? 5 : 0; return; }
@@ -112,17 +145,17 @@ void border(inout Place at, vec2 p, float wide) {
 // A rhomb of the tiling, sawn along its own length, in a bronze joint.
 void rhomb(inout Place at, int m, float sunk, float wide) {
   bool thin=(m&1)==1;
-  at.cut=(m-${t.tiles})/2;
-  at.line=ruled(sunk*(thin ? ${e(s[1])} : ${e(s[0])}),.0038,wide);
+  at.cut=(m-${o.tiles})/2;
+  at.line=ruled(sunk*(thin ? ${e(d[1])} : ${e(d[0])}),.0038,wide);
 }
 Place placed(int m, vec3 world, vec3 n, float along, float sunk, float wide) {
   bool level=abs(n.z)>.7;
-  Place at=Place(m>=${t.tiles} ? ((m&1)==1 ? VERDE : IVORY) : kinds[m],0,level ? world.xy : vec2(along,world.z),1.,0.,0.,vec2(0.));
-  if (m>=${t.tiles}) { if (beyond(world.xy)>0.) { at.id=IVORY; border(at,world.xy,wide); } else rhomb(at,m,sunk,wide); }
-  else if (${r(t.ashlar)}) ashlar(at,world.z>18.5 ? along : dot(world.xy,normalize(vec2(-n.y,n.x)+1e-5)),world.z,wide);
-  else if (${r(t.shaft)}) drums(at,world,sunk,wide);
-  else if (${r(t.tread)}) treads(at,world,level,wide);
-  else if (${r(t.paving)}) { if (world.z>1.9) border(at,world.xy,wide); else court(at,world.xy,wide); }
+  Place at=Place(m>=${o.tiles} ? ((m&1)==1 ? VERDE : IVORY) : kinds[m],0,level ? world.xy : vec2(along,world.z),1.,0.,0.,0.,vec2(0.));
+  if (m>=${o.tiles}) { if (beyond(world.xy)>0.) { at.id=IVORY; border(at,world.xy,wide); } else rhomb(at,m,sunk,wide); }
+  else if (${i(o.ashlar)}) ashlar(at,world.z>18.5 ? along : dot(world.xy,normalize(vec2(-n.y,n.x)+1e-5)),world.z,wide);
+  else if (${i(o.shaft)}) drums(at,world,sunk,wide);
+  else if (${i(o.tread)}) treads(at,world,level,wide);
+  else if (${i(o.paving)}) { if (world.z>1.9) border(at,world.xy,wide); else court(at,world.xy,wide); }
   // Green marble is dark under a night sky.
   if (at.id==VERDE) at.tone*=.66;
   return at;

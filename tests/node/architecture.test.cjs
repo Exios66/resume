@@ -149,6 +149,10 @@ test("the museum's camera knows its views, and refuses one it cannot place", () 
   assert.deepEqual(readViews(["garden"]),[{ name:"garden", at:places.garden }]);
   // In the Tide hall's doorway, over the floor before it, and looking back at it from the pier.
   assert.deepEqual(readViews(["tide-arrival","tide-apron","tide-door"]).map(({ at }) => at),[[0,-8.5,0,3,0],[0,-7.4,0,3,.45],[0,-4.4,180,3,0]]);
+  // Before the doors (14) from the court to the head of the steps, and below (13) from the middle, to each side, down and back.
+  const outside = ["entrance","entrance-path","entrance-steps","entrance-doors"], below = ["lower","lower-left","lower-right","lower-floor","lower-lift"];
+  assert.deepEqual(readViews(outside).map(({ at }) => at),[[0,-36,0,14,0],[0,-21,0,14,.45],[0,-6,0,14,0],[0,6.2,0,14,0]]);
+  assert.deepEqual(readViews(below).map(({ at }) => at),[[0,2.05,0,13,0],[0,2.05,-45,13,0],[0,2.05,45,13,0],[0,2.05,0,13,.6],[0,5.2,180,13,0]]);
   assert.deepEqual(readViews(["desk:1,-2.5,90,8,.3"]),[{ name:"desk", at:[1,-2.5,90,8,.3] }]);
   assert.deepEqual(readViews(["garden"],true).map(view => view.name),["swatches"]);
   // A name becomes a file's name, so it holds nothing but letters, digits, _ and -.
