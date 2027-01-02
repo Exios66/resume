@@ -639,7 +639,7 @@ function monitor(ctx, time, awake) {
   const { width:w, height:h } = setting;
   ctx.fillStyle = "#04060f"; ctx.fillRect(0,0,w,h);
   if (awake) {
-    ctx.font = "700 17px monospace"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.font = "700 17px 'JetBrains Mono', monospace"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
     ["Morningstar Unlimited","mounting /museum","wave room"].forEach((text,k) => {
       ctx.fillStyle = "#fcd34d"; ctx.fillText("OK",20,48+k*30);
       ctx.fillStyle = "#eee8f8"; ctx.fillText(text,52,48+k*30);

@@ -29,7 +29,7 @@ export function standby(ctx, time, awake) {
     ctx.lineTo(w,h); ctx.closePath(); ctx.fill();
   }
   ctx.fillStyle = "#131920"; ctx.fillRect(0,0,w,30);
-  ctx.font = "600 14px monospace"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+  ctx.font = "600 14px 'JetBrains Mono', monospace"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
   ctx.beginPath(); ctx.arc(20,15,4.5,0,2*PI); ctx.fillStyle = green; ctx.fill();
   ctx.fillStyle = dim; ctx.fillText("mailroom@floor",34,15);
   ctx.textAlign = "right"; ctx.fillStyle = amber; ctx.fillText("amber",w-18,15);
@@ -39,7 +39,7 @@ export function standby(ctx, time, awake) {
   const lit = "rgb(255,"+floor(184+60*flare)+","+floor(108+120*flare)+")";
   for (const [rects,color] of [[banner.lines,flare>.03 ? lit : "#c98b4c"],[banner.blocks,lit]]) { ctx.fillStyle = color; for (const rect of rects) ctx.fillRect(...rect); }
   ctx.restore();
-  ctx.textAlign = "left"; ctx.font = "600 17px monospace";
+  ctx.textAlign = "left"; ctx.font = "600 17px 'JetBrains Mono', monospace";
   const shown = floor((t-lead)/every);
   said.forEach(([text,color],k) => { if (k<=shown) { ctx.fillStyle = color; ctx.fillText(text,32,158+k*25); } });
   if (shown<said.length) return;

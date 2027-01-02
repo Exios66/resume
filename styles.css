@@ -27,6 +27,14 @@
   --chart-1: #008b9a;
   --chart-2: #4f5fc4;
   --chart-1-soft: #6cb2bb;
+  /* Syntax colours for code blocks, from the site's own hues. Each reads at 7:1 or better on --bg and --paper. */
+  --code-cmd: var(--accent); /* commands, functions, imports */
+  --code-flag: #413c9f; /* flags and attributes */
+  --code-str: #704400; /* strings */
+  --code-op: #8f1558; /* keywords, operators, line continuations */
+  --code-val: #235a1f; /* numbers, constants, variables */
+  --code-note: var(--muted); /* comments */
+  --code-err: #9a1414;
   color-scheme: light;
   --shadow: 0 1px 2px rgba(16, 37, 42, .05), 0 18px 40px -18px rgba(16, 37, 42, .22);
   --frame: 1120px;
@@ -61,6 +69,7 @@
     --chart-1: #2aa3b0;
     --chart-2: #7c86f0;
     --chart-1-soft: #1f6f78;
+    --code-flag: #b8bdff; --code-str: #f2c179; --code-op: #ff9fd2; --code-val: #a5dc93; --code-err: #ffb0a6;
     color-scheme: dark;
     --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 22px 44px -20px rgba(0, 0, 0, .6);
   }
@@ -83,6 +92,7 @@
     --chart-1: #2aa3b0;
     --chart-2: #7c86f0;
     --chart-1-soft: #1f6f78;
+    --code-flag: #b8bdff; --code-str: #f2c179; --code-op: #ff9fd2; --code-val: #a5dc93; --code-err: #ffb0a6;
     color-scheme: dark;
     --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 22px 44px -20px rgba(0, 0, 0, .6);
 }
@@ -510,6 +520,7 @@ h1.page-title + p .kicker, h1.page-title + .kicker { margin-top: 0; }
     --accent: #0e6f7a; --brand: #0e6f7a; --accent-soft: #fff; --accent-ink: #fff; --shadow: none;
     --accent-2: #0e6f7a; --glow: transparent; --pop: #0e6f7a; --point: #b32474;
     --chart-1: #008b9a; --chart-2: #4f5fc4; --chart-1-soft: #6cb2bb;
+    --code-flag: #413c9f; --code-str: #704400; --code-op: #8f1558; --code-val: #235a1f; --code-err: #9a1414;
     color-scheme: light;
   }
   body { background: #fff; color: #111; font-size: 9.6pt; line-height: 1.33; }
@@ -790,7 +801,15 @@ div.sourceCode { padding: 0; }
 div.sourceCode pre, div.sourceCode pre.sourceCode { margin: 0; padding: 12px 14px; border: 0; border-radius: 0; background: none; }
 pre code { padding: 0; background: none; font: inherit; overflow-wrap: normal; white-space: pre; }
 div.sourceCode pre.sourceCode, pre.sourceCode code, code.sourceCode > span { color: var(--ink); }
-pre span, .page pre code span, .page div.sourceCode pre code span { color: inherit !important; font-style: normal !important; font-weight: inherit; background: none !important; }
+/* Syntax colours. post-render.py drops Quarto's own sheet, which knows only the light theme. Colour is the one
+   cue added: the code font is cut at a single weight, and a comment still has its # and a string its quotes. */
+code.sourceCode span:is(.ex, .fu, .bu, .im) { color: var(--code-cmd); }
+code.sourceCode span:is(.at, .ot) { color: var(--code-flag); }
+code.sourceCode span:is(.st, .ch, .ss, .vs) { color: var(--code-str); }
+code.sourceCode span:is(.kw, .cf, .op, .pp, .sc, .dt) { color: var(--code-op); }
+code.sourceCode span:is(.dv, .bn, .fl, .cn, .va) { color: var(--code-val); }
+code.sourceCode span:is(.co, .do, .an, .cv, .in, .wa) { color: var(--code-note); }
+code.sourceCode span:is(.al, .er) { color: var(--code-err); }
 pre:focus-visible, .page table:focus-visible, div.sourceCode:focus-visible, figure.diagram:focus-visible {
   outline: 2px solid var(--accent); outline-offset: 2px;
 }

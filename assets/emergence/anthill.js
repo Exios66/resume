@@ -47,8 +47,8 @@ export function trail(ctx, time, awake) {
   ctx.fillStyle = "#fcd34d"; ctx.fillRect(ant.x*cell-1.5,top+ant.y*cell-1.5,cell+3,cell+3);
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.font = "900 27px Arial, Helvetica, sans-serif"; ctx.fillStyle = "#eee8f8"; ctx.fillText("LANGTON’S ANT",w/2,28);
-  ctx.font = "700 14px monospace"; ctx.fillStyle = "#f9a8d4";
+  ctx.font = "700 14px 'JetBrains Mono', monospace"; ctx.fillStyle = "#f9a8d4";
   if (awake || time%2.4<1.7) ctx.fillText(awake ? "running" : "press to let it out",w/2,51);
-  ctx.font = "700 13px monospace"; ctx.textAlign = "right"; ctx.fillStyle = "#fcd34d"; ctx.fillText("step "+done.toLocaleString("en-US"),w-12,h-14);
+  ctx.font = "700 13px 'JetBrains Mono', monospace"; ctx.textAlign = "right"; ctx.fillStyle = "#fcd34d"; ctx.fillText("step "+done.toLocaleString("en-US"),w-12,h-14);
 }
 anthill.tube = { at:anthill.screen, turn:anthill.turn, glass, setting, show:trail, light:[.66,.50,1] };

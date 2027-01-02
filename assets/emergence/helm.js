@@ -64,7 +64,7 @@ export function sea(ctx, time, awake) {
   }
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.font = "900 29px Arial, Helvetica, sans-serif"; ctx.fillStyle = "#e6fbff"; ctx.fillText("WAVE LAB",w/2,34);
-  ctx.font = "700 14px monospace"; ctx.fillStyle = "#7fe3f5";
+  ctx.font = "700 14px 'JetBrains Mono', monospace"; ctx.fillStyle = "#7fe3f5";
   if (awake || time%2.4<1.7) ctx.fillText(awake ? "under way" : "press to set sail",w/2,60);
 }
 function ship(ctx, x, at, time) {

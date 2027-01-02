@@ -17,8 +17,8 @@
    import and data file one module names is stamped with that file's hash,
    which already covers its own imports, so a changed module changes the
    address of everything that leads to it (stamp_museum_modules).
-6. Drops Pandoc's empty `div.sourceCode` placeholder. The highlight sheet
-   already sets that selector, and the empty copy is a duplicate rule.
+6. Drops Pandoc's empty `div.sourceCode` placeholder, a rule with nothing in
+   it, and Quarto's highlight sheet: styles.css colours code in both themes.
 7. Prepares every page for browser translators (prepare_translation): code,
    chart and diagram drawings, and project names are marked translate="no",
    and interface hints become real text instead of CSS-generated content.
@@ -560,10 +560,8 @@ HIGHLIGHT_ASSET = re.compile(
     r'id="quarto-text-highlighting-styles">\n?')
 
 
-def drop_unused_highlighting(text):
-    """Remove the syntax-highlighting stylesheet from a page with no highlighted code block."""
-    if 'class="sourceCode' in text:
-        return text
+def drop_quarto_highlighting(text):
+    """Remove Quarto's syntax-highlighting stylesheet: styles.css colours code, in both themes."""
     return HIGHLIGHT_ASSET.sub("", text)
 
 
@@ -656,7 +654,7 @@ def drop_unused_tooltip_pages():
     """Drop the tooltip, tabset, highlighting, annotation, link-restore and copy code a page does not use."""
     for page in DOCS.rglob("*.html"):
         text = page.read_text(encoding="utf-8")
-        fixed = drop_unused_highlighting(drop_unused_tabs(drop_unused_tooltips(text)))
+        fixed = drop_quarto_highlighting(drop_unused_tabs(drop_unused_tooltips(text)))
         fixed = drop_unused_copy(drop_inert_link_restore(drop_unused_annotations(fixed)))
         fixed = clean_quarto_whitespace(fixed)
         if fixed != text:

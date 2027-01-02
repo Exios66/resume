@@ -1304,6 +1304,49 @@ def test_code_font_loads_only_where_code_is_shown(site):
         page.close()
 
 
+@pytest.mark.parametrize("scheme, chosen", [("light", None), ("dark", None), ("light", "dark"), ("dark", "light")])
+def test_code_blocks_are_coloured_in_the_theme_shown(site, scheme, chosen):
+    """Commands, flags, strings, operators and comments each take their own AAA colour from the theme on screen,
+    whether the system or the reader's own choice set it, and all of them in the one code font."""
+    browser, base = site
+    context = browser.new_context(color_scheme=scheme, viewport={"width": 1280, "height": 900})
+    try:
+        if chosen:
+            context.add_init_script(f"localStorage.setItem('theme', '{chosen}')")
+        page = context.new_page()
+        for path in ("projects/mailroom-ml/report.html", "projects/mailroom-corpus-eda/report.html"):
+            page.goto(base + path)
+            page.evaluate("document.fonts.ready")
+            seen = page.evaluate("""() => {
+              const rgb = c => c.match(/[\\d.]+/g).slice(0, 3).map(Number);
+              const lum = c => rgb(c).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+                .reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+              const out = { colours: {}, low: [], fonts: new Set(), styles: new Set(), dark: 0 };
+              for (const box of document.querySelectorAll('div.sourceCode')) {
+                const ground = lum(getComputedStyle(box).backgroundColor);
+                out.dark = ground < .2;
+                for (const span of box.querySelectorAll('code span[class]')) {
+                  const s = getComputedStyle(span), ink = lum(s.color);
+                  (out.colours[span.className] ??= new Set()).add(s.color);
+                  out.fonts.add(s.fontFamily.split(',')[0].replaceAll('"', '')); out.styles.add(s.fontStyle + ' ' + s.fontWeight);
+                  const ratio = (Math.max(ink, ground) + .05) / (Math.min(ink, ground) + .05);
+                  if (ratio < 7) out.low.push(span.className + ' ' + ratio.toFixed(2));
+                }
+              }
+              return { ...out, colours: Object.fromEntries(Object.entries(out.colours).map(([k, v]) => [k, [...v]])),
+                       fonts: [...out.fonts], styles: [...out.styles] };
+            }""")
+            assert seen["dark"] is ((chosen or scheme) == "dark"), (path, seen)
+            assert seen["low"] == [], (path, seen["low"])
+            # The code font is cut at one weight and no italic, so anything else would be a smeared fake.
+            assert seen["fonts"] == ["JetBrains Mono"] and seen["styles"] == ["normal 400"], (path, seen)
+            assert all(len(c) == 1 for c in seen["colours"].values()), (path, seen)
+            kinds = ("ex", "at", "st", "dt") if "mailroom-ml" in path else ("ex", "at", "kw", "co")
+            assert len({seen["colours"][k][0] for k in kinds}) == len(kinds), (path, seen["colours"])
+    finally:
+        context.close()
+
+
 @pytest.mark.parametrize("width", [320, 375, 1280])
 def test_short_stat_values_keep_one_line(site, width):
     """A short headline number such as the RVL cost (≈$0.0004) never strands its qualifier on a line of its own."""
