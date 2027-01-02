@@ -1412,19 +1412,20 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
     if (room===7) {
       shading=shadeMakers(whole.subarray(0,mesh.length-4*surface),index,frames.garden);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,shadingIndex);
-      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,shading.index,gl.STATIC_DRAW);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,shading,gl.STATIC_DRAW);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,wingIndex);
     }
     // The koi pond's surface comes last and is drawn apart, over the fish.
     count=mesh.length/4-surface;
     parts=sorted.ends.map((end,k) => {
-      const start=k ? sorted.ends[k-1] : 0;
-      return { start, count:end-start, chunks:isGallery(room) ? roomChunks(sorted.mesh.subarray(4*start,4*end)) : null };
+      const start=k ? sorted.ends[k-1] : 0, run=(start,end) => ({ start, count:end-start, chunks:isGallery(room) ? roomChunks(sorted.mesh.subarray(4*start,4*end),room===7 ? 320 : 128) : null });
+      // The garden's first pass leaves out its small things and the floor: rest. They write their own depth when they are painted.
+      return room===7 ? { ...run(start,sorted.middles[k]), rest:run(sorted.middles[k],end) } : run(start,end);
     });
     if (!programs.has(room+"/0")) {
       begin(gl,written(room,0)[0],outlined);
       if (room===0 || room===4) begin(gl,written(room,0)[0],drawingOut(room));
-      parts.forEach((part,k) => { if (part.count || !k) begin(gl,...written(room,k)); });
+      parts.forEach((part,k) => { if (part.count || part.rest?.count || !k) begin(gl,...written(room,k)); });
     }
     loaded=room;
   }
@@ -1445,14 +1446,11 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
       gl.vertexAttribPointer(0,4,gl.SHORT,false,0,0);
     }
   }
-  // What goes into the map of shadows and into a view's first pass, which only writes depth. The garden leaves out what would not show in the
-  // map: in a view, those small things and the floor then write their own depth when they are painted.
-  // Given a view, it leaves out what stands beside that as well.
-  function castSpace(room, view) {
+  // What goes into the map of shadows. The garden leaves out what would not show in the map.
+  function castSpace(room) {
     if (!shading || room!==loaded) return drawSpace(room);
-    const some=(first,n)=>gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_INT,4*first);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,shadingIndex);
-    if (view) visibleRanges(shading.chunks,view.x,view.y,view.angle,view.zoom[0],some); else some(0,shading.index.length);
+    gl.drawElements(gl.TRIANGLES,shading.length,gl.UNSIGNED_INT,0);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,wingIndex);
   }
   const drawSpace = room => {
@@ -1480,14 +1478,18 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
     if (mail) gl.uniform4fv(outline.mail,mail);
     if (planes) gl.uniform4fv(outline.fleet,planes);
     gl.colorMask(false,false,false,false);
-    if (shading) castSpace(room,shot); else parts.forEach(submit);
+    parts.forEach(submit);
     gl.colorMask(true,true,true,true);
-    gl.depthMask(Boolean(shading));
+    gl.depthMask(false);
     gl.depthFunc(gl.LEQUAL);
     parts.forEach((part,k) => {
-      if (!part.count) return;
+      if (!part.count && !part.rest?.count) return;
       ready(k,shot);
       submit(part);
+      if (!part.rest) return;
+      gl.depthMask(true);
+      submit(part.rest);
+      gl.depthMask(false);
     });
     gl.depthFunc(gl.LESS);
     gl.depthMask(true);
@@ -1733,17 +1735,27 @@ export function partOf(material,room) {
 export function inParts(mesh,room) {
   const lists=[0,1,2].map(part => {
     const list=new Float32Array(mesh.length);
-    let n=0;
-    for (let i=0;i<mesh.length;i+=12) if (partOf(mesh[i+3],room)===part) { list.set(mesh.subarray(i,i+12),n); n+=12; }
-    return list.subarray(0,n);
+    let n=0, middle=0;
+    const take=wanted => { for (let i=0;i<mesh.length;i+=12) if (partOf(mesh[i+3],room)===part && wanted(i)) { list.set(mesh.subarray(i,i+12),n); n+=12; } };
+    // In the garden what hides much comes first in each.
+    if (room===7) { take(i => hides(mesh,i)); middle=n; take(i => !hides(mesh,i)); } else take(() => true);
+    return { list:list.subarray(0,n), middle };
   });
   let end=0;
-  return { mesh:joined(joined(lists[0],lists[1]),lists[2]), ends:lists.map(list => end+=list.length/4) };
+  const middles=[], ends=lists.map(({ list, middle }) => { middles.push(end+middle/4); return end+=list.length/4; });
+  return { mesh:joined(joined(lists[0].list,lists[1].list),lists[2].list), ends, middles };
+}
+// Whether the triangle that begins at i hides much of what is behind it, wherever somebody looks from: it stands over the floor and has ten
+// square centimetres or more.
+export function hides(mesh, i) {
+  if (Math.max(mesh[i+2],mesh[i+6],mesh[i+10])<20) return false;
+  const u=[4,5,6].map(k => mesh[i+k]-mesh[i+k-4]), v=[8,9,10].map(k => mesh[i+k]-mesh[i+k-8]);
+  return Math.hypot(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])>=2000;
 }
 // The triangles of a room that are worth a place in its map of shadows, seen from the light through frame (render-passes.js). What lies on
 // the floor shades nothing, and a triangle that is smaller than a point of the map, or a sliver of one, falls between them.
 export function shadeMakers(mesh, index, [sx,sy,,half]) {
-  const out=[], kept=[], point=2*half/1536*1000;
+  const out=[], point=2*half/1536*1000;
   for (let i=0;i<mesh.length;i+=12) {
     if (Math.max(mesh[i+2],mesh[i+6],mesh[i+10])<20) continue;
     const [a,b,c]=[i,i+4,i+8].map(k => [mesh[k]-sx*mesh[k+2],mesh[k+1]-sy*mesh[k+2]]);
@@ -1752,9 +1764,8 @@ export function shadeMakers(mesh, index, [sx,sy,,half]) {
     if (long<point || !(across>=point/4)) continue;
     const k=i/4;
     out.push(index[k],index[k+1],index[k+2]);
-    for (let q=i;q<i+12;q++) kept.push(mesh[q]);
   }
-  return { index:new Uint32Array(out), chunks:roomChunks(kept,1024) };
+  return new Uint32Array(out);
 }
 // Share the corners of a triangle list. index keeps the list's order, so a run of its corners is the
 // same run of the index. A corner is four floats: millimetres, then its material.
