@@ -483,11 +483,11 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 .rotunda.observing :is(.gallery-top,.gallery-base):is(.by-foot *, :not(:has(:focus-visible))) { opacity: 0; }
 .rotunda.observing :is(.gallery-top,.gallery-base):is(.by-foot *, :not(:has(:focus-visible))) :is(button,a,select) { pointer-events: none; }
 /* The living rooms keep the view open: a low shade that is deep where the words begin, clearer glass, no second
-   museum title, a compact placard and a smaller map. Words over a pale floor need the shade to keep 7:1. */
+   museum title, a compact placard and a smaller map. Eight tenths of shade keep the words at 7:1 even over white. */
 .rotunda.living {
-  --glass: #0a1425b8;
+  --glass: #0a142599;
   .gallery-top { background: linear-gradient(#0308176b, transparent); padding-bottom: 24px; }
-  .gallery-base { --words: 42px; background: linear-gradient(transparent, #050a1859 calc(var(--words)*.5), #050a18d4 var(--words), #050a18e0); padding-top: 44px; }
+  .gallery-base { --words: 42px; background: linear-gradient(transparent, #050a1859 calc(var(--words)*.5), #050a18cc var(--words)); padding-top: 44px; }
   .museum-name { visibility: hidden; }
   .placard strong { font-size: clamp(22px,2.3vw,32px); margin: 2px 0; }
   .caption { font-size: 14px; }
@@ -496,7 +496,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 .rotunda:is(.outside,[data-space="14"]) .gallery-base { background: linear-gradient(transparent, #050a18e8 24px, #050a18f2); }
 @media (max-width: 600px) {
   .rotunda.living .gallery-top { padding-bottom: 12px; }
-  .rotunda.living .gallery-base { --words: 28px; padding-block: 30px max(14px,env(safe-area-inset-bottom)); gap: 10px; }
+  .rotunda.living .gallery-base { --words: 22px; padding-block: 24px max(14px,env(safe-area-inset-bottom)); gap: 10px; }
 }
 /* The reading panel: a page from the catalogue, laid beside the exhibit. It keeps the site's own paper and ink. */
 .reader {
