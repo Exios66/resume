@@ -1,4 +1,4 @@
-import{compile as z}from"./render-passes.js?v=d4b26d98ef";const{sin:c,cos:T}=Math,w=`#version 300 es
+import{compile as z}from"./render-passes.js?v=fdd048c478";const{sin:c,cos:T}=Math,w=`#version 300 es
 uniform vec4 eye;
 uniform float stature, lift;
 uniform vec2 scale;
