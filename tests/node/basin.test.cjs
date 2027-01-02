@@ -37,11 +37,13 @@ test("the picture the pools mirror holds every tree whole and the front of the b
   assert.equal(framed.length,trees.length);
   assert.ok(trees.length <= sheet.across*2 && sheet.across*sheet.tile[0] <= sheet.wide && 2*sheet.tile[1] <= sheet.high/2, "the tiles do not fit");
   const cut = new Map();
-  for (const { of, at, up, tall, wide } of grown()) if (of >= 0 && trees[of]) {
-    const [x,y,half,high] = framed[of], tip = at.map((v,k) => v+up[k]*tall), out = max(hypot(at[0]-x,at[1]-y),hypot(tip[0]-x,tip[1]-y)), top = max(at[2],tip[2]);
+  let held = 0;
+  for (const { of:tree, at, up, tall } of grown()) if (tree) {
+    const of = trees.indexOf(tree), [x,y,half,high] = framed[of], tip = at.map((v,k) => v+up[k]*tall), out = max(hypot(at[0]-x,at[1]-y),hypot(tip[0]-x,tip[1]-y)), top = max(at[2],tip[2]);
     if (out > half || top > high) cut.set(of,max(cut.get(of) ?? 0,out-half,top-high));
-    assert.ok(wide > 0);
+    held++;
   }
+  assert.ok(held > 9000, held+" leaves looked at");
   assert.deepEqual([...cut].filter(([,by]) => by > .12),[], "trees that are cut off");
   const seen = (x, y, z) => { const q = [x-sheet.eye[0],y-sheet.eye[1],z-sheet.eye[2]]; return [q[0]*sheet.scale[0]/q[1],q[2]*sheet.scale[1]/q[1]+lowered]; };
   for (const [x,y] of columns) for (const z of [2.1,10.7,12.7]) { const [u,v] = seen(x,y,z); assert.ok(abs(u) < 1 && abs(v) < 1, "a column is out of the picture: "+[u,v]); }

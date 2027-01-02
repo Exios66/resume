@@ -9,7 +9,7 @@ import { pathSheet } from "./inlays.js";
 import { entrance } from "./bays.js";
 import { lustreMesh, plainFrom, lustreSources, candles } from "./lustre.js";
 import { pool, sheet, lowered, southernmost } from "./basin.js";
-import { runs } from "./afar.js";
+import { runs, before as standing } from "./afar.js";
 import { clipped, leafSources, leafMesh, layered, leafUnit, reliefUnit } from "./leafage.js";
 const { max, min, exp } = Math;
 
@@ -384,7 +384,9 @@ export const facadePass = ({ light, hall, leaves, sky }) => gl => {
   const foliage = gl.createVertexArray();
   gl.bindVertexArray(foliage);
   buffer(leafed.data);
-  for (let k=0;k<4;k++) { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k,4,gl.FLOAT,false,64,16*k); gl.vertexAttribDivisor(k,1); }
+  const planting = gl.getParameter(gl.ARRAY_BUFFER_BINDING), from_ = first => { for (let k=0;k<4;k++) gl.vertexAttribPointer(k,4,gl.FLOAT,false,64,64*first+16*k); };
+  for (let k=0;k<4;k++) { gl.enableVertexAttribArray(k); gl.vertexAttribDivisor(k,1); }
+  from_(0);
   const { lustre } = plan, halos = [...plan.halos(),...plan.fires.map(([x,y,z]) => [x,y,z,.62,1,1,-1]),...candles().map(([x,y,z]) => [lustre.x+lustre.size*x,lustre.y+lustre.size*y,lustre.top+lustre.size*z,.38,1,.74,.42])];
   gl.bindVertexArray(lights);
   buffer(new Float32Array(halos.flat()));
@@ -413,10 +415,18 @@ export const facadePass = ({ light, hall, leaves, sky }) => gl => {
     common(leafy,shot);
     const many = !framing && gl.getParameter(gl.SAMPLES) > 1;
     for (const [name,unit] of [["daylight",lightUnit],["foliage",leafUnit],["shapes",reliefUnit]]) gl.uniform1i(leafy[name],unit);
-    gl.uniform1i(leafy.half_,rows); gl.uniform1i(leafy.first,model.count); gl.uniform1f(leafy.framing,framing); gl.uniform1f(leafy.many,many ? 1 : 0);
+    gl.uniform1i(leafy.half_,rows); gl.uniform1f(leafy.framing,framing); gl.uniform1f(leafy.many,many ? 1 : 0);
     gl.bindVertexArray(foliage);
     if (many) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
-    gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,leafed.count);
+    // The trees before the visitor, and then the hedges. The portraits take them all.
+    const held = gl.getParameter(gl.ARRAY_BUFFER_BINDING), last_ = leafed.rows.at(-1).to, [x,y,s,c] = shot.camera;
+    gl.bindBuffer(gl.ARRAY_BUFFER,planting);
+    for (const [from,to] of framing ? [[0,last_]] : [standing(leafed.rows,x,y,s,c),[last_,leafed.count]]) {
+      if (to<=from) continue;
+      from_(from); gl.uniform1i(leafy.first,model.count+from);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,to-from);
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER,held);
     gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   }
   // What the pools mirror, taken once: the building from the middle of the court, and above it a portrait of every tree.
@@ -460,8 +470,9 @@ export const facadePass = ({ light, hall, leaves, sky }) => gl => {
       gl.bindFramebuffer(gl.FRAMEBUFFER,target);
       gl.viewport(0,0,shot.w,shot.h);
       gl.clear(gl.DEPTH_BUFFER_BIT);
-      masonry(shot,() => true);
+      // The trees first: what they hide of the building is then not worked out at all.
       planted(shot);
+      masonry(shot,() => true);
       common(jewel,shot);
       gl.bindVertexArray(jewels);
       if (plainFrom(shot.camera[0],shot.camera[1])) gl.drawArrays(gl.TRIANGLES,cut_.length/7,plain.length/7); else gl.drawArrays(gl.TRIANGLES,0,cut_.length/7);

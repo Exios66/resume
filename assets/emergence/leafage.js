@@ -1,5 +1,6 @@
 // Draws what grows in the museum's court (grove.js): a card for every spray and twig, with the picture of one modelled in Blender
 // (foliage.webp and foliage-relief.webp, from scripts/build/make-foliage.py). Also the clipped faces of the hedges and the lawn.
+import { rowsOf } from "./afar.js";
 import { grown, trees, spans } from "./grove.js";
 import { framed, sheet } from "./basin.js";
 
@@ -119,7 +120,7 @@ void main() {
 export function leafMesh() {
   const leaves = grown(), data = new Float32Array(16*leaves.length);
   leaves.forEach(({ of, at, up, out, tall, wide, piece, hue, sway },k) => data.set([...at,tall,...up,wide/2,...out,hue,k%2,piece,sway,of ? trees.indexOf(of) : 99],16*k));
-  return { data, count:leaves.length };
+  return { data, count:leaves.length, rows:rowsOf(leaves) };
 }
 // A strip of square pictures, one below the other, as the layers of one texture.
 export async function layered(unit, source) {

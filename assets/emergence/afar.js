@@ -28,3 +28,22 @@ export function runs(model, part = () => 0) {
   const body = split(facing(model,index)).map(add).filter(Boolean), set = pieces.map(({ x, y, fine, few }) => ({ x, y, fine:split(fine).map(add).filter(Boolean), few:split(few).map(add).filter(Boolean) }));
   return { index:Uint32Array.from(all), near:(x, y) => [...body,...set.flatMap(piece => hypot(x-piece.x,y-piece.y) < near_ ? piece.fine : piece.few)] };
 }
+
+// The trees one after another as their leaves stand in the list, from the south to the north: where each begins and ends, and how far
+// its leaves reach.
+export function rowsOf(leaves) {
+  const rows = [];
+  leaves.forEach(({ of, at, up, tall, wide },i) => {
+    if (!of) return;
+    if (rows.at(-1)?.of!==of) rows.push({ of, x:of.x, y:of.y, from:i, to:i, r:0 });
+    const row = rows.at(-1);
+    row.to = i+1;
+    for (const t of [0,tall]) row.r = Math.max(row.r,hypot(at[0]+up[0]*t-of.x,at[1]+up[1]*t-of.y)+wide);
+  });
+  return rows;
+}
+// The leaves of the trees before somebody at x, y who looks the way s, c: from which to which. Trees wholly behind are left out.
+export function before(rows, x, y, s, c) {
+  const seen = rows.filter(row => (row.x-x)*s+(row.y-y)*c > -row.r);
+  return seen.length ? [seen[0].from,seen.at(-1).to] : [0,0];
+}

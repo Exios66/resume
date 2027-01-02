@@ -124,7 +124,12 @@ function undergrowth(list) {
 // Everything that has leaves, tree by tree.
 export function grown() {
   const list = [];
-  for (const tree of trees) (tree.kind==="cypress" ? leavesOfCypress : leavesOfOak)(list,tree);
+  for (const tree of trees.slice().sort((a,b) => a.y-b.y)) {
+    // Those on the side of the court come first, for they hide the rest.
+    const own = [], before = ({ at }) => (tree.x < 0 ? -1 : 1)*(at[0]-tree.x);
+    (tree.kind==="cypress" ? leavesOfCypress : leavesOfOak)(own,tree);
+    list.push(...own.sort((a,b) => before(a)-before(b)));
+  }
   undergrowth(list);
   return list;
 }

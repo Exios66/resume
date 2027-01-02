@@ -62,3 +62,19 @@ test("light thins on its way through a crown and passes beside it untouched", as
   const through = passed([tree.x-4,tree.y,z],[1,0,0],8), edge = passed([tree.x-4,tree.y+tree.broad*.8,z],[1,0,0],8), past = passed([tree.x-4,tree.y+2.2,z],[1,0,0],8);
   assert.ok(through < .1 && edge > through && past === 1, [through,edge,past].join(" "));
 });
+
+test("a tree is left out of the drawing only where the whole of it is behind the visitor", async () => {
+  const { trees, grown } = await load("grove"), { rowsOf, before } = await load("afar"), leaves = grown(), rows = rowsOf(leaves);
+  assert.equal(rows.length,trees.length);
+  assert.ok(rows.every((row,i) => !i || row.from===rows[i-1].to && row.y >= rows[i-1].y),"the trees do not follow one another");
+  let fewest = 1/0;
+  for (const [x,y] of [[0,-36],[9,-30],[0,-20],[-3,-8],[0,4],[4,8]]) for (let turn=0;turn<16;turn++) {
+    const a = turn*PI/8, [from,to] = before(rows,x,y,Math.sin(a),Math.cos(a));
+    fewest = min(fewest,to-from);
+    leaves.forEach(({ of, at, up, tall, wide },i) => {
+      if (!of || i >= from && i < to) return;
+      for (const t of [0,1]) assert.ok((at[0]+up[0]*tall*t-x)*Math.sin(a)+(at[1]+up[1]*tall*t-y)*Math.cos(a) < 0,"a leaf of the tree at "+[of.x,of.y]+" is missing from "+[x,y,a]);
+    });
+  }
+  assert.equal(fewest,0);
+});

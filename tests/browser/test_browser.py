@@ -11268,18 +11268,38 @@ def test_the_tide_hall_s_water_mirrors_its_aurora(site):
     assert gain[1] > .2 and gain[1] > gain[0] and gain[1] > gain[2], water
 
 
-def test_the_pools_outside_mirror_the_lit_building(site):
-    """The same water at the same moment, with the picture of what stands round it and with that picture wiped. What the
-    water then loses is the building's warm light, and nothing beside the water changes. A second later its waves have moved."""
-    browser, base = site
-    seen = _sky(browser, base, """
+_COURT = """
       document.body.innerHTML = '<div class="rotunda"><select class="quality"><option value="auto"></select><canvas style="display:block;width:640px;height:400px"></canvas></div>';
       const { renderer } = await import(at('walk.js')), { forecourt } = await import(at('forecourt.js')), { mirroredUnit } = await import(at('facade.js'));
       const canvas = document.querySelector('canvas'), clear = Object.assign(document.createElement('canvas'), { width: 1, height: 1 });
       const draw = await renderer(canvas, Array(6).fill(clear), () => [], new AbortController().signal), gl = canvas.getContext('webgl2');
       await forecourt(draw, { go() {}, ride() {}, time: () => 1, still: () => true, here: () => true, sing() {}, paint() {} });
-      // Before the south end of the left pool, looking along it at the steps.
-      const shot = time => { draw(-7, -27.6, .05, 14, time, false, 0, false, .1); const w = canvas.width, h = canvas.height, all = new Uint8Array(4*w*h); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, all); return { w, h, all }; };
+      // Unless told otherwise, before the south end of the left pool, looking along it at the steps.
+      const shot = (time, x = -7, y = -27.6, heading = .05) => { draw(x, y, heading, 14, time, false, 0, false, .1); const w = canvas.width, h = canvas.height, all = new Uint8Array(4*w*h); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, all); return { w, h, all }; };
+"""
+
+
+def test_the_trees_outside_stand_whichever_way_a_visitor_looks(site):
+    """Trees behind the visitor are not drawn. Those on both sides are, looking up to the museum and back down the court."""
+    browser, base = site
+    seen = _sky(browser, base, _COURT + """
+      const out = {};
+      for (const [name, x, y, heading] of [['towards', 0, -34, 0], ['back', 0, 3, Math.PI], ['left', 0, -16, -Math.PI/2], ['right', 0, -16, Math.PI/2]]) {
+        const { w, h, all } = shot(1, x, y, heading), green = [0, 0];
+        for (let r = Math.floor(h*.42); r < h; r++) for (let c = 0; c < w; c++) { const i = 4*(r*w+c); if (all[i+1] > 24 && all[i+1] > 1.15*all[i] && all[i+1] > 1.25*all[i+2]) green[c < w/2 ? 0 : 1]++; }
+        out[name] = green.map(n => 100*n/(w*h));
+      }
+      return { error: gl.getError(), out };
+    """)
+    assert seen["error"] == 0, seen
+    assert all(min(sides) > .4 for sides in seen["out"].values()), f"leaves, in percent of the picture, left and right: {seen}"
+
+
+def test_the_pools_outside_mirror_the_lit_building(site):
+    """The same water at the same moment, with the picture of what stands round it and with that picture wiped. What the
+    water then loses is the building's warm light, and nothing beside the water changes. A second later its waves have moved."""
+    browser, base = site
+    seen = _sky(browser, base, _COURT + """
       shot(1);
       const first = shot(1), later = shot(2);
       gl.activeTexture(gl.TEXTURE0+mirroredUnit);
