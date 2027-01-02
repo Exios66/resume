@@ -10,7 +10,7 @@ const golden = PI*(3-sqrt(5)), dot = (a, b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2], un
 // The pictures from the top: three sprays of cherry, and three of maple. Of each, where its left and its right side lie from the middle of
 // the picture, and how high up it ends, so that little of a card is empty. A picture is 1 wide and high.
 export const pictures = { cherry:[0,1,2], maple:[3,4,5] };
-export const outlines = [[-.33,.30,.97],[-.41,.28,.93],[-.28,.45,.84],[-.33,.33,.94],[-.40,.33,.90],[-.30,.33,.99]];
+export const outlines = [[-.33,.30,.97],[-.41,.29,.935],[-.28,.445,.835],[-.32,.31,.92],[-.455,.24,.83],[-.27,.31,1]];
 // The way to the moon, as the room's shadows have it.
 const moonward = unit([frames.garden[0],frames.garden[1],1]);
 

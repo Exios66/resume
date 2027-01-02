@@ -6565,6 +6565,26 @@ def test_a_night_sky_that_does_not_load_says_so_and_comes_the_next_time(site):
         page.close()
 
 
+def test_the_garden_opens_with_bare_trees_when_their_blossom_does_not_come(site):
+    """The picture of the blossom is fetched with the room. The garden opens without it, and asks for it again at the next visit."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    came = []
+    page.on("requestfinished", lambda request: came.append(request.url.split("?")[0].split("/")[-1]))
+    try:
+        page.add_init_script(_SAVING)
+        page.route("**/firmament/blossom.webp*", lambda route: route.abort(), times=1)
+        dialog = _open_museum(page, base)
+        for turn in range(2):
+            dialog.locator(".garden").click()
+            expect(dialog).to_have_attribute("data-space", "7", timeout=ROOM_OPENS)
+            assert ("blossom.webp" in came) == (turn == 1)
+            dialog.locator(".walk").click()
+            expect(dialog).not_to_have_attribute("data-space", "7")
+    finally:
+        page.close()
+
+
 def test_the_figures_of_the_sky_stand_as_they_should_in_a_still_view(site):
     """Without motion a view is drawn once. Before the museum the figures had only begun to light up when a visitor looked up,
     and a room entered by somebody who had looked up in the last one still had its figures lit."""
@@ -9653,8 +9673,8 @@ def test_the_guided_hall_is_a_picture_of_the_live_one_without_a_seam(site):
 
 
 def test_garden_crowns_carry_clusters_and_their_shadows_sway(site):
-    """Blossom covers the crowns in small clusters instead of flat blocks, and the shadow map follows the
-    breeze: stopping only the shadows' clock changes the shade on the path."""
+    """The crowns are sprays of flowers with shade between them instead of flat blocks, and the shadow map follows the breeze:
+    stopping only the shadows' clock changes the shade on the path. Without the blossom the trees are bare."""
     browser, base = site
     seen = {}
     for sway in (True, False):
@@ -9665,18 +9685,24 @@ def test_garden_crowns_carry_clusters_and_their_shadows_sway(site):
                 page.route("**/assets/emergence/walk.js*", lambda route: route.fulfill(body=still, content_type="text/javascript"))
             page.goto(base + "404.html")
             seen[sway] = page.evaluate("""async () => {""" + LIVE_ROOM + """
+              // How much of the picture is the pink of cherry blossom.
+              const pink = () => { draw(0, -3, 20*Math.PI/180, 7, 2, false, 0, false); const { data } = read(canvas); let n = 0; for (let i = 0; i < data.length; i += 4) n += data[i] > 110 && data[i] > 1.12*data[i+1] && data[i+2] > 1.02*data[i+1]; return 4*n/data.length; };
+              const bare = pink();
+              await draw.orchard();
+              const grown = pink();
               draw(0, -3, 20*Math.PI/180, 7, 2, false, 0, false);
               const live = read(canvas), at = (x, y, c) => live.data[4*(Math.floor(y)*live.w+Math.floor(x))+c];
               let rough = 0, count = 0;
               for (let y = .04*live.h; y < .24*live.h; y++) for (let x = .52*live.w; x < .66*live.w; x++) for (let c = 0; c < 3; c++) rough += Math.abs(at(x, y, c)-at(x+1, y, c)), count++;
               const path = [];
               for (let y = .65*live.h; y < .95*live.h; y++) for (let x = .2*live.w; x < .5*live.w; x++) path.push(at(x, y, 0));
-              return { rough: rough/count, path };
+              return { rough: rough/count, path, bare, grown };
             }""")
         finally:
             page.close()
     moved = [abs(a - b) for a, b in zip(seen[True]["path"], seen[False]["path"])]
-    assert seen[True]["rough"] > 8, seen[True]["rough"]  # 10.3 with clusters, 6.4 with flat blocks
+    assert seen[True]["rough"] > 8, seen[True]["rough"]  # 6.4 with flat blocks
+    assert seen[True]["grown"] > seen[True]["bare"] + .04, (seen[True]["bare"], seen[True]["grown"])
     assert max(moved) > 20, max(moved)
 
 
@@ -11333,14 +11359,16 @@ def test_the_leaves_outside_give_off_no_light(site):
     assert seen["shining"] < .02 * seen["leaves"], f"leaves that shine: {seen}"
 
 
-def test_no_leaf_outside_is_cut_off_by_its_card(site):
+@pytest.mark.parametrize("plan,picture", [("grove", "foliage"), ("orchard", "blossom")])
+def test_no_leaf_is_cut_off_by_its_card(site, plan, picture):
     """Every spray is drawn on a four-sided card that leaves out what is empty of its picture, and nothing else."""
     browser, base = site
     lost = _sky(browser, base, """
-      const { outlines } = await import(at('grove.js')), sheet = await createImageBitmap(await (await fetch(at('firmament/foliage.webp'))).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+      const { outlines } = await import(at('PLAN.js')), sheet = await createImageBitmap(await (await fetch(at('firmament/PICTURE.webp'))).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
       const canvas = new OffscreenCanvas(sheet.width, sheet.height), paper = canvas.getContext('2d'), side = sheet.width;
       paper.drawImage(sheet, 0, 0);
-      return outlines.map(([a, b, c, d, top], k) => {
+      // The garden's cards are upright: their sides stand as far out at the foot as at the top.
+      return outlines.map(row => row.length === 3 ? [row[0], row[0], row[1], row[1], row[2]] : row).map(([a, b, c, d, top], k) => {
         const { data } = paper.getImageData(0, k*side, side, side);
         let leaf = 0, out = 0;
         for (let y = 0; y < side; y++) for (let x = 0; x < side; x++) {
@@ -11350,7 +11378,7 @@ def test_no_leaf_outside_is_cut_off_by_its_card(site):
         }
         return [leaf, out];
       });
-    """)
+    """.replace("PLAN", plan).replace("PICTURE", picture))
     assert len(lost) == 6 and all(leaf > 5000 and not out for leaf, out in lost), lost
 
 
