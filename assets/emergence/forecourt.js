@@ -4,6 +4,7 @@ import { court, door, entrancePath, entranceWay, groundAt, onDoors } from "./por
 import { facadePass } from "./facade.js";
 import { faces, plaqueLabel } from "./carving.js";
 import { entrance } from "./bays.js";
+import { layered, leafUnit, reliefUnit } from "./leafage.js";
 
 const here = name => new URL(name,import.meta.url);
 async function decoded(name, options) {
@@ -16,8 +17,9 @@ async function decoded(name, options) {
 export async function forecourt(draw, visitor) {
   // The hall's picture is asked for as the guided hall asks (panorama() in rotunda.js), without the version the build
   // writes after a whole name. At two addresses a browser would fetch it twice.
-  const [light, hall] = await Promise.all([decoded("firmament/entrance.png",{ colorSpaceConversion:"none", premultiplyAlpha:"none" }),decoded(["atrium","webp"].join("."),{ resizeWidth:2048, resizeHeight:1024, resizeQuality:"high" }),faces()]);
-  const front = draw.furnish(entrance,facadePass({ light, hall, sky:draw.sky }));
+  const raw = { colorSpaceConversion:"none", premultiplyAlpha:"none" }, leafy = async (name, unit) => layered(unit,await decoded(name,raw));
+  const [light, hall, tones, shapes] = await Promise.all([decoded("firmament/entrance.png",raw),decoded(["atrium","webp"].join("."),{ resizeWidth:2048, resizeHeight:1024, resizeQuality:"high" }),leafy("firmament/foliage.webp",leafUnit),leafy("firmament/foliage-relief.webp",reliefUnit),faces()]);
+  const front = draw.furnish(entrance,facadePass({ light, hall, leaves:[tones,shapes], sky:draw.sky }));
   // Whether the visitor is on the way in, and whether they have gone.
   let going = false, gone = false;
   const leave = () => { if (gone) return; gone = true; visitor.leave(); };
