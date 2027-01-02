@@ -306,7 +306,8 @@ test("a path keeps its shape when it is laid with fewer points", async () => {
 });
 test("the small plan shows the whole passage of every doorway, over the ground of the room's own plan", async () => {
   const { compass } = await load("compass"), { passageOf } = await load("threshold"), rooms = [0,1,2,3,4,5,6,7,8,9,11,12];
-  const fills = [], sheet = new Proxy({ fillRect(...at) { fills.push({ at, tone:this.fillStyle }); } },{ get:(own, k) => own[k] ?? (() => ({ width:10 })), set:(own, k, v) => { own[k] = v; return true; } });
+  let here;
+  const fills = [], sheet = new Proxy({ fillRect(...at) { fills.push({ at, tone:this.fillStyle }); }, translate(...at) { here = at; } },{ get:(own, k) => own[k] ?? (() => ({ width:10 })), set:(own, k, v) => { own[k] = v; return true; } });
   const element = () => ({ setAttribute() {}, append() {}, remove() {}, getClientRects:() => [], getContext:() => sheet, classList:{ add() {}, toggle() {} } }), was = globalThis.document;
   globalThis.document = { createElement:element };
   try {
@@ -318,6 +319,10 @@ test("the small plan shows the whole passage of every doorway, over the ground o
       assert.ok(k >= 0,"room "+room+" has no passage on its plan");
       const [x,y,w,h] = fills[k].at;
       assert.ok(x > 0 && y > 0 && x+w < 320 && y+h < 320,"room "+room+": off the paper");
+      // It lies due south of the visitor, who stands in the middle of the room and whose mark is drawn last, and as far off as it is.
+      const scale = w/(2*passage.half);
+      assert.ok(abs(x+w/2-here[0]) < .01,"room "+room+": not in line with the door");
+      assert.ok(abs(y+h/2-here[1]+scale*(passage.end+passage.mouth)/2) < .01,"room "+room+": not where the door is");
       for (const { at:[a,b,c,d] } of fills.slice(k+1)) assert.ok(a >= x+w-.01 || a+c <= x+.01 || b >= y+h-.01 || b+d <= y+2,"room "+room+": something lies over the passage");
     }
   } finally { globalThis.document = was; }
