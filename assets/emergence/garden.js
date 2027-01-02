@@ -1,6 +1,7 @@
 // The glass garden: its plan, its planting and the koi pond at the north end. The plan below is the
 // single source for where a visitor can stand (walk.js), what the chart draws and where the koi swim.
 import { flora } from "./flora.js";
+import { inPassage } from "./threshold.js";
 const { cos, sin, PI, abs, min, max, hypot, sqrt } = Math;
 const tau = PI*2, sides = [-1,1];
 
@@ -26,7 +27,7 @@ export function gardenChart() { return areas; }
 // The tea pavilion's two front posts stand on the terrace, and one stone of the cascade juts over the path.
 const posts = [[-1.95,20.7],[1.95,20.7],[4.9,19.1]];
 export function gardenPath(x,y) {
-  return areas.some(([u,v,w,d]) => abs(x-u)<w/2 && abs(y-v)<d/2) && posts.every(([u,v]) => hypot(x-u,y-v)>.4);
+  return inPassage(7,x,y) || areas.some(([u,v,w,d]) => abs(x-u)<w/2 && abs(y-v)<d/2) && posts.every(([u,v]) => hypot(x-u,y-v)>.4);
 }
 
 // The pond is a soft rectangle; field is 0 at its middle and 1 at the shore. pond.js

@@ -3,6 +3,7 @@
 // that is still doubtful goes to a person's desk. The wall holds one pigeonhole for each document of the
 // project's public dataset, in blocks as large as its five kinds are.
 import { sortingClock, hourHand, minuteHand } from "./clock.js";
+import { inPassage } from "./threshold.js";
 const { sin, cos, atan2, hypot, min, max, floor, sqrt, PI, abs } = Math;
 const tau = PI*2;
 
@@ -34,6 +35,7 @@ const bezier = (p,t) => { const s = 1-t; return [0,1,2].map(c => s*s*s*p[0][c]+3
 export const standing = { record:[-3.75,-1.55,1.05,.72] };
 // Where a visitor may walk: the hall and the round of the wall, but not through the desk, its chair, the tree or the cases.
 export function mailroomPath(x,y) {
+  if (inPassage(8,x,y)) return true;
   if (y <= -5.86 || hypot(x,y-cy) < 1.45 || abs(x-desk[0]) < 1.15 && abs(y-desk[1]) < .9 ||
     hypot(x-seat.x,y-seat.y) < .45) return false;
   if (Object.values(standing).some(([u,v,w,d]) => abs(x-u) < w && abs(y-v) < d)) return false;
@@ -46,7 +48,7 @@ export const onChair = (x, y) => hypot(x-seat.x,y-seat.y) < .34;
 export const onDesk = (x, y) => abs(x-desk[0]) < .72 && abs(y-desk[1]) < .42;
 // The way on foot from one place to another, round what stands between them: straight on if nothing does, and otherwise by
 // one or two of the corners that can be turned.
-const corners = [[0,-1],[-2.1,.2],[-1.6,3.4],[1.6,3.4],[1.35,-1.3],[4.3,-1.6],[4.2,1.2],[-2.2,-3],[-5.3,-1.6]];
+const corners = [[0,-1],[0,-5.9],[-2.1,.2],[-1.6,3.4],[1.6,3.4],[1.35,-1.3],[4.3,-1.6],[4.2,1.2],[-2.2,-3],[-5.3,-1.6]];
 export function mailroomWay(x, y, u, v) {
   const clear = ([a,b],[c,d]) => { for (let k=0;k<=40;k++) if (!mailroomPath(a+(c-a)*k/40,b+(d-b)*k/40)) return false; return true; };
   const long = stops => stops.reduce((sum,[a,b],i) => i ? sum+hypot(a-stops[i-1][0],b-stops[i-1][1]) : 0,0);

@@ -81,9 +81,9 @@ def test_the_score_counts_each_space_once_in_each_part():
 
 def test_every_room_of_the_built_museum_is_measured():
     spaces = call(f"x.spacesOf({json.dumps(str(ROOT / 'docs'))})")
-    assert [s["name"] for s in spaces[:2]] == ["guided", "hall"]
     rooms = call(f"import({json.dumps((ROOT / 'docs/assets/emergence/guestbook-rules.js').as_uri())}).then(rules => rules.ROOMS)")
-    assert [(s["name"], s["at"]) for s in spaces[2:] if s["name"] != "entrance"] == [(name, at) for at, name in enumerate(rooms)]
+    entrance = call(f"import({json.dumps((ROOT / 'docs/assets/emergence/bays.js').as_uri())}).then(bays => bays.entrance)")
+    assert [(s["name"], s["at"]) for s in spaces] == [("guided", None), ("hall", -1), *((name, at) for at, name in enumerate(rooms)), ("entrance", entrance)]
     assert rooms[-1] == "lower" and len(rooms) >= 14
     assert len({s["name"] for s in spaces}) == len(spaces)
 
@@ -106,8 +106,8 @@ def test_what_the_opening_fetched_and_got_wrong_is_counted_once():
 
 def test_the_helper_hands_its_arguments_to_the_museum_s_measure(tmp_path):
     for name in ("node", "npm"):
-        (tmp_path / name).write_text('#!/bin/sh\necho "' + name + ' $*"\n')
+        (tmp_path / name).write_text('#!/bin/sh\nprintf "%s" ' + name + '; printf " [%s]" "$@"; echo\n')
         (tmp_path / name).chmod(0o755)
     told = subprocess.run(["bash", "scripts/hillclimb/hc.sh", "museum", "--spaces", "hall,tide", "--json", "a b.json"], cwd=ROOT, capture_output=True, text=True,
                           env={**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}"}, check=True).stdout.splitlines()
-    assert told[-1].startswith("node ") and told[-1].endswith("museum.cjs --spaces hall,tide --json a b.json")
+    assert told[-1].startswith("node [") and told[-1].endswith("museum.cjs] [--spaces] [hall,tide] [--json] [a b.json]")

@@ -71,12 +71,15 @@ async function open(portraits) {
 }
 // Draws one view twice, the gallery upstairs with its own mesh fetched before: the first frame loads the room, and the second is counted.
 async function shoot([x, y, degrees, room, look]) {
-  const { standing } = await import("/assets/emergence/aquarium.js"), { lift } = await import("/assets/emergence/lift.js");
+  const { standing } = await import("/assets/emergence/aquarium.js"), { lift } = await import("/assets/emergence/lift.js"), { nightOver } = await import("/assets/emergence/firmament.js");
   // The gallery is a storey up.
   const eye = room === 10 ? standing+lift.up : standing;
   if (room === 10 && !window.raised) { window.draw.raise(await import("/assets/emergence/upper.js")); window.raised = true; }
   const canvas = document.querySelector("canvas"), gl = canvas.getContext("webgl2"), cost = window.cost, dot = new Uint8Array(4);
   const frame = () => { window.draw(x,y,degrees*Math.PI/180,room,1,false,0,false,look,eye); gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,dot); };
+  // A room that looks out on a night is photographed once its stars and horizon are there.
+  const night = nightOver(room);
+  if (night !== undefined) await window.draw.sky.prepare(night);
   frame();
   cost.draws = cost.corners = 0;
   const start = performance.now();

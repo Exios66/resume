@@ -14,7 +14,7 @@ import { helm, helmModel } from "./helm.js";
 import { lift, liftModel } from "./lift.js";
 import { entrance } from "./bays.js";
 import { doorway, landmark } from "./landmarks.js";
-import { built, threshold, apron, inPassage } from "./threshold.js";
+import { built, threshold, inPassage } from "./threshold.js";
 import { patterns } from "./patterns.js";
 import { parting, runsOf, tracePoint } from "./exhibits.js";
 import { hallwork } from "./hallwork.js";
@@ -40,11 +40,15 @@ export const spaces = [
 spaces[entrance] = ["Museum of Emergence", "Tonight’s sky stands over the forecourt. Go up the steps and in through the bronze doors."];
 // The way through each space that is more than one room deep, for its chart and for the museum's computers.
 export const routes = {
+  0:"A walk of blue stone leads between two rows of piers to the twin orbits. The floor at the door shows two paths of the same weather: they start almost together, and then part.",
+  1:"The flight deck runs out to the globe, with aircraft on both sides. The floor at the door is a flat map with its airports in bronze: the shortest ways between them are curves on it.",
+  2:"A stream of a path runs between the trees to the nerve cell. The floor at the door shows a tree whose branches thin out by the rule that nerve cells keep.",
   3:"A pier runs out to the boat. The computer at its end, on the left, is the museum's guide and runs the Wave Laboratory. The floor at the door shows a group of waves: each crest runs through it at twice its speed.",
-  5:"A walk of tiles leads to the ant's highway between two walls of blocks. The computer beside the door, on the right as you come in, is the museum's guide and runs Langton’s ant.",
+  4:"The way leads through a ring of columns to the spiral. The floor at the door shows the same spiral from above: it winds outward, and in brass it is thrown up and folded back.",
+  5:"A floor of ivory and night-blue marble leads to the ant's highway between two walls of blocks. Its squares are the kind of grid the ant walks on. The computer beside the door, on the right as you come in, is the museum's guide and runs Langton’s ant.",
   6:"A glass tunnel leads north through the tank, under a dome half way, to the gallery of jellies. A second gallery returns along the east side. Identify names what is in view.",
-  7:"Three paths lead north past the lily pools. A bridge crosses the koi pond to the terrace and the tea pavilion, and wisteria tunnels run along both sides.",
-  8:"The sorting tree stands in the middle, before a round wall of pigeonholes. The desk is on its right. Sit there to decide the papers the mailroom was not sure of. The mailroom's own terminal, with the museum's guide in it, runs on the desk.",
+  7:"Three paths lead north past the lily pools. A bridge crosses the koi pond to the terrace and the tea pavilion, and wisteria tunnels run along both sides. The floor at the door is laid like a sunflower: each seed is turned on from the last by the same angle.",
+  8:"The sorting tree stands in the middle, before a round wall of pigeonholes. The desk is on its right. Sit there to decide the papers the mailroom was not sure of. The mailroom's own terminal, with the museum's guide in it, runs on the desk. The floor at the door shows three questions, and the way one letter takes through them to its box.",
   9:"A long pool lies ahead, with a walk all round it. Sit on its near edge over the steps, or on a bench in an alcove. The old computer stands to the left. It keeps the hour, and a guide to the museum.",
   10:"The gallery runs all the way round above the hall. The lift is at the northeast, the door to the planetarium at the east, and the door to the hall of mirrors at the west.",
   11:"The console stands before the star projector in the middle. Benches along the wall look up at the dome. The door behind leads back to the gallery.",
@@ -107,7 +111,7 @@ function merged(mask, cols, rows, draw) {
 }
 
 // Everything rooms are made from. Each piece adds its triangles to data.
-function workshop() {
+export function workshop() {
   let seed = 59;
   const random = () => (seed = (seed*16807)%2147483647)/2147483647;
   const data = [];
@@ -350,7 +354,7 @@ function flightDeck(kit) {
   // An airport at night all round (airport.js). The terrace keeps a runway of its own for the exhibit's aircraft.
   airfield(kit);
   for(let i=-6;i<7;i++) {
-    box(0,i,.015,.09,.59,.016,1);
+    if(i>-4) box(0,i,.015,.09,.59,.016,1);
     for(const s of sides) box(s*3.8,i,.05,.12,.12,.1,(i%2?4:5)+(i+7)/14);
   }
   terraceEdge(kit);
@@ -503,11 +507,9 @@ function pier(kit) {
     quad(wave(x,y),wave(u,y),wave(u,y+.25),wave(x,y+.25),11);
   }
   for (const s of sides) { swell(kit,s); pierSide(kit,s); }
-  // The seams between its lengths of board. Beside the apron at the door only their ends show.
+  // The seams between its lengths of board.
   for(let i=-26;i<=20;i++) {
-    const y=i*.25, wide=1.775-apron.half-.03;
-    if (y>apron.to) box(0,y,.008,3.55,.018,.01,2);
-    else for (const s of sides) box(s*(1.775-wide/2),y,.008,wide,.018,.01,2);
+    box(0,i*.25,.008,3.55,.018,.01,2);
   }
   // A beam closes the end, on two piles.
   box(0,5.15,-.04,3.58,.12,.14,12);
@@ -634,8 +636,6 @@ function lattice(kit) {
     box(s*(2.85+j*.62),i*.6-7,height,.54,.54,.024,random()<.25?5:0);
     if((j+i)%3===0) box(s*(2.55+j*.62),i*.6-7,height-.16,.025,.28,.096,4);
   }
-  for(let i=-6;i<=6;i++) for(let j=-15;j<15;j++)
-    box(i*.38,j*.38,.01,.364,.364,.02,(i+j)%2?2:1);
   kit.placed(anthillModel,anthill.x,anthill.y,0,anthill.turn);
 }
 
@@ -661,7 +661,7 @@ export function interior(id, portrait, kelp = []) {
   if ([0,2,4].includes(id)) traces(kit,id,portrait);
   builders[id](kit,kelp);
   panel(id,kit);
-  if (built.has(id)) threshold({ name:spaces[id][0], pattern:patterns[id] },kit);
+  if (built.has(id)) threshold({ room:id, name:spaces[id][0], pattern:patterns[id] },kit);
   else doorway(id,kit);
   landmark(id,kit);
   // The sky encloses everything a visitor can see; the garden and the airfield are longer than the other wings, and the

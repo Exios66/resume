@@ -111,6 +111,15 @@ class LedgerSession(unittest.TestCase):
         self.out(ledger.cmd_segment, "neither", "--metric", "excellence_gaps", "--gate", "polish_defects=0")
         self.assertFalse(uses())
 
+    def test_the_commands_the_benchmark_calls_are_reached_by_name(self):
+        self.out(ledger.main, ["segment", "scored", "--metric", "museum_gaps", "--gate", "polish_defects=0"])
+        for prefix, code in (("museum_", 0), ("polish_", 0), ("lower_", 1)):
+            with self.assertRaises(SystemExit) as done:
+                ledger.main(["uses", prefix])
+            self.assertEqual(done.exception.code, code, prefix)
+        self.assertEqual(self.out(ledger.main, ["next"]).strip(), "0")
+        self.assertEqual(self.out(ledger.main, ["best"]).strip(), "none")
+
     def test_segment_option_and_status_use_the_segment_metric(self):
         with self.assertRaises(SystemExit) as bad:
             self.out(ledger.cmd_segment, "experience", "--primary", "experience_gaps")
