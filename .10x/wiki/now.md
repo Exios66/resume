@@ -32,13 +32,11 @@ match, eight pages open there at 375 and 1280 px without an error, and the museu
 the live site match, and there Chromium, Firefox and WebKit show each photo, open it whole and put it back. Release `v3.0.1` is the site
 without photographs. Minutes after the merge the Render copy gave scripts, fonts and some WebP pictures the cache time in `render.yaml`,
 but AVIF, JPEG, PNG and SVG ones ten minutes instead of an hour. The cause is not known.
-
 #293 (the project write-ups say each point once) merged on 31 December as `5f18a128`; its 29 files on the live site match. Only CodeAnt reviewed it.
 
 #299 (the museum's project rooms and its lower level) merged on 1 January as `8d98f8a6`, after #294, #297 and #298. All 53 of its files on the live
 site match. Its full browser run passed (754 tests, Chromium for the 3D rooms). What it added and how it is built: [The lower level and the
 project rooms](areas/lower-level.md).
-
 #305 (a score for the opened museum, `hc.sh museum`) merged on 1 January as `261ec360`. It changes tools only, not the site.
 
 #304 (the hall's stonework), #309 (diagrams without the role HTML forbids) and #303 (night skies and the entrance, room 14) merged on
@@ -53,6 +51,9 @@ match.
 #306 (the entrance built from the shared register of materials, with a Penrose floor, pierced bronze doors and a plaque) merged on 2 January as
 `fe61e64e`. The full gate passed on its head (1,689 tests and the four seeded museum runs), and all 26 of its changed files on the live site match. Its
 tests no longer hang on the machine's speed in two places: the sound test loads the pool's recordings first, and the way in first moves the mouse.
+#308 (eight rooms' doorways, with the Lattice's one floor of tiles) merged on 2 January as `c6c5a0d0`, after the full gate on its head; its 57 files on
+the live site match. Review found that the Lattice's floor had lost its reflections: a missing number reached a shader as NaN, which raises no error.
+`test_museum_displays_every_space` now looks for that in every space.
 
 ## Numbers on main
 
@@ -70,8 +71,7 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| #308 | Eight rooms' doorways; its base on GitHub is still #306's branch and has to become `main` | the doorways session; full gate running on its next head |
-| #310 | Lower level, path and hall in the museum's stone, on top of #308 | the same session; no full gate yet |
+| #310 | Lower level, path and hall in the museum's stone; base is `main` now | the doorways session; full gate running |
 | #300 | Room addresses, pictures without 3D, a calmer bar | source conflicts with `main`; needs the lower level (13) and the entrance (14) in Places, the addresses and the pictures, and its stills baked again |
 | #301 | Browser evidence tools | standard setup and doctor pass, and since #309 the audit finds nothing with its axe 4.14.1. Playwright 1.66.1 still fails two browser tests, see below |
 | #234 | The Mandalay Bay pages rewritten for the rebuilt game | conflicts with `main`; waits for the game's version 2.0 |

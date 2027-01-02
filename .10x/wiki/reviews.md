@@ -2,7 +2,7 @@
 title: Reviews
 summary: One line per evidence folder on the evidence branch, what it proves, and how to open it.
 tags: [evidence, history]
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # Reviews
@@ -13,6 +13,9 @@ Add a line here when you publish a new folder.
 
 | Folder | Date | PR | What it proves |
 | --- | --- | --- | --- |
+| `museum-doorways` | 01-02 | #308 | the eight rooms' doorways at 375 and 1280 px, the Lattice's floor of tiles, and its reflections before and after |
+| `museum-entrance-materials` | 01-01 | #306 | the entrance in the shared materials |
+| `museum-doorway-tide` | 01-01 | #307 | the Tide hall's doorway; `museum-doorway-tide-night` shows it under the night sky |
 | `museum-lower-level` | 01-01 | #299 | the lower level and its four sites, the hall's toolbar, and the panels in the project rooms, at 375 and 1280 px |
 | `gallery-299` | 01-01 | #299 | the Labels reader, the plaques and the pier before and after |
 | `museum-project-rooms` | 12-31 | #299 | the sorting hall, the review desk and both new computers, at 375 and 1280 px |
