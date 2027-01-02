@@ -1,4 +1,4 @@
-import{cases as s}from"./cases.js?v=845240b6ef";import{kinds as w,tints as O}from"./mailroom.js?v=d925723188";const t=(o,x,...u)=>{const m=Object.assign(document.createElement(o),x);return m.append(...u),m},I=["a contract","correspondence","a merger agreement","an insurance claim","a corporate record"],B=`
+import{cases as s}from"./cases.js?v=845240b6ef";import{kinds as w,tints as O}from"./mailroom.js?v=955b6afaeb";const t=(o,x,...u)=>{const m=Object.assign(document.createElement(o),x);return m.append(...u),m},I=["a contract","correspondence","a merger agreement","an insurance claim","a corporate record"],B=`
 .review {
   --ink: #2a2433; --soft: #5b5160; --rule: #cdb78f; --teal: #0f5c64; --red: #a8261c;
   box-sizing: border-box; width: min(980px,calc(100vw - 40px)); max-width: none; max-height: calc(100dvh - 40px); margin: auto; padding: 0;
