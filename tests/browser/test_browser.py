@@ -9213,6 +9213,36 @@ def test_the_hall_medallion_is_drawn_without_lines(site):
         page.close()
 
 
+def test_the_hall_s_piers_are_built_of_blocks_of_stone(site):
+    """A pier of the hall, seen from three metres before it. Its shaft is laid up of drums of the entrance's travertine:
+    a fine dark joint runs across it where one lies on the next, and above and below the joint the stone is whole."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 640, "height": 400}, device_scale_factor=2)
+    try:
+        page.goto(base + "404.html")
+        seen = page.evaluate("""async () => {
+          document.body.innerHTML = '<div class="rotunda"><select class="quality"><option value="auto"></select><canvas style="display:block;width:640px;height:400px"></canvas></div>';
+          const { renderer } = await import(new URL('assets/emergence/walk.js', document.baseURI));
+          const canvas = document.querySelector('canvas'), clear = Object.assign(document.createElement('canvas'), { width: 1, height: 1 });
+          const draw = await renderer(canvas, Array(6).fill(clear), () => [], new AbortController().signal);
+          draw(3, 0, Math.PI/2, -1, 1, false, 0, false, 0);
+          const gl = canvas.getContext('webgl2'), x = 560, top = 240, w = 30, h = 200, pixels = new Uint8Array(w*h*4);
+          gl.readPixels(x, canvas.height-top-h, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+          const range = n => Array.from({ length: n }, (_, i) => i), mean = values => values.reduce((a, b) => a+b)/values.length;
+          // From the top down, how bright each row is, and how much darker than the rows six above and below it.
+          const rows = range(h).map(r => mean(range(3*w).map(i => pixels[4*((h-1-r)*w+Math.floor(i/3))+i%3])));
+          const dips = rows.slice(6, -6).map((v, i) => (rows[i]+rows[i+12])/2-v), joint = dips.indexOf(Math.max(...dips));
+          return { size: [canvas.width, canvas.height], error: gl.getError(), pale: mean(rows), joint: dips[joint], at: top+6+joint,
+            elsewhere: Math.max(...dips.filter((_, i) => Math.abs(i-joint) > 8)) };
+        }""")
+        assert seen["size"] == [1280, 800] and seen["error"] == 0, seen
+        assert seen["pale"] > 70, f"the shaft is in view: {seen}"
+        assert seen["joint"] > 15, f"no joint between the blocks: {seen}"
+        assert seen["elsewhere"] < 8, f"lines where the stone should be whole: {seen}"
+    finally:
+        page.close()
+
+
 LIVE_ROOM = """
       document.body.innerHTML = '<div class="rotunda"><select class="quality"><option value="auto"></select><canvas style="display:block;width:480px;height:300px"></canvas></div>';
       const { renderer } = await import(new URL('assets/emergence/walk.js', document.baseURI));
