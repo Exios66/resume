@@ -68,61 +68,74 @@ layout(location=3) in vec4 own;
 layout(location=4) in vec4 warm;
 uniform float casting;
 ${sunlight}
-out vec3 world, out_, side, up, toward, at3;
-out float moon, sky, hue, lamp;
+out vec3 world;
+out vec2 at2;
+// The same all over a card, and so worked out once for it.
+flat out vec3 facing, side, up, toward, tint, lamps, lit;
+flat out float leaf, high_, within;
 void main() {
   const vec3 EDGES[${outlines.length}]=vec3[](${outlines.map(row => "vec3("+row.map(n).join(",")+")").join(",")});
   vec2 q=vec2(gl_VertexID%2,gl_VertexID/2);
   int piece=int(own.x+.5);
+  bool maple=piece>2;
+  float moon=rise.w, hue=front_.w, sky=own.y;
   vec3 edges=EDGES[piece];
   float v=q.y*edges.z, u=q.x<.5 ? edges.x : edges.y;
-  up=rise.xyz; out_=front_.xyz; side=cross(up,out_);
+  up=rise.xyz; facing=front_.xyz; side=cross(up,facing);
   vec3 p=foot.xyz+up*(v*foot.w)+side*(u*foot.w*own.w);
   // The same slow breeze as the rest of the garden's (render-passes.js), and a quicker one of each spray's own.
   p.xy+=vec2(.016,.01)*min(foot.z,5.)*sin(clockTime*.8+foot.x*.5+foot.y*.35)+own.z*v*vec2(.007,-.008)*sin(clockTime*2.1+foot.z*3.1+foot.x*5.);
-  world=p; at3=vec3(.5+u,1.-v,own.x); moon=rise.w; hue=front_.w; sky=own.y; toward=warm.xyz; lamp=warm.w;
+  world=p; at2=vec2(.5+u,1.-v); leaf=own.x; toward=warm.xyz;
+  tint=(maple ? vec3(1.) : vec3(1.05,.86,1.02))*(1.+hue*(maple ? vec3(.10,.42,.05) : vec3(.02,.09,.05)));
+  lamps=vec3(1.,.58,.24)*1.8*warm.w; lit=vec3(1.,.81,.54)*(.06+.94*moon); high_=.30+.70*sky; within=.74+.30*sky;
   if (casting>.5) { gl_Position=vec4(lightSpace(p),1.); return; }
   vec3 d=p-vec3(eye.xy,stature);
   float z=dot(d.xy,eye.zw);
   gl_Position=vec4(vec2(dot(d.xy,vec2(eye.w,-eye.z)),d.z)*scale+vec2(0.,lift*z),z*1.002-.1,z);
 }`;
 const shading = `${head}
-in vec3 world, out_, side, up, toward, at3;
-in float moon, sky, hue, lamp;
+in vec3 world;
+in vec2 at2;
+flat in vec3 facing, side, up, toward, tint, lamps, lit;
+flat in float leaf, high_, within;
 out vec4 color;
 uniform mediump sampler2DArray foliage, shapes;
 uniform float many, casting;
 ${waterLight}
 void main() {
+  vec3 at3=vec3(at2,leaf);
   vec4 a=texture(foliage,at3,-.6);
   if (casting>.5) { if (a.a<.45) discard; color=vec4(0.); return; }
-  vec3 view=normalize(world-vec3(eye.xy,stature)), shape=texture(shapes,at3).rgb;
+  vec3 view=normalize(world-vec3(eye.xy,stature));
   // A card seen on its edge would be a line.
-  float flat_=abs(dot(view,normalize(out_))), cover=a.a*(1.+.10*max(0.,log2(max(1e-4,length(dFdx(at3.xy))*512.))))*smoothstep(.20,.52,flat_);
+  float toward_=dot(view,facing), cover=a.a*(1.+.10*max(0.,log2(max(1e-4,length(dFdx(at2))*512.))))*smoothstep(.20,.52,abs(toward_));
   float sharp=clamp((cover-.48)/max(fwidth(cover),.08)+.5,0.,1.);
   if (sharp<(many>.5 ? .06 : .5)) discard;
-  bool maple=at3.z>2.5;
-  vec3 tone=a.rgb*(maple ? vec3(1.) : vec3(1.05,.86,1.02))*(1.+hue*(maple ? vec3(.10,.42,.05) : vec3(.02,.09,.05)));
-  vec3 facing=normalize(out_); facing*=-sign(dot(facing,view));
-  vec2 way=shape.xy*2.-1.;
-  vec3 n=normalize(facing*.85+normalize(side)*way.x*.75+normalize(up)*way.y*.75);
+  vec3 tone=a.rgb*tint, shape=texture(shapes,at3).rgb;
+  vec2 way=(shape.xy*2.-1.)*.75;
+  vec3 n=normalize(facing*(toward_>0. ? -.85 : .85)+side*way.x+up*way.y);
   // Petals and thin leaves pass light on, most where the moon is behind them.
   const vec3 from=vec3(${moonward.map(n).join(",")});
-  float face=max(0.,dot(n,from)), behind=pow(max(0.,dot(view,from)),2.), open_=.55+.45*shape.z;
-  vec3 air=mix(vec3(.29,.21,.24),vec3(.56,.67,.86),.5+.5*n.z)*(.30+.70*sky);
-  vec3 rgb=tone*(air+vec3(1.,.81,.54)*(.06+.94*moon)*(.62*face+.24+.55*behind))*open_;
+  float behind=max(0.,dot(view,from)); behind*=.55*behind;
+  vec3 air=mix(vec3(.29,.21,.24),vec3(.56,.67,.86),.5+.5*n.z)*high_;
+  vec3 rgb=air+lit*(.62*max(0.,dot(n,from))+.24+behind);
   // Light goes on from petal to petal, so a crown glows from within.
-  rgb=mix(rgb,tone*(.74+.30*sky+.55*behind)*open_,.46);
-  rgb+=tone*vec3(1.,.58,.24)*1.8*lamp*(.35+.65*max(0.,dot(n,toward)))*open_;
+  rgb=mix(rgb,vec3(within+behind),.46)+lamps*(.35+.65*max(0.,dot(n,toward)));
+  rgb*=tone*(.55+.45*shape.z);
   color=vec4(pixelate(rgb*vec3(1.05,1.,.93)),sharp);
 }`;
 export const orchardSources = [standing,shading];
 
 const size = 20;
+// Every spray twice: as somebody passes them who looks north, and as one does who looks south. What stands nearest is drawn first
+// and hides what is behind it before any work goes into that.
 export function orchardMesh() {
-  const all = sprays().sort((a,b) => a.of.y-b.of.y || a.of.x-b.of.x), data = new Float32Array(size*all.length);
-  const rows = trees.slice().sort((a,b) => a.y-b.y || a.x-b.x).map(tree => { const own = all.filter(({ of }) => of===tree), from = all.indexOf(own[0]); return { x:tree.x, y:tree.y, from, to:from+own.length, r:max(...own.map(({ at }) => hypot(at[0]-tree.x,at[1]-tree.y)))+.7 }; });
-  all.forEach(({ at, up, out, tall, piece, hue, sway, moon, sky, lamp, toward },k) => data.set([...at,tall,...up,moon,...out,hue,piece,sky,sway,k%2 ? 1 : -1,...toward,lamp],size*k));
+  const all = sprays(), data = new Float32Array(2*size*all.length);
+  const rows = [1,-1].map((way,half) => {
+    const list = all.slice().sort((a,b) => way*(a.of.y-b.of.y) || a.of.x-b.of.x || way*(a.at[1]-b.at[1])), first = half*all.length;
+    list.forEach(({ at, up, out, tall, piece, hue, sway, moon, sky, lamp, toward },k) => data.set([...at,tall,...up,moon,...out,hue,piece,sky,sway,k%2 ? 1 : -1,...toward,lamp],size*(first+k)));
+    return trees.slice().sort((a,b) => way*(a.y-b.y) || a.x-b.x).map(tree => { const own = list.filter(({ of }) => of===tree), from = first+list.indexOf(own[0]); return { x:tree.x, y:tree.y, from, to:from+own.length, r:max(...own.map(({ at }) => hypot(at[0]-tree.x,at[1]-tree.y)))+.7 }; });
+  });
   return { data, count:all.length, rows };
 }
 async function fetched(name) {
@@ -136,7 +149,7 @@ export async function orchard() {
   return gl => {
     for (const sheet of sheets) sheet(gl);
     const program = compile(gl,standing,shading), at = Object.fromEntries(["eye","stature","lift","clockTime","scale","casting","sunFrame","many","foliage","shapes"].map(name => [name,gl.getUniformLocation(program,name)]));
-    const { data, rows } = orchardMesh(), vao = gl.createVertexArray(), buffer = gl.createBuffer();
+    const { data, rows, count } = orchardMesh(), vao = gl.createVertexArray(), buffer = gl.createBuffer();
     const kept = [gl.getParameter(gl.ARRAY_BUFFER_BINDING),gl.getParameter(gl.CURRENT_PROGRAM)];
     gl.useProgram(program); gl.uniform1i(at.foliage,leafUnit); gl.uniform1i(at.shapes,reliefUnit); gl.useProgram(kept[1]);
     gl.bindVertexArray(vao);
@@ -160,8 +173,8 @@ export async function orchard() {
         // The fourth number of a picture is light that is given off, and leaves have none (facade.js).
         const clear = gl.getParameter(gl.COLOR_CLEAR_VALUE); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); gl.clearColor(...clear); gl.colorMask(true,true,true,false);
         if (many) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
-        // All in one go, from the first tree before the visitor to the last. They stand from south to north, as visitors come.
-        const [from,to] = before(rows,x,y,s,c);
+        // All in one go, from the first tree before the visitor to the last.
+        const [from,to] = before(rows[c<0 ? 1 : 0],x,y,s,c);
         if (to > from) put(from,to);
         gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
         gl.colorMask(true,true,true,true);
@@ -169,7 +182,7 @@ export async function orchard() {
       cast(frame, time) {
         gl.useProgram(program);
         gl.uniform4f(at.sunFrame,...frame); gl.uniform1f(at.clockTime,time); gl.uniform1f(at.casting,1);
-        put(0,rows.at(-1).to);
+        put(0,count);
       }
     };
   };
