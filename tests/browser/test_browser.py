@@ -9267,6 +9267,64 @@ _DOORS = {**{space: (-8.5, -4.4, -7.05) for space in (0, 1, 2, 3, 4, 5, 7, 8)}, 
 _DOORWAYS = [space for space in _DOORS if space != 9]
 
 
+@pytest.mark.parametrize("space,name,old,new", [
+    (9, "waveroom.js", "if (w==3 && near==", "if (w==9 && near=="),
+    (11, "dome.js", "if (stoned(p)) {", "if (false) {"),
+    (10, "walk.js", "if (arc.y>0. && ", "if (arc.y>99. && "),
+], ids=["wave-room-rim", "planetarium-opening", "gallery-arch"])
+def test_the_stone_round_three_doors_is_drawn_as_it_is_built(site, space, name, old, new):
+    """What a picture's own program draws at three doors: ivory round the one in the wave room's tiles, the lit passage and not
+    the planetarium's wall in its opening, and joints over the gallery's two doors that point to the middle of the arch.
+    Each is measured a second time with the line that draws it put out of action."""
+    browser, base = site
+    told = {}
+    for drawn in (True, False):
+        page = browser.new_page(viewport={"width": 1280, "height": 800})
+        try:
+            if not drawn:
+                bare = _published_with(name, old, new)
+                page.route(f"**/assets/emergence/{name}*", lambda route: route.fulfill(body=bare, content_type="text/javascript"))
+            page.goto(base + "404.html")
+            told[drawn] = page.evaluate("""async space => {""" + LIVE_ROOM.replace("width:480px;height:300px", "width:1280px;height:800px") + """
+              const from = async name => import(new URL(`assets/emergence/${name}.js`, document.baseURI)), { nightOver } = await from('firmament');
+              if (nightOver(space) !== undefined) await draw.sky.prepare(nightOver(space));
+              const none = () => {};
+              if (space === 11) {
+                document.body.id = 'museum';
+                const visitor = { time: () => 0, here: () => true, horizon: 0, space: () => ({ y: 0, w: 1, h: 1, width: 1, height: 1 }), calm: matchMedia('(min-width:1px)'), say: none, sing: none, paint: none, lookUp: none, rename: none, go: none };
+                (await (await from('starroom')).starroom(draw, visitor)).enter(true);
+              }
+              // How far before the door the visitor stands, and the door: half its breadth, and where its arch begins.
+              let far = space === 10 ? 1.5 : 2.6, half, spring;
+              if (space === 10) {
+                const upper = await from('upper'), [{ r, turn }] = upper.portals;
+                ({ half, spring } = upper.portals[0]); draw.raise(upper);
+                draw(r-.22-far, 0, turn, space, 1, false, 0, false, 0, 1.8+(await from('lift')).lift.up);
+              } else {
+                const { door } = await from('landmarks'), { doorway } = await from('poolroom'), face = space === 9 ? -7.05 : door.at(space);
+                ({ half, spring } = space === 9 ? doorway : door);
+                draw(0, face+far, Math.PI, space, 1, false, 0, false, 0);
+              }
+              const { w, h, data } = read(canvas), zoom = Math.min(w*1.24, h*1.16)/2;
+              // The colour of the picture at a place on the door's face: u to the right, z up from the floor.
+              const at = (u, z) => { const i = Math.round(w/2+u*zoom/far), j = Math.round(h/2-.035*h-(z-1.8)*zoom/far); return i >= 0 && i < w && j >= 0 && j < h ? [...data.slice(4*(j*w+i), 4*(j*w+i)+3)] : undefined; };
+              const mean = list => { const seen = list.filter(Boolean); return [seen.length, ...[0, 1, 2].map(k => seen.reduce((sum, c) => sum+c[k], 0)/seen.length)]; };
+              // Along the arch, so far outside the opening, the darkest of a few points side by side: through the middle of each of its nine stones, and on the joints between them.
+              const dark = list => list.filter(Boolean).sort((p, q) => p[0]+p[1]+p[2]-q[0]-q[1]-q[2])[0];
+              const arch = (turns, out) => turns.flatMap(t => out.map(o => dark([-.03, -.02, -.01, 0, .01, .02, .03].map(a => at((half+o)*Math.cos(t*Math.PI/9+a), spring+(half+o)*Math.sin(t*Math.PI/9+a))))));
+              return { stones: mean(arch([1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5], [.08, .10, .12])), joints: mean(arch([2, 3, 4, 5, 6, 7], [.08, .10, .12])),
+                opening: mean([1, 1.2, 1.4, 1.6].flatMap(z => [-.24, -.16, .16, .24].map(u => at(u, z)))) };
+            }""", space)
+        finally:
+            page.close()
+    light = {drawn: {part: sum(rgb) / 3 for part, (_, *rgb) in seen.items()} for drawn, seen in told.items()}
+    if space == 11:
+        assert light[True]["opening"] > 90 > 20 > light[False]["opening"], light      # the lit doors at the passage's end, 119 against 7
+    else:
+        depth = {drawn: seen["joints"] / seen["stones"] for drawn, seen in light.items()}
+        assert depth[True] < .8 and depth[False] > .9, (depth, light)                 # .56 and .72 against 1.01 and .96
+
+
 @pytest.mark.parametrize("width,height", [(375, 812), (1280, 800)])
 @pytest.mark.parametrize("space", _DOORWAYS)
 def test_a_doorways_passage_is_dimmer_than_the_world_beyond_it(site, space, width, height):
