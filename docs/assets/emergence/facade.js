@@ -1,9 +1,9 @@
-import{compile as Te}from"./render-passes.js?v=fb2a4d2c5c";import{firmament as O}from"./firmament.js?v=a89ac7482f";import*as o from"./portico.js?v=fe066f58d8";import{stonework as S}from"./stonework.js?v=d910e4a9c5";import{inscribed as Re,engraved as _e,bands as I}from"./carving.js?v=a2c708005e";import{pathSheet as Ae}from"./inlays.js?v=f6f14fc26f";import{entrance as y}from"./bays.js?v=63c0d8b85e";import{lustreMesh as ie,plainFrom as ze,lustreSources as $e,candles as ge}from"./lustre.js?v=78f08f444d";import{pool as Ie,sheet as ke,lowered as De,southernmost as Fe}from"./basin.js?v=c1fe90f36b";import{runs as Ue,before as Le}from"./afar.js?v=5f85061b6f";import{clipped as Ne,leafSources as qe,leafMesh as Be,leafUnit as ne,reliefUnit as se}from"./leafage.js?v=1c4332af0c";const{max:ce,min:le,exp:Pe}=Math;export const lightUnit=23,namingUnit=24,insideUnit=25,pathwayUnit=28,plaqueUnit=27,grownUnit=12,mirroredUnit=29;const r=c=>"("+Number(c).toFixed(4)+")",l=(...c)=>"("+c.map(f=>"m=="+f).join(" || ")+")",v=`#version 300 es
+import{compile as Te}from"./render-passes.js?v=22b0a13eba";import{firmament as O}from"./firmament.js?v=7b0563c688";import*as r from"./portico.js?v=e3840f32d8";import{stonework as S}from"./stonework.js?v=8afbc8b096";import{inscribed as Re,engraved as _e,bands as I}from"./carving.js?v=61b04083b4";import{pathSheet as Ae}from"./inlays.js?v=7848dbca50";import{entrance as y}from"./bays.js?v=17308e08d4";import{lustreMesh as ie,plainFrom as ze,lustreSources as $e,candles as ke}from"./lustre.js?v=6cebf4553e";import{pool as Ie,sheet as Fe,lowered as De,southernmost as Le}from"./basin.js?v=3817cf2515";import{runs as ge,before as Ue}from"./afar.js?v=5f85061b6f";import{clipped as Ne,leafSources as qe,leafMesh as Be,leafUnit as ne,reliefUnit as se}from"./leafage.js?v=2efeec1c1a";const{max:ce,min:le,exp:Pe}=Math;export const lightUnit=23,namingUnit=24,insideUnit=25,pathwayUnit=28,plaqueUnit=27,grownUnit=12,mirroredUnit=29;const a=c=>"("+Number(c).toFixed(4)+")",l=(...c)=>"("+c.map(d=>"m=="+d).join(" || ")+")",v=`#version 300 es
 precision highp float;
 precision highp int;
 uniform vec4 eye;
 uniform float stature, lift, clockTime, open, portrait;
-uniform vec2 scale, extent;`,k=`
+uniform vec2 scale, extent;`,F=`
 vec4 lensed(vec3 p) {
   vec3 q=p-vec3(eye.xy,stature);
   float z=dot(q.xy,eye.zw);
@@ -24,7 +24,7 @@ uniform int half_;
 out vec3 world, facing, lamps, towards;
 out float sky, along, sunk, inset;
 flat out int m;
-${k}
+${F}
 void main() {
   m=int(kind+.5); along=along_; sunk=normal.w;
   int k=gl_VertexID, third=k/3;
@@ -35,16 +35,16 @@ void main() {
   sky=texelFetch(daylight,ivec2(third%512,2*half_+third/512),0)[k%3];
   world=at; facing=normal.xyz;
   // How deep in its frame a panel of the doors lies.
-  inset=clamp((at.y-${r(o.door.y+.42-.07)})/.07,0.,1.);
-  if (${l(o.leftDoor,o.rightDoor,o.leftGrille,o.rightGrille)}) {
+  inset=clamp((at.y-${a(r.door.y+.42-.07)})/.07,0.,1.);
+  if (${l(r.leftDoor,r.rightDoor,r.leftGrille,r.rightGrille)}) {
     // The leaves turn inward on their hinges.
-    float s=${l(o.leftDoor,o.leftGrille)} ? -1. : 1., a=-s*open*1.52;
-    vec2 hinge=vec2(s*${r(o.door.half)},${r(o.door.y+.52)}), q=at.xy-hinge;
+    float s=${l(r.leftDoor,r.leftGrille)} ? -1. : 1., a=-s*open*1.52;
+    vec2 hinge=vec2(s*${a(r.door.half)},${a(r.door.y+.52)}), q=at.xy-hinge;
     mat2 r=mat2(cos(a),sin(a),-sin(a),cos(a));
     world.xy=hinge+r*q; facing.xy=r*normal.xy; towards.xy=r*towards.xy;
   }
   // The pools' picture of the building leaves out what stands in the court.
-  gl_Position=portrait>.5 && at.y<${r(Fe)} ? vec4(2.,2.,2.,1.) : lensed(world);
+  gl_Position=portrait>.5 && at.y<${a(Le)} ? vec4(2.,2.,2.,1.) : lensed(world);
 }`,Se=`${v}
 uniform sampler2D grains, naming, plaque_, inside_;
 in vec3 world, facing, lamps, towards;
@@ -55,7 +55,7 @@ ${V}`,G=`
 vec3 shown(vec3 c) { c*=.94; c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14); return pow(clamp(c,0.,1.),vec3(.4545)); }
 // The hall seen through the doors: its own picture, on a ball about its middle.
 vec3 hallSeen(vec3 d, float soft) {
-  vec3 c=vec3(0.,${r(o.door.y+o.door.deep+8.4)},${r(o.podium+1.75)}), o=world-c;
+  vec3 c=vec3(0.,${a(r.door.y+r.door.deep+8.4)},${a(r.podium+1.75)}), o=world-c;
   float b=dot(o,d), t=-b+sqrt(max(0.,b*b-dot(o,o)+81.));
   vec3 s=normalize(o+d*t);
   return textureLod(inside_,vec2(.5+atan(s.x,s.y)*.1591549,.5-asin(clamp(s.z,-1.,1.))*.3183099),soft).rgb;
@@ -77,13 +77,13 @@ vec3 worked(vec3 view, vec3 n, vec3 from, vec3 light, vec3 low, float wide, inou
   // Out of doors bronze is left to darken.
   if (at.id==BRONZE) base*=.64;
   if (at.id==GILT) glow=.08*min(1.,max(light.r,light.g));
-  if (${l(o.leftDoor,o.rightDoor)}) base*=mix(1.10,.62,inset);
+  if (${l(r.leftDoor,r.rightDoor)}) base*=mix(1.10,.62,inset);
   vec3 rgb=metals[at.id] ? metal(base,view,t,from,light,low,sheen) : polished(base,view,t,from,light,low,sheen);
   // Light goes a little way into travertine: its shadows are never cold.
   if (at.id==IVORY) rgb+=base*vec3(.012,.007,.004);
   if (at.line>0.) rgb=mix(rgb,metal(grounds[BRONZE]*1.15,view,n,from,light,low,vec2(40.,.5)),at.line*.9);
   // It rained earlier: the court's stone is dark and shines where it lies low.
-  if (${l(o.paving)} && world.z<1.9) {
+  if (${l(r.paving)} && world.z<1.9) {
     float wet=smoothstep(.40,.72,soft(world.xy*.45)), graze=pow(1.-clamp(-dot(view,n),0.,1.),4.);
     rgb=rgb*(1.-.28*wet)+(low*.55+light*vec3(.10,.09,.08))*graze*(.25+.75*wet)*.5;
   }
@@ -134,12 +134,12 @@ vec3 raised(sampler2D sheet, vec2 uv, vec2 size) {
 }
 // The two lines on the front: the name gilded on green marble, and under it the museum's words let into the travertine in bronze.
 vec3 lettered(vec3 view, vec3 n, vec3 from, vec3 light, vec3 low, float wide, inout float glow) {
-  bool name=${l(o.letters)};
-  float foot=name ? ${r(o.words.name.low)} : ${r(o.words.thesis.low)}, tall=name ? ${r(o.words.name.tall)} : ${r(o.words.thesis.tall)}, up=(world.z-foot)/tall;
-  vec2 uv=vec2((world.x+${r(o.words.name.half)})/${r(2*o.words.name.half)},name ? ${r(1-I.split)}+${r(I.split)}*up : ${r(1-I.split)}*up);
-  vec3 cut=raised(naming,uv,vec2(${r(I.wide)},${r(I.high)}));
+  bool name=${l(r.letters)};
+  float foot=name ? ${a(r.words.name.low)} : ${a(r.words.thesis.low)}, tall=name ? ${a(r.words.name.tall)} : ${a(r.words.thesis.tall)}, up=(world.z-foot)/tall;
+  vec2 uv=vec2((world.x+${a(r.words.name.half)})/${a(2*r.words.name.half)},name ? ${a(1-I.split)}+${a(I.split)}*up : ${a(1-I.split)}*up);
+  vec3 cut=raised(naming,uv,vec2(${a(I.wide)},${a(I.high)}));
   if (name) {
-    vec2 rim=min(vec2(world.x+${r(o.words.name.half)},world.z-foot),vec2(${r(o.words.name.half)}-world.x,foot+tall-world.z));
+    vec2 rim=min(vec2(world.x+${a(r.words.name.half)},world.z-foot),vec2(${a(r.words.name.half)}-world.x,foot+tall-world.z));
     cut.x=max(cut.x,ruled(min(rim.x,rim.y)-.030,.011,wide));
   }
   vec3 t=normalize(n-vec3(cut.y,0.,cut.z)*.85), tone=name ? vec3(1.,.70,.28) : vec3(.085,.055,.034);
@@ -153,14 +153,14 @@ vec3 lettered(vec3 view, vec3 n, vec3 from, vec3 light, vec3 low, float wide, in
 }
 // The plaque: words standing in polished bronze on a darker ground.
 vec3 read(vec3 view, vec3 n, vec3 from, vec3 light, vec3 low) {
-  vec2 uv=vec2(world.x-${r(o.sign.x-o.sign.wide/2)},world.z-${r(o.sign.z-o.sign.tall/2)})/vec2(${r(o.sign.wide)},${r(o.sign.tall)});
+  vec2 uv=vec2(world.x-${a(r.sign.x-r.sign.wide/2)},world.z-${a(r.sign.z-r.sign.tall/2)})/vec2(${a(r.sign.wide)},${a(r.sign.tall)});
   vec3 cut=raised(plaque_,uv,vec2(textureSize(plaque_,0))), t=normalize(n-vec3(cut.y,0.,cut.z)*.5);
   vec3 ground=vec3(.050,.040,.030)*(.8+.4*texture(grains,uv*3.).b);
   return mix(metal(ground,view,n,from,light*.8,low,vec2(20.,.1)),vec3(.98,.76,.46)*light*tilted(n,t,from)*.95,smoothstep(.2,.8,cut.x));
 }
 // Bronze grown into a maze, with what lies behind it showing between.
 vec3 pierced(vec3 view, vec3 n, vec3 from, vec3 light, vec3 low, float wide, inout float glow) {
-  bool leaf=!${l(o.grille)};
+  bool leaf=!${l(r.grille)};
   vec2 p=vec2(along,world.z)*(leaf ? .42 : .40)+.17;
   vec3 t=n, tone=quarried(GRILLE,0,p,abs(n),wide,t);
   float solid=texture(grown,p*finishes[GRILLE].x).b, e=max(fwidth(solid),.02), bar=mix(smoothstep(.5-e,.5+e,solid),.52,smoothstep(.006,.030,wide*.6));
@@ -195,8 +195,8 @@ void main() {
   float wide=far*pixel, glow=0.;
   vec3 low=vec3(.070,.098,.180), ambient=vec3(.030,.042,.082)*sky*(.75+.35*n.z), light=lamps+ambient, rgb;
   // The hall's light falls out through the open doors.
-  if (open>0. && world.z>1.9 && world.y<${r(o.door.y+.2)}) {
-    vec3 q=world-vec3(0.,${r(o.door.y)},${r(o.podium+2.6)});
+  if (open>0. && world.z>1.9 && world.y<${a(r.door.y+.2)}) {
+    vec3 q=world-vec3(0.,${a(r.door.y)},${a(r.podium+2.6)});
     float r=length(q);
     light+=open*vec3(1.,.66,.36)*2.3*max(0.,-q.y/r)*max(.12,dot(n,-q/r))/(1.+r*r*.10)*(1.-smoothstep(1.,2.6,abs(q.x)/(1.-q.y*.7)));
   }
@@ -204,18 +204,18 @@ void main() {
   // The night air between.
   rgb=mix(rgb,low*low*1.2,1.-exp(-far*.0022));
   color=vec4(shown(rgb),portrait>.5 ? 1. : glow);
-}`,M=[{own:Ve,pixel:!0,surface:"rgb=worked(view,n,from,light,low,wide,glow);"},{own:Ge,pixel:!0,kinds:[o.leaf,o.lawn,o.bark,o.glass,o.lamp,o.within],surface:`if (${l(o.within)}) { vec3 c=hallSeen(view,0.); color=vec4(c*1.08+vec3(.05,.03,.015),.10+.25*smoothstep(.7,1.,c.r)); return; }
+}`,M=[{own:Ve,pixel:!0,surface:"rgb=worked(view,n,from,light,low,wide,glow);"},{own:Ge,pixel:!0,kinds:[r.leaf,r.lawn,r.bark,r.glass,r.lamp,r.within],surface:`if (${l(r.within)}) { vec3 c=hallSeen(view,0.); color=vec4(c*1.08+vec3(.05,.03,.015),.10+.25*smoothstep(.7,1.,c.r)); return; }
   vec3 air=vec3(.045,.062,.110)*sky;
-  if (${l(o.lawn)}) rgb=mown(from,view,lamps,air);
-  else if (${l(o.leaf)}) rgb=clippedHedge(n,from,view,lamps,air);
-  else if (${l(o.bark)}) rgb=barked(n,from,light,wide);
-  else if (${l(o.glass)}) rgb=window_(view,n,light,wide,glow);
-  else { rgb=burning(view,n); glow=.85; }`},{own:Me,kinds:[o.letters,o.thesis,o.plaque,o.lapis,o.grille,o.leftGrille,o.rightGrille],surface:`if (${l(o.lapis)}) rgb=mosaic(view,n,from,light,low,wide,glow);
-  else if (${l(o.plaque)}) rgb=read(view,n,from,light,low);
-  else if (${l(o.letters,o.thesis)}) rgb=lettered(view,n,from,light,low,wide,glow);
-  else rgb=pierced(view,n,from,light,low,wide,glow);`},{own:Ce,kinds:[o.water],surface:"color=pool(view,n); return;"}],Ye=({own:c,pixel:f,surface:T})=>[Oe,Se+(f?`
+  if (${l(r.lawn)}) rgb=mown(from,view,lamps,air);
+  else if (${l(r.leaf)}) rgb=clippedHedge(n,from,view,lamps,air);
+  else if (${l(r.bark)}) rgb=barked(n,from,light,wide);
+  else if (${l(r.glass)}) rgb=window_(view,n,light,wide,glow);
+  else { rgb=burning(view,n); glow=.85; }`},{own:Me,kinds:[r.letters,r.thesis,r.plaque,r.lapis,r.grille,r.leftGrille,r.rightGrille],surface:`if (${l(r.lapis)}) rgb=mosaic(view,n,from,light,low,wide,glow);
+  else if (${l(r.plaque)}) rgb=read(view,n,from,light,low);
+  else if (${l(r.letters,r.thesis)}) rgb=lettered(view,n,from,light,low,wide,glow);
+  else rgb=pierced(view,n,from,light,low,wide,glow);`},{own:Ce,kinds:[r.water],surface:"color=pool(view,n); return;"}],Ye=({own:c,pixel:d,surface:T})=>[Oe,Se+(d?`
 uniform float pixel;
-`:"")+G+c+Xe(T)],He=(c=>(M.forEach(({kinds:f=[]},T)=>f.forEach(R=>c[R]=T)),f=>c[f]))(new Uint8Array(128)),We=[`${v}
+`:"")+G+c+Xe(T)],He=(c=>(M.forEach(({kinds:d=[]},T)=>d.forEach(R=>c[R]=T)),d=>c[d]))(new Uint8Array(128)),We=[`${v}
 out vec2 ndc;
 void main() { ndc=vec2(gl_VertexID==1 ? 3. : -1.,gl_VertexID==2 ? 3. : -1.); gl_Position=vec4(ndc,1.,1.); }`,`${v}
 uniform sampler2D grains;
@@ -232,7 +232,7 @@ layout(location=1) in vec3 hue;
 out vec2 q;
 out vec3 tone;
 flat out float fire;
-${k}
+${F}
 void main() {
   q=vec2(gl_VertexID%2,gl_VertexID/2)*2.-1.;
   // A flame stands on its place, and a glow lies round its own.
@@ -256,27 +256,27 @@ vec4 flames(vec2 p, float own) {
   float core=smoothstep(.55,1.,body)*(1.-smoothstep(.10,.62,h));
   return vec4(mix(mix(vec3(.62,.13,.018),vec3(1.05,.46,.085),smoothstep(.15,.8,body*(1.-h*.6))),vec3(1.2,.92,.48),core)*tongue,0.);
 }
-void main() { if (fire!=0.) { color=flames(q,fire); return; } float r=length(q); if (r>1.) discard; float k=1.-r; color=vec4(tone*(.15*k*k*k+.05*exp(-r*r*22.)),0.); }`],D=130,fe=10,L=26,C=D+fe*L,X=.44,Ze=[`${v}
+void main() { if (fire!=0.) { color=flames(q,fire); return; } float r=length(q); if (r>1.) discard; float k=1.-r; color=vec4(tone*(.15*k*k*k+.05*exp(-r*r*22.)),0.); }`],D=130,fe=10,U=26,C=D+fe*U,X=.44,Ze=[`${v}
 out vec2 q;
 out vec3 tone;
-${k}
-const vec2 JETS[${o.jets.length}]=vec2[](${o.jets.map(([c,f])=>`vec2(${r(c)},${r(f)})`).join(",")});
+${F}
+const vec2 JETS[${r.jets.length}]=vec2[](${r.jets.map(([c,d])=>`vec2(${a(c)},${a(d)})`).join(",")});
 float hash1(float k) { return fract(sin(k*91.73+3.1)*47453.5); }
 void main() {
   int of=gl_InstanceID/${C}, k=gl_InstanceID%${C};
   float own=float(gl_InstanceID), level=-.16, t, wide, bright;
-  vec3 start=vec3(JETS[of],${r(X)}), throw_, p;
+  vec3 start=vec3(JETS[of],${a(X)}), throw_, p;
   if (k<${D}) {
     // A head of water that breathes a little, thick at the nozzle and torn apart as it falls.
     float breath=1.+.05*sin(clockTime*1.7+float(of)*2.1)+.03*sin(clockTime*4.3+float(of));
-    float fast=(3.9+.55*hash1(own+7.))*breath, out_=.02+.26*hash1(own+9.)*hash1(own+4.), a=6.28318*hash1(own+2.), life=(fast+sqrt(fast*fast+${r(2*9.81*(X+.16))}))/9.81;
+    float fast=(3.9+.55*hash1(own+7.))*breath, out_=.02+.26*hash1(own+9.)*hash1(own+4.), a=6.28318*hash1(own+2.), life=(fast+sqrt(fast*fast+${a(2*9.81*(X+.16))}))/9.81;
     throw_=vec3(cos(a)*out_,sin(a)*out_,fast); t=fract(clockTime/life+hash1(own+.5))*life; wide=.0085+.010*hash1(own+1.); bright=1.;
   } else {
     // The streams hold together nearly all the way.
-    int s=(k-${D})/${L}, i=(k-${D})%${L};
-    float a=(float(s)+.5)*${r(2*Math.PI/fe)}+JETS[of].x, fast=2.05, life=(fast+sqrt(fast*fast+${r(2*9.81*(X-.1+.16))}))/9.81;
-    start.z-=.10; start.xy+=vec2(cos(a),sin(a))*.10; throw_=vec3(vec2(cos(a),sin(a))*${r(.46)}/life,fast);
-    t=fract(clockTime/life+(float(i)+.3*hash1(own))/${r(L)})*life; wide=.0062+.0025*sin(float(i)*2.4); bright=.8;
+    int s=(k-${D})/${U}, i=(k-${D})%${U};
+    float a=(float(s)+.5)*${a(2*Math.PI/fe)}+JETS[of].x, fast=2.05, life=(fast+sqrt(fast*fast+${a(2*9.81*(X-.1+.16))}))/9.81;
+    start.z-=.10; start.xy+=vec2(cos(a),sin(a))*.10; throw_=vec3(vec2(cos(a),sin(a))*${a(.46)}/life,fast);
+    t=fract(clockTime/life+(float(i)+.3*hash1(own))/${a(U)})*life; wide=.0062+.0025*sin(float(i)*2.4); bright=.8;
   }
   p=start+throw_*t-vec3(0.,0.,4.905*t*t);
   vec3 way=throw_-vec3(0.,0.,9.81*t);
@@ -293,4 +293,4 @@ in vec2 q;
 in vec3 tone;
 out vec4 color;
 // Clear water: bright along its edges and in one glint, and between them one looks through it.
-void main() { float r=length(q*vec2(1.,.98)); if (r>1.) discard; float rim=smoothstep(.25,.85,r)*(1.-smoothstep(.85,1.,r)), glint=exp(-dot(q-vec2(-.3,.3),q-vec2(-.3,.3))*9.); color=vec4(tone*(.30*(1.-r*r)+.65*rim+.9*glint),0.); }`];export const facadePass=({light:c,hall:f,leaves:T,sky:R})=>e=>{const p=(t,a=[])=>{const i=Te(e,...t),s={program:i};for(const n of["eye","stature","lift","scale","extent","clockTime","open","portrait","grains",...a])s[n]=e.getUniformLocation(i,n);return s},Y=["turned","vista","galaxy","vantage","pixel","drifting"],de=["daylight","half_","naming","pathway","plaque_","grown","inside_","foliage","shapes","mirrored",...Y],he=G.slice(0,G.indexOf("// The hall seen")),me=M.map(t=>p(Ye(t),de)),b=p(qe(v,k,he),["daylight","half_","first","framing","many","foliage","shapes"]),H=p(We,Y),ve=p(je),we=p(Ze),ue=p($e(v,k)),_=(t,a,i,s=e.RGBA)=>{e.activeTexture(e.TEXTURE0+t),e.bindTexture(e.TEXTURE_2D,e.createTexture()),e.pixelStorei(e.UNPACK_COLORSPACE_CONVERSION_WEBGL,e.NONE),e.texImage2D(e.TEXTURE_2D,0,s===e.RED?e.R8:s,s,e.UNSIGNED_BYTE,a),e.pixelStorei(e.UNPACK_COLORSPACE_CONVERSION_WEBGL,e.BROWSER_DEFAULT_WEBGL),i&&e.generateMipmap(e.TEXTURE_2D),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_MIN_FILTER,i?e.LINEAR_MIPMAP_LINEAR:e.NEAREST),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_MAG_FILTER,i?e.LINEAR:e.NEAREST),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_WRAP_T,e.CLAMP_TO_EDGE),a.close?.(),e.activeTexture(e.TEXTURE0)},d=o.entranceModel(),{index:pe,near:be}=Ue(d,He),A=Be(),W=Math.ceil((d.count+A.count)/512);T.forEach(t=>t(e)),_(lightUnit,c,!1),_(namingUnit,Re(),!0,e.RED),_(plaqueUnit,_e(),!0,e.RED),_(insideUnit,f,!0),_(pathwayUnit,Ae(),!0);const xe=e.getParameter(e.ARRAY_BUFFER_BINDING),F=t=>{e.bindBuffer(e.ARRAY_BUFFER,e.createBuffer()),e.bufferData(e.ARRAY_BUFFER,t,e.STATIC_DRAW)},j=e.createVertexArray(),Z=e.createVertexArray(),J=e.createVertexArray(),N=new Int8Array(4*d.count);for(let t=0;t<d.count;t++)N.set(d.normal.subarray(3*t,3*t+3),4*t),N[4*t+3]=d.sunk[t];e.bindVertexArray(j),[[d.at,3,e.FLOAT,!1],[N,4,e.BYTE,!0],[d.material,1,e.UNSIGNED_BYTE,!1],[d.along,1,e.FLOAT,!1]].forEach(([t,a,i,s],n)=>{F(t),e.enableVertexAttribArray(n),e.vertexAttribPointer(n,a,i,s,0,0)}),e.bindBuffer(e.ELEMENT_ARRAY_BUFFER,e.createBuffer()),e.bufferData(e.ELEMENT_ARRAY_BUFFER,pe,e.STATIC_DRAW);const K=e.createVertexArray(),z=ie(),q=ie(!0),B=new Float32Array(z.length+q.length);B.set(z),B.set(q,z.length),e.bindVertexArray(K),F(B),[[4,0],[3,16]].forEach(([t,a],i)=>{e.enableVertexAttribArray(i),e.vertexAttribPointer(i,t,e.FLOAT,!1,28,a)});const Q=e.createVertexArray();e.bindVertexArray(Q),F(A.data);const Ee=e.getParameter(e.ARRAY_BUFFER_BINDING),ee=t=>{for(let a=0;a<4;a++)e.vertexAttribPointer(a,4,e.FLOAT,!1,64,64*t+16*a)};for(let t=0;t<4;t++)e.enableVertexAttribArray(t),e.vertexAttribDivisor(t,1);ee(0);const{lustre:x}=o,te=[...o.halos(),...o.fires.map(([t,a,i])=>[t,a,i,.62,1,1,-1]),...ge().map(([t,a,i])=>[x.x+x.size*t,x.y+x.size*a,x.top+x.size*i,.38,1,.74,.42])];e.bindVertexArray(J),F(new Float32Array(te.flat())),[[4,0],[3,16]].forEach(([t,a],i)=>{e.enableVertexAttribArray(i),e.vertexAttribPointer(i,t,e.FLOAT,!1,28,a),e.vertexAttribDivisor(i,1)}),e.bindVertexArray(null),e.bindBuffer(e.ARRAY_BUFFER,xe);const $={open:0,wanted:0};let P=null;function E(t,{camera:a,zoom:i,lift:s,time:n,w:h,h:w}){e.useProgram(t.program),e.uniform4f(t.eye,...a.slice(0,4)),e.uniform1f(t.stature,a[4]),e.uniform1f(t.lift,s),e.uniform2f(t.scale,...i),e.uniform2f(t.extent,h,w),e.uniform1f(t.clockTime,n),e.uniform1f(t.open,$.open),e.uniform1i(t.grains,5),e.uniform1f(t.portrait,0)}function oe(t,a,i=0){const s=be(t.camera[0],t.camera[1]);me.forEach((n,h)=>{if(a(h)){E(n,t),R.bind(n,y,t),e.uniform1f(n.portrait,i);for(const[w,u]of[["daylight",lightUnit],["naming",namingUnit],["pathway",pathwayUnit],["inside_",insideUnit],["plaque_",plaqueUnit],["grown",grownUnit],["foliage",ne],["shapes",se],["mirrored",mirroredUnit]])e.uniform1i(n[w],u);e.uniform1i(n.half_,W),e.bindVertexArray(j);for(const[w,u,g]of s)g===h&&e.drawElements(e.TRIANGLES,w,e.UNSIGNED_INT,u)}})}function re(t,a=0){E(b,t);const i=!a&&e.getParameter(e.SAMPLES)>1;for(const[m,U]of[["daylight",lightUnit],["foliage",ne],["shapes",se]])e.uniform1i(b[m],U);e.uniform1i(b.half_,W),e.uniform1f(b.framing,a),e.uniform1f(b.many,i?1:0),e.bindVertexArray(Q),i&&e.enable(e.SAMPLE_ALPHA_TO_COVERAGE);const s=e.getParameter(e.ARRAY_BUFFER_BINDING),n=A.rows.at(-1).to,[h,w,u,g]=t.camera;e.bindBuffer(e.ARRAY_BUFFER,Ee);for(const[m,U]of a?[[0,n]]:[Le(A.rows,h,w,u,g),[n,A.count]])U<=m||(ee(m),e.uniform1i(b.first,d.count+m),e.drawArraysInstanced(e.TRIANGLE_STRIP,0,4,U-m));e.bindBuffer(e.ARRAY_BUFFER,s),e.disable(e.SAMPLE_ALPHA_TO_COVERAGE)}function ye(t){const a=e.createFramebuffer(),i=e.createRenderbuffer(),{wide:s,high:n,eye:h,scale:w}=ke,u={camera:[h[0],h[1],0,1,h[2]],zoom:w,lift:De,time:t,w:s,h:n/2};e.activeTexture(e.TEXTURE0+mirroredUnit),e.bindTexture(e.TEXTURE_2D,e.createTexture()),e.texStorage2D(e.TEXTURE_2D,5,e.RGBA8,s,n),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_MIN_FILTER,e.LINEAR_MIPMAP_LINEAR);for(const m of[e.TEXTURE_WRAP_S,e.TEXTURE_WRAP_T])e.texParameteri(e.TEXTURE_2D,m,e.CLAMP_TO_EDGE);e.bindFramebuffer(e.FRAMEBUFFER,a),e.framebufferTexture2D(e.FRAMEBUFFER,e.COLOR_ATTACHMENT0,e.TEXTURE_2D,e.getParameter(e.TEXTURE_BINDING_2D),0),e.bindRenderbuffer(e.RENDERBUFFER,i),e.renderbufferStorage(e.RENDERBUFFER,e.DEPTH_COMPONENT24,s,n),e.framebufferRenderbuffer(e.FRAMEBUFFER,e.DEPTH_ATTACHMENT,e.RENDERBUFFER,i),e.viewport(0,0,s,n);const g=e.getParameter(e.COLOR_CLEAR_VALUE);e.clearColor(0,0,0,0),e.clear(e.COLOR_BUFFER_BIT|e.DEPTH_BUFFER_BIT),e.clearColor(...g),re(u,1),e.viewport(0,0,s,n/2),oe(u,m=>m<M.length-1,1),e.deleteFramebuffer(a),e.deleteRenderbuffer(i),e.activeTexture(e.TEXTURE0+mirroredUnit),e.generateMipmap(e.TEXTURE_2D),e.activeTexture(e.TEXTURE0)}let ae=!1;return{state:$,sheen:.34,raised:t=>-.34*ce(0,le(1,(3-t)/14)),halved:({camera:t})=>({eye:[t[0]/2,t[1]/2,t[2],t[3],t[4]/2],pools:!1}),draw(t,a){const i=P===null?0:ce(0,le(.15,(performance.now()-P)/1e3));P=performance.now(),$.open+=($.wanted-$.open)*(1-Pe(-i*1.7)),e.disable(e.BLEND),e.enable(e.DEPTH_TEST),e.depthFunc(e.LEQUAL),ae||(ae=!0,ye(t.time)),e.bindFramebuffer(e.FRAMEBUFFER,a),e.viewport(0,0,t.w,t.h),e.clear(e.DEPTH_BUFFER_BIT),re(t),oe(t,()=>!0),E(ue,t),e.bindVertexArray(K),ze(t.camera[0],t.camera[1])?e.drawArrays(e.TRIANGLES,z.length/7,q.length/7):e.drawArrays(e.TRIANGLES,0,z.length/7),E(H,t),R.bind(H,y,t),e.bindVertexArray(Z),e.drawArrays(e.TRIANGLES,0,3),R.draw(y,t,void 0,t.still),e.enable(e.BLEND),e.blendFunc(e.ONE,e.ONE),e.depthMask(!1),E(ve,t),e.bindVertexArray(J),e.drawArraysInstanced(e.TRIANGLE_STRIP,0,4,te.length),E(we,t),e.bindVertexArray(Z),e.drawArraysInstanced(e.TRIANGLE_STRIP,0,4,o.jets.length*C),e.depthMask(!0),e.disable(e.BLEND),e.depthFunc(e.LESS),e.bindVertexArray(null),e.activeTexture(e.TEXTURE0)}}};
+void main() { float r=length(q*vec2(1.,.98)); if (r>1.) discard; float rim=smoothstep(.25,.85,r)*(1.-smoothstep(.85,1.,r)), glint=exp(-dot(q-vec2(-.3,.3),q-vec2(-.3,.3))*9.); color=vec4(tone*(.30*(1.-r*r)+.65*rim+.9*glint),0.); }`];export const facadePass=({light:c,hall:d,leaves:T,sky:R})=>e=>{const p=(t,o=[])=>{const i=Te(e,...t),s={program:i};for(const n of["eye","stature","lift","scale","extent","clockTime","open","portrait","grains",...o])s[n]=e.getUniformLocation(i,n);return s},Y=["turned","vista","galaxy","vantage","pixel","drifting"],de=["daylight","half_","naming","pathway","plaque_","grown","inside_","foliage","shapes","mirrored",...Y],he=G.slice(0,G.indexOf("// The hall seen")),me=M.map(t=>p(Ye(t),de)),b=p(qe(v,F,he),["daylight","half_","first","framing","many","foliage","shapes"]),H=p(We,Y),ve=p(je),we=p(Ze),ue=p($e(v,F)),_=(t,o,i,s=e.RGBA)=>{e.activeTexture(e.TEXTURE0+t),e.bindTexture(e.TEXTURE_2D,e.createTexture()),e.pixelStorei(e.UNPACK_COLORSPACE_CONVERSION_WEBGL,e.NONE),e.texImage2D(e.TEXTURE_2D,0,s===e.RED?e.R8:s,s,e.UNSIGNED_BYTE,o),e.pixelStorei(e.UNPACK_COLORSPACE_CONVERSION_WEBGL,e.BROWSER_DEFAULT_WEBGL),i&&e.generateMipmap(e.TEXTURE_2D),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_MIN_FILTER,i?e.LINEAR_MIPMAP_LINEAR:e.NEAREST),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_MAG_FILTER,i?e.LINEAR:e.NEAREST),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_WRAP_T,e.CLAMP_TO_EDGE),o.close?.(),e.activeTexture(e.TEXTURE0)},h=r.entranceModel(),{index:pe,near:be}=ge(h,He),A=Be(),W=Math.ceil((h.count+A.count)/512);T.forEach(t=>t(e)),_(lightUnit,c,!1),_(namingUnit,Re(),!0,e.RED),_(plaqueUnit,_e(),!0,e.RED),_(insideUnit,d,!0),_(pathwayUnit,Ae(),!0);const xe=e.getParameter(e.ARRAY_BUFFER_BINDING),L=t=>{e.bindBuffer(e.ARRAY_BUFFER,e.createBuffer()),e.bufferData(e.ARRAY_BUFFER,t,e.STATIC_DRAW)},j=e.createVertexArray(),Z=e.createVertexArray(),J=e.createVertexArray(),N=new Int8Array(4*h.count);for(let t=0;t<h.count;t++)N.set(h.normal.subarray(3*t,3*t+3),4*t),N[4*t+3]=h.sunk[t];e.bindVertexArray(j),[[h.at,3,e.FLOAT,!1],[N,4,e.BYTE,!0],[h.material,1,e.UNSIGNED_BYTE,!1],[h.along,1,e.FLOAT,!1]].forEach(([t,o,i,s],n)=>{L(t),e.enableVertexAttribArray(n),e.vertexAttribPointer(n,o,i,s,0,0)}),e.bindBuffer(e.ELEMENT_ARRAY_BUFFER,e.createBuffer()),e.bufferData(e.ELEMENT_ARRAY_BUFFER,pe,e.STATIC_DRAW);const K=e.createVertexArray(),z=ie(),q=ie(!0),B=new Float32Array(z.length+q.length);B.set(z),B.set(q,z.length),e.bindVertexArray(K),L(B),[[4,0],[3,16]].forEach(([t,o],i)=>{e.enableVertexAttribArray(i),e.vertexAttribPointer(i,t,e.FLOAT,!1,28,o)});const Q=e.createVertexArray();e.bindVertexArray(Q),L(A.data);const Ee=e.getParameter(e.ARRAY_BUFFER_BINDING),ee=t=>{for(let o=0;o<4;o++)e.vertexAttribPointer(o,4,e.FLOAT,!1,64,64*t+16*o)};for(let t=0;t<4;t++)e.enableVertexAttribArray(t),e.vertexAttribDivisor(t,1);ee(0);const{lustre:x}=r,te=[...r.halos(),...r.fires.map(([t,o,i])=>[t,o,i,.62,1,1,-1]),...ke().map(([t,o,i])=>[x.x+x.size*t,x.y+x.size*o,x.top+x.size*i,.38,1,.74,.42])];e.bindVertexArray(J),L(new Float32Array(te.flat())),[[4,0],[3,16]].forEach(([t,o],i)=>{e.enableVertexAttribArray(i),e.vertexAttribPointer(i,t,e.FLOAT,!1,28,o),e.vertexAttribDivisor(i,1)}),e.bindVertexArray(null),e.bindBuffer(e.ARRAY_BUFFER,xe);const $={open:0,wanted:0};let P=null;function E(t,{camera:o,zoom:i,lift:s,time:n,w:m,h:w}){e.useProgram(t.program),e.uniform4f(t.eye,...o.slice(0,4)),e.uniform1f(t.stature,o[4]),e.uniform1f(t.lift,s),e.uniform2f(t.scale,...i),e.uniform2f(t.extent,m,w),e.uniform1f(t.clockTime,n),e.uniform1f(t.open,$.open),e.uniform1i(t.grains,5),e.uniform1f(t.portrait,0)}function re(t,o,i=0){const s=be(t.camera[0],t.camera[1]);me.forEach((n,m)=>{if(o(m)){E(n,t),R.bind(n,y,t),e.uniform1f(n.portrait,i);for(const[w,u]of[["daylight",lightUnit],["naming",namingUnit],["pathway",pathwayUnit],["inside_",insideUnit],["plaque_",plaqueUnit],["grown",grownUnit],["foliage",ne],["shapes",se],["mirrored",mirroredUnit]])e.uniform1i(n[w],u);e.uniform1i(n.half_,W),e.bindVertexArray(j);for(const[w,u,k]of s)k===m&&e.drawElements(e.TRIANGLES,w,e.UNSIGNED_INT,u)}})}function oe(t,o=0){E(b,t);const i=!o&&e.getParameter(e.SAMPLES)>1;for(const[f,g]of[["daylight",lightUnit],["foliage",ne],["shapes",se]])e.uniform1i(b[f],g);if(e.uniform1i(b.half_,W),e.uniform1f(b.framing,o),e.uniform1f(b.many,i?1:0),e.bindVertexArray(Q),i&&e.enable(e.SAMPLE_ALPHA_TO_COVERAGE),!o){const f=e.getParameter(e.COLOR_CLEAR_VALUE);e.clearColor(0,0,0,0),e.clear(e.COLOR_BUFFER_BIT),e.clearColor(...f),e.colorMask(!0,!0,!0,!1)}const s=e.getParameter(e.ARRAY_BUFFER_BINDING),n=A.rows.at(-1).to,[m,w,u,k]=t.camera;e.bindBuffer(e.ARRAY_BUFFER,Ee);for(const[f,g]of o?[[0,n]]:[Ue(A.rows,m,w,u,k),[n,A.count]])g<=f||(ee(f),e.uniform1i(b.first,h.count+f),e.drawArraysInstanced(e.TRIANGLE_STRIP,0,4,g-f));e.bindBuffer(e.ARRAY_BUFFER,s),e.disable(e.SAMPLE_ALPHA_TO_COVERAGE),e.colorMask(!0,!0,!0,!0)}function ye(t){const o=e.createFramebuffer(),i=e.createRenderbuffer(),{wide:s,high:n,eye:m,scale:w}=Fe,u={camera:[m[0],m[1],0,1,m[2]],zoom:w,lift:De,time:t,w:s,h:n/2};e.activeTexture(e.TEXTURE0+mirroredUnit),e.bindTexture(e.TEXTURE_2D,e.createTexture()),e.texStorage2D(e.TEXTURE_2D,5,e.RGBA8,s,n),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_MIN_FILTER,e.LINEAR_MIPMAP_LINEAR);for(const f of[e.TEXTURE_WRAP_S,e.TEXTURE_WRAP_T])e.texParameteri(e.TEXTURE_2D,f,e.CLAMP_TO_EDGE);e.bindFramebuffer(e.FRAMEBUFFER,o),e.framebufferTexture2D(e.FRAMEBUFFER,e.COLOR_ATTACHMENT0,e.TEXTURE_2D,e.getParameter(e.TEXTURE_BINDING_2D),0),e.bindRenderbuffer(e.RENDERBUFFER,i),e.renderbufferStorage(e.RENDERBUFFER,e.DEPTH_COMPONENT24,s,n),e.framebufferRenderbuffer(e.FRAMEBUFFER,e.DEPTH_ATTACHMENT,e.RENDERBUFFER,i),e.viewport(0,0,s,n);const k=e.getParameter(e.COLOR_CLEAR_VALUE);e.clearColor(0,0,0,0),e.clear(e.COLOR_BUFFER_BIT|e.DEPTH_BUFFER_BIT),e.clearColor(...k),oe(u,1),e.viewport(0,0,s,n/2),re(u,f=>f<M.length-1,1),e.deleteFramebuffer(o),e.deleteRenderbuffer(i),e.activeTexture(e.TEXTURE0+mirroredUnit),e.generateMipmap(e.TEXTURE_2D),e.activeTexture(e.TEXTURE0)}let ae=!1;return{state:$,sheen:.34,raised:t=>-.34*ce(0,le(1,(3-t)/14)),halved:({camera:t})=>({eye:[t[0]/2,t[1]/2,t[2],t[3],t[4]/2],pools:!1}),draw(t,o){const i=P===null?0:ce(0,le(.15,(performance.now()-P)/1e3));P=performance.now(),$.open+=($.wanted-$.open)*(1-Pe(-i*1.7)),e.disable(e.BLEND),e.enable(e.DEPTH_TEST),e.depthFunc(e.LEQUAL),ae||(ae=!0,ye(t.time)),e.bindFramebuffer(e.FRAMEBUFFER,o),e.viewport(0,0,t.w,t.h),e.clear(e.DEPTH_BUFFER_BIT),oe(t),re(t,()=>!0),E(ue,t),e.bindVertexArray(K),ze(t.camera[0],t.camera[1])?e.drawArrays(e.TRIANGLES,z.length/7,q.length/7):e.drawArrays(e.TRIANGLES,0,z.length/7),E(H,t),R.bind(H,y,t),e.bindVertexArray(Z),e.drawArrays(e.TRIANGLES,0,3),R.draw(y,t,void 0,t.still),e.enable(e.BLEND),e.blendFunc(e.ONE,e.ONE),e.depthMask(!1),E(ve,t),e.bindVertexArray(J),e.drawArraysInstanced(e.TRIANGLE_STRIP,0,4,te.length),E(we,t),e.bindVertexArray(Z),e.drawArraysInstanced(e.TRIANGLE_STRIP,0,4,r.jets.length*C),e.depthMask(!0),e.disable(e.BLEND),e.depthFunc(e.LESS),e.bindVertexArray(null),e.activeTexture(e.TEXTURE0)}}};

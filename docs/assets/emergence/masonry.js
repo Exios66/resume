@@ -1,4 +1,4 @@
-import{librarySource as i,made as o}from"./materials.js?v=66b1ed66d4";import{faces as r}from"./surfaces.js?v=6ae514c871";import{door as a}from"./landmarks.js?v=71885a66bd";export const grainUnit=5,inThePassage=(t,e)=>`(${e}.y<${(a.at(t)-.02).toFixed(3)} && abs(${e}.x)<${(a.half+.12).toFixed(2)} && ${e}.z<${(a.spring+a.half+.12).toFixed(2)})`,masonry=(t,e=.36)=>`
+import{librarySource as i,made as o}from"./materials.js?v=66b1ed66d4";import{faces as r}from"./surfaces.js?v=6ae514c871";import{door as a}from"./landmarks.js?v=8c315e6e1a";export const grainUnit=5,inThePassage=(t,e)=>`(${e}.y<${(a.at(t)-.02).toFixed(3)} && abs(${e}.x)<${(a.half+.12).toFixed(2)} && ${e}.z<${(a.spring+a.half+.12).toFixed(2)})`,masonry=(t,e=.36)=>`
 #define SMOOTH_GRAIN
 #define HONED
 #define NO_GRILLE
