@@ -42,7 +42,7 @@ vec3 mown(vec3 from, vec3 view, vec3 light, vec3 air) {
   vec3 tone, way; float open_;
   sown(world.xy*1.9,7.,tone,way,open_);
   float row=step(.5,fract(world.x/2.4)), patch_=texture(grains,world.xy*.043).g;
-  return leafLit(tone*1.5*(.80+.30*row)*(.75+.5*patch_),normalize(vec3(way.x,way.y+(row-.5)*.3,way.z)),view,from,light,air,open_);
+  return leafLit(tone*2.4*(.80+.30*row)*(.75+.5*patch_),normalize(vec3(way.x,way.y+(row-.5)*.3,way.z)),view,from,light,air,open_);
 }`;
 
 export const leafSources = (shared, lens, finish) => [`${shared}
@@ -100,7 +100,7 @@ void main() {
   float sharp=clamp((cover-.48)/max(fwidth(cover),.08)+.5,0.,1.);
   if (sharp<(many>.5 ? .06 : .5)) discard;
   vec3 tone=a.rgb*a.rgb*.4545, from=normalize(towards+1e-4), facing=normalize(out_);
-  tone*=1.+hue*vec3(.34,.24,-.10);
+  tone*=1.25+hue*vec3(.44,.30,-.12);
   vec2 way=shape.xy*2.-1.;
   // The crown's own roundness, and on it the shape of every shoot.
   vec3 n=normalize(facing*.85+normalize(side)*way.x*.75+normalize(up)*(way.y*.75+.12));

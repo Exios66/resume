@@ -30,8 +30,10 @@ export function seeds(count = 233) {
   return Array.from({ length:count },(_,i) => { const r = bowl.r*sqrt((i+.5)/count); return round(r,i*golden,bowl.z-bowl.deep*sqrt(1-(r/bowl.r)**2*.97)); });
 }
 
-export function lustreMesh() {
-  const kit = jeweller([lustre.x,lustre.y,lustre.top],crystal,lustre.size), { data, stone, tube, turned, strand } = kit;
+// Whoever stands out in the court or on the stairs sees a plainer one.
+export const plainFrom = (x, y) => hypot(x-lustre.x,y-lustre.y) > 8.5;
+export function lustreMesh(plain = false) {
+  const kit = jeweller([lustre.x,lustre.y,lustre.top],crystal,lustre.size,plain), { data, stone, tube, turned, strand } = kit;
   // The rose on the beam, and the chain.
   turned([0,0],[[.135,0],[.135,-.03],[.115,-.045],[.10,-.075],[.045,-.10],[.03,-.13],[0,-.135]],24,gilt);
   for (let i=0;i<11;i++) {

@@ -3,8 +3,9 @@
 
     /tmp/blender/bin/python scripts/build/make-fittings.py [file to write]
 
-(make-foliage.py says how to get Blender as a Python module.) Four pieces, each standing on its own origin: the lamp standard with five
-globes, the lotus of the pools' fountains, the lantern that hangs in the portico and the tripod of fire on the stairs' walls. Leaves are
+(make-foliage.py says how to get Blender as a Python module.) Five pieces, each standing on its own origin: the lamp standard with five
+globes, the lotus of the pools' fountains, the lantern that hangs in the portico, the tripod of fire on the stairs' walls and the
+armillary sphere below it. Leaves are
 sculpted from a cage that Blender smooths, arrises are bevelled, and every piece is then thinned to the corners it can afford. A corner
 is a place in quarters of a millimetre, the way it faces and its material. portico.js sets the pieces in their places.
 Run make-entrance.mjs afterwards: the light is worked out for every corner.
@@ -15,6 +16,8 @@ import sys
 from pathlib import Path
 
 import bpy
+import bmesh
+from mathutils.kdtree import KDTree
 import numpy as np
 
 TAU = 2 * math.pi
@@ -122,6 +125,40 @@ class Work:
                     index.append(table[key])
         assert total <= budget, f"{total} triangles of {budget}"
         return np.array(at, "<i2"), np.array(normal, "i1"), np.array(material, "u1"), np.array(index, "<u2")
+
+
+def from_afar(at, material, index, share=0.36):
+    """Fewer triangles on the same corners: Blender takes edges away where that changes the shape least, and every corner it leaves
+    goes back to the nearest one of the piece that is made of the same, so that the light worked out there serves both."""
+    places, few, seen = at / 4000.0, [], set()
+    for kind in np.unique(material):
+        mine = index.reshape(-1, 3)[material[index.reshape(-1, 3)[:, 0]] == kind]
+        used, faces = np.unique(mine, return_inverse=True)
+        mesh = bpy.data.meshes.new("afar")
+        mesh.from_pydata(places[used].tolist(), [], faces.reshape(-1, 3).tolist())
+        bm = bmesh.new()
+        bm.from_mesh(mesh)
+        # Corners that differ only in their shading are one here, or the piece would come apart at its creases.
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+        bm.to_mesh(mesh)
+        bm.free()
+        thing = bpy.data.objects.new("afar", mesh)
+        bpy.context.scene.collection.objects.link(thing)
+        fewer = thing.modifiers.new("fewer", "DECIMATE")
+        fewer.ratio, fewer.use_collapse_triangulate = share, True
+        done = thing.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+        nearest = KDTree(len(used))
+        for k, place in enumerate(places[used]):
+            nearest.insert(place, k)
+        nearest.balance()
+        to = [int(used[nearest.find(v.co)[1]]) for v in done.vertices]
+        for face in done.polygons:
+            tri = [to[k] for k in face.vertices]
+            if len(set(tri)) == 3 and tuple(sorted(tri)) not in seen:
+                seen.add(tuple(sorted(tri)))
+                few += tri
+        bpy.data.objects.remove(thing)
+    return np.array(few, "<u2")
 
 
 def fluted(n, deep):
@@ -268,25 +305,79 @@ def brazier():
     w.turned([(0.10, 0.10), (0.115, 0.13), (0.050, 0.19), (0.045, 0.24), (0.110, 0.34), (0.168, 0.48), (0.160, 0.60), (0.080, 0.68), (0.066, 0.74), (0.100, 0.78), (0.020, 0.80)], 24, "verde")
     w.turned([(0.05, 1.36), (0.20, 1.40), (0.36, 1.52), (0.475, 1.68), (0.515, 1.77)], 48, "bronze", swollen(24, 0.045))
     w.turned([(0.515, 1.77), (0.545, 1.785), (0.545, 1.82), (0.505, 1.825), (0.47, 1.79), (0.30, 1.765), (0.02, 1.76)], 48, "bronze")
+    # Coals.
+    for k in range(26):
+        r, a = 0.40 * math.sqrt((k + 0.5) / 26), k * 2.39996
+        w.ball((r * sin(a), r * cos(a), 1.795 - 0.05 * r), 0.058, "lamp", 5, 3, 0.7)
     beads(w, 0.536, 1.840, 36, 0.0125)
     w.turned([(0.05, 1.36), (0.07, 1.33), (0.04, 1.30), (0.05, 1.27), (0.001, 1.20)], 12, "gilt")
-    return w.whole(5200)
+    return w.whole(5800)
+
+
+def armillary():
+    """The rings of the heavens round a lamp 1.42 above its foot: horizon, meridian, equator, tropics and the sun's path."""
+    w, mid = Work(), 1.42
+    w.turned([(0.56, 0), (0.56, 0.055), (0.535, 0.08), (0.50, 0.09), (0.50, 0.115), (0.02, 0.115)], 32, "verde")
+    w.turned([(0.40, 0.115), (0.41, 0.15), (0.36, 0.175), (0.30, 0.18)], 28, "bronze")
+    w.turned([(0.235, 0.18), (0.150, 0.25), (0.085, 0.34), (0.070, 0.40)], 16, "bronze")
+    for k in range(8):
+        w.leaf(bell(0.245, 0.18, 0.150, 0.39 if k % 2 else 0.33, 0.5), 0.17, k * TAU / 8)
+    w.turned([(0.070, 0.40), (0.110, 0.42), (0.110, 0.445), (0.075, 0.46), (0.130, 0.52), (0.140, 0.56), (0.085, 0.62), (0.060, 0.66)], 20, "gilt")
+
+    def ring(r, wide, thick, tilt, turn, kind, n=48):
+        """A flat band, its two edges raised."""
+        section = [(-thick, -wide), (thick, -wide), (thick * 0.3, -wide * 0.66), (thick * 0.3, wide * 0.66), (thick, wide), (-thick, wide)]
+        rows = []
+        for i in range(n):
+            a = TAU * i / n
+            for d, h in section:
+                x, y, z = (r + d) * cos(a), (r + d) * sin(a), h
+                y, z = y * cos(tilt) - z * sin(tilt), y * sin(tilt) + z * cos(tilt)
+                rows.append((x * cos(turn) - y * sin(turn), x * sin(turn) + y * cos(turn), z + mid))
+        m = len(section)
+        w.add(rows, [(i * m + k, ((i + 1) % n) * m + k, ((i + 1) % n) * m + (k + 1) % m, i * m + (k + 1) % m) for i in range(n) for k in range(m)], kind)
+
+    lean = math.radians(48)
+    ring(0.715, 0.045, 0.010, 0, 0, "gilt")
+    ring(0.690, 0.026, 0.010, pi / 2, pi / 2, "bronze")
+    ring(0.660, 0.026, 0.010, pi / 2, 0, "bronze")
+    ring(0.632, 0.030, 0.008, lean, 0, "gilt")
+    ring(0.604, 0.044, 0.008, lean - math.radians(23.4), 0, "gilt")
+    # The cradle that holds the horizon: four arms that sweep up from the foot.
+    for k in range(4):
+        a = (k + 0.5) * TAU / 4
+        line = [(0.055, 0.655), (0.17, 0.70), (0.34, 0.80), (0.52, 0.97), (0.655, 1.19), (0.705, 1.375)]
+        w.tube([(d * sin(a), d * cos(a), z) for d, z in line], lambda t: 0.021 - 0.007 * t, 7, "bronze")
+        w.leaf([(0.15, 0.715), (0.27, 0.775), (0.38, 0.865), (0.47, 0.985)], 0.085, a, "gilt", cup=0.2)
+        w.ball((0.705 * sin(a), 0.705 * cos(a), 1.375), 0.030, "gilt", 8, 5)
+    # The world's axis, with a point and a feather, and the lamp in the middle that stands for the sun.
+    axis = np.array([0, -sin(lean), cos(lean)])
+    w.tube([axis * t + [0, 0, mid] for t in (-0.86, 0, 0.90)], 0.011, 6, "gilt")
+    for s in (-1, 1):
+        p = axis * 0.88 * s + [0, 0, mid]
+        w.ball(p, 0.034, "gilt", 8, 5)
+    w.ball((0, 0, mid), 0.155, "lamp", 20, 12)
+    for k in range(6):
+        a = k * TAU / 6
+        w.tube([(0.160 * sin(b) * sin(a), 0.160 * sin(b) * cos(a), mid - 0.160 * cos(b)) for b in np.linspace(0.1, 3.04, 8)], 0.0045, 3, "bronze")
+    return w.whole(5800)
 
 
 def main():
     file = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[2] / "assets/emergence/fittings.js"
     lines = ["// Written by scripts/build/make-fittings.py, which models these pieces in Blender. Do not edit it by hand.",
-             "// Each: its corners' places in quarters of a millimetre, the way they face, their materials, and the triangles.",
+             "// Each: its corners' places in quarters of a millimetre, the way they face, their materials, the triangles, and the few that are drawn from afar.",
              'const bytes = text => Uint8Array.from(atob(text),c => c.charCodeAt(0));',
-             'const piece = (at, normal, material, index) => ({ at:new Int16Array(bytes(at).buffer), normal:new Int8Array(bytes(normal).buffer), material:bytes(material), index:new Uint16Array(bytes(index).buffer) });',
+             'const piece = (at, normal, material, index, few) => ({ at:new Int16Array(bytes(at).buffer), normal:new Int8Array(bytes(normal).buffer), material:bytes(material), index:new Uint16Array(bytes(index).buffer), few:new Uint16Array(bytes(few).buffer) });',
              "export const names = " + str(MATERIALS).replace("'", '"') + ";"]
-    for make in (lampstand, fountain, lantern, brazier):
+    for make in (lampstand, fountain, lantern, brazier, armillary):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         at, normal, material, index = make()
         assert len(at) < 65536
-        text = ",".join('"' + base64.b64encode(part.tobytes()).decode() + '"' for part in (at, normal, material, index))
+        few = from_afar(at, material, index)
+        text = ",".join('"' + base64.b64encode(part.tobytes()).decode() + '"' for part in (at, normal, material, index, few))
         lines.append(f"export const {make.__name__} = /* @__PURE__ */ piece({text});")
-        print(make.__name__, len(at), "corners,", len(index) // 3, "triangles", flush=True)
+        print(make.__name__, len(at), "corners,", len(index) // 3, "triangles,", len(few) // 3, "from afar", flush=True)
     file.write_text("\n".join(lines) + "\n")
     import gzip
     print(file.stat().st_size // 1024, "kB,", len(gzip.compress(file.read_bytes())) // 1024, "kB sent")

@@ -7,8 +7,9 @@ import { stonework } from "./stonework.js";
 import { inscribed, engraved, bands } from "./carving.js";
 import { pathSheet } from "./inlays.js";
 import { entrance } from "./bays.js";
-import { lustreMesh, lustreSources, candles } from "./lustre.js";
+import { lustreMesh, plainFrom, lustreSources, candles } from "./lustre.js";
 import { pool, sheet, lowered, southernmost } from "./basin.js";
+import { runs } from "./afar.js";
 import { clipped, leafSources, leafMesh, layered, leafUnit, reliefUnit } from "./leafage.js";
 const { max, min, exp } = Math;
 
@@ -147,8 +148,9 @@ vec3 burning(vec3 view, vec3 n) {
     c*=.90+.16*noise(vec2(world.z*9.,(world.x+world.y)*7.));
     return c+vec3(.05,.07,.11)*pow(1.-edge,3.)*max(0.,n.z);
   }
-  float f=noise(vec2(atan(world.x,world.y)*9.+world.z*5.,world.z*4.-clockTime*3.1));
-  return mix(vec3(1.5,.44,.08),vec3(1.7,1.05,.42),f*edge);
+  // Coals, glowing where the air gets at them.
+  float f=noise(world.xy*13.+clockTime*.35)*.6+noise(world.xy*31.-clockTime*.5)*.4;
+  return mix(vec3(.10,.018,.006),vec3(1.45,.52,.10),smoothstep(.30,.72,f));
 }
 `;
 const pictured = `
@@ -251,14 +253,8 @@ const parts = [
   { own:flowing, kinds:[plan.water], surface:`color=pool(view,n); return;` }
 ];
 const sourceOf = ({ own, pixel, surface }) => [corners,front+(pixel ? "\nuniform float pixel;\n" : "")+built+own+drawn(surface)];
-// The triangles of each part, one part after another, in the order they were built.
-function sorted({ index, material }) {
-  const of = new Uint8Array(128), lists = parts.map(() => []);
-  parts.forEach(({ kinds = [] },k) => kinds.forEach(kind => of[kind] = k));
-  for (let i=0;i<index.length;i+=3) lists[of[material[index[i]]]].push(index[i],index[i+1],index[i+2]);
-  let from = 0;
-  return { index:Uint32Array.from(lists.flat()), runs:lists.map(({ length }) => { const run = [length,4*from]; from += length; return run; }) };
-}
+// Which of the parts draws a material.
+const partOf = (of => (parts.forEach(({ kinds = [] },k) => kinds.forEach(kind => of[kind] = k)), kind => of[kind]))(new Uint8Array(128));
 
 const above = [`${shared}
 out vec2 ndc;
@@ -279,19 +275,32 @@ layout(location=0) in vec4 at;
 layout(location=1) in vec3 hue;
 out vec2 q;
 out vec3 tone;
+flat out float fire;
 ${lens}
 void main() {
   q=vec2(gl_VertexID%2,gl_VertexID/2)*2.-1.;
-  vec4 p=lensed(at.xyz);
+  // A flame stands on its place, and a glow lies round its own.
+  fire=hue.z<0. ? at.x+1. : 0.;
+  vec4 p=lensed(at.xyz+vec3(0.,0.,fire==0. ? 0. : at.w*.86));
   float flick=1.-.10*step(3.9,at.z)*step(at.z,5.)*sin(clockTime*9.+at.x*3.)*sin(clockTime*5.3+at.x);
   tone=hue*flick;
   // Drawn a little nearer than its lamp, so the lamp does not cut it.
-  gl_Position=p+vec4(q*at.w*scale,-.5,0.);
+  gl_Position=p+vec4(q*at.w*scale,fire==0. ? -.5 : 0.,0.);
 }`,`${shared}
 in vec2 q;
 in vec3 tone;
+flat in float fire;
 out vec4 color;
-void main() { float r=length(q); if (r>1.) discard; float k=1.-r; color=vec4(tone*(.15*k*k*k+.05*exp(-r*r*22.)),0.); }`];
+${chance}
+// Tongues of flame: a body that narrows as it climbs, torn by two layers of rising air.
+vec4 flames(vec2 p, float own) {
+  float h=p.y*.5+.5, t=clockTime, a=noise(vec2(p.x*2.1+own,h*2.3-t*1.9)), b=noise(vec2(p.x*5.3-own,h*5.1-t*3.7));
+  float aside=p.x+(a-.5)*.95*h+(b-.5)*.38*h, wide=.60*pow(max(0.,1.-h),.62)*(.62+.55*smoothstep(0.,.16,h))*(.80+.50*a);
+  float body=1.-smoothstep(wide*.35,wide+.02,abs(aside)), tongue=smoothstep(.22,.62,body*(1.18-h*.55)+(b-.5)*.75*h);
+  float core=smoothstep(.55,1.,body)*(1.-smoothstep(.10,.62,h));
+  return vec4(mix(mix(vec3(.62,.13,.018),vec3(1.05,.46,.085),smoothstep(.15,.8,body*(1.-h*.6))),vec3(1.2,.92,.48),core)*tongue,0.);
+}
+void main() { if (fire!=0.) { color=flames(q,fire); return; } float r=length(q); if (r>1.) discard; float k=1.-r; color=vec4(tone*(.15*k*k*k+.05*exp(-r*r*22.)),0.); }`];
 
 // The fountains. Each throws one tall plume, and round it ten thin streams that arch over into the pool, where basin.js lets rings
 // run out from them. A drop is drawn along its way, as far as it flies while the eye takes it in, and lit from the water below.
@@ -354,7 +363,7 @@ export const facadePass = ({ light, hall, leaves, sky }) => gl => {
     source.close?.();
     gl.activeTexture(gl.TEXTURE0);
   };
-  const model = plan.entranceModel(), { index, runs } = sorted(model), leafed = leafMesh(), rows = Math.ceil((model.count+leafed.count)/512);
+  const model = plan.entranceModel(), { index, near } = runs(model,partOf), leafed = leafMesh(), rows = Math.ceil((model.count+leafed.count)/512);
   leaves.forEach(lay => lay(gl));
   picture(lightUnit,light,false); picture(namingUnit,inscribed(),true,gl.RED); picture(plaqueUnit,engraved(),true,gl.RED); picture(insideUnit,hall,true); picture(pathwayUnit,pathSheet(),true);
   const before = gl.getParameter(gl.ARRAY_BUFFER_BINDING);
@@ -366,7 +375,8 @@ export const facadePass = ({ light, hall, leaves, sky }) => gl => {
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,index,gl.STATIC_DRAW);
   // The chandelier: a place, a material and a direction to each corner. Its candles are the last of the halos.
-  const jewels = gl.createVertexArray(), cutting = lustreMesh();
+  const jewels = gl.createVertexArray(), cut_ = lustreMesh(), plain = lustreMesh(true), cutting = new Float32Array(cut_.length+plain.length);
+  cutting.set(cut_); cutting.set(plain,cut_.length);
   gl.bindVertexArray(jewels);
   buffer(cutting);
   [[4,0],[3,16]].forEach(([size,from],k) => { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k,size,gl.FLOAT,false,28,from); });
@@ -375,7 +385,7 @@ export const facadePass = ({ light, hall, leaves, sky }) => gl => {
   gl.bindVertexArray(foliage);
   buffer(leafed.data);
   for (let k=0;k<4;k++) { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k,4,gl.FLOAT,false,64,16*k); gl.vertexAttribDivisor(k,1); }
-  const { lustre } = plan, halos = [...plan.halos(),...candles().map(([x,y,z]) => [lustre.x+lustre.size*x,lustre.y+lustre.size*y,lustre.top+lustre.size*z,.38,1,.74,.42])];
+  const { lustre } = plan, halos = [...plan.halos(),...plan.fires.map(([x,y,z]) => [x,y,z,.62,1,1,-1]),...candles().map(([x,y,z]) => [lustre.x+lustre.size*x,lustre.y+lustre.size*y,lustre.top+lustre.size*z,.38,1,.74,.42])];
   gl.bindVertexArray(lights);
   buffer(new Float32Array(halos.flat()));
   [[4,0],[3,16]].forEach(([size,from],k) => { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k,size,gl.FLOAT,false,28,from); gl.vertexAttribDivisor(k,1); });
@@ -389,13 +399,14 @@ export const facadePass = ({ light, hall, leaves, sky }) => gl => {
     gl.uniform2f(at.extent,w,h); gl.uniform1f(at.clockTime,time); gl.uniform1f(at.open,state.open); gl.uniform1i(at.grains,5); gl.uniform1f(at.portrait,0);
   }
   function masonry(shot, drawn_, portrait = 0) {
+    const seen = near(shot.camera[0],shot.camera[1]);
     stones.forEach((part,k) => {
       if (!drawn_(k)) return;
       common(part,shot); sky.bind(part,entrance,shot); gl.uniform1f(part.portrait,portrait);
       for (const [name,unit] of [["daylight",lightUnit],["naming",namingUnit],["pathway",pathwayUnit],["inside_",insideUnit],["plaque_",plaqueUnit],["grown",grownUnit],["foliage",leafUnit],["shapes",reliefUnit],["mirrored",mirroredUnit]]) gl.uniform1i(part[name],unit);
       gl.uniform1i(part.half_,rows);
       gl.bindVertexArray(body);
-      gl.drawElements(gl.TRIANGLES,runs[k][0],gl.UNSIGNED_INT,runs[k][1]);
+      for (const [count,from,of] of seen) if (of===k) gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,from);
     });
   }
   function planted(shot, framing = 0) {
@@ -453,7 +464,7 @@ export const facadePass = ({ light, hall, leaves, sky }) => gl => {
       planted(shot);
       common(jewel,shot);
       gl.bindVertexArray(jewels);
-      gl.drawArrays(gl.TRIANGLES,0,cutting.length/7);
+      if (plainFrom(shot.camera[0],shot.camera[1])) gl.drawArrays(gl.TRIANGLES,cut_.length/7,plain.length/7); else gl.drawArrays(gl.TRIANGLES,0,cut_.length/7);
       common(over,shot); sky.bind(over,entrance,shot);
       gl.bindVertexArray(bare);
       gl.drawArrays(gl.TRIANGLES,0,3);

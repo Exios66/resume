@@ -5,7 +5,7 @@
 import { rhombs, lie } from "./penrose.js";
 import { mason } from "./mason.js";
 import { trees, hedges, wood } from "./grove.js";
-import { names, lampstand, fountain, lantern, brazier } from "./fittings.js";
+import { names, lampstand, fountain, lantern, brazier, armillary } from "./fittings.js";
 const { sin, cos, PI, hypot, abs, min, max, floor, ceil, atan2, sqrt } = Math;
 const tau = 2*PI;
 
@@ -27,6 +27,10 @@ export const door = { y:10.2, half:1.62, high:6.3, deep:.9 };
 export const pools = { inner:5.1, outer:9.3, south:-25, north:-4.6, coping:.42, high:.20 };
 // Where the fountains stand: six in each pool.
 export const jets = [-1,1].flatMap(s => Array.from({ length:6 },(_,k) => [s*(pools.inner+pools.outer)/2,pools.south+2.2+k*(pools.north-pools.south-4.4)/5]));
+// How high the grass stands over the paving.
+const turf = .11;
+// The coals of the two fires on the stairs' walls.
+export const fires = [-1,1].map(s => [s*(10.05+steps.half)/2,2.3,podium+.56+1.76]);
 export const court = { start:-37, stop:-29.5, south:-43, half:4.5 };
 export const columns = [1.5,3.95,6.35,8.75].flatMap(x => [[-x,4.45],[x,4.45]]).concat([3.95,8.75].flatMap(x => [[-x,7.1],[x,7.1]]));
 export const posts = [-26.6,-3].flatMap(y => [[-4.55,y],[4.55,y]]).concat([-20.5,-9.5].flatMap(y => [[-10.4,y],[10.4,y]]));
@@ -252,13 +256,13 @@ function gable({ bar, ball, turned, net, hoop }) {
 export const lustre = { x:0, y:7, size:1.15, top:ceiling+.10, tip:ceiling+.10-1.15*3.68 };
 // Sets a piece modelled in Blender (fittings.js) in its place, turned about its upright axis.
 const made_ = { bronze, gilt, verde, lamp, stone };
-function set({ corner, index }, { at, normal, material, index:faces }, x, y, z, turn = 0) {
+function set({ corner, pieces }, { at, normal, material, index, few }, x, y, z, turn = 0) {
   const c = cos(turn), s = sin(turn), first = [];
   for (let i=0;i<material.length;i++) {
     const [u,v,w] = at.subarray(3*i,3*i+3), [p,q,r] = normal.subarray(3*i,3*i+3);
     first.push(corner([x+(u*c+v*s)/4000,y+(v*c-u*s)/4000,z+w/4000],[(p*c+q*s)/127,(q*c-p*s)/127,r/127],made_[names[material[i]]]));
   }
-  for (const i of faces) index.push(first[i]);
+  pieces.push({ x, y, fine:Array.from(index,i => first[i]), few:Array.from(few,i => first[i]) });
 }
 // The lanterns that hang in the portico.
 const hung = [-6.35,-2.72,2.72,6.35];
@@ -355,13 +359,18 @@ function court_(kit) {
   paved(kit); grounds(kit); planting(kit); posted(kit); stairs(kit);
 }
 
-function paved({ slab }) {
+function paved({ slab, block }) {
   const { inner, outer, south, north, coping } = pools;
   // The court's floor, in finer pieces where the lamps' light falls.
   const xs = [-46,-38,-30,-24,-19,-15.4,-12,-outer-coping,-inner+coping,inner-coping,outer+coping,12,15.4,19,24,30,38,46], ys = [-50,-44,-38,-34,-30,south-coping,north+coping,steps.foot];
   for (let i=0;i<xs.length-1;i++) for (let j=0;j<ys.length-1;j++) {
     const under = j===5 && (i===7 || i===9), far = max(abs(xs[i]),abs(xs[i+1])) > 16, m = max(abs(xs[i]),abs(xs[i+1])) > 12.1 && j>2 ? lawn : paving;
-    if (!under) slab([xs[i],ys[j],0],[xs[i+1]-xs[i],0,0],[0,ys[j+1]-ys[j],0],[0,0,1],m,far ? 3 : .62);
+    if (!under) slab([xs[i],ys[j],m===lawn ? turf : 0],[xs[i+1]-xs[i],0,0],[0,ys[j+1]-ys[j],0],[0,0,1],m,far ? 3 : .62);
+  }
+  // A kerb of travertine between the paving and the grass.
+  for (const s of [-1,1]) {
+    block([s<0 ? -12.16 : 12,-34.16,0],[s<0 ? -12 : 12.16,steps.foot,turf+.03],stone,1.2,"wesntb");
+    block([s<0 ? -46 : 12.16,-34.16,0],[s<0 ? -12.16 : 46,-34,turf+.03],stone,3,"sntb");
   }
 }
 
@@ -370,8 +379,8 @@ function grounds(kit) {
   for (const [x,y] of jets) set(kit,fountain,x,y,0,x);
   const { inner, outer, south, north, coping, high } = pools;
   for (const s of [-1,1]) {
-    slab([s<0 ? -46 : 12,steps.foot,0],[34,0,0],[0,14,0],[0,0,1],lawn,1.8);
-    slab([s<0 ? -12 : 10.05,steps.foot,0],[1.95,0,0],[0,14,0],[0,0,1],lawn,.8);
+    slab([s<0 ? -46 : 12,steps.foot,turf],[34,0,0],[0,14,0],[0,0,1],lawn,1.8);
+    slab([s<0 ? -12 : 10.05,steps.foot,turf],[1.95,0,0],[0,14,0],[0,0,1],lawn,.8);
     // A long pool with a low rim.
     const [a,b] = s<0 ? [-outer,-inner] : [inner,outer];
     slab([a-.02,south-.02,-.16],[b-a+.04,0,0],[0,north-south+.04,0],[0,0,1],water,.8);
@@ -414,15 +423,10 @@ function stairs(kit) {
     block([a,1.0,0],[b,stairHead+.6,podium+.42],ashlar,.5); block([a-.08,.92,podium+.42],[b+.08,stairHead+.6,podium+.56],stone,.5,"wesntb");
     // The rings of the heavens: horizon, meridian, equator and the sun's path.
     const y = steps.foot-.15, z = 1.32;
-    turned(mid,y,[[.56,z],[.56,z+.07],[.53,z+.10],[.44,z+.10]],20,verde);
-    turned(mid,y,[[.44,z],[.44,z+.14],[.30,z+.18],[.12,z+.34],[.16,z+.44],[.07,z+.56],[.07,z+.72]],14,bronze);
-    for (const [p,q,r,m] of [[0,0,.72,gilt],[PI/2,0,.70,bronze],[PI/2,PI/2,.68,bronze],[.75,0,.66,gilt],[1.15,0,.64,bronze]]) hoop(mid,y,z+1.42,r,.026,m,[p,q],44);
-    bar([[mid-.62,y,z+.92],[mid+.62,y,z+1.92]],.016,5,gilt);
-    ball(mid,y,z+1.42,.17,lamp,12);
-    // Higher up, a tall lamp on a tripod.
+    set(kit,armillary,mid,y,z);
+    // Higher up, a fire on a tripod. Its flames are drawn with the lamps' glow (facade.js).
     const v = 2.3, w = podium+.56;
     set(kit,brazier,mid,v,w);
-    turned(mid,v,[[.36,w+1.80],[.32,w+1.96],[.20,w+2.16],[.08,w+2.36],[0,w+2.48]],20,lamp);
   }
 }
 
@@ -570,10 +574,11 @@ function wings(kit) {
 
 // Everything, with the corners of each triangle. What stands in front is built first, so that less is drawn to be covered over.
 export function entranceModel() {
-  const kit = mason();
+  // pieces: the fittings' own triangles, for near by and from afar (afar.js), and where each stands.
+  const kit = Object.assign(mason(),{ pieces:[] });
   portico(kit); doorway(kit); court_(kit); wings(kit); body(kit);
-  const { at, normal, material, index, along, sunk } = kit, whole = v => Math.round(127*max(-1,min(1,v)));
-  return { at:Float32Array.from(at), normal:Int8Array.from(normal,whole), sunk:Int8Array.from(sunk,whole), along:Float32Array.from(along), material:Uint8Array.from(material), index:Uint32Array.from(index), count:material.length };
+  const { at, normal, material, index, along, sunk, pieces } = kit, whole = v => Math.round(127*max(-1,min(1,v)));
+  return { at:Float32Array.from(at), normal:Int8Array.from(normal,whole), sunk:Int8Array.from(sunk,whole), along:Float32Array.from(along), material:Uint8Array.from(material), index:Uint32Array.from(index), pieces, count:material.length };
 }
 
 // The lamps that light it, for the light's own calculation: place, colour, how strong, and for a beam the way it points and how narrow.
@@ -609,7 +614,7 @@ function lightDome(add) {
 function lightCourt(add) {
   for (const [u,v] of posts) for (const [a,b,h] of globes) add([u+a,v+b,h],pale,3.4);
   for (const s of [-1,1]) {
-    add([s*9.32,2.3,podium+2.7],amber,17); add([s*9.32,steps.foot-.15,2.74],warm,5);
+    add([s*9.32,2.3,podium+2.7],amber,17); add([s*9.32,steps.foot-.15,2.74],warm,1.5);
     for (let i=0;i<=5;i++) add([s*(12.6+i*2.75),12.35,.25],pale,12,[0,.16,1],4);
     for (let i=0;i<5;i++) add([s*(13.8+i*2.8),13.3,3.6],amber,3.2,[0,-1,-.3],1);
     for (const a of [-3.55,-1.4,1.4,3.55]) add([s*30.4+a,7.6,.25],pale,9,[0,.16,1],4);
@@ -631,4 +636,13 @@ export function halos() {
   for (const s of [-1,1]) list.push([s*9.32,2.3,podium+2.75,1.9,1,.48,.16],[s*9.32,steps.foot-.15,2.74,.9,...pale]);
   list.push([drum.x,drum.y,drum.crown+1.9,3.4,...pale]);
   return list;
+}
+
+// A short name for the shape of it all, which the picture of its light carries: whoever changes a corner has to light it again.
+export function litFor({ at, count }, leaves) {
+  let sum = 2166136261;
+  const take = v => { sum = Math.imul(sum^Math.round(v*500),16777619)>>>0; };
+  at.forEach(take);
+  for (const leaf of leaves) { leaf.at.forEach(take); take(leaf.tall); }
+  return count+"+"+leaves.length+"-"+sum.toString(16);
 }

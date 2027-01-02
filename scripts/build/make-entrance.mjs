@@ -24,7 +24,7 @@ function everything() {
   const made = model.entranceModel(), leaves = grown(), n = made.count+leaves.length, at = new Float32Array(3*n), normal = new Int8Array(3*n), material = new Uint8Array(n).fill(card);
   at.set(made.at); normal.set(made.normal); material.set(made.material);
   leaves.forEach(({ at:p, up, out, tall },i) => { const k = 3*(made.count+i); for (let c=0;c<3;c++) { at[k+c] = p[c]+up[c]*tall*.7+out[c]*.04; normal[k+c] = Math.round(127*out[c]); } });
-  return { ...made, at, normal, material, count:n, built:made.count };
+  return { at, normal, material, index:Uint32Array.from([...made.index,...made.pieces.flatMap(({ fine }) => fine)]), count:n, name:model.litFor(made,leaves) };
 }
 
 const wide = 512, { hypot, min, max, floor, ceil, sqrt, PI, cos, sin } = Math;
@@ -128,7 +128,7 @@ if (isMainThread) {
   const chunk = (name, data) => { const b = Buffer.alloc(12+data.length); b.writeUInt32BE(data.length,0); b.write(name,4,"latin1"); data.copy(b,8); b.writeUInt32BE(crc32(b.subarray(4,8+data.length)),8+data.length); return b; };
   const head = Buffer.alloc(13); head.writeUInt32BE(wide,0); head.writeUInt32BE(high,4); head.set([8,2,0,0,0],8);
   const file = process.argv[2] || fileURLToPath(new URL("../../assets/emergence/firmament/entrance.png",import.meta.url));
-  const png = Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk("IHDR",head),chunk("IDAT",deflateSync(pixels,{ level:9, memLevel:9 })),chunk("IEND",Buffer.alloc(0))]);
+  const png = Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk("IHDR",head),chunk("tEXt",Buffer.from("made for\0"+made.name,"latin1")),chunk("IDAT",deflateSync(pixels,{ level:9, memLevel:9 })),chunk("IEND",Buffer.alloc(0))]);
   writeFileSync(file,png);
   console.log(n+" corners, "+wide+"×"+high+", "+(png.length/1024|0)+" kB, "+((Date.now()-started)/1000).toFixed(1)+" s");
 } else {
