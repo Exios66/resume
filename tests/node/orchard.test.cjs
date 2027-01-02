@@ -86,6 +86,19 @@ test("the garden's map of shadows leaves out the floor and what is smaller than 
     along:[[0,0,0],[2*frames.garden[0],2*frames.garden[1],2],[.001,0,0]]
   };
   const names = Object.keys(shapes), mesh = Float32Array.from(names.flatMap(name => shapes[name].flatMap(corner)));
-  const kept = shadeMakers(mesh,Uint32Array.from({ length:3*names.length },(_,i) => i),frames.garden);
+  const kept = shadeMakers(mesh,Uint32Array.from({ length:3*names.length },(_,i) => i),frames.garden).index;
   assert.deepEqual([...kept].filter((_,i) => i%3 === 0).map(i => names[i/3]),["leaf","blade"]);
+});
+
+test("whoever passes the trees has the nearest spray of each drawn first, on the way north and on the way south", async () => {
+  const { orchardMesh } = await load("orchard"), { data, count, rows } = orchardMesh(), size = data.length/2/count;
+  assert.equal(size,20);
+  rows.forEach((list,half) => {
+    const way = half ? -1 : 1;
+    assert.equal(list[0].from,half*count); assert.equal(list.at(-1).to,(half+1)*count);
+    list.forEach((row,i) => {
+      if (i) { assert.equal(row.from,list[i-1].to); assert.ok(way*(row.y-list[i-1].y) >= 0); }
+      for (let k=row.from+1;k<row.to;k++) assert.ok(way*(data[size*k+1]-data[size*(k-1)+1]) >= 0);
+    });
+  });
 });

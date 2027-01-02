@@ -1412,7 +1412,7 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
     if (room===7) {
       shading=shadeMakers(whole.subarray(0,mesh.length-4*surface),index,frames.garden);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,shadingIndex);
-      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,shading,gl.STATIC_DRAW);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,shading.index,gl.STATIC_DRAW);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,wingIndex);
     }
     // The koi pond's surface comes last and is drawn apart, over the fish.
@@ -1447,10 +1447,12 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
   }
   // What goes into the map of shadows and into a view's first pass, which only writes depth. The garden leaves out what would not show in the
   // map: in a view, those small things and the floor then write their own depth when they are painted.
-  function castSpace(room) {
+  // Given a view, it leaves out what stands beside that as well.
+  function castSpace(room, view) {
     if (!shading || room!==loaded) return drawSpace(room);
+    const some=(first,n)=>gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_INT,4*first);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,shadingIndex);
-    gl.drawElements(gl.TRIANGLES,shading.length,gl.UNSIGNED_INT,0);
+    if (view) visibleRanges(shading.chunks,view.x,view.y,view.angle,view.zoom[0],some); else some(0,shading.index.length);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,wingIndex);
   }
   const drawSpace = room => {
@@ -1478,7 +1480,7 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
     if (mail) gl.uniform4fv(outline.mail,mail);
     if (planes) gl.uniform4fv(outline.fleet,planes);
     gl.colorMask(false,false,false,false);
-    if (shading) castSpace(room); else parts.forEach(submit);
+    if (shading) castSpace(room,shot); else parts.forEach(submit);
     gl.colorMask(true,true,true,true);
     gl.depthMask(Boolean(shading));
     gl.depthFunc(gl.LEQUAL);
@@ -1741,7 +1743,7 @@ export function inParts(mesh,room) {
 // The triangles of a room that are worth a place in its map of shadows, seen from the light through frame (render-passes.js). What lies on
 // the floor shades nothing, and a triangle that is smaller than a point of the map, or a sliver of one, falls between them.
 export function shadeMakers(mesh, index, [sx,sy,,half]) {
-  const out=[], point=2*half/1536*1000;
+  const out=[], kept=[], point=2*half/1536*1000;
   for (let i=0;i<mesh.length;i+=12) {
     if (Math.max(mesh[i+2],mesh[i+6],mesh[i+10])<20) continue;
     const [a,b,c]=[i,i+4,i+8].map(k => [mesh[k]-sx*mesh[k+2],mesh[k+1]-sy*mesh[k+2]]);
@@ -1750,8 +1752,9 @@ export function shadeMakers(mesh, index, [sx,sy,,half]) {
     if (long<point || !(across>=point/4)) continue;
     const k=i/4;
     out.push(index[k],index[k+1],index[k+2]);
+    for (let q=i;q<i+12;q++) kept.push(mesh[q]);
   }
-  return new Uint32Array(out);
+  return { index:new Uint32Array(out), chunks:roomChunks(kept,1024) };
 }
 // Share the corners of a triangle list. index keeps the list's order, so a run of its corners is the
 // same run of the index. A corner is four floats: millimetres, then its material.
@@ -1787,10 +1790,10 @@ export function welded(mesh, normals) {
 
 // The procedural mesh emits nearby leaves, branches and corals together.
 // Bound complete triangles in metres once on entry, preserving draw order.
-export function roomChunks(mesh) {
+export function roomChunks(mesh, size = 128) {
   const chunks=[];
-  for (let start=0; start<mesh.length; start+=12*128) {
-    const end=Math.min(mesh.length,start+12*128);
+  for (let start=0; start<mesh.length; start+=12*size) {
+    const end=Math.min(mesh.length,start+12*size);
     let l=Infinity,r=-Infinity,b=Infinity,t=-Infinity;
     for (let i=start;i<end;i+=4) {
       l=Math.min(l,mesh[i]); r=Math.max(r,mesh[i]);
