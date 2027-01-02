@@ -11284,7 +11284,7 @@ def test_the_trees_outside_stand_whichever_way_a_visitor_looks(site):
     browser, base = site
     seen = _sky(browser, base, _COURT + """
       const out = {};
-      for (const [name, x, y, heading] of [['towards', 0, -34, 0], ['back', 0, 3, Math.PI], ['left', 0, -16, -Math.PI/2], ['right', 0, -16, Math.PI/2]]) {
+      for (const [name, x, y, heading] of [['towards', 0, -34, 0], ['back', 0, -8, Math.PI], ['left', 0, -16, -Math.PI/2], ['right', 0, -16, Math.PI/2]]) {
         const { w, h, all } = shot(1, x, y, heading), green = [0, 0];
         for (let r = Math.floor(h*.42); r < h; r++) for (let c = 0; c < w; c++) { const i = 4*(r*w+c); if (all[i+1] > 24 && all[i+1] > 1.15*all[i] && all[i+1] > 1.25*all[i+2]) green[c < w/2 ? 0 : 1]++; }
         out[name] = green.map(n => 100*n/(w*h));
