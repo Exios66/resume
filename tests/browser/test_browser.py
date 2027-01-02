@@ -6579,7 +6579,7 @@ def test_the_garden_opens_with_bare_trees_when_their_blossom_does_not_come(site)
             dialog.locator(".garden").click()
             expect(dialog).to_have_attribute("data-space", "7", timeout=ROOM_OPENS)
             assert ("blossom.webp" in came) == (turn == 1)
-            dialog.locator(".walk").click()
+            dialog.locator(".walk").press("Enter")  # the focus brings back controls that faded while a slow device drew
             expect(dialog).not_to_have_attribute("data-space", "7")
     finally:
         page.close()
