@@ -170,3 +170,11 @@ test("the gable is closed: its mosaic reaches up behind the cornice that climbs 
     assert.ok(met(model,[x,-14,1.6],[x,3.9,1.6+(high-1.6)*t]).length > 0,"one looks through the gable at "+x+", "+high);
   }
 });
+
+test("the stone is drawn from the middle of the court outwards, and all of it is drawn", async () => {
+  const { outwards } = await load("afar"), { entranceModel } = await load("portico"), { at, index } = entranceModel();
+  const list = Array.from(index), drawn = outwards(at,list), threes = all => all.map((_,i) => i%3 ? "" : all.slice(i,i+3).join()).filter(Boolean).sort();
+  assert.deepEqual(threes(drawn),threes(list));
+  const far = all => { let x = 0, y = 0; for (const k of all) { x += at[3*k]/all.length; y += at[3*k+1]/all.length; } return Math.hypot(x,y+20); };
+  assert.ok(far(drawn.slice(0,30000)) < 16 && far(drawn.slice(-30000)) > 28,[far(drawn.slice(0,30000)),far(drawn.slice(-30000))]+" metres out");
+});

@@ -7,8 +7,10 @@ const tau = 2*PI, golden = PI*(3-sqrt(5));
 
 // The pictures of foliage.webp from the top: three sprays and a shoot of cypress, two twigs of box, the clipped hedge and the turf.
 export const pieces = 8, pictures = { spray:[0,1,2], shoot:3, twig:[4,5], hedge:6, turf:7 };
-// How much of its picture's width each of them fills. A card is as wide as that, so nothing is drawn out of shape.
-export const spans = [.72,.72,.60,.46,.72,.76,1,1];
+// The four-sided shape that holds each of the sprays, shoots and twigs, so that little of a card is empty: where its left side stands at
+// the foot and at the top, where its right side does, from the middle of the picture, and how high up it ends. A picture is 1 wide and high.
+export const outlines = [[-.055,-.388,.140,-.067,.946],[-.115,-.041,.070,.406,1],[-.115,-.100,.125,.183,.966],[-.040,-.277,.151,-.002,.954],[-.486,-.232,.180,.227,.868],[-.395,-.287,.340,.425,.831]];
+const spans = outlines.map(([a,b,c,d]) => 2*max(-a,-b,c,d));
 // Of the two hedges: how far out they stand, where they begin and end, and how high they are.
 export const hedges = { inner:11.2, outer:12, south:-26.4, north:-4, high:.86 };
 

@@ -1,7 +1,7 @@
 // Draws what grows in the museum's court (grove.js): a card for every spray and twig, with the picture of one modelled in Blender
 // (foliage.webp and foliage-relief.webp, from scripts/build/make-foliage.py). Also the clipped faces of the hedges and the lawn.
 import { rowsOf } from "./afar.js";
-import { grown, trees, spans } from "./grove.js";
+import { grown, trees, outlines } from "./grove.js";
 import { framed, sheet } from "./basin.js";
 
 export const leafUnit = 30, reliefUnit = 31;
@@ -68,13 +68,16 @@ void main() {
   towards=texelFetch(daylight,ivec2(k%512,half_+k/512),0).rgb*2.-1.;
   sky=texelFetch(daylight,ivec2(third%512,2*half_+third/512),0)[k%3];
   up=normalize(rise.xyz); out_=normalize(front_.xyz); side=cross(up,out_);
-  float tall=foot.w, wide=rise.w*2.;
-  vec3 p=foot.xyz+up*(q.y*tall)+side*((q.x-.5)*wide*(own.x<.5 ? 1. : -1.));
+  const vec4 SIDES[${outlines.length}]=vec4[](${outlines.map(row => "vec4("+row.slice(0,4).map(n).join(",")+")").join(",")});
+  const float TOPS[${outlines.length}]=float[](${outlines.map(row => n(row[4])).join(",")});
+  int piece=int(own.y+.5);
+  vec4 sides=SIDES[piece];
+  float tall=foot.w, v=q.y*TOPS[piece], u=q.x<.5 ? mix(sides.x,sides.y,q.y) : mix(sides.z,sides.w,q.y);
+  vec3 p=foot.xyz+up*(v*tall)+side*(u*tall*(own.x<.5 ? 1. : -1.));
   // A breath of wind: slow for the whole crown, quick and small for each spray.
-  float sway=own.z*q.y, t=clockTime;
+  float sway=own.z*v, t=clockTime;
   p.xy+=sway*(vec2(.016,.010)*sin(t*.63+foot.y*.35+foot.x)+vec2(.006,-.007)*sin(t*2.3+foot.z*3.1+foot.x*5.));
-  const float SPANS[${spans.length}]=float[](${spans.map(n).join(",")});
-  world=p; at3=vec3(.5+(q.x-.5)*SPANS[int(own.y+.5)],1.-q.y,own.y); hue=front_.w;
+  world=p; at3=vec3(.5+u,1.-v,own.y); hue=front_.w;
   if (framing>.5) {
     // Its portrait for the pools: seen level, from the middle of the court.
     int of=int(own.w+.5);
@@ -115,11 +118,11 @@ void main() {
   color=vec4(shown(rgb),framing>.5 ? 1. : sharp);
 }`];
 
-// One line of numbers to each card: its foot and height; which way it rises and half its width; the way it faces and its hue; then
+// One line of numbers to each card: its foot and height; which way it rises; the way it faces and its hue; then
 // whether it is turned over, which picture it has, how far it sways and the tree it belongs to.
 export function leafMesh() {
   const leaves = grown(), data = new Float32Array(16*leaves.length);
-  leaves.forEach(({ of, at, up, out, tall, wide, piece, hue, sway },k) => data.set([...at,tall,...up,wide/2,...out,hue,k%2,piece,sway,of ? trees.indexOf(of) : 99],16*k));
+  leaves.forEach(({ of, at, up, out, tall, piece, hue, sway },k) => data.set([...at,tall,...up,0,...out,hue,k%2,piece,sway,of ? trees.indexOf(of) : 99],16*k));
   return { data, count:leaves.length, rows:rowsOf(leaves) };
 }
 // A strip of square pictures, one below the other, as the layers of one texture.

@@ -11270,7 +11270,7 @@ def test_the_tide_hall_s_water_mirrors_its_aurora(site):
 
 _COURT = """
       document.body.innerHTML = '<div class="rotunda"><select class="quality"><option value="auto"></select><canvas style="display:block;width:640px;height:400px"></canvas></div>';
-      const { renderer } = await import(at('walk.js')), { forecourt } = await import(at('forecourt.js')), { mirroredUnit } = await import(at('facade.js'));
+      const { forecourt } = await import(at('forecourt.js')), { mirroredUnit } = await import(at('facade.js'));
       const canvas = document.querySelector('canvas'), clear = Object.assign(document.createElement('canvas'), { width: 1, height: 1 });
       const draw = await renderer(canvas, Array(6).fill(clear), () => [], new AbortController().signal), gl = canvas.getContext('webgl2');
       await forecourt(draw, { go() {}, ride() {}, time: () => 1, still: () => true, here: () => true, sing() {}, paint() {} });
@@ -11293,6 +11293,27 @@ def test_the_trees_outside_stand_whichever_way_a_visitor_looks(site):
     """)
     assert seen["error"] == 0, seen
     assert all(min(sides) > .4 for sides in seen["out"].values()), f"leaves, in percent of the picture, left and right: {seen}"
+
+
+def test_no_leaf_outside_is_cut_off_by_its_card(site):
+    """Every spray is drawn on a four-sided card that leaves out what is empty of its picture, and nothing else."""
+    browser, base = site
+    lost = _sky(browser, base, """
+      const { outlines } = await import(at('grove.js')), sheet = await createImageBitmap(await (await fetch(at('firmament/foliage.webp'))).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+      const canvas = new OffscreenCanvas(sheet.width, sheet.height), paper = canvas.getContext('2d'), side = sheet.width;
+      paper.drawImage(sheet, 0, 0);
+      return outlines.map(([a, b, c, d, top], k) => {
+        const { data } = paper.getImageData(0, k*side, side, side);
+        let leaf = 0, out = 0;
+        for (let y = 0; y < side; y++) for (let x = 0; x < side; x++) {
+          if (data[4*(y*side+x)+3] < 80) continue;
+          const v = (1-(y+.5)/side)/top, u = (x+.5)/side-.5;
+          leaf++; out += v > 1 || u < a+(b-a)*v || u > c+(d-c)*v;
+        }
+        return [leaf, out];
+      });
+    """)
+    assert len(lost) == 6 and all(leaf > 5000 and not out for leaf, out in lost), lost
 
 
 def test_the_pools_outside_mirror_the_lit_building(site):

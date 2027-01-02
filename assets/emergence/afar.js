@@ -20,12 +20,24 @@ function facing({ at, normal, count }, index) {
   }
   return out;
 }
+// Triangles in an order that lets what stands in front hide the rest before it is worked out: from the middle of the court outwards, 32
+// neighbours at a time, for neighbours share their corners.
+export function outwards(at, list) {
+  const heaps = [];
+  for (let i=0;i<list.length;i+=96) {
+    const own = list.slice(i,i+96);
+    let x = 0, y = 0;
+    for (const k of own) { x += at[3*k]; y += at[3*k+1]; }
+    heaps.push([hypot(x/own.length,y/own.length+20),own]);
+  }
+  return heaps.sort((a,b) => a[0]-b[0]).flatMap(heap => heap[1]);
+}
 // The model's triangles by the program that draws them (part says which draws a material), those of its set pieces apart.
 // near(x, y): what is drawn for somebody there, as [how many corners, from which byte, part].
 export function runs(model, part = () => 0) {
   const { material, index, pieces } = model, all = [], add = (list, k) => { const run = [list.length,4*all.length,k]; for (const i of list) all.push(i); return run; };
   const split = list => { const out = []; for (let i=0;i<list.length;i+=3) (out[part(material[list[i]])] ??= []).push(list[i],list[i+1],list[i+2]); return out; };
-  const body = split(facing(model,index)).map(add).filter(Boolean), set = pieces.map(({ x, y, fine, few }) => ({ x, y, fine:split(fine).map(add).filter(Boolean), few:split(few).map(add).filter(Boolean) }));
+  const body = split(facing(model,index)).map(list => outwards(model.at,list)).map(add).filter(Boolean), set = pieces.map(({ x, y, fine, few }) => ({ x, y, fine:split(fine).map(add).filter(Boolean), few:split(few).map(add).filter(Boolean) }));
   return { index:Uint32Array.from(all), near:(x, y) => [...body,...set.flatMap(piece => hypot(x-piece.x,y-piece.y) < near_ ? piece.fine : piece.few)] };
 }
 
