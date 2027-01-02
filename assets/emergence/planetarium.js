@@ -2,6 +2,7 @@
 // was pushed. The model is TinyStories-8M, whose 8,192 neurons lie in eight layers; everything told here was recorded
 // beforehand by the owner's Neuron Atlas (scripts/build/make-atlas.py), so no visitor's phone has to run a model.
 // This file is the room's plan, its sky and what its console does. dome.js draws it.
+import { inPassage } from "./threshold.js";
 const { sin, cos, PI, hypot, abs, max, min, atan2, floor, sqrt } = Math;
 const tau = PI*2;
 
@@ -19,6 +20,7 @@ const benches = [-1,1].flatMap(s => [s*.95,s*2.08]), bench = { r:6.72, half:1.15
 export const seats = { turns:benches, ...bench };
 
 export function skyPath(x, y) {
+  if (inPassage(11,x,y)) return true;
   const far = hypot(x,y);
   if (far > room.walk || far < projector.r) return false;
   return abs(x-desk.x) > desk.clear[0] || abs(y-desk.y) > desk.clear[1];

@@ -4,7 +4,10 @@
 import { throughGlass, overheadUnit } from "./firmament.js";
 import { compile } from "./render-passes.js";
 import { door } from "./landmarks.js";
-import { meshed } from "./rooms.js";
+import { threshold } from "./threshold.js";
+import { patterns } from "./patterns.js";
+import { masonry, grainUnit } from "./masonry.js";
+import { meshed, spaces } from "./rooms.js";
 import { creased } from "./surfaces.js";
 import { hall, bays, side, ends, figure, plinths, seats, images, names, steps, always, crowd, columns, bands, parted, beyond } from "./mirrors.js";
 const { sin, cos, PI, max, min, abs, exp } = Math;
@@ -36,27 +39,6 @@ function frames({ limb }) {
       limb([line[0],line.at(-1)],[thick,thick],16,8);
     }
   }
-}
-// The door back to the gallery: two glazed leaves of oak, set deep in the wall under a fan of glass.
-function wayOut({ limb, box, quad, rod, tri }) {
-  const { half, spring } = door, leaf = S-.42, edge = arched(half,0,spring), at = ([u,z], y) => [u,y,z];
-  for (const [grow,y,thick,sides] of [[.05,S+.03,.050,8],[.135,S+.01,.026,6]]) {
-    const line = arched(half+grow,0,spring).map(p => at(p,y));
-    limb(line,line.map(() => thick),16,sides);
-  }
-  // The depth of the wall, and the light beyond the glass.
-  for (let i=1;i<edge.length;i++) { quad(at(edge[i-1],S+.02),at(edge[i],S+.02),at(edge[i],leaf-.05),at(edge[i-1],leaf-.05),12); tri([0,leaf-.03,1],at(edge[i-1],leaf-.03),at(edge[i],leaf-.03),5); }
-  tri([0,leaf-.03,1],[-half,leaf-.03,0],[half,leaf-.03,0],5);
-  for (const s of [-1,1]) {
-    for (const [u,wide] of [[.045,.09],[half-.05,.10]]) box(s*u,leaf,spring/2,wide,.07,spring,12);
-    for (const [z,high] of [[.20,.40],[1.02,.10],[spring-.06,.13]]) box(s*half/2,leaf,z,half,.07,high,12);
-    for (const u of [.37,.68]) rod([s*u,leaf,.40],[s*u,leaf,spring-.1],.014,12);
-    for (const z of [.71,1.56]) rod([s*.09,leaf,z],[s*(half-.1),leaf,z],.014,12);
-    limb([[s*.075,leaf+.075,.92],[s*.075,leaf+.085,1.0],[s*.075,leaf+.085,1.12],[s*.075,leaf+.075,1.2]],[.008,.014,.014,.008],16,6);
-  }
-  for (let k=1;k<6;k++) { const a = k*PI/6; rod([.22*cos(a),leaf,spring+.22*sin(a)],[half*cos(a),leaf,spring+half*sin(a)],.014,12); }
-  limb(Array.from({ length:13 },(_,i) => [.22*cos(i*PI/12),leaf,spring+.22*sin(i*PI/12)]),Array(13).fill(.018),12,5);
-  box(0,(S+leaf)/2,.012,2*half,S-leaf+.1,.024,12);
 }
 function pier({ box, limb }, s, y) {
   box(s*(W-.045),y,.16,.10,.56,.32,12); box(s*(W-.05),y,.335,.12,.60,.03,16);
@@ -106,7 +88,7 @@ function candelabrum(kit, { x, y }) {
   }
 }
 export function furniture(kit) {
-  wayOut(kit); frames(kit);
+  threshold({ room:12, name:spaces[12][0], pattern:patterns[12] },kit); frames(kit);
   for (const s of [-1,1]) { for (const y of piers) pier(kit,s,y); }
   for (const { s, y } of seats.places) seat(kit,s,y);
   for (const at of plinths) plinth(kit,at);
@@ -296,7 +278,7 @@ void main() {
   float fine=2./(extent.y*scale.y);
   for (int i=0;i<=turns;i++) {
     // The nearest of floor, sides, ends and vault.
-    float down=d.z<0. ? -p.z/d.z : 1e6, across=(sign(d.x)*W-p.x)/d.x, along=((d.y>0. ? E : S)-p.y)/d.y;
+    float down=d.z<0. ? -p.z/d.z : 1e6, across=(sign(d.x)*W-p.x)/d.x, along=d.y<0. && p.y<S ? 1e3 : ((d.y>0. ? E : S)-p.y)/d.y;
     bool high=p.z+d.z*across>H;
     if (high) {
       float a=dot(d.xz,d.xz), b=p.x*d.x+(p.z-H)*d.z, c=p.x*p.x+(p.z-H)*(p.z-H)-W*W;
@@ -357,12 +339,15 @@ uniform vec4 place;
 uniform vec3 origin;
 uniform float fade, ghost;
 out vec4 color;
+${masonry(12)}
 void main() {
   // The light is where the thing itself stands; the eye looks at its image.
   vec3 turn=vec3(place.xz,1.), at=home+origin, n=normalize(facing), view=normalize(vec3(eye.xy,stature)-world)*turn;
   if (dot(n,view)<0.) n=-n;
   float along=(home.x*1.3-home.y)*95.+sin(home.z*7.+home.x*9.)*1.7, grain=.5+.5*sin(along)*(1.-smoothstep(.5,2.2,fwidth(along)));
-  vec3 base=material==0 ? vec3(.62,.44,.22) : material==1 ? vec3(.44,.46,.52) : material==2 ? vec3(.085,.110,.180) : material==12 ? vec3(.155,.088,.054)*(.86+.24*grain) : material==13 ? vec3(.46,.13,.16) :
+  bool stone=isStone(material);
+  float wide=max(length(fwidth(home.xy)),fwidth(home.z));
+  vec3 base=stone ? masoned(material,home,wide,n) : material==0 ? vec3(.62,.44,.22) : material==1 ? vec3(.44,.46,.52) : material==2 ? vec3(.085,.110,.180) : material==12 ? vec3(.155,.088,.054)*(.86+.24*grain) : material==13 ? vec3(.46,.13,.16) :
     material==14 ? vec3(.74,.54,.36)*(.97+.035*sin(home.x*41.+home.y*23.+sin(home.z*5.+home.x*8.)*2.4)) : material==15 ? vec3(.44,.28,.17) : material==16 ? vec3(.62,.66,.74) : material==17 ? vec3(.86,.80,.70) : material==20 ? vec3(.085,.120,.235) : vec3(.3);
   float up=n.z*.5+.5, graze=squared(squared(max(0.,1.-max(0.,dot(n,view)))));
   vec3 lights=moon*(.34+.42*up)+candles(at,n)*1.7+moon*moonlit(at+vec3(0.,0.,.02))*max(0.,n.z*.8+n.x*-.2)*2.4;
@@ -377,6 +362,8 @@ void main() {
   if (material==16 || material==0) rgb=rgb*.45+given*base*1.25;
   if (material==12 || material==14 || material==2 || material==13) rgb+=given*(.045+.30*graze);
   if (material==20) rgb+=moon*.035*graze+base*.10;
+  if (stone) rgb=metals[(material-256)&15] ? rgb*.6+given*base*1.3 : rgb+given*(.02+.10*graze);
+  rgb=passaged(rgb,base,at,n);
   float glow=0.;
   if (material==5) {
     // Lamplight behind old glass, warmest at the height of the gallery's lamps.
@@ -505,7 +492,7 @@ export function glassPass(gl) {
     for (const name of ["eye","stature","lift","scale","lit","clockTime",...own]) at[name] = gl.getUniformLocation(program,name);
     return at;
   };
-  const room = located(glassSources[0],["extent","turns","overhead"]), things = located(solid,["place","origin","fade","ghost","nearer"]), label = located(plate,["where","sheet","shown","engraving"]), beam = located(column,["where","strength"]), ray = located(thread,["from","to","wide","extent","tone","dashes"]);
+  const room = located(glassSources[0],["extent","turns","overhead"]), things = located(solid,["place","origin","fade","ghost","nearer","grains"]), label = located(plate,["where","sheet","shown","engraving"]), beam = located(column,["where","strength"]), ray = located(thread,["from","to","wide","extent","tone","dashes"]);
   const bind = made => { gl.activeTexture(gl.TEXTURE0+engravingUnit); gl.bindTexture(gl.TEXTURE_2D,made); };
   function fill(made, sheet) {
     bind(made);
@@ -673,7 +660,7 @@ export function glassPass(gl) {
       gl.bindVertexArray(bare);
       gl.drawArrays(gl.TRIANGLES,0,3);
       gl.depthFunc(gl.LESS);
-      common(things,shot);
+      common(things,shot); gl.uniform1i(things.grains,grainUnit);
       furnished(shot,deep,there);
       gl.depthMask(false);
       gl.bindVertexArray(bare);

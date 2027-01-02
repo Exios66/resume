@@ -4,6 +4,8 @@
 // stand and what they can see from there (walk.js), what the chart draws, how much water a sight line
 // crosses (tankShape, in every shader that draws the tank) and where the animals may swim (reef.js).
 import { skeletons } from "./bones.js";
+import { inPassage } from "./threshold.js";
+import { made } from "./materials.js";
 const { cos, sin, PI, abs, min, max, hypot, sqrt, asin, atan2 } = Math;
 const tau = PI*2;
 
@@ -53,6 +55,7 @@ export const onSeat = (x,y) => seats.some(([l,r,b,t]) => x>l && x<r && y>b && y<
 // Where a visitor who has just come in stops: far enough back to take in the whale over the great window.
 export const arrival = -5.3;
 export function aquariumPath(x,y) {
+  if (inPassage(6,x,y)) return true;
   if (hypot(x,y-dome.y) < 2.2) return true;
   if (!decks.some(([l,r,b,t]) => x>l && x<r && y>b && y<t)) return false;
   // The nook behind the bathysphere cannot be reached, so nobody is sent there.
@@ -203,12 +206,14 @@ function southHall({ box, wall, lamp, pilaster }) {
   // The window's frame. Its sill stops for the tunnel's mouth.
   for (const s of sides) {
     box(s*6.66,0,3.2,.32,.65,7.4,2);
-    box(s*6.485,-.33,3.3,.022,.05,6.6,0);
+    // A rim of bronze on every side of it.
+    box(s*6.485,-.335,3.33,.034,.06,6.12,made("bronze"));
+    wall(min(s*1.5,s*6.47),max(s*1.5,s*6.47),-.365,-.33,.215,.255,made("bronze"));
     wall(min(s*1.5,s*6.5),max(s*1.5,s*6.5),-.33,.02,-.3,.26,2);
     wall(min(s*1.6,s*6.5),max(s*1.6,s*6.5),-.32,-.24,.27,.31,4);
   }
   wall(-6.8,6.8,-.45,.02,6.34,height,2);
-  wall(-6.5,6.5,-.47,-.44,6.36,6.385,0);
+  wall(-6.5,6.5,-.48,-.44,6.35,6.39,made("bronze"));
   for (let j=-3;j<=3;j++) {
     box(j*2.05,-3.2,height-.15,.20,6.5,.30,36);
   }

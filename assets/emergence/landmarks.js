@@ -4,12 +4,14 @@ const { cos, sin, PI, max } = Math;
 const tau = PI*2;
 
 // The door stands across the south end of a room: where its face is, how wide the opening is and how high.
-// In the aquarium it is cut into the wall of the south hall.
-export const door = { at:room => room===6 ? -6.36 : -7.05, half:1.08, spring:2.15 };
+// In the aquarium it is cut into the wall of the south hall, and in the hall of mirrors into the end wall.
+export const door = { at:room => room===6 ? -6.36 : room===12 ? -6.98 : -7.05, half:1.08, spring:2.15 };
 // Whether a line of sight from an eye that many metres up, going (dx,dy,dz), passes through the door of a room.
 export function throughDoor(room, x, y, dx, dy, dz, eye = 1.8) {
-  // Inside the passage only the lit doors at its end are left to go through.
-  const deep = y<=door.at(room), t = (door.at(room)-(deep ? 1.95 : 0)-y)/dy, half = door.half-(deep ? .2 : 0), u = x+dx*t, z = eye+dz*t;
+  // Inside the passage only the lit doors at its end are left to go through. The wave room's stand at the back of an alcove
+  // (poolroom.js), as wide as its opening.
+  const [back,less] = y>door.at(room) ? [0,0] : room===9 ? [.36,0] : [1.95,.2];
+  const t = (door.at(room)-back-y)/dy, half = door.half-less, u = x+dx*t, z = eye+dz*t;
   return dy < 0 && t > 0 && Math.abs(u) < half && z > 0 && (z < door.spring || Math.hypot(u,z-door.spring) < half);
 }
 const sides = [-1,1], leaves = 14;
@@ -27,31 +29,6 @@ export function glazing({ rod, quad, tri, bud }, y) {
   for (const u of [-.44,0,.44]) rod([u,y-1.96,0],[u,y-1.96,spring],u ? .012 : .022,0);
   for (const z of [.72,1.44]) rod([-half+.2,y-1.96,z],[half-.2,y-1.96,z],.012,0);
   for (const s of sides) bud(s*.09,y-1.90,1.05,.035,0);
-}
-
-export function doorway(room, { box, rod, quad, tri, bud }) {
-  const { half, spring } = door, y = door.at(room), own = room!==6;
-  const wide = own ? 2.25 : 1.42, rise = own ? 1.95 : 1.4, stone = own ? 1 : 2;
-  const band = (a,b,m) => { for (let i=0;i<a.length-1;i++) quad(a[i],a[i+1],b[i+1],b[i],m); };
-  // The wall it is cut into: a tall block with a stepped head.
-  const edge = arch(y,half), out = edge.map(([u,v,z]) => { const k = max(Math.abs(u)/wide,(z-spring)/rise,1e-6); return z<=spring ? [Math.sign(u)*wide,v,z] : [u/k,v,spring+(z-spring)/k]; });
-  band(edge,out,stone);
-  if (!own) {
-    band(out,out.map(([u,v,z]) => [u,v-.12,z]),stone);
-    band(out.map(([u,v,z]) => [u,v+.02,z]),out.map(([u,v,z]) => [u*1.03,v+.02,z<=spring ? z : spring+(z-spring)*1.03]),0);
-  } else for (const s of sides) box(s*2.0,y-.42,2.05,.5,.84,4.1,1);
-  if (own) { box(0,y-.42,4.19,4.9,1.02,.18,1); box(0,y-.42,4.33,4.6,.9,.10,0); box(0,y-.42,4.47,4.2,.8,.20,1); }
-  // Fluted shafts stand either side, on bases, under brass caps.
-  if (own) for (const s of sides) {
-    const x = s*1.72, at = (j,r,z) => [x+r*cos(j*tau/20),y+.24+r*sin(j*tau/20),z], flute = j => j%2 ? .165 : .195;
-    for (let j=0;j<20;j++) quad(at(j,flute(j),.24),at(j+1,flute(j+1),.24),at(j+1,flute(j+1)*.88,3.62),at(j,flute(j)*.88,3.62),1);
-    box(x,y+.24,.12,.52,.52,.24,1); box(x,y+.24,3.68,.42,.42,.12,0); box(x,y+.24,3.86,.52,.52,.24,1);
-  }
-  // Brass follows the opening, and a second, deeper arch frames the light.
-  band(arch(y+.03,half),arch(y+.03,half+.075),0); band(arch(y+.03,half+.075),arch(y,half+.075),0); band(arch(y+.03,half),arch(y-.9,half),1);
-  band(arch(y-.9,half),arch(y-.9,half-.14),1); band(arch(y-.9,half-.14),arch(y-1.9,half-.14),1); band(arch(y-1.9,half-.14),arch(y-1.9,half-.22),0);
-  quad([-half,y+.05,.012],[half,y+.05,.012],[half,y-2.6,.012],[-half,y-2.6,.012],1);
-  glazing({ rod, quad, tri, bud },y);
 }
 
 // Where each moving landmark turns (render-passes.js): the axis it stands on.

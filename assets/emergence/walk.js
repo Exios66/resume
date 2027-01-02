@@ -3,7 +3,7 @@ import { returnable, begin, compile, sunlight, waterLight, swell, movement, fram
 import { compass } from "./compass.js";
 import { printPass, hitsPrint } from "./prints.js";
 import { mailPrints, lying, mailLabels } from "./mailpieces.js";
-import { origin, livingLabels } from "./origins.js";
+import { livingLabels, upstairsLabels } from "./origins.js";
 import { panelPrints, panelLabels, introductions, studyLabels } from "./panels.js";
 import { hasClock, clockHands } from "./clock.js";
 import { interior, skyBox, hallAdditions, meshed, gardenPath, roomPath } from "./rooms.js";
@@ -18,7 +18,8 @@ import { chandelierPass, chandelierSources, chandelierLight } from "./chandelier
 import { creased, surfaces } from "./surfaces.js";
 import { made, paletteSource, librarySource } from "./materials.js";
 import { tiles as chequers, tilesSource } from "./tiles.js";
-import { built, passage } from "./threshold.js";
+import { inThePassage } from "./masonry.js";
+import { built, passageOf } from "./threshold.js";
 import { sea, caustics, net } from "./water.js";
 import { motesPass, motesSources } from "./motes.js";
 import { paving, spoutBeat } from "./places.js";
@@ -29,7 +30,7 @@ import { helm } from "./helm.js";
 import { anthill } from "./anthill.js";
 import { monitor, onMonitor } from "./mailscreen.js";
 import { tubePass, tubeSources, tubeLight } from "./tube.js";
-import { lift, liftPass, liftSources, hoisted, cabLight, galleryLight, liftWell, byLift, fromLift, journey, descent, parting as below } from "./lift.js";
+import { lift, gateway, liftPass, liftSources, hoisted, cabLight, galleryLight, liftWell, byLift, fromLift, journey, descent, parting as below } from "./lift.js";
 import { pool, desk, keyboard as keys, hours, wavePath, waveSeat, waveWay, waterAhead, ontoDesk, seatAhead, onWaveSeat, overlooks, sees, lapsBy, dripsBy, dripAt, drips, bellAt } from "./poolroom.js";
 import { carried, pigeonholes, letters, posted, post, mailroomPath, mailroomWay, chairBy, onChair, onDesk, seat as reviewSeat, gate, wall } from "./mailroom.js";
 import { cases } from "./cases.js";
@@ -43,11 +44,6 @@ import { croaks, caller } from "./fauna.js";
 import { windows, moonOver, nightOver, firmament, skyPass, openAir, places } from "./firmament.js";
 import { gardenLife, gardenSources, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js";
 // How far above the middle of the picture the horizon lies while the visitor looks straight ahead.
-// Beside the entrance doors. The planetarium plaque follows the tangent of the round wall.
-const upstairsLabels = {
-  11:[origin("neuron-atlas",{ at:[2.52,-6.65,1.53], w:1.30, face:-.362 })],
-  12:[origin("psychometric-digital-twin",{ at:[1.98,-7.01,1.52], w:1.25, face:0 })]
-};
 const upstairsPrints = Object.fromEntries(Object.entries(upstairsLabels).map(([id,[label]]) =>
   [id,{ prints:[label.print], tint:[1,.98,.96] }]));
 
@@ -171,7 +167,11 @@ vec3 lamplight(vec3 p, vec3 n) {
 }
 #endif
 #if hall==6
-uniform sampler2D grown, lettering;
+uniform sampler2D lettering;
+#if !STONE
+// The stone library brings its own.
+uniform sampler2D grown;
+#endif
 ${sea}
 ${chandelierLight}
 // The halls are lit by the sea: whatever window a surface can see, and the sconces between them.
@@ -525,10 +525,13 @@ void main() {
     int id=material&15;
 #if hall<0
     // A pier is built of drums. Each begins at another place in the stone, and a fine joint shows where it lies on the next.
-    float drum=world.z/1.02, on=step(.9,world.z)*step(side.z,.7);
+    float drum=world.z/1.02, on=step(.9,world.z)*step(side.z,.7), tall=1.02;
+    // Round the two doors upstairs (upper.js) the joints point to the middle of the arch, as they do at the rooms' own doors.
+    vec2 arc=vec2(world.y,world.z-${(lift.up+gateway.spring).toFixed(3)});
+    if (arc.y>0. && length(arc)<${(gateway.half+.26).toFixed(3)} && abs(world.x)>8.) { drum=atan(arc.y,arc.x)*${(9/Math.PI).toFixed(6)}; tall=length(arc)*${(Math.PI/9).toFixed(6)}; on=1.; }
     if (id==IVORY) p+=floor(drum)*on*vec2(1.37,.53);
     base=quarried(id,(material-256)>>4,p,side,wide,n);
-    if (id==IVORY) base*=1.-.42*on*(1.-smoothstep(.003,.003+max(wide,.002),(.5-abs(fract(drum)-.5))*1.02))*min(1.,.008/wide);
+    if (id==IVORY) base*=1.-.42*on*(1.-smoothstep(.003,.003+max(wide,.002),(.5-abs(fract(drum)-.5))*tall))*min(1.,.008/wide);
 #else
     base=quarried(id,(material-256)>>4,p,side,wide,n);
 #endif
@@ -749,9 +752,8 @@ void main() {
     vec3 to=vec3(0.,front-.6,1.5)-world, warm=vec3(1.,.62,.30);
     float far=dot(to,to), spread=abs(world.x)/max(.4,world.y-front+2.);
 #if STONE
-    // The museum's own doorway is dim, so that the eye goes out to the world. The passage begins behind the wall's face,
-    // not at it, where rounding would choose between the two.
-    bool within=world.y<front-.02;
+    // The museum's own doorway is dim, so that the eye goes out to the world.
+    bool within=hall==6 ? ${inThePassage(6,"world")} : ${inThePassage(0,"world")};
     if (within) { rgb*=.22; warm=vec3(1.,.74,.49); }
     float strength=within ? .46 : 2.6*(1.-smoothstep(.25,.75,spread))*(material>=256 ? .45 : 1.);
 #else
@@ -762,7 +764,7 @@ void main() {
 #endif
 #if hall==8
   // Little of the lamps' light reaches into the passage at the door.
-  vec3 lamps_=lamplight(world,n)*(world.y<${(door.at(8)-.02).toFixed(2)} ? .25 : 1.);
+  vec3 lamps_=lamplight(world,n)*(${inThePassage(8,"world")} ? .25 : 1.);
   // Brass keeps its reflections and only warms to the lamps; everything else is lit by them.
   rgb=material==0 ? rgb*.80+vec3(.80,.56,.30)*min(lamps_,vec3(1.1))*.20 : mix(rgb,base*lamps_*ease,.62);
   if (material==34 || material==35) {
@@ -1018,6 +1020,14 @@ void main() {
   }
   // Pale bone faces the sea's light. Seen across the tank it would shine like a lamp, so it dims and greys with the water.
   if (material==18) rgb=mix(rgb,vec3(.50,.54,.52)*dot(rgb,vec3(.3,.5,.2)),.85*smoothstep(.5,6.,wet(vec3(eye.xy,stature),world)));
+#if STONE
+  // The sea's light hardly reaches into the passage at the door, which the lit doors warm as they do every other.
+  if (${inThePassage(6,"world")} && material!=5) {
+    vec3 to=vec3(0.,${(door.at(6)-.6).toFixed(2)},1.5)-world;
+    float far=dot(to,to);
+    rgb=rgb*.20+base*vec3(1.,.80,.60)*(.25+.75*max(0.,dot(n,to*inversesqrt(far))))*.40/(1.6+far);
+  }
+#endif
   // Whatever lies between the visitor and this point is seen through that much water.
   rgb=through(rgb,vec3(eye.xy,stature),world);
 #endif
@@ -2496,8 +2506,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (calm.matches) return leave();
     const face = v.angle+Math.atan2(Math.sin(Math.PI-v.angle),Math.cos(Math.PI-v.angle));
     // Somebody who asks for less motion on the way there has left.
-    const last = speed => calm.matches ? leave() : walkTo({ x:0, y:passage.start, face, speed, arrived:leave });
-    if (!built.has(room)) return walkTo({ x:0, y:-5.8, face, arrived:leave });
+    const passage = passageOf(room), last = speed => calm.matches ? leave() : walkTo({ x:0, y:passage.start, face, speed, arrived:leave });
+    if (!passage) return walkTo({ x:0, y:-5.8, face, arrived:leave });
     // To the mouth of the passage first, so that nobody walks into the shafts beside it.
     if (y > passage.mouth) walkTo({ x:0, y:-5.8, face, passing:true, arrived:last });
     else last();
@@ -3166,7 +3176,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (goal.face !== undefined) angle += (goal.face-angle)*(1-Math.exp(-dt/(goal.slow ?? .28)));
     // Down onto a seat, or up from it, in step with the way there.
     if (goal.between) eyes = goal.eye+(goal.low-goal.eye)*(goal.from ? Math.min(1,left/goal.from) : 0);
-    goal.speed = Math.min((goal.speed ?? 0)+dt*(goal.between ? 3 : 7),goal.between ? 1.3 : 2.7*pace(),goal.passing ? 2.7*pace() : .25+left*2.6);
+    goal.speed = Math.min((goal.speed ?? 0)+dt*(goal.between ? 3 : 7),goal.between ? 1.3 : 2.7*pace()*(goal.brisk ?? 1),goal.passing ? 2.7*pace() : .25+left*2.6);
     const go = Math.min(left,goal.speed*dt);
     goal.stuck = advance(go,left) < go*.3 ? goal.stuck+dt : 0;
     if (goal.face !== undefined && !goal.passing && Math.abs(goal.face-angle) >= .004) return;
@@ -3434,7 +3444,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       if (room >= 0) {
         x = angle = 0;
         // With motion on, the visitor walks in from the door, or out of the passage behind it.
-        y = calm.matches ? stop : built.has(room) ? passage.start : opened[room]?.start ?? -5.8;
+        y = calm.matches ? stop : passageOf(room)?.start ?? opened[room]?.start ?? -5.8;
       }
       tilt(0);
       gaze.hidden = false;
@@ -3448,7 +3458,9 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       // The room comes up out of the dark, like eyes adjusting at the door.
       if (active && !calm.matches) {
         canvas.animate([{opacity:0},{opacity:1}],{duration:520,easing:"cubic-bezier(.3,0,.2,1)"});
-        if (room >= 0 && !byRide()) walkTo({ x:0, y:stop, arriving:built.has(room) });
+        if (room >= 0 && !byRide())
+          // Where the room begins further in, the visitor steps out a little faster, and is there as soon as anywhere else.
+          walkTo({ x:0, y:stop, arriving:!!passageOf(room), brisk:Math.max(1,(stop-y)/4.5) });
       }
       wake();
     },

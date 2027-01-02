@@ -7,17 +7,30 @@ import { columns, fluted } from "./columns.js";
 const { cos, sin, PI, min, max, abs, atan2 } = Math;
 const tau = PI*2, sides = [-1,1];
 
-// The rooms that have it.
-export const built = new Set([0,1,2,3,4,5,7,8]);
-// Where a visitor can stand in it: this far to either side of the middle, and south to the lit doors. They arrive at start.
+// The rooms that have it. In two of them it is cut into a wall, and has no piers and no beam of its own.
+export const built = new Set([0,1,2,3,4,5,7,8,11,6,12]);
+const inWall = new Set([6,12]);
+// Where a visitor can stand in it: this far to either side of the middle, and south to the lit doors. They arrive at start. These
+// are for the door of a room whose wall is where most have it; passageOf gives those of any room, or null where there is none.
 export const passage = { half:.62, start:-8.5, end:-8.55, mouth:-5.86 };
-export const inPassage = (room, x, y) => built.has(room) && abs(x)<passage.half && y>passage.end && y<=passage.mouth;
+// The wave room's door is only so deep that a visitor starts in the opening itself (poolroom.js).
+const shallow = { ...passage, start:-7.2, end:-7.25 };
+export function passageOf(room) {
+  if (room===9) return shallow;
+  if (!built.has(room)) return null;
+  const on = door.at(room)-door.at(0);
+  return { ...passage, start:passage.start+on, end:passage.end+on };
+}
+export function inPassage(room, x, y) {
+  const own = passageOf(room);
+  return !!own && abs(x)<own.half && y>own.end && y<=own.mouth;
+}
 
 // Heights over the floor of a room, whose own seams end 13 mm up: a bed that shows as the joints, what is laid on it, and bronze.
 export const level = { bed:.014, stone:.015, metal:.016, words:.0165 };
 const joint = .006, rim = .075, deep = .90, inner = door.half-.14, glass = 2.05;
 // Courses to the spring of the arch, the stones over it, and how wide and high the wall round it is between its piers.
-const courses = 5, wedges = 9, wall = { half:1.75, rise:1.95 };
+const courses = 5, wedges = 9, free = { half:1.75, rise:1.95 }, cut = { half:1.42, rise:1.40 };
 const ivory = cut => made("ivory",cut), bronze = made("bronze"), mortar = made("verde");
 // Each stone lies nearly level, and no two beside each other were sawn alike.
 const lying = [0,1,9];
@@ -27,8 +40,8 @@ const jambs = Array.from({ length:courses },(_,i) => [i*door.spring/courses,(i+1
 const voussoirs = Array.from({ length:wedges },(_,i) => [i*PI/wedges,(i+1)*PI/wedges,i]);
 
 // The wall's face round the opening, at depth y.
-function face({ quad }, y) {
-  const { half, rise } = wall, from = door.half+rim-.01, corner = atan2(rise,half);
+function face({ quad }, y, { half, rise }) {
+  const from = door.half+rim-.01, corner = atan2(rise,half);
   const out = a => min(half/max(1e-9,abs(cos(a))),rise/max(1e-9,sin(a)));
   const on = (a, r, v) => [r*cos(a),v,door.spring+r*sin(a)];
   for (const s of sides) {
@@ -76,31 +89,40 @@ function frame(kit, y, column = fluted) {
   }
   box(0,y-.42,4.19,4.9,1.02,.18,ivory(0)); box(0,y-.42,4.33,4.6,.9,.10,bronze); box(0,y-.42,4.47,4.2,.8,.20,ivory(1));
 }
+// Cut into a wall, the stone stands a hand proud of it, in an edge of bronze, under a lintel with the museum's name.
+function lintel({ quad, box }, y) {
+  const { half, rise } = cut, top = door.spring+rise;
+  for (const s of sides) {
+    quad([s*half,y,0],[s*half,y-.12,0],[s*half,y-.12,top],[s*half,y,top],ivory(0));
+    box(s*(half+.012),y-.01,top/2,.024,.06,top,bronze);
+  }
+  box(0,y+.01,top+.012,2*half+.10,.14,.024,bronze); box(0,y+.01,top+.124,2*half+.20,.18,.20,ivory(0)); box(0,y+.01,top+.238,2*half+.26,.22,.028,bronze);
+}
 // Flags in the passage, and the bronze sill between them and the world.
 export const sill = { from:-7.20, to:-6.95, tall:.15 };
 const foot = 1.46;
-function floor({ quad }, y) {
-  const flat = (x, u, v, w, z, m) => quad([x,v,z],[u,v,z],[u,w,z],[x,w,z],m), { half } = door, back = y-glass, rows = 3, wide = half/2, long = (sill.from-back)/rows;
-  flat(-half,half,back,sill.from,level.bed,mortar);
+function floor({ quad }, y, foot) {
+  const flat = (x, u, v, w, z, m) => quad([x,v,z],[u,v,z],[u,w,z],[x,w,z],m), { half } = door, back = y-glass, rows = 3, wide = half/2, from = y-.15, to = y+.10, long = (from-back)/rows;
+  flat(-half,half,back,from,level.bed,mortar);
   for (let i=0;i<4;i++) for (let j=0;j<rows;j++)
     flat(-half+i*wide+joint/2,-half+(i+1)*wide-joint/2,back+j*long+joint/2,back+(j+1)*long-joint/2,level.stone,ivory(lying[(i+j)%3]));
-  flat(-half,half,sill.from,sill.to,level.stone,bronze);
+  flat(-half,half,from,to,level.stone,bronze);
   // In front of the wall it runs on to the feet of the shafts.
-  for (const s of sides) flat(min(s*half,s*foot),max(s*half,s*foot),y,sill.to,level.stone,bronze);
+  for (const s of sides) flat(min(s*half,s*foot),max(s*half,s*foot),y,to,level.stone,bronze);
 }
 // Where the floor in front of it is free for the room's own pattern (patterns.js).
 export const apron = { half:1.37, from:sill.to+.03, to:-4.88, wall:door.at(0), foot };
 // The museum's name over the door, for whoever turns round to it, and the room's in its sill, for whoever walks in.
 export const named = name => name.toUpperCase();
-function words(kit, y, name) {
-  along("MUSEUM OF EMERGENCE",{ at:(u,v) => [-u,y+.092,4.1225+v], tall:.135, bold:.021, material:mortar },kit);
-  along(named(name),{ at:(u,v) => [u,sill.from+.05+v,level.words], tall:sill.tall, bold:.022, material:ivory(0) },kit);
+function words(kit, y, name, [out, foot, tall]) {
+  along("MUSEUM OF EMERGENCE",{ at:(u,v) => [-u,y+out,foot+v], tall, bold:tall*.1556, material:mortar },kit);
+  along(named(name),{ at:(u,v) => [u,y-.10+v,level.words], tall:sill.tall, bold:.022, material:ivory(0) },kit);
 }
-// name: what the room is called. pattern: what is inlaid in its floor at the door (patterns.js).
+// name: what the room is called. pattern: what is inlaid in its floor at the door (patterns.js), if anything is.
 export function threshold({ room, name, pattern }, kit) {
-  const y = door.at(0), { half } = door;
-  face(kit,y);
-  frame(kit,y,columns[room]);
+  const y = door.at(room), { half } = door, set = inWall.has(room);
+  face(kit,y,set ? cut : free);
+  if (set) lintel(kit,y); else frame(kit,y,columns[room]);
   // Bronze follows the opening, and a second, deeper arch frames the light.
   band(kit,[half,y+.03],[half+rim,y+.03],bronze); band(kit,[half+rim,y+.03],[half+rim,y],bronze); band(kit,[half,y+.03],[half,y],bronze);
   ring(kit,half,y,y-deep,0);
@@ -109,8 +131,8 @@ export function threshold({ room, name, pattern }, kit) {
   band(kit,[inner,y-deep-1],[inner-.08,y-deep-1],bronze);
   // The frame runs back past the glass, so that from inside the passage nothing shows between the two.
   band(kit,[inner-.08,y-deep-1],[inner-.08,y-glass],bronze);
-  floor(kit,y);
-  pattern(kit,apron);
-  words(kit,y,name);
+  floor(kit,y,set ? cut.half : foot);
+  pattern?.(kit,apron);
+  words(kit,y,name,set ? [.104,door.spring+cut.rise+.066,.116] : [.092,4.1225,.135]);
   glazing(kit,y);
 }

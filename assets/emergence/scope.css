@@ -388,6 +388,8 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   padding-block: 88px max(28px,env(safe-area-inset-bottom));
   background: linear-gradient(transparent, #050a18c9 50%, #050a18f2);
 }
+/* In a room the shade is deep from where the words begin: their brass crosses pale stone. */
+.rotunda.walking .gallery-base { --words: 86px; background: linear-gradient(transparent, #050a1866 calc(var(--words)*.55), #050a18d4 var(--words), #050a18f2); }
 /* The map is dark already, and the shade must not reach its lowest names. Beside the placard they end 22% above the bottom,
    whatever the height (floor-plan.js); on a tall screen, where the text begins. A window between the two keeps the full
    shade, because its text stands in front of the rooms. */
@@ -407,7 +409,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 .ordinal, .collection { color: var(--brass); font: 550 15px/1.3 var(--sans,system-ui); }
 .ordinal:not(:empty) { margin-right: 8px; opacity: .8; font-variant-numeric: tabular-nums; }
 .caption { color: #e3e8f0; font-size: 16px; }
-.caption .hint { display: block; margin-top: 3px; color: #b9c6dc; font-size: .92em; }
+.caption .hint { display: block; margin-top: 3px; color: #b9c6dc; font-size: max(14px,.92em); }
 
 .rotunda :is(button,a,select) {
   box-sizing: border-box; pointer-events: auto; cursor: pointer;
@@ -480,12 +482,13 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
    Any pointer, key, focus or wheel input brings them back, and they stay for someone tabbing through them. */
 .rotunda.observing :is(.gallery-top,.gallery-base):is(.by-foot *, :not(:has(:focus-visible))) { opacity: 0; }
 .rotunda.observing :is(.gallery-top,.gallery-base):is(.by-foot *, :not(:has(:focus-visible))) :is(button,a,select) { pointer-events: none; }
-/* The living rooms keep the view open: a light shade, clearer glass, no second museum title,
-   a compact placard and a smaller map. */
+/* The living rooms keep the view open: a low shade that is deep where the words begin, clearer glass, no second
+   museum title, a compact placard and a smaller map. Eight tenths of shade keep the words at 7:1 even over white. */
 .rotunda.living {
-  --glass: #0a142594;
+  --glass: #0a1425b8;
+  .gallery-nav { --glass: #0a142599; }   /* the arrows lie on the shade already; words on the bare picture need the deeper glass */
   .gallery-top { background: linear-gradient(#0308176b, transparent); padding-bottom: 24px; }
-  .gallery-base { background: linear-gradient(transparent, #050a1899 50%, #050a18c4); padding-top: 44px; }
+  .gallery-base { --words: 42px; background: linear-gradient(transparent, #050a1859 calc(var(--words)*.5), #050a18cc var(--words)); padding-top: 44px; }
   .museum-name { visibility: hidden; }
   .placard strong { font-size: clamp(22px,2.3vw,32px); margin: 2px 0; }
   .caption { font-size: 14px; }
@@ -494,7 +497,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 .rotunda:is(.outside,[data-space="14"]) .gallery-base { background: linear-gradient(transparent, #050a18e8 24px, #050a18f2); }
 @media (max-width: 600px) {
   .rotunda.living .gallery-top { padding-bottom: 12px; }
-  .rotunda.living .gallery-base { padding-block: 24px max(14px,env(safe-area-inset-bottom)); gap: 10px; }
+  .rotunda.living .gallery-base { --words: 22px; padding-block: 24px max(14px,env(safe-area-inset-bottom)); gap: 10px; }
 }
 /* The reading panel: a page from the catalogue, laid beside the exhibit. It keeps the site's own paper and ink. */
 .reader {
@@ -692,6 +695,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 }
 @media (max-width: 1020px) {
   .gallery-base { flex-direction: column; text-align: center; align-items: center; gap: 14px; padding-block: 72px max(20px,env(safe-area-inset-bottom)); }
+  .rotunda.walking:not(.living) .gallery-base { --words: 70px; }
   .placard { max-width: 56ch; }
   .museum-name { display: none; }
   .ways { margin-right: auto; }
@@ -811,6 +815,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 @media (max-height: 510px) {
   .gallery-top, .gallery-base { padding: 6px 12px; flex-direction: row; gap: 8px; text-align: left; }
   .gallery-base { align-items: flex-end; padding-top: 34px; }
+  .rotunda.walking:not(.living) .gallery-base { --words: 32px; }
   .placard strong { font-size: 24px; }
   .ordinal, .collection, .museum-name { display: none; }
   .gallery-nav { flex-wrap: nowrap; }

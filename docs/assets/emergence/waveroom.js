@@ -1,31 +1,31 @@
-import{compile as J,complete as ce,waterLight as Q}from"./render-passes.js?v=d4b26d98ef";import{hall as g,pool as r,alcoves as he,bench as A,doorway as de,piers as B,pierRadius as D,desk as d,hours as U,between as pe}from"./poolroom.js?v=f24a9278a4";import{water as fe,across as me,along as ve}from"./ripples.js?v=af6eb033a6";import{throughGlass as be,overheadUnit as xe}from"./firmament.js?v=d1402b86f7";const o=e=>Number(e).toFixed(4),T=(...e)=>"vec2("+e.map(o).join()+")",N=(...e)=>"vec3("+e.map(o).join()+")",ue=(...e)=>"vec4("+e.map(o).join()+")",E=[...he,de],c=E.length,ye={n:0,w:1,e:2,s:3},P=["tile","floor","grout","plaster","ceiling","basin","water","absorb","warm","cool","accent","air","haze","lamp","high","low","dusk","glowing","pink","blue","desk","screen"],j=["cove","alcove","sun","neon","lamps","shimmer","mist","sky","bright","cloud","stars"],M=E.map(({wall:e,at:s,spring:p,half:a})=>{const x=p*.72,m={n:[0,-1],s:[0,1],w:[1,0],e:[-1,0]}[e];return{z:x,out:m,at:e==="n"?[s,g.y[1]]:e==="s"?[s,g.y[0]]:[e==="w"?g.x[0]:g.x[1],s],wide:2*a*(p+a*.7)}}),[ee,te]=d.facing,oe=`#version 300 es
-void main() { gl_Position=vec4(gl_VertexID==1 ? 3. : -1.,gl_VertexID==2 ? 3. : -1.,0.,1.); }`,ge=`#version 300 es
+import{compile as Q,complete as pe,waterLight as ee}from"./render-passes.js?v=22b0a13eba";import{hall as g,pool as l,alcoves as de,bench as B,doorway as te,piers as D,pierRadius as N,desk as p,hours as I,between as fe}from"./poolroom.js?v=ea5cf679a8";import{water as me,across as ve,along as be}from"./ripples.js?v=a105d37032";import{throughGlass as xe,overheadUnit as ue}from"./firmament.js?v=7b0563c688";const t=e=>Number(e).toFixed(4),T=(...e)=>"vec2("+e.map(t).join()+")",U=(...e)=>"vec3("+e.map(t).join()+")",ye=(...e)=>"vec4("+e.map(t).join()+")";export const touches=[[-.6,-6],[.6,-6]],rings=2*Math.PI/.27;const R={half:1.2,from:-6.9,to:-5.1},q=[...de,te],s=q.length,ge={n:0,w:1,e:2,s:3},M=["tile","floor","grout","plaster","ceiling","basin","water","absorb","warm","cool","accent","air","haze","lamp","high","low","dusk","glowing","pink","blue","desk","screen"],G=["cove","alcove","sun","neon","lamps","shimmer","mist","sky","bright","cloud","stars"],S=q.map(({wall:e,at:r,spring:d,half:a})=>{const x=d*.72,m={n:[0,-1],s:[0,1],w:[1,0],e:[-1,0]}[e];return{z:x,out:m,at:e==="n"?[r,g.y[1]]:e==="s"?[r,g.y[0]]:[e==="w"?g.x[0]:g.x[1],r],wide:2*a*(d+a*.7)}}),[oe,ae]=p.facing,ie=`#version 300 es
+void main() { gl_Position=vec4(gl_VertexID==1 ? 3. : -1.,gl_VertexID==2 ? 3. : -1.,0.,1.); }`,we=`#version 300 es
 precision highp float;
 uniform vec4 eye;
 uniform float stature, lift, clockTime;
 uniform vec2 scale, extent;
 uniform sampler2D surface, screen;
-uniform vec3 hue[${P.length}], shine[${c}];
-uniform float amount[${j.length}];
+uniform vec3 hue[${M.length}], shine[${s}];
+uniform float amount[${G.length}];
 out vec4 color;
-${Q}
-${P.map((e,s)=>"#define c_"+e+" hue["+s+"]").join(`
+${ee}
+${M.map((e,r)=>"#define c_"+e+" hue["+r+"]").join(`
 `)}
-${j.map((e,s)=>"#define a_"+e+" amount["+s+"]").join(`
+${G.map((e,r)=>"#define a_"+e+" amount["+r+"]").join(`
 `)}
-const vec3 lo=${N(g.x[0],g.y[0],0)}, hi=${N(g.x[1],g.y[1],g.z)};
-const vec2 poolLo=${T(r.x[0],r.y[0])}, poolHi=${T(r.x[1],r.y[1])};
-const float waterZ=${o(r.level)}, bedZ=${o(r.floor)}, treadY=${o(r.tread)}, riseZ=${o(r.rise)};
+const vec3 lo=${U(g.x[0],g.y[0],0)}, hi=${U(g.x[1],g.y[1],g.z)};
+const vec2 poolLo=${T(l.x[0],l.y[0])}, poolHi=${T(l.x[1],l.y[1])};
+const float waterZ=${t(l.level)}, bedZ=${t(l.floor)}, treadY=${t(l.tread)}, riseZ=${t(l.rise)};
 // Middle along the wall, half width, spring, depth; then the wall each is in, and whether it has a bench.
-const vec4 nook[${c}]=vec4[](${E.map(e=>ue(e.at,e.half,e.spring,e.deep)).join()});
-const int side[${c}]=int[](${E.map(e=>ye[e.wall]).join()});
-const bool seat[${c}]=bool[](${E.map(e=>!!e.bench).join()});
-const vec3 mouth[${c}]=vec3[](${M.map(e=>N(...e.at,e.z)).join()});
-const vec2 outward[${c}]=vec2[](${M.map(e=>T(...e.out)).join()});
-const float wide[${c}]=float[](${M.map(e=>o(e.wide)).join()});
-const vec2 pier[${B.length}]=vec2[](${B.map(e=>T(...e)).join()});
-const vec3 station=${N(d.x,d.y,d.top)};
-const vec2 front=${T(ee,te)}, right=${T(-te,ee)};
+const vec4 nook[${s}]=vec4[](${q.map(e=>ye(e.at,e.half,e.spring,e.deep)).join()});
+const int side[${s}]=int[](${q.map(e=>ge[e.wall]).join()});
+const bool seat[${s}]=bool[](${q.map(e=>!!e.bench).join()});
+const vec3 mouth[${s}]=vec3[](${S.map(e=>U(...e.at,e.z)).join()});
+const vec2 outward[${s}]=vec2[](${S.map(e=>T(...e.out)).join()});
+const float wide[${s}]=float[](${S.map(e=>t(e.wide)).join()});
+const vec2 pier[${D.length}]=vec2[](${D.map(e=>T(...e)).join()});
+const vec3 station=${U(p.x,p.y,p.top)};
+const vec2 front=${T(oe,ae)}, right=${T(-ae,oe)};
 const float far=1e4;
 // What a line of sight has met.
 const int WALL=0, FLOOR=1, CEILING=2, LEDGE=3, WATER=4, KERB=5, PIER=6, INNER=7, BACK=8, BENCH=9, CUSHION=10, PROP=11;
@@ -58,9 +58,9 @@ bool within(vec3 o, vec3 d, int i, inout Hit h) {
     if (s<h.t && c.y+g.y*s>=0.) { h.t=s; vec2 r=(c+g*s)/b.y; n=vec3(-r.x,0.,-r.y); h.kind=INNER; stays=true; }
   }
   if (seat[i]) {
-    float edge=b.w-${o(A.deep)};
-    if (e.y>0. && (s=(edge-p.y)/e.y)>0. && s<h.t && p.z+e.z*s<${o(A.high)}) { h.t=s; n=vec3(0.,-1.,0.); h.kind=BENCH; stays=true; }
-    if (e.z<0. && (s=(${o(A.high)}-p.z)/e.z)>0. && s<h.t && p.y+e.y*s>edge-.03) { h.t=s; n=vec3(0.,0.,1.); h.kind=CUSHION; stays=true; }
+    float edge=b.w-${t(B.deep)};
+    if (e.y>0. && (s=(edge-p.y)/e.y)>0. && s<h.t && p.z+e.z*s<${t(B.high)}) { h.t=s; n=vec3(0.,-1.,0.); h.kind=BENCH; stays=true; }
+    if (e.z<0. && (s=(${t(B.high)}-p.z)/e.z)>0. && s<h.t && p.y+e.y*s>edge-.03) { h.t=s; n=vec3(0.,0.,1.); h.kind=CUSHION; stays=true; }
   }
   h.at=p+e*h.t;
   h.n=back(w,n);
@@ -81,9 +81,9 @@ float machine(vec3 p) {
   return min(min(body,stand),keys);
 }
 float table(vec3 p) {
-  float top=box(p+vec3(0.,0.,.028),vec3(${o(d.half[0])},${o(d.half[1])},.028),.022);
-  vec3 q=vec3(abs(p.x)-${o(d.half[0]-.1)},p.y,p.z+${o(d.top/2+.02)});
-  return min(top,box(q,vec3(.035,${o(d.half[1]-.06)},${o(d.top/2-.03)}),.025));
+  float top=box(p+vec3(0.,0.,.028),vec3(${t(p.half[0])},${t(p.half[1])},.028),.022);
+  vec3 q=vec3(abs(p.x)-${t(p.half[0]-.1)},p.y,p.z+${t(p.top/2+.02)});
+  return min(top,box(q,vec3(.035,${t(p.half[1]-.06)},${t(p.top/2-.03)}),.025));
 }
 float things(vec3 p) { return min(machine(p),table(p)); }
 
@@ -97,7 +97,7 @@ Hit trace(vec3 o, vec3 d) {
   // A line can begin inside an alcove: from its bench, or off its tiles.
   if (o.x<lo.x || o.x>hi.x || o.y<lo.y || o.y>hi.y) {
     int w=o.y>hi.y ? 0 : o.x<lo.x ? 1 : o.x>hi.x ? 2 : 3;
-    for (int i=0;i<${c};i++) if (side[i]==w && abs(inward(w,o).x-nook[i].x)<=nook[i].y+.01) {
+    for (int i=0;i<${s};i++) if (side[i]==w && abs(inward(w,o).x-nook[i].x)<=nook[i].y+.01) {
       if (within(o,d,i,h)) return h;
       gone=h.t+1e-3;
       o+=d*gone;
@@ -144,19 +144,19 @@ Hit trace(vec3 o, vec3 d) {
     h.n=back(w,vec3(0.,-1.,0.));
     vec3 q=inward(w,p);
     h.at=q;
-    for (int i=0;i<${c};i++) if (side[i]==w && outside(vec2(q.x-nook[i].x,q.z),nook[i])<0.) {
+    for (int i=0;i<${s};i++) if (side[i]==w && outside(vec2(q.x-nook[i].x,q.z),nook[i])<0.) {
       float before=h.t;
       within(p,d,i,h);
       h.t+=before;
       break;
     }
   }
-  for (int i=0;i<${B.length};i++) {
+  for (int i=0;i<${D.length};i++) {
     vec2 c=o.xy-pier[i];
-    float A=dot(d.xy,d.xy), B=dot(c,d.xy), D=B*B-A*(dot(c,c)-${o(D**2)});
+    float A=dot(d.xy,d.xy), B=dot(c,d.xy), D=B*B-A*(dot(c,c)-${t(N**2)});
     if (D<=0.) continue;
     float t=(-B-sqrt(D))/A;
-    if (t>0. && t<h.t) { h.t=t; h.n=vec3((c+d.xy*t)/${o(D)},0.); h.kind=PIER; h.room=i; }
+    if (t>0. && t<h.t) { h.t=t; h.n=vec3((c+d.xy*t)/${t(N)},0.); h.kind=PIER; h.room=i; }
   }
   // The computer is marched, and only by the lines that come near it.
   vec3 c=o-station-vec3(0.,0.,-.08);
@@ -224,7 +224,7 @@ vec3 lit(vec3 p, vec3 n, vec3 r, float gloss, out vec3 spark) {
   float high=clamp(p.z/hi.z,0.,1.15);
   vec3 sum=c_air*a_sky*(.62+.38*n.z)+c_cool*a_cove*(.40+.60*max(0.,n.z)+.20*(1.-abs(n.z)))*(.50+.42*high*high);
   spark=vec3(0.);
-  for (int i=0;i<${c};i++) {
+  for (int i=0;i<${s};i++) {
     vec3 v=mouth[i]-p;
     float d=dot(v,v);
     v*=inversesqrt(d+1e-4);
@@ -236,9 +236,9 @@ vec3 lit(vec3 p, vec3 n, vec3 r, float gloss, out vec3 spark) {
   // Corners hold a little less light.
   vec3 a=exp(-1.5*max(vec3(0.),min(p-lo,hi+vec3(0.,0.,.9)-p)))*(1.-abs(n));
   sum*=(1.-.30*a.x)*(1.-.30*a.y)*(1.-.36*a.z);
-  for (int i=0;i<${B.length};i++) if (n.z>.5) sum*=1.-.42*exp(-3.2*max(0.,length(p.xy-pier[i])-${o(D)}));
+  for (int i=0;i<${D.length};i++) if (n.z>.5) sum*=1.-.42*exp(-3.2*max(0.,length(p.xy-pier[i])-${t(N)}));
   if (n.z>.5 && p.z<.1) {
-    vec2 q=abs(vec2(dot(p.xy-station.xy,right),dot(p.xy-station.xy,front)))-vec2(${o(d.half[0])},${o(d.half[1])});
+    vec2 q=abs(vec2(dot(p.xy-station.xy,right),dot(p.xy-station.xy,front)))-vec2(${t(p.half[0])},${t(p.half[1])});
     sum*=1.-.60*exp(-4.5*max(0.,max(q.x,q.y)));
   }
   return sum;
@@ -258,7 +258,7 @@ vec3 nookLight(vec3 q, vec3 n, int i) {
 }
 
 struct Look { vec3 rgb; vec3 n; float gloss; float glow; };
-${be}
+${xe}
 float billows(vec2 p) { return .52*noise(p)+.27*noise(p*2.07+5.)+.14*noise(p*4.3+11.)+.07*noise(p*8.9+3.); }
 // The open sky over the hall, seen through the glass of its roof. fine: how much of it a pixel holds.
 vec3 above(vec3 d, float fine) {
@@ -315,6 +315,14 @@ vec3 evening(vec2 p, vec3 d, float blur, inout float glow) {
   return sky;
 }
 // The rotunda beyond the door: warm light through brass bars.
+// The museum's ivory and bronze round the door, as at every other (threshold.js). p: along the wall from the middle of the opening and up.
+vec3 dressed(vec2 p, float spring, float gap, float blur) {
+  float e=blur+.0015, up=p.y<spring ? p.y/spring*5. : 5.+atan(p.y-spring,p.x)*${t(9/Math.PI)}, tall=p.y<spring ? spring/5. : length(vec2(p.x,p.y-spring))*${t(Math.PI/9)};
+  float cell=floor(up)+step(0.,p.x)*17., joint=(.5-abs(fract(up)-.5))*tall;
+  vec3 stone=vec3(.93,.80,.63)*(.90+.14*hash(vec2(cell,3.))+.07*(noise(vec2(p.x*3.+cell,p.y*26.+noise(p*5.)*2.))-.5));
+  stone=mix(vec3(.10,.22,.16),stone,smoothstep(.0025,.0025+e,joint));
+  return mix(vec3(.66,.42,.19),stone,smoothstep(.030,.030+e,gap));
+}
 vec3 beyond(vec2 p, vec4 b, float blur, inout float glow) {
   float e=blur+.004;
   vec2 q=vec2(p.x,p.y-b.z);
@@ -367,8 +375,20 @@ Look look(vec3 o, vec3 d, Hit h, float spread) {
     vec2 e=max(poolLo-p.xy,p.xy-poolHi);
     float rim=max(e.x,e.y);
     base=mix(c_floor,c_tile,.35);
-    if (rim<${o(r.coping)}) { t=tiled(p.xy,.10,.008,blur); base=c_tile*1.04; }
-    if (rim>.20 && rim<${o(r.coping)}) base=mix(base,c_basin,.75);
+    if (rim<${t(l.coping)}) { t=tiled(p.xy,.10,.008,blur); base=c_tile*1.04; }
+    if (rim>.20 && rim<${t(l.coping)}) base=mix(base,c_basin,.75);
+    vec2 at_=abs(p.xy-vec2(0.,${t((R.from+R.to)/2)}))-vec2(${t(R.half)},${t((R.to-R.from)/2)});
+    float in_=max(at_.x,at_.y);
+    if (in_<0.) {
+      t=tiled(p.xy,.05,.005,blur);
+      vec2 waves=cos(${t(rings)}*vec2(distance(p.xy,vec2(${touches[0].map(t).join()})),distance(p.xy,vec2(${touches[1].map(t).join()})))), crest;
+      float soft=.06+blur*${t(rings*.8)};
+      crest=mix(smoothstep(.52-soft,.52+soft,waves),vec2(.32),smoothstep(.8,2.4,blur*${t(rings)}));
+      base=mix(c_tile*1.06,mix(c_basin,c_water,.3)*.80,max(crest.x,crest.y));
+      base=mix(base,c_basin*.40,max(crest.x*crest.y,smoothstep(-.050-blur,-.050+blur,in_)));
+    }
+    // The sill.
+    if (abs(p.x)<${t(te.half+.23)} && p.y<-6.95) { base=vec3(.66,.42,.19); t.joint=0.; t.lean*=0.; }
     up=vec3(0.,1.,0.);
     k.gloss=.62;
   } else if (h.kind==KERB) {
@@ -378,7 +398,7 @@ Look look(vec3 o, vec3 d, Hit h, float spread) {
     along1=abs(n.x)>.5 ? vec3(0.,1.,0.) : along1;
     k.gloss=.3;
   } else if (h.kind==PIER) {
-    float a=atan(n.y,n.x)*${o(D)};
+    float a=atan(n.y,n.x)*${t(N)};
     t=tiled(vec2(a,p.z),.1361,.012,blur);
     base=c_tile;
     along1=vec3(-n.y,n.x,0.);
@@ -392,7 +412,7 @@ Look look(vec3 o, vec3 d, Hit h, float spread) {
     along1=back(w,vec3(1.,0.,0.));
     float gap=9.;
     int near=-1;
-    for (int i=0;i<${c};i++) if (side[i]==w) { float g=outside(vec2(q.x-nook[i].x,q.y),nook[i]); if (g<gap) { gap=g; near=i; } }
+    for (int i=0;i<${s};i++) if (side[i]==w) { float g=outside(vec2(q.x-nook[i].x,q.y),nook[i]); if (g<gap) { gap=g; near=i; } }
     // Tile to shoulder height, a rail, then plaster; and round every arch a raised band.
     base=c_tile;
     k.gloss=.5;
@@ -404,8 +424,10 @@ Look look(vec3 o, vec3 d, Hit h, float spread) {
     base=mix(base,c_basin*.9+.08,rail); t.joint*=1.-rail;
     float band=1.-smoothstep(.23-e,.23+e,gap);
     base=mix(base,c_tile*1.02,band); t.joint*=1.-band; t.lean*=1.-band;
-    base*=1.-.30*band*(1.-smoothstep(.0,.018+e,abs(gap-.215)))-.16*band*(1.-smoothstep(0.,.02+e,abs(gap-.10)));
+    if (w==3 && near==${s-1}) base=mix(base,dressed(vec2(q.x-nook[near].x,q.y),nook[near].z,gap,blur),band);
+    base*=1.-.30*band*(1.-smoothstep(.0,.018+e,abs(gap-.215)))-.16*band*(w==3 ? 0. : 1.)*(1.-smoothstep(0.,.02+e,abs(gap-.10)));
     // The moulding under the ceiling.
+    bool ours=w==3 && near==${s-1};
     float m=hi.z-q.y;
     if (m<.42) { base=mix(c_plaster,c_ceiling,.5)*(1.05-.35*(1.-smoothstep(.0,.10,abs(fract(m/.14)-.5)*.14-.045))); t.joint=0.; }
     vec3 r=reflect(d,n);
@@ -415,6 +437,8 @@ Look look(vec3 o, vec3 d, Hit h, float spread) {
       float g=abs(gap-.34), on=a_neon*(w==3 ? 0. : 1.), core=1.-smoothstep(.016-blur*.5,.026+blur,g);
       vec3 wash=tube*on*(.030/(.012+g*g*1.6+g*.10))*.16;
       light=lit(p,n,r,k.gloss,spark)+wash*3.2;
+      // The museum's stone keeps its own colour at every hour.
+      if (ours) light=mix(light,vec3(1.75*dot(light,vec3(.34,.40,.26))),.72*band);
       k.n=normalize(n+along1*t.lean.x+up*t.lean.y);
       k.rgb=mix(base*t.shade,c_grout,t.joint)*light+spark*k.gloss*.4+wash*.10;
       k.rgb=mix(k.rgb,tube*2.6+on*.5,core*on);
@@ -455,18 +479,19 @@ Look look(vec3 o, vec3 d, Hit h, float spread) {
     int i=h.room;
     vec4 b=nook[i];
     vec3 q=h.at;
-    bool door=i==${c-1};
+    bool door=i==${s-1};
     int w=side[i];
     vec3 m=turned(w,n);
     if (h.kind==BACK && door) { k.n=n; k.rgb=beyond(q.xz,b,blur,k.glow); return k; }
     if (h.kind==BACK) t=tiled(q.xz,.20,.012,blur);
     else if (h.kind==CUSHION || h.kind==BENCH) t=tiled(h.kind==BENCH ? q.xz : q.xy,h.kind==BENCH ? .15 : .56,.012,blur);
     else { float a=q.z>b.z ? b.z+atan(q.z-b.z,abs(q.x))*b.y : q.z; t=tiled(vec2(q.y,a),.15,.012,blur); }
-    base=door ? vec3(.75,.62,.50) : mix(c_tile,vec3(.92,.91,.88),.5);
+    if (door && h.kind==INNER) { t.joint=0.; t.lean*=0.; }
+    base=door ? dressed(q.xz,b.z,.2,blur) : mix(c_tile,vec3(.92,.91,.88),.5);
     k.gloss=.35;
     if (h.kind==CUSHION) { base=mix(c_accent,c_desk,.45); t.lean*=.4; t.joint*=.5; k.gloss=0.; }
     light=door ? vec3(1.1,.75,.40)*(.35+.65*q.y/b.w) : nookLight(q,m,i);
-    if (h.kind==CUSHION || h.kind==BENCH) light*=h.kind==BENCH ? .62+.38*q.z/${o(A.high)} : 1.-.35*exp(-5.*(b.w-q.y));
+    if (h.kind==CUSHION || h.kind==BENCH) light*=h.kind==BENCH ? .62+.38*q.z/${t(B.high)} : 1.-.35*exp(-5.*(b.w-q.y));
     k.n=n;
     k.rgb=mix(base*t.shade,mix(c_grout,base,.45),t.joint)*light;
     if (i==0 && h.kind==BACK) { float glow=0.; k.rgb=evening(q.xz,turned(w,d),blur,glow); k.glow=glow; k.gloss=0.; }
@@ -477,7 +502,7 @@ Look look(vec3 o, vec3 d, Hit h, float spread) {
   light=lit(p,m,r,k.gloss,spark);
   if (h.kind==FLOOR && h.room>=0) {
     float deep=smoothstep(0.,1.3,h.at.y);
-    light=mix(light,h.room==${c-1} ? vec3(1.1,.75,.4) : nookLight(h.at,vec3(0.,0.,1.),h.room),deep);
+    light=mix(light,h.room==${s-1} ? vec3(1.1,.75,.4) : nookLight(h.at,vec3(0.,0.,1.),h.room),deep);
     spark*=1.-deep;
   }
   k.n=m;
@@ -492,8 +517,8 @@ vec3 under(vec3 p, vec3 d, float spread, float away) {
   vec2 e=(mix(poolLo,poolHi,step(0.,d.xy))-p.xy)/d.xy;
   float down=(bedZ-p.z)/min(d.z,-1e-3), t=min(min(e.x,e.y),down);
   vec3 n=t==down ? vec3(0.,0.,1.) : e.x<e.y ? vec3(-sign(d.x),0.,0.) : vec3(0.,-sign(d.y),0.);
-  for (int k=1;k<=${r.steps};k++) {
-    float y=treadY*float(${r.steps}-k+1), z=waterZ-riseZ*float(${r.steps}-k+1)+${o(r.rise*.55)}, s=(z-p.z)/min(d.z,-1e-3);
+  for (int k=1;k<=${l.steps};k++) {
+    float y=treadY*float(${l.steps}-k+1), z=waterZ-riseZ*float(${l.steps}-k+1)+${t(l.rise*.55)}, s=(z-p.z)/min(d.z,-1e-3);
     if (s>=0. && s<t && p.y+d.y*s<y) { t=s; n=vec3(0.,0.,1.); }
     s=(y-p.y)/d.y;
     if (d.y<0. && s>=0. && s<t && p.z+d.z*s<z) { t=s; n=vec3(0.,1.,0.); }
@@ -577,12 +602,12 @@ void main() {
   rgb=mix(rgb,mist,min(.85,(1.-exp(-h.t*.010*(1.+a_mist*4.)))+low*a_mist*.85)*(1.-.6*min(1.,glow)));
   rgb=pow(film(rgb*a_bright),vec3(.4545));
   color=vec4(rgb,glow);
-}`,we=`#version 300 es
+}`,ke=`#version 300 es
 precision highp float;
 uniform sampler2D image;
 uniform vec2 texel;
 out vec4 color;
-${Q}
+${ee}
 float light(vec2 p) { return dot(texture(image,p).rgb,vec3(.3,.59,.11)); }
 void main() {
   vec2 p=gl_FragCoord.xy*texel;
@@ -599,4 +624,4 @@ void main() {
     own.rgb=l<least || l>most ? near : wide1;
   }
   color=vec4(pixelate(own.rgb),own.a);
-}`;export const waveSources=[[oe,ge],[oe,we]];const H={width:320,height:240},ae=[["#ffb1da","#be89f9"],["#a8f1ff","#c79cff"],["#ffd9c2","#e498f1"],["#e7d4ff","#a894f4"]],ke=[[0,"#9488ed"],[.25,"#baedff"],[.46,"#ffffff"],[.53,"#6f4193"],[.6,"#ffcef6"],[1,"#ac6fe4"]],ie=e=>1-Math.abs(2*(e-Math.floor(e))-1),b={w:210,h:105,edge:13};export function saver(e){const s=e*.062,p=e*.0484+.3;return{x:b.edge+(H.width-2*b.edge-b.w)*ie(s),y:b.edge+(H.height-2*b.edge-b.h)*ie(p),sun:(Math.floor(2*s)+Math.floor(2*p))%ae.length}}function _e(e,s,p){const{width:a,height:x}=H;if(e.fillStyle="#04060f",e.fillRect(0,0,a,x),p){e.font="700 17px monospace",e.textAlign="left",e.textBaseline="middle",["Morningstar Unlimited","mounting /museum","wave room"].forEach((l,v)=>{e.fillStyle="#fcd34d",e.fillText("OK",20,48+v*30),e.fillStyle="#eee8f8",e.fillText(l,52,48+v*30)}),e.fillStyle="#c4b5fd",e.fillText("museum:~$",20,162),s%1.1<.65&&(e.fillStyle="#eee8f8",e.fillRect(118,152,11,20));return}const{x:m,y:k,sun:q}=saver(s),_=m+b.w/2,h=k+b.h/2,f=b.h*.47,$=e.createLinearGradient(0,h-f,0,h+f);ae[q].forEach((l,v)=>$.addColorStop(v,l)),e.fillStyle=$,e.beginPath(),e.arc(_,h,f,0,2*Math.PI),e.fill(),e.fillStyle="#04060f";for(let l=0;l<5;l++){const v=f*(.018+.012*l);e.fillRect(_-f-1,h+f*(.12+.18*l)-v,2*f+2,2*v)}e.save(),e.translate(_,h),e.transform(1,0,-.24,1,0,0),e.font="900 40px Arial, Helvetica, sans-serif",e.textAlign="center",e.textBaseline="alphabetic";const u=b.w*.9/e.measureText("WAVE GEN").width;e.scale(u,u*1.12);const R=e.createLinearGradient(0,-15,0,15);ke.forEach(l=>R.addColorStop(...l)),e.lineJoin="round",e.lineWidth=7,e.strokeStyle="#0d0a2c",e.strokeText("WAVE GEN",0,14),e.fillStyle=R,e.fillText("WAVE GEN",0,14),e.restore()}const S=16,O=17,X=18,W=5;export function wavePass(e,s){let p,a,x,m,k,q=0,_=0;const h=fe(),f=document.createElement("canvas"),$=f.getContext("2d");Object.assign(f,H);let u=1,R=U[u],l=-W,v=null,I=!1,L=null;const Z=t=>{const i=Math.max(0,Math.min(1,(t-l)/W));return pe(R,U[u],i*i*(3-2*i))};function C(t){const i=e.createTexture();e.activeTexture(e.TEXTURE0+t),e.bindTexture(e.TEXTURE_2D,i);for(const n of[e.TEXTURE_WRAP_S,e.TEXTURE_WRAP_T])e.texParameteri(e.TEXTURE_2D,n,e.CLAMP_TO_EDGE);for(const n of[e.TEXTURE_MIN_FILTER,e.TEXTURE_MAG_FILTER])e.texParameteri(e.TEXTURE_2D,n,e.LINEAR);return i}function K(t,i){const n={program:t};for(const w of i)n[w]=e.getUniformLocation(t,w);return n}function ne(){a||(a=K(J(e,...waveSources[0]),["eye","stature","lift","clockTime","scale","extent","hue","shine","amount","surface","screen","overhead"]),x=K(J(e,...waveSources[1]),["image","texel"]),e.useProgram(a.program),e.uniform1i(a.surface,S),e.uniform1i(a.screen,O),e.uniform1i(a.overhead,xe),e.useProgram(x.program),e.uniform1i(x.image,X),p={surface:C(S),screen:C(O)},e.texParameteri(e.TEXTURE_2D,e.TEXTURE_MIN_FILTER,e.LINEAR_MIPMAP_LINEAR),e.activeTexture(e.TEXTURE0),h.settle())}function V(){m&&(e.deleteTexture(m),e.deleteFramebuffer(k)),m=k=void 0,q=_=0}function se(t,i){t===q&&i===_||(V(),m=C(X),e.texStorage2D(e.TEXTURE_2D,1,e.RGBA8,t,i),k=e.createFramebuffer(),e.bindFramebuffer(e.FRAMEBUFFER,k),e.framebufferTexture2D(e.FRAMEBUFFER,e.COLOR_ATTACHMENT0,e.TEXTURE_2D,m,0),ce(e),[q,_]=[t,i])}function re(t){return Float32Array.from(E.flatMap(({wall:i},n)=>{if(i==="s")return[.55,.36,.17];const w=n%2?t.blue:t.pink,z=t.alcove*(n?.62:.62*(1-.85*Math.min(1,t.sun)));return[0,1,2].map(y=>t.warm[y]*z+w[y]*t.neon*.42+(n?0:(t.low[y]*.55+t.high[y]*.45)*t.sun*1.9))}))}return{release:V,get hour(){return u},get time(){return h.time},turn(t,i=(u+1)%U.length,n=!1){return R=Z(t),u=i,l=n?t-W:t,U[u]},wake(t){I=t},touch(t,i,n,w){h.touch(t,i,n,w)},height:h.height,draw({time:t,camera:i,zoom:n,lift:w,w:z,h:y},le){ne(),L!==null&&t>L&&h.run(Math.min(.15,t-L)),L=t,se(z,y);const F=Z(t);e.disable(e.DEPTH_TEST),e.activeTexture(e.TEXTURE0+S),e.bindTexture(e.TEXTURE_2D,p.surface),e.texImage2D(e.TEXTURE_2D,0,e.RGBA16F,me,ve,0,e.RGBA,e.FLOAT,h.draw()),e.activeTexture(e.TEXTURE0+O),e.bindTexture(e.TEXTURE_2D,p.screen);const Y=Math.floor(t*15)*2+I;v!==Y&&(_e($,t,I),e.texImage2D(e.TEXTURE_2D,0,e.RGBA,e.RGBA,e.UNSIGNED_BYTE,f),e.generateMipmap(e.TEXTURE_2D),v=Y),e.bindFramebuffer(e.FRAMEBUFFER,k),e.viewport(0,0,z,y),e.useProgram(a.program),e.uniform4f(a.eye,...i.slice(0,4)),e.uniform1f(a.stature,i[4]),e.uniform1f(a.lift,w),e.uniform1f(a.clockTime,t),e.uniform2f(a.scale,...n),e.uniform2f(a.extent,z,y),e.uniform3fv(a.hue,P.flatMap(G=>F[G])),e.uniform1fv(a.amount,j.map(G=>F[G])),e.uniform3fv(a.shine,re(F)),e.drawArrays(e.TRIANGLES,0,3),e.bindFramebuffer(e.FRAMEBUFFER,le),e.activeTexture(e.TEXTURE0+X),e.bindTexture(e.TEXTURE_2D,m),e.useProgram(x.program),e.uniform2f(x.texel,1/z,1/y),e.drawArrays(e.TRIANGLES,0,3),e.bindTexture(e.TEXTURE_2D,null),e.activeTexture(e.TEXTURE0),e.enable(e.DEPTH_TEST)}}}
+}`;export const waveSources=[[ie,we],[ie,ke]];const H={width:320,height:240},ne=[["#ffb1da","#be89f9"],["#a8f1ff","#c79cff"],["#ffd9c2","#e498f1"],["#e7d4ff","#a894f4"]],_e=[[0,"#9488ed"],[.25,"#baedff"],[.46,"#ffffff"],[.53,"#6f4193"],[.6,"#ffcef6"],[1,"#ac6fe4"]],se=e=>1-Math.abs(2*(e-Math.floor(e))-1),b={w:210,h:105,edge:13};export function saver(e){const r=e*.062,d=e*.0484+.3;return{x:b.edge+(H.width-2*b.edge-b.w)*se(r),y:b.edge+(H.height-2*b.edge-b.h)*se(d),sun:(Math.floor(2*r)+Math.floor(2*d))%ne.length}}function ze(e,r,d){const{width:a,height:x}=H;if(e.fillStyle="#04060f",e.fillRect(0,0,a,x),d){e.font="700 17px monospace",e.textAlign="left",e.textBaseline="middle",["Morningstar Unlimited","mounting /museum","wave room"].forEach((c,v)=>{e.fillStyle="#fcd34d",e.fillText("OK",20,48+v*30),e.fillStyle="#eee8f8",e.fillText(c,52,48+v*30)}),e.fillStyle="#c4b5fd",e.fillText("museum:~$",20,162),r%1.1<.65&&(e.fillStyle="#eee8f8",e.fillRect(118,152,11,20));return}const{x:m,y:k,sun:E}=saver(r),_=m+b.w/2,h=k+b.h/2,f=b.h*.47,L=e.createLinearGradient(0,h-f,0,h+f);ne[E].forEach((c,v)=>L.addColorStop(v,c)),e.fillStyle=L,e.beginPath(),e.arc(_,h,f,0,2*Math.PI),e.fill(),e.fillStyle="#04060f";for(let c=0;c<5;c++){const v=f*(.018+.012*c);e.fillRect(_-f-1,h+f*(.12+.18*c)-v,2*f+2,2*v)}e.save(),e.translate(_,h),e.transform(1,0,-.24,1,0,0),e.font="900 40px Arial, Helvetica, sans-serif",e.textAlign="center",e.textBaseline="alphabetic";const u=b.w*.9/e.measureText("WAVE GEN").width;e.scale(u,u*1.12);const $=e.createLinearGradient(0,-15,0,15);_e.forEach(c=>$.addColorStop(...c)),e.lineJoin="round",e.lineWidth=7,e.strokeStyle="#0d0a2c",e.strokeText("WAVE GEN",0,14),e.fillStyle=$,e.fillText("WAVE GEN",0,14),e.restore()}const O=16,X=17,W=18,Z=5;export function wavePass(e,r){let d,a,x,m,k,E=0,_=0;const h=me(),f=document.createElement("canvas"),L=f.getContext("2d");Object.assign(f,H);let u=1,$=I[u],c=-Z,v=null,j=!1,A=null;const K=o=>{const i=Math.max(0,Math.min(1,(o-c)/Z));return fe($,I[u],i*i*(3-2*i))};function C(o){const i=e.createTexture();e.activeTexture(e.TEXTURE0+o),e.bindTexture(e.TEXTURE_2D,i);for(const n of[e.TEXTURE_WRAP_S,e.TEXTURE_WRAP_T])e.texParameteri(e.TEXTURE_2D,n,e.CLAMP_TO_EDGE);for(const n of[e.TEXTURE_MIN_FILTER,e.TEXTURE_MAG_FILTER])e.texParameteri(e.TEXTURE_2D,n,e.LINEAR);return i}function V(o,i){const n={program:o};for(const w of i)n[w]=e.getUniformLocation(o,w);return n}function re(){a||(a=V(Q(e,...waveSources[0]),["eye","stature","lift","clockTime","scale","extent","hue","shine","amount","surface","screen","overhead"]),x=V(Q(e,...waveSources[1]),["image","texel"]),e.useProgram(a.program),e.uniform1i(a.surface,O),e.uniform1i(a.screen,X),e.uniform1i(a.overhead,ue),e.useProgram(x.program),e.uniform1i(x.image,W),d={surface:C(O),screen:C(X)},e.texParameteri(e.TEXTURE_2D,e.TEXTURE_MIN_FILTER,e.LINEAR_MIPMAP_LINEAR),e.activeTexture(e.TEXTURE0),h.settle())}function Y(){m&&(e.deleteTexture(m),e.deleteFramebuffer(k)),m=k=void 0,E=_=0}function le(o,i){o===E&&i===_||(Y(),m=C(W),e.texStorage2D(e.TEXTURE_2D,1,e.RGBA8,o,i),k=e.createFramebuffer(),e.bindFramebuffer(e.FRAMEBUFFER,k),e.framebufferTexture2D(e.FRAMEBUFFER,e.COLOR_ATTACHMENT0,e.TEXTURE_2D,m,0),pe(e),[E,_]=[o,i])}function ce(o){return Float32Array.from(q.flatMap(({wall:i},n)=>{if(i==="s")return[.55,.36,.17];const w=n%2?o.blue:o.pink,z=o.alcove*(n?.62:.62*(1-.85*Math.min(1,o.sun)));return[0,1,2].map(y=>o.warm[y]*z+w[y]*o.neon*.42+(n?0:(o.low[y]*.55+o.high[y]*.45)*o.sun*1.9))}))}return{release:Y,get hour(){return u},get time(){return h.time},turn(o,i=(u+1)%I.length,n=!1){return $=K(o),u=i,c=n?o-Z:o,I[u]},wake(o){j=o},touch(o,i,n,w){h.touch(o,i,n,w)},height:h.height,draw({time:o,camera:i,zoom:n,lift:w,w:z,h:y},he){re(),A!==null&&o>A&&h.run(Math.min(.15,o-A)),A=o,le(z,y);const F=K(o);e.disable(e.DEPTH_TEST),e.activeTexture(e.TEXTURE0+O),e.bindTexture(e.TEXTURE_2D,d.surface),e.texImage2D(e.TEXTURE_2D,0,e.RGBA16F,ve,be,0,e.RGBA,e.FLOAT,h.draw()),e.activeTexture(e.TEXTURE0+X),e.bindTexture(e.TEXTURE_2D,d.screen);const J=Math.floor(o*15)*2+j;v!==J&&(ze(L,o,j),e.texImage2D(e.TEXTURE_2D,0,e.RGBA,e.RGBA,e.UNSIGNED_BYTE,f),e.generateMipmap(e.TEXTURE_2D),v=J),e.bindFramebuffer(e.FRAMEBUFFER,k),e.viewport(0,0,z,y),e.useProgram(a.program),e.uniform4f(a.eye,...i.slice(0,4)),e.uniform1f(a.stature,i[4]),e.uniform1f(a.lift,w),e.uniform1f(a.clockTime,o),e.uniform2f(a.scale,...n),e.uniform2f(a.extent,z,y),e.uniform3fv(a.hue,M.flatMap(P=>F[P])),e.uniform1fv(a.amount,G.map(P=>F[P])),e.uniform3fv(a.shine,ce(F)),e.drawArrays(e.TRIANGLES,0,3),e.bindFramebuffer(e.FRAMEBUFFER,he),e.activeTexture(e.TEXTURE0+W),e.bindTexture(e.TEXTURE_2D,m),e.useProgram(x.program),e.uniform2f(x.texel,1/z,1/y),e.drawArrays(e.TRIANGLES,0,3),e.bindTexture(e.TEXTURE_2D,null),e.activeTexture(e.TEXTURE0),e.enable(e.DEPTH_TEST)}}}

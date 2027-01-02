@@ -7,16 +7,20 @@ import { stonework } from "./stonework.js";
 import { inscribed, engraved, bands } from "./carving.js";
 import { pathSheet } from "./inlays.js";
 import { entrance } from "./bays.js";
+import { lustreMesh, plainFrom, lustreSources, candles } from "./lustre.js";
+import { pool, sheet, lowered, southernmost } from "./basin.js";
+import { runs, before as standing } from "./afar.js";
+import { clipped, leafSources, leafMesh, layered, leafUnit, reliefUnit } from "./leafage.js";
 const { max, min, exp } = Math;
 
 // Texture units nothing else in the museum uses.
-export const lightUnit = 23, namingUnit = 24, insideUnit = 25, pathwayUnit = 28, plaqueUnit = 27, grownUnit = 12;
+export const lightUnit = 23, namingUnit = 24, insideUnit = 25, pathwayUnit = 28, plaqueUnit = 27, grownUnit = 12, mirroredUnit = 29;
 const n = v => "("+Number(v).toFixed(4)+")", is = (...kinds) => "("+kinds.map(k => "m=="+k).join(" || ")+")";
 const shared = `#version 300 es
 precision highp float;
 precision highp int;
 uniform vec4 eye;
-uniform float stature, lift, clockTime, open;
+uniform float stature, lift, clockTime, open, portrait;
 uniform vec2 scale, extent;`;
 // The point of the picture where a place in the court is seen.
 const lens = `
@@ -62,10 +66,11 @@ void main() {
     mat2 r=mat2(cos(a),sin(a),-sin(a),cos(a));
     world.xy=hinge+r*q; facing.xy=r*normal.xy; towards.xy=r*towards.xy;
   }
-  gl_Position=lensed(world);
+  // The pools' picture of the building leaves out what stands in the court.
+  gl_Position=portrait>.5 && at.y<${n(southernmost)} ? vec4(2.,2.,2.,1.) : lensed(world);
 }`;
-// The building is drawn in three parts, each with a program of its own: the stone and metal, what lives or glows, and the few pieces
-// with a picture on them. A card that works through every branch of a program then pays only for the part it draws.
+// The building is drawn in four parts, each with a program of its own: the stone and metal, what lives or glows, the few pieces
+// with a picture on them, and the water. A card that works through every branch of a program then pays only for the part it draws.
 const front = `${shared}
 uniform sampler2D grains, naming, plaque_, inside_;
 in vec3 world, facing, lamps, towards;
@@ -129,20 +134,23 @@ vec3 window_(vec3 view, vec3 n, vec3 light, float wide, inout float glow) {
   glow=.18*(1.-bar);
   return mix(rgb,vec3(.12,.075,.04)*(light+.15),bar);
 }
-// Clipped sprays: clumps, and the points of leaves on them.
-vec3 leaves(vec3 n, vec3 from, vec3 light, float wide) {
-  vec3 w=n*n, t=pitted(n,world,7.5,1.1);
-  vec2 p=world.yz, q=world.xz, r=world.xy;
-  float near=1.-smoothstep(.01,.05,wide), clump=noise3(world*4.3)*.6+noise3(world*9.7)*.4;
-  if (near>0.) t=normalize(mix(t,pitted(t,world,38.,.9),near));
-  float tips=dot(w,vec3(soft(p*vec2(33.,21.)),soft(q*vec2(33.,21.)),soft(r*27.)));
-  return mix(vec3(.010,.024,.013),vec3(.070,.112,.046),smoothstep(.22,.80,clump*.55+tips*.45))*(light*tilted(n,t,from)*1.25+.012)*(.45+.95*clump);
+${clipped}
+// Ridged bark, darker in its furrows.
+vec3 barked(vec3 n, vec3 from, vec3 light, float wide) {
+  float a=atan(n.y,n.x), deep=soft(vec2(a*2.6,world.z*1.3))*.6+soft(vec2(a*7.,world.z*4.1))*.4;
+  return mix(vec3(.018,.013,.010),vec3(.115,.088,.064),smoothstep(.28,.72,deep))*(light*(.25+.75*max(0.,dot(n,from)))+.008);
 }
 vec3 burning(vec3 view, vec3 n) {
   float edge=abs(dot(view,n));
-  if (abs(abs(world.x)-9.32)>=.5 || world.z<=3.9) return mix(vec3(1.15,.72,.36),vec3(1.7,1.42,1.02),edge);
-  float f=noise(vec2(atan(world.x,world.y)*9.+world.z*5.,world.z*4.-clockTime*3.1));
-  return mix(vec3(1.5,.44,.08),vec3(1.7,1.05,.42),f*edge);
+  if (abs(abs(world.x)-9.32)>=.5 || world.z<=3.9) {
+    // Opal glass: bright where one looks through the thin of it at the flame, amber where it curves away, with the night's sheen on top.
+    vec3 c=mix(vec3(.46,.25,.10),vec3(1.22,.98,.68),pow(edge,.85));
+    c*=.90+.16*noise(vec2(world.z*9.,(world.x+world.y)*7.));
+    return c+vec3(.05,.07,.11)*pow(max(0.,1.-edge),3.)*max(0.,n.z);
+  }
+  // Coals, glowing where the air gets at them.
+  float f=noise(world.xy*13.+clockTime*.35)*.6+noise(world.xy*31.-clockTime*.5)*.4;
+  return mix(vec3(.10,.018,.006),vec3(1.45,.52,.10),smoothstep(.30,.72,f));
 }
 `;
 const pictured = `
@@ -205,21 +213,10 @@ vec3 mosaic(vec3 view, vec3 n, vec3 from, vec3 light, vec3 low, float wide, inou
   glow=.10*lit;
   return mix(rgb,grounds[GILT]*(light*1.1+.03),lit);
 }
-// Black water that gives the sky back, with lamps under it.
-vec4 pool(vec3 view, vec3 bounce) {
-  vec2 p=world.xy;
-  vec2 a=texture(grains,p*.09+vec2(.006,-.009)*clockTime).rg-.5, b=texture(grains,p*.31+vec2(-.017,.012)*clockTime).rg-.5, tip=(a*.6+b*.4)*.12;
-  // Rings run out from each jet.
-  float mid=abs(p.x)-${n((plan.pools.inner+plan.pools.outer)/2)}, step_=${n((plan.pools.north-plan.pools.south-4.4)/5)}, j=clamp(floor((p.y-${n(plan.pools.south+2.2)})/step_+.5),0.,5.);
-  vec2 q=vec2(mid,p.y-${n(plan.pools.south+2.2)}-j*step_); float r=length(q);
-  tip+=normalize(q+1e-4)*sin(r*17.-clockTime*6.)*.050*exp(-r*1.7);
-  vec3 up=normalize(vec3(bounce.xy+tip*2.,abs(bounce.z)+.02));
-  float graze=.05+.95*pow(1.-clamp(-view.z,0.,1.),4.);
-  vec3 bed=vec3(.055,.15,.19)*(lamps*1.0+.02)*(.7+.6*texture(grains,p*.55+tip*2.).b);
-  vec4 above=heavens(up);
-  return vec4(shown(bed*(1.-graze))+above.rgb*(.30+.70*graze),above.a*.3);
-}
 `;
+const flowing = `
+${firmament(entrance)}
+${pool}`;
 const drawn = surface => `
 void main() {
   vec3 view=world-vec3(eye.xy,stature), n=normalize(facing), from=normalize(towards+1e-4);
@@ -238,33 +235,26 @@ void main() {
   ${surface}
   // The night air between.
   rgb=mix(rgb,low*low*1.2,1.-exp(-far*.0022));
-  color=vec4(shown(rgb),glow);
+  color=vec4(shown(rgb),portrait>.5 ? 1. : glow);
 }`;
 const parts = [
   { own:laid, pixel:true, surface:"rgb=worked(view,n,from,light,low,wide,glow);" },
-  { own:alive, pixel:true, kinds:[plan.leaf,plan.lawn,plan.glass,plan.lamp,plan.within], surface:`if (${is(plan.within)}) { vec3 c=hallSeen(view,0.); color=vec4(c*1.08+vec3(.05,.03,.015),.10+.25*smoothstep(.7,1.,c.r)); return; }
-  if (${is(plan.lawn)}) {
-    float blade=soft(world.xy*vec2(23.,17.))*.5+soft(world.xy*61.)*.5, mown=step(.5,fract(world.x/2.4));
-    rgb=vec3(.075,.130,.040)*(.55+.9*blade)*(.86+.24*mown)*(light*1.5+.010);
-  }
-  else if (${is(plan.leaf)}) rgb=leaves(n,from,light,wide);
+  { own:alive, pixel:true, kinds:[plan.leaf,plan.lawn,plan.bark,plan.glass,plan.lamp,plan.within], surface:`if (${is(plan.within)}) { vec3 c=hallSeen(view,0.); color=vec4(c*1.08+vec3(.05,.03,.015),.10+.25*smoothstep(.7,1.,c.r)); return; }
+  vec3 air=vec3(.045,.062,.110)*sky;
+  if (${is(plan.lawn)}) rgb=mown(from,view,lamps,air);
+  else if (${is(plan.leaf)}) rgb=clippedHedge(n,from,view,lamps,air);
+  else if (${is(plan.bark)}) rgb=barked(n,from,light,wide);
   else if (${is(plan.glass)}) rgb=window_(view,n,light,wide,glow);
   else { rgb=burning(view,n); glow=.85; }` },
-  { own:pictured, kinds:[plan.letters,plan.thesis,plan.plaque,plan.lapis,plan.grille,plan.leftGrille,plan.rightGrille,plan.water], surface:`if (${is(plan.water)}) { color=pool(view,reflect(view,n)); return; }
-  if (${is(plan.lapis)}) rgb=mosaic(view,n,from,light,low,wide,glow);
+  { own:pictured, kinds:[plan.letters,plan.thesis,plan.plaque,plan.lapis,plan.grille,plan.leftGrille,plan.rightGrille], surface:`if (${is(plan.lapis)}) rgb=mosaic(view,n,from,light,low,wide,glow);
   else if (${is(plan.plaque)}) rgb=read(view,n,from,light,low);
   else if (${is(plan.letters,plan.thesis)}) rgb=lettered(view,n,from,light,low,wide,glow);
-  else rgb=pierced(view,n,from,light,low,wide,glow);` }
+  else rgb=pierced(view,n,from,light,low,wide,glow);` },
+  { own:flowing, kinds:[plan.water], surface:`color=pool(view,n); return;` }
 ];
 const sourceOf = ({ own, pixel, surface }) => [corners,front+(pixel ? "\nuniform float pixel;\n" : "")+built+own+drawn(surface)];
-// The triangles of each part, one part after another, in the order they were built.
-function sorted({ index, material }) {
-  const of = new Uint8Array(128), lists = parts.map(() => []);
-  parts.forEach(({ kinds = [] },k) => kinds.forEach(kind => of[kind] = k));
-  for (let i=0;i<index.length;i+=3) lists[of[material[index[i]]]].push(index[i],index[i+1],index[i+2]);
-  let from = 0;
-  return { index:Uint32Array.from(lists.flat()), runs:lists.map(({ length }) => { const run = [length,4*from]; from += length; return run; }) };
-}
+// Which of the parts draws a material.
+const partOf = (of => (parts.forEach(({ kinds = [] },k) => kinds.forEach(kind => of[kind] = k)), kind => of[kind]))(new Uint8Array(128));
 
 const above = [`${shared}
 out vec2 ndc;
@@ -285,46 +275,81 @@ layout(location=0) in vec4 at;
 layout(location=1) in vec3 hue;
 out vec2 q;
 out vec3 tone;
+flat out float fire;
 ${lens}
 void main() {
   q=vec2(gl_VertexID%2,gl_VertexID/2)*2.-1.;
-  vec4 p=lensed(at.xyz);
+  // A flame stands on its place, and a glow lies round its own.
+  fire=hue.z<0. ? at.x+1. : 0.;
+  vec4 p=lensed(at.xyz+vec3(0.,0.,fire==0. ? 0. : at.w*.86));
   float flick=1.-.10*step(3.9,at.z)*step(at.z,5.)*sin(clockTime*9.+at.x*3.)*sin(clockTime*5.3+at.x);
   tone=hue*flick;
   // Drawn a little nearer than its lamp, so the lamp does not cut it.
-  gl_Position=p+vec4(q*at.w*scale,-.5,0.);
+  gl_Position=p+vec4(q*at.w*scale,fire==0. ? -.5 : 0.,0.);
+}`,`${shared}
+in vec2 q;
+in vec3 tone;
+flat in float fire;
+out vec4 color;
+${chance}
+// Tongues of flame: a body that narrows as it climbs, torn by two layers of rising air.
+vec4 flames(vec2 p, float own) {
+  float h=p.y*.5+.5, t=clockTime, a=noise(vec2(p.x*2.1+own,h*2.3-t*1.9)), b=noise(vec2(p.x*5.3-own,h*5.1-t*3.7));
+  float aside=p.x+(a-.5)*.95*h+(b-.5)*.38*h, wide=.60*pow(max(0.,1.-h),.62)*(.62+.55*smoothstep(0.,.16,h))*(.80+.50*a);
+  float body=1.-smoothstep(wide*.35,wide+.02,abs(aside)), tongue=smoothstep(.22,.62,body*(1.18-h*.55)+(b-.5)*.75*h);
+  float core=smoothstep(.55,1.,body)*(1.-smoothstep(.10,.62,h));
+  return vec4(mix(mix(vec3(.62,.13,.018),vec3(1.05,.46,.085),smoothstep(.15,.8,body*(1.-h*.6))),vec3(1.2,.92,.48),core)*tongue,0.);
+}
+void main() { if (fire!=0.) { color=flames(q,fire); return; } float r=length(q); if (r>1.) discard; float k=1.-r; color=vec4(tone*(.15*k*k*k+.05*exp(-r*r*22.)),0.); }`];
+
+// The fountains. Each throws one tall plume, and round it ten thin streams that arch over into the pool, where basin.js lets rings
+// run out from them. A drop is drawn along its way, as far as it flies while the eye takes it in, and lit from the water below.
+const plume = 130, streams = 10, each = 26, drops = plume+streams*each, nozzle = .44;
+const jets = [`${shared}
+out vec2 q;
+out vec3 tone;
+${lens}
+const vec2 JETS[${plan.jets.length}]=vec2[](${plan.jets.map(([x,y]) => `vec2(${n(x)},${n(y)})`).join(",")});
+float hash1(float k) { return fract(sin(k*91.73+3.1)*47453.5); }
+void main() {
+  int of=gl_InstanceID/${drops}, k=gl_InstanceID%${drops};
+  float own=float(gl_InstanceID), level=-.16, t, wide, bright;
+  vec3 start=vec3(JETS[of],${n(nozzle)}), throw_, p;
+  if (k<${plume}) {
+    // A head of water that breathes a little, thick at the nozzle and torn apart as it falls.
+    float breath=1.+.05*sin(clockTime*1.7+float(of)*2.1)+.03*sin(clockTime*4.3+float(of));
+    float fast=(3.9+.55*hash1(own+7.))*breath, out_=.02+.26*hash1(own+9.)*hash1(own+4.), a=6.28318*hash1(own+2.), life=(fast+sqrt(fast*fast+${n(2*9.81*(nozzle+.16))}))/9.81;
+    throw_=vec3(cos(a)*out_,sin(a)*out_,fast); t=fract(clockTime/life+hash1(own+.5))*life; wide=.0085+.010*hash1(own+1.); bright=1.;
+  } else {
+    // The streams hold together nearly all the way.
+    int s=(k-${plume})/${each}, i=(k-${plume})%${each};
+    float a=(float(s)+.5)*${n(2*Math.PI/streams)}+JETS[of].x, fast=2.05, life=(fast+sqrt(fast*fast+${n(2*9.81*(nozzle-.10+.16))}))/9.81;
+    start.z-=.10; start.xy+=vec2(cos(a),sin(a))*.10; throw_=vec3(vec2(cos(a),sin(a))*${n(.46)}/life,fast);
+    t=fract(clockTime/life+(float(i)+.3*hash1(own))/${n(each)})*life; wide=.0062+.0025*sin(float(i)*2.4); bright=.8;
+  }
+  p=start+throw_*t-vec3(0.,0.,4.905*t*t);
+  vec3 way=throw_-vec3(0.,0.,9.81*t);
+  vec4 here=lensed(p), there=lensed(p+way*(k<${plume} ? .020 : .026));
+  q=vec2(gl_VertexID%2,gl_VertexID/2)*2.-1.;
+  vec2 along=(there.xy/max(.2,there.w)-here.xy/max(.2,here.w))*extent, d=length(along)>1e-3 ? normalize(along) : vec2(0.,1.);
+  // Never thinner than a point of the picture: what it lacks in width it loses in light.
+  float size=wide*scale.y*extent.y*.5/max(.2,here.w), drawn=max(size,.75), long_=length(along)*.5*.5+drawn;
+  gl_Position=p.z<level ? vec4(2.,2.,2.,1.) : vec4(here.xy+(d*q.y*long_+vec2(-d.y,d.x)*q.x*drawn)*2./extent*here.w,here.zw);
+  float below=p.z-level;
+  tone=(vec3(.34,.60,.66)*exp(-below*1.1)+vec3(.30,.25,.19))*bright*min(1.,size/drawn*1.15)*(1.-.30*t);
 }`,`${shared}
 in vec2 q;
 in vec3 tone;
 out vec4 color;
-void main() { float r=length(q); if (r>1.) discard; float k=1.-r; color=vec4(tone*(.34*k*k*k+.10*exp(-r*r*22.)),0.); }`];
-
-// The jets: drops thrown up in a narrow plume that fall back under their own weight.
-const drops = 110;
-const jets = [`${shared}
-out float tone;
-${lens}
-float hash1(float k) { return fract(sin(k*91.73+3.1)*47453.5); }
-void main() {
-  int jet=gl_VertexID/${drops}, k=gl_VertexID%${drops};
-  float s=jet<6 ? -1. : 1., own=float(gl_VertexID), life=1.02+.10*hash1(own), t=fract(clockTime/life*.62+hash1(own+.5))*life;
-  float out_=.05+.20*hash1(own+9.)*hash1(own+4.), a=6.28318*hash1(own+2.), fast=4.35+.55*hash1(own+7.);
-  vec3 p=vec3(s*${n((plan.pools.inner+plan.pools.outer)/2)},${n(plan.pools.south+2.2)}+float(jet%6)*${n((plan.pools.north-plan.pools.south-4.4)/5)},.17);
-  p+=vec3(vec2(cos(a),sin(a))*out_*t*1.5,fast*t-4.9*t*t);
-  gl_Position=p.z<-.16 ? vec4(2.,2.,2.,1.) : lensed(p);
-  float size=.050*scale.y*extent.y/max(1.,gl_Position.w);
-  gl_PointSize=clamp(size,1.,9.);
-  tone=.42*min(1.,size)*(1.-.35*t/life)*(.5+.5*exp(-p.z*.7));
-}`,`${shared}
-in float tone;
-out vec4 color;
-void main() { float r=length(gl_PointCoord*2.-1.); if (r>1.) discard; color=vec4(vec3(.72,.88,1.)*tone*(1.-r*r),tone*.12); }`];
+// Clear water: bright along its edges and in one glint, and between them one looks through it.
+void main() { float r=length(q*vec2(1.,.98)); if (r>1.) discard; float rim=smoothstep(.25,.85,r)*(1.-smoothstep(.85,1.,r)), glint=exp(-dot(q-vec2(-.3,.3),q-vec2(-.3,.3))*9.); color=vec4(tone*(.30*(1.-r*r)+.65*rim+.9*glint),0.); }`];
 
 // given: the light on the stone and the hall's own picture, both decoded, and the sky's renderer.
-export const facadePass = ({ light, hall, sky }) => gl => {
-  const set = (source, own = []) => { const program = compile(gl,...source), at = { program }; for (const name of ["eye","stature","lift","scale","extent","clockTime","open","grains",...own]) at[name] = gl.getUniformLocation(program,name); return at; };
+export const facadePass = ({ light, hall, leaves, sky }) => gl => {
+  const set = (source, own = []) => { const program = compile(gl,...source), at = { program }; for (const name of ["eye","stature","lift","scale","extent","clockTime","open","portrait","grains",...own]) at[name] = gl.getUniformLocation(program,name); return at; };
   const heavenly = ["turned","vista","galaxy","vantage","pixel","drifting"];
-  const stones = parts.map(part => set(sourceOf(part),["daylight","half_","naming","pathway","plaque_","grown","inside_",...heavenly])), over = set(above,heavenly), halo = set(haloed), spray = set(jets);
+  const pictures = ["daylight","half_","naming","pathway","plaque_","grown","inside_","foliage","shapes","mirrored",...heavenly], finish = built.slice(0,built.indexOf("// The hall seen"));
+  const stones = parts.map(part => set(sourceOf(part),pictures)), leafy = set(leafSources(shared,lens,finish),["daylight","half_","first","framing","many","foliage","shapes"]), over = set(above,heavenly), halo = set(haloed), spray = set(jets), jewel = set(lustreSources(shared,lens));
   const picture = (unit, source, smooth, format = gl.RGBA) => {
     gl.activeTexture(gl.TEXTURE0+unit);
     gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
@@ -338,7 +363,8 @@ export const facadePass = ({ light, hall, sky }) => gl => {
     source.close?.();
     gl.activeTexture(gl.TEXTURE0);
   };
-  const model = plan.entranceModel(), { index, runs } = sorted(model), rows = Math.ceil(model.count/512);
+  const model = plan.entranceModel(), { index, near } = runs(model,partOf), leafed = leafMesh(), rows = Math.ceil((model.count+leafed.count)/512);
+  leaves.forEach(lay => lay(gl));
   picture(lightUnit,light,false); picture(namingUnit,inscribed(),true,gl.RED); picture(plaqueUnit,engraved(),true,gl.RED); picture(insideUnit,hall,true); picture(pathwayUnit,pathSheet(),true);
   const before = gl.getParameter(gl.ARRAY_BUFFER_BINDING);
   const buffer = data => { gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW); };
@@ -348,7 +374,20 @@ export const facadePass = ({ light, hall, sky }) => gl => {
   [[model.at,3,gl.FLOAT,false],[four,4,gl.BYTE,true],[model.material,1,gl.UNSIGNED_BYTE,false],[model.along,1,gl.FLOAT,false]].forEach(([data,size,type,whole],k) => { buffer(data); gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k,size,type,whole,0,0); });
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,index,gl.STATIC_DRAW);
-  const halos = plan.halos();
+  // The chandelier: a place, a material and a direction to each corner. Its candles are the last of the halos.
+  const jewels = gl.createVertexArray(), cut_ = lustreMesh(), plain = lustreMesh(true), cutting = new Float32Array(cut_.length+plain.length);
+  cutting.set(cut_); cutting.set(plain,cut_.length);
+  gl.bindVertexArray(jewels);
+  buffer(cutting);
+  [[4,0],[3,16]].forEach(([size,from],k) => { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k,size,gl.FLOAT,false,28,from); });
+  // The leaves: four lines of four numbers to each card (leafage.js).
+  const foliage = gl.createVertexArray();
+  gl.bindVertexArray(foliage);
+  buffer(leafed.data);
+  const planting = gl.getParameter(gl.ARRAY_BUFFER_BINDING), from_ = first => { for (let k=0;k<4;k++) gl.vertexAttribPointer(k,4,gl.FLOAT,false,64,64*first+16*k); };
+  for (let k=0;k<4;k++) { gl.enableVertexAttribArray(k); gl.vertexAttribDivisor(k,1); }
+  from_(0);
+  const { lustre } = plan, halos = [...plan.halos(),...plan.fires.map(([x,y,z]) => [x,y,z,.62,1,1,-1]),...candles().map(([x,y,z]) => [lustre.x+lustre.size*x,lustre.y+lustre.size*y,lustre.top+lustre.size*z,.38,1,.74,.42])];
   gl.bindVertexArray(lights);
   buffer(new Float32Array(halos.flat()));
   [[4,0],[3,16]].forEach(([size,from],k) => { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k,size,gl.FLOAT,false,28,from); gl.vertexAttribDivisor(k,1); });
@@ -359,30 +398,88 @@ export const facadePass = ({ light, hall, sky }) => gl => {
   function common(at, { camera, zoom, lift, time, w, h }) {
     gl.useProgram(at.program);
     gl.uniform4f(at.eye,...camera.slice(0,4)); gl.uniform1f(at.stature,camera[4]); gl.uniform1f(at.lift,lift); gl.uniform2f(at.scale,...zoom);
-    gl.uniform2f(at.extent,w,h); gl.uniform1f(at.clockTime,time); gl.uniform1f(at.open,state.open); gl.uniform1i(at.grains,5);
+    gl.uniform2f(at.extent,w,h); gl.uniform1f(at.clockTime,time); gl.uniform1f(at.open,state.open); gl.uniform1i(at.grains,5); gl.uniform1f(at.portrait,0);
   }
+  function masonry(shot, drawn_, portrait = 0) {
+    const seen = near(shot.camera[0],shot.camera[1]);
+    stones.forEach((part,k) => {
+      if (!drawn_(k)) return;
+      common(part,shot); sky.bind(part,entrance,shot); gl.uniform1f(part.portrait,portrait);
+      for (const [name,unit] of [["daylight",lightUnit],["naming",namingUnit],["pathway",pathwayUnit],["inside_",insideUnit],["plaque_",plaqueUnit],["grown",grownUnit],["foliage",leafUnit],["shapes",reliefUnit],["mirrored",mirroredUnit]]) gl.uniform1i(part[name],unit);
+      gl.uniform1i(part.half_,rows);
+      gl.bindVertexArray(body);
+      for (const [count,from,of] of seen) if (of===k) gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,from);
+    });
+  }
+  function planted(shot, framing = 0) {
+    common(leafy,shot);
+    const many = !framing && gl.getParameter(gl.SAMPLES) > 1;
+    for (const [name,unit] of [["daylight",lightUnit],["foliage",leafUnit],["shapes",reliefUnit]]) gl.uniform1i(leafy[name],unit);
+    gl.uniform1i(leafy.half_,rows); gl.uniform1f(leafy.framing,framing); gl.uniform1f(leafy.many,many ? 1 : 0);
+    gl.bindVertexArray(foliage);
+    if (many) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+    // What a picture keeps as its fourth number is light that is given off, which leaves have none of (render-passes.js). Here
+    // it only says how much of a point a leaf covers, so it is not written. The portraits keep it: the pools ask for it.
+    if (!framing) { const clear = gl.getParameter(gl.COLOR_CLEAR_VALUE); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); gl.clearColor(...clear); gl.colorMask(true,true,true,false); }
+    // The trees before the visitor, and then the hedges. The portraits take them all.
+    const held = gl.getParameter(gl.ARRAY_BUFFER_BINDING), last_ = leafed.rows.at(-1).to, [x,y,s,c] = shot.camera;
+    gl.bindBuffer(gl.ARRAY_BUFFER,planting);
+    for (const [from,to] of framing ? [[0,last_]] : [standing(leafed.rows,x,y,s,c),[last_,leafed.count]]) {
+      if (to<=from) continue;
+      from_(from); gl.uniform1i(leafy.first,model.count+from);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,to-from);
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER,held);
+    gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+    gl.colorMask(true,true,true,true);
+  }
+  // What the pools mirror, taken once: the building from the middle of the court, and above it a portrait of every tree.
+  function portraits(time) {
+    const target = gl.createFramebuffer(), depth = gl.createRenderbuffer(), { wide, high, eye, scale } = sheet, shot = { camera:[eye[0],eye[1],0,1,eye[2]], zoom:scale, lift:lowered, time, w:wide, h:high/2 };
+    gl.activeTexture(gl.TEXTURE0+mirroredUnit);
+    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+    gl.texStorage2D(gl.TEXTURE_2D,5,gl.RGBA8,wide,high);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+    for (const side of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D,side,gl.CLAMP_TO_EDGE);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,target);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,gl.getParameter(gl.TEXTURE_BINDING_2D),0);
+    gl.bindRenderbuffer(gl.RENDERBUFFER,depth);
+    gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,wide,high);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depth);
+    gl.viewport(0,0,wide,high);
+    const clear = gl.getParameter(gl.COLOR_CLEAR_VALUE);
+    gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); gl.clearColor(...clear);
+    planted(shot,1);
+    gl.viewport(0,0,wide,high/2);
+    masonry(shot,k => k < parts.length-1,1);
+    gl.deleteFramebuffer(target); gl.deleteRenderbuffer(depth);
+    gl.activeTexture(gl.TEXTURE0+mirroredUnit);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.activeTexture(gl.TEXTURE0);
+  }
+  let taken = false;
   return {
     state,
     sheen:.34,
     // How far the view is raised to take in the whole height of it: less, the nearer the visitor comes, and level under the portico.
     raised:y => -.34*max(0,min(1,(3-y)/14)),
-    // What the finishing pass is told: everything stands at half its size, and the pools lie below the court.
-    halved:({ camera }) => ({ eye:[camera[0]/2,camera[1]/2,camera[2],camera[3],camera[4]/2], pools:true }),
+    // What the finishing pass is told: everything stands at half its size. The pools mirror by themselves (basin.js).
+    halved:({ camera }) => ({ eye:[camera[0]/2,camera[1]/2,camera[2],camera[3],camera[4]/2], pools:false }),
     draw(shot, target) {
       const dt = last===null ? 0 : max(0,min(.15,(performance.now()-last)/1000));
       last = performance.now();
       state.open += (state.wanted-state.open)*(1-exp(-dt*1.7));
+      gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+      if (!taken) { taken = true; portraits(shot.time); }
       gl.bindFramebuffer(gl.FRAMEBUFFER,target);
       gl.viewport(0,0,shot.w,shot.h);
       gl.clear(gl.DEPTH_BUFFER_BIT);
-      gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
-      stones.forEach((part,k) => {
-        common(part,shot); sky.bind(part,entrance,shot);
-        for (const [name,unit] of [["daylight",lightUnit],["naming",namingUnit],["pathway",pathwayUnit],["inside_",insideUnit],["plaque_",plaqueUnit],["grown",grownUnit]]) gl.uniform1i(part[name],unit);
-        gl.uniform1i(part.half_,rows);
-        gl.bindVertexArray(body);
-        gl.drawElements(gl.TRIANGLES,runs[k][0],gl.UNSIGNED_INT,runs[k][1]);
-      });
+      // The trees first: what they hide of the building is then not worked out at all.
+      planted(shot);
+      masonry(shot,() => true);
+      common(jewel,shot);
+      gl.bindVertexArray(jewels);
+      if (plainFrom(shot.camera[0],shot.camera[1])) gl.drawArrays(gl.TRIANGLES,cut_.length/7,plain.length/7); else gl.drawArrays(gl.TRIANGLES,0,cut_.length/7);
       common(over,shot); sky.bind(over,entrance,shot);
       gl.bindVertexArray(bare);
       gl.drawArrays(gl.TRIANGLES,0,3);
@@ -393,7 +490,7 @@ export const facadePass = ({ light, hall, sky }) => gl => {
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,halos.length);
       common(spray,shot);
       gl.bindVertexArray(bare);
-      gl.drawArrays(gl.POINTS,0,12*drops);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,plan.jets.length*drops);
       gl.depthMask(true); gl.disable(gl.BLEND); gl.depthFunc(gl.LESS);
       gl.bindVertexArray(null);
       gl.activeTexture(gl.TEXTURE0);

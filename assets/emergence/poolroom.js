@@ -1,6 +1,7 @@
 // The wave room: a tiled pool hall at rest, after the Poolrooms of the owner's Wave Gen films. A long pool is sunk
 // in a white floor, round-topped alcoves line three walls, and a hidden cove light washes a stepped ceiling.
 // This file is its plan: every measure the picture, the floor a visitor walks and the sound have in common.
+import { inPassage } from "./threshold.js";
 const { abs, atan2, cos, hypot, max, min, sin, PI } = Math;
 
 // The hall's inner walls, west to east, south to north, floor to ceiling. The door is in the south wall.
@@ -80,6 +81,7 @@ function byDesk(x, y, grow) {
 }
 // Whether a visitor can stand here: on the floor round the pool, or in the front of an alcove.
 export function wavePath(x, y) {
+  if (inPassage(9,x,y)) return true;
   if (y < -5.86 || overPool(x,y,.14) || byDesk(x,y,.26)) return false;
   if (piers.some(([u,v]) => hypot(x-u,y-v) < pierRadius+reach-.04)) return false;
   if (x>hall.x[0]+reach && x<hall.x[1]-reach && y<hall.y[1]-reach) return true;

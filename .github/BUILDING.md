@@ -130,11 +130,11 @@ Only a change to the architecture needs Blender. The normal site build uses the 
 | `prints.js`, `lettering.js`, `casework.js` | the pass that lays drawn pictures and papers in a room; the typefaces, inks and ruled lines they are drawn with; frames, cases and stands with bevelled edges |
 | `airport.js`, `lights.js` | the Flight deck's airfield, its airliners and their timetable; the soft points of light over it |
 | `ambience.js`, `scores.js`, `instruments.js` | the sound: every space's bed and its places; the music of the study rooms; the instruments it is played on |
-| `aquarium.js`, `bones.js`, `glass.js`, `chandelier.js`, `places.js` | the aquarium's plan, walls, seats and signs; the skeletons that hang in it; its glass; the crystal chandelier under its dome; where its sounds come from |
+| `aquarium.js`, `bones.js`, `glass.js`, `chandelier.js`, `jeweller.js`, `places.js` | the aquarium's plan, walls, seats and signs; the skeletons that hang in it; its glass; the crystal chandelier under its dome, and the tools it and the entrance's are cut with; where its sounds come from |
 | `compass.js`, `floor-plan.js` | the small map of the space a visitor is in, and the plan of the whole museum |
 | `materials.js` | every material a mesh can name, by number: the first 37, and the library of cut stone and bronze (from 256), with its colours, finish and shader. A number never changes its meaning; a new material goes at the end |
 | `hallwork.js`, `joinery.js`, `penrose.js`, `inscription.js` | the hall's stonework over its Blender mesh: the plinths, the medallion and words in the floor, the bronze grilles; the tools it is made with: turned mouldings and inlays, the Penrose tiling, letters cut for a floor or a wall |
-| `threshold.js`, `patterns.js` | the museum's own doorway in ivory and bronze, which rooms have it (`built`) and where its passage can be walked; the pattern in the floor at each of those doors, worked out from its rule. A room in `built` gets the library's stones in its shader, the dim passage, and arrival and leaving through it |
+| `threshold.js`, `patterns.js`, `columns.js`, `masonry.js` | the museum's own doorway in ivory and bronze, which rooms have it (`built`) and where its passage can be walked; the pattern in the floor at each of those doors, worked out from its rule. A room in `built` gets the library's stones in its shader, the dim passage, and arrival and leaving through it. `passageOf` gives the passage of any room, for the doors cut in a wall (the aquarium and the hall of mirrors) and the wave room, which draws its own rim in `waveroom.js`. `masonry.js` brings the stone, and the passage's light, to the two rooms with programs of their own (`dome.js`, `glasshouse.js`) |
 | `reef.js`, `jellies.js`, `skins.js`, `field-guide.js` | the animals, their skins and their cards |
 | `garden.js`, `flora.js`, `pond.js`, `fauna.js` | the garden's plan, planting, koi and other animals |
 | `poolroom.js`, `ripples.js`, `waveroom.js` | the wave room: its plan, seats, bells and four hours; the water, simulated; the shader that draws it and the screen saver on its old computer |
@@ -146,7 +146,8 @@ Only a change to the architecture needs Blender. The normal site build uses the 
 | `helm.js`, `anthill.js`, `wavelab.js` | the computers on the Tide hall's pier and beside the lattice's door, and their screens; the live simulators they run (the Wave Laboratory and Langton's ant), in a frame made when it is used and removed afterwards |
 | `blockletters.js` | the block letters of the MAILROOM and MORNINGSTAR banners. After changing them, run `node scripts/build/make-morningstar.cjs`, which draws the title card in `partials/emergence/_morningstar.html` |
 | `firmament.js` | the night over every room open to the sky: where each one stands and when, the shader for its air, moon, Milky Way and horizon, and the stars and constellations drawn over it (`firmament/`, sources in its `NOTICE.txt`) |
-| `portico.js`, `mason.js`, `facade.js`, `stonework.js`, `carving.js`, `forecourt.js` | the entrance, where a visit begins: its plan and stone, and what each piece is made of by its name in `materials.js`; the tools it is built with; the three programs that draw it; how its materials are cut, laid and finished; the words on its front and its plaque, which the label reader also shows; the way in through its doors |
+| `grove.js`, `leafage.js`, `basin.js`, `fittings.js`, `afar.js` | the garden before the entrance: where every spray of every tree and hedge grows, each tree by itself; the shader for leaves; the water of the two pools, mirrored, bent and lit ray by ray; the lamps, fountains, fires and star spheres, modelled in Blender; what is drawn of them from afar |
+| `portico.js`, `mason.js`, `facade.js`, `stonework.js`, `carving.js`, `lustre.js`, `forecourt.js` | the entrance, where a visit begins: its plan and stone, and what each piece is made of by its name in `materials.js`; the tools it is built with; the three programs that draw it; how its materials are cut, laid and finished; the words on its front and its plaque, which the label reader also shows; the chandelier before its doors; the way in through its doors |
 | `water.js`, `surfaces.js`, `motes.js`, `ceiling.js` | light in water, reflections, drifting motes and the hall's painted vault |
 | `mesh.js`, `render-passes.js`, `walk.js` | shared mesh tools, the shadow, reef and finishing passes, and the walk itself |
 
@@ -169,9 +170,11 @@ The skies are made by these, each with its inputs in its own docstring. Only `ma
 | `make-stars.py`, `make-galaxy.py` | the star catalogue, the constellations and the Milky Way | nothing: the sky does not change |
 | `make-vistas.py [names]` | the painted horizons, about half a minute each | a horizon |
 | `make-murals.cjs` | the views through the hall's windows and the glass roofs' night | a sky or a horizon; then run `make-hall.cjs` |
-| `make-entrance.mjs` | the lamplight on the entrance's stone | `portico.js`: always, for its picture follows the mesh corner by corner; then `make-hall.cjs assets/emergence front` |
+| `make-foliage.py` | the sprays of cypress, oak and box, the hedge's face and the turf (`foliage.webp`, `foliage-relief.webp`), modelled and lit in Blender | a leaf's shape or colour |
+| `make-fittings.py` | `fittings.js`: the lamp standard, fountain, lantern, tripod and star sphere, each for near by and from afar | a fitting; then run `make-entrance.mjs` |
+| `make-entrance.mjs` | the lamplight on the entrance's stone, fittings and leaves | `portico.js`, `grove.js` or `fittings.js`: always, for its picture follows the mesh corner by corner (`entrance.test.cjs` fails until it is done); then `make-hall.cjs assets/emergence front` |
 
-The Python scripts need `numpy`, `scipy`, `numba` and `pillow`.
+The Python scripts need `numpy`, `scipy`, `numba` and `pillow`. `make-foliage.py` and `make-fittings.py` were run with Blender 5.3.1 as a module: a Python environment of its own with `bpy==5.3.1` and `pillow`.
 
 The camera faces positive Y at a height of 1.8 units. If you move a plinth or camera, update the projection distances in `rotunda.js` and check both views at phone and desktop widths.
 

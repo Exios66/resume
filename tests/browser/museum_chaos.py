@@ -54,6 +54,11 @@ INSTRUMENT = r"""
       const d = document.querySelector(".rotunda"), last = chaos.eyes.at(-1);
       // Before the museum the finishing pass works at half size, so there the same camera comes a second time, halved.
       if (d?.dataset.space === "14" && last && y && x === last[2]/2 && y === last[3]/2) return set.call(this, at, x, y, s, c);
+      // What the pools mirror is drawn once, from a place of its own over the water and onto a picture of 1,024 points.
+      if (d?.dataset.space === "14" && x === 0 && y === -14.5 && s === 0 && c === 1) {
+        const [, , wide, high] = this.getParameter(this.VIEWPORT);
+        if (wide === 1024 && (high === 1024 || high === 512)) return set.call(this, at, x, y, s, c);
+      }
       chaos.eyes.push([++chaos.seq, performance.now(), x, y, s, c, d && d.classList.contains("walking") ? +d.dataset.space : null, !!d && d.classList.contains("seated")]);
       if (chaos.eyes.length > 4000) chaos.eyes.splice(0, 2000);
     }
@@ -168,7 +173,7 @@ def before_the_doors(aside, y):
     if y < -1.9:
         if min(math.dist((aside, y), post) for post in ((4.55, -26.6), (4.55, -3))) < .55:
             return False
-        return y > -43 and (aside < 11.4 if y < -25.75 else aside < 4.5 or (y > -3.85 and aside < 8.1))
+        return y > -43 and (aside < 10.8 if y < -25.75 else aside < 4.5 or (y > -3.85 and aside < 8.1))
     if y < 3.14:
         return aside < 8.25
     columns = [(u, 4.45) for u in (1.5, 3.95, 6.35, 8.75)] + [(u, 7.1) for u in (3.95, 8.75)]
@@ -257,14 +262,14 @@ FLOORS = {-1: in_the_hall, 6: in_the_aquarium, 7: in_the_garden, 8: in_the_sorti
           11: in_the_planetarium, 12: in_the_mirrors, 13: on_the_lower_level, OUTSIDE: lambda x, y: before_the_doors(abs(x), y)}
 
 
-# The rooms whose door stands free, and is reached through a passage.
-DOORWAYS = (0, 1, 2, 3, 4, 5, 7, 8)
+# Where a visitor first stands in the passage of each room's doorway.
+DOORWAYS = {**dict.fromkeys((0, 1, 2, 3, 4, 5, 7, 8), -8.5), 6: -7.81, 9: -7.2, 11: -8.5, 12: -8.43}
 
 
 def walkable(space, x, y):
     """The walkable area of each space, written out independently of walk.js's inside()."""
     # The passage of a room's doorway, south to the lit doors.
-    if space in DOORWAYS and abs(x) < .62 and -8.55 < y <= -5.86:
+    if space in DOORWAYS and abs(x) < .62 and DOORWAYS[space] - .05 < y <= -5.3:
         return True
     return FLOORS[space](x, y) if space in FLOORS else in_a_room(space, x, y)
 
@@ -335,13 +340,13 @@ def entry_points(space):
     if space == 10:       # in the cab, out of it on the landing, and back from the planetarium or the hall of mirrors
         return [LIFT, (8.2 * .5, 8.2 * math.cos(math.pi / 6)), (8.9, 0), (-8.9, 0)]
     if space == 11:
-        return [(0, -4), (0, -5.8)]
+        return [(0, -4), (0, DOORWAYS[11])]
     if space == 13:       # in the cab, and out of it
         return [(.045, -.13), (0, 2.05), LIFT]      # the last: the hall is what one sees at first
     if space == 12:
-        return [(0, -2.7), (0, -5.8)]
+        return [(0, -2.7), (0, DOORWAYS[12])]
     if space >= 0:
-        return [(0, -5.3 if space == 6 else -4.4), (0, -8.5 if space in DOORWAYS else -5.8)]      # with motion on, a visitor walks in from the door
+        return [(0, -5.3 if space == 6 else -4.4), (0, DOORWAYS[space])]      # with motion on, a visitor walks in from the door
     return [(0, 0), *STOPS, LIFT, (3 * .5, 3 * math.cos(math.pi / 6))]      # the last two: down again in the lift
 
 

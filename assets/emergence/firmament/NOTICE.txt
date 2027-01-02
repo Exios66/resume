@@ -8,6 +8,7 @@ Flight Center Scientific Visualization Studio, in the form CesiumJS ships it (@c
 Tycho-2 catalogue. The fine structure of the dust is invented. skylight.webp is made from all of these.
 
 The horizons are drawn by scripts/build/make-vistas.py, and entrance.png is worked out by scripts/build/make-entrance.mjs.
+foliage.webp and foliage-relief.webp are modelled and rendered by scripts/build/make-foliage.py.
 
 --- d3-celestial ---
 Copyright (c) 2015, Olaf Frohn

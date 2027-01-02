@@ -2,14 +2,14 @@
 // the way round behind the balustrade (lift.js), with benches that look over the hall, three bronzes, and the doorways to
 // the planetarium and the hall of mirrors. It is meshed the first time someone goes up, in the hall's own materials.
 import { drawings } from "./drawings.js";
-import { lift, ring, galleryPath } from "./lift.js";
+import { lift, ring, galleryPath, gateway } from "./lift.js";
 const { sin, cos, PI, hypot, abs, max, min, atan2 } = Math;
 const tau = PI*2, step = PI/6, floor = lift.up;
 
 // The wall has twelve panels, one to an hour, clockwise from north. The lift comes up at one o'clock.
 export const wallHigh = 3.5;
 // The doors in it, each to a room of its own.
-export const portals = [{ room:11, turn:PI/2 }, { room:12, turn:3*PI/2 }].map(door => ({ ...door, r:ring.outer, half:.92, spring:1.58, stand:8.9 }));
+export const portals = [{ room:11, turn:PI/2 }, { room:12, turn:3*PI/2 }].map(door => ({ ...door, r:ring.outer, ...gateway, stand:8.9 }));
 export const bronzes = [["gears",5],["neuron",7],["armillary",11]].map(([name,k]) => ({ name, turn:k*step, r:9.72, clear:.78 }));
 const benches = [0,2,4,6,8,10].map(k => k*step), bench = { half:.95, deep:.52, high:.46, r:ring.outer-.30 };
 const place = (turn, r) => [r*sin(turn),r*cos(turn)];

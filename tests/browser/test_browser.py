@@ -4590,7 +4590,13 @@ def test_museum_sound_stays_gentle(site):
             return fetched(...what).then(answer => { if (!answer.ok) loading--; return answer; }, error => { loading--; throw error; });
           };
           own.decodeAudioData = function(...what) { const sound = decode.apply(this, what), done = () => { loading--; }; sound.then(done, done); return sound; };
-          const loaded = async () => { do await new Promise(go => setTimeout(go, 10)); while (loading > 0); };
+          const loaded = async () => {
+            const since = performance.now();
+            do {
+              if (performance.now()-since > 20000) throw new Error("the recordings of pool water did not load");
+              await new Promise(go => setTimeout(go, 10));
+            } while (loading > 0);
+          };
           const through = async (buffer, chain) => {
             const ctx = new OfflineAudioContext(2, buffer.length, rate), source = ctx.createBufferSource();
             source.buffer = buffer;
@@ -5211,13 +5217,15 @@ def test_living_rooms_keep_the_view_open(site, width):
               const alpha = c => { const m = c.match(/rgba?\\(([^)]+)\\)/g) || []; return Math.max(0, ...m.map(x => { const v = x.slice(x.indexOf('(')+1, -1).split(','); return v.length > 3 ? +v[3] : 1; })); };
               return { name: css('.museum-name').visibility, title: parseFloat(css('.placard strong').fontSize),
                 share: (box('.gallery-top').height + box('.gallery-base').height) / innerHeight,
-                shade: alpha(css('.gallery-base').backgroundImage), button: alpha(css('.gallery-nav [data-walk="up"]').backgroundColor) };
+                shade: alpha(css('.gallery-base').backgroundImage), button: alpha(css('.gallery-nav [data-walk="up"]').backgroundColor),
+                words: alpha(css('.gallery-top .tools').backgroundColor) };
             }""")
             assert look["name"] == "hidden", look
             assert dialog.locator(".collection").evaluate("e => parseFloat(getComputedStyle(e).fontSize)") >= 13
             assert look["title"] <= 32, look
             assert look["share"] <= (.43 if width < 600 else .34), look
             assert look["shade"] <= .8 and look["button"] <= .6, look
+            assert look["words"] >= .7, look  # at .6 "Sound" stood at 6.7:1 over the bright water, where 7:1 is the limit
             page.wait_for_function("document.querySelector('.rotunda').classList.contains('observing')", timeout=9000)
             page.mouse.move(width / 2 + 10, 420)
             expect(dialog).not_to_have_class(re.compile(r"\bobserving\b"))
@@ -9252,8 +9260,69 @@ LIVE_ROOM = """
 """
 
 
-# The doorway between the hall and a world (assets/emergence/threshold.js), and the rooms that have it.
-_DOORWAYS = [0, 1, 2, 3, 4, 5, 7, 8]
+# The doorway between the hall and a world (assets/emergence/threshold.js), and the rooms that have it: where a visitor
+# first stands in each, where the walk in ends, and where the door's face is. The wave room's door is only a hand and a
+# half deep, and what there is of it is drawn by the room itself.
+_DOORS = {**{space: (-8.5, -4.4, -7.05) for space in (0, 1, 2, 3, 4, 5, 7, 8)}, 6: (-7.81, -5.3, -6.36), 9: (-7.2, -4.4, -7.02), 11: (-8.5, -4, -7.05), 12: (-8.43, -2.7, -6.98)}
+_DOORWAYS = [space for space in _DOORS if space != 9]
+
+
+@pytest.mark.parametrize("space,name,old,new", [
+    (9, "waveroom.js", "if (w==3 && near==", "if (w==9 && near=="),
+    (11, "dome.js", "if (stoned(p)) {", "if (false) {"),
+    (10, "walk.js", "if (arc.y>0. && ", "if (arc.y>99. && "),
+], ids=["wave-room-rim", "planetarium-opening", "gallery-arch"])
+def test_the_stone_round_three_doors_is_drawn_as_it_is_built(site, space, name, old, new):
+    """What a picture's own program draws at three doors: ivory round the one in the wave room's tiles, the lit passage and not
+    the planetarium's wall in its opening, and joints over the gallery's two doors that point to the middle of the arch.
+    Each is measured a second time with the line that draws it put out of action."""
+    browser, base = site
+    told = {}
+    for drawn in (True, False):
+        page = browser.new_page(viewport={"width": 1280, "height": 800})
+        try:
+            if not drawn:
+                bare = _published_with(name, old, new)
+                page.route(f"**/assets/emergence/{name}*", lambda route: route.fulfill(body=bare, content_type="text/javascript"))
+            page.goto(base + "404.html")
+            told[drawn] = page.evaluate("""async space => {""" + LIVE_ROOM.replace("width:480px;height:300px", "width:1280px;height:800px") + """
+              const from = async name => import(new URL(`assets/emergence/${name}.js`, document.baseURI)), { nightOver } = await from('firmament');
+              if (nightOver(space) !== undefined) await draw.sky.prepare(nightOver(space));
+              const none = () => {};
+              if (space === 11) {
+                document.body.id = 'museum';
+                const visitor = { time: () => 0, here: () => true, horizon: 0, space: () => ({ y: 0, w: 1, h: 1, width: 1, height: 1 }), calm: matchMedia('(min-width:1px)'), say: none, sing: none, paint: none, lookUp: none, rename: none, go: none };
+                (await (await from('starroom')).starroom(draw, visitor)).enter(true);
+              }
+              // How far before the door the visitor stands, and the door: half its breadth, and where its arch begins.
+              let far = space === 10 ? 1.5 : 2.6, half, spring;
+              if (space === 10) {
+                const upper = await from('upper'), [{ r, turn }] = upper.portals;
+                ({ half, spring } = upper.portals[0]); draw.raise(upper);
+                draw(r-.22-far, 0, turn, space, 1, false, 0, false, 0, 1.8+(await from('lift')).lift.up);
+              } else {
+                const { door } = await from('landmarks'), { doorway } = await from('poolroom'), face = space === 9 ? -7.05 : door.at(space);
+                ({ half, spring } = space === 9 ? doorway : door);
+                draw(0, face+far, Math.PI, space, 1, false, 0, false, 0);
+              }
+              const { w, h, data } = read(canvas), zoom = Math.min(w*1.24, h*1.16)/2;
+              // The colour of the picture at a place on the door's face: u to the right, z up from the floor.
+              const at = (u, z) => { const i = Math.round(w/2+u*zoom/far), j = Math.round(h/2-.035*h-(z-1.8)*zoom/far); return i >= 0 && i < w && j >= 0 && j < h ? [...data.slice(4*(j*w+i), 4*(j*w+i)+3)] : undefined; };
+              const mean = list => { const seen = list.filter(Boolean); return [seen.length, ...[0, 1, 2].map(k => seen.reduce((sum, c) => sum+c[k], 0)/seen.length)]; };
+              // Along the arch, so far outside the opening, the darkest of a few points side by side: through the middle of each of its nine stones, and on the joints between them.
+              const dark = list => list.filter(Boolean).sort((p, q) => p[0]+p[1]+p[2]-q[0]-q[1]-q[2])[0];
+              const arch = (turns, out) => turns.flatMap(t => out.map(o => dark([-.03, -.02, -.01, 0, .01, .02, .03].map(a => at((half+o)*Math.cos(t*Math.PI/9+a), spring+(half+o)*Math.sin(t*Math.PI/9+a))))));
+              return { stones: mean(arch([1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5], [.08, .10, .12])), joints: mean(arch([2, 3, 4, 5, 6, 7], [.08, .10, .12])),
+                opening: mean([1, 1.2, 1.4, 1.6].flatMap(z => [-.24, -.16, .16, .24].map(u => at(u, z)))) };
+            }""", space)
+        finally:
+            page.close()
+    light = {drawn: {part: sum(rgb) / 3 for part, (_, *rgb) in seen.items()} for drawn, seen in told.items()}
+    if space == 11:
+        assert light[True]["opening"] > 90 > 20 > light[False]["opening"], light      # the lit doors at the passage's end, 119 against 7
+    else:
+        depth = {drawn: seen["joints"] / seen["stones"] for drawn, seen in light.items()}
+        assert depth[True] < .8 and depth[False] > .9, (depth, light)                 # .56 and .72 against 1.01 and .96
 
 
 @pytest.mark.parametrize("width,height", [(375, 812), (1280, 800)])
@@ -9266,11 +9335,18 @@ def test_a_doorways_passage_is_dimmer_than_the_world_beyond_it(site, space, widt
     try:
         page.goto(base + "404.html")
         seen = page.evaluate("""async ([width, height, space]) => {""" + LIVE_ROOM.replace("width:480px;height:300px", "width:${width}px;height:${height}px").replace("'<div", "`<div").replace("</div>'", "</div>`") + """
-          const { door } = await import(new URL('assets/emergence/landmarks.js', document.baseURI)), { passage } = await import(new URL('assets/emergence/threshold.js', document.baseURI));
+          const { door } = await import(new URL('assets/emergence/landmarks.js', document.baseURI)), { passageOf } = await import(new URL('assets/emergence/threshold.js', document.baseURI));
           const { nightOver } = await import(new URL('assets/emergence/firmament.js', document.baseURI));
           if (nightOver(space) !== undefined) await draw.sky.prepare(nightOver(space));
-          draw(0, passage.start, 0, space, 1, false, 0, false, 0);
-          const { w, h, data } = read(canvas), zoom = Math.min(w*1.24, h*1.16)/2, far = door.at(3)-passage.start;
+          // The two rooms with a page of their own are entered with their lights already down.
+          const own = { 11: 'starroom', 12: 'mirrorroom' }[space], none = () => {};
+          if (own) {
+            document.body.id = 'museum';
+            const visitor = { time: () => 0, here: () => true, horizon: 0, space: () => ({ y: 0, w: 1, h: 1, width: 1, height: 1 }), calm: matchMedia('(min-width:1px)'), say: none, sing: none, paint: none, lookUp: none, rename: none, go: none };
+            (await (await import(new URL(`assets/emergence/${own}.js`, document.baseURI)))[own](draw, visitor)).enter(true);
+          }
+          draw(0, passageOf(space).start, 0, space, 1, false, 0, false, 0);
+          const { w, h, data } = read(canvas), zoom = Math.min(w*1.24, h*1.16)/2, far = door.at(space)-passageOf(space).start;
           const sum = { stone: [0, 0, 0], world: [0, 0, 0] };
           for (let j = 0; j < h; j += 2) for (let i = 0; i < w; i += 2) {
             // The same picture plane as the walk's: the horizon lies .035 of the height over the middle.
@@ -9286,7 +9362,29 @@ def test_a_doorways_passage_is_dimmer_than_the_world_beyond_it(site, space, widt
         assert seen["stone"]["share"] > .15 and seen["world"]["share"] > .25, seen
         assert seen["stone"]["burnt"] <= .01, seen
         assert seen["stone"]["light"] < seen["world"]["light"], seen
-        assert seen["stone"]["light"] > 25, f"the stone can be made out: {seen}"
+        # Under the planetarium's night less light is enough to see by.
+        assert seen["stone"]["light"] > min(25, .45 * seen["world"]["light"]), f"the stone can be made out: {seen}"
+    finally:
+        page.close()
+
+
+def test_the_aquariums_wall_keeps_its_light_beside_the_doorway(site):
+    """The wall stands a little behind the doorway's face, where the passage begins. The dark of the passage once lay over all of it."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 480, "height": 300})
+    try:
+        page.goto(base + "404.html")
+        light = page.evaluate("""async () => {""" + LIVE_ROOM + """
+          draw(0, -2.6, Math.PI, 6, 1, false, 0, false, 0);
+          const { w, h, data } = read(canvas), mean = (l, r, t, b) => {
+            let n = 0, sum = 0;
+            for (let j = Math.floor(t*h); j < b*h; j++) for (let i = Math.floor(l*w); i < r*w; i++) { const k = 4*(j*w+i); sum += (data[k]+data[k+1]+data[k+2])/3; n++; }
+            return sum/n;
+          };
+          return [[.02, .2], [.8, .98]].map(([l, r]) => ({ boards: mean(l, r, .1, .45), tiles: mean(l, r, .53, .68) }));
+        }""")
+        for side in light:
+            assert side["boards"] > 9 and side["tiles"] > 6, light
     finally:
         page.close()
 
@@ -9309,17 +9407,19 @@ def _into_a_doorway(browser, base, motion="no-preference", pace=1000 / 60, space
     return page, dialog
 
 
-@pytest.mark.parametrize("space,pace", [(space, 1000 / 60) for space in _DOORWAYS] + [(3, 250)])
+@pytest.mark.parametrize("space,pace", [(space, 1000 / 60) for space in _DOORS] + [(3, 250)])
 def test_a_visitor_arrives_inside_a_rooms_doorway_and_walks_out_of_it(site, space, pace):
     """The first picture is from inside the passage. Within two and a half seconds of it, by the clock and not by the
     number of frames, the visitor stands where the room begins."""
     browser, base = site
     page, _ = _into_a_doorway(browser, base, pace=pace, space=space)
+    start, stop, _ = _DOORS[space]
     try:
-        page.wait_for_function("way.at(-1)[2] > -4.43", timeout=30000)
-        way = page.evaluate("way")
-        assert way[0][2] == pytest.approx(-8.5, abs=.06 if pace < 100 else .6) and way[0][1] == 0, way[:3]
-        took = next(t for t, x, y, h in way if y > -4.43)
+        page.wait_for_function(f"way.at(-1)[2] > {stop - .03}", timeout=30000)
+        # While a room upstairs loads, the gallery is still drawn.
+        way = page.evaluate("way.slice(way.findIndex(([, x, y]) => x === 0 && y < 0))")
+        assert way[0][2] == pytest.approx(start, abs=.06 if pace < 100 else .6) and way[0][1] == 0, way[:3]
+        took = next(t for t, x, y, h in way if y > stop - .03)
         assert .8e3 < took <= 2.5e3 + pace, f"{took} ms"
         assert all(a[2] <= b[2] + 1e-6 for a, b in zip(way, way[1:])), "never back"
         assert all(abs(x) < .01 and abs(h) < .01 for _, x, _, h in way)
@@ -9442,13 +9542,13 @@ def test_the_museums_camera_waits_for_a_rooms_night(site, tmp_path):
     assert bright > 3000, bright
 
 
-@pytest.mark.parametrize("view,rises", [("lower", 0), ("entrance", 0), ("entrance-doors", 14 * .15)])
-def test_the_museums_camera_photographs_the_entrance_and_the_lower_level(site, tmp_path, view, rises):
-    """Both are fetched apart from the rooms. The eye stands 1.8 m over the floor, which at the doors is the head of the
+@pytest.mark.parametrize("view,rises", [("lower", 0), ("entrance", 0), ("entrance-doors", 14 * .15), ("planetarium:0,-5.2,0,11,.15", 0), ("mirrors:0,-5.2,0,12,.15", 0)])
+def test_the_museums_camera_photographs_the_rooms_that_are_fetched_apart(site, tmp_path, view, rises):
+    """The lower level, the entrance, the planetarium and the hall of mirrors. The eye stands 1.8 m over the floor, which at the doors is the head of the
     fourteen steps, and the picture shows more than an empty night."""
     run = subprocess.run(["node", str(ROOT / "scripts/hillclimb/museum-views.cjs"), "--size", "480x300", "--quality", "auto", "--out", str(tmp_path), view],
                          check=True, cwd=ROOT, timeout=240, capture_output=True, text=True)
-    told = json.loads(run.stdout)
+    told, view = json.loads(run.stdout), view.split(":")[0]
     assert told["view"] == view and told["error"] == 0, told
     assert abs(told["eye"] - 1.8 - rises) < .02, told
     page = site[0].new_page()
@@ -9458,7 +9558,8 @@ def test_the_museums_camera_photographs_the_entrance_and_the_lower_level(site, t
           for (let i = 0; i < d.length; i += 4) { tones.add(d[i]>>3<<10 | d[i+1]>>3<<5 | d[i+2]>>3); lit += d[i]+d[i+1]+d[i+2] > 150; } return [tones.size, lit/(d.length/4)]; }""", base64.b64encode((tmp_path / (view + ".png")).read_bytes()).decode())
     finally:
         page.close()
-    assert tones > 300 and lit > .1, (tones, lit)
+    # The planetarium is a dark room.
+    assert tones > 300 and lit > (.05 if view == "planetarium" else .1), (view, tones, lit)
 
 
 _SPOT = """([u, v, w]) => { const c = document.querySelector('.walk-view').getBoundingClientRect(), [x, y, h] = pose(), sin = Math.sin(h), cos = Math.cos(h);
@@ -9466,7 +9567,7 @@ _SPOT = """([u, v, w]) => { const c = document.querySelector('.walk-view').getBo
   return [c.left+(1+(dx*cos-dy*sin)*f/c.width/far)/2*c.width, c.top+(1-((w-1.8)*f/c.height/far+.07))/2*c.height]; }"""
 
 
-@pytest.mark.parametrize("space,start", [(3, (0, -4.4)), (3, (1.1, -5)), (3, (0, 3))] + [(space, (0, -4.4)) for space in _DOORWAYS if space != 3])
+@pytest.mark.parametrize("space,start", [(3, (1.1, -5)), (3, (0, 3))] + [(space, None) for space in _DOORS])
 def test_leaving_a_room_goes_through_its_passage(site, space, start):
     """A tap on the door walks the visitor into the passage, from the side of the pier round the shaft that stands there,
     and the hall comes back."""
@@ -9474,18 +9575,19 @@ def test_leaving_a_room_goes_through_its_passage(site, space, start):
     page, dialog = _into_a_doorway(browser, base, space=space)
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
+    first, stop, door = _DOORS[space]
     try:
-        page.wait_for_function("way.at(-1)[2] > -4.43", timeout=30000)
-        if start != (0, -4.4):
+        page.wait_for_function(f"way.at(-1)[2] > {stop - .03}", timeout=30000)
+        if start:
             _walk_to(page, *start, near=.35)
         page.keyboard.down("ArrowLeft")
         page.wait_for_function("Math.cos(pose()[2]) < -.97", timeout=20000)
         page.keyboard.up("ArrowLeft")
         page.wait_for_timeout(500)
-        page.mouse.click(*page.evaluate(_SPOT, [0, -7.05, 1.4]))
+        page.mouse.click(*page.evaluate(_SPOT, [0, door, 1.4]))
         expect(dialog).not_to_have_attribute("data-space", str(space), timeout=ROOM_OPENS)
         south = page.evaluate("Math.min(...way.slice(-60).map(p => p[2]))")
-        assert south < -8, f"the visitor turned back at {south}"
+        assert south < first + .5, f"the visitor turned back at {south}"
         assert not errors, errors
     finally:
         page.close()
@@ -11225,6 +11327,126 @@ def test_the_tide_hall_s_water_mirrors_its_aurora(site):
     gain = [a - b for a, b in zip(lit, dark)]
     # Nothing else differs between the two pictures, so any gain at all is the aurora's.
     assert gain[1] > .2 and gain[1] > gain[0] and gain[1] > gain[2], water
+
+
+_COURT = """
+      document.body.innerHTML = '<div class="rotunda"><select class="quality"><option value="auto"></select><canvas style="display:block;width:640px;height:400px"></canvas></div>';
+      const { forecourt } = await import(at('forecourt.js')), { mirroredUnit } = await import(at('facade.js'));
+      const canvas = document.querySelector('canvas'), clear = Object.assign(document.createElement('canvas'), { width: 1, height: 1 });
+      const draw = await renderer(canvas, Array(6).fill(clear), () => [], new AbortController().signal), gl = canvas.getContext('webgl2');
+      await forecourt(draw, { go() {}, ride() {}, time: () => 1, still: () => true, here: () => true, sing() {}, paint() {} });
+      // Unless told otherwise, before the south end of the left pool, looking along it at the steps.
+      const shot = (time, x = -7, y = -27.6, heading = .05) => { draw(x, y, heading, 14, time, false, 0, false, .1); const w = canvas.width, h = canvas.height, all = new Uint8Array(4*w*h); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, all); return { w, h, all }; };
+"""
+
+
+def test_the_trees_outside_stand_whichever_way_a_visitor_looks(site):
+    """Trees behind the visitor are not drawn. Those on both sides are, looking up to the museum and back down the court."""
+    browser, base = site
+    seen = _sky(browser, base, _COURT + """
+      const out = {};
+      for (const [name, x, y, heading] of [['towards', 0, -34, 0], ['back', 0, -8, Math.PI], ['left', 0, -16, -Math.PI/2], ['right', 0, -16, Math.PI/2]]) {
+        const { w, h, all } = shot(1, x, y, heading), green = [0, 0];
+        for (let r = Math.floor(h*.42); r < h; r++) for (let c = 0; c < w; c++) { const i = 4*(r*w+c); if (all[i+1] > 24 && all[i+1] > 1.15*all[i] && all[i+1] > 1.25*all[i+2]) green[c < w/2 ? 0 : 1]++; }
+        out[name] = green.map(n => 100*n/(w*h));
+      }
+      return { error: gl.getError(), out };
+    """)
+    assert seen["error"] == 0, seen
+    assert all(min(sides) > .4 for sides in seen["out"].values()), f"leaves, in percent of the picture, left and right: {seen}"
+
+
+def test_the_leaves_outside_give_off_no_light(site):
+    """Each point of a picture keeps how much light it gives off, and the glow is made from that. Before it is made, the leaves
+    are looked up there: they give off none, and the lamps do."""
+    browser, base = site
+    seen = _sky(browser, base, _COURT + """
+      document.querySelector('.quality').options[0].value = 'uhd';
+      shot(1, 0, -34, 0);
+      const own = gl.drawArrays; let scene = null;
+      // The first pass over the finished picture works the glow out from it.
+      gl.drawArrays = (...a) => {
+        const program = gl.getParameter(gl.CURRENT_PROGRAM), image = gl.getUniformLocation(program, 'image');
+        if (!scene && image && gl.getAttachedShaders(program).some(shader => gl.getShaderSource(shader).includes('max(c.a'))) {
+          gl.activeTexture(gl.TEXTURE0+gl.getUniform(program, image));
+          const picture = gl.getParameter(gl.TEXTURE_BINDING_2D), was = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING), to = gl.createFramebuffer(), w = canvas.width, h = canvas.height;
+          gl.bindFramebuffer(gl.READ_FRAMEBUFFER, to); gl.framebufferTexture2D(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, picture, 0);
+          const real = gl.getFramebufferAttachmentParameter(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE) === gl.FLOAT;
+          const all = real ? new Float32Array(4*w*h) : new Uint8Array(4*w*h);
+          gl.readPixels(0, 0, w, h, gl.RGBA, real ? gl.FLOAT : gl.UNSIGNED_BYTE, all);
+          scene = { w, h, all: real ? all : Float32Array.from(all, v => v/255) };
+          gl.bindFramebuffer(gl.READ_FRAMEBUFFER, was); gl.deleteFramebuffer(to);
+        }
+        return own.apply(gl, a);
+      };
+      shot(1, 0, -34, 0);
+      gl.drawArrays = own;
+      if (!scene) return { scene };
+      let leaves = 0, shining = 0, lamps = 0;
+      for (let i = 0; i < scene.all.length; i += 4) {
+        const [r, g, b, light] = scene.all.subarray(i, i+4);
+        if (g > .09 && g > 1.15*r && g > 1.25*b) { leaves++; shining += light > .25; } else if (r > .7 && r > 1.15*b) lamps += light > .5;
+      }
+      return { error: gl.getError(), leaves, shining, lamps };
+    """)
+    assert seen["error"] == 0 and seen["leaves"] > 1500 and seen["lamps"] > 50, seen
+    assert seen["shining"] < .02 * seen["leaves"], f"leaves that shine: {seen}"
+
+
+def test_no_leaf_outside_is_cut_off_by_its_card(site):
+    """Every spray is drawn on a four-sided card that leaves out what is empty of its picture, and nothing else."""
+    browser, base = site
+    lost = _sky(browser, base, """
+      const { outlines } = await import(at('grove.js')), sheet = await createImageBitmap(await (await fetch(at('firmament/foliage.webp'))).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+      const canvas = new OffscreenCanvas(sheet.width, sheet.height), paper = canvas.getContext('2d'), side = sheet.width;
+      paper.drawImage(sheet, 0, 0);
+      return outlines.map(([a, b, c, d, top], k) => {
+        const { data } = paper.getImageData(0, k*side, side, side);
+        let leaf = 0, out = 0;
+        for (let y = 0; y < side; y++) for (let x = 0; x < side; x++) {
+          if (data[4*(y*side+x)+3] < 80) continue;
+          const v = (1-(y+.5)/side)/top, u = (x+.5)/side-.5;
+          leaf++; out += v > 1 || u < a+(b-a)*v || u > c+(d-c)*v;
+        }
+        return [leaf, out];
+      });
+    """)
+    assert len(lost) == 6 and all(leaf > 5000 and not out for leaf, out in lost), lost
+
+
+def test_the_pools_outside_mirror_the_lit_building(site):
+    """The same water at the same moment, with the picture of what stands round it and with that picture wiped. What the
+    water then loses is the building's warm light, and nothing beside the water changes. A second later its waves have moved:
+    only points that mirror the building are counted, because leaves, flames and the fountains' spray move too."""
+    browser, base = site
+    seen = _sky(browser, base, _COURT + """
+      shot(1);
+      const first = shot(1), later = shot(2);
+      gl.activeTexture(gl.TEXTURE0+mirroredUnit);
+      for (let level = 0; level < 5; level++) gl.texSubImage2D(gl.TEXTURE_2D, level, 0, 0, 1024 >> level, 1024 >> level, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4*(1024 >> level)**2));
+      gl.activeTexture(gl.TEXTURE0);
+      const wiped = shot(1);
+      const change = (a, b) => {
+        const lost = [0, 0, 0]; let count = 0, low = a.h, high = 0;
+        for (let i = 0; i < a.all.length; i += 4) {
+          const by = [0, 1, 2].map(c => a.all[i+c]-b.all[i+c]);
+          if (Math.max(...by.map(Math.abs)) < 6) continue;
+          const row = Math.floor(i/4/a.w); count++; low = Math.min(low, row); high = Math.max(high, row);
+          by.forEach((v, c) => lost[c] += v);
+        }
+        return { share: count/(a.w*a.h), lost: lost.map(v => v/Math.max(1, count)), rows: [low/a.h, high/a.h] };
+      };
+      // Of the points whose light came from the picture, those that are another shade a second later.
+      let water = 0, moved = 0;
+      const apart = (a, b, i) => Math.max(...[0, 1, 2].map(c => Math.abs(a.all[i+c]-b.all[i+c]))) >= 6;
+      for (let i = 0; i < first.all.length; i += 4) if (apart(first, wiped, i)) { water++; moved += apart(first, later, i); }
+      return { error: gl.getError(), mirror: change(first, wiped), moved: moved/Math.max(1, water) };
+    """)
+    mirror = seen["mirror"]
+    assert seen["error"] == 0 and mirror["share"] > .02, seen
+    assert mirror["lost"][0] > mirror["lost"][2] and mirror["lost"][0] > 3, f"the light it gives back is warm: {seen}"
+    assert mirror["rows"][1] < .5, f"only the water changes, below the horizon: {seen}"
+    assert seen["moved"] > .5, f"the water stands still: {seen}"
 
 
 @pytest.mark.parametrize("name,motion", [("about", "reduce"), ("research", "no-preference")])

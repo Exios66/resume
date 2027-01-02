@@ -117,4 +117,55 @@ function decisions(kit, area) {
     stroke(kit,[[x-w,low],[x+w,low],[x+w,top],[x-w,top],[x-w,low]],.010,high,m); box(x,to-.36,.085,.055,high,m);
   }
 }
-export const patterns = { 0:parting, 1:shortest, 2:branches, 3:waves, 4:folded, 5:chequer, 7:seeds, 8:decisions };
+// Planetarium: a field of stars, and the sky shared out among them. Every point belongs to its nearest star, and the lines are where two are as near.
+export function starField({ half, from, to }, many = 34) {
+  // Two irrational steps scatter them evenly, and a push of its own takes each out of line.
+  return Array.from({ length:many },(_,n) => {
+    const [u,v] = [.754877666,.569840291].map((step,k) => ((n+1)*step+.055*sin(n*(12.99+7*k))+1)%1);
+    return [(2*u-1)*(half-.07),from+.07+v*(to-from-.14)];
+  });
+}
+// The part of the floor that belongs to each star: what is left of the whole when the far side of every other star is cut away.
+export function cells(stars, { half, from, to }) {
+  return stars.map(([x,y],i) => stars.reduce((poly,[u,v],j) => {
+    if (i===j) return poly;
+    const a = u-x, b = v-y, c = (u*u+v*v-x*x-y*y)/2, off = ([p,q]) => a*p+b*q-c;
+    return poly.flatMap((p,k) => { const q = poly[(k+1)%poly.length], s = off(p), t = off(q), cross = s*t<0 ? [p.map((e,n) => e+(q[n]-e)*s/(s-t))] : []; return s<=0 ? [p,...cross] : cross; });
+  },[[-half,from],[half,from],[half,to],[-half,to]]));
+}
+// What lies on a floor that is worked out along each line of sight is a few millimetres clear of it.
+const [under,over] = [.006,.0075];
+export const chart = { half:1.33, from:-6.90, to:-4.90 };
+function nearest(kit) {
+  const stars = starField(chart), edge = new Set();
+  for (const poly of cells(stars,chart)) poly.forEach((p,i) => {
+    const q = poly[(i+1)%poly.length], key = [p,q].map(at => at.map(v => Math.round(v*1e4)).join()).sort().join("/");
+    if (!edge.has(key) && hypot(p[0]-q[0],p[1]-q[1])>.001) { edge.add(key); stroke(kit,[p,q],.013,under,brass); }
+  });
+  stars.forEach(([x,y],n) => { const r = n%5===0 ? .085 : .050, w = r*.20;
+    for (const [a,b] of [[r,w],[w,r]]) kit.quad([x-a,y,over],[x,y-b,over],[x+a,y,over],[x,y+b,over],ivory); });
+}
+// Hall of mirrors: one figure between two mirrors. Each image is the last one turned round, and where they meet they make one frieze.
+// The figure is Euler's spiral, which bends more sharply by as much with every step: it unwinds from one curl and winds into the other.
+// between: from the figure to either mirror.
+export const between = .245;
+const reach = 2.62, large = .600, scroll = (() => {
+  const path = [[0,0]], steps = 220, ds = reach/steps;
+  for (let i=0;i<steps;i++) { const s = (i+.5)*ds, a = PI/2*s*s+PI/4+.02, [x,y] = path.at(-1); path.push([x+ds*cos(a),y+ds*sin(a)]); }
+  return [...path.slice(1).reverse().map(([x,y]) => [-x,-y]),...path].map(([x,y]) => [x*large,y*large]);
+})();
+// Image n, about the middle of the two mirrors: 0 is the figure itself. Its line, and the two ends of it.
+export const reflected = n => [lean(scroll,.0015),[scroll[0],scroll.at(-1)]].map(part => part.map(([x,y]) => [(n%2 ? -1 : 1)*x+2*n*between,y]));
+function images(kit) {
+  const middle = -5.90, lay = ([x,y]) => [x,middle+y], high = .66;
+  for (let n=-2;n<=2;n++) {
+    // Old glass keeps a little of every image.
+    const left = .86**Math.abs(n), [line,ends] = reflected(n);
+    stroke(kit,line.map(lay),.026*left,over,ivory);
+    for (const end of ends) disc(kit,lay(end),.030*left,over+.0004,brass,12);
+  }
+  for (let n=-3;n<3;n++) { const x = (2*n+1)*between, w = .0055, left = .86**Math.abs(n+.5);
+    kit.quad([x-w,middle-high,under],[x+w,middle-high,under],[x+w,middle+high,under],[x-w,middle+high,under],brass);
+    for (const y of [-high,0,high]) { const r = .030*left; kit.quad([x-r*.6,middle+y,over],[x,middle+y-r,over],[x+r*.6,middle+y,over],[x,middle+y+r,over],brass); } }
+}
+export const patterns = { 0:parting, 1:shortest, 2:branches, 3:waves, 4:folded, 5:chequer, 7:seeds, 8:decisions, 11:nearest, 12:images };

@@ -85,12 +85,12 @@ test("each arch over a bench has a line drawing that keeps inside it", async () 
 });
 
 test("the planetarium can be walked round its projector, console and couches, which look up at the sky", async () => {
-  const { skyPath, skyWay, skySeat, onSkySeat, projector, desk, room } = await museum("planetarium");
+  const { skyPath, skyWay, skySeat, onSkySeat, projector, desk, room } = await museum("planetarium"), { inPassage } = await museum("threshold");
   const { walked, lost } = floor(skyPath,[0,-4],8);
   assert.deepEqual(lost, []);
   assert.ok(skyPath(0,-5.8) && walked.length > 6000);
   for (const [x, y] of walked) {
-    assert.ok(Math.hypot(x,y) > projector.r && Math.hypot(x,y) < room.r-.4);
+    assert.ok(Math.hypot(x,y) > projector.r && (Math.hypot(x,y) < room.r-.4 || inPassage(11,x,y)));
     assert.ok(Math.abs(x-desk.x) > desk.half || Math.abs(y-desk.y) > desk.deep, "the console can be walked through at "+x+","+y);
   }
   const ends = [[0,-4],[0,4.5],[-5,-1],[5,1],[0,-1.2],[.5,-1.4],[-.6,-1.2],[4.46,3.05],[-.9,-3.1]];

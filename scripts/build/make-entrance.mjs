@@ -7,19 +7,31 @@
 // of the open sky it has over it. The picture is 512 wide and holds the corners in order, in three parts that each start on a row of
 // their own: their light (red, green and blue, as the square root of a third of it), where most of it comes from (east, north and up,
 // each from -1 to 1 in six steps, which neighbours smooth over), and their share of the sky, three corners to a pixel.
-// Run it after any change to portico.js. It takes about half a minute on four processors.
+// After the building's corners come the leaves of the court (grove.js), one place for each card. Crowns let some light by, the less the
+// thicker they are. Run it after any change to portico.js or grove.js. It takes about half a minute on four processors.
 import { Worker, isMainThread, workerData, parentPort } from "node:worker_threads";
 import { writeFileSync } from "node:fs";
 import { cpus } from "node:os";
 import { deflateSync, crc32 } from "node:zlib";
 import { fileURLToPath } from "node:url";
 import * as model from "../../assets/emergence/portico.js";
+import { grown, passed } from "../../assets/emergence/grove.js";
+
+// What the leaves' cards are called here.
+const card = 255;
+// The building's corners, and after them the middle of every card.
+function everything() {
+  const made = model.entranceModel(), leaves = grown(), n = made.count+leaves.length, at = new Float32Array(3*n), normal = new Int8Array(3*n), material = new Uint8Array(n).fill(card);
+  at.set(made.at); normal.set(made.normal); material.set(made.material);
+  leaves.forEach(({ at:p, up, out, tall },i) => { const k = 3*(made.count+i); for (let c=0;c<3;c++) { at[k+c] = p[c]+up[c]*tall*.7+out[c]*.04; normal[k+c] = Math.round(127*out[c]); } });
+  return { at, normal, material, index:Uint32Array.from([...made.index,...made.pieces.flatMap(({ fine }) => fine)]), count:n, name:model.litFor(made,leaves) };
+}
 
 const wide = 512, { hypot, min, max, floor, ceil, sqrt, PI, cos, sin } = Math;
 // How much of the light each material gives back, and its colour. Lamps, glass and whatever glows of itself throw light too.
 const thrown = { ivory:[.60,.54,.45], verde:[.06,.14,.10], bronze:[.18,.11,.06], grille:[.12,.08,.05], gilt:[.60,.42,.16], copper:[.16,.27,.23], slate:[.13,.13,.14], glaze:[.05,.07,.16] };
-const grown = { [model.lawn]:[.05,.08,.03], [model.leaf]:[.04,.07,.03], [model.water]:[.02,.03,.04] };
-const back = kind => grown[kind] ?? thrown[model.made(kind)];
+const green = { [model.bark]:[.05,.04,.03], [model.lawn]:[.05,.08,.03], [model.leaf]:[.04,.07,.03], [model.water]:[.02,.03,.04] };
+const back = kind => green[kind] ?? thrown[model.made(kind)];
 const glows = { [model.glass]:[1.5,.86,.40], [model.within]:[1.1,.66,.34], [model.leftGrille]:[.34,.20,.10], [model.rightGrille]:[.34,.20,.10] };
 
 // A tree of boxes over the triangles.
@@ -96,7 +108,7 @@ function unbury(index, n, light, bounced, from, sky) {
 }
 
 if (isMainThread) {
-  const started = Date.now(), made = model.entranceModel(), n = made.count, share = new SharedArrayBuffer(n*44), light = new Float32Array(share,0,3*n), sky = new Float32Array(share,12*n,n), bounced = new Float32Array(share,16*n,3*n), from = new Float32Array(share,28*n,3*n), accel = tree(made);
+  const started = Date.now(), made = everything(), n = made.count, share = new SharedArrayBuffer(n*44), light = new Float32Array(share,0,3*n), sky = new Float32Array(share,12*n,n), bounced = new Float32Array(share,16*n,3*n), from = new Float32Array(share,28*n,3*n), accel = tree(made);
   const crew = +process.argv[3] || min(4,cpus().length), workers = Array.from({ length:crew },(_,k) => new Worker(fileURLToPath(import.meta.url),{ workerData:{ made, accel, share, k, crew } }));
   const all = what => Promise.all(workers.map(w => new Promise((done,fail) => { w.once("message",done); w.once("error",fail); w.postMessage(what); })));
   await all("lamps");
@@ -106,17 +118,16 @@ if (isMainThread) {
   const rows = ceil(n/wide), low = ceil(n/3/wide), high = 2*rows+low, pixels = Buffer.alloc((3*wide+1)*high);
   const put = (i, c, v) => { pixels[(3*wide+1)*floor(i/wide)+1+3*(i%wide)+c] = max(0,min(255,Math.round(v))); };
   for (let i=0;i<n;i++) {
-    for (let c=0;c<3;c++) put(i,c,255*sqrt((light[3*i+c]+bounced[3*i+c])/3));
+    for (let c=0;c<3;c++) put(i,c,2*Math.round(127.5*sqrt((light[3*i+c]+bounced[3*i+c])/3)));
     const way = [0,1,2].map(c => from[3*i+c]), far = hypot(...way) || 1;
     way.forEach((v,c) => put(rows*wide+i,c,51*Math.round((v/far*.5+.5)*5)));
     put(2*rows*wide+floor(i/3),i%3,5*Math.round(51*sky[i]));
   }
-  // Each row is stored as its difference from the pixel to the left, which packs best.
-  for (let y=0;y<high;y++) { const from = (3*wide+1)*y+1; pixels[from-1] = 1; for (let x=3*wide-1;x>=3;x--) pixels[from+x] -= pixels[from+x-3]; }
+  // The rows are stored as they are: in steps of two, as the light is, they pack better so than as differences.
   const chunk = (name, data) => { const b = Buffer.alloc(12+data.length); b.writeUInt32BE(data.length,0); b.write(name,4,"latin1"); data.copy(b,8); b.writeUInt32BE(crc32(b.subarray(4,8+data.length)),8+data.length); return b; };
   const head = Buffer.alloc(13); head.writeUInt32BE(wide,0); head.writeUInt32BE(high,4); head.set([8,2,0,0,0],8);
   const file = process.argv[2] || fileURLToPath(new URL("../../assets/emergence/firmament/entrance.png",import.meta.url));
-  const png = Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk("IHDR",head),chunk("IDAT",deflateSync(pixels,{ level:9, memLevel:9 })),chunk("IEND",Buffer.alloc(0))]);
+  const png = Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk("IHDR",head),chunk("tEXt",Buffer.from("made for\0"+made.name,"latin1")),chunk("IDAT",deflateSync(pixels,{ level:9, memLevel:9 })),chunk("IEND",Buffer.alloc(0))]);
   writeFileSync(file,png);
   console.log(n+" corners, "+wide+"×"+high+", "+(png.length/1024|0)+" kB, "+((Date.now()-started)/1000).toFixed(1)+" s");
 } else {
@@ -131,19 +142,21 @@ if (isMainThread) {
   const places = i => { const a = normal[3*i]/127, b = normal[3*i+1]/127, c = normal[3*i+2]/127, l = hypot(a,b,c) || 1; return [a/l,b/l,c/l]; };
   function direct() {
     for (let i=0;i<n;i++) if (mine(i)) {
-      const [a,b,c] = places(i), leaf = material[i]===model.leaf, x = at[3*i]+a*off, y = at[3*i+1]+b*off, z = at[3*i+2]+c*off;
+      const [a,b,c] = places(i), soft = [model.leaf,model.lawn,card].includes(material[i]), x = at[3*i]+a*off, y = at[3*i+1]+b*off, z = at[3*i+2]+c*off;
       lamps.forEach(({ at:[u,v,w], colour, power, narrow },j) => {
         const dx = u-x, dy = v-y, dz = w-z, d2 = dx*dx+dy*dy+dz*dz;
         // Too faint to matter.
         if (power/d2 < .004) return;
         const d = sqrt(d2);
         let facing = (dx*a+dy*b+dz*c)/d;
-        if (leaf) facing = .35+.65*facing;
+        // A leaf lets light through, and its spray faces many ways.
+        if (soft) facing = material[i]===card ? max(.55,min(1,.8+.4*facing)) : .35+.65*max(0,facing);
         if (facing <= 0) return;
         let strong = power*facing/(d2+.09);
         if (aims[j]) strong *= max(0,-(dx*aims[j][0]+dy*aims[j][1]+dz*aims[j][2])/d)**narrow;
         if (strong < .0025) return;
         if (hit(accel,x,y,z,dx/d,dy/d,dz/d,d-.10,true) < d-.10) return;
+        strong *= passed([x,y,z],[dx/d,dy/d,dz/d],d);
         for (let q=0;q<3;q++) { light[3*i+q] += strong*colour[q]; from[3*i+q] += strong*[dx,dy,dz][q]/d; }
       });
     }
@@ -158,7 +171,7 @@ if (isMainThread) {
       for (let r=0;r<rays;r++) {
         const h = (r+random())/rays, e = 2*PI*((r*.618034+turn)%1), l = sqrt(h), up = sqrt(1-h), f = l*cos(e), g = l*sin(e), dx = f*u[0]+g*v[0]+up*a, dy = f*u[1]+g*v[1]+up*b, dz = f*u[2]+g*v[2]+up*c;
         const t = hit(accel,x,y,z,dx,dy,dz,60,false,found);
-        if (found.i < 0) { if (dz > 0) open++; continue; }
+        if (found.i < 0) { if (dz > 0) open += y < 2 ? passed([x,y,z],[dx,dy,dz],30) : 1; continue; }
         const m = accel.which[found.i], j = index[3*m], own = glows[material[j]];
         if (own) { for (let k_=0;k_<3;k_++) { sum[k_] += own[k_]; from[3*i+k_] += own[1]*[dx,dy,dz][k_]/rays; } continue; }
         const albedo = back(material[j]); if (!albedo) continue;

@@ -1,4 +1,4 @@
-import{layers as y,neurons as m}from"./planetarium.js?v=0be3e007c2";export function steering(d,s,f){const o=Math.floor(s/m),r=s%m,{text:a,plain:i}=d.openings[d.opening],{counts:c}=d,t=document.createElement("section");t.className="sweep",t.setAttribute("aria-label","Steering a story"),t.innerHTML=`
+import{layers as y,neurons as m}from"./planetarium.js?v=5f1933692a";export function steering(d,s,f){const o=Math.floor(s/m),r=s%m,{text:a,plain:i}=d.openings[d.opening],{counts:c}=d,t=document.createElement("section");t.className="sweep",t.setAttribute("aria-label","Steering a story"),t.innerHTML=`
     <style>
       .sweep { margin: 18px 0 32px; border-block: 1px solid var(--rule); padding-block: 18px; }
       .sweep p { margin: 0 0 14px; line-height: 1.5; }

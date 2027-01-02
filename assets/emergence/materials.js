@@ -82,7 +82,7 @@ vec3 quarried(int id, int cut, vec2 p, vec3 side, float wide, inout vec3 n) {
     return mix(vein,base*(.72+.45*grained(texel,right,down).r),metal);
   }
 #endif
-#if hall>=0 && !defined(SMOOTH_GRAIN)
+#if hall>=0 && (!defined(SMOOTH_GRAIN) || defined(HONED))
   if (id==IVORY) {
     // In a room, where the world itself takes most of the time, one reading of the grain gives the beds and the
     // holes, and the stone is honed smooth.

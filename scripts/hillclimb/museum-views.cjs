@@ -80,6 +80,13 @@ async function shoot([x, y, degrees, room, look]) {
   const calm = { still:() => true };
   if (room === 13) await (window.below ??= (await import("/assets/emergence/lowerroom.js")).lowerroom(window.draw,calm));
   if (room === 14) eye += (await (window.front ??= (await import("/assets/emergence/forecourt.js")).forecourt(window.draw,calm))).ground(x,y);
+  // The planetarium and the hall of mirrors are entered with the lights already down.
+  const calmly = { ...calm, time:() => 0, here:() => true, horizon:0, space:() => ({ y:0, w:1, h:1, width:1, height:1 }), say() {}, sing() {}, paint() {}, lookUp() {}, rename() {}, go() {} };
+  if (room === 11 || room === 12) {
+    const name = room === 11 ? "starroom" : "mirrorroom", rooms = window.rooms ??= {};
+    rooms[room] ??= await (await import("/assets/emergence/"+name+".js"))[name](window.draw,calmly);
+    rooms[room].enter(true);
+  }
   if (room === 10 && !window.raised) { window.draw.raise(await import("/assets/emergence/upper.js")); window.raised = true; }
   const canvas = document.querySelector("canvas"), gl = canvas.getContext("webgl2"), cost = window.cost, dot = new Uint8Array(4);
   const frame = () => { window.draw(x,y,degrees*Math.PI/180,room,1,false,0,false,look,eye); gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,dot); };
@@ -103,7 +110,7 @@ async function main() {
   const root = path.resolve(given.root), out = path.resolve(given.out), [width,height] = given.size.split("x").map(Number);
   const views = readViews(positionals,given.swatches);
   const types = { ".js":"text/javascript", ".webp":"image/webp" };
-  const page = `<!doctype html><body class="rotunda" style="margin:0"><select class="quality" style="display:none"><option value="${given.quality === "auto" ? "auto" : "uhd"}"></option></select>
+  const page = `<!doctype html><body class="rotunda" id="museum" style="margin:0"><select class="quality" style="display:none"><option value="${given.quality === "auto" ? "auto" : "uhd"}"></option></select>
   <canvas style="display:block;width:${width}px;height:${height}px"></canvas>`;
   const server = http.createServer((request, response) => {
     const name = path.normalize(new URL(request.url,"http://localhost").pathname), file = path.join(root,name);
