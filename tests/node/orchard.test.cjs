@@ -108,9 +108,9 @@ test("the garden's first pass takes every face that hides much, also one the moo
   const corner = ([x,y,z]) => [1000*x,1000*y,1000*z,0];
   const shapes = { floor:[[0,0,0],[1,0,.01],[0,1,0]], board:[[0,0,0],[2*frames.garden[0],2*frames.garden[1],2],[1,0,0]], crumb:[[0,0,2],[.03,0,2],[0,.03,2]] };
   const names = Object.keys(shapes), drawn = Float32Array.from(names.flatMap(name => shapes[name].flatMap(corner)));
-  assert.deepEqual(names.filter((_,k) => hides(drawn,12*k)),["board"]);
-  // In the garden itself: nearly all of the surface that stands over the floor, in little more than half of the corners.
-  const made = Float32Array.from(interior(7)), { mesh, ends, middles } = inParts(made,7), up = i => max(mesh[i+2],mesh[i+6],mesh[i+10]) >= 20;
+  assert.deepEqual(names.filter((_,k) => hides(drawn,12*k)),["floor","board"]);
+  // In the garden itself: nearly all of the surface, in less than two thirds of the corners.
+  const made = Float32Array.from(interior(7)), { mesh, ends, middles } = inParts(made,7);
   const size = i => { const u = [4,5,6].map(k => mesh[i+k]-mesh[i+k-4]), v = [8,9,10].map(k => mesh[i+k]-mesh[i+k-8]); return hypot(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]); };
   let first = 0, all = 0, corners = 0;
   ends.forEach((end,k) => {
@@ -118,11 +118,11 @@ test("the garden's first pass takes every face that hides much, also one the moo
     assert.ok(middles[k] >= start && middles[k] <= end);
     for (let i=4*start;i<4*end;i+=12) {
       assert.equal(hides(mesh,i),i < 4*middles[k]);
-      if (up(i)) all += size(i);
+      all += size(i);
       if (i < 4*middles[k]) { first += size(i); corners += 3; }
     }
   });
   assert.equal(mesh.length,made.length);
   assert.ok(first > .995*all,first/all+" of the surface");
-  assert.ok(corners < .6*mesh.length/4,corners+" corners");
+  assert.ok(corners < .66*mesh.length/4,corners+" corners");
 });

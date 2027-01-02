@@ -1419,7 +1419,7 @@ async function build(gl, canvas, tiles, portrait, signal, murals) {
     count=mesh.length/4-surface;
     parts=sorted.ends.map((end,k) => {
       const start=k ? sorted.ends[k-1] : 0, run=(start,end) => ({ start, count:end-start, chunks:isGallery(room) ? roomChunks(sorted.mesh.subarray(4*start,4*end),room===7 ? 320 : 128) : null });
-      // The garden's first pass leaves out its small things and the floor: rest. They write their own depth when they are painted.
+      // The garden's first pass leaves out its small things: rest. They write their own depth when they are painted.
       return room===7 ? { ...run(start,sorted.middles[k]), rest:run(sorted.middles[k],end) } : run(start,end);
     });
     if (!programs.has(room+"/0")) {
@@ -1745,12 +1745,11 @@ export function inParts(mesh,room) {
   const middles=[], ends=lists.map(({ list, middle }) => { middles.push(end+middle/4); return end+=list.length/4; });
   return { mesh:joined(joined(lists[0].list,lists[1].list),lists[2].list), ends, middles };
 }
-// Whether the triangle that begins at i hides much of what is behind it, wherever somebody looks from: it stands over the floor and has ten
-// square centimetres or more.
+// Whether the triangle that begins at i hides much of what is behind it, wherever somebody looks from: it has sixteen square centimetres
+// or more. The floor is among them, so that it is not painted where something stands before it.
 export function hides(mesh, i) {
-  if (Math.max(mesh[i+2],mesh[i+6],mesh[i+10])<20) return false;
   const u=[4,5,6].map(k => mesh[i+k]-mesh[i+k-4]), v=[8,9,10].map(k => mesh[i+k]-mesh[i+k-8]);
-  return Math.hypot(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])>=2000;
+  return Math.hypot(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])>=3200;
 }
 // The triangles of a room that are worth a place in its map of shadows, seen from the light through frame (render-passes.js). What lies on
 // the floor shades nothing, and a triangle that is smaller than a point of the map, or a sliver of one, falls between them.
