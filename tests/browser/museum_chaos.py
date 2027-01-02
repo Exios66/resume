@@ -54,6 +54,11 @@ INSTRUMENT = r"""
       const d = document.querySelector(".rotunda"), last = chaos.eyes.at(-1);
       // Before the museum the finishing pass works at half size, so there the same camera comes a second time, halved.
       if (d?.dataset.space === "14" && last && y && x === last[2]/2 && y === last[3]/2) return set.call(this, at, x, y, s, c);
+      // What the pools mirror is drawn once, from a place of its own over the water and onto a picture of 1,024 points.
+      if (d?.dataset.space === "14" && x === 0 && y === -14.5 && s === 0 && c === 1) {
+        const [, , wide, high] = this.getParameter(this.VIEWPORT);
+        if (wide === 1024 && (high === 1024 || high === 512)) return set.call(this, at, x, y, s, c);
+      }
       chaos.eyes.push([++chaos.seq, performance.now(), x, y, s, c, d && d.classList.contains("walking") ? +d.dataset.space : null, !!d && d.classList.contains("seated")]);
       if (chaos.eyes.length > 4000) chaos.eyes.splice(0, 2000);
     }
